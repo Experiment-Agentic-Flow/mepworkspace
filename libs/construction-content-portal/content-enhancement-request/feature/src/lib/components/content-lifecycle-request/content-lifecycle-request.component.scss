@@ -1,8 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #contentLifeCycleGrid {
-  max-height: calc(100vh - 60px) !important;
-  min-width: 100%;
+  max-height: calc(100vh - 50px) !important;
 }
 
 .row {
@@ -12,6 +11,7 @@
 
 .content-life-cycle-grid{
   background: #F5F5F5 !important;
+  height: 100%;
 }
 
 :host ::ng-deep #contentLifeCycleGrid {
@@ -56,11 +56,6 @@
         width: 35%;
       }
     }
-  }
-
-  .dx-column-indicators {
-    margin-top: -5px !important;
-    margin-right: -15px;
   }
 
   .before-cell {
@@ -162,7 +157,6 @@
       font-style: normal;
       font-weight: 400;
       font-size: 14px;
-      height: 38px !important;
       color: $col_trimble_gray;
     }
   }
@@ -198,6 +192,8 @@
   .dx-column-indicators {
     padding: 14px 17px 0px 0px !important;
     float: right;
+    margin-top: -5px !important;
+    margin-right: -15px;
   }
 
   .dx-datagrid-text-content {

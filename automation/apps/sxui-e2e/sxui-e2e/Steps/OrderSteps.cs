@@ -6,7 +6,6 @@ using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using TechTalk.SpecFlow;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace sxui_e2e.Steps
 {
@@ -16,20 +15,27 @@ namespace sxui_e2e.Steps
     public int previousItemCount;
     private BOMDetailPage _bomdetailPage;
     private BOMFieldsData _bOMFieldsData;
+    private Messages _messages;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
+    private OrderFieldsData _orderFieldsData;
     private OrderHelper _orderHelper;
-    private ITestOutputHelper _outputHelper;
+    private PickSuppliersPage _pickSuppliersPage;
+    private PricingData _pricingData;
+
     private string expectedOrder;
 
-    public OrderSteps(ITestOutputHelper outputHelper, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, BOMDetailPage bomdetailPage)
+    public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage)
     {
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
       _orderHelper = orderHelper;
-      _outputHelper = outputHelper;
       _bomdetailPage = bomdetailPage;
       _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
+      _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
+      _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[1];
+      _pricingData = JsonConvert.DeserializeObject<List<PricingData>>(File.ReadAllText(@"TestData/PricingData.json"))[0];
+      _pickSuppliersPage = pickSuppliersPage;
     }
 
     [Then(@"BOM greater quantities are accurate")]
@@ -64,8 +70,7 @@ namespace sxui_e2e.Steps
     [Then(@"the error message is displayed")]
     public void ThenTheErrorMessageIsDisplayed()
     {
-      Messages message = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      Assert.Equal(message.InvalidQuantityMessage, _orderDetailPage.ReturnInvalidQuantityMessage());
+      Assert.Equal(_messages.InvalidQuantityMessage, _orderDetailPage.ReturnInvalidQuantityMessage());
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -89,23 +94,23 @@ namespace sxui_e2e.Steps
     [Then(@"the order is deleted")]
     public void ThenTheOrderIsDeleted()
     {
-      Messages message = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      Assert.Equal(message.NoDataMessage, _myOrdersPage.ReturnNoDataMessage());
+      Assert.Equal(_messages.NoDataMessage, _myOrdersPage.ReturnNoDataMessage());
     }
 
     [Then(@"the order is edited")]
     public void ThenTheOrderIsEdited()
     {
       var attributeValue = "value";
-      var OrderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[1];
       _orderDetailPage.ClickDeliveryDetailsTab();
-      Assert.Equal(OrderFieldsData.RequiredDate, _orderDetailPage.ReturnRequiredByDate(attributeValue));
-      Assert.Equal(OrderFieldsData.BillingCountry, _orderDetailPage.ReturnBillingCountry(attributeValue));
-      Assert.Equal(OrderFieldsData.BillingAddress1, _orderDetailPage.ReturnBillingAddress1(attributeValue));
-      Assert.Equal(OrderFieldsData.BillingAddress2, _orderDetailPage.ReturnBillingAddress2(attributeValue));
-      Assert.Equal(OrderFieldsData.BillingCity, _orderDetailPage.ReturnBillingCity(attributeValue));
-      Assert.Equal(OrderFieldsData.BillingState, _orderDetailPage.ReturnBillingState(attributeValue));
-      Assert.Equal(OrderFieldsData.BillingPostalCode, _orderDetailPage.ReturnBillingPostalCode(attributeValue));
+      Assert.Equal(_orderFieldsData.RequiredDate, _orderDetailPage.ReturnRequiredByDate(attributeValue));
+      Assert.Equal(_orderFieldsData.BillingCountry, _orderDetailPage.ReturnBillingCountry(attributeValue));
+      Assert.Equal(_orderFieldsData.BillingAddress1, _orderDetailPage.ReturnBillingAddress1(attributeValue));
+      Assert.Equal(_orderFieldsData.BillingAddress2, _orderDetailPage.ReturnBillingAddress2(attributeValue));
+      Assert.Equal(_orderFieldsData.BillingCity, _orderDetailPage.ReturnBillingCity(attributeValue));
+      Assert.Equal(_orderFieldsData.BillingState, _orderDetailPage.ReturnBillingState(attributeValue));
+      Assert.Equal(_orderFieldsData.BillingPostalCode, _orderDetailPage.ReturnBillingPostalCode(attributeValue));
+      Assert.Equal(_orderFieldsData.NewTotalCost, _orderDetailPage.ReturnTotalCost());
+      Assert.Equal(_orderFieldsData.NewTotalQuantity, _orderDetailPage.ReturnTotalQuantity());
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -114,6 +119,23 @@ namespace sxui_e2e.Steps
     {
       Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
       //_orderHelper.DeleteAllOrders();
+    }
+
+    [Then(@"the Pick Suppliers page loads")]
+    public void ThenThePickSuppliersPageLoads()
+    {
+      Assert.Equal(_pricingData.PickSuppliersHeader, _pickSuppliersPage.ReturnPageHeader());
+      Assert.Equal(_pricingData.PickSuppliersColumnName, _pickSuppliersPage.ReturnSupplierNameColumnHeader());
+      Assert.Equal(_pricingData.PickSuppliersColumnAddress, _pickSuppliersPage.ReturnSupplierAddressColumnHeader());
+
+      //_orderHelper.DeleteAllOrders();
+    }
+
+    [When(@"BOM pricing is initiated")]
+    public void WhenBOMPricingIsInitiated()
+    {
+      _orderHelper.CreateBOM();
+      _orderHelper.PickSuppliers("manual");
     }
 
     [When(@"the item quantity is negative")]
@@ -160,6 +182,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserDeletesAnItemFromAnOrder()
     {
       _orderHelper.EnterQuantity("15");
+      _orderDetailPage.ClickSaveButton();
       previousItemCount = _orderDetailPage.ReturnItemCount();
       _orderHelper.DeleteAnItem();
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
@@ -181,7 +204,6 @@ namespace sxui_e2e.Steps
       _orderHelper.SetupOrder("manual");
       _orderHelper.EnterQuantity("15");
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
-      _outputHelper.WriteLine("Expected Order = " + expectedOrder);
       _orderHelper.SaveAndReopenOrder(expectedOrder);
       _orderHelper.EditOrder();
       _orderHelper.SaveAndReopenOrder(expectedOrder);

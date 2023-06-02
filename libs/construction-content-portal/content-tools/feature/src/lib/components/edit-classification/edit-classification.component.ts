@@ -46,6 +46,10 @@ export class EditClassificationComponent implements OnInit {
     return e.row.data.isGroup ? false : true;
   }
 
+  public isEditIconDisabled(e) {
+    return e.row.data.status === ApprovalStatusEnum.PendingApproval ? true : false;
+  }
+
   public getStatusColorClass = (status: string) => {
     return 'edit-classification-' + status.replace(/\s/g, "").toLocaleLowerCase();
   }

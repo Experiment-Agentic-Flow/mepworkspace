@@ -21,7 +21,7 @@
       <div class="user-settings">
         <i class="ticons ticons-account_circle user-photo"></i>
         <div class="user-details">
-          <div class="user-name" title="{{userName$ | async}}" >
+          <div class="user-name" title="{{ userName$ | async }}">
             {{ userName$ | async }}
           </div>
           <div class="company-name">
@@ -40,15 +40,25 @@
 
       <div class="settings-menu">
         <ng-container *ngFor="let setting of userSettings$ | async">
-          <a
-            *ngIf="setting.isVisible"
-            id="{{ setting.id }}"
-            class="text-truncate"
-            [routerLink]="[setting.link]"
-            (click)="closeAllPopups()"
-          >
-            {{ setting.description }}
-          </a>
+          <div *ngIf="setting.isVisible">
+            <a
+              *ngIf="setting.link"
+              id="{{ setting.id }}"
+              class="text-truncate"
+              [routerLink]="[setting.link]"
+              (click)="closeAllPopups()"
+            >
+              {{ setting.description }}
+            </a>
+            <a
+              *ngIf="!setting.link && setting.onClick"
+              id="{{ setting.id }}"
+              class="text-truncate"
+              (click)="closeAllPopups(); setting.onClick()"
+            >
+              {{ setting.description }}
+            </a>
+          </div>
         </ng-container>
       </div>
 

@@ -11,6 +11,8 @@ export interface FinalPricingSheetTemplate {
   contentLanguage: RowTemplate;
   laborUnits: RowTemplate;
   measurementUnits: RowTemplate;
+  globalFinalMarkupsAndTotal: RowTemplate;
+  projectSubTotal: RowTemplate;
   totalLabourHours: RowTemplate;
   projectTotal: RowTemplate;
   finalTotalMarkup: RowTemplate;
@@ -24,11 +26,14 @@ export interface FinalPricingSheetTemplate {
   materialPricing_markup: RowTemplate;
   materialPricing_total: RowTemplate;
   labor: RowTemplate;
+  directLabour: RowTemplate;
   laborPricing_subtotal: RowTemplate;
   laborPricing_tax: RowTemplate;
   laborPricing_overhead: RowTemplate;
   laborPricing_markup: RowTemplate;
   laborPricing_total: RowTemplate;
+  indirectLabour: RowTemplate,
+  indirectLabourSubTotal: RowTemplate,
   equipment: RowTemplate;
   equipment_total: RowTemplate;
   equipment_subtotal: RowTemplate;

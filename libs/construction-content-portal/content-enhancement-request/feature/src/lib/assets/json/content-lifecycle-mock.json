@@ -36,7 +36,7 @@
         "disabledAfter": "-",
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
-        "status": "Not Approved"
+        "status": "Approved"
     },
     {
         "id": 4,
@@ -62,7 +62,7 @@
         "disabledAfter": "OFF",
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
-        "status": ""
+        "status": "Approved"
     },
     {
         "id": 6,
@@ -76,7 +76,7 @@
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
         "status": "Approved"
-    },    
+    },
     {
         "id": 7,
         "name": "Manufacturer 5",
@@ -88,7 +88,7 @@
         "disabledAfter": "-",
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
-        "status": "Not Approved"
+        "status": "Approved"
     },
     {
         "id": 8,
@@ -114,7 +114,7 @@
         "disabledAfter": "OFF",
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
-        "status": ""
+        "status": "Approved"
     },
     {
         "id": 10,
@@ -153,7 +153,7 @@
         "disabledAfter": "OFF",
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
-        "status": ""
+        "status": "Approved"
     },
     {
         "id": 13,
@@ -192,7 +192,7 @@
         "disabledAfter": "OFF",
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
-        "status": ""
+        "status": "Approved"
     },
     {
         "id": 16,
@@ -206,7 +206,7 @@
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
         "status": "Approved"
-    },    
+    },
     {
         "id": 17,
         "name": "Manufacturer 5",
@@ -218,7 +218,7 @@
         "disabledAfter": "-",
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
-        "status": "Not Approved"
+        "status": "Approved"
     },
     {
         "id": 18,
@@ -244,10 +244,270 @@
         "disabledAfter": "OFF",
         "submittedOn": "04/05/23",
         "submittedBy": "Jane Trimble",
-        "status": ""
+        "status": "Approved"
     },
     {
         "id": 20,
+        "name": "Manufacturer 4 > Product 3",
+        "softDeleteBefore": "-",
+        "softDeleteAfter": "-",
+        "discontinuedBefore": "OFF",
+        "discontinuedAfter": "ON",
+        "disabledBefore": "-",
+        "disabledAfter": "-",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 21,
+        "name": "Manufacturer 1",
+        "softDeleteBefore": "ON",
+        "softDeleteAfter": "OFF",
+        "discontinuedBefore": "-",
+        "discontinuedAfter": "-",
+        "disabledBefore": "OFF",
+        "disabledAfter": "ON",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 22,
+        "name": "Manufacturer 4 > Product 3",
+        "softDeleteBefore": "-",
+        "softDeleteAfter": "-",
+        "discontinuedBefore": "OFF",
+        "discontinuedAfter": "ON",
+        "disabledBefore": "-",
+        "disabledAfter": "-",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 23,
+        "name": "Manufacturer 5",
+        "softDeleteBefore": "OFF",
+        "softDeleteAfter": "ON",
+        "discontinuedBefore": "-",
+        "discontinuedAfter": "-",
+        "disabledBefore": "-",
+        "disabledAfter": "-",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 24,
+        "name": "Manufacturer 5 > Product 1 > Component 2",
+        "softDeleteBefore": "-",
+        "softDeleteAfter": "-",
+        "discontinuedBefore": "ON",
+        "discontinuedAfter": "OFF",
+        "disabledBefore": "ON",
+        "disabledAfter": "OFF",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 25,
+        "name": "Manufacturer 5 > Product 1 > Component 5",
+        "softDeleteBefore": "OFF",
+        "softDeleteAfter": "ON",
+        "discontinuedBefore": "ON",
+        "discontinuedAfter": "OFF",
+        "disabledBefore": "ON",
+        "disabledAfter": "OFF",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 26,
+        "name": "Manufacturer 1",
+        "softDeleteBefore": "ON",
+        "softDeleteAfter": "OFF",
+        "discontinuedBefore": "-",
+        "discontinuedAfter": "-",
+        "disabledBefore": "OFF",
+        "disabledAfter": "ON",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 27,
+        "name": "Manufacturer 5",
+        "softDeleteBefore": "OFF",
+        "softDeleteAfter": "ON",
+        "discontinuedBefore": "-",
+        "discontinuedAfter": "-",
+        "disabledBefore": "-",
+        "disabledAfter": "-",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 28,
+        "name": "Manufacturer 5 > Product 1 > Component 2",
+        "softDeleteBefore": "-",
+        "softDeleteAfter": "-",
+        "discontinuedBefore": "ON",
+        "discontinuedAfter": "OFF",
+        "disabledBefore": "ON",
+        "disabledAfter": "OFF",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 29,
+        "name": "Manufacturer 5 > Product 1 > Component 5",
+        "softDeleteBefore": "OFF",
+        "softDeleteAfter": "ON",
+        "discontinuedBefore": "ON",
+        "discontinuedAfter": "OFF",
+        "disabledBefore": "ON",
+        "disabledAfter": "OFF",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 30,
+        "name": "Manufacturer 4 > Product 3",
+        "softDeleteBefore": "-",
+        "softDeleteAfter": "-",
+        "discontinuedBefore": "OFF",
+        "discontinuedAfter": "ON",
+        "disabledBefore": "-",
+        "disabledAfter": "-",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 31,
+        "name": "Manufacturer 4 > Product 3",
+        "softDeleteBefore": "-",
+        "softDeleteAfter": "-",
+        "discontinuedBefore": "OFF",
+        "discontinuedAfter": "ON",
+        "disabledBefore": "-",
+        "disabledAfter": "-",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 32,
+        "name": "Manufacturer 5 > Product 1 > Component 5",
+        "softDeleteBefore": "OFF",
+        "softDeleteAfter": "ON",
+        "discontinuedBefore": "ON",
+        "discontinuedAfter": "OFF",
+        "disabledBefore": "ON",
+        "disabledAfter": "OFF",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 33,
+        "name": "Manufacturer 4 > Product 3",
+        "softDeleteBefore": "-",
+        "softDeleteAfter": "-",
+        "discontinuedBefore": "OFF",
+        "discontinuedAfter": "ON",
+        "disabledBefore": "-",
+        "disabledAfter": "-",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 34,
+        "name": "Manufacturer 4 > Product 3",
+        "softDeleteBefore": "-",
+        "softDeleteAfter": "-",
+        "discontinuedBefore": "OFF",
+        "discontinuedAfter": "ON",
+        "disabledBefore": "-",
+        "disabledAfter": "-",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 35,
+        "name": "Manufacturer 5 > Product 1 > Component 5",
+        "softDeleteBefore": "OFF",
+        "softDeleteAfter": "ON",
+        "discontinuedBefore": "ON",
+        "discontinuedAfter": "OFF",
+        "disabledBefore": "ON",
+        "disabledAfter": "OFF",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 36,
+        "name": "Manufacturer 1",
+        "softDeleteBefore": "ON",
+        "softDeleteAfter": "OFF",
+        "discontinuedBefore": "-",
+        "discontinuedAfter": "-",
+        "disabledBefore": "OFF",
+        "disabledAfter": "ON",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 37,
+        "name": "Manufacturer 5",
+        "softDeleteBefore": "OFF",
+        "softDeleteAfter": "ON",
+        "discontinuedBefore": "-",
+        "discontinuedAfter": "-",
+        "disabledBefore": "-",
+        "disabledAfter": "-",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 38,
+        "name": "Manufacturer 5 > Product 1 > Component 2",
+        "softDeleteBefore": "-",
+        "softDeleteAfter": "-",
+        "discontinuedBefore": "ON",
+        "discontinuedAfter": "OFF",
+        "disabledBefore": "ON",
+        "disabledAfter": "OFF",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 39,
+        "name": "Manufacturer 5 > Product 1 > Component 5",
+        "softDeleteBefore": "OFF",
+        "softDeleteAfter": "ON",
+        "discontinuedBefore": "ON",
+        "discontinuedAfter": "OFF",
+        "disabledBefore": "ON",
+        "disabledAfter": "OFF",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 40,
         "name": "Manufacturer 4 > Product 3",
         "softDeleteBefore": "-",
         "softDeleteAfter": "-",

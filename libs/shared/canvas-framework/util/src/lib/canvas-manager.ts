@@ -28,7 +28,12 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  Count,
+  QuickcountResultItem,
+  ResultsToDraw,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
@@ -601,13 +606,13 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean) {
+  async loadDrawing(drawing: Drawing) {
     if (!drawing) {
       return;
     }
 
     const backgroundSource = {
-      pdfPath: renderOnPdfCanvas ? drawing.pdfPath : undefined,
+      pdfPath: drawing.pdfPath,
       pngPath: drawing.pngPath,
       svgPath: drawing.imagePath,
       rotation: drawing.rotation || 0,
@@ -1977,6 +1982,51 @@ export class CanvasManager {
       }
     }
     ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  
+  /* istanbul ignore next */
+  drawQuickCountResults(results: { items: QuickcountResultItem[]; imageHeight: number }) {
+    const items = results.items;
+
+    const options: any = {};
+    options.groupId = ObjectUtils.generateGuid();
+    options.groupType = 'searchResults';
+    options.ordinal = 0;
+    options.customDescription = results.items[0].description;
+    options.version = ActiveCanvas.annotationVersion;
+    const resultsToSave = [];
+
+    for (let item of items) {
+      let x, y;
+      const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+      const canvasImageHeight = img.height * img.scaleY;
+
+      // canvas background image and the image used by quickcount use different DPI
+      // a factor is used to adjust the coordinates of quickcount result
+      const imageSizeRatio = canvasImageHeight / results.imageHeight;
+      x = ((item.boundbox[0] + item.boundbox[2]) / 2) * imageSizeRatio;
+      y = canvasImageHeight - ((item.boundbox[1] + item.boundbox[3]) / 2) * imageSizeRatio;
+
+      // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
+      const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
+
+      options.left = coords.x;
+      options.top = coords.y;
+      options.ordinal += 1;
+
+      // build a new shape and add to canvas for each object in results
+      const newShape = this.objectFactory.buildCircle(options, options.left, options.top) as any;
+      this.utilities.setObjectSpecialStyle(newShape);
+
+      //add them to an array and save it up
+      ActiveCanvas.canvas.add(newShape);
+      resultsToSave.push(newShape);
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
+
+    if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
   }
 
   drawSearchResults(results: ResultsToDraw) {

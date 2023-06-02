@@ -1,79 +1,23 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CanvasComponent } from './components/canvas/canvas.component';
-import { ToolbarComponent } from './components/toolbar/toolbar.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
-import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
-import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
-import {
-  DxDataGridModule,
-  DxColorBoxModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxPopupModule,
-  DxButtonModule,
-  DxDropDownBoxModule,
-  DxTreeViewModule,
-  DxTooltipModule,
-  DxContextMenuModule
-} from 'devextreme-angular';
-import { AngularSvgIconModule } from 'angular-svg-icon';
-import { FormsModule } from '@angular/forms';
-import { ToolsService } from './services/tools.service';
-import { TranslocoModule } from '@ngneat/transloco';
+import { NgModule } from '@angular/core';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+
 @NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxColorBoxModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxPopupModule,
-    DxButtonModule,
-    FormsModule,
-    DxDropDownBoxModule,
-    DxTreeViewModule,
-    DxTooltipModule,
-    DxContextMenuModule,
-    TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
-    AngularSvgIconModule.forRoot(),
-    NgxResizeObserverModule
-  ],
-  declarations: [
-    CanvasComponent,
-    ToolbarComponent,
-    ContextMenuComponent,
-    HoverPanelComponent,
-    NotificationPanelComponent,
-    SvgObjectsComponent,
-    PointStyleViewerComponent
-  ],
-  exports: [
-    CanvasComponent,
-    ToolbarComponent,
-    ContextMenuComponent,
-    HoverPanelComponent,
-    NotificationPanelComponent,
-    SvgObjectsComponent,
-    PointStyleViewerComponent
-  ],
-  providers:[
-    ToolsService,
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
+  declarations: [PointStyleViewerComponent],
+  exports: [PointStyleViewerComponent],
+  providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: featureScopeName,
-        loader: featureScopeLoader
+        loader: featureScopeLoader,
       },
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
 export class SharedCanvasFrameworkFeatureModule {}

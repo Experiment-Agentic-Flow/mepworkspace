@@ -416,6 +416,7 @@ export default class Calculate {
     }
     x += img.left;
 
+    // flip Y coord because for pattern search the origin of an image is bottom left (Y axis is inverted)
     const height = img.height * img.scaleY;
     let y = height - patternY / vectorRasterDpiRatio;
     if (img.originY === 'center') {

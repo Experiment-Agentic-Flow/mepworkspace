@@ -62,7 +62,7 @@ export const environment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
-  autocountURI: 'https://dev-services.trimbleplatform.ninja/autocount',
+  patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   // local URIs
   //projectURI: "http://localhost:2016/projects",
   // costLibraryURI: 'http://localhost:38035/costlibraries',
@@ -106,7 +106,6 @@ export const environment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     measurementSummary: false,
-    renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,

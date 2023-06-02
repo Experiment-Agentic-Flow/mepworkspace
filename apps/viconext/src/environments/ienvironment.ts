@@ -1,3 +1,4 @@
+import { LicenseV4Using } from "@hcworkspace/shared/platform/mep-license/model";
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -12,9 +13,11 @@ export interface IEnvironment {
   readonly logoutUrl: string;
   readonly type: string;
   readonly aptrinsicKey: string;
-  featureFlagURI: string;
-  VicoNext_Access: string;
+  readonly featureFlagURI: string;
+  readonly VicoNext_Access: string;
+  readonly applicationId : string;
 }
+
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
@@ -31,4 +34,5 @@ export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey=null;
   featureFlagURI = null;
   VicoNext_Access = null;
+ applicationId = null;
 }
