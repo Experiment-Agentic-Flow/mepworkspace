@@ -220,6 +220,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }
       this.mepTree.treeView.instance.expandItem(event.itemData.standardId);
       this.selectedStandardItem = event.itemData;
+      this.selectedPressureClassItem = null;
       this.hvacStandardsFacade.loadStandard(event.itemData.standardId);
       this.hvacStandardsFacade.setSelectedStandard(event.itemData.standardId);
     }
@@ -231,6 +232,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }
       this.selectedPressureClassItem = event.itemData;
       this.hvacStandardsFacade.setSelectedPressureClass(event.itemData.pressureClassId);
+      this.selectedStandardItem = null;
       this.breadcrumbs = [...this.defaultBreadcrumbs,
       {
         id: event.node.parent.key,
