@@ -6,4 +6,3 @@ export const itemTypeUpdated = createAction('[Quantity Takeoff Manager] Item Typ
 export const clearItemType = createAction('[Quantity Takeoff Manager] Clear ItemType');
 
 export const takeoffManagerLoadedSuccess = createAction('[Quantity Takeoff Manager] Takeoff Manager Loaded Success');
-export const resetIsTakeoffManagerLoaded = createAction('[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded');
