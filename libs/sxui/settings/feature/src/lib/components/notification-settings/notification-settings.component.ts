@@ -6,8 +6,8 @@ import { CorrespondenceGrid, ForceOption, ProcessingOption } from '@hcworkspace/
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { ConfirmationPopupService } from '../../services/confirmation-popup.service';
 import { take } from 'rxjs/operators';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-notification-settings',
@@ -28,7 +28,7 @@ export class NotificationSettingsComponent implements OnInit, OnDestroy {
   @ViewChild('forceOptionView') forceOptionView: DxTreeViewComponent;
   private readonly translationBaseSelector = 'settings.settings';
 
-  constructor(private translocoService: TranslocoService, private toastService: MepToastService, private confirmationPopupService: ConfirmationPopupService) {
+  constructor(private translocoService: TranslocoService, private toastService: MepToastService, private dialogService: MepDialogService) {
     this.loadCorrespondenceGrid();
   }
 
@@ -48,7 +48,7 @@ export class NotificationSettingsComponent implements OnInit, OnDestroy {
   }
 
   onCancelBtnClick() {
-    const result = this.confirmationPopupService.showConfirmationDialog();
+    const result = this.dialogService.cancelWarningConfirmation();
     result.afterClosed$.pipe(take(1)).subscribe((dialogResult) => {
       if (dialogResult) {
         this.onConfirmReset();
