@@ -1,17 +1,16 @@
-<div *transloco="let t; read: translationBaseSelector">
-  <div class="content-life-cycle-grid">
-    <div></div>
-    <dx-data-grid 
-      keyExpr="id" 
-      id="contentLifeCycleGrid" 
-      [dataSource]="contentLifeCycleRequestData"
-      [rowAlternationEnabled]="false" 
-      [showBorders]="true" 
-      [showRowLines]="true" 
-      [showColumnLines]="true"
-      >
-
-      <dxo-toolbar>
+ <div class="content-life-cycle-grid" *transloco="let t; read: translationBaseSelector">
+   <dx-data-grid 
+     id="contentLifeCycleGrid" 
+     [dataSource]="contentLifeCycleRequestData"
+     [remoteOperations]="false"
+     [allowColumnReordering]="false" 
+     [rowAlternationEnabled]="false" 
+     [showBorders]="true" 
+     [showRowLines]="true" 
+     [showColumnLines]="true"
+     [hoverStateEnabled]="true"
+     >
+     <dxo-toolbar>
         <dxi-item location="before">
           <p class="header-name">{{ t('contentLifecycle') }}</p>
         </dxi-item>
@@ -44,78 +43,79 @@
           >
           </dx-button>
         </dxi-item>
-      </dxo-toolbar>
+     </dxo-toolbar>
+     <dxo-scrolling mode="infinite"></dxo-scrolling>  
 
-      <dxi-column caption="{{ t('mfrProductComponent') }}" dataField="name" [minWidth]="350">
-      </dxi-column>
+     <dxi-column caption="{{ t('mfrProductComponent') }}" dataField="name" [minWidth]="350">
+     </dxi-column>
 
-      <dxi-column caption="{{ t('softDelete') }}" [allowSorting]="false" [allowHeaderFiltering]="false" >
+     <dxi-column caption="{{ t('softDelete') }}" [allowSorting]="false" [allowHeaderFiltering]="false" >
         <dxi-column caption="{{ t('before') }}" dataField="softDeleteBefore" [width]="70" [allowSorting]="false" cellTemplate="softDeleteBeforeCellTemplate">
         </dxi-column>
         <dxi-column caption="{{ t('after') }}" dataField="softDeleteAfter" [width]="70" [allowSorting]="false" cellTemplate="softDeleteAfterCellTemplate">
         </dxi-column>
-      </dxi-column>
+     </dxi-column>
 
-      <dxi-column caption="{{ t('discontinued') }}" [allowSorting]="false" [allowHeaderFiltering]="false">
+     <dxi-column caption="{{ t('discontinued') }}" [allowSorting]="false" [allowHeaderFiltering]="false">
         <dxi-column caption="{{ t('before') }}" dataField="discontinuedBefore" [width]="70" [allowSorting]="false" cellTemplate="discontinuedBeforeCellTemplate">
         </dxi-column>
         <dxi-column caption="{{ t('after') }}" dataField="discontinuedAfter" [width]="70" [allowSorting]="false" cellTemplate="discontinuedAfterCellTemplate">
         </dxi-column>
-      </dxi-column>
+     </dxi-column>
 
-      <dxi-column caption="{{ t('disabled') }}" [allowSorting]="false" [allowHeaderFiltering]="false">
+     <dxi-column caption="{{ t('disabled') }}" [allowSorting]="false" [allowHeaderFiltering]="false">
         <dxi-column caption="{{ t('before') }}" dataField="disabledBefore" [width]="70" [allowSorting]="false" cellTemplate="disabledBeforeCellTemplate">
         </dxi-column>
         <dxi-column caption="{{ t('after') }}" dataField="disabledAfter" [width]="70" [allowSorting]="false" cellTemplate="disabledAfterCellTemplate">
         </dxi-column>
-      </dxi-column>
+     </dxi-column>
 
-      <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" [width]="165" dataType="date">
-      </dxi-column>
+     <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" [width]="165" dataType="date">
+     </dxi-column>
 
-      <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy" [width]="165">
-      </dxi-column>
+     <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy" [width]="165">
+     </dxi-column>
 
-      <dxi-column caption="{{ t('status') }}" dataField="status" [width]="170" cellTemplate="statusCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false">
-      </dxi-column>
+     <dxi-column caption="{{ t('status') }}" dataField="status" [width]="170" cellTemplate="statusCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false">
+     </dxi-column>
 
-      <div *dxTemplate="let cell of 'softDeleteBeforeCellTemplate'" class="before-cell">
+     <div *dxTemplate="let cell of 'softDeleteBeforeCellTemplate'" class="before-cell">
       <div [ngClass]="getBeforeAfterClass(cell.data.softDeleteBefore)">
         {{cell.data.softDeleteBefore}}
       </div>
-      </div>
+     </div>
 
-      <div *dxTemplate="let cell of 'softDeleteAfterCellTemplate'" class="after-cell">
+     <div *dxTemplate="let cell of 'softDeleteAfterCellTemplate'" class="after-cell">
         <div [ngClass]="getBeforeAfterClass(cell.data.softDeleteAfter)">
         {{cell.data.softDeleteAfter}}
         </div>
-      </div>
-    
-      <div *dxTemplate="let cell of 'discontinuedBeforeCellTemplate'" class="before-cell">
+     </div>
+   
+     <div *dxTemplate="let cell of 'discontinuedBeforeCellTemplate'" class="before-cell">
         <div [ngClass]="getBeforeAfterClass(cell.data.discontinuedBefore)">
           {{cell.data.discontinuedBefore}}
         </div>
-      </div>
+     </div>
 
-      <div *dxTemplate="let cell of 'discontinuedAfterCellTemplate'" class="after-cell">
+     <div *dxTemplate="let cell of 'discontinuedAfterCellTemplate'" class="after-cell">
         <div [ngClass]="getBeforeAfterClass(cell.data.discontinuedAfter)">
           {{cell.data.discontinuedAfter}}
         </div>
-      </div>
+     </div>
 
-      <div *dxTemplate="let cell of 'disabledBeforeCellTemplate'" class="before-cell">
+     <div *dxTemplate="let cell of 'disabledBeforeCellTemplate'" class="before-cell">
         <div [ngClass]="getBeforeAfterClass(cell.data.disabledBefore)">
           {{cell.data.disabledBefore}}
         </div>
-      </div>
+     </div>
 
-      <div *dxTemplate="let cell of 'disabledAfterCellTemplate'" class="after-cell">
+     <div *dxTemplate="let cell of 'disabledAfterCellTemplate'" class="after-cell">
         <div [ngClass]="getBeforeAfterClass(cell.data.disabledAfter)">
           {{cell.data.disabledAfter}}
         </div>
-      </div>
-
-      <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
+     </div>
+     
+     <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
         <div class="showBordersRows">
           <div class="close-div">
             <button [ngClass]="getNotApprovedStatusClass(cell.data.status)" 
@@ -131,7 +131,6 @@
           </div>
           
         </div>
-      </div>
-    </dx-data-grid>
-  </div>
-</div>
+     </div>
+   </dx-data-grid>
+ </div>
