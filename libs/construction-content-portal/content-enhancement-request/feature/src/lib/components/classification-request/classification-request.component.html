@@ -34,9 +34,9 @@
           [hoverStateEnabled]="true"
         >      
           <dxo-scrolling mode="infinite"></dxo-scrolling>  
-          <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('componentGroupBefore') }}" dataField="before" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('componentGroupAfter') }}" dataField="after" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('componentGroupBefore') }}" dataField="before" cellTemplate="beforeCellTemplate" [width]="250" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('componentGroupAfter') }}" dataField="after" cellTemplate="afterCellTemplate" [width]="250" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
@@ -82,11 +82,11 @@
           [hoverStateEnabled]="true"
         >    
           <dxo-scrolling mode="infinite"></dxo-scrolling>  
-          <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('productBefore') }}" dataField="productBefore" cellTemplate="productBeforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('productAfter') }}" dataField="productAfter" cellTemplate="productAfterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('parentComponentBefore') }}" dataField="parentBefore" cellTemplate="parentBeforeCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('parentComponentAfter') }}" dataField="parentAfter" cellTemplate="parentAfterCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('productBefore') }}" dataField="productBefore" cellTemplate="productBeforeCellTemplate" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('productAfter') }}" dataField="productAfter" cellTemplate="productAfterCellTemplate" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('parentComponentBefore') }}" dataField="parentBefore" cellTemplate="parentBeforeCellTemplate" [width]="265" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('parentComponentAfter') }}" dataField="parentAfter" cellTemplate="parentAfterCellTemplate" [width]="260" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
@@ -142,11 +142,11 @@
           [hoverStateEnabled]="true"
         >    
           <dxo-scrolling mode="infinite"></dxo-scrolling>  
-          <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('productBefore') }}" dataField="productBefore" cellTemplate="productBeforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('productAfter') }}" dataField="productAfter" cellTemplate="productAfterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('parentProductBefore') }}" dataField="parentBefore" cellTemplate="parentBeforeCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ t('parentProductAfter') }}" dataField="parentAfter" cellTemplate="parentAfterCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('productBefore') }}" dataField="productBefore" cellTemplate="productBeforeCellTemplate" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('productAfter') }}" dataField="productAfter" cellTemplate="productAfterCellTemplate" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('parentProductBefore') }}" dataField="parentBefore" cellTemplate="parentBeforeCellTemplate" [width]="265" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('parentProductAfter') }}" dataField="parentAfter" cellTemplate="parentAfterCellTemplate" [width]="260" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>

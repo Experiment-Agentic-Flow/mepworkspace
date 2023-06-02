@@ -36,25 +36,16 @@
   }
 
   .dx-template-wrapper {
-    height: 100%;
+    height: 101%;
     line-height: 30px !important;
-
-    .showBordersRowsText {
+    .showBordersRowsText{
       margin-left: 16px;
     }
-
     .showBordersRows {
-      display: inline-flex;
-      width: 100%;
-      justify-content: space-evenly;
-
-      .close-div {
-        width: 35%;
-      }
-
-      .check-div {
-        width: 35%;
-      }
+      border-top: 1px solid #CBCDD6;
+      margin-left: -16px;
+      width: 120%;
+      height: 34px;
     }
   }
 
@@ -96,15 +87,14 @@
 
   .approval-status {
     text-align: center;
-
     .modus-icons {
       font-size: 20px;
       top: 0px;
       left: -5px;
       line-height: 20px;
     }
-
     .close-icon {
+      margin-left: -16px;
       margin-top: 5px;
       color: $col_gray_11;
     }
@@ -112,26 +102,26 @@
     .check-icon {
       margin-top: 5px;
       color: $col_gray_11;
-      margin-right: -9px;
+      margin-left: 23px;
     }
 
     .close-icon-reject {
       margin-top: 5px;
-      height: 24px;
+      height: 22px;
       width: 22px;
       color: $col_red_1;
       background: $col_red_pale;
       border-radius: 4px;
-      margin-left: -9px;
     }
 
     .check-icon-approve {
       margin-top: 5px;
       color: $col_green_1;
-      height: 24px;
+      height: 22px;
       width: 22px;
       background: $col_green_pale;
       border-radius: 4px;
+      margin-left: 10px;
     }
 
     button {
@@ -140,6 +130,7 @@
       background: none;
     }
   }
+
 
   .dx-datagrid-text-content {
     font-family: 'Open Sans';

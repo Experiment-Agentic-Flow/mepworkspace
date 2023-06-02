@@ -33,7 +33,7 @@ export class SearchEditComponent implements OnInit {
     this.contentToolsFacade.isRowClicked$.subscribe((res) => {
       this.editProductName = res.productName;
     });
-    this.currentSearchEdit = editComponentData;
+    this.currentSearchEdit = JSON.parse(JSON.stringify(editComponentData));
     this.activeFormData = this.currentSearchEdit[this.activeTab.toLowerCase()];
   }
 
@@ -70,6 +70,7 @@ export class SearchEditComponent implements OnInit {
             text: this.translocoService.translate(`contentTools.discard`),
             elementAttr: { class: 'modal-blue-button' },
             onClick: () => {
+              this.currentSearchEdit = JSON.parse(JSON.stringify(editComponentData));
               this.isEditMode = false;
               return true;
             },

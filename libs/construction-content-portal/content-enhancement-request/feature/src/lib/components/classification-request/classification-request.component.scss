@@ -47,6 +47,15 @@
 :host ::ng-deep .classification-request-grid {
   padding: 0 2px;
 
+  .dx-toolbar-items-container {
+    background-color: $col_gray_12;
+  }
+
+  .dx-datagrid-header-panel {
+    padding-top: 10px;
+    background-color: $col_gray_12;
+  }
+
   .dx-template-wrapper {
     height: 101%;
     line-height: 30px !important;
@@ -179,7 +188,7 @@
   }
 
   .dx-column-indicators {
-    padding: 14px 17px 0px 0px !important;
+    padding: 10px 15px 0px 0px !important;
     float: right;
   }
 
@@ -211,6 +220,10 @@
 
   .dx-toolbar .dx-toolbar-items-container {
     background: #F5F5F5 !important;
+  }
+
+  .dx-row.dx-header-row td div.dx-datagrid-text-content{
+    background-color: $col_gray_12;
   }
 }
 
