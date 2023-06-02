@@ -96,11 +96,10 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
   ngAfterViewInit() {
     this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
       .pipe(
-        filter((loaded) => !loaded),
+        filter((loaded) => loaded),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.refreshGrid();
         this.setUpColumnsByRowsItemType();
       });
   }
