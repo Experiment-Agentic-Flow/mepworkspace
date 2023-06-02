@@ -65,7 +65,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyTakeoffAction.assemblyItemHowManyChanged, (state, action) => ({
     ...state,
     assemblyItems: state.assemblyItems.map((item) => {
-      if (item.itemId == action.itemId) {
+      if (item.itemId == action.itemId && item.measureType == ItemMeasureType.Count) {
         return {
           ...item,
           quantity: action.count,
@@ -73,13 +73,25 @@ export const assemblyTakeoffReducer = createReducer(
           quantityManuallyChanged: true,
         };
       }
+      else if (item.itemId == action.itemId && item.measureType == ItemMeasureType.Length) {
+        let totalQuantity = 0;
+        if(item.assemblyItemFrequency > 0) {
+          totalQuantity = (action.count * state.assemblyLength) / item.assemblyItemFrequency;
+        }
+        return {
+          ...item,
+          quantity: action.count,
+          totalQuantity: totalQuantity,
+          quantityManuallyChanged: true,
+        };    
+      }   
       return { ...item };      
     }),
   })),
   on(AssemblyTakeoffAction.assemblyItemHowOftenChanged, (state, action) => ({
     ...state,
-    assemblyItems: state.assemblyItems.map((item) => {
-      if (item.itemId == action.itemId) {
+    assemblyItems: state.assemblyItems.map((item) => {     
+      if (item.itemId == action.itemId && item.measureType == ItemMeasureType.Length) {
         let totalQuantity = 0;
         if (action.frequency > 0) {
           totalQuantity = (item.quantity * state.assemblyLength) / action.frequency;
@@ -88,7 +100,14 @@ export const assemblyTakeoffReducer = createReducer(
           ...item,
           assemblyItemFrequency: action.frequency,
           totalQuantity: totalQuantity,
-          assemblyItemFrequencyManuallyChanged: true,          
+          assemblyItemFrequencyManuallyChanged: true,      
+        };
+      }
+      else if (item.itemId == action.itemId && item.measureType == ItemMeasureType.Count) {
+        return {
+          ...item,
+          assemblyItemFrequency: action.frequency,
+          assemblyItemFrequencyManuallyChanged: true,
         };
       }
       return { ...item };
