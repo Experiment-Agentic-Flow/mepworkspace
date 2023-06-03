@@ -21,7 +21,7 @@ describe('QuantityTakeoffDataAccessStateService', () => {
     })
   );
 
-  it('should set accessToken$ with then token$ from MepAuthenticateFacade', () => {
+  it('should set accessToken$ with the token$ from MepAuthenticateFacade', () => {
     const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('token');
 
