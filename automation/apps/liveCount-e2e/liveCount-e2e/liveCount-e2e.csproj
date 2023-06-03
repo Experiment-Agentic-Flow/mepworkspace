@@ -76,6 +76,9 @@
     <Compile Update="TestData\DrawingStatus\DrawingStatus.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\FreehandHighlighter\Common.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\LineHighlighter\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -328,6 +331,9 @@
     <None Update="TestData\DrawingStatus\DrawingStatus.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\FreehandHighlighter\Common.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\LineHighlighter\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -543,6 +549,9 @@
   <ItemGroup>
     <Folder Include="Features\Annotations\AutoCount\RepeatPrimaryAutoCountSearch\" />
     <Folder Include="Features\Annotations\Dimension\Modify\" />
+    <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
+    <Folder Include="Features\Annotations\FreehandHighlighter\CopyPaste\" />
+    <Folder Include="Features\Annotations\FreehandHighlighter\Delete\" />
     <Folder Include="Features\Annotations\LineHighlighter\Basic Draw\" />
     <Folder Include="Features\Annotations\LineHighlighter\Delete\" />
     <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
