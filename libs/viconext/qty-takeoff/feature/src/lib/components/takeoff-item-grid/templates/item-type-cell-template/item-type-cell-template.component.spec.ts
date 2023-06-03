@@ -11,16 +11,14 @@ describe('ItemTypeCellTemplateComponent', () => {
   let fixture: ComponentFixture<ItemTypeCellTemplateComponent>;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-    getUpdatedItemType$: of("manual"),
-    selectedRowItem$: of({id: '1', itemDescription: 'item', itemType: 'cable'})
+    getUpdatedItemType$: of(1),
+    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 1 }),
   });
-  
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [
-      { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
-      ]
+      providers: [{ provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade }],
     }).compileComponents();
   }));
 
@@ -48,11 +46,11 @@ describe('ItemTypeCellTemplateComponent', () => {
     expect(result).toEqual(cellLookupData);
   });
 
-  it('should update state on Item manager itemType Change',()=>{
+  it('should update state on Item manager itemType Change', () => {
     createComponent();
-   
-    let facadeSpy = spyOn(takeoffManagerFacade,'itemTypeUpdated');
-    component.itemTypeChanged({value: 'cable'});
-    expect(facadeSpy).toHaveBeenCalledWith('cable');
-  })
+
+    let facadeSpy = spyOn(takeoffManagerFacade, 'itemTypeUpdated');
+    component.itemTypeChanged({ value: 1 });
+    expect(facadeSpy).toHaveBeenCalledWith(1);
+  });
 });
