@@ -27,9 +27,14 @@ describe('Estimate Line Item Mapper', () => {
       measureType: 'count',
     };
 
+    const drawing = <any>{
+      id: "draw_123",
+      name: "Test Drawing",
+    }
+
     const partialLineItem = { } 
 
-    expect(estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff,partialLineItem)).toEqual(
+    expect(estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, "EST_1234", partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: "123456",
         catalog: 'catalog',
@@ -44,6 +49,9 @@ describe('Estimate Line Item Mapper', () => {
         priceQuantity: 2.5,
         unitPrice: 3.89,
         discountMultiplier: 1,
+        drawingId: "draw_123",
+        drawingName: "Test Drawing",
+        estimateId: "EST_1234"
       })
     );
   });
@@ -69,10 +77,15 @@ describe('Estimate Line Item Mapper', () => {
       measureType: 'length',
     };
 
+    const drawing = <any>{
+      id: "draw_123",
+      name: "Test Drawing",
+    }
+
     const partialLineItem = {} 
 
 
-    expect(estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, partialLineItem)).toEqual(
+    expect(estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, "EST_1234", partialLineItem)).toEqual(
       jasmine.objectContaining({
         catalog: 'catalog',
         catalogNumber: 'catalog-number-1',
@@ -86,6 +99,9 @@ describe('Estimate Line Item Mapper', () => {
         priceQuantity: 2.5,
         unitPrice: 3.89,
         discountMultiplier: 1,
+        drawingId: "draw_123",
+        drawingName: "Test Drawing",
+        estimateId: "EST_1234"
       })
     );
   });
@@ -114,6 +130,11 @@ describe('Estimate Line Item Mapper', () => {
       length: 10
     };
 
+    const drawing = <any>{
+      id: "draw_123",
+      name: "Test Drawing",
+    }
+
     const partialLineItem = <any>{
       isAssembly: true,
       children: [
@@ -138,7 +159,7 @@ describe('Estimate Line Item Mapper', () => {
       ]
     } 
 
-    expect(estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff,partialLineItem)).toEqual(
+    expect(estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, "EST_1234", partialLineItem)).toEqual(
       jasmine.objectContaining({
         id: "123456",
         catalog: 'catalog',
@@ -155,8 +176,11 @@ describe('Estimate Line Item Mapper', () => {
         discountMultiplier: 1,
         assemblyCount: 2,
         assemblyLength: 10,
+        drawingId: "draw_123",
+        drawingName: "Test Drawing",
+        estimateId: "EST_1234",
         children: [
-          {
+          jasmine.objectContaining({
             itemId: "1234",
             itemDescription: "Child1",
             catalog:  "Assemblies",  
@@ -182,7 +206,10 @@ describe('Estimate Line Item Mapper', () => {
             materialName: 'copper',
             totalQuantity: 11,
             manufacturerName: "Trimble Generic",
-          }
+            drawingId: "draw_123",
+            drawingName: "Test Drawing",
+            estimateId: "EST_1234"
+          })
         ]
       })
     );

@@ -39,14 +39,15 @@ export class GenerateLineItemOrchestratorEffects {
           this.sharedTakeoffFacade.activeTakeoff$,
           this.stateService.currentAnnotation$,
           this.stateService.selectedDrawing$,
+          this.stateService.selectedEstimateId$,
           this.stateService.selectedNodesExtended$,
           this.automaticFittingsFacade.isFittingGenerationEnabled$
         ).pipe(
-          map(([activeTakeoff, annotationGroup, drawing, selectedNodesExtended,isAutoFittingsEnabled]) => {  
+          map(([activeTakeoff, annotationGroup, drawing, estimateId ,selectedNodesExtended,isAutoFittingsEnabled]) => {  
 
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
-              ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, action.estimateLineItem),
+              ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
               annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined          
             };
 
