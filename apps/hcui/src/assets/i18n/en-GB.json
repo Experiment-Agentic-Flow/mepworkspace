@@ -1333,6 +1333,7 @@
       "totalLaborHours": "Total Labour Hours",
       "totalDirectLabourHours": "Total Direct Labour Hours",
       "projectTotal": "Estimate Total",
+      "calculatedCrewRate": "Direct Labour Rate (Calculated Crew Rate)",
       "globalFinalMarkupsAndTotal": "Global Final Markups and Project Total",
       "projectSubTotal": "Project Sub-Total",
       "finalTotalMarkup": "Final Total Markups and Taxes",
