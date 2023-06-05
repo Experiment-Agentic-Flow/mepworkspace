@@ -72,8 +72,8 @@ export class IdentityService {
     this.userService.getUserProfile(environment.appId, res.uuid).subscribe(
       (user: UserViewModel) => {
         this.stateService.setCurrentUser(user);
-        this.incrementLoginCountAndDateForUser(user);
         this.licenseCheck();
+        this.incrementLoginCountAndDateForUser(user);
         this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
         this.stateService.effectiveChildCustomer, true);
       },
