@@ -63,8 +63,6 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
     this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
       this.newlyAddedTakeoffItem = newTakeoffItem;
-
-      //this.quantityTakeoffFacade.commitSuccess(mockItem);
     });
   }
 
