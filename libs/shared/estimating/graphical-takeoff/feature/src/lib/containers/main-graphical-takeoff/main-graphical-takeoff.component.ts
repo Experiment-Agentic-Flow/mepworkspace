@@ -69,16 +69,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import {
-  distinctUntilChanged,
-  filter,
-  map,
-  pairwise,
-  skip,
-  take,
-  takeUntil,
-  withLatestFrom
-} from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, pairwise, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -89,7 +80,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -1215,7 +1205,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.annotationsFacade.clearSelectedAnnotations();
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
-        if(this.selectedTakeoffTool.id === this.toolsProvider.autoCount.id) {
+        if (event.data.source === PatternSearchSource.AutoCount) {
           const url = this.activeDrawing?.pngPath;
           this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
           this.isAutoCountSearchPatternVisibleSubject.next(true);
@@ -1503,6 +1493,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     const autoCountSearchTool = this.toolsProvider.autoCountSearch;
+    autoCountSearchTool.tool.source = PatternSearchSource.AutoCount;
 
     if (secondarySearchArea) {
       autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
@@ -1886,4 +1877,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onShown() {
     this.isAutoCountSearchPopupShown = true;
   }
+  
+}
+
+export enum PatternSearchSource {
+  AutoCount,
 }

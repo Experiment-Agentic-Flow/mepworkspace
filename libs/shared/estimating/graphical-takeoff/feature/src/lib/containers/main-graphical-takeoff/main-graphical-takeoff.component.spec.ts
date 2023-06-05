@@ -114,7 +114,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { ToolsService } from '../../services/tools.service';
-import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { MainGraphicalTakeoffComponent, PatternSearchSource } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -1098,16 +1098,24 @@ describe('MainGraphicalTakeoffComponent', () => {
       describe('activateAutoCountTool', () => {
         it('should call setActiveCommand with the Auto Count tool', () => {
           const setActiveCommandSpy = spyOn(component, 'processCommand');
-          const autoCountSearchTool = toolsProvider.autoCountSearch;
   
           component.activateAutoCountTool();
+          
+          const processCommandArgs = setActiveCommandSpy.calls.mostRecent().args[0];
+          expect(processCommandArgs.id).toEqual(toolsProvider.autoCountSearch.id);
+        });
+
+        it('should set the tool source property as auto count', () => {
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+          
+          component.activateAutoCountTool();
   
-          expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+          const processCommandArgs = setActiveCommandSpy.calls.mostRecent().args[0];
+          expect(processCommandArgs.tool.source).toEqual(PatternSearchSource.AutoCount);
         });
   
         it('should set secondarySearchArea property on auto count tool', () => {
           const setActiveCommandSpy = spyOn(component, 'processCommand');
-          const autoCountSearchTool = toolsProvider.autoCountSearch;
   
           const secondarySearchArea: SecondarySearchArea = {
             centerX: 10,
@@ -1119,9 +1127,9 @@ describe('MainGraphicalTakeoffComponent', () => {
           };
   
           component.activateAutoCountTool(secondarySearchArea);
-          autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
-  
-          expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+
+          const processCommandArgs = setActiveCommandSpy.calls.mostRecent().args[0];
+          expect(processCommandArgs.tool.secondarySearchArea).toEqual(secondarySearchArea);
         });
   
         it('should remove review annotations if review on drawing is in progress', () => {
@@ -1493,10 +1501,10 @@ describe('MainGraphicalTakeoffComponent', () => {
   
           component.onNotifyUser({
             name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-            data: { ...area },
+            data: { ...area, source: PatternSearchSource.AutoCount },
           } as CanvasCallback);
   
-          expect(popup.init).toHaveBeenCalledWith('test-url', { ...area }, 90);
+          expect(popup.init).toHaveBeenCalledWith('test-url', jasmine.objectContaining({ ...area }), 90);
         });
   
         it('should display autocount search popup for the active drawing', (done) => {
@@ -1510,7 +1518,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   
           component.onNotifyUser({
             name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-            data: { ...area },
+            data: { ...area, source: PatternSearchSource.AutoCount },
           } as CanvasCallback);
   
           component.isAutoCountSearchPatternVisible$.subscribe((value) => {
