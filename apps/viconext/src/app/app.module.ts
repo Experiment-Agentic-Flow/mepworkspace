@@ -29,7 +29,7 @@ import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcwork
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { ViconextQtyTakeoffFeatureModule } from '@hcworkspace/viconext/qty-takeoff/feature';
+import { StateService as QuantityTakeoffFeatureStateServiceInterface, ViconextQtyTakeoffFeatureModule } from '@hcworkspace/viconext/qty-takeoff/feature';
 import { StateService as QuantityTakeoffDataAccessStateServiceInterface, ViconextQtyTakeoffDataAccessModule } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -112,6 +112,7 @@ import { SharedAutocountFeatureStateService } from './module-services/shared-aut
 import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedQuickcountFeatureStateService } from './module-services/shared-quickcount-feature-state.service';
 import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
+import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 @NgModule({
   declarations: [AppComponent],
@@ -224,6 +225,7 @@ import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config'
     },
     { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
+    { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
   ],
   bootstrap: [AppComponent],
 })

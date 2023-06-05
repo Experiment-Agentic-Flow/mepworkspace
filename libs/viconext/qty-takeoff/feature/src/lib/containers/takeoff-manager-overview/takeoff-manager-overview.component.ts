@@ -6,10 +6,11 @@ import {
   QuantityTakeoffService,
   RequestOptions,
 } from '@hcworkspace/viconext/qty-takeoff/data-access';
-import { take } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
+import { StateService } from '../../application-services/state.service';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-takeoff-manager-overview',
@@ -20,25 +21,37 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   newlyAddedTakeoffItem: QuantityTakeoffItem;
   takeoffItems: DataSource;
   filter: FilterOptions;
-  mockSelectedEstimateId = '094c1af3-93f6-4f3b-9b00-e88e7e0f111a'; // hardcode for now
   isAddTakeoffItemSliderOpened = false;
+  private unsubscribe = new Subject();
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffService: QuantityTakeoffService,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+    private stateService: StateService
   ) {
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
   }
 
   ngOnInit(): void {
-    this.filter = {
-      estimateId: this.mockSelectedEstimateId,
-    };
-    const requestOptions: RequestOptions = {
-      filterOptions: this.filter,
-    };
-    this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
+    this.stateService.selectedEstimateId$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((selectedEstimateId) => selectedEstimateId != null)
+      )
+      .subscribe((selectedEstimateId) => {
+        this.filter = {
+          estimateId: selectedEstimateId,
+        };
+        const requestOptions: RequestOptions = {
+          filterOptions: this.filter,
+        };
+        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
+      });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
   }
 
   onAddTakeoffButtonClick() {
