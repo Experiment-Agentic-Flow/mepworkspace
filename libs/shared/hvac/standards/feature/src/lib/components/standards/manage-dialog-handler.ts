@@ -159,7 +159,12 @@ export class ManageDialogHandler {
 
   createPressure(pressureName: string): void {
     const newPressureClass: PressureClass = { name: pressureName, pressureClassId: null };
-    const updateStandardRequest: UpdateStandardRequest = { name: this.selectedStandardItem.name, pressureClasses: [...this.selectedStandardItem.pressureClasses, newPressureClass] };
+    const updateStandardRequest: UpdateStandardRequest = {
+      name: this.selectedStandardItem.name, pressureClasses: [
+        ...this.selectedStandardItem.pressureClasses,
+        newPressureClass
+      ]
+    };
     console.log('createPressure', updateStandardRequest);
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, updateStandardRequest);
   }
