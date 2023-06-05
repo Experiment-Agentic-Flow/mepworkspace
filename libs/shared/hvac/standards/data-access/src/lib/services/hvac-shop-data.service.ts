@@ -144,6 +144,7 @@ export class HvacShopDataService {
     const standard = this.standards.find(standard => standard.standardId === standardId);
     standard.name = request.name;
     standard.pressureClasses = request.pressureClasses;
+    // once the backend is implemented, this will be removed as the ids will be set there
     standard.pressureClasses.map(pressureClass => {
       pressureClass.pressureClassId = pressureClass.pressureClassId ? pressureClass.pressureClassId : this.getUuid();
       return pressureClass;
