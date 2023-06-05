@@ -23,7 +23,7 @@ describe('QuantityTakeoffFacade', () => {
   
     describe('quantityTakeoffItem$', () => {
       it('should provide the quantity takeoff item in state', () => {
-        const expectedItemDetails = {id: '1', itemDescription: 'item 1', itemType: 'cable'};
+        const expectedItemDetails = {id: '1', itemDescription: 'item 1', itemType: 1};
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(QuantityTakeoffQuery.getQuantityTakeoff, expectedItemDetails);
   

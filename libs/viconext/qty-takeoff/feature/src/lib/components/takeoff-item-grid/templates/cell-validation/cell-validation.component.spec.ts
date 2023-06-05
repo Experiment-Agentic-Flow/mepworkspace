@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { CellValidationComponent } from './cell-validation.component';
+import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 describe('CellValidationComponent', () => {
   let component: CellValidationComponent;
@@ -8,7 +8,7 @@ describe('CellValidationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CellValidationComponent],
+      declarations: [CellValidationComponent, DxTemplateTestDoubleDirective],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CellValidationComponent);
