@@ -18,7 +18,7 @@ export class IntegrationSettingsComponent implements OnInit {
   xRefOptionsData: any[] = mockData.xRefOptionsData;
   integrationStatusOptions: any[] = mockData.integrationStatusOptions;
   integrationSettingsForm: FormGroup;
-  pricingIntegrationStatusText: string = 'Disabled';
+  pricingIntegrationStatusText: string = '';
   isProcurementFieldsDisabled: boolean = true;
   isDirectConnectPricingEnabled: boolean = false;
   isStockQuantityEnabled: boolean = false;
@@ -38,7 +38,9 @@ export class IntegrationSettingsComponent implements OnInit {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private dialogService: MepDialogService
-  ) {}
+  ) {
+    this.pricingIntegrationStatusText = this.getTranslatedValue(`${this.translationBaseSelector}.disabled`)
+  }
 
   setupIntegrationSettingsForm() {
     this.integrationSettingsForm = this.formBuilder.group({
@@ -61,9 +63,9 @@ export class IntegrationSettingsComponent implements OnInit {
 
     this.pricingStockQuantityControl.valueChanges.subscribe((newValue) => {
       if (newValue.directConnectPricing && newValue.stockQuantity) {
-        this.pricingIntegrationStatusText = 'In Progress';
+        this.pricingIntegrationStatusText = this.getTranslatedValue(`${this.translationBaseSelector}.inProgress`);
       } else if (!newValue.directConnectPricing || !newValue.stockQuantity) {
-        this.pricingIntegrationStatusText = 'Disabled';
+        this.pricingIntegrationStatusText = this.getTranslatedValue(`${this.translationBaseSelector}.disabled`);
       }
     });
 
