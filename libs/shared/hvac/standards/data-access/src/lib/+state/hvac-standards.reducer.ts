@@ -112,7 +112,7 @@ export const hvacStandardsReducer = createReducer(
       return standard;
     }),
     selectedPressureClassId: action.payload.pressureClassId,
-    selectedStandardId: null,
+    selectedStandardId: null
   })),
 );
 

@@ -33,7 +33,7 @@ export class HvacShopDataService {
     const dimensions: Dimension[] = [];
     this.pressureClasses.forEach(pressureClass => {
       dims.forEach(dimension => {
-        for(const shape of Object.values(Shape)) {
+        for (const shape of Object.values(Shape)) {
           dimensions.push({
             dimensionId: this.getUuid(),
             pressureClassId: pressureClass.pressureClassId,
@@ -108,6 +108,7 @@ export class HvacShopDataService {
     const newStandard = {
       ...createRequest,
       standardId: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
+      pressureClasses: []
     } as Standard;
 
     this.standards.push(newStandard);
@@ -302,6 +303,13 @@ export class HvacShopDataService {
     } as PressureClass;
 
     this.pressureClasses.push(newPressureClass);
+    this.standards.find(standard => standard.standardId === request.standardId).pressureClasses.push(
+      // we need to remove the standardId because the tree breaks if there are duplicate ids
+      {
+        pressureClassId: newPressureClass.pressureClassId,
+        name: newPressureClass.name,
+      }
+    );
 
     return of(newPressureClass).pipe(
       delay(1500),

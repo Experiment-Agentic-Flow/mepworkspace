@@ -68,11 +68,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
       .subscribe(([standards, selectedStandardId]) => {
         if (standards) {
           this.isSpinnerVisible$.next(false);
-          console.log('standards', standards);
 
+          standards.map((standard) => {
+            standard.pressureClasses = standard.pressureClasses?.sort((a, b) => a.name.localeCompare(b.name));
+          });
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
+
           if (selectedStandardId) {
             this.selectedStandardItem = standards.find((standard) => standard.standardId === selectedStandardId);
+            this.setStandardBreadcrumbs(selectedStandardId, this.selectedStandardItem.name);
             this.isPressureClassSelected$.next(false);
             this.selectedPressureClassItem = null;
             // stops the refresh of TreeView from flashing
@@ -97,6 +101,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedPressureClassId) => {
         if (selectedPressureClassId) {
+          this.setSelectedPressureClass(selectedPressureClassId);
+          this.setPressureClassBreadcrumbs(this.getSelectedStandard().standardId, selectedPressureClassId);
           this.isSpinnerVisible$.next(false);
           this.isEditDisabled$.next(true); // temporary until editing/deleting is implemented
           this.isPressureClassSelected$.next(true);
@@ -192,24 +198,22 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   openAddPressureDialog(): void {
-    console.log('openAddPressureDialog');
     this.dialogParameters = this.manageDialogHandler.createAddPressureDialog(this.getSelectedStandard());
     this.isDialogVisible$.next(true);
     this.dialog.instance.show();
   }
 
   getSelectedStandard(): Standard {
-    if(this.selectedStandardItem) {
-      console.log('getSelectedStandard selectedStandardItem', this.selectedStandardItem);
+    if (this.selectedStandardItem) {
       return this.selectedStandardItem;
     }
-    else if(this.selectedPressureClassItem) {
-      console.log('getSelectedStandard selectedPressureClassItem', this.selectedPressureClassItem);
-      return this.standardsDataSource.find(standard => standard.pressureClasses.find(pressureClass => pressureClass.pressureClassId === this.selectedPressureClassItem.pressureClassId));
+    else if (this.selectedPressureClassItem) {
+      return this.standardsDataSource.find(standard => standard.pressureClasses.find(pressureClass =>
+        pressureClass.pressureClassId === this.selectedPressureClassItem.pressureClassId
+      ));
     }
     else {
-      console.log('getSelectedStandard null');
-      return null;
+      return this.standardsDataSource.find(standard => standard['selected'] === true);
     }
   }
 
@@ -228,38 +232,70 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
     // if it doesn't have a pressureClassId, it's a standard
     if (!event.itemData.pressureClassId) {
-      this.breadcrumbs = [...this.defaultBreadcrumbs,
-      {
-        id: event.itemData.standardId,
-        name: event.itemData.name
-      }];
-      if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
-        // Same item selected, nothing to do
-        return;
-      }
-      this.mepTree.treeView.instance.expandItem(event.itemData.standardId);
+      this.setSelectedStandard(event.itemData.standardId);
       this.selectedStandardItem = event.itemData;
-      this.hvacStandardsFacade.loadStandard(event.itemData.standardId);
-      this.hvacStandardsFacade.setSelectedStandard(event.itemData.standardId);
     }
     // otherwise, it's a pressure class
     else {
-      if (this.selectedPressureClassItem?.pressureClassId === event.itemData.pressureClassId) {
-        // Same item selected, nothing to do
-        return;
-      }
-      this.selectedPressureClassItem = event.itemData;
-      this.hvacStandardsFacade.setSelectedPressureClass(event.itemData.pressureClassId);
-      this.breadcrumbs = [...this.defaultBreadcrumbs,
-      {
-        id: event.node.parent.key,
-        name: event.node.parent.text
-      },
-      {
-        id: event.itemData.pressureClassId,
-        name: event.itemData.name
-      }];
+      this.setSelectedPressureClass(event.itemData.pressureClassId);
     }
+  }
+
+  setSelectedStandard(standardId) {
+    if (this.selectedStandardItem?.standardId === standardId) {
+      // Same item selected, nothing to do
+      return;
+    }
+    this.mepTree.treeView.instance.expandItem(standardId);
+    this.hvacStandardsFacade.loadStandard(standardId);
+    this.hvacStandardsFacade.setSelectedStandard(standardId);
+  }
+
+  setStandardBreadcrumbs(id, name) {
+    this.breadcrumbs = [...this.defaultBreadcrumbs,
+    {
+      id,
+      name
+    }];
+  }
+
+  setSelectedPressureClass(pressureClassId) {
+    if (this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
+      // Same item selected, nothing to do
+      return;
+    }
+    this.hvacStandardsFacade.setSelectedPressureClass(pressureClassId);
+
+    const pressureClassStandard = this.standardsDataSource.find(standard => standard.pressureClasses.find(pressureClass =>
+      pressureClass.pressureClassId === pressureClassId
+    ));
+    const pressureClass = pressureClassStandard.pressureClasses.find(pressureClass =>
+      pressureClass.pressureClassId === pressureClassId
+    );
+    pressureClass['selected'] = true;
+
+    this.selectedPressureClassItem = pressureClass;
+    this.selectedStandardItem = null;
+    setTimeout(() => {
+      this.mepTree.treeView.instance.beginUpdate();
+      this.mepTree.treeView.instance.expandItem(pressureClassStandard.standardId);
+      this.expandedStandards.push(pressureClassStandard.standardId);
+      this.mepTree.treeView.instance.unselectItem(this.getSelectedStandard().standardId);
+      this.mepTree.treeView.instance.endUpdate();
+    });
+  }
+
+  setPressureClassBreadcrumbs(standardId, pressureClassId) {
+    const selectedStandard = this.getSelectedStandard();
+    this.breadcrumbs = [...this.defaultBreadcrumbs,
+    {
+      id: standardId,
+      name: selectedStandard.name
+    },
+    {
+      id: pressureClassId,
+      name: selectedStandard.pressureClasses.find(pressureClass => pressureClass.pressureClassId === pressureClassId)?.name
+    }];
   }
 
   onItemCollapsed(event): void {
