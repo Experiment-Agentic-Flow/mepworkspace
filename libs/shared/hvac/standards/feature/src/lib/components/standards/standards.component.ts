@@ -68,6 +68,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       .subscribe(([standards, selectedStandardId]) => {
         if (standards) {
           this.isSpinnerVisible$.next(false);
+          console.log('standards', standards);
 
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedStandardId) {

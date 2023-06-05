@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
@@ -144,11 +144,6 @@ export class HvacShopDataService {
     const standard = this.standards.find(standard => standard.standardId === standardId);
     standard.name = request.name;
     standard.pressureClasses = request.pressureClasses;
-    // once the backend is implemented, this will be removed as the ids will be set there
-    standard.pressureClasses.map(pressureClass => {
-      pressureClass.pressureClassId = pressureClass.pressureClassId ? pressureClass.pressureClassId : this.getUuid();
-      return pressureClass;
-    });
 
     return of(cloneDeep(standard)).pipe(
       delay(1500),
@@ -293,6 +288,26 @@ export class HvacShopDataService {
       concatMap(dimension => {
         this.debugLogger('Dimension edited:', dimension);
         return of(dimension);
+      })
+    );
+  }
+
+  createPressureClass(request: CreatePressureClassRequest): Observable<PressureClass> {
+    this.debugLogger('createPressureClass start', arguments);
+    //return this.httpClient.post<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses`, request);
+
+    const newPressureClass = {
+      ...request,
+      pressureClassId: this.getUuid(),
+    } as PressureClass;
+
+    this.pressureClasses.push(newPressureClass);
+
+    return of(newPressureClass).pipe(
+      delay(1500),
+      concatMap(pressureClass => {
+        this.debugLogger('PressureClass added:', newPressureClass);
+        return of(pressureClass);
       })
     );
   }
