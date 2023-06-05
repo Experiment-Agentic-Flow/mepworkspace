@@ -7,7 +7,7 @@ import {
   clearPanelRelatedFeatureState,
 } from './+state/quantity-takeoff.reducer';
 import { QuantityTakeoffConfig } from './config/quantity-takeoff.config';
-import { QuantityTakeoffPanelEffects } from './+state/quantity-takeoff-panel/quantity-takeoff-panel.effects';
+import { QuantityTakeoffEffects } from './+state/quantity-takeoff.effects';
 
 @NgModule({
   imports: [
@@ -15,7 +15,7 @@ import { QuantityTakeoffPanelEffects } from './+state/quantity-takeoff-panel/qua
     StoreModule.forFeature(QUANTITY_TAKEOFF_FEATURE_KEY, quantityTakeoffReducer, {
       metaReducers: [clearPanelRelatedFeatureState],
     }),
-    EffectsModule.forFeature([QuantityTakeoffPanelEffects]),
+    EffectsModule.forFeature([QuantityTakeoffEffects]),
   ],
 })
 export class ViconextQtyTakeoffDataAccessModule {
