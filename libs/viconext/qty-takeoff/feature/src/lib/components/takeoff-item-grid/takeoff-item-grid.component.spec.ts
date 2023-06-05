@@ -23,7 +23,7 @@ describe('TakeoffItemGridComponent', () => {
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: of(1),
-    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 1 }),
+    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' }),
     isTakeoffManagerLoaded$: of(),
     clearItemTypeSelection: () => {
       return of(undefined);
@@ -273,7 +273,7 @@ describe('TakeoffItemGridComponent', () => {
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
       let spy = spyOn(facade, 'rowSelected');
-      let row = { id: '1', itemDescription: 'item', itemType: 1 };
+      let row = { id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' };
       component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
@@ -324,7 +324,7 @@ describe('TakeoffItemGridComponent', () => {
         },
       ];
 
-      let row = { id: '1', itemDescription: 'item', itemType: 1 };
+      let row = { id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' };
       component.selectedRow = row;
       component.mepGrid.dxGrid = <any>{
         instance: {
@@ -334,7 +334,7 @@ describe('TakeoffItemGridComponent', () => {
           refresh: jasmine.createSpy('refresh'),
         },
       };
-      component.setTakeoffItem = { id: '2', itemDescription: 'item 1', itemType: 1 };
+      component.setTakeoffItem = { id: '2', itemDescription: 'item 1', itemType: 1, estimateId: '1' };
 
       expect(spy).toHaveBeenCalled();
     });
@@ -362,7 +362,7 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       let spy = spyOn(component, 'setUpColumnsByRowsItemType');
-      let row = { id: '1', itemDescription: 'item 1', itemType: 1 };
+      let row = { id: '1', itemDescription: 'item 1', itemType: 1, estimateId: '1' };
       component.selectedRow = row;
 
       component.setTakeoffItem = row;

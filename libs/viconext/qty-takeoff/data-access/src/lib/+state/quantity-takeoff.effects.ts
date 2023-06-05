@@ -7,6 +7,7 @@ import { Store } from "@ngrx/store";
 import * as quantityTakeoffQuery from './quantity-takeoff.selectors';
 import { QuantityTakeoffItem } from "@hcworkspace/viconext/qty-takeoff/model";
 import { of } from 'rxjs';
+import { StateService } from "@hcworkspace/viconext/qty-takeoff/feature";
 
 @Injectable()
 export class QuantityTakeoffEffects {
@@ -14,8 +15,8 @@ export class QuantityTakeoffEffects {
   constructor(
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
-    private store: Store
-
+    private store: Store,
+    private featureStateService: StateService
   ) { }
 
   addTakeoff$ = createEffect(() =>
@@ -23,18 +24,21 @@ export class QuantityTakeoffEffects {
       ofType(QuantityTakeoffAction.commitQuantityTakeoff),
       withLatestFrom(this.store.select(quantityTakeoffQuery.getQuantityTakeoff)),
       switchMap(([_, state]) => {
-        const takeoffItem = state as QuantityTakeoffItem;
-        takeoffItem.estimateId = '094c1af3-93f6-4f3b-9b00-e88e7e0f111a';
+        return this.featureStateService.selectedEstimateId$.pipe(
+          switchMap((estimateId) => {
+            const takeoffItem = state as QuantityTakeoffItem;
+            takeoffItem.estimateId = estimateId;
         console.log('add takeoff $', state, takeoffItem)
-        return this.quantityTakeoffService.addTakeoffItem(takeoffItem).pipe(
-          map((data) => {
-            return QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: data });
-          }),
-          catchError((error) => {
-            return of(QuantityTakeoffAction.quantityTakeoffCommitFailure());
+            return this.quantityTakeoffService.addTakeoffItem(takeoffItem).pipe(
+              map((data) => {
+                return QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: data });
+              }),
+              catchError((error) => {
+                return of(QuantityTakeoffAction.quantityTakeoffCommitFailure());
+              })
+            );
           })
         );
       })
-    )
-  );
+    ));
 }
