@@ -2,6 +2,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using liveCount_e2e.TestData.Note.BasicDraw;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -20,6 +21,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
     CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+    Common annotationPropertiesNote = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/Note/BasicDraw/Common.json"))[0];
     #endregion
 
     #region Private Variables
@@ -148,6 +150,20 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
       _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
+    }
+
+    [When(@"the estimator draws a note on seconadry window using default layer and style")]
+    public void WhenTheEstimatorDrawsANoteOnSeconadryWindowUsingDefaultLayerAndStyle()
+    {
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Note", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EnterNoteTextCanvasAnnotation(annotationPropertiesNote.noteText);
+      _waitHelper.PowerNap();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
   }
 }

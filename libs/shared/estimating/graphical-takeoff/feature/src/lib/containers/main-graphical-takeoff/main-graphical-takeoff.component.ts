@@ -48,6 +48,7 @@ import {
 import {
   MatchSelection,
   PatternSearchArea,
+  QuickcountResultItem,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
@@ -1723,6 +1724,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawSearchResults, e);
+    this.processCommand(command);
+  }
+
+  /* istanbul ignore next */
+  onDrawQuickCountResults(e: { items: QuickcountResultItem[]; imageHeight: number }): void {
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawQuickCountResults, e);
     this.processCommand(command);
   }
 

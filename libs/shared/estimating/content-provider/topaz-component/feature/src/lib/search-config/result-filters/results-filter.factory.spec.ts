@@ -24,6 +24,10 @@ describe('ResultFilterFactory', () => {
       expectedFilterProperties: ['manufacturerName', 'productType', 'componentName'],
     },
     {
+      provider: TopazComponentProvider.MechanicalNA,
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName'],
+    },
+    {
       provider: TopazComponentProvider.ElectricalUK,
       expectedFilterProperties: ['manufacturerName', 'productType'],
     },
@@ -46,7 +50,7 @@ describe('ResultFilterFactory', () => {
   it(`should throw an error when no filters have been configured for the given provider`, () => {
     const subject = TestBed.inject(ResultFilterFactory);
     const getCategoriesWithError = () => subject.getFilterCategories("unconfigured" as TopazComponentProvider).subscribe();
-    
+
     expect(getCategoriesWithError).toThrowError();
   });
 

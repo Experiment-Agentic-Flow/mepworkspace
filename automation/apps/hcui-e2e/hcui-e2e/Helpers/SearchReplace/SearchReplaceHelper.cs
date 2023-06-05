@@ -17,7 +17,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _waitHelper = waitHelper;
     }
 
-    public void SearchForReplaceItemLibrary(string contentSource)
+    public void ChooseToReplaceWithItemLibrary(string contentSource)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _searchAndReplacePage.ClickLibraryLink();
@@ -29,6 +29,25 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.ClickFirstItemListName();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickFirstDataRow();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.ClickReplaceItemButton();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void ChooseToReplaceWithTradeService(string contentSource, string catalogNumber)
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _searchAndReplacePage.ClickLibraryLink();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail");
+      _searchAndReplacePage.ClickContentSourcesDropdownArrow();
+      _searchAndReplacePage.SelectContentSource(contentSource);
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.EnterDataInContentSourceSearchTextbox(catalogNumber);
+      _searchAndReplacePage.ClickSearchButton();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.ClickFirstDataRowTradeService();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickReplaceItemButton();

@@ -79,19 +79,27 @@ describe('EditComponentAdapter', () => {
       items: [
         {
           id: 180,
-          itemDescription: "121316",
-          manufacturer: 'description-1-1',
-          catalogNumber: 'manufacturer-1-1',
-          itemType: 'EMTELB1-1/2X30-1-1',
-          size: '1'
+          productName: 'product-1-1' ,
+          class: 'class-1-1',
+          type: 'type-1-1',
+          manufactureName: 'manufacture-1-1',
+          description: 'description-1-1',
+          componentGroup: 'componentGroup-1-1',
+          continentCode: 'continentCode-1-1',
+          countryCode: 'countryCode-1-1',
+          tradeDiscipline:  'tradeDiscipline-1-1'
         },
         {
           id: 156,
-          itemDescription: "198055",
-          manufacturer: 'description-1-2',
-          catalogNumber: 'manufacturer-1-2',
-          itemType: 'EMTELB1-1/2X30-1-2',
-          size: '2'
+          productName: 'product-2-2' ,
+          class: 'class-2-2',
+          type: 'type-2-2',
+          manufactureName: 'manufacture-2-2',
+          description: 'description-2-2',
+          componentGroup: 'componentGroup-2-2',
+          continentCode: 'continentCode-2-2',
+          countryCode: 'countryCode-2-2',
+          tradeDiscipline:  'tradeDiscipline-2-2'
         },
       ],
       totalItems: 972,
