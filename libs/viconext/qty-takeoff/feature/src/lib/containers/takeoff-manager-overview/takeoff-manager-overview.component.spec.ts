@@ -7,7 +7,8 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/viconext/qty-takeoff/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -33,12 +34,17 @@ describe('TakeoffManagerOverviewComponent', () => {
       resetIsTakeoffManagerLoaded: () => <any>{},
     });
 
+    const stateServiceStub = MockService(StateService, {
+      selectedEstimateId$: EMPTY
+    })
+
     TestBed.configureTestingModule({
       declarations: [TakeoffManagerOverviewComponent, MockComponent(TakeoffItemGridComponent)],
       providers: [
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   }));
@@ -57,6 +63,9 @@ describe('TakeoffManagerOverviewComponent', () => {
     const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     const getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration');
 
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.selectedEstimateId$ = of('1');
+
     const fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -65,7 +74,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
     const expectedRequestOptions = {
       filterOptions: {
-        estimateId: component.mockSelectedEstimateId,
+        estimateId: '1',
       },
     };
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.takeoffItems, expectedRequestOptions);
