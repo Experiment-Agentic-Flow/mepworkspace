@@ -4,6 +4,11 @@
       [takeoffForm]="form"
       data-test="customItemTakeoffDetail"
     ></mep-custom-items-takeoff-detail>
+
+    <div class="theme-form-group" *ngIf="isAutoFittingsEnabled">
+      <mep-takeoff-auto-fittings></mep-takeoff-auto-fittings>
+    </div>
+
   </div>
 
   <div *mepFormTemplate="let form of 'priceLaborDetails'">

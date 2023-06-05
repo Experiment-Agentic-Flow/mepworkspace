@@ -82,7 +82,7 @@ export const environment: IEnvironment = {
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
   },
-  get autocountURI() {
+  get patternURI() {
     return 'https://dev-services.trimbleplatform.ninja/autocount';
     // return "http://localhost:60088";
   },

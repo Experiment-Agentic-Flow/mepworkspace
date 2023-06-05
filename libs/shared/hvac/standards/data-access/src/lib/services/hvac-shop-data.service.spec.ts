@@ -162,7 +162,7 @@ describe('HvacShopDataService', () => {
       const dimensionId = '0';
       const dimension = 0;
       const gauge = 10;
-      const shape = Object.values(Shape)[Shape.Rectangular];
+      const shape = Shape.Rectangular;
       const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
       const request: UpdateDimensionRequest = { dimension, gauge };
       const expectedDimension: Dimension = { dimensionId, dimension, gauge, shape, pressureClassId }
@@ -275,7 +275,7 @@ describe('HvacShopDataService', () => {
       ];
       const getDimensionsSpy = spyOn(service, 'getMockDimensions').and.returnValue(testDimensions);
       const emissions = [];
-      service.getDimensions('pressureClassId1', Shape.Rectangular).subscribe((e) => emissions.push(e));
+      service.getDimensions('pressureClassId1').subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
@@ -372,11 +372,11 @@ describe('HvacShopDataService', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       spyOn(service, 'getUuid').and.returnValue('dimensionId');
       service.dimensions = service.createMockDimensions();
-      const dimensions = service.getMockDimensions('9d1b2222-79f3-42a9-ae2f-7b5ce0654705', Shape.Rectangular);
+      const dimensions = service.getMockDimensions('9d1b2222-79f3-42a9-ae2f-7b5ce0654705');
       expect(dimensions[0].dimensionId).toBe('dimensionId');
       expect(dimensions[0].dimension.toString()).toBe('8');
       expect(dimensions[0].gauge.toString()).toBe('16');
-      expect(dimensions.length).toBe(18);
+      expect(dimensions.length).toBe(54);
     });
   });
 

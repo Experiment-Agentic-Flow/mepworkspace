@@ -16,11 +16,7 @@
     height: 48px;
   }
 
-  #wbsSection {
-    margin-top: 16px;
-  }
-
-  #closePanel {
+   #closePanel {
     background-color: $col_gray_light;
     padding: 8px;
     font-size: 20px;
@@ -58,4 +54,15 @@
 
 .theme-form-grid-group {
   margin: 0 10px;
+}
+
+.divider{
+width: 400px;
+height: 1px;
+background: #CBCDD6;
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+z-index: 2;
 }

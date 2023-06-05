@@ -1,13 +1,26 @@
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
-import { EffectsModule } from '@ngrx/effects';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { StoreModule } from '@ngrx/store';
-import { clearFeatureState, quantityTakeoffReducer, QUANTITY_TAKEOFF_FEATURE_KEY } from './+state/quantity-takeoff.reducer';
+import {
+  quantityTakeoffReducer,
+  QUANTITY_TAKEOFF_FEATURE_KEY,
+  clearPanelRelatedFeatureState,
+} from './+state/quantity-takeoff.reducer';
+import { QuantityTakeoffConfig } from './config/quantity-takeoff.config';
 
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(QUANTITY_TAKEOFF_FEATURE_KEY, quantityTakeoffReducer, { metaReducers: [clearFeatureState] }),
-  ]
+    StoreModule.forFeature(QUANTITY_TAKEOFF_FEATURE_KEY, quantityTakeoffReducer, {
+      metaReducers: [clearPanelRelatedFeatureState],
+    }),
+  ],
 })
-export class ViconextQtyTakeoffDataAccessModule {}
+export class ViconextQtyTakeoffDataAccessModule {
+  static forRoot(config: QuantityTakeoffConfig): ModuleWithProviders<ViconextQtyTakeoffDataAccessModule> {
+    return {
+      ngModule: ViconextQtyTakeoffDataAccessModule,
+      providers: [{ provide: QuantityTakeoffConfig, useValue: config }],
+    };
+  }
+}

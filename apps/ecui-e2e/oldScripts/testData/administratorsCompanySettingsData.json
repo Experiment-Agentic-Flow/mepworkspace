@@ -1,9 +1,0 @@
-{
-    "administrators": {
-        "administratorsHeader": "ADMINISTRATORS",
-        "OverflowY": "hidden",
-        "adminRole": "TWINE Admin",
-        "adminViewerRole": "TWINE Viewer",
-        "editorRole": "Editor"
-    }
-}

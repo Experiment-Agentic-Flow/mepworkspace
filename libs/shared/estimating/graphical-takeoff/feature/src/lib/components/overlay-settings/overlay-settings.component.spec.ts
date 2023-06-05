@@ -4,11 +4,12 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockModule, MockService, MockComponent } from 'ng-mocks';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { Subject } from 'rxjs';
 import { OverlaySettingsComponent } from './overlay-settings.component';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;
@@ -17,6 +18,7 @@ describe('OverlaySettingsComponent', () => {
   let canvasManager: CanvasManager;
 
   beforeEach(async () => {
+    MockModule(ColorPickerModule),
     canvasManager = MockService(CanvasManager);
     savedOverlaysService = {
       notifyOverlayClosed$: new Subject(),
@@ -33,7 +35,10 @@ describe('OverlaySettingsComponent', () => {
         DxNumberBoxModule,
         DevextremeTestDoublesModule,
       ],
-      declarations: [OverlaySettingsComponent, MockComponent(ToggleButtonComponent)],
+      declarations: [
+        OverlaySettingsComponent,
+        MockComponent(ToggleButtonComponent),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
@@ -57,7 +62,7 @@ describe('OverlaySettingsComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'hideImage');
         component.resetInProgress = false;
-        const isOverlayImage = false;
+        const isOverlayImage = 0;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -72,7 +77,7 @@ describe('OverlaySettingsComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = false;
-        const isOverlayImage = false;
+        const isOverlayImage = 0;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -80,14 +85,14 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.activeImageToggle).toEqual('active');
         expect(component.overlayImageToggle).toBeNull();
-        expect(canvasManager.showImage).toHaveBeenCalledWith(false);
+        expect(canvasManager.showImage).toHaveBeenCalledWith(false, 1);
       });
 
       it('should not call show or hide or set the activeImageToggle if a reset in progress', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = true;
-        const isOverlayImage = false;
+        const isOverlayImage = 0;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -104,7 +109,7 @@ describe('OverlaySettingsComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'hideImage');
         component.resetInProgress = false;
-        const isOverlayImage = true;
+        const isOverlayImage = 1;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -119,7 +124,8 @@ describe('OverlaySettingsComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = false;
-        const isOverlayImage = true;
+        const isOverlayImage = 1;
+        const opacity = component.transparencyToOpacity(component.entries[isOverlayImage].transparency);        
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -127,14 +133,14 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.overlayImageToggle).toEqual('overlay');
         expect(component.activeImageToggle).toBeNull();
-        expect(canvasManager.showImage).toHaveBeenCalledWith(true);
+        expect(canvasManager.showImage).toHaveBeenCalledWith(true, opacity);
       });
 
       it('should not call show or hide or set the overlayImageToggle if a reset in progress', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = true;
-        const isOverlayImage = true;
+        const isOverlayImage = 1;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -167,7 +173,7 @@ describe('OverlaySettingsComponent', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(canvasManager, 'hideImage');
       component.resetInProgress = false;
-      const isOverlayImage = false;
+      const isOverlayImage = 0;
       component.activeImageToggle = null;
       component.overlayImageToggle = null;
 
@@ -176,6 +182,31 @@ describe('OverlaySettingsComponent', () => {
       expect(component.activeImageToggle).toEqual('active');
       expect(component.overlayImageToggle).toBeNull();
       expect(canvasManager.hideImage).toHaveBeenCalledWith(false);
+    });
+  });
+
+
+  describe('set transparency and color to overlay image', () => {
+    it('should set the transparency', () => {
+      const event1 =  { target: { value: 33 } };
+      const event2 =  { target: { value: "44" } };
+      component.ngOnChanges({});
+
+      component.onTransparencyChange(event1, 0);
+      expect(component.entries[0].transparency).toEqual(33);
+
+      component.onTransparencyChange(event2, 1);
+      expect(component.entries[1].transparency).toEqual(44);
+    });
+
+    it('should set the color', () => {
+      component.ngOnChanges({});
+
+      component.onColorPickerChanged("yellow", 0);
+      expect(component.entries[0].color).toEqual("yellow");
+
+      component.onColorPickerChanged("green", 1);
+      expect(component.entries[1].color).toEqual("green");
     });
   });
 });
