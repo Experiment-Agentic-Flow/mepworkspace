@@ -39,19 +39,15 @@ export class GenerateLineItemOrchestratorEffects {
           this.sharedTakeoffFacade.activeTakeoff$,
           this.stateService.currentAnnotation$,
           this.stateService.selectedDrawing$,
-          this.stateService.selectedEstimateId$,
           this.stateService.selectedNodesExtended$,
           this.automaticFittingsFacade.isFittingGenerationEnabled$
         ).pipe(
-          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended,isAutoFittingsEnabled]) => {  
+          map(([activeTakeoff, annotationGroup, drawing, selectedNodesExtended,isAutoFittingsEnabled]) => {  
 
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
-              ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, action.estimateLineItem),
-              annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
-              drawingId: drawing?.id,
-              drawingName: drawing?.name,
-              estimateId: estimateId,
+              ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, action.estimateLineItem),
+              annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined          
             };
 
             //cant map assembly children wbs data until the child assembly items have been mapped. 
@@ -69,7 +65,12 @@ export class GenerateLineItemOrchestratorEffects {
             //When there are no annotations associated with the line.
             //Dispatch an action to save the takeoff outside of the saga flow (for now).
             else{
-              return EstimateTakeoffAction.createLineItem({ item: estimateLineItem });
+              if (estimateLineItem.isAssembly){
+                return EstimateTakeoffAction.createAssembly({ assembly: estimateLineItem })
+              }
+              else{
+                return EstimateTakeoffAction.createLineItem({ item: estimateLineItem });
+              }
             }
           })
         );
@@ -101,7 +102,7 @@ export class GenerateLineItemOrchestratorEffects {
 
   takeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess),
+      ofType(TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess, EstimateTakeoffAction.createAssemblySuccess),
       withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
       filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
       map(() => SharedTakeoffAction.takeoffCommitSuccess()),
