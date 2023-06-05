@@ -1,5 +1,5 @@
-import { createAction, props } from '@ngrx/store';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
+import { createAction, props } from '@ngrx/store';
 
 export const updateQuantityTakeoffItemDescription = createAction('[Quantity Takeoff] Update Item Description', props<{ value: string }>());
 
@@ -8,7 +8,7 @@ export const updateQuantityTakeoffItemType = createAction(
   props<{ value: string }>()
 );
 
-export const commitQuantityTakeoff = createAction('[Quantity Takeoff] Commit', props<{ value: QuantityTakeoffItem }>());
+export const commitQuantityTakeoff = createAction('[Quantity Takeoff] Commit');
 
 export const cancelQuantityTakeoff = createAction('[Quantity Takeoff] Cancel');
 

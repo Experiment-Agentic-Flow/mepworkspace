@@ -10,6 +10,9 @@ import { StateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
 import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -18,10 +21,11 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class QuantityTakeoffService {
   constructor(
-    @Inject(QuantityTakeoffConfig) private qtyTakeoffConfig: QuantityTakeoffConfig,
+    @Inject(QuantityTakeoffConfig) private quantityTakeoffConfig: QuantityTakeoffConfig,
     private mepToastService: MepToastService,
     private stateService: StateService,
     private store: Store<QuantityTakeoffPartialState>,
+    private httpClient: HttpClient,
     private translocoService: TranslocoService
   ) {}
 
@@ -30,7 +34,7 @@ export class QuantityTakeoffService {
       throw new Error('Invalid options provided: estimate id was not provided!');
 
     let loadUrl: string;
-    loadUrl = `${this.qtyTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`;
+    loadUrl = `${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`;
 
     let errorHandler: (error) => void;
     const options: AspNetData.Options = {
@@ -45,7 +49,7 @@ export class QuantityTakeoffService {
           .toPromise();
       },
       loadUrl: loadUrl,
-      updateUrl: `${this.qtyTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`,
+      updateUrl: `${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`,
       errorHandler: (error) => errorHandler(error),
     };
 
@@ -64,6 +68,10 @@ export class QuantityTakeoffService {
     return datasource;
   }
 
+  addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<QuantityTakeoffItem> {
+    return this.httpClient.post<QuantityTakeoffItem>(`${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`, takeoffItem , {headers: this.getHeaders()});
+  }
+  
   getItemTypes(): { id: string; name: QuantityTakeoffItemType }[] {
     let itemTypeValues = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     return itemTypeValues
@@ -82,7 +90,14 @@ export class QuantityTakeoffService {
   private onErrorHandler(method, error: Error) {
     this.mepToastService.error(error.message);
   }
-  addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<QuantityTakeoffItem> {
-    return this.httpClient.post<QuantityTakeoffItem>(this.quantityTakeoffConfig.quantityTakeoffURI, takeoffItem);
+
+  private getHeaders(): HttpHeaders{
+    let header: HttpHeaders;
+    this.stateService.accessToken$
+          .pipe(take(1)).subscribe(
+            (token) => (header = new HttpHeaders({ Authorization: `Bearer ${token}` })),
+          );
+
+    return header;
   }
 }

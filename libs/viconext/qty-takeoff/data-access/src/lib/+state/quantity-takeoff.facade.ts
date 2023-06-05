@@ -28,8 +28,8 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.cancelQuantityTakeoff());
   }
 
-  commitQuantityTakeoff(value: QuantityTakeoffItem ) {
-    this.store.dispatch(QuantityTakeoffAction.commitQuantityTakeoff({ value: value }));
+  commitQuantityTakeoff() {
+    this.store.dispatch(QuantityTakeoffAction.commitQuantityTakeoff());
   }
 
   onAddQuantityTakeoffButtonClick(){
