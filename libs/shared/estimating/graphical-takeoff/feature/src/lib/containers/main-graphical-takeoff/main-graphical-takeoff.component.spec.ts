@@ -449,10 +449,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => {
-    
-  });
-
   it('should create', () => {
     expect(component).toBeTruthy();
   });
