@@ -1,3 +1,4 @@
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -18,17 +19,20 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private WaitHelper _waitHelper;
 
     public CopyPasteUnlinkedLengthAnnotationFeatureSteps
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasDrawingDropdownPage canvasDrawingDropdownPage
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+      WaitHelper waitHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _waitHelper = waitHelper;
     }
 
     [When(@"the estimator copy and pastes the annotation on the same drawing by context menu")]
@@ -50,6 +54,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
     }
 
