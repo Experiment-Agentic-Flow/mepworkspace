@@ -10,6 +10,4 @@ import { Component } from '@angular/core';
 })
 export class CorrespondenceHeaderCustomCellTemplateComponent {
   constructor() {}
-
-  ngOnInit() {}
 }
