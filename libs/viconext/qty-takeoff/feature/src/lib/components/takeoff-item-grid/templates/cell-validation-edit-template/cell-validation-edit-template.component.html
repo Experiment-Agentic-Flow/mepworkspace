@@ -12,7 +12,7 @@
   </ng-container>
 
   <ng-template #unlinkedQuantity>
-    <dx-number-box [value]="cell.data[cell.column.dataField]" id="unlinkedCellText"
+    <dx-number-box [value]="cell.data[cell.column.dataField]?.value" id="unlinkedCellText"
       (onValueChanged)="onDataChange($event, cell)">
     </dx-number-box>
   </ng-template>

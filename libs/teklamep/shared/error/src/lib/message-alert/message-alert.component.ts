@@ -55,7 +55,8 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
     });
 
     let subReset = this.service.ResetErrorsAndWarnings.subscribe(() => {
-        this.reset();
+        this.resetError();
+        this.resetWarnings();
     });
 
     this.subscriptionList.push(subWarning);
@@ -73,10 +74,17 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   }
 
   /**
-  * Closes errors and warnings
+  * Closes errors 
   */
-  reset() {
+  resetError() {
     this.keyError = null;
+  }
+
+  /**
+* Closes  warnings
+*/
+  resetWarnings() {
+    this.keyWarning = {};
   }
 
   /**

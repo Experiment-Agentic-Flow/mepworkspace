@@ -126,7 +126,7 @@ export class MenuDefinition {
         {
           id: 'menuEditClassificationRequest',
           text: this.translocoService.translate('leftNavigation.editClassification'),
-          link: '',
+          link: '/contentEnhancementRequests/classificationRequest',
           icon: '',
           items: [],
         },
