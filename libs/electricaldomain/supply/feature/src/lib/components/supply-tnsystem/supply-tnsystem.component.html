@@ -19,7 +19,6 @@
         </div>
         <div class="col">
             <select id='cblSize' name='cableSize' [(ngModel)]="tnEarthingSettings!.cableSize" (change)="onUpdateCableSize()"
-                [ngStyle]="{'background-color': isValidCableSize ? 'white' : 'pink'}"
                 [disabled]="isCableLengthZero">
                 <option *ngFor="let item of tnEarthingSettingsOptions!.cableSize.availableOptions" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.cableSize">
                     {{item.displayValue}}
@@ -38,8 +37,7 @@
             <label class="textrightalign">Length</label>
         </div>
         <div class="col">
-            <select id='cblLen' name='cableLength' [(ngModel)]="tnEarthingSettings!.cableLength" (change)="onUpdateCableLength()"
-                [ngStyle]="{'background-color': isValidCableLength ? 'white' : 'pink'}">
+            <select id='cblLen' name='cableLength' [(ngModel)]="tnEarthingSettings!.cableLength" (change)="onUpdateCableLength()">
                 <option *ngFor="let item of tnEarthingSettingsOptions!.cableLength.availableOptions" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.cableLength">
                     {{item.displayValue}}
                 </option>    
@@ -60,7 +58,6 @@
             </div>
             <div class="col">
                 <select id='earSupply' name='earthingSupply' [(ngModel)]="tnEarthingSettings!.earthingSupply" (change)="onEarthingSupplyChange()"
-                [ngStyle]="{'background-color': isValidEarthingSupply ? 'white' : 'pink'}"
                 [disabled]="isCableLengthZero">
                     <option *ngFor="let item of getEarthingSupplyAvailableOptions()" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.earthingSupply">
                         {{item.displayValue}}
@@ -73,8 +70,7 @@
                     <label class="textrightalign">Length</label>
             </div>
             <div class="col">
-                    <select id='cblLen' name='cableLength' [(ngModel)]="tnEarthingSettings!.cableLength" (change)="onUpdateCableLength()"
-                        [ngStyle]="{'background-color': isValidCableLength ? 'white' : 'pink'}">
+                    <select id='cblLen' name='cableLength' [(ngModel)]="tnEarthingSettings!.cableLength" (change)="onUpdateCableLength()">
                         <option *ngFor="let item of tnEarthingSettingsOptions!.cableLength.availableOptions" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.cableLength">
                             {{item.displayValue}}
                         </option>    
@@ -84,7 +80,3 @@
     </div>
     <label>NOTE: Calculated values are only valid for supplies up to 100A.</label>
 </ng-template>
-
-<div *ngIf="!isValidCableSize" class="validationError">{{cableSizeInvalidError()}}</div>
-<div *ngIf="!isValidCableLength" class="validationError">{{cableLengthInvalidError()}}</div>
-<div *ngIf="!isValidEarthingSupply" class="validationError">{{earthingSupplyModeValidationError()}}</div>

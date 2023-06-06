@@ -19,8 +19,7 @@
       <mep-supply-phase
         [phase]="supply.phase"
         [phaseOptions]="phaseOptions"
-        (isValid)="isValidPhase=$event"
-        (isPhaseChanged)="isPhaseChanged=$event">
+        (isValid)="isValidPhase=$event">
       </mep-supply-phase>
       <br>
       <mep-supply-frequency
@@ -73,9 +72,7 @@
         <mep-supply-tnsystem
           [tnEarthingSettings]="supply.tnEarthingSettings"
           [tnEarthingSettingsOptions]="tnEarthingSettingsOptions"
-          [phase]="supply.phase"
-          [isPhaseChanged]="isPhaseChanged"
-          (isValidTnSystem)="isValidTnSystem=$event">
+          [phase]="supply.phase">
         </mep-supply-tnsystem>
       </div>
       <br />
