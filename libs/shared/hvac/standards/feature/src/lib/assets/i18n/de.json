@@ -9,7 +9,8 @@
   },
   "navigation": {
     "landing": "Company HVAC Settings",
-    "materials": "Materials"
+    "materials": "Materials",
+    "standards": "Standards"
   },
   "standards": {
     "title": "Standards",
