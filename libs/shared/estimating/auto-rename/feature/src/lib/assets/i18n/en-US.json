@@ -1,0 +1,14 @@
+{
+  "autoRenamePanel": {
+    "title": "Auto Rename",
+    "drawingNameTitle": "Drawing Name",
+    "drawingNameDescription": "Highlight the drawing name on your document",
+    "drawingNameTooltip": " ",
+    "sheetNumberTitle": "Sheet Number",
+    "sheetNumberDescription": "Highlight the sheet number on your document",
+    "sheetNumberTooltip": " ",
+    "edit": "Edit Selection",
+    "continue": "Continue",
+    "cancel": "Cancel"
+  }
+}

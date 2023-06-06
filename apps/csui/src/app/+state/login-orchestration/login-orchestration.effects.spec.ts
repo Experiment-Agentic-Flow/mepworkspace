@@ -209,48 +209,50 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('ensureHVACIndustryIsSelected$ effect, should call buildApplicationSettingsByRegion on loadApplicationSettingsSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  describe('ensureHVACIndustryIsSelected$ effect', () => {
+    it('should call buildApplicationSettingsByRegion on loadApplicationSettingsSuccess action if HVAC industry is not selected', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
 
-    const appSettings = {
-      selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]
-    } as ApplicationSettings;
+      const appSettings = {
+        selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]
+      } as ApplicationSettings;
 
-    actions$ = hot('a', {
-      a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: appSettings }),
+      actions$ = hot('a', {
+        a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: appSettings }),
+      });
+
+      subject.ensureHVACIndustryIsSelected$.subscribe();
+      getTestScheduler().flush();
+
+      const expectedAppSettings = {
+        selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC]
+      } as ApplicationSettings;
+
+      expect(applicationSettingsFacade.buildApplicationSettingsByRegion).toHaveBeenCalledWith(expectedAppSettings);
     });
 
-    subject.ensureHVACIndustryIsSelected$.subscribe();
-    getTestScheduler().flush();
+    it('should not call buildApplicationSettingsByRegion on loadApplicationSettingsSuccess action if HVAC industry is already selected', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    const expectedAppSettings = {
-      selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC]
-    } as ApplicationSettings;
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
 
-    expect(applicationSettingsFacade.buildApplicationSettingsByRegion).toHaveBeenCalledWith(expectedAppSettings);
-  });
+      const appSettings = {
+        selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC]
+      } as ApplicationSettings;
 
-  it('ensureHVACIndustryIsSelected$ effect, should not call buildApplicationSettingsByRegion on loadApplicationSettingsSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      actions$ = hot('a', {
+        a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: appSettings }),
+      });
 
-    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
+      subject.ensureHVACIndustryIsSelected$.subscribe();
+      getTestScheduler().flush();
 
-    const appSettings = {
-      selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC]
-    } as ApplicationSettings;
-
-    actions$ = hot('a', {
-      a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: appSettings }),
+      expect(applicationSettingsFacade.buildApplicationSettingsByRegion).not.toHaveBeenCalled();
     });
-
-    subject.ensureHVACIndustryIsSelected$.subscribe();
-    getTestScheduler().flush();
-
-    expect(applicationSettingsFacade.buildApplicationSettingsByRegion).not.toHaveBeenCalled();
   });
 
   it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {

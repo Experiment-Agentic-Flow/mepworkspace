@@ -6,10 +6,11 @@
 >
   <dx-select-box
     [dataSource]="getLookupDataSource(cell)"
+    valueExpr="id"
     displayExpr="name"
-    valueExpr="name"
     [value]="cell.value"
     [dropDownOptions]="{ maxHeight: 180 }"
+    (onValueChanged)="itemTypeChanged($event)"
   >
   </dx-select-box>
 </div>

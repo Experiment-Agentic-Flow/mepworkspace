@@ -17,6 +17,8 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   shouldDeselectRow = new BehaviorSubject(false);
   @Input() gridStoreKey = 'custom-item-grid';
+  @Input() isAutoFittingsEnabled = false;
+
   isDisplayCreateCustomItemPanel$: Observable<boolean>;
   isDisplayTakeoffCustomItemPanel$: Observable<boolean>;
 

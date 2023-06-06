@@ -4,11 +4,12 @@ import { By } from '@angular/platform-browser';
 import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
-import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
+import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
+import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
@@ -25,6 +26,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(TakeoffPanelComponent),
         MockComponent(CustomItemsTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
+        MockComponent(TakeoffAutoFittingsToggleComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -76,5 +78,31 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     component.currency$.subscribe((currency) => (result = currency));
 
     expect(result).toEqual(expectedCurrency);
+  });
+
+  describe('Automatic Fittings', () => {
+    it('should show auto fittings when enabled', () => {
+      const fixture = MockRender(CustomItemsTakeoffPanelComponent);
+      fixture.componentInstance.isAutoFittingsEnabled = true;
+      fixture.detectChanges();
+
+      const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+      ngMocks.render(mockDirective, mockDirective, {});
+
+      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
+      expect(toggle).not.toBeNull();
+    });
+
+    it('should hide auto fittings when disabled', () => {
+      const fixture = MockRender(CustomItemsTakeoffPanelComponent);
+      fixture.componentInstance.isAutoFittingsEnabled = false;
+      fixture.detectChanges();
+
+      const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+      ngMocks.render(mockDirective, mockDirective);
+
+      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
+      expect(toggle).toBeNull();
+    });
   });
 });

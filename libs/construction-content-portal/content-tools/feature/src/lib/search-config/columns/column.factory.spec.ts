@@ -25,33 +25,57 @@ describe('ColumnFactory', () => {
   describe('getColumns', () => {
     const cases = [
       {
-        propertyName: 'catalogNumber',
+        propertyName: 'productName',
         expected: {
-          dataField: 'catalogNumber',
+          dataField: 'productName',
         },
       },
       {
-        propertyName: 'itemDescription',
+        propertyName: 'class',
         expected: {
-          dataField: 'itemDescription',
+          dataField: 'class',
         },
       },
       {
-        propertyName: 'size',
+        propertyName: 'type',
         expected: {
-          dataField: 'size',
+          dataField: 'type',
         },
       },
       {
-        propertyName: 'itemType',
+        propertyName: 'manufactureName',
         expected: {
-          dataField: 'itemType',
+          dataField: 'manufactureName',
         },
       },
       {
-        propertyName: 'manufacturer',
+        propertyName: 'description',
         expected: {
-          dataField: 'manufacturer',
+          dataField: 'description',
+        },
+      },
+      {
+        propertyName: 'componentGroup',
+        expected: {
+          dataField: 'componentGroup',
+        },
+      },
+      {
+        propertyName: 'continentCode',
+        expected: {
+          dataField: 'continentCode',
+        },
+      },
+      {
+        propertyName: 'countryCode',
+        expected: {
+          dataField: 'countryCode',
+        },
+      },
+      {
+        propertyName: 'tradeDiscipline',
+        expected: {
+          dataField: 'tradeDiscipline',
         },
       }
     ];

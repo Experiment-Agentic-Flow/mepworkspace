@@ -1,0 +1,89 @@
+@import 'trimbleThemes/theme.scss';
+
+.takeoff-quantities-Form {
+  margin-bottom: 16px;
+
+  .takeoff-quantities-Form-inputs,
+  .takeoff-quantities-Form-controls {
+    margin: auto;
+  }
+}
+
+:host .takeoff-quantities-Form ::ng-deep .takeoff-quantities-Form-inputs .clear-button {
+  right: 20px;
+}
+
+:host .takeoff-quantities-Form ::ng-deep .quantity-input.dx-state-focused {
+  border-bottom: 2px solid $col_trimble_blue;
+}
+
+:host .takeoff-quantities-Form ::ng-deep .quantity-input.invalid {
+  border-bottom: 2px solid $col_red;
+}
+
+:host .takeoff-quantities-Form ::ng-deep .quantity-input div.dx-placeholder::before {
+  padding: 1px 2px 2px 8px;
+}
+
+:host .takeoff-quantities-Form ::ng-deep .quantity-input {
+  border-radius: 0;
+  outline: none;
+  border: 1px solid $col_gray_1;
+  height: $spacing-05;
+
+  & div.dx-texteditor-container {
+    height: $spacing-05;
+  }
+
+  & div.dx-texteditor-input-container {
+    height: $spacing-05;
+    width: 100%;
+    & input {
+      height: $spacing-05;
+      min-height: $spacing-05;
+      width: 100%;
+      border-radius: 0px;
+      font-weight: $font-weight-regular;
+      font-size: $font-size-14;
+      color: $col_trimble_gray;
+      padding: 2px 4px 19px 0px;
+    }
+  }
+
+  & div.dx-placeholder {
+    color: $col_gray_5;
+    font-size: $font-size-14;
+    font-style: $font-style-italic;
+    font-weight: $font-weight-regular;
+  }
+}
+
+:host #takeoff-quantities ::ng-deep {
+  padding-right: 15px;
+  padding-left: 15px;
+  padding-top: 8px;
+
+  .theme-input {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+
+    &::-webkit-search-cancel-button {
+      visibility: collapse;
+      cursor: pointer;
+    }
+  }
+
+  .item-required-mark {
+    color: $col_red;
+  }
+
+  .input-container {
+    position: relative;
+    display: flex;
+  }
+}
+
+:host #takeoff-quantities ::ng-deep .form-group {
+  margin-bottom: 3px;
+}
