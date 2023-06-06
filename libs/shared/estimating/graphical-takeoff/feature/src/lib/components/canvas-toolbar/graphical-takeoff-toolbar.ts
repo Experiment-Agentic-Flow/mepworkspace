@@ -29,10 +29,10 @@ export abstract class GraphicalTakeoffToolbar {
   }
 
   private startSubscribes() {
-    this.activeCanvasService.activeTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
+    this.activeCanvasService.activeToolName$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasToolName) => {
       this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
         if (tool.command === COMMAND.drawAnnotation) {
-          tool.state = value === tool.tool?.name;
+          tool.state = activeCanvasToolName === tool.tool?.name;
         }
       });
     });

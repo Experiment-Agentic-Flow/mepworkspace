@@ -86,16 +86,30 @@ describe('PropertyValueEditingToolComponent', () => {
     expect(component.onEditCellValue).toHaveBeenCalled();
   });
 
+  describe('submit new prooerty values', () => {
+    const cases = [
+      {
+        name: "Material"
+      },
+      {
+        name: "New Material Name"
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should submit new value property`, () => {
+        spyOn(component, 'onSubmitNewPropertyValue').and.callThrough();
+        component.newPropertyValue =  testData.name;
+        component.onSubmitNewPropertyValue();
+        expect(component.onSubmitNewPropertyValue).toHaveBeenCalled();
+      });
+    });
+  });
+
   it('should open new property value popup', () => {
     spyOn(component, 'onAddNewValue').and.callThrough();
     component.onAddNewValue();
     expect(component.newValuePopupFlag).toBeTruthy();
-  });
-
-  it('should submit new value property', () => {
-    spyOn(component, 'onSubmitNewPropertyValue').and.callThrough();
-    component.onSubmitNewPropertyValue();
-    expect(component.onSubmitNewPropertyValue).toHaveBeenCalled();
   });
 
   it('should close the new property value popup', () => {
@@ -103,5 +117,4 @@ describe('PropertyValueEditingToolComponent', () => {
     component.onAddNewPropertyValueDialogClose();
     expect(component.newValuePopupFlag).toBeFalsy();
   });
-
 });
