@@ -16,6 +16,7 @@
         (onOutsideClick)="isAddTreeItemPopoverVisible=false"
         (onAddStandardClick)="openAddStandardDialog()"
         (onAddPressureClick)="openAddPressureDialog()"
+        [isAddPressureDisabled]="!selectedStandardItem && !selectedPressureClassItem"
         >
       </create-popover-menu>
 
@@ -29,6 +30,7 @@
         [itemsExpr]="'pressureClasses'"
         [width]="284"
         [selectNodesRecursive]="false"
+        [selectionMode]="'single'"
         [animationEnabled]="false"
         (itemClickEvent)="onItemClick($event)"
         (itemCollapsedEvent)="onItemCollapsed($event)"

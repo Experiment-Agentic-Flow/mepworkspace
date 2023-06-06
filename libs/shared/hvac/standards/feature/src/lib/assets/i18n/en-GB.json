@@ -39,6 +39,12 @@
       }
     },
     "pressureClass": {
+      "createPressureClassError": "Failed to create pressure class.",
+      "addPressureDialog": {
+        "pressureName": "Pressure Name",
+        "duplicateNameMessage": "Pressure name must be unique",
+        "createPressure": "Add a Pressure"
+      },
       "rectangular": {
         "label": "Dimension",
         "description": "If dimension (dim) value is not shown in the table, then the next greater dimension value is applied."
