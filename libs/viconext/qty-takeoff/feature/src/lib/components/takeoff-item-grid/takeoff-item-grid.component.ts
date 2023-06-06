@@ -41,7 +41,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
       let dataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
-          data: [...this.takeoffItems.items(), takeoffItem],
+          data: [...this.takeoffItems?.items(), takeoffItem],
         }),
       });
       dataSource.load();
