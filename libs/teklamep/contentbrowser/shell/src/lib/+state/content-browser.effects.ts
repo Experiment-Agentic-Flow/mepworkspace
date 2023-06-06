@@ -342,7 +342,7 @@ export class ContentBrowserEffects {
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
-      );
+  );
 
   loadBreadcrumbsSelectedFiltersForDirectRouting$ = createEffect(() =>
     this.actions$.pipe(
@@ -354,7 +354,7 @@ export class ContentBrowserEffects {
           : this.contentDataService.manufacturerId;
 
         const manufacturerOrDisciplineFilterProperty = filterProperties.discipline
-          ? filterProperties.discipline
+          ? filterProperties.discipline 
           : filterProperties.manufacturers[0];
 
         const disciplineSearchFilterCategory = action.selectionElementChildren
