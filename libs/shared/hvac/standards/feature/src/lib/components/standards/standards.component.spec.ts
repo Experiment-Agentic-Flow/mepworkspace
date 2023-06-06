@@ -1,4 +1,4 @@
-import { Metal, PressureClass, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -581,7 +581,14 @@ describe('StandardsComponent', () => {
 
       expect(component.selectedPressureClassItem.pressureClassId).toBe(pressureClassId);
     });
+      it('should set selectedShape to rectangular when a pressureClass is selected', () => {
+        const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
+        component.pressureClasses.selectedShape = Shape.Round;
 
+        component.onItemClick(event);
+
+        expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
+      });
     it('should set selectedPressureClassItem when selectedPressureClassItem.pressureClassId has a different value than the passed in pressureClassId', () => {
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassItem = { pressureClassId: 'differentPressureClassId' } as PressureClass;
@@ -614,6 +621,21 @@ describe('StandardsComponent', () => {
       component.setSelectedPressureClass(pressureClassId);
 
       expect(setBreadcrumbsSpy).toHaveBeenCalledWith(pressureClassId);
+    });
+
+    it('should add the standard as the second-to-last breadcrumb and the pressure class as the last breadcrumb', () => {
+      const standardId = 'standardId';
+      const standardName = 'standard';
+      const pressureClassId = 'pressureClassId';
+      const pressureClassName = 'pressureClassName';
+      const event = { itemData: { pressureClassId: pressureClassId, name: pressureClassName }, node: { parent: { key: standardId, text: standardName } }, component: componentStub };
+      const expectedStandardBreadcrumb = { id: standardId, name: standardName };
+      const expectedPressureClassBreadcrumb = { id: pressureClassId, name: pressureClassName };
+      component.onItemClick(event);
+
+      expect(component.breadcrumbs[2]).toEqual(expectedStandardBreadcrumb);
+      expect(component.breadcrumbs[3]).toEqual(expectedPressureClassBreadcrumb);
+      expect(component.breadcrumbs.length).toEqual(4);
     });
   });
 
