@@ -10,7 +10,6 @@ import mockData from './../../../assets/json/mockdata.json';
     <div id="frequencySelectBox" *transloco="let t; read: 'settings.settings'">
       <dx-select-box
         [inputAttr]="{ id: 'correspondenceFrequency'}"
-        [value]="seletedUsers"
         [disabled]="!cell.data.typeValue"
         [dataSource]="frequencyData"
         displayExpr="frequency"
@@ -23,8 +22,6 @@ import mockData from './../../../assets/json/mockdata.json';
 
 export class CorrespondenceFrequencyTemplateComponent implements OnInit {
   frequencyData = mockData.frequencyMockData;
-  seletedUsers;
   ngOnInit(): void {
-    this.seletedUsers = mockData.correspondenceTableData[0].selectedFrequency
   }
 }
