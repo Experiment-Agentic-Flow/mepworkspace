@@ -18,6 +18,7 @@ describe('ContentBrowserReceiveController', () => {
       'updateSelectedFilters',
       'changeSelectedEntity',
       'resetEditEntity',
+      'resetErrorsAndWarnings'
     ]);
     errorHandlerSpy = jasmine.createSpyObj<ErrorHandlerService>('ErrorHandlerService', ['resetErrorsAndWarnings']);
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);

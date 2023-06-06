@@ -58,7 +58,7 @@ describe('ErrorHandlerComponent', () => {
     fixture.detectChanges();
 
     component.reset();
-    
+
     expect(component.keyError).toEqual(null);
   });
 
@@ -186,4 +186,12 @@ describe('ErrorHandlerComponent', () => {
       expect(component.keyWarning).toEqual(expectedKeyWarning);
       expect(component.closeWarning).toHaveBeenCalledTimes(closeWarningCalledTimes);
     });
+
+  it('reset error', () => {
+
+    spyOnProperty((component as any).service, 'ResetErrorsAndWarnings').and.returnValue(of(true));
+
+    component.ngOnInit();
+    expect(component.keyError).toEqual(null);
+  });
 });
