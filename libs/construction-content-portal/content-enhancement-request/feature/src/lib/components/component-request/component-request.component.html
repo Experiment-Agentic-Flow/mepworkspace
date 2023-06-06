@@ -11,6 +11,7 @@
     [columnMinWidth]="200"
     [hoverStateEnabled]="true"
   >
+    <dxo-scrolling mode="infinite"></dxo-scrolling>
     <dxo-toolbar>
       <dxi-item location="before"><div class="header-name">{{ t('component') }}</div></dxi-item>
       <dxi-item>
@@ -47,8 +48,8 @@
     <dxi-column caption="{{ t('manufacturer') }}" dataField="manufacturer" [allowEditing]="false"></dxi-column>
     <dxi-column caption="{{ t('product') }}" dataField="product" [allowEditing]="false"></dxi-column>
     <dxi-column caption="{{ t('component') }}" dataField="component" [allowEditing]="false"></dxi-column>
+    <dxi-column caption="{{ t('catalogNumber') }}" dataField="catalogNumber" [allowEditing]="false"></dxi-column>
     <dxi-column caption="{{ t('header') }}" dataField="header" cellTemplate="headersCellTemplate" [allowEditing]="false" [allowSorting]="false"></dxi-column>
-    <dxi-column caption="{{ t('catalogNumber') }}" dataField="catalogNumber" cellTemplate="catalogCellTemplate" [allowEditing]="false" [allowSorting]="false"></dxi-column>
     <dxi-column caption="{{ t('before') }}" dataField="before" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
     <dxi-column caption="{{ t('after') }}" dataField="after" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
     <dxi-column caption="{{ t('submittedOn') }}" dataField="submitted" cellTemplate="submittedCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false" [allowSorting]="false"></dxi-column>
@@ -57,11 +58,6 @@
 
     <div *dxTemplate="let cell of 'headersCellTemplate'">
       <div class="showBordersRows" *ngFor="let col of cell.data.header; let i = index">
-        <span class="showBordersRowsText">{{col.name}}</span>
-      </div>
-    </div>
-    <div *dxTemplate="let cell of 'catalogCellTemplate'">
-      <div class="showBordersRows" *ngFor="let col of cell.data.catalogNumber; let i = index">
         <span class="showBordersRowsText">{{col.name}}</span>
       </div>
     </div>

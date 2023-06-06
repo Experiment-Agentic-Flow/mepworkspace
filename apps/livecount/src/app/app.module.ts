@@ -4,7 +4,6 @@ import { NgModule } from '@angular/core';
 import {
   HcuiEstimatesConfig,
   HcuiEstimatesDataAccessModule,
-  StateService as EstimatesDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,

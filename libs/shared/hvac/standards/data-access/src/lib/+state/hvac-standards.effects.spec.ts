@@ -410,7 +410,7 @@ describe('HvacStandardsEffects', () => {
         { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape, pressureClassId },
         { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape, pressureClassId },
       ];
-      actions$ = hot('a', { a: hvacStandardsActions.loadDimensions({ pressureClassId, shape }) });
+      actions$ = hot('a', { a: hvacStandardsActions.loadDimensions({ pressureClassId }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getDimensions').and.returnValue(of(dimensions));
@@ -427,7 +427,7 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.loadDimensions({ pressureClassId, shape }) });
+      actions$ = hot('a', { a: hvacStandardsActions.loadDimensions({ pressureClassId }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getDimensions').and.returnValue(cold('#', {}, 'error!'));

@@ -12,7 +12,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
-import { CropImageService } from '../../application-services/crop-image.service';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autocount-side-panel.component';
@@ -23,7 +23,7 @@ describe('AutocountSidePanelComponent', () => {
 
   let autocountFacade: AutocountFacade;
   let stateService: StateService;
-  let cropImageService: CropImageService;
+  let autocountImageService: AutocountImageService;
   let searchResultService: SearchResultService;
 
   let searchResult: SearchResult;
@@ -139,9 +139,9 @@ describe('AutocountSidePanelComponent', () => {
     stateService.activeDrawing$ = NEVER;
     stateService.allDrawings$ = NEVER;
 
-    cropImageService = MockService(CropImageService);
-    spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(['__test__']));
-    spyOn(cropImageService, 'generatePatternDataUrl');
+    autocountImageService = MockService(AutocountImageService);
+    spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['__test__']));
+    spyOn(autocountImageService, 'generatePatternDataUrl');
 
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
@@ -169,8 +169,8 @@ describe('AutocountSidePanelComponent', () => {
           useValue: stateService,
         },
         {
-          provide: CropImageService,
-          useValue: cropImageService,
+          provide: AutocountImageService,
+          useValue: autocountImageService,
         },
         {
           provide: SearchResultService,
@@ -228,7 +228,7 @@ describe('AutocountSidePanelComponent', () => {
 
       initComponent();
 
-      expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+      expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
     }));
 
     it("should not generate image paths if doesn't exist active searches", fakeAsync(() => {
@@ -236,7 +236,7 @@ describe('AutocountSidePanelComponent', () => {
 
       initComponent();
 
-      expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+      expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
     }));
 
     it('should filter searches by the "isDone" and "isRepeatable" properties', () => {
@@ -478,10 +478,10 @@ describe('AutocountSidePanelComponent', () => {
         initComponent();
         flush();
 
-        expect(cropImageService.generatePatternDataUrl).not.toHaveBeenCalled();
+        expect(autocountImageService.generatePatternDataUrl).not.toHaveBeenCalled();
       }));
 
-      it(`should call cropImageService for pattern data URL generation with active drawing rotation`, fakeAsync(() => {
+      it(`should call autocountImageService for pattern data URL generation with active drawing rotation`, fakeAsync(() => {
         stateService.activeDrawing$ = of({ pngPath: 'test-Url', rotation: 90 } as Drawing);
         const searchResult = {
           searchId: 'searchId:1',
@@ -499,10 +499,10 @@ describe('AutocountSidePanelComponent', () => {
         initComponent();
         flush();
 
-        expect(cropImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined, 90);
+        expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined, 90);
       }));
 
-      it(`should not call cropImageService for pattern data URL generation when searches are for other drawing`, fakeAsync(() => {
+      it(`should not call autocountImageService for pattern data URL generation when searches are for other drawing`, fakeAsync(() => {
         stateService.activeDrawing$ = of({ pngPath: 'test-path', rotation: 90 } as Drawing);
         const searchResult = {
           searchId: 'searchId:1',
@@ -520,7 +520,7 @@ describe('AutocountSidePanelComponent', () => {
         initComponent();
         flush();
 
-        expect(cropImageService.generatePatternDataUrl).not.toHaveBeenCalled();
+        expect(autocountImageService.generatePatternDataUrl).not.toHaveBeenCalled();
       }));
     });
   });
@@ -562,7 +562,7 @@ describe('AutocountSidePanelComponent', () => {
       component.onShowSearchResult(searchResult);
 
       expect(showAutoCountSearchResultSpy).not.toHaveBeenCalled();
-      expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+      expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
     });
 
     it('should emit onShowSearchResult', fakeAsync(() => {
@@ -752,7 +752,7 @@ describe('AutocountSidePanelComponent', () => {
       component.onShowSubSearchResult('searchId', subSearchResult);
 
       expect(showAutoCountSearchResultSpy).not.toHaveBeenCalled();
-      expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+      expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
     });
 
     it('should emit onShowSearchResult', fakeAsync(() => {

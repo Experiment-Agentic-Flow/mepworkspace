@@ -2,6 +2,13 @@
   [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="medium">
 
+  <div class="breadcrumb-container">
+    <mep-breadcrumb
+      [breadcrumbList]="breadcrumbs"
+      (itemSelected)="onBreadcrumbSelected($event)">
+    </mep-breadcrumb>
+  </div>
+
   <as-split direction="horizontal" unit="pixel" gutterSize="0" class="split-container">
     <as-split-area size="284" id="standardsTreeArea">
       <create-popover-menu
@@ -34,7 +41,7 @@
       <div class="details-container" *ngIf="selectedStandardItem || selectedPressureClassItem; else noSelectedStandard">
 
         <div *ngIf="isPressureClassSelected$ | async; else standardSelected">
-          <mep-hvac-standards-pressure-classes id="pressureClasses" ></mep-hvac-standards-pressure-classes>
+          <mep-hvac-standards-pressure-classes id="pressureClasses"></mep-hvac-standards-pressure-classes>
         </div>
         <ng-template #standardSelected>
           <hvac-standards-standard-properties></hvac-standards-standard-properties>
