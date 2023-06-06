@@ -356,7 +356,7 @@ on(SupplyActions.setProtectiveEquipotentialBonding,(state, {protectiveEquipotent
       }
     })),
 
-    on(SupplyActions.fetchTnEarthingSettingsOptions, (state, {tnEarthingSettings,phase}) => (
+    on(SupplyActions.fetchTnEarthingSettingsOptions, (state) => (
       {...state, 
       loaded: false, 
       error: null})),
@@ -387,7 +387,7 @@ on(SupplyActions.setProtectiveEquipotentialBonding,(state, {protectiveEquipotent
           }
         }
       })),
-      
+
     on(SupplyActions.calcFaultLevelByTnSupplyFailure, (state, {error}) => ({...state, error, loaded: true})),
 );
 

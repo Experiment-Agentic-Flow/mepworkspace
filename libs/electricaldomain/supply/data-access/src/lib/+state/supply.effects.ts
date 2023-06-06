@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { createEffect, Actions, ofType, act } from '@ngrx/effects';
 import { fetch } from '@nrwl/angular';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as SupplyActions from './supply.actions';
@@ -267,6 +267,21 @@ this.actions$.pipe(
   ofType(SupplyActions.setFaultLevelXe),
   switchMap(
     action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedFaultLevelsProperty: "Xe"})]
+  )
+)
+);
+
+setTnEarthiningSettings$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(SupplyActions.setTnEarthingSettings),
+  switchMap(
+    action =>
+    {
+      if(action.isRequiredFetchingOption)
+        return [SupplyActions.fetchTnEarthingSettingsOptions({phase: action.phase, tnEarthingSettings: action.tnEarthingSettings})]
+      else
+        return [SupplyActions.noAction()];
+    }
   )
 )
 );

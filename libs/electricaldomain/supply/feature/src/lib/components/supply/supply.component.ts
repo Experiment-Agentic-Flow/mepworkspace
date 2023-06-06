@@ -37,8 +37,6 @@ export class SupplyComponent implements OnInit {
     this.isValidSystemEarthing = true;
     this.isValidPhaseFaultLevels = true;
     this.isValidEarthFaultLevels = true;
-    this.isPhaseChanged = false;
-    this.isValidTnSystem = true;
   }
 
   supplies: SupplyEntity[];
@@ -75,8 +73,6 @@ export class SupplyComponent implements OnInit {
   isValidSystemEarthing: boolean;
   isValidPhaseFaultLevels: boolean;
   isValidEarthFaultLevels: boolean;
-  isPhaseChanged: boolean;
-  isValidTnSystem: boolean;
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -127,9 +123,6 @@ export class SupplyComponent implements OnInit {
       isFormValid = isFormValid && this.isValid3pVoltage;
     }
 
-    if(this.supply.systemEarthing == this.systemEarthing.Tn)
-      isFormValid = isFormValid && this.isValidTnSystem;
-
     return isFormValid;
   }
 
@@ -139,9 +132,6 @@ export class SupplyComponent implements OnInit {
     if(isThreePhase(this.supply.phase!)){
       isApplyBtnValid = isApplyBtnValid && this.isValid3pVoltage;
     }
-
-    if(this.supply.systemEarthing == this.systemEarthing.Tn)
-      isApplyBtnValid = isApplyBtnValid && this.isValidTnSystem;
 
     return isApplyBtnValid;
   }
