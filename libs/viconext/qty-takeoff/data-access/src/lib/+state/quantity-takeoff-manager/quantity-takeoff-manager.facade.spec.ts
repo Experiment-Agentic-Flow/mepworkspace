@@ -24,7 +24,7 @@ describe('QuantityTakeoffManagerFacade', () => {
 
   describe('selectedRowItem$', () => {
     it('should provide the selected row from state', () => {
-      const expectedResult= {id: '1', itemDescription: 'item', itemType: 'cable'} as QuantityTakeoffItem;
+      const expectedResult = { id: '1', itemDescription: 'item', itemType: 1 } as QuantityTakeoffItem;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
 
@@ -38,7 +38,7 @@ describe('QuantityTakeoffManagerFacade', () => {
 
   describe('getUpdatedItemType$', () => {
     it('should provide the updated Item type from state', () => {
-      const expectedResult= 'manual';
+      const expectedResult = 1;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getUpdatedItemType, expectedResult);
 
@@ -54,7 +54,7 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
-      const row = {id: '1', itemDescription: 'item', itemType: 'cable'} as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: 1 } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.rowSelected(row);
@@ -69,9 +69,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.itemTypeUpdated('manual');
+      subject.itemTypeUpdated(1);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemTypeUpdated({ value: 'manual' }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemTypeUpdated({ value: 1 }));
     });
   });
 
@@ -84,6 +84,18 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.clearItemTypeSelection();
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearItemType());
+    });
+  });
+
+  describe('resetIsTakeoffManagerLoaded', () => {
+    it('should reset takeoff manager loaded', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.resetIsTakeoffManagerLoaded();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
     });
   });
 });

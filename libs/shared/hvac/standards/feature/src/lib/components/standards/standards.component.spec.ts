@@ -68,6 +68,12 @@ describe('StandardsComponent', () => {
             beginUpdate() { },
             endUpdate() { },
             unselectAll() { },
+            getScrollable(){ 
+              return {
+                scrollTop() {},
+                scrollTo() {}
+              }
+            }
           }
         }
       } as any;
@@ -305,7 +311,7 @@ describe('StandardsComponent', () => {
             selectItem(standardId) { },
             expandItem(standardId) { },
             beginUpdate() { },
-            endUpdate() { }
+            endUpdate() { },
           }
         }
       } as any;
@@ -451,6 +457,16 @@ describe('StandardsComponent', () => {
         expect(component.breadcrumbs[2]).toEqual(expectedBreadcrumb);
         expect(component.breadcrumbs.length).toEqual(3);
       });
+
+      it('should set selectedPressureClassItem to null', () => {
+        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
+
+        component.selectedPressureClassItem = { pressureClassId: 'pressureClassId' } as PressureClass;
+
+        component.onItemClick(event);
+
+        expect(component.selectedPressureClassItem).toBeNull();
+      });
     });
 
     describe('pressureClass', () => {
@@ -514,6 +530,16 @@ describe('StandardsComponent', () => {
         component.onItemClick(event);
 
         expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
+      });
+
+      it('should set selectedStandardItem to null', () => {
+        const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
+
+        component.selectedStandardItem = { standardId: 'standardId' } as Standard;
+
+        component.onItemClick(event);
+
+        expect(component.selectedStandardItem).toBeNull();
       });
     });
 

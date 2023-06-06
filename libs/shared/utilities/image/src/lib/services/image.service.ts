@@ -1,61 +1,48 @@
 import { Injectable } from '@angular/core';
-import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
-import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 
 @Injectable({
   providedIn: 'root',
 })
-export class CropImageService {
+export class ImageService {
   private dataUrlCache: { [key: string]: string } = {};
   private imageCache: { [url: string]: HTMLImageElement } = {};
 
-  constructor(private imageUtil: ImageUtil) {}
-
-  async generatePatternDataUrl(search: SearchResult, subSearchId?: string, rotation: number = 0): Promise<string> {
-    if (!search || !search.url || !search.matches || search.matches.length < 1) {
-      return;
-    }
-
-    const targetSearch = subSearchId ? search.subSearches.find((s) => s.searchId === subSearchId) : search;
-
-    const match = targetSearch.matches.reduce((maxConfidenceMatch, currentMatch) => {
-      return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
+  async loadImage(url: string) {
+    return new Promise<HTMLImageElement>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = url;
+      img.onload = () => resolve(img);
     });
-
-    const area = <PatternSearchArea>{
-      patternWidth: targetSearch.width,
-      patternHeight: targetSearch.height,
-      patternX: match.centerX,
-      patternY: match.centerY,
-    };
-
-    const imageUrls = await this.getDataUrls([area], targetSearch.url, 0, rotation);
-
-    return imageUrls[0];
   }
 
-  async getDataUrls(areas: PatternSearchArea[], url: string, padding: number, rotation: number = 0): Promise<string[]> {
+  async getCroppedImageDataURLs(
+    areas: { width: number; height: number; x: number; y: number }[],
+    url: string,
+    padding: number,
+    rotation: number = 0
+  ): Promise<string[]> {
     const result: string[] = [];
     let img = this.imageCache[url];
 
     if (!img) {
       this.invalidateCache();
-      img = await this.imageUtil.loadImage(url);
+      img = await this.loadImage(url);
       this.imageCache[url] = img;
     }
 
     const cropCanvas = document.createElement('canvas');
     areas.forEach((item) => {
-      const centerX = item.patternX;
-      const centerY = img.height - item.patternY;
-      const key = this.getDataUrlKey(centerX, centerY, item.patternWidth, item.patternHeight, padding, rotation);
+      const centerX = item.x;
+      const centerY = img.height - item.y;
+      const key = this.getDataUrlKey(centerX, centerY, item.width, item.height, padding, rotation);
       const cachedDataUrl = this.dataUrlCache[key];
       if (cachedDataUrl) {
         result.push(cachedDataUrl);
       } else {
         // draw cropped image
-        const sourceWidth = item.patternWidth + padding;
-        const sourceHeight = item.patternHeight + padding;
+        const sourceWidth = item.width + padding;
+        const sourceHeight = item.height + padding;
 
         const sourceX = centerX - sourceWidth / 2;
         const sourceY = centerY - sourceHeight / 2;
@@ -84,6 +71,7 @@ export class CropImageService {
         result.push(dataUrl);
       }
     });
+
     return result;
   }
 

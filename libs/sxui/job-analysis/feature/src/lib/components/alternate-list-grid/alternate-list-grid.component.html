@@ -157,39 +157,4 @@
       </dx-data-grid>
     </div>
   </div>
-
-  <dx-popup
-    id="confirmDeletePopUp"
-    [width]="400"
-    [height]="208"
-    [wrapperAttr]="{ class: 'confirmation-wrapper' }"
-    [dragEnabled]="false"
-    [hideOnOutsideClick]="false"
-    [showCloseButton]="true"
-    [position]="'top'"
-    title="{{ t('deleteAlternatesTitle') }}"
-    [visible]="showConfirmationPopUp"
-    contentTemplate="popup-content"
-    (onHiding)="onConfirmationPopUpClose()"
-  >
-    <div *dxTemplate="let data of 'popup-content'">
-      <div class="content-text row">
-        <div class="col-2">
-          <img id="alternateDeleteIcon" class="" src="/assets/images/alt-delete.svg" alt="{{ t('deleteIcon') }}" />
-        </div>
-        <div id="alternateConfirmText" class="col-10">{{ t('deleteAlternateConfirmationText') }}</div>
-      </div>
-    </div>
-    <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="alternateCancelBtn" class="theme-button-outline" (click)="onConfirmationPopUpClose()">
-        {{ t('cancel') }}
-      </button>
-    </dxi-toolbar-item>
-
-    <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="alternateConfirmDeleteBtn" class="theme-button-primary" (click)="onConfirmDelete()">
-        {{ t('yesDelete') }}
-      </button>
-    </dxi-toolbar-item>
-  </dx-popup>
 </div>
