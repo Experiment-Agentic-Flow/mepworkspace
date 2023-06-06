@@ -11,4 +11,8 @@ describe('ViconextQtyTakeoffDataAccessModule', () => {
   it('should create', () => {
     expect(ViconextQtyTakeoffDataAccessModule).toBeDefined();
   });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
 });
