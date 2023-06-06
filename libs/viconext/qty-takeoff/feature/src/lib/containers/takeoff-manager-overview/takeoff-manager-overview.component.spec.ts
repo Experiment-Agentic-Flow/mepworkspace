@@ -8,7 +8,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/viconext/qty-takeoff/data-access';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;

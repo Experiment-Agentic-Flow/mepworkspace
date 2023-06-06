@@ -8,4 +8,8 @@ describe('QuantityTakeoffFeatureStateService', () => {
     })
   );
 
+  it('should be created', () => {
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    expect(service).toBeTruthy();
+  });
 });
