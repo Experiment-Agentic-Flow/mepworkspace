@@ -8,6 +8,7 @@ import {
   createRangeRule,
   createRequiredRule,
   createAsyncRule,
+  createCustomRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -74,6 +75,12 @@ export class CustomItemGridColumnDefinition {
         component: SizeEditCellTemplateComponent,
       },
       validationRules: [
+        createCustomRule({
+          type: 'custom',
+          message:  this.translocoService.translate('itemDetails.sizeInvalidFormatError'),
+          validationCallback: this.validateSize.bind(this),
+          reevaluate: true,
+        }),
         createAsyncRule({
           type: 'async',
           message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
@@ -148,5 +155,18 @@ export class CustomItemGridColumnDefinition {
       .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
       .pipe(map((result) => !result))
       .toPromise();
+  }
+
+  validateSize(event)
+  {
+
+    if((event.value[1] || event.value[2]) && !event.value[0]) {
+    return false;
+    }
+
+    if(event.value[2] && !event.value[1]) {
+      return  false;
+    }
+    return true;
   }
 }
