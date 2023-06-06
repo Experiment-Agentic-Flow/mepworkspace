@@ -37,12 +37,14 @@ namespace vnui_e2e.Steps.TakeoffManager.NewTakeoffItemSidePanel
     }
 
     [When(@"the estimator clicks the Add Takeoff button")]
+    [Given(@"the New Takeoff Item side panel is opened")]
     public void WhenTheEstimatorClicksTheAddTakeoffButton()
     {
       _takeoffManagerTablePage.ClickAddTakeoffButton();
     }
 
     [When(@"enters the Takeoff Item details")]
+    [Given(@"the estimator has entered the Takeoff Item details")]
     public void WhenEntersTheTakeoffItemDetails()
     {
       if (_takeoffItemDataJson != null)
@@ -74,6 +76,35 @@ namespace vnui_e2e.Steps.TakeoffManager.NewTakeoffItemSidePanel
         {
           throw new Exception($"Added Takeoff Item not found in the Takeoff Manager Table");
         }
+      }
+    }
+
+    [When(@"the estimator clicks the Cancel button")]
+    public void WhenTheEstimatorClicksTheCancelButton()
+    {
+      _newTakeoffItemSidePanelPage.ClickCancelButton();
+    }
+
+    [When(@"the estimator clicks the close icon")]
+    public void WhenTheEstimatorClicksTheCloseIcon()
+    {
+      _newTakeoffItemSidePanelPage.ClickCloseIcon();
+    }
+
+
+    [Then(@"the New Takeoff Item side panel should be closed")]
+    public void ThenTheNewTakeoffItemSidePanelShouldBeClosed()
+    {
+      Assert.False(_newTakeoffItemSidePanelPage.IsSidePanelDisplayed());
+    }
+
+    [Then(@"the takeoff should be cancelled")]
+    public void ThenTheTakeoffShouldBeCancelled()
+    {
+      if (_takeoffItemDataJson != null)
+      {
+        var takeoffItems = _takeoffManagerTablePage.ReturnListOfTakeoffItemDescription();
+        takeoffItems.ShouldNotContain(_takeoffItemDataJson.Description);
       }
     }
   }

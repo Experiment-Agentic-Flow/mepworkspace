@@ -68,6 +68,12 @@ describe('StandardsComponent', () => {
             beginUpdate() { },
             endUpdate() { },
             unselectAll() { },
+            getScrollable(){ 
+              return {
+                scrollTop() {},
+                scrollTo() {}
+              }
+            }
           }
         }
       } as any;

@@ -52,6 +52,7 @@ export class PropertyHeaderEditingToolComponent implements OnInit {
   public onAddNewHeader(){
     this.newHeaderPopupFlag = true;
     this.newPropertyHeaderValue = "";
+    this.duplicateIndicator = false;
   }
 
   public onSubmitNewPropertyHeaderValue() {

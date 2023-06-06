@@ -2,8 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { ImageUtil } from '@hcworkspace/shared/legacy/util';
-import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
@@ -21,10 +20,8 @@ const { GROUP_TYPE } = AnnotationsConstants;
 describe('PatternUtils', () => {
   let patternUtils: PatternUtils;
   let utilities: Utilities;
-
   let canvasManager: CanvasManager;
-  let canvas: AnnotationCanvas;
-  let imageUtil: ImageUtil;
+  let imageService: ImageService;
 
   beforeEach(() => {
     utilities = MockService(Utilities);
@@ -33,8 +30,8 @@ describe('PatternUtils', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    imageUtil = MockService(ImageUtil);
-    spyOnAllFunctions(imageUtil);
+    imageService = MockService(ImageService);
+    spyOnAllFunctions(imageService);
 
     patternUtils = TestBed.configureTestingModule({
       providers: [
@@ -44,8 +41,8 @@ describe('PatternUtils', () => {
         },
         { provide: CanvasManager, useValue: canvasManager },
         {
-          provide: ImageUtil,
-          useValue: imageUtil,
+          provide: ImageService,
+          useValue: imageService,
         },
       ],
     }).inject(PatternUtils);
@@ -89,7 +86,6 @@ describe('PatternUtils', () => {
       ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
       ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
       ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
-      canvas = FabricCanvasMock.getCanvas();
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
     });
 
@@ -232,7 +228,7 @@ describe('PatternUtils', () => {
 
   describe('buildRequestTargetData()', () => {
     beforeEach(() => {
-      (imageUtil.loadImage as jasmine.Spy).and.returnValue({ width: 100, height: 200 } as HTMLImageElement);
+      (imageService.loadImage as jasmine.Spy).and.returnValue({ width: 100, height: 200 } as HTMLImageElement);
       spyOn(Calculate, 'getPatternCoordsFromImageCoords').and.returnValue({ x: 100, y: 200 });
     });
 

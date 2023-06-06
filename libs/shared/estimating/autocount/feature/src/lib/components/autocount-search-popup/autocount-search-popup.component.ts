@@ -10,7 +10,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { CropImageService } from '../../application-services/crop-image.service';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
 import isEqual from 'lodash/isEqual';
 @Component({
@@ -53,7 +53,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   constructor(
     private autocountFacade: AutocountFacade,
     private translocoService: TranslocoService,
-    private cropImageService: CropImageService
+    private autocountImageService: AutocountImageService
   ) {
     this.translocoService.events$
       .pipe(
@@ -112,7 +112,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       this.setSelectedRotation(searchResult.rotations);
       this.selectedConfidence = searchResult.confidence * 100;
     }
-    return this.cropImageService.getDataUrls([area], url, 0, rotation).then((item) => {
+    return this.autocountImageService.getCroppedImageDataURLs([area], url, 0, rotation).then((item) => {
       this.imgDataURL = item[0];
     });
   }
