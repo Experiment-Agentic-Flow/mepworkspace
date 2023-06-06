@@ -28,7 +28,7 @@ export class EditClassificationComponent implements OnInit {
   public popoverTarget: string;
   public selectedParentName: string;
   public approvalStatusEnum = ApprovalStatusEnum;
-
+  public filterModeValue = "fullBranch";
   constructor() {}
 
   ngOnInit(): void {
