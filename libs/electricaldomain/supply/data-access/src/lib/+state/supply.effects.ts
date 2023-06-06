@@ -6,7 +6,7 @@ import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operator
 
 import * as SupplyActions from './supply.actions';
 import {ApplyResponse, SupplyEntity, GetFaultLevelsRequest} from './supply.models';
-import { FaultLevels } from '../../../../../common/data-access/src/lib/common.models';
+import { FaultLevels, FaultLevelsResponse, OptionsWrapper, TnEarthingSettings, TnEarthingSettingsOptions } from '../../../../../common/data-access/src/lib/common.models';
 import { isThreePhase, isTnSystemEarthing } from '../../../../../common/data-access/src/lib/common.functions';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
@@ -271,5 +271,34 @@ this.actions$.pipe(
 )
 );
 
+getTnEarthingSettingOption$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(SupplyActions.fetchTnEarthingSettingsOptions),
+  switchMap(
+    action => {
+      return this.supplyService.getTnEarthingsSettingsOptions(action.phase, action.tnEarthingSettings).pipe(
+        map(
+          (response: OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>) => SupplyActions.fetchTnEarthingSettingsOptionsSuccess({tnEarthingSettingsOptions: response.options!})
+        ),
+        catchError((error) => of(SupplyActions.fetchTnEarthingSettingsOptionsFailure({error})))
+      )
+    }
+  )
+));
+
+calcFaultLevelByTnSupplySystem$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(SupplyActions.calcFaultLevelByTnSupply),
+  switchMap(
+    action => {
+      return this.supplyService.getFaultLevelsByTnSupply(action.tnFaultLevelRequest).pipe(
+        map(
+          (response: FaultLevelsResponse) => SupplyActions.calcFaultLevelByTnSupplySuccess({faultLevelResponse: response})
+        ),
+        catchError((error) => of(SupplyActions.calcFaultLevelByTnSupplyFailure({error})))
+      )
+    }
+  )
+));
   constructor(private readonly actions$: Actions, private readonly supplyService: SupplyService, private supplyFacade: SupplyFacade) {}
 }

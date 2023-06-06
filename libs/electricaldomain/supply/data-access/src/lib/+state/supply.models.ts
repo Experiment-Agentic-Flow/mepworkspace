@@ -30,7 +30,7 @@ export interface SupplyOptions{
     systemEarthing : SelectionOptions<SystemEarthing>;
     nonEditableProperties: string[];
     unrestrictedProperties: string[];
-    phaseConductorSizingMode: SelectionOptions<PhaseConductorSizingMode>;
+    phaseConductorSizingMode: SelectionOptions<PhaseConductorSizingMode> | null;
     voltageDropSettings : VoltageDropSettingsOptions;
 }
 
