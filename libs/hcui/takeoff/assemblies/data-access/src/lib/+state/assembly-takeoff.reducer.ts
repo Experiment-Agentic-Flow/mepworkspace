@@ -123,7 +123,6 @@ export const assemblyTakeoffReducer = createReducer(
       let totalQuantity = 0;
       if (action.measureType === ItemMeasureType.Count) {
         totalQuantity = calculateCountBasedTotalQuantity(item.quantity, state.assemblyCount);
-        totalQuantity = state.assemblyCount * item.quantity;
       } else if (action.measureType === ItemMeasureType.Length) {
         totalQuantity = calculateLengthBasedTotalQuantity(
           item.quantity,
