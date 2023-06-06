@@ -54,11 +54,15 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.isValidPhaseFaultLevelRe = isNumberValid(this.phaseFaultLevelRe, this.phaseFaultLevelsOptions!.re);
     this.isValidPhaseFaultLevelXe = isNumberValid(this.phaseFaultLevelXe, this.phaseFaultLevelsOptions!.xe);
 
+    this.updateIsValidPhaseFaultLevels();
+
     this.isValidEarthFaultLevelFaultCurrent = isNumberValid(this.earthFaultLevelFaultCurrent, this.earthFaultLevelsOptions!.faultCurrent);
     this.isValidEarthFaultLevelPowerFactor = isNumberValid(this.earthFaultLevelPowerFactor, this.earthFaultLevelsOptions!.powerFactor);
     this.isValidEarthFaultLevelZe = isNumberValid(this.earthFaultLevelZe, this.earthFaultLevelsOptions!.ze);
     this.isValidEarthFaultLevelRe = isNumberValid(this.earthFaultLevelRe, this.earthFaultLevelsOptions!.re);
     this.isValidEarthFaultLevelXe = isNumberValid(this.earthFaultLevelXe, this.earthFaultLevelsOptions!.xe);
+
+    this.updateIsValidEarthFaultLevels();
   }
 
   get faultLevelsTooltipText(): string {
