@@ -25,29 +25,31 @@ export class ContentLifecycleToolGridComponent implements OnInit {
   }
 
   public onToggleSoftDelete(e, cellData): void{
-    this.toggleValue(e, cellData, "softDelete");
+    this.toggleValue(e, cellData, "softDelete", "isSoftDeleteChanged");
   }
 
   public onToggleDiscontinued(e, cellData): void{
-    this.toggleValue(e, cellData, "discontinued");
+    this.toggleValue(e, cellData, "discontinued", "isDiscontinuedChanged");
   }
 
   public onToggleDisabled(e, cellData): void{
-    this.toggleValue(e, cellData, "disabled");
+    this.toggleValue(e, cellData, "disabled", "isDisabledChanged");
   }
 
-  private toggleValue(e, cellData, item) {
+  private toggleValue(e, cellData, item, itemStatus) {
     let mfrIndex, productIndex, componentIndex;
     switch(cellData.data.isType) {
       case 'manufacturer':
         mfrIndex = this.contentLifecycleDataSource.findIndex(res => res.id === cellData.data.id);
-        this.contentLifecycleDataSource[mfrIndex][item] = e.value
+        this.contentLifecycleDataSource[mfrIndex][item] = e.value;
+        this.contentLifecycleDataSource[mfrIndex][itemStatus] = true;
         break;
       case 'product':
         mfrIndex = this.contentLifecycleDataSource.findIndex(res => res.parentId === cellData.data.parentId);
         productIndex = this.contentLifecycleDataSource[mfrIndex].childItems.findIndex(r => r.id === cellData.data.id);
 
         this.contentLifecycleDataSource[mfrIndex].childItems[productIndex][item] = e.value;
+        this.contentLifecycleDataSource[mfrIndex].childItems[productIndex][itemStatus] = true;
         this.contentLifecycleDataSource[mfrIndex].changeStatus = true;
         break;
       case 'component':
@@ -56,6 +58,7 @@ export class ContentLifecycleToolGridComponent implements OnInit {
         componentIndex = this.contentLifecycleDataSource[mfrIndex].childItems[productIndex].childItems.findIndex(r => r.id === cellData.data.id);
 
         this.contentLifecycleDataSource[mfrIndex].childItems[productIndex].childItems[componentIndex][item] = e.value;
+        this.contentLifecycleDataSource[mfrIndex].childItems[productIndex].childItems[componentIndex][itemStatus] = true;
         this.contentLifecycleDataSource[mfrIndex].changeStatus = true;
         this.contentLifecycleDataSource[mfrIndex].childItems[productIndex].changeStatus = true;
         break;

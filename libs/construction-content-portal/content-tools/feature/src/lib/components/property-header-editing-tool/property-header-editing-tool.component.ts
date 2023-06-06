@@ -15,6 +15,7 @@ export class PropertyHeaderEditingToolComponent implements OnInit {
   public currentPropertyHeader: PropertyHeaderEditingTool;
   public newHeaderPopupFlag: boolean = false;
   public newPropertyHeaderValue: string;
+  public duplicateIndicator:boolean = false;
 
   constructor() { }
 
@@ -32,6 +33,7 @@ export class PropertyHeaderEditingToolComponent implements OnInit {
   }
 
   public newPropertyChangeEvent(e){
+    this.duplicateIndicator = false;
     this.newPropertyHeaderValue = e.target.value;
   }
 
@@ -58,8 +60,14 @@ export class PropertyHeaderEditingToolComponent implements OnInit {
       value: this.newPropertyHeaderValue,
       status: ApprovalStatusEnum.PendingApproval
     }
-    this.currentPropertyHeader.productDetails.push(newHeaderValue);
-    this.newHeaderPopupFlag = false;
+    let existItem = this.currentPropertyHeader.productDetails.find(x=>x.value==newHeaderValue.value);
+    if(existItem) {
+      this.duplicateIndicator = true;
+    }
+    else {
+      this.currentPropertyHeader.productDetails.push(newHeaderValue);
+      this.newHeaderPopupFlag = false;
+    }
   }
 
   public onAddNewPropertyHeaderValueDialogClose(){

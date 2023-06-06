@@ -17,7 +17,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, of } from 'rxjs';
 import { distinctUntilChanged, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { CropImageService } from '../../application-services/crop-image.service';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 
@@ -51,7 +51,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
   constructor(
     private autocountFacade: AutocountFacade,
-    private cropImageService: CropImageService,
+    private autocountImageService: AutocountImageService,
     private layersFacade: LayersFacade,
     private mepDialogService: MepDialogService,
     private searchResultService: SearchResultService,
@@ -167,8 +167,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
         },
       ] as PatternSearchArea[];
       const matchResultPadding = 50;
-      this.cropImageService
-        .getDataUrls(patternSearchAreaArray, this.searchResult.url, matchResultPadding, this.drawingRotation)
+      this.autocountImageService
+        .getCroppedImageDataURLs(patternSearchAreaArray, this.searchResult.url, matchResultPadding, this.drawingRotation)
         .then((item) => {
           match.imgDataURL = item[0];
         });

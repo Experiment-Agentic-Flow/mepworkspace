@@ -33,8 +33,8 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     public void AddItem(string itemName)
     {
       _assemblybuilderpage.SearchItem(itemName);
-      _spinner.WaitUntilContentSearchSpinnerToBeVisible();
-      _spinner.WaitForContentSearchSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assemblybuilderpage.SelectItemByDescription(_assemblyBuilderData.catalogNumber);
       _assemblybuilderpage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();

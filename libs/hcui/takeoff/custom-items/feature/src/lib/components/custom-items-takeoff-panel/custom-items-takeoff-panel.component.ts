@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
@@ -8,6 +8,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
 })
 export class CustomItemsTakeoffPanelComponent implements OnInit {
+  @Input() isAutoFittingsEnabled = false;
   currency$: Observable<string>;
 
   constructor(private takeoffStateService: StateService) {}
