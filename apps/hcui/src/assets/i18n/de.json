@@ -111,6 +111,7 @@
       "priceUnit": "Preiseinheit",
       "pricedItems": "Artikel mit Preis",
       "labor": "Arbeit",
+      "laborUnfactored": "Labor data is unfactored",
       "total": "Total",
       "loading": "Laden...",
       "noData": "Keine Daten",
