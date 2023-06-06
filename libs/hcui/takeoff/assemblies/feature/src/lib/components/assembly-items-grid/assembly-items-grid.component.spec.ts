@@ -104,18 +104,31 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
     expect(component.gridOptions.selection.showRowSelector).toEqual(true);
-    expect(component.gridOptions.keyExpr).toEqual('itemId');
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
     expect(component.gridOptions.allowColumnReordering).toEqual(false);
     expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
   });
 
-  it('should set the gridOptions dataSource on ngOnInit', () => {
+  it('should set the dataSource with changes to asssemblyItems', () => {
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
 
     fixture.detectChanges();
+
+    const dxGridMock = {
+      instance: {
+        getVisibleColumns: () => {
+          return [{ name: 'measureType' }];
+        },
+        columnOption: () => {},
+      },
+      dataSource: [],
+    };
+
+    component.mepGrid.dxGrid = dxGridMock as any;
+
+    component.ngOnInit();
 
     assemblyItemsSubject.next([
       {
@@ -135,27 +148,23 @@ describe('AssemblyItemsGridComponent', () => {
       },
     ]);
 
-    component.ngOnInit();
-
-    (component.gridOptions.dataSource as DataSource).load().then(() => {
-      expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-        {
-          itemId: 'item1',
-          catalog: Catalog.Assemblies,
-          itemDescription: 'test1',
-          quantity: 1,
-          measureType: ItemMeasureType.Count,
-          catalogNumber: 'cat1',
-          laborHours: 0,
-          manufacturerName: 'manu1',
-          priceQuantity: 1,
-          laborQuantity: 1,
-          size: 'M',
-          unitPrice: 1,
-          priceLaborUnitMeasure: 'M',
-        },
-      ]);
-    });    
+    expect((component.mepGrid.dxGrid.dataSource)).toEqual([
+      {
+        itemId: 'item1',
+        catalog: Catalog.Assemblies,
+        itemDescription: 'test1',
+        quantity: 1,
+        measureType: ItemMeasureType.Count,
+        catalogNumber: 'cat1',
+        laborHours: 0,
+        manufacturerName: 'manu1',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        size: 'M',
+        unitPrice: 1,
+        priceLaborUnitMeasure: 'M',
+      },
+    ]);
   });
 
   it('should disable editing for `base` column when annotation has been started', async () => {
@@ -313,7 +322,7 @@ describe('AssemblyItemsGridComponent', () => {
     });
   });
 
-  describe('onRowUpdating', () => {
+  describe('onSaving', () => {
     it('should call itemsCountChanged if an items quantity is changed', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(assemblyItemsFacade, 'itemsCountChanged');
@@ -322,8 +331,8 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = { newData: { quantity: 5 }, oldData: { itemId: '1' } } as any;
-      component.onRowUpdating(event);
+      const event = { changes: [{ data: { quantity: 5 }, key: { itemId: '1' } }] };
+      component.onSaving(event);
 
       expect(assemblyItemsFacade.itemsCountChanged).toHaveBeenCalledWith('1', 5);
     });
@@ -336,8 +345,8 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = { newData: { assemblyItemFrequency: 10 }, oldData: { itemId: '1' } };
-      component.onRowUpdating(event);
+      const event = { changes: [{ data: { assemblyItemFrequency: 10 }, key: { itemId: '1' } }] };
+      component.onSaving(event);
 
       expect(assemblyItemsFacade.itemsFrequencyChanged).toHaveBeenCalledWith('1', 10);
     });
@@ -350,8 +359,8 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const event = { newData: { measureType: ItemMeasureType.Count }, oldData: { itemId: '1' } };
-      component.onRowUpdating(event);
+      const event = { changes: [{ data: { measureType: ItemMeasureType.Count }, key: { itemId: '1' } }] };
+      component.onSaving(event);
 
       expect(assemblyItemsFacade.measureTypeChanged).toHaveBeenCalledWith('1', ItemMeasureType.Count);
     });
