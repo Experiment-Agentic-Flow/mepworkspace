@@ -1,5 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
@@ -517,8 +517,6 @@ describe('DrawingService', () => {
   describe('updateDrawingOverlay', () => {
     it('should update drawing overlay', () => {
       const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
