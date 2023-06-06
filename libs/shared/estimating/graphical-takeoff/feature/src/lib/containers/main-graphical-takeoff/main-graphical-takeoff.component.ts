@@ -169,6 +169,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawing = false;
+  isAutoRenameSelectDrawingsVisible = false;
   isAutoRenameDrawingEnabled: boolean;
   selectedTakeoffTool: CanvasCommand;
 
@@ -1474,6 +1475,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onDrawingAutoRenamePanelCancelled(): void {
     this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+  }
+
+  onDrawingAutoRenamePanelSelectDrawings(): void {
+    this.isAutoRenameSelectDrawingsVisible = true;
+  }
+
+  cancelAutoRenameSelectDrawingsDialog(): void {
+    this.isAutoRenameSelectDrawingsVisible = false;
   }
 
   private toggleAutoCountPanel() {

@@ -66,7 +66,7 @@
     <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
   </div>
   <div *ngIf="showManualRename" class="rename-drawing-container">
-      <mep-rename-drawing></mep-rename-drawing>
+    <mep-rename-drawing></mep-rename-drawing>
   </div>
 </div>
 <div
@@ -304,6 +304,46 @@
     </dx-popup>
   </div>
 
+  <div
+    id="autoRenameSelectDrawingsDialogContainer"
+    *transloco="let d; read: 'sharedAutoRenameFeature.autoRenameSelectDrawings'"
+  >
+    <dx-popup
+      #drawingCompareDialog
+      [height]="'auto'"
+      [width]="'932px'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="false"
+      [(visible)]="isAutoRenameSelectDrawingsVisible"
+      (onHidden)="cancelAutoRenameSelectDrawingsDialog()"
+      [wrapperAttr]="{
+        id: 'drawingAutoRenameSelectDrawingsItemDialog',
+        class: 'drawing-auto-rename-dialog graphical-takeoff-dialog'
+      }"
+    >
+      <div *dxTemplate="let contentTemplateData of 'content'">
+        <mep-auto-rename-drawings-selection> </mep-auto-rename-drawings-selection>
+
+        <div class="dialog-buttons">
+          <button
+            id="buttonCancel"
+            class="th-button theme-button-secondary"
+            (click)="cancelAutoRenameSelectDrawingsDialog()"
+          >
+            {{ 'cancel' | transloco }}
+          </button>
+          <button id="compareDrawingButton" [disabled]="true" class="th-button theme-button-primary">
+            {{ d('continue') }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+  </div>
+
   <mep-hover-panel
     [display]="displayHoverPanel"
     [position]="hoverPanelPosition"
@@ -349,6 +389,7 @@
 <mep-drawing-auto-rename-side-panel
   [isOpen]="showAutoRenameDrawing"
   (drawingAutoRenamePanelCancelled)="onDrawingAutoRenamePanelCancelled()"
+  (drawingAutoRenameSelectDrawings)="onDrawingAutoRenamePanelSelectDrawings()"
 >
 </mep-drawing-auto-rename-side-panel>
 
