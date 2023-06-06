@@ -8,6 +8,7 @@ import {
 } from './+state/quantity-takeoff.reducer';
 import { QuantityTakeoffConfig } from './config/quantity-takeoff.config';
 import { QuantityTakeoffEffects } from './+state/quantity-takeoff.effects';
+import { EffectsModule } from '@ngrx/effects';
 
 @NgModule({
   imports: [
