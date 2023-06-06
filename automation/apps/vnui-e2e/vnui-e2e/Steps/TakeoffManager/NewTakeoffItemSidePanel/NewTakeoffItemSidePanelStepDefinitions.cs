@@ -82,7 +82,7 @@ namespace vnui_e2e.Steps.TakeoffManager.NewTakeoffItemSidePanel
     [When(@"the estimator clicks the Cancel button")]
     public void WhenTheEstimatorClicksTheCancelButton()
     {
-      _newTakeoffItemSidePanelPage.ClickCancelTakeoffButton();
+      _newTakeoffItemSidePanelPage.ClickCancelButton();
     }
 
     [When(@"the estimator clicks the close icon")]
@@ -92,10 +92,10 @@ namespace vnui_e2e.Steps.TakeoffManager.NewTakeoffItemSidePanel
     }
 
 
-    [Then(@"the New Takeoff Item side panel should be close")]
-    public void ThenTheNewTakeoffItemSidePanelShouldBeClose()
+    [Then(@"the New Takeoff Item side panel should be closed")]
+    public void ThenTheNewTakeoffItemSidePanelShouldBeClosed()
     {
-      Assert.False(_newTakeoffItemSidePanelPage.isSidePanelDisplayed());
+      Assert.False(_newTakeoffItemSidePanelPage.IsSidePanelDisplayed());
     }
 
     [Then(@"the takeoff should be cancelled")]
@@ -103,7 +103,8 @@ namespace vnui_e2e.Steps.TakeoffManager.NewTakeoffItemSidePanel
     {
       if (_takeoffItemDataJson != null)
       {
-        _takeoffManagerTablePage.ReturnListOfTakeoffItemDescription().ShouldNotContain(_takeoffItemDataJson.Description);
+        var takeoffItems = _takeoffManagerTablePage.ReturnListOfTakeoffItemDescription();
+        takeoffItems.ShouldNotContain(_takeoffItemDataJson.Description);
       }
     }
   }
