@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings, FaultLevels, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ApplyResponse, SupplyEntity, SupplyOptions, ViewSupply } from './supply.models';
+import { ApplyResponse, SupplyEntity, ViewSupply } from './supply.models';
 
 export const initPage = createAction('[Supply Page] Init'); //TODO: Check if this can be removed too.
 export const initializeSupply = createAction('[Initialize Supply Options] Initialize', props<{projectId: string, supplyId: string}>());
