@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import mockData from './../../../assets/json/mockdata.json';
 import { CorrespondenceContacts } from '@hcworkspace/sxui/settings/model';
 @Component({
@@ -36,9 +36,7 @@ import { CorrespondenceContacts } from '@hcworkspace/sxui/settings/model';
     </div>
   `,
 })
-export class CorrespondenceContactsTemplateComponent implements OnInit {
+export class CorrespondenceContactsTemplateComponent {
   contactsList: CorrespondenceContacts[] = mockData.contactsList;
-  seletedEmails:CorrespondenceContacts[]
-  ngOnInit(): void {
-  }
+  seletedEmails:CorrespondenceContacts[];
 }

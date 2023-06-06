@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import mockData from './../../../assets/json/mockdata.json';
 @Component({
   selector: 'mep-correspondence-frequency-template',
@@ -20,8 +20,6 @@ import mockData from './../../../assets/json/mockdata.json';
   </div>`,
 })
 
-export class CorrespondenceFrequencyTemplateComponent implements OnInit {
+export class CorrespondenceFrequencyTemplateComponent {
   frequencyData = mockData.frequencyMockData;
-  ngOnInit(): void {
-  }
 }
