@@ -136,11 +136,13 @@ export class ManageDialogHandler {
   }
 
   getPressuresForUniqueNameCheck(): Observable<PressureClass[]> {
-    if (this.selectedStandardItem) {
-      return this.hvacStandardsFacade.standards$.pipe(
-        map((standards) => standards.find((standard) => standard.standardId === this.selectedStandardItem.standardId).pressureClasses)
-      );
+    if (!this.selectedStandardItem) {
+      // we should not be able to get here if a standard is not selected
+      throw new Error();
     }
+    return this.hvacStandardsFacade.standards$.pipe(
+      map((standards) => standards.find((standard) => standard.standardId === this.selectedStandardItem.standardId).pressureClasses)
+    );
   }
 
   createStandard(standardName: string): void {
@@ -162,7 +164,6 @@ export class ManageDialogHandler {
       standardId: this.selectedStandardItem.standardId,
       name: pressureName
     };
-    console.log('createPressure', createPressureClassRequest);
     this.hvacStandardsFacade.createPressure(createPressureClassRequest);
   }
 }

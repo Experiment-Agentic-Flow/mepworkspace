@@ -69,8 +69,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
         if (standards) {
           this.isSpinnerVisible$.next(false);
 
-          standards.map((standard) => {
-            standard.pressureClasses = standard.pressureClasses?.sort((a, b) => a.name.localeCompare(b.name));
+          standards.forEach((standard) => {
+            if (standard.pressureClasses) {
+              standard.pressureClasses.sort((a, b) => a.name.localeCompare(b.name));
+
+              standard.pressureClasses.forEach((pressureClass) => {
+                // this is needed to stop dx from showing the wrong item as selected after sort
+                pressureClass['selected'] = false;
+              });
+            }
           });
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
 
@@ -102,7 +109,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       .subscribe((selectedPressureClassId) => {
         if (selectedPressureClassId) {
           this.setSelectedPressureClass(selectedPressureClassId);
-          this.setPressureClassBreadcrumbs(this.getSelectedStandard().standardId, selectedPressureClassId);
           this.isSpinnerVisible$.next(false);
           this.isEditDisabled$.next(true); // temporary until editing/deleting is implemented
           this.isPressureClassSelected$.next(true);
@@ -212,9 +218,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         pressureClass.pressureClassId === this.selectedPressureClassItem.pressureClassId
       ));
     }
-    else {
-      return this.standardsDataSource.find(standard => standard['selected'] === true);
-    }
+    return undefined;
   }
 
   private getEditItemTooltip(): string {
@@ -222,14 +226,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
   }
 
-  // officially recommended solution to disallow deselect:
-  // https://supportcenter.devexpress.com/ticket/details/t846469/treeview-how-to-prevent-unselect-for-current-selected-item
   onItemClick(event): void {
-    setTimeout(() => {
-      event.component.unselectAll();
-      event.component.selectItem(event.itemData);
-    });
-
     // if it doesn't have a pressureClassId, it's a standard
     if (!event.itemData.pressureClassId) {
       this.setSelectedStandard(event.itemData.standardId);
@@ -237,8 +234,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
     }
     // otherwise, it's a pressure class
     else {
-      this.setSelectedPressureClass(event.itemData.pressureClassId);
+      this.hvacStandardsFacade.setSelectedPressureClass(event.itemData.pressureClassId);
     }
+
+    // officially recommended solution to disallow deselect:
+    // https://supportcenter.devexpress.com/ticket/details/t846469/treeview-how-to-prevent-unselect-for-current-selected-item
+    setTimeout(() => {
+      event.component.unselectAll();
+      event.component.selectItem(event.itemData);
+    });
   }
 
   setSelectedStandard(standardId) {
@@ -252,11 +256,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   setStandardBreadcrumbs(id, name) {
-    this.breadcrumbs = [...this.defaultBreadcrumbs,
-    {
-      id,
-      name
-    }];
+    this.breadcrumbs = [...this.defaultBreadcrumbs, { id, name }];
   }
 
   setSelectedPressureClass(pressureClassId) {
@@ -264,32 +264,34 @@ export class StandardsComponent implements OnInit, OnDestroy {
       // Same item selected, nothing to do
       return;
     }
-    this.hvacStandardsFacade.setSelectedPressureClass(pressureClassId);
 
-    const pressureClassStandard = this.standardsDataSource.find(standard => standard.pressureClasses.find(pressureClass =>
-      pressureClass.pressureClassId === pressureClassId
-    ));
+    const pressureClassStandard = this.standardsDataSource.find(standard =>
+      standard.pressureClasses.find(pressureClass =>
+        pressureClass.pressureClassId === pressureClassId
+      )
+    );
     const pressureClass = pressureClassStandard.pressureClasses.find(pressureClass =>
       pressureClass.pressureClassId === pressureClassId
     );
+
     pressureClass['selected'] = true;
 
     this.selectedPressureClassItem = pressureClass;
     this.selectedStandardItem = null;
+    this.setPressureClassBreadcrumbs(pressureClassId);
+
+    this.mepTree.treeView.instance.beginUpdate();
     setTimeout(() => {
-      this.mepTree.treeView.instance.beginUpdate();
       this.mepTree.treeView.instance.expandItem(pressureClassStandard.standardId);
-      this.expandedStandards.push(pressureClassStandard.standardId);
-      this.mepTree.treeView.instance.unselectItem(this.getSelectedStandard().standardId);
       this.mepTree.treeView.instance.endUpdate();
     });
   }
 
-  setPressureClassBreadcrumbs(standardId, pressureClassId) {
+  setPressureClassBreadcrumbs(pressureClassId) {
     const selectedStandard = this.getSelectedStandard();
     this.breadcrumbs = [...this.defaultBreadcrumbs,
     {
-      id: standardId,
+      id: selectedStandard.standardId,
       name: selectedStandard.name
     },
     {
