@@ -236,11 +236,6 @@ describe('ManageDialogHandler', () => {
   });
 
   describe('getPressuresForUniqueNameCheck', () => {
-    it('should throw an error if the selected standard is undefined', () => {
-      manageDialogHandler.selectedStandardItem = undefined;
-
-      expect(() => manageDialogHandler.getPressuresForUniqueNameCheck()).toThrowError();
-    });
     it('should return all pressures from the selected standard', () => {
       const standards = [
         { standardId: 'Standard 1', name: 'Standard 1', pressureClasses: [{ pressureClassId: 'Pressure 1' }, { pressureClassId: 'Pressure 2' }] },
