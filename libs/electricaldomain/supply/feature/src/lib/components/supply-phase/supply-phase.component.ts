@@ -18,6 +18,7 @@ export class SupplyPhaseComponent implements OnInit {
   @Input() phaseOptions: SelectionOptions<Phase> | undefined;
 
   @Output() isValid = new EventEmitter();
+  @Output() isPhaseChanged = new EventEmitter();
 
   isValidPhase : boolean;
 
@@ -42,6 +43,7 @@ export class SupplyPhaseComponent implements OnInit {
 
     // Update the isValid output
     this.isValid.emit(this.isValidPhase);
+    this.isPhaseChanged.emit(this.isValidPhase);
   }
 
   phaseValidationError(): string {

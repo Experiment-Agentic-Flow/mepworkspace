@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings, FaultLevels } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ApplyResponse, SupplyEntity, ViewSupply } from './supply.models';
+import { Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings, FaultLevels, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, SupplyEntity, SupplyOptions, ViewSupply } from './supply.models';
 
 export const initPage = createAction('[Supply Page] Init'); //TODO: Check if this can be removed too.
 export const initializeSupply = createAction('[Initialize Supply Options] Initialize', props<{projectId: string, supplyId: string}>());
@@ -54,3 +54,12 @@ export const setFaultLevelPowerFactor = createAction('[Set fault level power fac
 export const setFaultLevelZe = createAction('[Set fault level ze]', props<{typeOfFaultLevel: string, faultLevelZe: number}>());
 export const setFaultLevelRe = createAction('[Set fault level re]', props<{typeOfFaultLevel: string, faultLevelRe: number}>());
 export const setFaultLevelXe = createAction('[Set fault level xe]', props<{typeOfFaultLevel: string, faultLevelXe: number}>());
+
+export const setTnEarthingSettings = createAction('[Set tn earthing settings]', props<{tnEarthingSettings: TnEarthingSettings}>());
+export const fetchTnEarthingSettingsOptions = createAction('[Fetch tn earthing settings options]', props<{tnEarthingSettings: TnEarthingSettings, phase: Phase}>());
+export const fetchTnEarthingSettingsOptionsSuccess = createAction('[Supply/tnearthing/{phase}] Upd Success', props<{tnEarthingSettingsOptions: TnEarthingSettingsOptions}>());
+export const fetchTnEarthingSettingsOptionsFailure = createAction('[Supply/tnearthing/{phase}] Upd Failure', props<{error: any}>());
+export const calcFaultLevelByTnSupply = createAction('[Calculate fault level by tn supply systme]', props<{tnFaultLevelRequest : TnFaultLevelRequest}>());
+export const calcFaultLevelByTnSupplySuccess = createAction('[Calculation/tnfaultlevels] Upd Success', props<{faultLevelResponse: FaultLevelsResponse}>());
+export const calcFaultLevelByTnSupplyFailure = createAction('[Calculation/tnfaultlevels] Upd Failure', props<{error: any}>());
+

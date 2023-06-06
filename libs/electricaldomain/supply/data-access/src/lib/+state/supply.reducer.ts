@@ -346,6 +346,49 @@ on(SupplyActions.setProtectiveEquipotentialBonding,(state, {protectiveEquipotent
     }
     return state;
   }),
+
+  on(SupplyActions.setTnEarthingSettings,(state, {tnEarthingSettings}) =>({...state, 
+    supplyEntity: 
+      {...state.supplyEntity, 
+        currentState: 
+        {...state.supplyEntity?.currentState, tnEarthingSettings: tnEarthingSettings
+        }
+      }
+    })),
+
+    on(SupplyActions.fetchTnEarthingSettingsOptions, (state, {tnEarthingSettings,phase}) => (
+      {...state, 
+      loaded: false, 
+      error: null})),
+
+    on(SupplyActions.fetchTnEarthingSettingsOptionsSuccess,(state, {tnEarthingSettingsOptions}) =>({...state, 
+      loaded: true, 
+      supplyEntity: 
+        {...state.supplyEntity, 
+          options: 
+          {...state.supplyEntity?.options!, 
+            tnEarthingSettings: tnEarthingSettingsOptions
+          }
+        }
+      })),
+
+    on(SupplyActions.fetchTnEarthingSettingsOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
+
+    on(SupplyActions.calcFaultLevelByTnSupply, (state, {tnFaultLevelRequest}) => ({...state, loaded: false, error: null}) ),
+
+    on(SupplyActions.calcFaultLevelByTnSupplySuccess,(state, {faultLevelResponse}) =>({...state, 
+      loaded: true, 
+      supplyEntity: 
+        {...state.supplyEntity, 
+          currentState: 
+          {...state.supplyEntity?.currentState, 
+            earthFaultLevels: faultLevelResponse.earthFaultLevels!,
+            phaseFaultLevels: faultLevelResponse.phaseFaultLevels!
+          }
+        }
+      })),
+      
+    on(SupplyActions.calcFaultLevelByTnSupplyFailure, (state, {error}) => ({...state, error, loaded: true})),
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {
