@@ -1,5 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
+$breadcrumb_container_height: 36px;
 
 .standards, .details-container {
   height: 100%;
@@ -12,19 +13,23 @@
   position: relative;
 }
 
+.split-container {
+  height: calc(100% - $breadcrumb_container_height);
+}
+
 ::ng-deep mep-tree {
   position: absolute;
   width: 284px;
   height: 100%;
   display: block;
 
-  & #standardsTreeToolbar {
+  #standardsTreeToolbar {
     width: 100%;
   }
 
-  & #standardsTreeView {
+  #standardsTreeView {
     width: 100%;
-    height: 100%;
+    height: calc(100% - $breadcrumb_container_height);
   }
 }
 
@@ -139,3 +144,29 @@
   }
 }
 
+.breadcrumb-container {
+  padding: 10px 8px;
+  height: $breadcrumb_container_height;
+  border-bottom: 1px solid $col_neutral_gray_1;
+
+  & ::ng-deep .breadcrumb-separator {
+    font-weight: normal;
+    margin-top: 0px;
+    font-size: 18px;
+    color: $col_neutral_gray_6;
+  }
+
+  & ::ng-deep .breadcrumb-active, ::ng-deep .breadcrumb-inactive {
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  & ::ng-deep .breadcrumb-inactive {
+    color: $col_blue;
+  }
+
+  & ::ng-deep .breadcrumb-active {
+    color: $col_trimble_gray;
+  }
+}

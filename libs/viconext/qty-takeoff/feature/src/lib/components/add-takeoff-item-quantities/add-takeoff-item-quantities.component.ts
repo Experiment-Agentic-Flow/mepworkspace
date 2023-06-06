@@ -1,6 +1,9 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import {
+  QuantityTakeoffItemDetailsFacade,
+  QuantityTakeoffItemQuantitiesFacade,
+} from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -15,37 +18,39 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   @Input() isOpen: boolean;
   @Input() isFormSubmitted: boolean;
   @Input() selectedItemType: QuantityTakeoffItemType;
-  
-  windowItemType = "Window";
+
   isWindowItemType: boolean;
   takeoffQuantitiesExpanded = true;
-  readonly takeoffQuantitiesForm = this.formBuilder.group(
-    {
-      count: new FormControl<number>(null),
-      width: new FormControl<number>(null),
-      height: new FormControl<number>(null),
-      perimeter: new FormControl<number>(null),
-      elementSurfaceArea: new FormControl<number>(null)
-    }
-  );
+  readonly takeoffQuantitiesForm = this.formBuilder.group({
+    count: new FormControl<number>(null),
+    width: new FormControl<number>(null),
+    height: new FormControl<number>(null),
+    perimeter: new FormControl<number>(null),
+    elementSurfaceArea: new FormControl<number>(null),
+  });
   private withoutEmit = { emitEvent: false };
   readonly formControlName = 'takeoffItemQuantities';
-  
+
   private unsubscribe$ = new Subject();
-  
-  constructor( private formBuilder: FormBuilder, private itemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
-    private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,) {  }
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private itemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
+    private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade
+  ) {}
 
   ngOnInit(): void {
     this.takeoffItemForm.addControl(this.formControlName, this.takeoffQuantitiesForm, this.withoutEmit);
 
-    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
-      if(itemType){
-        this.isWindowItemType = itemType === this.windowItemType;
-      }
-      this.takeoffQuantitiesForm.reset();
-      this.itemQuantitiesFacade.clearState();
-    });
+    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((itemType) => {
+        if (itemType) {
+          this.isWindowItemType = itemType === QuantityTakeoffItemType.window;
+          this.takeoffQuantitiesForm.reset();
+          this.itemQuantitiesFacade.clearState();
+        }
+      });
   }
 
   public get count() {
@@ -68,27 +73,27 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
     return this.takeoffQuantitiesForm.get('elementSurfaceArea').value || null;
   }
 
-  expandOrCollapseTakeoffQuantities(){
+  expandOrCollapseTakeoffQuantities() {
     this.takeoffQuantitiesExpanded = !this.takeoffQuantitiesExpanded;
   }
 
-  onCountChange(count){
-    this.itemQuantitiesFacade.countUpdated(count.value);
+  onCountChange(count: any) {
+    this.itemQuantitiesFacade.countUpdated({ value: count.value });
   }
 
-  onWidthChange(width){
-    this.itemQuantitiesFacade.widthUpdated(width.value);
+  onWidthChange(width: any) {
+    this.itemQuantitiesFacade.widthUpdated({ value: width.value });
   }
 
-  onHeightChange(height){
-    this.itemQuantitiesFacade.heightUpdated(height.value);
+  onHeightChange(height: any) {
+    this.itemQuantitiesFacade.heightUpdated({ value: height.value });
   }
 
-  onPerimeterChange(perimeter){
-    this.itemQuantitiesFacade.perimeterUpdated(perimeter.value);
+  onPerimeterChange(perimeter: any) {
+    this.itemQuantitiesFacade.perimeterUpdated({ value: perimeter.value });
   }
 
-  onElementSurfaceAreaChange(elementSurfaceArea){
-    this.itemQuantitiesFacade.elementSurfaceAreaUpdated(elementSurfaceArea.value);
+  onElementSurfaceAreaChange(elementSurfaceArea: any) {
+    this.itemQuantitiesFacade.elementSurfaceAreaUpdated({ value: elementSurfaceArea.value });
   }
 }
