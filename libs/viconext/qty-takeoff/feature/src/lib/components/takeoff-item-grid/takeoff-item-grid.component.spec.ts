@@ -14,6 +14,7 @@ import { ColumnNames, TakeoffItemGridConfig } from './configuration/takeoff-item
 import { By } from '@angular/platform-browser';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -324,7 +325,7 @@ describe('TakeoffItemGridComponent', () => {
         },
       ];
 
-      let row = { id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' };
+      let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.window, estimateId: '1' };
       component.selectedRow = row;
       component.mepGrid.dxGrid = <any>{
         instance: {
@@ -334,7 +335,7 @@ describe('TakeoffItemGridComponent', () => {
           refresh: jasmine.createSpy('refresh'),
         },
       };
-      component.setTakeoffItem = { id: '2', itemDescription: 'item 1', itemType: 1, estimateId: '1' };
+      component.setTakeoffItem = { id: '2', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.pipeFitting, estimateId: '1' };
 
       expect(spy).toHaveBeenCalled();
     });
