@@ -68,10 +68,10 @@ describe('StandardsComponent', () => {
             beginUpdate() { },
             endUpdate() { },
             unselectAll() { },
-            getScrollable(){ 
+            getScrollable() {
               return {
-                scrollTop() {},
-                scrollTo() {}
+                scrollTop() { },
+                scrollTo() { }
               }
             }
           }
@@ -134,9 +134,9 @@ describe('StandardsComponent', () => {
       it('should sort pressureClasses and set selected to false if pressureClasses is defined', () => {
         const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
         testValue[0].pressureClasses = [
-          { pressureClassId: 'pressureClassId2', name: 'pressureClass2'},
-          { pressureClassId: 'pressureClassId1', name: 'pressureClass1'}, 
-          { pressureClassId: 'pressureClassId3', name: 'pressureClass3'}
+          { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
+          { pressureClassId: 'pressureClassId1', name: 'pressureClass1' },
+          { pressureClassId: 'pressureClassId3', name: 'pressureClass3' }
         ];
         testValue[0].pressureClasses[0]['selected'] = true;
         hvacFacade.selectedStandardId$ = of(null);
@@ -381,7 +381,7 @@ describe('StandardsComponent', () => {
       expect(result).toBeUndefined();
     });
   });
-      
+
 
   describe('setStandardBreadcrumbs', () => {
     it('should add the standard as the last breadcrumb', () => {
@@ -581,14 +581,25 @@ describe('StandardsComponent', () => {
 
       expect(component.selectedPressureClassItem.pressureClassId).toBe(pressureClassId);
     });
-      it('should set selectedShape to rectangular when a pressureClass is selected', () => {
-        const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
-        component.pressureClasses.selectedShape = Shape.Round;
 
-        component.onItemClick(event);
+    it('should set selectedShape to rectangular when a pressureClass is selected', () => {
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassItem = undefined;
+      component.standardsDataSource = [
+        {
+          standardId: 'standardId',
+          pressureClasses: [
+            { pressureClassId }
+          ]
+        }
+      ] as Standard[];
+      component.pressureClasses = { selectedShape: Shape.Round } as any;
 
-        expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
-      });
+      component.setSelectedPressureClass(pressureClassId);
+
+      expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
+    });
+
     it('should set selectedPressureClassItem when selectedPressureClassItem.pressureClassId has a different value than the passed in pressureClassId', () => {
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassItem = { pressureClassId: 'differentPressureClassId' } as PressureClass;
@@ -621,21 +632,6 @@ describe('StandardsComponent', () => {
       component.setSelectedPressureClass(pressureClassId);
 
       expect(setBreadcrumbsSpy).toHaveBeenCalledWith(pressureClassId);
-    });
-
-    it('should add the standard as the second-to-last breadcrumb and the pressure class as the last breadcrumb', () => {
-      const standardId = 'standardId';
-      const standardName = 'standard';
-      const pressureClassId = 'pressureClassId';
-      const pressureClassName = 'pressureClassName';
-      const event = { itemData: { pressureClassId: pressureClassId, name: pressureClassName }, node: { parent: { key: standardId, text: standardName } }, component: componentStub };
-      const expectedStandardBreadcrumb = { id: standardId, name: standardName };
-      const expectedPressureClassBreadcrumb = { id: pressureClassId, name: pressureClassName };
-      component.onItemClick(event);
-
-      expect(component.breadcrumbs[2]).toEqual(expectedStandardBreadcrumb);
-      expect(component.breadcrumbs[3]).toEqual(expectedPressureClassBreadcrumb);
-      expect(component.breadcrumbs.length).toEqual(4);
     });
   });
 
