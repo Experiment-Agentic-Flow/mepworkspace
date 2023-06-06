@@ -237,7 +237,7 @@ describe('AssemblyTakeoffReducer', () => {
         testState,
         AssemblyTakeoffAction.assemblyItemHowOftenChanged({ itemId: '1', frequency: 5 })
       );
-      console.log(result.assemblyItems);
+
       expect(result.assemblyItems).toEqual([
         <any>{
           measureType: ItemMeasureType.Length,
@@ -310,7 +310,7 @@ describe('AssemblyTakeoffReducer', () => {
         testState,
         AssemblyTakeoffAction.assemblyItemHowOftenChanged({ itemId: '1', frequency: 5 })
       );
-      console.log(result.assemblyItems);
+
       expect(result.assemblyItems).toEqual([
         <any>{
           measureType: ItemMeasureType.Length,
@@ -340,7 +340,6 @@ describe('AssemblyTakeoffReducer', () => {
         AssemblyTakeoffAction.assemblyItemMeasureTypeChanged({ itemId: '1', measureType: ItemMeasureType.Count })
       );
 
-      console.log(result.assemblyItems);
       expect(result.assemblyItems).toEqual([
         <any>{
           measureType: ItemMeasureType.Count,
@@ -367,7 +366,6 @@ describe('AssemblyTakeoffReducer', () => {
         AssemblyTakeoffAction.assemblyItemMeasureTypeChanged({ itemId: '1', measureType: ItemMeasureType.Length })
       );
 
-      console.log(result.assemblyItems);
       expect(result.assemblyItems).toEqual([
         <any>{
           measureType: ItemMeasureType.Length,
@@ -417,7 +415,6 @@ describe('AssemblyTakeoffReducer', () => {
         AssemblyTakeoffAction.assemblyItemMeasureTypeChanged({ itemId: '1', measureType: ItemMeasureType.Count })
       );
 
-      console.log(result.assemblyItems);
       expect(result.assemblyItems).toEqual([
         <any>{
           measureType: ItemMeasureType.Count,
