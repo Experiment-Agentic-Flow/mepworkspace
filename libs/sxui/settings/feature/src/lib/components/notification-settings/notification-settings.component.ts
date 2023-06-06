@@ -14,7 +14,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
   templateUrl: './notification-settings.component.html',
   styleUrls: ['./notification-settings.component.scss'],
 })
-export class NotificationSettingsComponent implements OnInit, OnDestroy {
+export class NotificationSettingsComponent implements OnDestroy {
   processingOptions: ProcessingOption[] = mockData.processingOptionsData;
   forceOptions: ForceOption[] = mockData.forceOptionsData;
   correspondenceDataSource: DataSource;
@@ -25,7 +25,7 @@ export class NotificationSettingsComponent implements OnInit, OnDestroy {
 
   @Output() onResetBtnClick = new EventEmitter();
   @ViewChild('ProcessingOptionView') ProcessingOptionView: DxTreeViewComponent;
-  @ViewChild('forceOptionView') forceOptionView: DxTreeViewComponent;
+  @ViewChild('ForceOptionView') ForceOptionView: DxTreeViewComponent;
   private readonly translationBaseSelector = 'settings.settings';
 
   constructor(private translocoService: TranslocoService, private toastService: MepToastService, private dialogService: MepDialogService) {
@@ -60,8 +60,8 @@ export class NotificationSettingsComponent implements OnInit, OnDestroy {
     this.onHeaderToggleSwitchClick(false)
     this.loadCorrespondenceGrid();
     this.isUseParentChecked = false;
-    this.selectedProcessingOptions = null;
-    this.selectedForceOptions = null;
+    this.selectedProcessingOptions = [];
+    this.selectedForceOptions = [];
   }
 
   checkDisabled() {
@@ -70,8 +70,8 @@ export class NotificationSettingsComponent implements OnInit, OnDestroy {
 
   onUseParentValueChange(event) {
     this.isUseParentChecked = event.value;
-    this.selectedProcessingOptions = null;
-    this.selectedForceOptions = null;
+    this.selectedProcessingOptions = [];
+    this.selectedForceOptions = [];
   }
 
   onProcessingOptionValueChange(event) {
@@ -87,30 +87,26 @@ export class NotificationSettingsComponent implements OnInit, OnDestroy {
   }
 
   updateProcessingOption(ProcessingOptionView) {
-    if (!ProcessingOptionView) return;
-    if (!this.selectedProcessingOptions) {
-      ProcessingOptionView.unselectAll();
-    }
-    if (this.selectedProcessingOptions) {
+    if (this.selectedProcessingOptions.length) {
       this.selectedProcessingOptions.forEach(((value) => {
         ProcessingOptionView.selectItem(value);
       }));
+    } else {
+      ProcessingOptionView.unselectAll();
     }
   }
 
   onForceOptionChange() {
-    this.updateForceOption(this.forceOptionView.instance);
+    this.updateForceOption(this.ForceOptionView.instance);
   }
 
   updateForceOption(forceOptionView) {
-    if (!forceOptionView) return;
-    if (!this.selectedForceOptions) {
-      forceOptionView.unselectAll();
-    }
-    if (this.selectedForceOptions) {
+    if (this.selectedForceOptions.length) {
       this.selectedForceOptions.forEach(((value) => {
         forceOptionView.selectItem(value);
       }));
+    } else {
+      forceOptionView.unselectAll();
     }
   }
 
@@ -122,8 +118,6 @@ export class NotificationSettingsComponent implements OnInit, OnDestroy {
     const message: string = this.getTranslatedValue(this.translationBaseSelector + '.settingsSavedSuccessfully');
     this.toastService.success(message, 'notificationSettingsToastSuccess');
   }
-
-  ngOnInit(): void { };
 
   ngOnDestroy(): void {
     this.onConfirmReset();
