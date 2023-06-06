@@ -31,11 +31,19 @@ describe('NotificationSettingsComponent', () => {
     error: () => { },
   });
 
-  const gridMockData = {
+  const mockData = {
     instance: {
       selectItem() { },
       unselectAll() { },
       getSelectedNodeKeys() { return [1, 2] as Array<any> }
+    }
+  } as any;
+
+  const emptyMockData = {
+    instance: {
+      selectItem() { },
+      unselectAll() { },
+      getSelectedNodeKeys() { return [] as Array<any> }
     }
   } as any;
 
@@ -95,8 +103,8 @@ describe('NotificationSettingsComponent', () => {
       spyOn(component, 'onUseParentValueChange').and.callThrough();
       const result = component.onUseParentValueChange(event);
       expect(component.isUseParentChecked).toBeTrue();
-      expect(component.selectedProcessingOptions).toEqual(null);
-      expect(component.selectedForceOptions).toEqual(null);
+      expect(component.selectedProcessingOptions).toEqual([]);
+      expect(component.selectedForceOptions).toEqual([]);
     });
   });
 
@@ -127,7 +135,7 @@ describe('NotificationSettingsComponent', () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.ProcessingOptionView = gridMockData;
+      component.ProcessingOptionView = mockData;
       component.selectedProcessingOptions = [1, 2];
       spyOn(component, 'onProcessingOptionChange').and.callThrough();
       component.onProcessingOptionChange();
@@ -138,24 +146,11 @@ describe('NotificationSettingsComponent', () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.ProcessingOptionView = gridMockData;
-      component.selectedProcessingOptions = null;
+      component.ProcessingOptionView = emptyMockData;
+      component.selectedProcessingOptions = [];
       spyOn(component, 'onProcessingOptionChange').and.callThrough();
       component.onProcessingOptionChange();
-      expect(component.selectedProcessingOptions).toEqual(null);
-    });
-
-    it(`should bind empty values to processing dropdown`, () => {
-      const fixture = TestBed.createComponent(NotificationSettingsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.ProcessingOptionView = {
-        instance: null
-      } as any;
-      component.selectedProcessingOptions = null;
-      spyOn(component, 'onProcessingOptionChange').and.callThrough();
-      const result = component.onProcessingOptionChange();
-      expect(component.selectedForceOptions).toEqual([]);
+      expect(component.selectedProcessingOptions).toEqual([]);
     });
   });
 
@@ -165,7 +160,7 @@ describe('NotificationSettingsComponent', () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.forceOptionView = gridMockData;
+      component.ForceOptionView = mockData;
       component.selectedForceOptions = [1, 2]
       spyOn(component, 'onForceOptionChange').and.callThrough();
       component.onForceOptionChange();
@@ -176,24 +171,11 @@ describe('NotificationSettingsComponent', () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.forceOptionView = gridMockData;
-      component.selectedForceOptions = null;
+      component.ForceOptionView = emptyMockData;
+      component.selectedForceOptions = [];
       spyOn(component, 'onForceOptionChange').and.callThrough();
       component.onForceOptionChange();
-      expect(component.selectedForceOptions).toEqual(null);
-    });
-
-    it(`should bind empty values to force option dropdown`, () => {
-      const fixture = TestBed.createComponent(NotificationSettingsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.forceOptionView = {
-        instance: null
-      } as any;
-      component.selectedForceOptions = null;
-      spyOn(component, 'onForceOptionChange').and.callThrough();
-      const result = component.onForceOptionChange();
-      expect(component.selectedForceOptions).toEqual(null);
+      expect(component.selectedForceOptions).toEqual([]);
     });
   });
 

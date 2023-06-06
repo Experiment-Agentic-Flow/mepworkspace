@@ -69,7 +69,7 @@
           </dxo-drop-down-options>
             <div *dxTemplate="let data of 'content'" class="test">
               <dx-tree-view
-                #forceOptionView
+                #ForceOptionView
                 [elementAttr]="{id:'globalSettingsForceOptionValue'}"
                 displayExpr="name"
                 valueExpr="id"
@@ -90,7 +90,7 @@
       <div class="correspondence-type" id="correspondenceTypeTitle">
         {{ t('correspondenceType') }}
       </div>
-      <div id="correspondence-type-grid-container">
+      <div id="correspondenceGridContainer">
         <div id="gridContainer">
           <dx-data-grid
             id="correspondenceTypeGrid"
