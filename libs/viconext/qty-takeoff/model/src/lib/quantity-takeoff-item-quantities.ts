@@ -1,8 +1,10 @@
+import { QuantityValue } from "./quantity-value";
+
 export interface QuantityTakeoffItemQuantities {
-    count: number;
-    width: number;
-    height: number;
-    perimeter: number;
-    elementSurfaceArea: number;
+    count: QuantityValue;
+    width: QuantityValue;
+    height: QuantityValue;
+    perimeter: QuantityValue;
+    elementSurfaceArea: QuantityValue;
   }
   

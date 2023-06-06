@@ -1,5 +1,5 @@
 export class ManufacturerEditingToolModel {
-    id: string;
+    id: number;
     manufacturerName: string;
     url: string;
     uccs: string;
@@ -9,4 +9,5 @@ export class ManufacturerEditingToolModel {
     stateName: string;
     country: string;
     postalCode: string;
+    pendingApproval: boolean;
 }

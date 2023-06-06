@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
+import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -57,101 +58,68 @@ export class TakeoffItemGridConfig {
   }
 
 
-  getValues(itemType) {
+  getValues(itemType: QuantityTakeoffItemType) {
     switch (itemType) {
-      case ItemType.manual:
+      case QuantityTakeoffItemType.manual:
         return this.manual;
-      case ItemType.beamProfiled:
+      case QuantityTakeoffItemType.beamProfiled:
         return this.beamProfiled;
-      case ItemType.beamRectangular:
+      case QuantityTakeoffItemType.beamRectangular:
         return this.beamRectangular
-      case ItemType.cableTray:
+      case QuantityTakeoffItemType.cableTray:
         return this.cableTray
-      case ItemType.cableTrayFitting:
+      case QuantityTakeoffItemType.cableTrayFitting:
         return this.cableTrayFitting
-      case ItemType.columnProfiled:
+      case QuantityTakeoffItemType.columnProfiled:
         return this.columnProfiled
-      case ItemType.columnRectangular:
+      case QuantityTakeoffItemType.columnRectangular:
         return this.columnRectangular
-      case ItemType.curtainWall:
+      case QuantityTakeoffItemType.curtainWall:
         return this.curtainWall
-      case ItemType.curtainWallFrame:
+      case QuantityTakeoffItemType.curtainWallFrame:
         return this.curtainWallFrame
-      case ItemType.curtainWallPanel:
+      case QuantityTakeoffItemType.curtainWallPanel:
         return this.curtainWallPanel
-      case ItemType.door:
+      case QuantityTakeoffItemType.door:
         return this.door
-      case ItemType.ductFitting:
+      case QuantityTakeoffItemType.ductFitting:
         return this.ductFitting
-      case ItemType.ductRectangular:
+      case QuantityTakeoffItemType.ductRectangular:
         return this.ductRectangular
-      case ItemType.ductRound:
+      case QuantityTakeoffItemType.ductRound:
         return this.ductRound
-      case ItemType.equipment:
+      case QuantityTakeoffItemType.equipment:
         return this.equipment
-      case ItemType.lightFixture:
+      case QuantityTakeoffItemType.lightFixture:
         return this.lightFixture
-      case ItemType.object:
+      case QuantityTakeoffItemType.object:
         return this.object
-      case ItemType.opening:
+      case QuantityTakeoffItemType.opening:
         return this.opening
-      case ItemType.pipeAndConduit:
+      case QuantityTakeoffItemType.pipeAndConduit:
         return this.pipeAndConduit
-      case ItemType.pipeFitting:
+      case QuantityTakeoffItemType.pipeFitting:
         return this.pipeFitting
-      case ItemType.railing:
+      case QuantityTakeoffItemType.railing:
         return this.railing
-      case ItemType.rebar:
+      case QuantityTakeoffItemType.rebar:
         return this.rebar
-      case ItemType.roof:
+      case QuantityTakeoffItemType.roof:
         return this.roof
-      case ItemType.room:
+      case QuantityTakeoffItemType.room:
         return this.room
-      case ItemType.slab:
+      case QuantityTakeoffItemType.slab:
         return this.slab
-      case ItemType.stair:
+      case QuantityTakeoffItemType.stair:
         return this.stair
-      case ItemType.surface:
+      case QuantityTakeoffItemType.surface:
         return this.surface
-      case ItemType.wall:
+      case QuantityTakeoffItemType.wall:
         return this.wall
-      case ItemType.window:
+      case QuantityTakeoffItemType.window:
         return this.window
     }
   }
-
-}
-
-export enum ItemType {
-  manual = "Manual",
-  beamProfiled = "Beam Profiled",
-  beamRectangular = "Beam Rectangular",
-  cableTray = "Cable Tray",
-  cableTrayFitting = "Cable Tray Fitting",
-  columnProfiled = "Column Profiled",
-  columnRectangular = "Column Rectangular",
-  curtainWall = "Curtain Wall",
-  curtainWallFrame = "Curtain Wall Frame",
-  curtainWallPanel = "Curtain Wall Panel",
-  door = "Door",
-  ductFitting = "Duct Fitting",
-  ductRectangular = "Duct Rectangular",
-  ductRound = "Duct Round",
-  equipment = "Equipment",
-  lightFixture = "Light Fixture",
-  object = "Object",
-  opening = "Opening",
-  pipeAndConduit = "Pipe and Conduit",
-  pipeFitting = "Pipe Fitting",
-  railing = "Railing",
-  rebar = "Rebar",
-  roof = "Roof",
-  room = "Room",
-  slab = "Slab",
-  stair = "Stair",
-  surface = "Surface",
-  wall = "Wall",
-  window = "Window",
 }
 
 export enum ColumnNames {

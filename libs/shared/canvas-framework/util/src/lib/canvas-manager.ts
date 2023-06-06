@@ -125,6 +125,8 @@ export class CanvasManager {
   private nextView: { a: number; tx: number; ty: number };
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 0.65;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -1680,6 +1682,24 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
+  disableAnnotationGroupSelection(annotationGroupId: string) {
+    this.clearSelection();
+    this.forEachObject((obj) => {
+      if (obj.groupId === annotationGroupId) {
+        obj.set({
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+        });
+      }
+    });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  resetAllAnnotationsSelectionBehavior() {
+    this.utilities.enableAll();
+  }
+
   resetTakeoffSelectionBehavior() {
     this.forEachObject((obj) => {
       if (this.annotationObjectInfo.isLinked(obj)) {
@@ -1934,7 +1954,8 @@ export class CanvasManager {
     invertOverlayMatrix: boolean;
     overlayColor?: string;
     activeColor?: string;
-  }) {
+    overlayOpacity?: number;
+    activeOpacity?: number;  }) {
     const overlayMatrix = options.invertOverlayMatrix
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
       : options.overlayMatrix;
@@ -1945,7 +1966,7 @@ export class CanvasManager {
     await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
 
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    activeImage.opacity = 1;
+    activeImage.opacity = options.activeOpacity ?? this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
 
@@ -1953,7 +1974,7 @@ export class CanvasManager {
       overlayMatrix,
       0,
       options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-      0.65
+      options.overlayOpacity ?? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
@@ -2309,32 +2330,27 @@ export class CanvasManager {
   }
 
   hideImage(isOverlayImage: boolean) {
-    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    this.changeImageOpacity(isOverlayImage, 0);
+  }
 
-    //set which ever is the visible image to full opacity
-    if (isOverlayImage) {
-      overlayImage.opacity = 0;
-      backgroundImage.opacity = backgroundImage.opacity === 0 ? 0 : 1;
-    } else {
-      overlayImage.opacity = overlayImage.opacity === 0 ? 0 : 1;
-      backgroundImage.opacity = 0;
+  showImage(isOverlayImage: boolean, withOpacity: number) {
+    this.changeImageOpacity(isOverlayImage, withOpacity);
+  }
+
+  changeImageOpacity(isOverlayImage: boolean, opacity: number) {
+    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+    if (image) {
+      image.opacity = opacity;
     }
 
     ActiveCanvas.requestRenderAll();
   }
 
-  showImage(isOverlayImage: boolean) {
-    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+  changeImageColor(isOverlayImage: boolean, color: string) {
+    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
 
-    //If only one image is visible, make the image full opacity
-    //Make sure that when both images are showing, the overlayed image is a little transparent
-    if (isOverlayImage) {
-      overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
-    } else {
-      backgroundImage.opacity = 1;
-      overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
+    if (image) {
+      ActiveCanvas.applyColorToImage(image, color);
     }
 
     ActiveCanvas.requestRenderAll();
