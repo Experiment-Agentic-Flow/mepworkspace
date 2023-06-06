@@ -9,6 +9,14 @@ describe('TakeoffOrchestrator Selectors', () => {
     expect(result).toEqual(expected);
   });
 
+  it("getUnlinkErrorInformation() should return the value of 'unlinkErrorInformation'", () => {
+    const unlinkErrorInformation = { errorMessage: 'My error' };
+    const storeState = { takeoffOrchestrator: { unlinkErrorInformation: unlinkErrorInformation } };
+    const result = takeoffOrchestratorQuery.getUnlinkErrorInformation(storeState);
+
+    expect(result).toEqual(unlinkErrorInformation);
+  });
+
   it("getDeleteTakeoffSuccessResult() should return the value of 'deleteTakeoffInformation.success'", () => {
     const expected = true;
     const storeState = { takeoffOrchestrator: { deleteTakeoffInformation: { success: expected } } };

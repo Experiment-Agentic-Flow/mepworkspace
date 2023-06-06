@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 
 @Component({
   selector: 'mep-item-type-cell-template',
@@ -20,7 +21,8 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
     return super.loadCellLookupData(rowData);
   };
 
-  itemTypeChanged(itemType){
-    this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType.value);
+  itemTypeChanged(event: any) {
+    let itemType: QuantityTakeoffItemType = event.value;
+    this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType);
   }
 }
