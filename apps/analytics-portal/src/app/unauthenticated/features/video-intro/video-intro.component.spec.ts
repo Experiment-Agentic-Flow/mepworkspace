@@ -5,6 +5,7 @@ import { MockPublicService } from '../../../../../src/testing/mocks/mock-public.
 import { BpmComponent } from '../bpm/bpm.component';
 import { GcComponent } from '../gc/gc.component';
 import { VideoIntroComponent } from './video-intro.component';
+import { LogoutReasons } from '../../../home/models/logout-reasons';
 
 describe('VideoIntroComponent', () => {
   let component: VideoIntroComponent;
@@ -57,5 +58,13 @@ describe('VideoIntroComponent', () => {
     component.showContractorFeature();
     expect(component.showManufacturerFeatureFlag).toEqual(false);
     expect(component.showContractorFeatureFlag).toEqual(true);
+  });
+
+  it('should open an error toast a logaout reason is present in session storage ', async () => {
+    const toastSpy = spyOn(component.toastService, 'error');
+    sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
+    component.ngOnInit();
+
+    expect(toastSpy).toHaveBeenCalled();
   });
 });
