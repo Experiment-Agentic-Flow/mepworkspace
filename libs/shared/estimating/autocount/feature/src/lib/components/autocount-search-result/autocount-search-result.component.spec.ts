@@ -24,7 +24,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { CropImageService } from '../../application-services/crop-image.service';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
@@ -38,7 +38,7 @@ describe('AutoCountSearchResultComponent', () => {
   let layersFacade: LayersFacade;
   let searchResultService: SearchResultService;
   let mepDialogService: MepDialogService;
-  let cropImageService: CropImageService;
+  let autocountImageService: AutocountImageService;
   let stateService: StateService;
 
   beforeEach(async () => {
@@ -65,8 +65,8 @@ describe('AutoCountSearchResultComponent', () => {
 
     mepDialogService = MockService(MepDialogService);
 
-    cropImageService = MockService(CropImageService);
-    spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(['__test__']));
+    autocountImageService = MockService(AutocountImageService);
+    spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['__test__']));
 
     stateService = MockService(StateService, {
       isIndustrySelectionEnabled$: EMPTY,
@@ -97,8 +97,8 @@ describe('AutoCountSearchResultComponent', () => {
           useValue: mepDialogService,
         },
         {
-          provide: CropImageService,
-          useValue: cropImageService,
+          provide: AutocountImageService,
+          useValue: autocountImageService,
         },
         {
           provide: StylesFacade,
@@ -459,7 +459,7 @@ describe('AutoCountSearchResultComponent', () => {
       expect(component.subSearchId).toEqual(subSearchId);
     });
 
-    it('should call cropImageService.getDataUrls for each filtered match', fakeAsync(() => {
+    it('should call autocountImageService.getCroppedImageDataURLs for each filtered match', fakeAsync(() => {
       searchResult.matches[0].counted = true;
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of([]);
@@ -477,9 +477,9 @@ describe('AutoCountSearchResultComponent', () => {
           },
         ];
 
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 50, 0);
+        expect(autocountImageService.getCroppedImageDataURLs).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 50, 0);
       }
-      expect(cropImageService.getDataUrls).toHaveBeenCalledTimes(3);
+      expect(autocountImageService.getCroppedImageDataURLs).toHaveBeenCalledTimes(3);
     }));
 
     describe('when search results are updated (observable emits again)', () => {
