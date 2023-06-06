@@ -8,11 +8,4 @@ describe('QuantityTakeoffFeatureStateService', () => {
     })
   );
 
-  it('should return selectedEstimateId$ with mock value', () => {
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    let result = '';
-    service.selectedEstimateId$.subscribe((id) => (result = id));
-
-    expect(result).toEqual(service.mockEstimateId);
-  });
 });

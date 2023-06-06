@@ -7,7 +7,7 @@ import { Store } from "@ngrx/store";
 import * as quantityTakeoffQuery from './quantity-takeoff.selectors';
 import { QuantityTakeoffItem } from "@hcworkspace/viconext/qty-takeoff/model";
 import { of } from 'rxjs';
-import { StateService } from "@hcworkspace/viconext/qty-takeoff/feature";
+import { StateService } from "../application-services/state.service";
 
 @Injectable()
 export class QuantityTakeoffEffects {

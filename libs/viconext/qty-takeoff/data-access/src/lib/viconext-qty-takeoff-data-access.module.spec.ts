@@ -10,6 +10,7 @@ describe('ViconextQtyTakeoffDataAccessModule', () => {
 
   it('should create', () => {
     expect(ViconextQtyTakeoffDataAccessModule).toBeDefined();
+    expect(ViconextQtyTakeoffDataAccessModule.forRoot({quantityTakeoffURI:"http://quantityTakeoff/service"})).toBeDefined();
   });
 
   afterAll(() => {
