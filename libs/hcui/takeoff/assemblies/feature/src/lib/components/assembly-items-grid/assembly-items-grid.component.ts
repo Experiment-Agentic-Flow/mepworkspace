@@ -10,10 +10,10 @@ import {
   MEPGridComponent,
   addOrRemoveReadOnlyCSS,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, tap, take, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -24,9 +24,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
-  assemblyItems: AssemblyContentItem[];
 
   unsubscribe$ = new Subject();
+  itemArrayStore: ArrayStore;
+  itemsLoaded = false;
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
@@ -36,6 +37,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.itemArrayStore = new ArrayStore({ key: 'itemId' });
+
     this.gridOptions = createGridOptions({
       columns: [
         this.columnDefinitions.itemDescription,
@@ -45,32 +48,20 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.columnDefinitions.howOften,
         this.columnDefinitions.totalQuantity,
       ],
-      dataSource: new DataSource({
-        load: (options) => {
-          return this.assemblyItemsFacade.assemblyItems$
-            .pipe(
-              map((assemblyItem) => {
-                return assemblyItem;
-              }),
-              take(1)
-            )
-            .toPromise();
-        },
-      }),
-      keyExpr: 'itemId',
+      dataSource: new DataSource({ store: this.itemArrayStore, reshapeOnPush: true }),
     });
 
     this.setupGridOptions();
 
-    this.assemblyItemsFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      (this.gridOptions.dataSource as DataSource).reload();
+    this.assemblyItemsFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
+      if (this.mepGrid?.dxGrid) {
+        this.mepGrid.dxGrid.dataSource = items;
+      }
     });
 
-    this.sharedTakeoffFacade.measureReadOnly$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((result) => {
-        this.handleIsMeasureReadonlyChanged(result);
-      });
+    this.sharedTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      this.handleIsMeasureReadonlyChanged(result);
+    });
   }
 
   private setupGridOptions() {
@@ -82,6 +73,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
+    this.gridOptions.onSaving = this.onSaving.bind(this);
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
@@ -97,6 +89,21 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     ];
   }
 
+  onSaving(e: any) {
+    const change = e.changes[0];
+
+    if (change) {
+      e.cancel = true;
+      if (change.data.assemblyItemFrequency) {
+        this.assemblyItemsFacade.itemsFrequencyChanged(change.key.itemId, change.data.assemblyItemFrequency);
+      } else if (change.data.quantity) {
+        this.assemblyItemsFacade.itemsCountChanged(change.key.itemId, change.data.quantity);
+      } else if (change.data.measureType) {
+        this.assemblyItemsFacade.measureTypeChanged(change.key.itemId, change.data.measureType);
+      }
+    }
+  }
+
   onToolbarPreparing = (event) => {
     event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
   };
@@ -110,7 +117,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       .getVisibleColumns()
       .find((column) => column.name === 'measureType');
 
-    if (!measureTypeColumn) {      
+    if (!measureTypeColumn) {
       return;
     }
 
@@ -119,7 +126,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       'measureType',
       'cssClass',
       addOrRemoveReadOnlyCSS(!readonly, measureTypeColumn.cssClass)
-    );    
+    );
   }
 
   ngOnDestroy(): void {
