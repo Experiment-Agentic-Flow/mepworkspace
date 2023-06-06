@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
@@ -30,16 +30,16 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationUser,
-  defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
   RenameMenuOptions,
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
@@ -54,10 +54,10 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
-  getDefaultScale,
   NOT_SET_SCALE_ID,
   Scale,
   ScaleType,
+  getDefaultScale,
 } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -69,8 +69,8 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { distinctUntilChanged, filter, map, pairwise, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -155,7 +155,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   adderOrElevationValue? = 0;
   canvasSettingsAdderValue = 0;
   selectedEstimateAdderValue = null;
-  activeTool: string;
+  activeCanvasToolName: string;
   SPACE_BAR = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
@@ -170,6 +170,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showManualRenameDrawing = false;
   showAutoRenameDrawing = false;
   isAutoRenameDrawingEnabled: boolean;
+  selectedTakeoffTool: CanvasCommand;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -553,10 +554,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setDefaultAddersValue();
       });
 
-    this.activeCanvasService.activeTool$.pipe(takeUntil(this.unsubscribe)).subscribe((activeTool) => {
-      this.activeTool = activeTool;
+    this.activeCanvasService.activeToolName$.pipe(takeUntil(this.unsubscribe)).subscribe((activeCanvasToolName) => {
+      this.activeCanvasToolName = activeCanvasToolName;
       if (
-        this.activeTool == 'connectedLine' &&
+        this.activeCanvasToolName == 'connectedLine' &&
         this.adderElevationMode === 'Elevation' &&
         this.adderOrElevationValue !== null &&
         this.adderOrElevationValue !== 0
@@ -564,36 +565,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.adderElevationPane?.enableCommitButton();
       }
 
-      if (this.activeTool !== 'connectedLine') {
+      if (this.activeCanvasToolName !== 'connectedLine') {
         this.toggleAdderElevationPane(false);
         this.toggleAdderMode(false);
       }
-
-      const isAutoCountTool = activeTool === TOOLS.autoCount;
-      this.configAutoCountSnackbar(
-        isAutoCountTool,
-        this.activeCanvasService.isReviewOnDrawingInProgress,
-        this.activeCanvasService.isSecondarySearchAreaInProgress
-      );
-      if (isAutoCountTool) {
-        this.isAutoCountPanelOpen = false;
-      }
     });
 
-    this.activeCanvasService.reviewOnDrawingInProgress$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isReviewOnDrawingInProgress) => {
-        if (isReviewOnDrawingInProgress) {
-          this.isAutoCountPanelOpen = false;
-        }
-        this.isReviewOnDrawing = isReviewOnDrawingInProgress;
-        const isAutoCountTool = this.activeTool === TOOLS.autoCount;
-        this.configAutoCountSnackbar(
-          isAutoCountTool,
-          isReviewOnDrawingInProgress,
-          this.activeCanvasService.isSecondarySearchAreaInProgress
-        );
-      });
+    this.handleAutoCountSearchInProgressChange();
+    this.handleAutoCountDrawingReviewInProgressChange();
 
     combineLatest([this.isAutoCountSearchPatternVisible$, this.isAutoCountSearchResultVisible$])
       .pipe(takeUntil(this.unsubscribe), skip(1))
@@ -733,24 +712,43 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return [...onlyInOld, ...onlyInNew];
   }
 
-  private configAutoCountSnackbar(
-    isAutoCountTool: boolean,
-    isReviewOnDrawingInProgress: boolean,
-    isSecondarySearchAreaInProgress: boolean
-  ) {
-    if (isReviewOnDrawingInProgress) {
-      this.snackbarService.toggleAutoCountReview(true);
-    } else if (isAutoCountTool) {
-      if (isSecondarySearchAreaInProgress) {
-        this.snackbarService.toggleAutoCountDrawSecondary(true);
-      } else {
-        this.snackbarService.toggleAutoCountDraw(true);
-      }
-    } else {
-      this.snackbarService.toggleAutoCountDraw(false);
-      this.snackbarService.toggleAutoCountDrawSecondary(false);
-      this.snackbarService.toggleAutoCountReview(false);
-    }
+  handleAutoCountSearchInProgressChange() {
+    this.activeCanvasService.activeToolName$
+      .pipe(
+        pairwise(),
+        filter(
+          ([previousCanvasToolName, activeCanvasToolName]) =>
+            (previousCanvasToolName === TOOLS.patternSearch || activeCanvasToolName === TOOLS.patternSearch) &&
+            this.selectedTakeoffTool.id === this.toolsProvider.autoCount.id
+        ),
+        map(([_, activeCanvasToolName]) => activeCanvasToolName === TOOLS.patternSearch),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((isPatternSearchActive) => {
+        if (isPatternSearchActive) {
+          this.isAutoCountPanelOpen = false;
+        }
+
+        if (this.activeCanvasService.isSecondarySearchAreaInProgress) {
+          this.snackbarService.toggleAutoCountDrawSecondary(isPatternSearchActive);
+        } else {
+          this.snackbarService.toggleAutoCountDraw(isPatternSearchActive);
+        }
+      });
+  }
+
+  handleAutoCountDrawingReviewInProgressChange() {
+    this.activeCanvasService.reviewOnDrawingInProgress$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isReviewOnDrawingInProgress) => {
+        this.isReviewOnDrawing = isReviewOnDrawingInProgress;
+        if (isReviewOnDrawingInProgress) {
+          this.isAutoCountPanelOpen = false;
+          this.snackbarService.toggleAutoCountReview(true);
+        } else {
+          this.snackbarService.toggleAutoCountReview(false);
+        }
+      });
   }
 
   streamActiveScale() {
@@ -846,6 +844,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
+    this.selectedTakeoffTool = command;
+
     if (command.callback) {
       command.callback();
       return;
@@ -891,7 +891,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (
       command.command === COMMAND.toggleAddersAndElevations &&
-      this.activeTool === 'connectedLine' &&
+      this.activeCanvasToolName === 'connectedLine' &&
       this.isAddersAndElevationsEnabled &&
       !this.isIsometric
     ) {
@@ -1206,9 +1206,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.annotationsFacade.clearSelectedAnnotations();
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
-        const url = this.activeDrawing?.pngPath;
-        this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
-        this.isAutoCountSearchPatternVisibleSubject.next(true);
+        if (event.data.source === PatternSearchSource.AutoCount) {
+          const url = this.activeDrawing?.pngPath;
+          this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
+          this.isAutoCountSearchPatternVisibleSubject.next(true);
+        }
         break;
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
@@ -1491,12 +1493,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.removeReviewAnnotations(this.selectedSearchId);
     }
 
-    const autoCountTool = this.toolsProvider.autoCountSearchTool;
+    const autoCountSearchTool = this.toolsProvider.autoCountSearch;
+    autoCountSearchTool.tool.source = PatternSearchSource.AutoCount;
 
     if (secondarySearchArea) {
-      autoCountTool.tool.secondarySearchArea = secondarySearchArea;
+      autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
     }
-    this.processCommand(autoCountTool);
+    this.processCommand(autoCountSearchTool);
   }
 
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
@@ -1516,13 +1519,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAutoCountSnackbarCancelled(): void {
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
+      this.snackbarService.autoCountReviewConfig = null;
       this.isAutoCountSearchResultVisibleSubject.next(true);
       this.removeReviewAnnotations(this.selectedSearchId);
     } else if (this.activeCanvasService.isSecondarySearchAreaInProgress) {
+      this.snackbarService.autoCountDrawSecondaryConfig = null;
       this.showAutoCountSearchResultPopup(this.selectedSearchId);
     } else {
-      this.resetActiveTool();
+      this.snackbarService.autoCountDrawConfig = null;
       this.isAutoCountPanelOpen = true;
+      this.resetActiveTool();
     }
   }
 
@@ -1576,7 +1582,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
       })
       .catch((err) => {
-        console.error(err);
         this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
       });
   }
@@ -1879,4 +1884,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onShown() {
     this.isAutoCountSearchPopupShown = true;
   }
+  
+}
+
+export enum PatternSearchSource {
+  AutoCount,
 }
