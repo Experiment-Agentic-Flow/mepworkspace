@@ -14,7 +14,7 @@ export class ContentBrowserReceiveController extends ReceiveController {
   public initialize(obj: ContentBrowserConfig): void {
 
     UserConfig.setPortalConfig(obj);
-    //this.initFunction();
+    this.initFunction();
     if (obj.isEditMode && obj.trimbleIdForEdit) {
       this.contentBrowserFacade.InitializeEditMode(obj.trimbleIdForEdit);
     } else if (obj.preselectedProductType) {
