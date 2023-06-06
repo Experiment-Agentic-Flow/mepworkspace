@@ -72,7 +72,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService, {
       annotationMode: new BehaviorSubject(MODES.select),
-      activeTool$: new BehaviorSubject(''),
+      activeToolName$: new BehaviorSubject(''),
       polarMode$: EMPTY,
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,

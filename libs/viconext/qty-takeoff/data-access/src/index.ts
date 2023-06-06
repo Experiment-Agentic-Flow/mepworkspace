@@ -4,4 +4,8 @@ export * from './lib/+state/quantity-takeoff-item-detail/quantity-takeoff-item-d
 export * from './lib/+state/quantity-takeoff.facade';
 export * from './lib/+state/quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.facade';
 export * from './lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.facade';
-
+export * from './lib/application-services/state.service';
+export * from './lib/services/quantity-takeoff.service';
+export * from './lib/models/request-options';
+export * from './lib/config/quantity-takeoff.config';
+export * from './lib/models/filter-options';
