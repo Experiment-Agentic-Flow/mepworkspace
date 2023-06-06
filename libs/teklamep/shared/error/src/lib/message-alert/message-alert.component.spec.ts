@@ -57,7 +57,7 @@ describe('ErrorHandlerComponent', () => {
     component.keyError = { name: 'Web Address Not Found', type: 'warning' };
     fixture.detectChanges();
 
-    component.reset();
+    component.resetError();
 
     expect(component.keyError).toEqual(null);
   });
