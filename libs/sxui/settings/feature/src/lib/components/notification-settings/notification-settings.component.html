@@ -23,7 +23,7 @@
             [(value)]="selectedProcessingOptions"
             displayExpr="name"
             valueExpr="id"
-            placeholder="Select"
+            placeholder="{{t('select')}}"
             [showClearButton]="true"
             [showCheckBoxesMode]="normal"
             [disabled]="checkDisabled()"
@@ -33,8 +33,8 @@
           </dxo-drop-down-options>
             <div *dxTemplate="let data of 'content'" >
               <dx-tree-view
-                elementAttr="{id:'globalSettingsProcessingOptionValue'}",
                 #ProcessingOptionView
+                [elementAttr]="{id:'globalSettingsProcessingOptionValue'}"
                 displayExpr="name"
                 valueExpr="id"
                 [dataSource]="processingOptions"
@@ -59,7 +59,7 @@
             [(value)]="selectedForceOptions"
             displayExpr="name"
             valueExpr="id"
-            placeholder="Select"
+            placeholder="{{t('select')}}"
             [showClearButton]="true"
             [showCheckBoxesMode]="normal"
             [disabled]="checkDisabled()"
@@ -69,8 +69,8 @@
           </dxo-drop-down-options>
             <div *dxTemplate="let data of 'content'" class="test">
               <dx-tree-view
-                elementAttr="{id:'globalSettingsForceOptionValue'}",
                 #forceOptionView
+                [elementAttr]="{id:'globalSettingsForceOptionValue'}"
                 displayExpr="name"
                 valueExpr="id"
                 [dataSource]="forceOptions"

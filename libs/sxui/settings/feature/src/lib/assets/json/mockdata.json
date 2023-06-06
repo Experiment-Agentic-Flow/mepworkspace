@@ -6,7 +6,7 @@
     },
     {
       "id": 2,
-      "name": "Non Local"
+      "name": "Parent"
     }
   ],
   "forceOptionsData": [
@@ -16,7 +16,7 @@
     },
     {
       "id": 2,
-      "name": "Non Local"
+      "name": "Parent"
     }
   ],
   "sxVisibilityOptionsData": [
@@ -45,32 +45,24 @@
     {
       "id": 4,
       "email": "xyz@gmail.com"
-    },
-    {
-      "id": 5,
-      "email": "uv@gmail.com"
-    },
-    {
-      "id": 6,
-      "email": "xyz@gmail.com"
     }
   ],
   "frequencyMockData": [
     {
       "id": 1,
-      "frequency": "40hz"
+      "frequency": "Intermediate"
     },
     {
       "id": 2,
-      "frequency": "25hz"
+      "frequency": "Daily"
     },
     {
       "id": 3,
-      "frequency": "50hz"
+      "frequency": "Weekly"
     },
     {
       "id": 4,
-      "frequency": "100hz"
+      "frequency": "Monthly"
     }
   ],
   "xRefOptionsData": [
