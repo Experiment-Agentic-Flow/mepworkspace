@@ -57,7 +57,7 @@ describe('IntegrationSettingsComponent', () => {
         accountNumber: null,
       },
       expected: {
-        pricingIntegrationStatusText: 'In Progress',
+        pricingIntegrationStatusText: 'settings.settings.inProgress',
         isProcurementFieldsDisabled: false,
       },
     },
@@ -91,7 +91,7 @@ describe('IntegrationSettingsComponent', () => {
         accountNumber: null,
       },
       expected: {
-        pricingIntegrationStatusText: 'Disabled',
+        pricingIntegrationStatusText: 'settings.settings.disabled',
         isProcurementFieldsDisabled: true,
       },
     },
