@@ -67,7 +67,7 @@
         (isValid)="isValidSystemEarthing=$event">
       </mep-supply-system>
       <br />
-      <h4>Calculate fault levels from supply parameters</h4>
+      <h4 *ngIf="supply.systemEarthing != systemEarthing.Unspecified">Calculate fault levels from supply parameters</h4>
       <div *ngIf="supply.systemEarthing == systemEarthing.Tn">
         <mep-supply-tnsystem
           [tnEarthingSettings]="supply.tnEarthingSettings"
