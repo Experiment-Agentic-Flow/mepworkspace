@@ -124,8 +124,12 @@ describe('AddDrawingsComponent', () => {
         { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
         { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'File_2_Id', nm: 'File_2.jpg', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.tiff', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_4_Id', nm: 'File_4.tif', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_5_Id', nm: 'File_5.png', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
-        { id: 'File_3_Id', nm: 'File_3.jpg', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+        { id: 'File_6_Id', nm: 'File_6.jpg', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+        { id: 'File_7_Id', nm: 'File_7.svg', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
       ] as FSObject[]);
 
       createComponent();
@@ -143,6 +147,30 @@ describe('AddDrawingsComponent', () => {
           {
             id: 'File_1_Id',
             name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_3_Id',
+            name: 'File_3.tiff',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_4_Id',
+            name: 'File_4.tif',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_5_Id',
+            name: 'File_5.png',
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,

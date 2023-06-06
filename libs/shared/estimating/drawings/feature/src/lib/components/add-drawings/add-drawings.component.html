@@ -37,7 +37,7 @@
             [checked]="allActiveFilesSelected$ | async"
             (change)="toggleActiveFilesSelection()"
           />
-          Drawing Name
+          {{ t('newDrawingList.drawingName') }}
         </label>
         <div id="drawings-file-view-container">
           <dx-scroll-view>
@@ -65,7 +65,12 @@
     <button id="add-drawings-cancel" class="theme-button-outline" (click)="cancelAddDrawingsModal()">
       {{ t('newDrawingList.cancel') }}
     </button>
-    <button id="add-drawings-confirm" class="theme-button-primary btn-primary" (click)="addDrawings()">
+    <button
+      id="add-drawings-confirm"
+      class="theme-button-primary btn-primary"
+      [disabled]="(selectedFileIds$ | async).length < 1"
+      (click)="addDrawings()"
+    >
       {{ t('newDrawingList.addDrawings') }}
     </button>
   </div>
