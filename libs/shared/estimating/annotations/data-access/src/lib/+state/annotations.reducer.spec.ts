@@ -2791,7 +2791,7 @@ describe('Annotations Reducer', () => {
           {
             id: '111',
             annotations: [
-              { takeoffId: '999' },
+              { takeoffId: undefined },
               { takeoffId: '999' },
             ],
             drawingId: '222',
@@ -2802,7 +2802,7 @@ describe('Annotations Reducer', () => {
           {
             id: '222',
             annotations: [
-              { takeoffId: '999' },
+              { takeoffId: '123456' },
               { takeoffId: '999' },
             ],
             drawingId: '222',
@@ -2812,7 +2812,7 @@ describe('Annotations Reducer', () => {
           },
         ]
       } as AnnotationsState;
-      
+
       const linkedAnnotationGroup = {
         id: '111',
         estimateLineItemId: '999',
@@ -2830,9 +2830,8 @@ describe('Annotations Reducer', () => {
         expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
       });
       expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
-      result.annotationGroups[1].annotations.forEach((annotation) => {
-        expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
-      });
+      expect(result.annotationGroups[1].annotations[0].takeoffId).toEqual('123456');
+      expect(result.annotationGroups[1].annotations[1].takeoffId).toEqual('999');
     });
   });
 
