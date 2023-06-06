@@ -2,13 +2,13 @@
   .dx-treeview-item .dx-treeview-item-content > .dx-icon {
     height: 20px;
     width: 20px;
-    left: 45px;
+    left: 20px;
     position: relative;
   }
 
   .dx-treeview-item-with-checkbox .dx-checkbox {
     top: 7px;
-    left: 55px;
+    left: 45px;
   }
 
   .dx-treeview-toggle-item-visibility {
@@ -23,10 +23,11 @@
 
   .dx-treeview-item .dx-treeview-item-content span {
     position: relative;
-    left: 47px;
+    left: 20px;
   }
 
-  .dx-treeview-node {
-    padding-left: 0px;
+  .dx-checkbox + .dx-treeview-node-container,
+  .dx-treeview-node-container:first-child {
+    margin-left: -15px;
   }
 }
