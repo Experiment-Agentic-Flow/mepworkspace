@@ -42,13 +42,6 @@ namespace analyticsPortal_e2e.Helper
       return reportsdata;
     }
 
-    public AlertsDataRoot ReadAlertsData()
-    {
-      var jsondata = File.ReadAllText(@"TestData/AlertsPageData.json");
-      AlertsDataRoot alertsdata = JsonConvert.DeserializeObject<AlertsDataRoot>(jsondata);
-      return alertsdata;
-    }
-
     public List<string> GetHelpData(string role)
     {
       List<string> result;
@@ -166,32 +159,29 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
-
-    public List<string> GetAlertsItemSearch(string role)
+    public string ReadAlertsData(string testName, string settingRequested)
     {
-      List<string> result;
-      AlertsDataRoot adata = ReadAlertsData();
 
-      switch (role)
-      {
-        case "ItemSearchPage1":
-          result = adata.ItemSearchDefault.Page1;
-          break;
-        case "ItemSearchPage2":
-          result = adata.ItemSearchDefault.Page2;
-          break;
-        case "ItemSearchPage3":
-          result = adata.ItemSearchDefault.Page3;
-          break;
-        case "ItemSearchPage4":
-          result = adata.ItemSearchDefault.Page4;
-          break;
-        default:
-          _output.WriteLine("~~~~ Invalid");
-          result = new List<string>();
-          break;
-      }
+      AlertsDataRoot adata = JsonConvert.DeserializeObject<AlertsDataRoot>(File.ReadAllText(@"TestData/AlertsData.json"));
+      string result = adata.ItemSearch[testName].GetType().GetProperty(settingRequested).GetValue(adata.ItemSearch[testName], null).ToString();
       return result;
+    }
+
+    public Dictionary<string, string> ReadAlertsData(string testName)
+    {
+      AlertsDataRoot adata = JsonConvert.DeserializeObject<AlertsDataRoot>(File.ReadAllText(@"TestData/AlertsData.json"));
+      Dictionary<string, string> newDict = new Dictionary<string, string>();
+
+      newDict.Add("Monitor", adata.ItemSearch[testName].Monitor);
+      newDict.Add("Trigger", adata.ItemSearch[testName].Trigger);
+      newDict.Add("FilterStates", adata.ItemSearch[testName].FilterStates);
+      newDict.Add("FilterCounties", adata.ItemSearch[testName].FilterCounties);
+      newDict.Add("FilterCatalogs", adata.ItemSearch[testName].FilterCatalogs);
+      newDict.Add("AlertName", adata.ItemSearch[testName].AlertName);
+      newDict.Add("NotifEndDate", adata.ItemSearch[testName].NotifEnddate);
+      newDict.Add("NotifEmail", adata.ItemSearch[testName].NotifEmail);
+
+      return newDict;
     }
   }
 }
