@@ -105,7 +105,7 @@ export class SupplyComponent implements OnInit {
     this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});
     this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$.pipe().subscribe(nominal3pVoltageOpts => {this.nominalThreePhaseVoltageOptions = nominal3pVoltageOpts});
     this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$.pipe().subscribe(nominal1pVoltageOpts => {this.nominalSinglePhaseVoltageOptions = nominal1pVoltageOpts});
-    this.supplyFacade.fetchedPhaseConductorSizingModeOptions$.pipe().subscribe(phaseConductorSizingModeOpts => {this.phaseConductorSizingModeOptions = phaseConductorSizingModeOpts!});
+    this.supplyFacade.fetchedPhaseConductorSizingModeOptions$.pipe().subscribe(phaseConductorSizingModeOpts => {this.phaseConductorSizingModeOptions = phaseConductorSizingModeOpts});
     this.supplyFacade.fetchedVoltageDropSettingOptions$.pipe().subscribe(voltageDropSettingsOpt => {this.voltageDropSettingsOptions = voltageDropSettingsOpt});
     this.supplyFacade.fetchedNumberInParallelOptions$.pipe().subscribe(numberInParallelOpts => {this.numberInParallelOptions = numberInParallelOpts});
     this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
