@@ -161,8 +161,14 @@ export class EstimateExportService {
 
   downloadEstimateReport(data: ArrayBuffer, type: string, projectName: string, estimateName: string) {
     const blob = new Blob([data], { type: type });
-    var fileName = projectName + ' - ' + estimateName;
-    fileName = fileName.replace(/([^a-z0-9\- _.])/gi, '_'); // Only allow characters valid across operating systems, replace illegal chars with _
+    var fileName;
+    if(this.improveFinalPricing){
+      fileName = projectName + ' - ' + estimateName;
+      fileName = fileName.replace(/([^a-z0-9\- _.])/gi, '_'); // Only allow characters valid across operating systems, replace illegal chars with _
+    }
+    else {
+      fileName = this.translocoService.translate('estimateExport.finalPricing.estimateExport');
+    }
     this.fileSaver.saveAs(blob, fileName);
   }
 
