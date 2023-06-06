@@ -2790,7 +2790,10 @@ describe('ManageEstimateComponent', () => {
         spyOn(component, 'setIsMechanicalNA').and.callFake(() => {
           component.isMechanicalNA = true;
         });
-        spyOn(component, 'setAllowedLaborUnits');
+        spyOn(component, 'setAllowedLaborUnits').and.callFake(() => {
+          component.allowedLaborUnits = [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor];
+        });
+        
         fixture.detectChanges();
 
         component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
@@ -2798,6 +2801,26 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentLaborUnit).toEqual(LaborUnits.MCAALabor);
         expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
         expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
+      });
+
+      it(`should default labor to the first value available if the new industry does not support the previously selected unit`, () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setIsMechanicalNA').and.callFake(() => {
+          component.isMechanicalNA = true;
+        });
+        spyOn(component, 'setAllowedLaborUnits').and.callFake(() => {
+          component.allowedLaborUnits = [LaborUnits.TrimbleLabor];
+        });
+        component.currentLaborUnit = LaborUnits.MCAALabor;
+
+        fixture.detectChanges();
+
+        component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
+
+        expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
+        expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
+        expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
       });
   });
 

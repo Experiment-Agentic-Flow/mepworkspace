@@ -25,7 +25,6 @@ describe('Quantity Takeoff Panel Selectors', () => {
 
   describe('getTakeoffPanelState', () => {
     it('should return the current state value', () => {
-
       const result = QuantityTakeoffPanelQuery.getQuantityTakeoffPanelState(storeState);
 
       expect(result).toEqual(panelState);

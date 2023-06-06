@@ -43,7 +43,7 @@ import {
   SetCalibratedDrawingScale,
   SetDrawingsListFilterText,
   SortDrawings,
-  SwapDrawings
+  SwapDrawings, UpdateDrawingOverlay
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -259,6 +259,10 @@ export class DrawingsFacade {
 
   replaceDrawingOverlay(overlay: DrawingOverlay) {
     this.store.dispatch(new ReplaceDrawingOverlay(overlay));
+  }
+  
+  updateDrawingOverlay(overlay: DrawingOverlay) {
+    this.store.dispatch(new UpdateDrawingOverlay(overlay));
   }
 
   getDrawingOverlays(estimateId: string) {

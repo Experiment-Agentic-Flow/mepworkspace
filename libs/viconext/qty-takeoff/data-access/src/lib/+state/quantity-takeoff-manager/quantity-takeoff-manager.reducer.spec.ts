@@ -1,4 +1,8 @@
-import { QuantityTakeoffManagerState, initialTakeoffManagerState, quantityTakeoffManagerReducer } from './quantity-takeoff-manager.reducer';
+import {
+  QuantityTakeoffManagerState,
+  initialTakeoffManagerState,
+  quantityTakeoffManagerReducer,
+} from './quantity-takeoff-manager.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
@@ -21,7 +25,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('clearItemType', () => {
     it('should clear ItemType', () => {
-      state.updatedItemType = 'manual';
+      state.updatedItemType = 1;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearItemType());
 
       expect(result.updatedItemType).toBeUndefined;
@@ -30,19 +34,37 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('itemTypeUpdated', () => {
     it('should update item type', () => {
-      const value = 'manual';
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemTypeUpdated({ value: value }));
+      const value = 1;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemTypeUpdated({ value }));
 
       expect(result.updatedItemType).toEqual(value);
     });
   });
-  
+
   describe('quantityTakeoffItemHeightUpdated', () => {
     it('should update height', () => {
-      const row = {id: '1', itemDescription: 'item', itemType: 'cable'} as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: 1 } as QuantityTakeoffItem;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.rowSelected({ value: row }));
 
       expect(result.selectedRowTakeoffItem).toEqual(row);
+    });
+  });
+
+  describe('takeoffManagerLoadedSuccess', () => {
+    it('should set isTakeoffManagerLoaded true', () => {
+      state.isTakeoffManagerLoaded = false;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.takeoffManagerLoadedSuccess());
+
+      expect(result.isTakeoffManagerLoaded).toBeTruthy();
+    });
+  });
+
+  describe('resetIsTakeoffManagerLoaded', () => {
+    it('should set isTakeoffManagerLoaded false', () => {
+      state.isTakeoffManagerLoaded = true;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
+
+      expect(result.isTakeoffManagerLoaded).toBeFalsy();
     });
   });
 });

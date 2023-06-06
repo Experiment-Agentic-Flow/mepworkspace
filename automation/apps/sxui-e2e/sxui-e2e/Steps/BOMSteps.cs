@@ -13,42 +13,37 @@ namespace sxui_e2e.Steps
   [Binding]
   public class BOMSteps
   {
+    public string CreateProjectName = "CreateProject";
     private BOMHelper _bOMHelper;
     private OrderFieldsData _orderFieldsData;
     private ProjectDetailPage _projectDetailPage;
     private ProjectFields _projectFields;
-    private MEP.automation.project.Helper.ProjectHelper _projectHelper;
+    private ProjectHelper _projectHelper;
     private Spinners _spinners;
-    public string CreateProjectName = "CreateProject";
 
     public BOMSteps(BOMHelper bOMHelper, ProjectDetailPage projectDetailPage, ProjectHelper projectHelper, Spinners spinners)
-  {
+    {
       _bOMHelper = bOMHelper;
       _projectDetailPage = projectDetailPage;
       _projectHelper = projectHelper;
       _spinners = spinners;
-      InitializeDataClasses(0);
+      _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
+      _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[0];
     }
 
-  [When(@"the user creates a BOM")]
-  public void WhenTheUserCreatesABOM()
-  {
+    [Then(@"the BOM is created")]
+    public void ThenTheBOMIsCreated()
+    {
+      //Assert.Equal(expectedBOM, actualBOM);
+    }
+
+    [When(@"the user creates a BOM")]
+    public void WhenTheUserCreatesABOM()
+    {
       _projectHelper.CreateProject(CreateProjectName, _projectFields);
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
       _bOMHelper.CreateBOM(_orderFieldsData);
-    }
-
-  [Then(@"the BOM is created")]
-  public void ThenTheBOMIsCreated()
-  {
-    //Assert.Equal(expectedBOM, actualBOM);
-  }
-
-    private void InitializeDataClasses(int index)
-    {
-      _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[index];
-      _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[index];
     }
   }
 }
