@@ -27,7 +27,7 @@
             [showClearButton]="true"
             [showCheckBoxesMode]="normal"
             [disabled]="checkDisabled()"
-            (onValueChanged)="onProcessingOptionsChange()"
+            (onValueChanged)="onProcessingOptionChange()"
           >
           <dxo-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
           </dxo-drop-down-options>
@@ -42,7 +42,7 @@
                 showCheckBoxesMode="normal"
                 [selectNodesRecursive]="false"
                 [selectByClick]="true"
-                (onItemSelectionChanged)="processingOptionsChange($event)"
+                (onItemSelectionChanged)="onProcessingOptionValueChange($event)"
               >
               </dx-tree-view>
             </div>
@@ -63,7 +63,7 @@
             [showClearButton]="true"
             [showCheckBoxesMode]="normal"
             [disabled]="checkDisabled()"
-            (onValueChanged)="onForceOptionsChange()"
+            (onValueChanged)="onForceOptionChange()"
           >
           <dxo-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
           </dxo-drop-down-options>
@@ -78,7 +78,7 @@
                 showCheckBoxesMode="normal"
                 [selectNodesRecursive]="false"
                 [selectByClick]="true"
-                (onItemSelectionChanged)="onForceOptionsValueChange($event)"
+                (onItemSelectionChanged)="onForceOptionValueChange($event)"
               >
               </dx-tree-view>
             </div>
