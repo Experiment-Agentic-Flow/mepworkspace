@@ -3,8 +3,7 @@ import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-acce
 import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
+import { of } from 'rxjs';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
 
 describe('CustomItemGridColumnDefinition', () => {
@@ -196,6 +195,68 @@ describe('CustomItemGridColumnDefinition', () => {
       });
     });
   });
+
+  describe('configure custom item for testing size custom rules ', () => {
+    const cases = [
+      {
+        propertyName: 'size',
+        expected: {
+          dataField: 'sizes',
+          alignment: 'left',
+          minWidth: 170,
+          customCellTemplate: {
+            templateName: 'sizeCellTemplate',
+            component: SizeCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'sizeEditCellTemplate',
+            component: SizeEditCellTemplateComponent,
+          },
+          customValidationRuleData: [
+            {
+              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
+              value: ['','1','1']
+            },
+            {
+              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
+              value: ['1','','1']
+            },
+            {
+              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
+              value: ['1','1','']
+            }
+          ],
+        }
+      },
+    ];
+
+    cases.forEach((testData) => {
+    it('should return false if sizeOne is only empty value', () => {
+      const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+
+        const ruleData = testData.expected.customValidationRuleData[0];
+        const result = definitions.validateSize(ruleData);
+        expect(result).toBeFalsy();
+    });
+
+    it('should return false if sizeTwo is only empty value', () => {
+      const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+
+        const ruleData = testData.expected.customValidationRuleData[1];
+        const result = definitions.validateSize(ruleData);
+        expect(result).toBeFalsy();
+    });
+
+    it('should return true if sizeThree is only empty value', () => {
+      const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+
+        const ruleData = testData.expected.customValidationRuleData[2];
+        const result = definitions.validateSize(ruleData);
+        expect(result).toBeTruthy();
+    });
+
+  });
+});
 
   describe('columns', () => {
     let columnDefinition: CustomItemGridColumnDefinition;
