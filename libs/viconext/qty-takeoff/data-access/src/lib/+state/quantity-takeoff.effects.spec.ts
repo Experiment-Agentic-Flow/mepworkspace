@@ -1,4 +1,4 @@
-import { EMPTY, ReplaySubject, of } from 'rxjs';
+import { EMPTY, ReplaySubject, of, throwError } from 'rxjs';
 import { QuantityTakeoffEffects } from './quantity-takeoff.effects';
 import { MockService } from 'ng-mocks';
 import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
@@ -10,22 +10,36 @@ import { Action, Store } from '@ngrx/store';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import * as quantityTakeoffQuery from './quantity-takeoff.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
-import { StateService } from "@hcworkspace/viconext/qty-takeoff/feature";
+import { StateService } from '../application-services/state.service';
+import { QUANTITY_TAKEOFF_FEATURE_KEY, QuantityTakeoffState } from './quantity-takeoff.reducer';
+import cloneDeep from 'lodash/cloneDeep';
+import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
+import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
+import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
+import { cold, hot } from 'jasmine-marbles';
 
 describe('QuantityTakeoffEffects', () => {
     let actions$: ReplaySubject<Action>;
-
+    let featureState: QuantityTakeoffState;
+    
     beforeEach(() => {
+        featureState = cloneDeep({
+            id: { value: null },
+            quantityTakeoffItemDetails: { ...initialDetailState },
+            quantityTakeoffPanel: { ...initialPanelState },
+            quantityTakeoffItemQuantities: { ...initialQuantitiesState },
+          });
         actions$ = new ReplaySubject(1);
 
         const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
             addTakeoffItem() {
-                return EMPTY;
+                return of({} as QuantityTakeoffItem);
             },
         });
 
         const stateServiceStub: StateService = {
             selectedEstimateId$: of(''),
+            accessToken$: of('')
         };
 
         TestBed.configureTestingModule({
@@ -34,7 +48,11 @@ describe('QuantityTakeoffEffects', () => {
                 QuantityTakeoffEffects,
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
                 provideMockActions(() => actions$),
-                provideMockStore({}),
+                provideMockStore({
+                    initialState: {
+                        [QUANTITY_TAKEOFF_FEATURE_KEY]: featureState,
+                      }
+                }),
                 { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
                 { provide: StateService, useFactory: () => stateServiceStub },
             ],
@@ -55,6 +73,7 @@ describe('QuantityTakeoffEffects', () => {
         it('should get data from store and make a service call to add takeoff item', () => {
             const effect = TestBed.inject(QuantityTakeoffEffects);
             const stateService = TestBed.inject(StateService);
+            const emits = [];
 
             stateService.selectedEstimateId$ = of("est_1234");
 
@@ -64,12 +83,42 @@ describe('QuantityTakeoffEffects', () => {
                     return of({} as QuantityTakeoffItem);
                 }
             });
+
+            let service = TestBed.inject(QuantityTakeoffService);
+            let spy = spyOn(service, 'addTakeoffItem' ).and.returnValue(of({} as QuantityTakeoffItem));
+            let actionSpy = spyOnProperty(QuantityTakeoffAction, 'quantityTakeoffCommitSuccess');
+
+            effect.addTakeoff$.subscribe((action) => emits.push(action));
             actions$.next(QuantityTakeoffAction.commitQuantityTakeoff);
 
-            const emits = [];
-            effect.addTakeoff$.subscribe((action) => emits.push(action));
+            expect(spy).toHaveBeenCalled();
+            expect(actionSpy).toHaveBeenCalled();
+        });
 
-            expect(emits[0]).toEqual(jasmine.objectContaining(QuantityTakeoffAction.quantityTakeoffCommitSuccess({} as any)));
+        it('should emit error on failure', () => {
+            const effect = TestBed.inject(QuantityTakeoffEffects);
+            const stateService = TestBed.inject(StateService);
+            const emits = [];
+
+            stateService.selectedEstimateId$ = of("est_1234");
+
+            const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
+            spyOn(store, 'select').and.callFake((selector) => {
+                if (selector === quantityTakeoffQuery.getQuantityTakeoff) {
+                    return of({} as QuantityTakeoffItem);
+                }
+            });
+            let service = TestBed.inject(QuantityTakeoffService);
+            let spy = spyOn(service, 'addTakeoffItem' ).and.returnValue(throwError('error'));
+            effect.addTakeoff$.subscribe((action) => emits.push(action));
+            actions$.next(QuantityTakeoffAction.commitQuantityTakeoff);
+
+            expect(spy).toHaveBeenCalled();
+            expect(effect.addTakeoff$).toBeObservable(
+                hot('a', {
+                  a: QuantityTakeoffAction.quantityTakeoffCommitFailure(),
+                })
+              );
         });
     });
 

@@ -5,11 +5,11 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   RequestOptions,
+  StateService,
 } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
-import { StateService } from '../../application-services/state.service';
 import { Subject } from 'rxjs';
 
 @Component({
