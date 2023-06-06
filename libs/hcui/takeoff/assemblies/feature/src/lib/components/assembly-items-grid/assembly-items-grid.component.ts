@@ -10,10 +10,10 @@ import {
   MEPGridComponent,
   addOrRemoveReadOnlyCSS,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -26,6 +26,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
 
   unsubscribe$ = new Subject();
+  itemArrayStore: ArrayStore;
+  itemsLoaded = false;
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
@@ -35,6 +37,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.itemArrayStore = new ArrayStore({ key: 'itemId' });
+
     this.gridOptions = createGridOptions({
       columns: [
         this.columnDefinitions.itemDescription,
@@ -44,34 +48,15 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.columnDefinitions.howOften,
         this.columnDefinitions.totalQuantity,
       ],
-      dataSource: new DataSource({
-        load: (options) => {
-          return this.assemblyItemsFacade.assemblyItems$
-            .pipe(
-              map((assemblyItems) => {
-                return assemblyItems;
-              }),
-              take(1)
-            )
-            .toPromise();
-        },
-        update: (key, value) => {
-          return this.assemblyItemsFacade.assemblyItems$
-            .pipe(
-              map((assemblyItems) => {
-                return assemblyItems;
-              })
-            )
-            .toPromise();
-        },
-      }),
-      keyExpr: 'itemId',
+      dataSource: new DataSource({ store: this.itemArrayStore, reshapeOnPush: true }),
     });
 
     this.setupGridOptions();
 
-    this.assemblyItemsFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      (this.gridOptions.dataSource as DataSource).reload();
+    this.assemblyItemsFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
+      if (this.mepGrid?.dxGrid) {
+        this.mepGrid.dxGrid.dataSource = items;
+      }
     });
 
     this.sharedTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
@@ -88,7 +73,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
-    this.gridOptions.onRowUpdating = this.onRowUpdating;
+    this.gridOptions.onSaving = this.onSaving.bind(this);
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
@@ -104,15 +89,20 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     ];
   }
 
-  onRowUpdating = (event) => {
-    if (event.newData.assemblyItemFrequency) {
-      this.assemblyItemsFacade.itemsFrequencyChanged(event.oldData.itemId, event.newData.assemblyItemFrequency);
-    } else if (event.newData.quantity) {
-      this.assemblyItemsFacade.itemsCountChanged(event.oldData.itemId, event.newData.quantity);
-    } else if (event.newData.measureType) {
-      this.assemblyItemsFacade.measureTypeChanged(event.oldData.itemId, event.newData.measureType);
+  onSaving(e: any) {
+    const change = e.changes[0];
+
+    if (change) {
+      e.cancel = true;
+      if (change.data.assemblyItemFrequency) {
+        this.assemblyItemsFacade.itemsFrequencyChanged(change.key.itemId, change.data.assemblyItemFrequency);
+      } else if (change.data.quantity) {
+        this.assemblyItemsFacade.itemsCountChanged(change.key.itemId, change.data.quantity);
+      } else if (change.data.measureType) {
+        this.assemblyItemsFacade.measureTypeChanged(change.key.itemId, change.data.measureType);
+      }
     }
-  };
+  }
 
   onToolbarPreparing = (event) => {
     event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
