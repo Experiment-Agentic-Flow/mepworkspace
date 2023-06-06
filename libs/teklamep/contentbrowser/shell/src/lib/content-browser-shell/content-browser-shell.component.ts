@@ -112,39 +112,19 @@ export class ContentBrowserShellComponent implements OnInit {
     });
   }
 
-
-  initwhenLayoutChange(){
-    if (UserConfig.ClearCache) {
-      this.cacheService.clearCache();
-    }
-    if (
-      UserConfig.getPortalConfig<ContentBrowserConfig>()?.featureFlags[UserConfig.showSearchBar] ||
-      UserConfig.FeatureFlags[UserConfig.showSearchBar]
-    ) {
-      this.showSearchBar = true;
-    }
-   
+  initwhenLayoutChange() {
     if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
       UserConfig.PreselectedProductType
     ) {
       this.navbarDisabled = true;
-    }else{
+    } else {
       alert(this.navbarDisabled)
       this.router.navigate(['/selector']).then(() => {
         this.navbarDisabled = false;
       });
- 
-  }
-    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode || UserConfig.IsEditMode) {
-      this.primaryButtonTextName = 'edit';
     }
-    this.trimbleIdForEdit =
-      UserConfig.getPortalConfig<ContentBrowserConfig>()?.trimbleIdForEdit ?? UserConfig.TrimbleIdForEdit;
-
-      alert(this.navbarDisabled)
   }
-  
-  
+
   ngOnInit(): void {
     const url = new URL(window.location.href);
     UserConfig.setCommunicationConfig<ContentBrowserConfig>(url, {
