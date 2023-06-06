@@ -4,48 +4,102 @@ import {
   ContentSearchAdapter,
   PagedSearchParams,
   PagedSearchResults,
+  SearchFilterCategory,
 } from '@hcworkspace/shared/content-search/data-access';
-import { catchError, map, tap } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
-import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '../shared-content-provider-assembly-library-assemblies-data-access.module';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { Guid } from 'guid-typescript';
+import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 
-@Injectable({ providedIn: SharedContentProviderAssemblyLibraryAssembliesDataAccessModule })
 export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
-    private toastService: ToastService) {}
+    private toastService: MepToastService,
+    private rootFolderPath: string
+  ) {}
 
   paginationMode: 'client' | 'server' = 'server';
-  filterCategoriesSupported = false;
+  filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
+  categorySearchLevel: 'leaf' | 'all' = 'all';
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-      const result = this.assemblyLibrarySearchService
-      .getAssembliesByKeywordSearch(pagedSearchParams.pageSize, pagedSearchParams.searchTerm)
-      .pipe(
-        tap((response) => (this.cachedLengthCountSearchResults = [...response.items])),
-        map((response) => {
-          const assemblyLibrarySearchResults: PagedSearchResults = {
-            totalCount: response.totalItems,
-            data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
-          };
-
-          return assemblyLibrarySearchResults;
-        }),
-        catchError((error) => {
-          if (error.status === 400) {
-            this.toastService.error(error.error.errors[''][0]);
-          }
-
-          return throwError(error);
-        })
+    let result: Observable<AssemblyLibrarySearchResponse>;
+    if (!!pagedSearchParams.searchTerm) {
+      result = this.assemblyLibrarySearchService.getAssembliesByKeywordSearch(
+        this.rootFolderPath,
+        pagedSearchParams.pageSize,
+        pagedSearchParams.searchTerm
       );
+    } else {
+      const lastFilter = pagedSearchParams.filters.pop();
+      result = this.assemblyLibrarySearchService.getAssemblies(
+        lastFilter.filterKey,
+        pagedSearchParams.pageNumber,
+        pagedSearchParams.pageSize
+      );
+    }
 
-      return result;
+    return result.pipe(
+      tap((response) => (this.cachedLengthCountSearchResults = [...response.items])),
+      map((response) => {
+        const assemblyLibrarySearchResults: PagedSearchResults = {
+          totalCount: response.totalItems,
+          data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
+        };
+
+        return assemblyLibrarySearchResults;
+      }),
+      catchError((error) => {
+        if (error.status === 400) {
+          this.toastService.error(error.error.errors[''][0]);
+        }
+
+        return throwError(error);
+      })
+    );
+  }
+
+  loadFilterCategories(): Observable<SearchFilterCategory[]> {
+    return this.assemblyLibrarySearchService.getRootFolders(this.rootFolderPath).pipe(
+      switchMap((rootFolders) =>
+        this.assemblyLibrarySearchService.getFoldersByParentId(rootFolders[0].id).pipe(
+          map((folders) =>
+            folders.map(
+              (folder) =>
+                ({
+                  id: Guid.create().toString(),
+                  filterHeading: folder.name,
+                  filterKey: folder.id,
+                  filterValue: folder.path,
+                  hasChildren: true,
+                } as SearchFilterCategory)
+            )
+          )
+        )
+      )
+    );
+  }
+
+  loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
+    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey).pipe(
+      map((folders) =>
+        folders.map(
+          (folder) =>
+            ({
+              id: Guid.create().toString(),
+              filterHeading: folder.name,
+              filterKey: folder.id,
+              filterValue: folder.path,
+              hasChildren: true,
+            } as SearchFilterCategory)
+        )
+      )
+    );
   }
 }
