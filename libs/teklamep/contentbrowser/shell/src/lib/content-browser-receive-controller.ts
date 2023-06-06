@@ -6,7 +6,7 @@ export class ContentBrowserReceiveController extends ReceiveController {
 
   initFunction:()=>void;
   constructor(private contentBrowserFacade: ContentBrowserFacade, initFunction: () => void, private router: Router) {
-  
+
     super();
     this.initFunction = initFunction;
   }
@@ -21,14 +21,18 @@ export class ContentBrowserReceiveController extends ReceiveController {
       this.contentBrowserFacade.LoadPreselectedProductType(obj.preselectedProductType);
     } else if (obj.preselectedComponentGroup) {
       this.contentBrowserFacade.LoadPreselectedComponentGroup(obj.preselectedComponentGroup);
-    }else{
+    } else {
+      this.resetPortalConfigProperties();
       this.router.navigate(['/selector']).then(() => {
-       
-    UserConfig.getPortalConfig<ContentBrowserConfig>().preselectedProductType = '';
-    this.contentBrowserFacade.LoadPreselectedProductType(obj.preselectedProductType);
-    this.contentBrowserFacade.LoadPreselectedComponentGroup(obj.preselectedComponentGroup);
+        this.contentBrowserFacade.updateSelectedFilters([]);
+        this.contentBrowserFacade.changeSelectedEntity({});
+        this.contentBrowserFacade.resetEditEntity();
       });
     }
+    this.resetPortalConfigProperties();
+  }
+
+  private resetPortalConfigProperties(): void {
     //We must reset these properties to be able to go back to the selector page
     UserConfig.getPortalConfig<ContentBrowserConfig>().trimbleIdForEdit = '';
     UserConfig.getPortalConfig<ContentBrowserConfig>().preselectedProductType = '';

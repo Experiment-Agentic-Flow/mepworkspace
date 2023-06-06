@@ -27,17 +27,6 @@ export class ContentLifecycleRequestComponent implements OnInit {
     this.contentLifeCycleRequestData = contentLifeCycleRequestMock;
   }
 
-  public approvalStatus(cell, changesStatus): void {
-    cell.data.status = cell.data.status === changesStatus ? '' : changesStatus;
-    this.submitButtonStatus = false;
-    this.contentLifeCycleRequestData.filter(val=>{
-      if (val.status !== this.approvalStatusEnum.Approved ) {
-        this.submitButtonStatus = true;
-        return;
-      }
-    })
-  }
-
   public canDeactivate() {
     const result = this.dialogFns
       .custom({
@@ -64,6 +53,15 @@ export class ContentLifecycleRequestComponent implements OnInit {
     return result.then((dialogResult) => {
       return dialogResult;
     });
+  }
+
+  public approvalStatus(cell, status: string): void {
+
+    cell.data.status === ApprovalStatusEnum.PendingApproval
+    ? (cell.data.status = status)
+    :  cell.data.status === ApprovalStatusEnum.Approved
+    ? (cell.data.status = ApprovalStatusEnum.NotApproved)
+    : (cell.data.status = ApprovalStatusEnum.Approved);
   }
 
   public getBeforeAfterClass(value: string){

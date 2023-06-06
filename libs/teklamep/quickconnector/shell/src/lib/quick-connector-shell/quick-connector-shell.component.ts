@@ -15,6 +15,14 @@ import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import * as fromQCShellAction from './../+state/quick-connector-shell.actions';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { QuickConnectorReceiveController } from '../quick-connector-receive-controller';
+import {
+  DataTransformationType,
+  QuickConnectorConfig,
+  RequestController,
+  UserConfig as SharedUserConfig,
+} from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Component({
   selector: 'hcworkspace-quick-connector-shell',
@@ -47,17 +55,29 @@ export class QuickConnectorShellComponent implements OnInit {
 
   constructor(
     private readonly storeSolutions: Store<fromQCState.SolutionsState>,
+    private readonly receiveMessageService: ReceiveMessageHandler,
     private readonly storeError: Store<fromQCState.ErrorState>,
+    private readonly requestController: RequestController,
     private readonly handlerService: ErrorHandlerService,
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
     @Inject('gainsightKey') gainsightKey: string
   ) {
+    this.receiveMessageService.registerController(
+      new QuickConnectorReceiveController(() => this.initializeWhenLayoutIsChanged())
+    );
     this.gainsightKey = gainsightKey;
   }
 
   ngOnInit() {
     const url = new URL(window.location.href);
+    SharedUserConfig.setCommunicationConfig<QuickConnectorConfig>(url, {
+      accessToken: DataTransformationType.Default,
+      consent: DataTransformationType.Default,
+      featureFlags: DataTransformationType.JsonParse,
+      dtoNodeJson: DataTransformationType.JsonParse,
+      uiLanguage: DataTransformationType.Default,
+    });
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.storeSolutions.pipe(select(fromQCState.getSelectedSolution)).subscribe((selectedSolution) => {
       this.selectedSolution = selectedSolution;
@@ -72,10 +92,10 @@ export class QuickConnectorShellComponent implements OnInit {
     this.setError();
   }
 
-    /**
+  /**
    * Initialize the state when  layout will be changed
    */
-  initializeWhenLayoutIsChanged(){
+  initializeWhenLayoutIsChanged() {
     this.handlerService.resetErrorsAndWarnings();
     this.storeSolutions.dispatch(fromQCShellAction.refreshState());
     this.storeSolutions.dispatch(fromQCShellAction.loadSolutions());
@@ -89,7 +109,7 @@ export class QuickConnectorShellComponent implements OnInit {
     this.gainsightHelper.setupDataSharing(
       this.gainsightKey,
       IdentifyService.defaultQCAccount,
-      UserConfig.Consent,
+      SharedUserConfig.BasePortalConfig?.consent ?? UserConfig.Consent,
       this.boundObjectName
     );
   }
@@ -125,6 +145,7 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the cancel buton is pressed
    */
   closeWindow(): void {
+    this.requestController.closeWindow();
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
@@ -133,6 +154,8 @@ export class QuickConnectorShellComponent implements OnInit {
    * Function called when the connect button is pressed
    */
   pressConnect(): void {
+    this.requestController.place(this.parsedValue);
+    this.requestController.closeWindow();
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.pressedConnect, {});
     this.alreadyClosed = true;
   }

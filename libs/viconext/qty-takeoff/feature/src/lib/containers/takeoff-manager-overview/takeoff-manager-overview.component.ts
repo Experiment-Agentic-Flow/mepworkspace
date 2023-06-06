@@ -1,26 +1,57 @@
-import { Component } from '@angular/core';
-import { QuantityTakeoffFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
-import { Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Component, OnInit } from '@angular/core';
+import {
+  FilterOptions,
+  QuantityTakeoffFacade,
+  QuantityTakeoffManagerFacade,
+  QuantityTakeoffService,
+  RequestOptions,
+} from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
-import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
+import DataSource from 'devextreme/data/data_source';
+import { StateService } from '../../application-services/state.service';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-takeoff-manager-overview',
   templateUrl: './takeoff-manager-overview.component.html',
   styleUrls: ['./takeoff-manager-overview.component.scss'],
 })
-export class TakeoffManagerOverviewComponent {
-
+export class TakeoffManagerOverviewComponent implements OnInit {
   newlyAddedTakeoffItem: QuantityTakeoffItem;
-  takeoffItems: QuantityTakeoffItem[];
+  takeoffItems: DataSource;
+  filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
-  private unsubscribe$ = new Subject();
+  private unsubscribe = new Subject();
 
-  constructor(private quantityTakeoffFacade: QuantityTakeoffFacade) { }
+  constructor(
+    private quantityTakeoffFacade: QuantityTakeoffFacade,
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+    private stateService: StateService
+  ) {
+    this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+  }
 
   ngOnInit(): void {
-    this.takeoffItems = mockTakeoffItems;
+    this.stateService.selectedEstimateId$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((selectedEstimateId) => selectedEstimateId != null)
+      )
+      .subscribe((selectedEstimateId) => {
+        this.filter = {
+          estimateId: selectedEstimateId,
+        };
+        const requestOptions: RequestOptions = {
+          filterOptions: this.filter,
+        };
+        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
+      });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
   }
 
   onAddTakeoffButtonClick() {
@@ -32,12 +63,11 @@ export class TakeoffManagerOverviewComponent {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
     this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
       this.newlyAddedTakeoffItem = newTakeoffItem;
-      this.takeoffItems.push(this.newlyAddedTakeoffItem);
       this.quantityTakeoffFacade.commitSuccess();
     });
   }
 
-  onTakeoffPanelClose(){
+  onTakeoffPanelClose() {
     this.isAddTakeoffItemSliderOpened = false;
   }
 }

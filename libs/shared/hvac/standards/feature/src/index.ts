@@ -5,4 +5,5 @@ export * from './lib/components/under-construction/under-construction.component'
 export * from './lib/components/standards/standards.component';
 export * from './lib/components/standard-properties/standard-properties.component';
 export * from './lib/components/pressure-classes/pressure-classes.component';
+export * from './lib/components/dimensions/dimensions.component';
 export * from './lib/shared-hvac-standards-feature.module';

@@ -1,7 +1,38 @@
 ﻿{
   "columnHeaders": {
     "itemDescription": "Item Description",
-    "itemType": "Item Type"
+    "itemType": "Item Type",
+    "count": "Count",
+    "length": "Length",
+    "width": "Width",
+    "height": "Height",
+    "netVolume": "Net Volume",
+    "grossVolume": "Gross Volume",
+    "bottomSurfaceArea": "Bottom Surface Area",
+    "topSurfaceArea": "Top Surface Area",
+    "endsSurfaceArea": "Ends Surface Area",
+    "netReferenceSideSurfaceArea": "Net Reference Side Surface Area",
+    "netOppositeReferenceSideSurfaceArea": "Net Opposite Reference Side Surface Area",
+    "referenceSideOpeningSurfaceArea": "Reference Side Opening Surface Area",
+    "oppositeReferenceSideOpeningSurfaceArea": "Opposite Reference Side Opening Surface Area",
+    "perimeter": "Perimeter",
+    "edgePerimeter": "Edge Perimeter",
+    "netBottomSurfaceArea": "Net Bottom Surface Area",
+    "netTopSurfaceArea": "Net Top Surface Area",
+    "edgeSurfaceArea": "Edge Surface Area Hole Count",
+    "holeCount": "Hole Count",
+    "holePerimeter": "Hole Perimeter",
+    "holeSurfaceArea": "Hole Surface Area",
+    "referenceSideSurfaceArea": "Reference Side Surface Area",
+    "oppositeReferenceSideSurfaceArea": "Opposite Reference Side Surface Area",
+    "verticalSurfaceArea": "Vertical Surface Area",
+    "elementSurfaceArea": "Element Surface Area",
+    "surfaceArea": "Surface Area",
+    "floorSurfaceArea": "Floor Surface Area",
+    "treadSurfaceArea": "Tread Surface Area",
+    "sideSurfaceArea": "Side Surface Area",
+    "verticalMullions": "Vertical Mullions (length)",
+    "horizontalMullions": "Horizontal Mullions (length)"
   },
   "itemTypes": {
     "manual": "Manual",
@@ -52,7 +83,15 @@
       "itemDescriptionPlaceHolder": "Description",
       "itemTypePlaceHolder": "Select Item Type",
       "cancel": "Cancel",
-      "addTakeoff": "Add Takeoff"
+      "addTakeoff": "Add Takeoff",
+      "takeoffQuantities":{
+        "header": "Takeoff Quantities",
+        "count": "Count",
+        "width": "Width",
+        "height": "Height",
+        "perimeter": "Perimeter",
+        "elementSurfaceArea": "Element surface area"
+      }
     }
   }
 }

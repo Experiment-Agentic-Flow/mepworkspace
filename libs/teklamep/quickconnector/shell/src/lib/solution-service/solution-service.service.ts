@@ -10,6 +10,7 @@ import { ElementCategory, NodeSolution, UniqueArticleData } from '../util/elemen
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { UserConfig } from '../user-config/user-config';
+import { QuickConnectorConfig, UserConfig as SharedUserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -34,11 +35,16 @@ export class SolutionService {
     };
 
     //Undefined node
-    if (UserConfig.GetDtoNodeJson == undefined) {
-      return this.client.post(this.nsApiUrl, undefined, httpOptions).pipe(map((response) => this.mapSolutions(response)));
+    if (
+      (SharedUserConfig.getPortalConfig<QuickConnectorConfig>()?.dtoNodeJson ?? UserConfig.GetDtoNodeJson) == undefined
+    ) {
+      return this.client
+        .post(this.nsApiUrl, undefined, httpOptions)
+        .pipe(map((response) => this.mapSolutions(response)));
     }
 
-    const nodes = JSON.parse(UserConfig.GetDtoNodeJson);
+    const nodes =
+      SharedUserConfig.getPortalConfig<QuickConnectorConfig>()?.dtoNodeJson ?? JSON.parse(UserConfig.GetDtoNodeJson);
 
     // use this for testing
     // eslint-disable-next-line max-len
@@ -82,13 +88,15 @@ export class SolutionService {
 
     //Combine the possible multiple requests (saddle case)
     nodes.forEach((node) => {
-      const request = this.client.post(this.nsApiUrl, node, httpOptions)
-        .pipe(map((response) => response), catchError(() => {
+      const request = this.client.post(this.nsApiUrl, node, httpOptions).pipe(
+        map((response) => response),
+        catchError(() => {
           //If there are no solution for a particular node (404 result), return empty list
-          return of([])
-        }))
+          return of([]);
+        })
+      );
       requests.push(request);
-    })
+    });
 
     //Map all solutions into an observable
     return forkJoin(requests).pipe(map((response) => this.mapSolutions(response)));
@@ -108,7 +116,7 @@ export class SolutionService {
           nodeSolutions.push(nodeSolution);
         });
       }
-    })
+    });
 
     if (nodeSolutions.length < 1) {
       // show error
@@ -132,7 +140,7 @@ export class SolutionService {
         trimbleId: '',
         category: '',
         descriptionToDisplay: this.translocoService.translate('directConnection'),
-        trimbnail: ''
+        trimbnail: '',
       };
       uniqueArticles.push(article);
       return uniqueArticles;
@@ -150,7 +158,7 @@ export class SolutionService {
           trimbleId: element.propertySet.trimbleId,
           category: ElementCategory.get(element.propertySet.category),
           descriptionToDisplay: '',
-          trimbnail: ''
+          trimbnail: '',
         };
         uniqueArticles.push(article);
       }

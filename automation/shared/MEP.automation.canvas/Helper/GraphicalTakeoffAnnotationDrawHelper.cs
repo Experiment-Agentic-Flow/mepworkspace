@@ -94,5 +94,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
     }
 
+    public void EnterNoteTextCanvasAnnotation(string noteText)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions
+        .SendKeys(noteText)
+        .Perform();
+    }
+
   }
 }

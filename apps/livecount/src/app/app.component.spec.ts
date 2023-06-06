@@ -1,12 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { storeStub } from 'apps/livecount/stubs/angularStubs';
@@ -19,11 +22,10 @@ describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let aptrinsicService: AptrinsicService;
-
-  const navigationFacadeStub = {
-    menuType$: EMPTY,
-    isMenuTypeLoaded$: EMPTY,
-  };
+  let mepAuthenticateFacade: MepAuthenticateFacade;
+  let navigationFacade: NavigationFacade;
+  let projectsFacade: ProjectsFacade;
+  let router: Router;
 
   const estimationsFacadeStub = <EstimatesFacade>{
     selectedEstimate$: of(<Estimate>{}),
@@ -33,12 +35,30 @@ describe('AppComponent', () => {
     aptrinsicService = MockService(AptrinsicService);
     spyOnAllFunctions(aptrinsicService);
 
+    projectsFacade = MockService(ProjectsFacade, {
+      selectedProjectId$: EMPTY,
+    });
+    spyOnAllFunctions(projectsFacade);
+
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      hasIdToken$: EMPTY,
+    });
+    spyOnAllFunctions(mepAuthenticateFacade);
+
+    navigationFacade = MockService(NavigationFacade, {
+      menuType$: EMPTY,
+      isMenuTypeLoaded$: EMPTY,
+    });
+    spyOnAllFunctions(navigationFacade);
+
+    router = MockService(Router);
+    spyOnAllFunctions(router);
+
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [AppComponent, MockComponent(LayoutComponent)],
       providers: [
-        { provide: Store, useFactory: () => storeStub },
-        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        { provide: AptrinsicService, useValue: aptrinsicService },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimationsFacadeStub) },
         {
           provide: LogRocketService,
@@ -47,54 +67,57 @@ describe('AppComponent', () => {
               initLogRocket(): void {},
             }),
         },
-        { provide: AptrinsicService, useValue: aptrinsicService },
+        { provide: NavigationFacade, useValue: navigationFacade },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
+        { provide: ProjectsFacade, useValue: projectsFacade },
+        { provide: Router, useValue: router },
+        { provide: Store, useFactory: () => storeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+
+    return component;
+  }
 
   it('should create the app', () => {
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
   });
 
   it(`should have as title 'livecount'`, () => {
-    expect(component.title).toEqual('livecount');
+    expect(createComponent().title).toEqual('livecount');
   });
 
   it('it should set title as estimate name if the menu type is Jobs', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-
-    const navigationFacade = TestBed.inject(NavigationFacade);
-    const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
-
     navigationFacade.isMenuTypeLoaded$ = of(true);
     navigationFacade.menuType$ = of(menuType.jobs);
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<Estimate>{ name: 'test-job' });
 
-    fixture.detectChanges();
+    createComponent();
 
-    expect(navigationFacadeSpy).toHaveBeenCalledWith('test-job');
+    expect(navigationFacade.setTitle).toHaveBeenCalledWith('test-job');
   });
 
   it('it should set user settings after the translations are loaded', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-
     const translocoService = TestBed.inject(TranslocoService);
     translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
-    const navigationFacade = TestBed.inject(NavigationFacade);
-    const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
-    fixture.detectChanges();
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(false);
 
-    expect(navigationFacadeSpy).toHaveBeenCalled();
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProjectId$ = of('project-Id');
+
+    createComponent();
+
+    expect(navigationFacade.setUserSettings).toHaveBeenCalled();
   });
 
   [
@@ -102,20 +125,15 @@ describe('AppComponent', () => {
     { isMenuTypeLoaded: true, menuType: menuType.home },
   ].forEach(({ isMenuTypeLoaded, menuType }) => {
     it(`it should set title to undefined if the menu type is not set  the estimate is not selected`, () => {
-      const fixture = TestBed.createComponent(AppComponent);
-
-      const navigationFacade = TestBed.inject(NavigationFacade);
-      const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
-
       navigationFacade.isMenuTypeLoaded$ = of(isMenuTypeLoaded);
       navigationFacade.menuType$ = of(menuType);
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<Estimate>{});
 
-      fixture.detectChanges();
+      createComponent();
 
-      expect(navigationFacadeSpy).toHaveBeenCalledWith(undefined);
+      expect(navigationFacade.setTitle).toHaveBeenCalledWith(undefined);
     });
   });
 
@@ -123,13 +141,85 @@ describe('AppComponent', () => {
     it('should call initLogRocket', () => {
       const logRocketService = TestBed.inject(LogRocketService);
       const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket');
-      component.ngOnInit();
+
+      createComponent();
       expect(initLogRocketSpy).toHaveBeenCalled();
     });
 
     it('should initialize Aptrinsic', () => {
-      component.ngOnInit();
+      createComponent();
       expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
+    });
+
+    it('should set user settings including "Invite Others to this Project" item if the project is selected and LiveCount application is used from desktop application', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
+
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.hasIdToken$ = of(false);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of('project-Id');
+
+      createComponent();
+
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+        jasmine.objectContaining({
+          id: 'editProjectMenuOpenModal',
+          description: 'en.settingsMenu.inviteOthersToThisProject',
+          isVisible: true,
+        }),
+        {
+          id: 'companySettingsMenuLink',
+          link: '/companysettings',
+          description: 'en.settingsMenu.companySettings',
+          isVisible: true,
+        },
+      ]);
+    });
+
+    it('should set user settings but not include the "Invite Others to this Project" item if the project is not selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
+
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.hasIdToken$ = of(false);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of(null);
+
+      createComponent();
+
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+        {
+          id: 'companySettingsMenuLink',
+          link: '/companysettings',
+          description: 'en.settingsMenu.companySettings',
+          isVisible: true,
+        },
+      ]);
+    });
+
+    it('should set user settings but not include the "Invite Others to this Project" item if the LiveCount application is not used from desktop application', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
+
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.hasIdToken$ = of(true);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of('project-Id');
+
+      createComponent();
+
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+        {
+          id: 'companySettingsMenuLink',
+          link: '/companysettings',
+          description: 'en.settingsMenu.companySettings',
+          isVisible: true,
+        },
+      ]);
     });
   });
 });
