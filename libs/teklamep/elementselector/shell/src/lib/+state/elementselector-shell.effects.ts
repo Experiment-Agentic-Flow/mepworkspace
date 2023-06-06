@@ -142,7 +142,8 @@ export class ElementSelectorEffects {
             });
           }),
           catchError((err) => of(sharedActions.displayError({ newError: err })))
-        ))
+        )),
+      catchError((err) => of(sharedActions.displayError({ newError: err })))
     ));
 
   // /**
@@ -209,7 +210,9 @@ export class ElementSelectorEffects {
                 : noContentAction;
             }),
             catchError((err) => of(sharedActions.displayError({ newError: err }))));
-      }))
+      }),
+      catchError((err) => of(sharedActions.displayError({ newError: err })))
+    )
   );
 
   /**
