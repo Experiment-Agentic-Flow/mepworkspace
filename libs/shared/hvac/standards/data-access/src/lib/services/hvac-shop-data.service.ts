@@ -33,7 +33,7 @@ export class HvacShopDataService {
     const dimensions: Dimension[] = [];
     this.pressureClasses.forEach(pressureClass => {
       dims.forEach(dimension => {
-        Object.values(Shape).forEach(shape => {
+        for(const shape of Object.values(Shape)) {
           dimensions.push({
             dimensionId: this.getUuid(),
             pressureClassId: pressureClass.pressureClassId,
@@ -41,7 +41,7 @@ export class HvacShopDataService {
             gauge: 16,
             shape: shape as Shape
           });
-        });
+        };
       });
     });
     return dimensions;
@@ -80,8 +80,8 @@ export class HvacShopDataService {
     return this.getMockStandards().find(standard => standard.standardId === standardId);
   }
 
-  getMockDimensions(pressureClassId, shape): Dimension[] {
-    return this.dimensions.filter(dimension => dimension.pressureClassId === pressureClassId && dimension.shape === shape);
+  getMockDimensions(pressureClassId): Dimension[] {
+    return this.dimensions.filter(dimension => dimension.pressureClassId === pressureClassId);
   }
 
   getMockPressureClass(pressureClassId): PressureClass {
@@ -244,12 +244,12 @@ export class HvacShopDataService {
     );
   }
 
-  getDimensions(pressureClassId: string, shape: Shape): Observable<Dimension[]> {
+  getDimensions(pressureClassId: string): Observable<Dimension[]> {
     this.debugLogger('getDimensions start', arguments);
     // TODO - should we use a request object to do it this way?
     //return this.httpClient.get<Dimension[]>(`${this.config.hvacShopDataURI}/dimensions/${pressureClassId}`);
 
-    const availableDimensions: Dimension[] = this.getMockDimensions(pressureClassId, shape);
+    const availableDimensions: Dimension[] = this.getMockDimensions(pressureClassId);
 
     return of(availableDimensions).pipe(
       delay(1500),

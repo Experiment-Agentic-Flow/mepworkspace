@@ -1,0 +1,103 @@
+using liveCount_e2e.Helper;
+using liveCount_e2e.TestData.Note.BasicDraw;
+using MEP.automation.core.Helpers;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
+{
+  [Binding]
+  class BasicDrawNoteAnnotationFeatureSteps
+  {
+    #region Data
+    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
+    Common annotationPropertiesNote = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/Note/BasicDraw/Common.json"))[0];
+    #endregion
+
+    #region Private Variables
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasSetupHelper _canvasSetupHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+
+    private WaitHelper _waitHelper;
+    #endregion
+
+    #region Constructor
+    public BasicDrawNoteAnnotationFeatureSteps
+     (
+     CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+     CanvasSetupHelper canvasSetupHelper,
+     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     WaitHelper waitHelper
+     )
+    {
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _waitHelper = waitHelper;
+    }
+    #endregion
+
+    [When(@"the estimator draws a note annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsANoteAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      int[] xyCoords = {xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord};
+      int[] xyCoords1 = {xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord};
+
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Note", "Click", xyCoords);
+      _waitHelper.PowerNap();
+      _graphicalTakeoffAnnotationDrawHelper.EnterNoteTextCanvasAnnotation(annotationPropertiesNote.noteText);
+      _waitHelper.PowerNap();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+
+    }
+
+    [Then(@"the estimator validates the note annotation drawn on default layer and style via the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheNoteAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanel()
+    {
+      Assert.Equal(annotationPropertiesNote.defaultStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(annotationPropertiesNote.defaultLayer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(annotationPropertiesNote.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(annotationPropertiesNote.noteText, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
+    }
+
+    [When(@"the estimator draws a note annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsANoteAnnotationOnCustomLayerWithCustomStyle()
+    {
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Note", "Click", xyCoords);
+      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationDrawHelper.EnterNoteTextCanvasAnnotation(annotationPropertiesNote.noteText);
+      _waitHelper.PowerNap("medium");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+    }
+
+    [Then(@"the estimator validates the note annotation drawn on custom layer and style via the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheNoteAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanel()
+    {
+      Assert.Equal(annotationPropertiesNote.customStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(annotationPropertiesNote.customLayer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(annotationPropertiesNote.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(annotationPropertiesNote.noteText, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
+    }
+
+  }
+}

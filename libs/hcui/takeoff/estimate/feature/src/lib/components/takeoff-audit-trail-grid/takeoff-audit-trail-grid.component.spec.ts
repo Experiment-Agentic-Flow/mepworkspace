@@ -2060,7 +2060,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedLinkSnackBarDetails = <any>{
         isOpen: true,
-        lineItemId: '1',
+        lineItem: selectedRow,
         isAnnotationDetailsPanelVisible: false,
       };
 
@@ -2237,30 +2237,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  it('should emit linkAnnotationClicked event with the linkSnackBarDetails when linkAnnotation is called', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.mepGrid.dxGrid = <any>{
-      instance: <any>{
-        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
-      },
-    };
-
-    component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
-    const linkAnnotationClickSpy = spyOn(component.linkAnnotationClicked, 'emit');
-
-    component.linkAnnotation();
-
-    const expectedLinkSnackBarDetails = <any>{
-      isOpen: true,
-      lineItemId: '123456',
-      isAnnotationDetailsPanelVisible: false,
-    };
-    expect(linkAnnotationClickSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
-  });
-
   it('should emit linkAnnotationClicked event with the linkSnackBarDetails when linkAnnotation succeeded', () => {
     const selectedAnnotationGroup: AnnotationGroup = <any>{
       id: 'id',
@@ -2275,15 +2251,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    component.gridOptions.onSelectionChanged(<any>{
-      selectedRowsData: [{ annotationGroupId: '1235', id: lineItemId, quantity: 10 }],
-    });
+    const selectedRow = { id: lineItemId, quantity: 10 };
+    component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
     const linkAnnotationClickedSpy = spyOn(component.linkAnnotationClicked, 'emit');
     fixture.detectChanges();
 
     const expectedLinkSnackBarDetails = <any>{
       isOpen: false,
-      lineItemId: lineItemId,
+      lineItem: {
+        ...selectedRow,
+        annotationGroupId: selectedAnnotationGroup.id,
+      },
       isAnnotationDetailsPanelVisible: true
     };
     expect(linkAnnotationClickedSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);

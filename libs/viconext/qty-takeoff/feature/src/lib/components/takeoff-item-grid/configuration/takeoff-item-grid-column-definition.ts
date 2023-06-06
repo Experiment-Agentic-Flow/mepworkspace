@@ -3,6 +3,8 @@ import { createAsyncRule, createColumnOptions, createRequiredRule } from '@hcwor
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import mockTakeoffItems from '../../../assets/mock-data/takeoff-items.json';
+import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -12,7 +14,7 @@ export class TakeoffItemGridColumnDefinition {
     dataField: 'itemDescription',
     caption: this.translocoService.translate('qtyTakeoffFeature.columnHeaders.itemDescription'),
     allowEditing: true,
-    allowSorting: false,
+    allowSorting: true,
     cssClass: 'item-description-class',
     minWidth: 200,
     width: '30%',
@@ -35,7 +37,7 @@ export class TakeoffItemGridColumnDefinition {
   itemType = createColumnOptions({
     dataField: 'itemType',
     caption: this.translocoService.translate('qtyTakeoffFeature.columnHeaders.itemType'),
-    allowSorting: false,
+    allowSorting: true,
     cssClass: 'item-type-class',
     minWidth: 200,
     width: '30%',
@@ -63,12 +65,21 @@ export class TakeoffItemGridColumnDefinition {
     return createColumnOptions({
       dataField: field,
       caption: this.translocoService.translate('qtyTakeoffFeature.columnHeaders.'+caption),
-      allowSorting: false,
+      allowSorting: true,
+      allowEditing: true,
       allowSearch: true,
       allowFiltering: false,
       minWidth: 200,
       width: '30%',
-      visible: false
+      visible: false,
+      customCellTemplate: {
+        templateName: 'cellValidationTemplate',
+        component: CellValidationComponent,
+      },
+      customEditCellTemplate: {
+        templateName: 'cellValidationEditTemplate',
+        component: CellValidationEditTemplateComponent,
+      },
     });
   }
 
