@@ -99,6 +99,8 @@ export class FinalPricingWorksheet {
     
     Object.keys(insert).forEach(key => {
       let rowNum = this.getRowNumberByHeaderName(worksheet, key);
+      //Remove named ranged from cell
+      const headerCell = worksheet.getCell('A' + rowNum);
       if (rowNum > 0) {
         insert[key].childRows.forEach(childRow => {
           rowNum = rowNum + 1;
@@ -106,6 +108,7 @@ export class FinalPricingWorksheet {
           worksheet.getCell('B' + rowNum).alignment = { horizontal: 'right' };
         });
       }
+      headerCell.removeName(headerCell.name);
     });
 
     //set columns width
