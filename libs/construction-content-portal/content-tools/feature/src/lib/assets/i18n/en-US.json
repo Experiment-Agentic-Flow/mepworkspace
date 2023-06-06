@@ -77,5 +77,5 @@
   "discardChanges": "Discard changes",
   "back": "Back",
   "pendingApproval": "Pending Approval",
-  "duplicateMessage": "The value already exists in the list. Please add a differenct value."
+  "duplicateMessage": "The value already exists in the list. Please add a different value."
 }
