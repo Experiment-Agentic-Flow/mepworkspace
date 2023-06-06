@@ -19,17 +19,17 @@ namespace vnui_e2e.Helper.TakeoffManager
     #region
 
     // Since the Takeoff Items that we create are yet to be persisted to the DB, we do not need to generate unique descriptions for each one
-    public void UpdateTakeoffItemDescriptionInJsonFile()
+    public void UpdateTakeoffItemDescriptionInJsonFile(TakeoffItemDto takeoffItemDto)
     {
-      string jsonPath = @"../../TestData/TakeoffManager/AddNewTakeoffItemData.json";
-      var takeoffItemData = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(jsonPath));
-      takeoffItemData.Description = _randomValueHelper.RandomString(5);
-      var json = JsonConvert.SerializeObject(takeoffItemData, Formatting.Indented);
+      takeoffItemDto.Description = _randomValueHelper.RandomString(5);
+      string jsonPath = @"TestData/TakeoffManager/AddNewTakeoffItemData.json";
+      var json = JsonConvert.SerializeObject(takeoffItemDto, Formatting.Indented);
       File.WriteAllText(jsonPath, json);
     }
 
     public void EnterItemDetails(TakeoffItemDto takeoffItemDto)
     {
+      this.UpdateTakeoffItemDescriptionInJsonFile(takeoffItemDto);
       _newTakeoffItemSidePanelPage.EnterTakeoffItemDescription(takeoffItemDto.Description);
       _newTakeoffItemSidePanelPage.SelectItemType(takeoffItemDto.ItemType);
     }
