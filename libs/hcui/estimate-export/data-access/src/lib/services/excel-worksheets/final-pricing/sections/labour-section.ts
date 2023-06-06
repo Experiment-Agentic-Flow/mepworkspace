@@ -15,7 +15,27 @@ export class LabourSection {
   ) { }
   
   getData(closeoutState: CloseoutState, estimate: Estimate) {   
-    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;   
+    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
+
+    const childRowsDirect = [];
+    if (closeoutState.labor?.rateType === 0) {
+      closeoutState.labor?.crewItemList.forEach((crewItem) => {
+        if (crewItem.quantity > 0) {
+          const total = crewItem.total; 
+          const childRow = {
+            cellValue: this.translocoLocaleService.localizeNumber(total, 'decimal', undefined, {
+              minimumFractionDigits: 2,
+            }),
+            translatedHeader: crewItem.description,
+          };
+          childRowsDirect.push(childRow);
+        }
+      });
+    }
+
+    const crewRateType = childRowsDirect.length == 0 ? 
+      'estimateExport.finalPricing.averageCrewRate' :
+      'estimateExport.finalPricing.calculatedCrewRate';
 
     const childRows = [];
     closeoutState.labor.indirectLaborCrewItemList?.forEach((indirectLabourItem) => {
@@ -38,15 +58,16 @@ export class LabourSection {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.directLabour'),
       },
       averageCrewRate: {
+        translatedHeader:
+          this.translocoService.translate(crewRateType) + 
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        childRows: childRowsDirect,
         cellValue: this.translocoLocaleService.localizeNumber(
           closeoutState.labor.crewCostPerHour,
           'decimal',
           undefined,
           { minimumFractionDigits: 2, maximumFractionDigits: 2 }
         ),
-        translatedHeader:
-          this.translocoService.translate('estimateExport.finalPricing.averageCrewRate') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       directLabourSubTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
