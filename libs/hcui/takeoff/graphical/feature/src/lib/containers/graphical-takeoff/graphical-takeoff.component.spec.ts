@@ -2442,7 +2442,6 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
 
     const component = fixture.componentInstance;
-    component.isSpinnerVisible = true;
     const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
     fixture.detectChanges();
