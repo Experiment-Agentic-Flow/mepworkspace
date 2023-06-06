@@ -112,16 +112,16 @@ describe('NotificationSettingsComponent', () => {
         }
       } as any;
       const expectedValue = [1, 2];
-      spyOn(component, 'processingOptionsChange').and.callThrough();
-      component.processingOptionsChange(event);
-      spyOn(component, 'onForceOptionsValueChange').and.callThrough();
-      component.onForceOptionsValueChange(event);
+      spyOn(component, 'onProcessingOptionValueChange').and.callThrough();
+      component.onProcessingOptionValueChange(event);
+      spyOn(component, 'onForceOptionValueChange').and.callThrough();
+      component.onForceOptionValueChange(event);
       expect(component.selectedProcessingOptions).toEqual(expectedValue);
       expect(component.selectedForceOptions).toEqual(expectedValue);
     });
   });
 
-  describe('onProcessingOptionsChange', () => {
+  describe('onProcessingOptionChange', () => {
 
     it(`should bind values to processing option dropdown `, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
@@ -129,8 +129,8 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.ProcessingOptionView = gridMockData;
       component.selectedProcessingOptions = [1, 2];
-      spyOn(component, 'onProcessingOptionsChange').and.callThrough();
-      component.onProcessingOptionsChange();
+      spyOn(component, 'onProcessingOptionChange').and.callThrough();
+      component.onProcessingOptionChange();
       expect(component.selectedProcessingOptions).toEqual([1, 2]);
     });
 
@@ -140,8 +140,8 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.ProcessingOptionView = gridMockData;
       component.selectedProcessingOptions = null;
-      spyOn(component, 'onProcessingOptionsChange').and.callThrough();
-      component.onProcessingOptionsChange();
+      spyOn(component, 'onProcessingOptionChange').and.callThrough();
+      component.onProcessingOptionChange();
       expect(component.selectedProcessingOptions).toEqual(null);
     });
 
@@ -153,8 +153,8 @@ describe('NotificationSettingsComponent', () => {
         instance: null
       } as any;
       component.selectedProcessingOptions = null;
-      spyOn(component, 'onProcessingOptionsChange').and.callThrough();
-      const result = component.onProcessingOptionsChange();
+      spyOn(component, 'onProcessingOptionChange').and.callThrough();
+      const result = component.onProcessingOptionChange();
       expect(component.selectedForceOptions).toEqual([]);
     });
   });
@@ -167,8 +167,8 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.forceOptionView = gridMockData;
       component.selectedForceOptions = [1, 2]
-      spyOn(component, 'onForceOptionsChange').and.callThrough();
-      component.onForceOptionsChange();
+      spyOn(component, 'onForceOptionChange').and.callThrough();
+      component.onForceOptionChange();
       expect(component.selectedForceOptions).toEqual([1, 2]);
     });
 
@@ -178,8 +178,8 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.forceOptionView = gridMockData;
       component.selectedForceOptions = null;
-      spyOn(component, 'onForceOptionsChange').and.callThrough();
-      component.onForceOptionsChange();
+      spyOn(component, 'onForceOptionChange').and.callThrough();
+      component.onForceOptionChange();
       expect(component.selectedForceOptions).toEqual(null);
     });
 
@@ -191,8 +191,8 @@ describe('NotificationSettingsComponent', () => {
         instance: null
       } as any;
       component.selectedForceOptions = null;
-      spyOn(component, 'onForceOptionsChange').and.callThrough();
-      const result = component.onForceOptionsChange();
+      spyOn(component, 'onForceOptionChange').and.callThrough();
+      const result = component.onForceOptionChange();
       expect(component.selectedForceOptions).toEqual(null);
     });
   });
