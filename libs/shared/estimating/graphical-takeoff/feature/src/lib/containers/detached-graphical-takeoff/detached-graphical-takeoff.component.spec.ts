@@ -2,31 +2,29 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import {
+  CANVAS_CALLBACK_NAME,
   CanvasCallback,
   CanvasCommand,
-  CanvasStyle,
-  CANVAS_CALLBACK_NAME,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasComponent } from '../../components/canvas/canvas.component';
+import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
@@ -95,8 +93,8 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       declarations: [
         DetachedGraphicalTakeoffComponent,
         MockComponent(CanvasComponent),
-        MockComponent(DrawingViewToolbarComponent),
-        MockComponent(DrawingViewCanvasToolbarComponent),
+        MockComponent(CanvasNavigationToolbarComponent),
+        MockComponent(DetachedGraphicalTakeoffToolbarComponent),
         MockComponent(FiltersAndViewsPanelComponent),
         MockComponent(DrawingTabComponent),
       ],

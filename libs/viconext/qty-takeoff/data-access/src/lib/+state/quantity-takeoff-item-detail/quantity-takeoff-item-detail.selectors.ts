@@ -22,3 +22,8 @@ export const getItemDescription = createSelector(
   getQuantityTakeoffItemDetialsState,
   (state: QuantityTakeoffItemDetailsState) => state.itemDescription
 );
+
+export const getItemType = createSelector(
+  getQuantityTakeoffItemDetialsState,
+  (state: QuantityTakeoffItemDetailsState) => state.itemType
+);

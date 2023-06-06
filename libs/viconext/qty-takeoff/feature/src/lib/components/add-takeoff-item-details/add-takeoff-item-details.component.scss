@@ -1,47 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep #customItemSidePanel {
-  #sidePanel .title {
-    font-size: 18px;
-    color: $col_gray_8;
-    padding: 8px;
-    margin: 4px 0 0 0;
-  }
-
-  .header {
-    background-color: $col_gray_light;
-    height: 48px;
-  }
-
-  #closePanel {
-    background-color: $col_gray_light;
-    padding: 8px;
-    font-size: 20px;
-  }
-
-  .panel-bottom-spacing {
-    margin-bottom: 16px;
-  }
-
-  .panel-footer {
-    display: flex;
-    height: 48px;
-    min-height: 48px;
-    padding-right: 5px;
-    background-color: $col_white;
-    border-left: 1px solid $col_gray_2;
-
-    button {
-      margin: 4px;
-    }
-  }
-
-  #itemQuantity .quantity-form {
-    margin-bottom: 0;
-  }
-}
-
-:host #item-catalog-description ::ng-deep {
+:host #item-description-type ::ng-deep {
   padding-right: 15px;
   padding-left: 15px;
   padding-top: 8px;
@@ -67,7 +26,7 @@
   }
 }
 
-:host #item-catalog-description ::ng-deep .form-group {
+:host #item-description-type ::ng-deep .form-group {
   margin-bottom: 3px;
 }
 

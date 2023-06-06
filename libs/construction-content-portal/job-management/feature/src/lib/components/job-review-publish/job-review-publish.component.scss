@@ -16,9 +16,9 @@
     display: flex;
     .dbIcon {
       color: $col_gray_8;
-      font-size: 20px;
+      font-size: 16px;
       margin-left: 5px;
-      margin-top: 5px;
+      margin-top: 8px;
     }
   }
 
@@ -44,6 +44,12 @@
 }
 
 :host ::ng-deep #jobReviewPublish {
+  .dx-datagrid-borders > .dx-datagrid-filter-panel, .dx-datagrid-borders > .dx-datagrid-headers {
+    border-top: none !important;
+  }
+  .dx-texteditor.dx-editor-outlined {
+    border: none !important;
+  }
   .dx-template-wrapper {
     height: 101%;
     line-height: 30px !important;
@@ -55,6 +61,14 @@
       margin-left: -16px;
       width: 120%;
       height: 34px;
+    }
+
+    .beforeDiv{
+      background: #FFF5E4;
+    }
+
+    .afterDiv{
+      background: #DCEDF9;
     }
   }
 
@@ -154,7 +168,7 @@
   }
 
   .dx-column-indicators {
-    padding: 14px 17px 0px 0px !important;
+    padding: 10px 10px 0px 0px !important;
     float: right;
   }
 

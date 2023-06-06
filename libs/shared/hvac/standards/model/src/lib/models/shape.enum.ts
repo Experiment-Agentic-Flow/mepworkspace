@@ -1,5 +1,5 @@
 export enum Shape {
-  Rectangular,
-  Round,
-  Oval
+  Rectangular = 'Rectangular',
+  Round = 'Round',
+  Oval = 'Oval'
 }

@@ -1,4 +1,10 @@
-import { QUANTITY_TAKEOFF_FEATURE_KEY, QuantityTakeoffIdState, QuantityTakeoffPartialState, QuantityTakeoffState, getQuantityTakeoffState } from '../quantity-takeoff.reducer';
+import {
+  QUANTITY_TAKEOFF_FEATURE_KEY,
+  QuantityTakeoffIdState,
+  QuantityTakeoffPartialState,
+  QuantityTakeoffState,
+  getQuantityTakeoffState,
+} from '../quantity-takeoff.reducer';
 import * as TakeoffItemDetailsQuery from './quantity-takeoff-item-detail.selectors';
 import cloneDeep from 'lodash/cloneDeep';
 import { QuantityTakeoffItemDetailsState, initialDetailState } from './quantity-takeoff-item-detail.reducer';
@@ -11,15 +17,17 @@ describe('Takeoff Labor Selectors', () => {
   beforeEach(() => {
     quantityTakeoffItemDetailsState = cloneDeep(initialDetailState);
     storeState = {
-      [QUANTITY_TAKEOFF_FEATURE_KEY]: { quantityTakeoffItemDetails: quantityTakeoffItemDetailsState } as QuantityTakeoffState,
+      [QUANTITY_TAKEOFF_FEATURE_KEY]: {
+        quantityTakeoffItemDetails: quantityTakeoffItemDetailsState,
+      } as QuantityTakeoffState,
     };
   });
 
   describe('getQuantityTakeoffItemDetialsState', () => {
     it('should return the takeoff Item Details state', () => {
-        quantityTakeoffItemDetailsState.itemDescription = "item 1";
-        quantityTakeoffItemDetailsState.itemType = "Manual";
-        quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = false;
+      quantityTakeoffItemDetailsState.itemDescription = 'item 1';
+      quantityTakeoffItemDetailsState.itemType = 1;
+      quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = false;
 
       const result = TakeoffItemDetailsQuery.getQuantityTakeoffItemDetialsState(storeState);
 
@@ -29,9 +37,9 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getQuantityTakeoffItemDetails', () => {
     it('should return the takeoff Item Details', () => {
-        quantityTakeoffItemDetailsState.itemDescription = "item 1";
-        quantityTakeoffItemDetailsState.itemType = "Manual";
-        quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = false;
+      quantityTakeoffItemDetailsState.itemDescription = 'item 1';
+      quantityTakeoffItemDetailsState.itemType = 1;
+      quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = false;
 
       const result = TakeoffItemDetailsQuery.getQuantityTakeoffItemDetails(storeState);
 
@@ -41,9 +49,9 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getIsItemDescriptionUniqueError', () => {
     it('should return the Item Desc Unique Error', () => {
-        quantityTakeoffItemDetailsState.itemDescription = "item 1";
-        quantityTakeoffItemDetailsState.itemType = "Manual";
-        quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = true;
+      quantityTakeoffItemDetailsState.itemDescription = 'item 1';
+      quantityTakeoffItemDetailsState.itemType = 1;
+      quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = true;
 
       const result = TakeoffItemDetailsQuery.getIsItemDescriptionUniqueError(storeState);
 
@@ -53,13 +61,25 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getItemDescription', () => {
     it('should return the Item Description', () => {
-        quantityTakeoffItemDetailsState.itemDescription = "item 1";
-        quantityTakeoffItemDetailsState.itemType = "Manual";
-        quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = true;
+      quantityTakeoffItemDetailsState.itemDescription = 'item 1';
+      quantityTakeoffItemDetailsState.itemType = 1;
+      quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = true;
 
       const result = TakeoffItemDetailsQuery.getItemDescription(storeState);
 
       expect(result).toEqual(quantityTakeoffItemDetailsState.itemDescription);
+    });
+  });
+
+  describe('getItemType', () => {
+    it('should return the Item type', () => {
+      quantityTakeoffItemDetailsState.itemDescription = 'item 1';
+      quantityTakeoffItemDetailsState.itemType = 1;
+      quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = true;
+
+      const result = TakeoffItemDetailsQuery.getItemType(storeState);
+
+      expect(result).toEqual(quantityTakeoffItemDetailsState.itemType);
     });
   });
 });

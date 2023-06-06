@@ -8,8 +8,11 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
-import { QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
+import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
+import { AddTakeoffItemDetailsComponent } from '../add-takeoff-item-details/add-takeoff-item-details.component';
+import { AddTakeoffItemQuantitiesComponent } from '../add-takeoff-item-quantities/add-takeoff-item-quantities.component';
 
 describe('TakeoffPanelComponent', () => {
   const commitTakeoffSubject = new Subject<any>();
@@ -23,6 +26,13 @@ describe('TakeoffPanelComponent', () => {
       cancelQuantityTakeoff$: cancelTakeoffSubject.asObservable(),
     });
 
+    const takeoffItemDetailFacade = MockService(QuantityTakeoffItemDetailsFacade, {
+      isItemDescriptionUniqueError$: of(false),
+      quantityTakeoffItemDetails$: of(null),
+      takeoffItemDescription$: of("test"),
+      takeoffItemTypeUpdated$: of(1),
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
       declarations: [
@@ -30,12 +40,15 @@ describe('TakeoffPanelComponent', () => {
         SliderPanelComponent,
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
+        MockComponent(AddTakeoffItemDetailsComponent),
+        MockComponent(AddTakeoffItemQuantitiesComponent),
         FormGroupDirective,
       ],
       providers: [
         { provide: QuantityTakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockStore({ initialState }),
+        { provide: QuantityTakeoffItemDetailsFacade, useFactory: () => takeoffItemDetailFacade },
 
       ],
     }).compileComponents();
@@ -159,6 +172,25 @@ describe('TakeoffPanelComponent', () => {
       component.onFormSubmit();
 
       expect(takeoffPanelFacade.quantityTakeoffPanelCommitted).toHaveBeenCalled();
-    });
+    });   
   });
+
+  describe('onItemTypeChange',()=>{
+    it('should show Quantities section only on clicking Window or Pipe Fitting Item Type',()=>{
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.showTakeoffQuantitiesSection).toBeFalsy();
+
+      component.onItemTypeChange(QuantityTakeoffItemType.window);
+      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
+
+      component.onItemTypeChange(QuantityTakeoffItemType.manual);
+      expect(component.showTakeoffQuantitiesSection).toBeFalsy();
+
+      component.onItemTypeChange(QuantityTakeoffItemType.pipeFitting);
+      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
+    })
+  })
 });

@@ -58,8 +58,8 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.setSelectedStandard({ standardId }));
   }
 
-  loadDimensions(pressureClassId: string, shape: Shape) {
-    this.store.dispatch(hvacStandardsActions.loadDimensions({ pressureClassId, shape }));
+  loadDimensions(pressureClassId: string) {
+    this.store.dispatch(hvacStandardsActions.loadDimensions({ pressureClassId }));
   }
 
   editDimension(dimensionId: string, request: UpdateDimensionRequest) {
