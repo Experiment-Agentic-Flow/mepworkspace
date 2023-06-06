@@ -28,7 +28,6 @@ export class QuantityTakeoffEffects {
           switchMap((estimateId) => {
             const takeoffItem = state as QuantityTakeoffItem;
             takeoffItem.estimateId = estimateId;
-        console.log('add takeoff $', state, takeoffItem)
             return this.quantityTakeoffService.addTakeoffItem(takeoffItem).pipe(
               map((data) => {
                 return QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: data });
