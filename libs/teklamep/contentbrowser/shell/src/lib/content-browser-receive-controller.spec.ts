@@ -1,21 +1,26 @@
 import { ContentBrowserReceiveController } from './content-browser-receive-controller';
 import { ContentBrowserFacade } from './+state/content-browser.facade';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 describe('ContentBrowserReceiveController', () => {
   let receiveController: ContentBrowserReceiveController;
   let cbFacadeSpy: jasmine.SpyObj<ContentBrowserFacade>;
+  let errorHandlerService: jasmine.SpyObj<ErrorHandlerService>;;
 
   beforeEach(() => {
     cbFacadeSpy = jasmine.createSpyObj<ContentBrowserFacade>('ContentBrowserFacade', [
       'InitializeEditMode',
       'LoadPreselectedProductType',
       'LoadPreselectedComponentGroup',
+      'resetErrorsAndWarnings'
     ]);
-    receiveController = new ContentBrowserReceiveController(cbFacadeSpy);
+    errorHandlerService = jasmine.createSpyObj<ErrorHandlerService>('ErrorHandlerService',['resetErrorsAndWarnings']);
+
+    receiveController = new ContentBrowserReceiveController(cbFacadeSpy,errorHandlerService);
   });
 
   it('should call initialize edit mode when the obj has a trimbleId', () => {
-    const trimbleId = 'trimbleId';
+      const trimbleId = 'trimbleId';
     receiveController.initialize({
       accessToken: '',
       consent: '',
@@ -33,7 +38,7 @@ describe('ContentBrowserReceiveController', () => {
 
   it('should call preselected product type when the obj has a product type and no trimble id', () => {
     const productType = 'Valve';
-    receiveController.initialize({
+     receiveController.initialize({
       accessToken: '',
       consent: '',
       featureFlags: undefined,
@@ -50,7 +55,7 @@ describe('ContentBrowserReceiveController', () => {
 
   it('should call preselected component group when the obj has a component group and no trimble id or product type', () => {
     const componentGroup = 'component group';
-    receiveController.initialize({
+     receiveController.initialize({
       accessToken: '',
       consent: '',
       featureFlags: undefined,

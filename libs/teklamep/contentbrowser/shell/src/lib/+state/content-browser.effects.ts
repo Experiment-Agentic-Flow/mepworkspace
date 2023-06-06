@@ -69,8 +69,7 @@ export class ContentBrowserEffects {
           .pipe(map(() => contentBrowserActions.createViewSuccess()),
             catchError((error) => of(sharedActions.displayError({ newError: error })))
           );
-      }),
-      catchError((error) => of(sharedActions.displayError({ newError: error })))
+      })
     )
   );
 
@@ -84,9 +83,7 @@ export class ContentBrowserEffects {
           }),
           catchError((error) => of(sharedActions.displayError({ newError: error })))
         );
-      }),
-      catchError((error) => of(sharedActions.displayError({ newError: error })))
-    )
+      }))
   );
 
   loadDataByLevel$ = createEffect(() =>
@@ -112,8 +109,9 @@ export class ContentBrowserEffects {
             map((children) => {
               return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
             }),
-            catchError((error) => of(sharedActions.displayError({ newError: error })))
-          );
+            catchError((error) => of(sharedActions.displayError({ newError: error }))
+           ));
+            
         }
 
         return of(
@@ -150,16 +148,7 @@ export class ContentBrowserEffects {
             )
           )
         );
-      }),
-      catchError((error) =>
-        of(
-          contentBrowserActions.changeEditEntityFail({
-            errorObject: error,
-            errorType: errorUtil.errorType,
-          })
-        )
-      )
-    )
+      }))
   );
 
   changeEditEntityFail$ = createEffect(() =>
@@ -247,9 +236,7 @@ export class ContentBrowserEffects {
           }),
           catchError((error) => of(sharedActions.displayError({ newError: error })))
         );
-      }),
-      catchError((error) => of(sharedActions.displayError({ newError: error })))
-    )
+      }))
   );
 
   changePreselectedProductType$ = createEffect(() =>
@@ -276,9 +263,7 @@ export class ContentBrowserEffects {
           }),
           catchError((error) => of(sharedActions.displayError({ newError: error })))
         );
-      }),
-      catchError((error) => of(sharedActions.displayError({ newError: error })))
-    )
+      }))
   );
 
   loadBreadcrumbsForDirectRouting$ = createEffect(() =>
@@ -357,7 +342,7 @@ export class ContentBrowserEffects {
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
-  );
+      );
 
   loadBreadcrumbsSelectedFiltersForDirectRouting$ = createEffect(() =>
     this.actions$.pipe(
