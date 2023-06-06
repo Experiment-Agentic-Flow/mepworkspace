@@ -89,3 +89,16 @@ Scenario: Replace Count based Trade Service item with Length based Item Library 
 Examples:
   | regionIndustry |
   | USElec         |
+
+  ##############################################
+
+  Scenario: Replace Count based  Trade Service item with Count based  Trade Service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a length based Item Library item
+  When the estimator takes off a count based Trade service item
+  And the estimator choose to replace the count based Trade service item with length based Item Library item
+  Then the length based Item Library item should replace the count based Trade service item in the Audit Trail
+
+  Examples:
+  | regionIndustry |
+  | USElec         |

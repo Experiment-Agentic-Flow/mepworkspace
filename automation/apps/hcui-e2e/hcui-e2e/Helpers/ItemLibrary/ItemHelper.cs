@@ -1,4 +1,5 @@
 using hcui_e2e.Pages.ItemLibrary;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 
 namespace hcui_e2e.Helpers.ItemLibrary
@@ -9,38 +10,25 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     private Spinners _spinner;
 
-    public ItemHelper(ItemsPage itemsPage, Spinners spinners)
+    private WaitHelper _waitHelper;
+
+    public ItemHelper(ItemsPage itemsPage, Spinners spinners, WaitHelper waitHelper)
     {
       _itemsPage = itemsPage;
       _spinner = spinners;
+      _waitHelper = waitHelper;
     }
 
     public void CreateItem(ItemLibrary item, bool quantityIs = false)
     {
       _itemsPage.DoubleClickItemListDisplayed();
-      _itemsPage.ClickCreateItemButton();
-      _itemsPage.EnterItemDescription(item.ItemDescription);
-      _itemsPage.EnterCatalogueNumber(item.CatalogNumber);
-      _itemsPage.EnterPrice(item.Price);
-      _itemsPage.EnterLabor(item.Labor);
-      _itemsPage.EnterPriceUnit(item.PriceUnit);
-      _itemsPage.EnterLaborUnit(item.LaborUnit);
-      _itemsPage.EnterSizeOne(item.SizeOne);
-      _itemsPage.EnterSizeTwo(item.SizeTwo);
-      _itemsPage.EnterSizeThree(item.SizeThree);
-      _itemsPage.EnterMaterial(item.Material);
-      _itemsPage.EnterItemType(item.ItemType);
-      _itemsPage.EnterManufacturer(item.Manufacturer);
+      CommonStepsToCreateItemList(item, quantityIs);
+    }
 
-      if (quantityIs == false)
-      {
-        _itemsPage.SelectCountQuantityIs(item.QuantityIs);
-      }
-      else
-      {
-        _itemsPage.SelectLengthQuantityIs(item.QuantityIs);
-      }
-      _itemsPage.ClickAddNewCustomItemButton();
+    public void CreateSecondItem(ItemLibrary item, bool quantityIs = false)
+    {
+      _itemsPage.DoubleClickSecondItemListDisplayed();
+      CommonStepsToCreateItemList(item, quantityIs);
     }
 
     public void TakeoffItem(ItemLibrary item, string quantity)
@@ -65,6 +53,36 @@ namespace hcui_e2e.Helpers.ItemLibrary
           _itemsPage.EnterDataInLengthTextbox(quantity);
           break;
       }
+    }
+
+    private void CommonStepsToCreateItemList(ItemLibrary item, bool quantityIs = false)
+    {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("large");
+      _itemsPage.ClickCreateItemButton();
+      _itemsPage.EnterItemDescription(item.ItemDescription);
+      _itemsPage.EnterCatalogueNumber(item.CatalogNumber);
+      _itemsPage.EnterPrice(item.Price);
+      _itemsPage.EnterLabor(item.Labor);
+      _itemsPage.EnterPriceUnit(item.PriceUnit);
+      _itemsPage.EnterLaborUnit(item.LaborUnit);
+      _itemsPage.EnterSizeOne(item.SizeOne);
+      _itemsPage.EnterSizeTwo(item.SizeTwo);
+      _itemsPage.EnterSizeThree(item.SizeThree);
+      _itemsPage.EnterMaterial(item.Material);
+      _itemsPage.EnterItemType(item.ItemType);
+      _itemsPage.EnterManufacturer(item.Manufacturer);
+
+      if (quantityIs == false)
+      {
+        _itemsPage.SelectCountQuantityIs(item.QuantityIs);
+      }
+      else
+      {
+        _itemsPage.SelectLengthQuantityIs(item.QuantityIs);
+      }
+      _itemsPage.ClickAddNewCustomItemButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }

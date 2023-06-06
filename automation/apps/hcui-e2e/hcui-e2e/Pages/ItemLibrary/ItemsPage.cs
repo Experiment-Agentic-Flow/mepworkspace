@@ -33,6 +33,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
     private By _byPriceUnit = By.Id("txtPriceQuantity");
     private By _byQuantityIs = By.Id("quantity-is");
+    private By _bySecondItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-2\"]");
     private By _bySizeOne = By.Id("txtSizeOne");
     private By _bySizeThree = By.Id("txtSizeThree");
     private By _bySizeTwo = By.Id("txtSizeTwo");
@@ -61,6 +62,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void DoubleClickFolderDisplayed() => ActionsHelper.DoubleClick(_byFolderNameDisplayed);
 
     public void DoubleClickItemListDisplayed() => ActionsHelper.DoubleClick(_byItemListNameDisplayed);
+
+    public void DoubleClickSecondItemListDisplayed() => ActionsHelper.DoubleClick(_bySecondItemListNameDisplayed);
 
     public void EnterCatalogueNumber(string catalogueNumber)
     {
@@ -105,7 +108,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void EnterMaterial(string Material)
     {
       ActionsHelper.Click(_byMaterial);
-      ActionsHelper.SendKeys(_byMaterial, Material + Keys.Tab);
+      ActionsHelper.SendKeys(_byMaterial, Material + Keys.Enter); ;
     }
 
     public void EnterPrice(string Price)
