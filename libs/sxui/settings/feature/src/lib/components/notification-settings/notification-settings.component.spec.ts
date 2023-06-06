@@ -75,7 +75,7 @@ describe('NotificationSettingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it(`should Disable processing options and force options disable`, () => {
+  it(`should Disable processing options and force options`, () => {
     const fixture = TestBed.createComponent(NotificationSettingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -123,7 +123,7 @@ describe('NotificationSettingsComponent', () => {
 
   describe('onProcessingOptionsChange', () => {
 
-    it(`should bind values to processing `, () => {
+    it(`should bind values to processing option dropdown `, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -134,7 +134,7 @@ describe('NotificationSettingsComponent', () => {
       expect(component.selectedProcessingOptions).toEqual([1, 2]);
     });
 
-    it(`should bind null values to processing options`, () => {
+    it(`should clear processing option dropdown`, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -145,7 +145,7 @@ describe('NotificationSettingsComponent', () => {
       expect(component.selectedProcessingOptions).toEqual(null);
     });
 
-    it(`should bind empty values to processing options`, () => {
+    it(`should bind empty values to processing dropdown`, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -161,7 +161,7 @@ describe('NotificationSettingsComponent', () => {
 
   describe('onForceOptionsChange', () => {
 
-    it(`should bind values to force options`, () => {
+    it(`should bind values to force option dropdown`, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -172,7 +172,7 @@ describe('NotificationSettingsComponent', () => {
       expect(component.selectedForceOptions).toEqual([1, 2]);
     });
 
-    it(`should bind null values to force options`, () => {
+    it(`should clear force option dropdown`, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -183,7 +183,7 @@ describe('NotificationSettingsComponent', () => {
       expect(component.selectedForceOptions).toEqual(null);
     });
 
-    it(`should bind empty values to force options`, () => {
+    it(`should bind empty values to force option dropdown`, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -209,7 +209,7 @@ describe('NotificationSettingsComponent', () => {
     });
 
     it('should show toast message when settings saved successfully', () => {
-      const message = 'File downloaded successfully';
+      const message = 'Settings have been saved successfully';
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
       const fixture = TestBed.createComponent(NotificationSettingsComponent);

@@ -86,8 +86,8 @@ describe('CorrespondenceTypeHeaderTemplateComponent', () => {
     }).compileComponents();
   }));
 
-  describe('onSwitchValueClick', () => {
-    it(`should call the method onSwitchValueClick`, () => {
+  describe('headerToggleClickEvent', () => {
+    it(`should call the method headerToggleClickEvent`, () => {
       const fixture = TestBed.createComponent(CorrespondenceTypeHeaderTemplateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
