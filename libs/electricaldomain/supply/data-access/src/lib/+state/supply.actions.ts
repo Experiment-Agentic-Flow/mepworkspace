@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import { Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings, FaultLevels } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyResponse, SupplyEntity, ViewSupply } from './supply.models';
 
+// Action that was purposely created when in need of doing nothing.
 export const noAction = createAction('[No Action]');
 
 export const initPage = createAction('[Supply Page] Init'); //TODO: Check if this can be removed too.
