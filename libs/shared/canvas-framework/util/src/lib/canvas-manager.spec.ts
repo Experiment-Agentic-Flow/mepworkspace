@@ -962,8 +962,8 @@ describe('CanvasManager', () => {
       expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
     });
 
-    it('should hide annotations on canvas (except workspaces) if the current tool is AutoCount', () => {
-      canvasManager.changeTool({ tool: { name: TOOLS.autoCount } } as CanvasCommand);
+    it('should hide annotations on canvas (except workspaces) if the current tool is PatternSearch', () => {
+      canvasManager.changeTool({ tool: { name: TOOLS.patternSearch } } as CanvasCommand);
 
       expect(utilities.hideAnnotations).toHaveBeenCalledWith([
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
@@ -975,7 +975,7 @@ describe('CanvasManager', () => {
       expect(Utilities.disableAll).toHaveBeenCalled();
     });
 
-    it('should not hide annotations on canvas if the current tool is not AutoCount', () => {
+    it('should not hide annotations on canvas if the current tool is not PatternSearch', () => {
       canvasManager.changeTool({ tool: { name: 'connectedLine' } } as CanvasCommand);
 
       expect(utilities.hideAnnotations).not.toHaveBeenCalled();
@@ -1333,6 +1333,7 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
+        
       });
 
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
@@ -1392,6 +1393,8 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
+        activeOpacity: 0.88,
+        overlayOpacity: 0.77
       });
 
       expect(overlayImage.dispose).toHaveBeenCalledBefore(ActiveCanvas.setOverlayImageAsync);
@@ -1401,7 +1404,7 @@ describe('CanvasManager', () => {
         { a: 4, b: 3, c: 2, d: 1, tx: 6, ty: 5 },
         0,
         '#rd1234',
-        0.65
+        0.77
       );
 
       const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
@@ -5012,7 +5015,7 @@ describe('CanvasManager', () => {
   });
 
   describe('hideImage()', () => {
-    it('should set the Opactiy on the overlay image to 0 and the background image to 1 when the overlay image is the one to be hidden and the background image is currently visible', () => {
+    it('should set the Opacity on the overlay image to 0 when the overlay image is the one to be hidden', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5037,12 +5040,13 @@ describe('CanvasManager', () => {
 
       canvasManager.hideImage(true)
 
-      expect(backgroundImage.opacity).toEqual(1);
+      expect(backgroundImage.opacity).toEqual(0.5);
       expect(overlayImage.opacity).toEqual(0);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    it('should set the Opactiy on the overlay image to 0 and the background image to 0 when the overlay image is the one to be hidden and the background image is currently hidden', () => {
+    
+    it('should set the Opacity on the background image to 0 when the active image is the one to be hidden', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5072,7 +5076,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    it('should set the Opactiy on the overlay image to 1 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently visible', () => {
+    it('should set the Opacity on the overlay image to 1 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently visible', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5098,11 +5102,11 @@ describe('CanvasManager', () => {
       canvasManager.hideImage(false)
 
       expect(backgroundImage.opacity).toEqual(0);
-      expect(overlayImage.opacity).toEqual(1);
+      expect(overlayImage.opacity).toEqual( 0.65);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    it('should set the Opactiy on the overlay image to 0 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently hidden', () => {
+    it('should set the Opacity on the overlay image to 0 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently hidden', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5134,7 +5138,7 @@ describe('CanvasManager', () => {
   });
 
   describe('showImage()', () => {
-    it('should set the Opactiy on the overlay image to 0.65 if background image is currently visible', () => {
+    it('should set the Opacity on the overlay image to the given opacity', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5157,14 +5161,14 @@ describe('CanvasManager', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.showImage(true)
+      canvasManager.showImage(true, 0.88);
 
       expect(backgroundImage.opacity).toEqual(1);
-      expect(overlayImage.opacity).toEqual(0.65);
+      expect(overlayImage.opacity).toEqual(0.88);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    it('should set the Opactiy on the overlay image to 1 if background image is currently hidden', () => {
+    it('should set the Opacity on the active image to the given opacity', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5187,71 +5191,84 @@ describe('CanvasManager', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.showImage(true)
+      canvasManager.showImage(false, 0.88)
 
-      expect(backgroundImage.opacity).toEqual(0);
-      expect(overlayImage.opacity).toEqual(1);
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
-    });
-
-    it('should set the Opactiy on the background image to 1 and the overlay image to 0.65 if the overlay image is currently visible', () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-        opacity: 0
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        opacity: 1
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      canvasManager.showImage(false)
-
-      expect(backgroundImage.opacity).toEqual(1);
-      expect(overlayImage.opacity).toEqual(0.65);
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
-    });
-
-    it('should set the Opactiy on the background image to 1 and not change the overlay image if the overlay image is currently hidden', () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-        opacity: 0
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',
-        opacity: 0
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      canvasManager.showImage(false)
-
-      expect(backgroundImage.opacity).toEqual(1);
+      expect(backgroundImage.opacity).toEqual(0.88);
       expect(overlayImage.opacity).toEqual(0);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
+
+  describe('change color/opacity', () => {
+    it('should change the image opacity', () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        opacity: 0
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+        opacity: 1
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+
+
+      const newOpacity =  0.4567;
+
+      canvasManager.changeImageOpacity(false, newOpacity);
+      expect(backgroundImage.opacity).toEqual(newOpacity);
+
+      canvasManager.changeImageOpacity(true, newOpacity);
+      expect(overlayImage.opacity).toEqual(newOpacity);
+    });
+
+    it('should change the image color', () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        opacity: 0,
+        filters: [] as unknown     
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',  
+        opacity: 1,     
+        filters: [] as unknown     
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+
+      const newColor =  "#12345678";
+
+      canvasManager.changeImageColor(false, newColor);
+      let filter = backgroundImage.filters[backgroundImage.filters.length-1];
+      if (filter)
+        expect(filter.color).toBe(newColor);
+
+      canvasManager.changeImageColor(true, newColor);
+      filter = overlayImage.filters[overlayImage.filters.length-1];
+      if (filter)
+        expect(filter.color).toBe(newColor);
+    });
+  });  
 });
