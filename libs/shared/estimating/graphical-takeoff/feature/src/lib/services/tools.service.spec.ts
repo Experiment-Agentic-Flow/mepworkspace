@@ -341,7 +341,7 @@ describe('ToolsService', () => {
         toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
         toolsProvider.togglePolarOverride,
         toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
-        toolsProvider.autoCountSearchTool,
+        toolsProvider.autoCountSearch,
         toolsProvider.addToRun,
         toolsProvider.nextDrawing,
         toolsProvider.previousDrawing,
