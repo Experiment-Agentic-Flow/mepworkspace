@@ -337,8 +337,8 @@ describe('Utilities', () => {
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(rectangle);
     });
 
-    it('should show annotations on canvas if the actual tool is AutoCount', () => {
-      ActiveTool.tool.name = TOOLS.autoCount;
+    it('should show annotations on canvas if the active tool is PatternSearch', () => {
+      ActiveTool.tool.name = TOOLS.patternSearch;
       const spyOnShowAnnotations = spyOn(Utilities, 'showAnnotations');
 
       utilities.resetActiveTool();
