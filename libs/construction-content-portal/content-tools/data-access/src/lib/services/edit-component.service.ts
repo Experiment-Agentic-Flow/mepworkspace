@@ -32,11 +32,15 @@ export class EditComponentService {
       const size = this.getRandomInt(1, 4);
       testData.push({
         id,
-        itemDescription: `description-${pageNumber}-${i + 1}`,
-        manufacturer: `manufacturer-${pageNumber}-${i + 1}`,
-        catalogNumber: `EMTELB1-1/2X30-${pageNumber}-${i + 1}`,
-        itemType: `item-${pageNumber}-${i + 1}`,
-        size: `${size}"`
+        productName: `product-${pageNumber}-${i + 1}`,
+        class: `class-${pageNumber}-${i + 1}`,
+        type: `type-${pageNumber}-${i + 1}`,
+        manufactureName: `manufacture-${pageNumber}-${i + 1}`,
+        description: `description-${pageNumber}-${i + 1}`,
+        componentGroup: `componentGroup-${pageNumber}-${i + 1}`,
+        continentCode: `continentCode-${pageNumber}-${i + 1}`,
+        countryCode: `countryCode-${pageNumber}-${i + 1}`,
+        tradeDiscipline: `tradeDiscipline-${pageNumber}-${i + 1}`
       } as EditComponent);
     }
 

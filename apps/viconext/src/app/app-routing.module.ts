@@ -8,7 +8,7 @@ import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-f
 import { menuType } from './menu/menu-type';
 
 const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', redirectTo: 'graphical-takeoff', pathMatch: 'full' },
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -28,6 +28,7 @@ const routes: Routes = [
   {
     path: 'graphical-takeoff',
     loadChildren: () => import('@hcworkspace/viconext/qty-takeoff/feature').then(m => m.ViconextQtyTakeoffFeatureModule),
+  //  canActivate: [MepLoginAuthenticateGuard],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuTakeoff']

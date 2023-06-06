@@ -10,4 +10,6 @@ export * from './lib/models/property-value-editing-tool.model';
 export * from './lib/models/property-value-editing-tool-detail.model';
 export * from './lib/models/edit-classification.model';
 export * from './lib/models/edit-component.model';
+export * from './lib/models/search-edit-tabs.model';
 export * from './lib/models/product-classification.enum';
+export * from './lib/models/edit-component-details.model';

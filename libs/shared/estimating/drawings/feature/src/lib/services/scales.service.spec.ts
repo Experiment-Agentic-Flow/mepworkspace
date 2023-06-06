@@ -1,49 +1,66 @@
-import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ScalesService } from './scales.service';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsFacade, IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { DrawingsFacade, IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ScalesService } from './scales.service';
 
 describe('ScalesService', () => {
-  const scalesFacadeStub: ScalesFacade = <any>{
-    scales$: of([]),
-  };
+  let storage: Partial<Storage>;
 
-  const estimatesFacadeStub: EstimatesFacade = <any>{
-    selectedEstimateMeasurementSystem$: of([]),
-  };
+  let scalesFacadeStub: ScalesFacade;
 
-  const stateServiceStub: StateService = <any>{
-    isMetric$: of(),
-    userId$: of('user-id'),
-  };
+  let estimatesFacadeStub: EstimatesFacade;
 
-  const isometricScaleServiceStub = <any>{
-    getIsoScale() {},
-    getIsoMetricScale() {},
-  };
+  let stateServiceStub: StateService;
+
+  let isometricScaleServiceStub: IsometricScalesService;
+
+  let drawingsFacadeStub: DrawingsFacade;
 
   beforeEach(() => {
-    let drawingsFacadeStub: DrawingsFacade = <any>{
-      allCalibratedDrawingScales$: of([]),
-      isCalibratedScalesChanged$: of(false),
+    storage = {
+      getItem: jasmine.createSpy('windowLocalStorage.getItem'),
+      setItem: jasmine.createSpy('windowLocalStorage.setItem'),
     };
+    spyOnProperty(window, 'localStorage').and.returnValue(storage as any);
+
+    scalesFacadeStub = {
+      scales$: of([]),
+    } as ScalesFacade;
+
+    estimatesFacadeStub = {
+      selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
+    } as EstimatesFacade;
+
+    stateServiceStub = {
+      isMetric$: of(),
+      userId$: of('user-id'),
+    } as StateService;
+
+    isometricScaleServiceStub = {
+      getIsoScale() {},
+      getIsoMetricScale() {},
+    } as IsometricScalesService;
+
+    drawingsFacadeStub = {
+      allCalibratedDrawingScales$: of([]),
+    } as DrawingsFacade;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        ScalesService,
-        { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: StateService, usefactory: () => stateServiceStub },
+        { provide: ScalesFacade, useValue: scalesFacadeStub },
+        { provide: EstimatesFacade, useValue: estimatesFacadeStub },
+        { provide: StateService, useValue: stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: IsometricScalesService, useValue: isometricScaleServiceStub },
+        { provide: DrawingsFacade, useValue: drawingsFacadeStub },
       ],
     });
   });
@@ -90,7 +107,7 @@ describe('ScalesService', () => {
       const subject = TestBed.inject(ScalesService);
       const emits = [];
 
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(1);
     });
@@ -108,7 +125,7 @@ describe('ScalesService', () => {
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(1);
       console.dir(emits);
@@ -191,11 +208,11 @@ describe('ScalesService', () => {
     });
 
     it('should sort by ascending name if no user customization is found', () => {
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(undefined);
+      (storage.getItem as jasmine.Spy).and.returnValue(undefined);
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name A');
@@ -219,11 +236,11 @@ describe('ScalesService', () => {
           { name: 'drawingLength' },
         ],
       };
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name A');
@@ -247,11 +264,11 @@ describe('ScalesService', () => {
           { name: 'drawingLength' },
         ],
       };
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name C');
@@ -275,11 +292,11 @@ describe('ScalesService', () => {
           },
         ],
       };
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(7);
       expect(emits[0][0].name).toEqual('Name D');
@@ -291,7 +308,7 @@ describe('ScalesService', () => {
       expect(emits[0][6]).toEqual(undefined); // Isometric scale
     });
 
-    it('should sort by descending name when stored in user customization', () => {
+    it('should sort by descending name when stored in user customization', (done) => {
       const storedGridState = {
         columns: [
           {
@@ -303,21 +320,20 @@ describe('ScalesService', () => {
           { name: 'drawingLength' },
         ],
       };
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
-      const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
-
-      console.log(emits[0]);
-      expect(emits[0].length).toEqual(7);
-      expect(emits[0][0].name).toEqual('Name D');
-      expect(emits[0][1].name).toEqual('Name C');
-      expect(emits[0][2].name).toEqual('Name B');
-      expect(emits[0][3].name).toEqual('Name A');
-      expect(emits[0][4].name).toEqual('calibrated 2');
-      expect(emits[0][5].name).toEqual('calibrated 1');
-      expect(emits[0][6]).toEqual(undefined); // Isometric scale
+      subject.scales$.pipe(take(1)).subscribe((result) => {
+        expect(result.length).toEqual(7);
+        expect(result[0].name).toEqual('Name D');
+        expect(result[1].name).toEqual('Name C');
+        expect(result[2].name).toEqual('Name B');
+        expect(result[3].name).toEqual('Name A');
+        expect(result[4].name).toEqual('calibrated 2');
+        expect(result[5].name).toEqual('calibrated 1');
+        expect(result[6]).toEqual(undefined); // Isometric scale
+        done();
+      });
     });
 
     it('should sort by descending screenLength when stored in user customization', () => {
@@ -332,11 +348,11 @@ describe('ScalesService', () => {
           { name: 'drawingLength' },
         ],
       };
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       console.log(emits[0]);
       expect(emits[0].length).toEqual(7);
@@ -361,11 +377,11 @@ describe('ScalesService', () => {
           },
         ],
       };
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       console.log(emits[0]);
       expect(emits[0].length).toEqual(7);
@@ -451,11 +467,11 @@ describe('ScalesService', () => {
       stateServiceStub.isMetric$ = of(true);
       stateServiceStub.userId$ = of('user-id');
 
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(undefined);
+      (storage.getItem as jasmine.Spy).and.returnValue(undefined);
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(4);
       expect(emits[0][0].name).toEqual('Name B');
@@ -469,11 +485,11 @@ describe('ScalesService', () => {
       stateServiceStub.isMetric$ = of(false);
       stateServiceStub.userId$ = of('user-id');
 
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(undefined);
+      (storage.getItem as jasmine.Spy).and.returnValue(undefined);
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
+      subject.scales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(4);
       expect(emits[0][0].name).toEqual('Name A');
