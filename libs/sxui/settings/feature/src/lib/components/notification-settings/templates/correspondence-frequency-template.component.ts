@@ -7,7 +7,7 @@ import mockData from './../../../assets/json/mockdata.json';
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
   >
-    <div id="frequencySelectBox">
+    <div id="frequencySelectBox" *transloco="let t; read: 'settings.settings'">
       <dx-select-box
         [inputAttr]="{ id: 'correspondenceFrequency'}"
         [value]="seletedUsers"
@@ -15,7 +15,7 @@ import mockData from './../../../assets/json/mockdata.json';
         [dataSource]="frequencyData"
         displayExpr="frequency"
         valueExpr="id"
-        placeholder="Select"
+        placeholder="{{t('select')}}"
       ></dx-select-box>
     </div>
   </div>`,

@@ -119,7 +119,7 @@ export class NotificationSettingsComponent implements OnInit, OnDestroy {
   }
 
   onSaveBtnClick() {
-    const message: string = this.getTranslatedValue(this.translationBaseSelector + '.notificationSettings');
+    const message: string = this.getTranslatedValue(this.translationBaseSelector + '.settingsSavedSuccessfully');
     this.toastService.success(message, 'notificationSettingsToastSuccess');
   }
 
