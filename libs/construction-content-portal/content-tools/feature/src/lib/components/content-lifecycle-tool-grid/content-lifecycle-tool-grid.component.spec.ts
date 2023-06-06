@@ -28,7 +28,7 @@ describe('ContentLifecycleToolGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('', () => {
+  describe('toggle status behaviour', () => {
     const cases = [
       {
         event: { value: true },
@@ -40,6 +40,9 @@ describe('ContentLifecycleToolGridComponent', () => {
             softDelete: true,
             discontinued: false,
             disabled: true,
+            isSoftDeleteChanged: false,
+            isDiscontinuedChanged: false,
+            isDisabledChanged: false,
             changeStatus: false,
             isType: 'manufacturer',
           },
@@ -55,6 +58,9 @@ describe('ContentLifecycleToolGridComponent', () => {
             softDelete: true,
             discontinued: false,
             disabled: true,
+            isSoftDeleteChanged: false,
+            isDiscontinuedChanged: false,
+            isDisabledChanged: false,
             changeStatus: false,
             isType: 'product',
           },
@@ -71,6 +77,9 @@ describe('ContentLifecycleToolGridComponent', () => {
             softDelete: true,
             discontinued: false,
             disabled: true,
+            isSoftDeleteChanged: false,
+            isDiscontinuedChanged: false,
+            isDisabledChanged: false,
             changeStatus: false,
             isType: 'component',
           },
@@ -79,7 +88,7 @@ describe('ContentLifecycleToolGridComponent', () => {
     ];
     cases.forEach((c) => {
 
-      it('', () => {
+      it('should refresh grid on soft delete toggle', () => {
         component.treeList = <any>{
           instance: {
             refresh() {},
@@ -88,10 +97,10 @@ describe('ContentLifecycleToolGridComponent', () => {
         spyOn(component.treeList.instance, 'refresh');
         spyOn(component, 'onToggleSoftDelete').and.callThrough();
         component.onToggleSoftDelete(c.event, c.cellData);
-        expect(component.onToggleSoftDelete).toHaveBeenCalled();
+        expect(component.treeList.instance.refresh).toHaveBeenCalled();
       });
 
-      it('', () => {
+      it('should refresh grid on discontinued toggle', () => {
         component.treeList = <any>{
           instance: {
             refresh() {},
@@ -100,10 +109,10 @@ describe('ContentLifecycleToolGridComponent', () => {
         spyOn(component.treeList.instance, 'refresh');
         spyOn(component, 'onToggleDiscontinued').and.callThrough();
         component.onToggleDiscontinued(c.event, c.cellData);
-        expect(component.onToggleDiscontinued).toHaveBeenCalled();
+        expect(component.treeList.instance.refresh).toHaveBeenCalled();
       });
 
-      it('', () => {
+      it('should refresh grid on disabled toggle', () => {
         component.treeList = <any>{
           instance: {
             refresh() {},
@@ -112,7 +121,7 @@ describe('ContentLifecycleToolGridComponent', () => {
         spyOn(component.treeList.instance, 'refresh');
         spyOn(component, 'onToggleDisabled').and.callThrough();
         component.onToggleDisabled(c.event, c.cellData);
-        expect(component.onToggleDisabled).toHaveBeenCalled();
+        expect(component.treeList.instance.refresh).toHaveBeenCalled();
       });
     });
   });

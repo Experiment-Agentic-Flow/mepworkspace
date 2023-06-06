@@ -15,7 +15,8 @@ import { TranslocoService } from '@ngneat/transloco';
 export class PriceRequestListGridComponent implements OnInit {
   priceRequestListDataSource: DataSource;
   priceRequestList: JobDetails[] = mockData.jobAnalysisMockData;
-  
+  requestedDateOption: string = "between";
+
   constructor(
     private router: Router,
     private translocoService: TranslocoService

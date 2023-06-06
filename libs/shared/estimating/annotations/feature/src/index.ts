@@ -4,10 +4,8 @@ export * from './lib/components/annotation-flyout/annotation-flyout.component';
 export * from './lib/components/annotation-properties/annotation-properties.component';
 export * from './lib/components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 export * from './lib/components/canvas-alert/canvas-alert.component';
-export * from './lib/components/canvas-toolbar/canvas-toolbar.component';
 export * from './lib/components/create-workspace-popup/create-workspace-popup.component';
 export * from './lib/components/debug-tools-panel/debug-tools-panel.component';
-export * from './lib/components/drawing-view-toolbar/drawing-view-toolbar.component';
 export * from './lib/components/link-takeoff/link-takeoff.component';
 export * from './lib/components/quantity-popup/quantity-popup.component';
 export * from './lib/components/rename-drawing/rename-drawing.component';
@@ -17,4 +15,3 @@ export * from './lib/services/detached-window.service';
 export * from './lib/services/notify-detached-window.service';
 export * from './lib/services/scales.service';
 export * from './lib/shared-annotations-feature.module';
-

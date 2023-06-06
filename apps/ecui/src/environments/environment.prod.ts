@@ -71,7 +71,7 @@ export const environment = {
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
-  autocountURI: 'https://services.trimbleplatform.com/autocount',
+  patternURI: 'https://services.trimbleplatform.com/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',
   useWijmo: true,

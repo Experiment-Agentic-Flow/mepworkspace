@@ -71,7 +71,7 @@ export const environment = {
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
-  autocountURI: 'https://stg-services.trimbleplatform.ninja/autocount',
+  patternURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-2',
   logRocketProjectId: 'nrtgow/estimationconstructstg',
   useWijmo: true,
