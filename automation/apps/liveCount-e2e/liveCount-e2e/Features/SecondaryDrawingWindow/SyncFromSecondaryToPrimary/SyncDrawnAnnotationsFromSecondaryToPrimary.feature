@@ -103,4 +103,20 @@ Scenario: Draw a Note on Secondary Window and Sync to Primary Drawing Window
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
+@secondaryDrawingWindowSecondaryToPrimarySync
+Scenario: Draw a Circle on Secondary Window and Sync to Primary Drawing Window
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator launches a secondary drawing window from the canvas drawing dropdown
+  And the estimator switches focus to secondary drawing window
+  And the estimator draws a circle on secondary window using default layer and style
+  Then the estimator selects the annotation on the primary drawing window
+  Then the estimator validates the circle annotation drawn on default layer and style via the Annotation Properties Side Panel for '<unitOfMeasure>'
+  And the estimator closes the detached drawing window
+
+       Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
 

@@ -11,230 +11,92 @@
     "priceEffectiveDate": "",
     "propertyGroups": [
       {
-        "id": 1001,
-        "name": "New Components",
+        "id": 10002,
+        "name": "Core Properties",
         "parentName": "Signify",
         "mfrName": "Signify",
-        "status": "Rules Configuration",
-        "priority": "Low",
+        "status": "Core Value Mapping",
+        "priority": "High",
         "assignee": "Anne Quinn",
-        "lastUpdated": "02/20/2023",
-        "priceEffectiveDate": "",
-        "propertyGroups": [
-          {
-            "id": 10001,
-            "name": "Reference IDS",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "ELT in progress",
-            "priority": "High",
-            "assignee": "Anne Quinn",
-            "lastUpdated": "02/20/2023",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 10002,
-            "name": "Core Properties",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "Core Value Mapping",
-            "priority": "High",
-            "assignee": "Anne Quinn",
-            "lastUpdated": "12/20/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 10003,
-            "name": "Pricing",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "Price Value Mapping",
-            "priority": "High",
-            "assignee": "Anne Quinn",
-            "lastUpdated": "12/10/2022",
-            "priceEffectiveDate": "12/20/2022"
-          },
-          {
-            "id": 10004,
-            "name": "Attribution",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "Attribute Value Mapping",
-            "priority": "High",
-            "assignee": "Anne Quinn",
-            "lastUpdated": "11/22/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 10005,
-            "name": "Specifications",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "Specification Value Mapping",
-            "priority": "High",
-            "assignee": "Anne Quinn",
-            "lastUpdated": "10/07/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 10006,
-            "name": "Derived",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "Derived Header in progress",
-            "priority": "High",
-            "assignee": "Anne Quinn",
-            "lastUpdated": "09/22/2022",
-            "priceEffectiveDate": "",
-            "propertyGroups": [
-              {
-                "id": 10007,
-                "name": "Derived Attributes",
-                "parentName": "Signify",
-                "mfrName": "Signify",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Anne Quinn",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              },
-              {
-                "id": 10008,
-                "name": "Derived Specifications",
-                "parentName": "Signify",
-                "mfrName": "Signify",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Anne Quinn",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              },
-              {
-                "id": 10009,
-                "name": "Extension Documents",
-                "parentName": "Signify",
-                "mfrName": "Signify",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Danny Damaso",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              }
-            ]
-          }
-        ]
+        "lastUpdated": "12/20/2022",
+        "priceEffectiveDate": ""
       },
       {
-        "id": 1002,
-        "name": "Existing Components",
+        "id": 10003,
+        "name": "Pricing",
         "parentName": "Signify",
         "mfrName": "Signify",
-        "status": "Rules Configuration",
-        "priority": "Low",
+        "status": "Price Value Mapping",
+        "priority": "High",
         "assignee": "Anne Quinn",
-        "lastUpdated": "02/20/2023",
+        "lastUpdated": "12/10/2022",
+        "priceEffectiveDate": "12/20/2022"
+      },
+      {
+        "id": 10004,
+        "name": "Attribution",
+        "parentName": "Signify",
+        "mfrName": "Signify",
+        "status": "Attribute Value Mapping",
+        "priority": "High",
+        "assignee": "Anne Quinn",
+        "lastUpdated": "11/22/2022",
+        "priceEffectiveDate": ""
+      },
+      {
+        "id": 10005,
+        "name": "Specifications",
+        "parentName": "Signify",
+        "mfrName": "Signify",
+        "status": "Specification Value Mapping",
+        "priority": "High",
+        "assignee": "Anne Quinn",
+        "lastUpdated": "10/07/2022",
+        "priceEffectiveDate": ""
+      },
+      {
+        "id": 10006,
+        "name": "Derived",
+        "parentName": "Signify",
+        "mfrName": "Signify",
+        "status": "Derived Header in progress",
+        "priority": "High",
+        "assignee": "Anne Quinn",
+        "lastUpdated": "09/22/2022",
         "priceEffectiveDate": "",
         "propertyGroups": [
           {
-            "id": 20001,
-            "name": "Reference IDS",
+            "id": 10007,
+            "name": "Derived Attributes",
             "parentName": "Signify",
             "mfrName": "Signify",
             "status": "ELT in progress",
             "priority": "High",
             "assignee": "Anne Quinn",
-            "lastUpdated": "02/20/2023",
+            "lastUpdated": "09/22/2022",
             "priceEffectiveDate": ""
           },
           {
-            "id": 20002,
-            "name": "Core Properties",
+            "id": 10008,
+            "name": "Derived Specifications",
             "parentName": "Signify",
             "mfrName": "Signify",
-            "status": "Core Value Mapping",
-            "priority": "High",
-            "assignee": "Anne Quinn",
-            "lastUpdated": "12/20/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 20003,
-            "name": "Pricing",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "Price Value Mapping",
-            "priority": "High",
-            "assignee": "Anne Quinn",
-            "lastUpdated": "12/10/2022",
-            "priceEffectiveDate": "02/20/2023"
-          },
-          {
-            "id": 20004,
-            "name": "Attribution",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "Attribute Value Mapping",
-            "priority": "High",
-            "assignee": "Danny Damaso",
-            "lastUpdated": "11/22/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 20005,
-            "name": "Specifications",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "Specification Value Mapping",
-            "priority": "High",
-            "assignee": "Anne Quinn",
-            "lastUpdated": "10/07/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 20006,
-            "name": "Derived",
-            "parentName": "Signify",
-            "mfrName": "Signify",
-            "status": "Derived Header in progress",
+            "status": "ELT in progress",
             "priority": "High",
             "assignee": "Anne Quinn",
             "lastUpdated": "09/22/2022",
-            "priceEffectiveDate": "",
-            "propertyGroups": [
-              {
-                "id": 20007,
-                "name": "Derived Attributes",
-                "parentName": "Signify",
-                "mfrName": "Signify",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Anne Quinn",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              },
-              {
-                "id": 20008,
-                "name": "Derived Specifications",
-                "parentName": "Signify",
-                "mfrName": "Signify",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Anne Quinn",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              },
-              {
-                "id": 20009,
-                "name": "Extension Documents",
-                "parentName": "Signify",
-                "mfrName": "Signify",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Anne Quinn",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              }
-            ]
+            "priceEffectiveDate": ""
+          },
+          {
+            "id": 10009,
+            "name": "Extension Documents",
+            "parentName": "Signify",
+            "mfrName": "Signify",
+            "status": "ELT in progress",
+            "priority": "High",
+            "assignee": "Danny Damaso",
+            "lastUpdated": "09/22/2022",
+            "priceEffectiveDate": ""
           }
         ]
       }
@@ -252,230 +114,92 @@
     "priceEffectiveDate": "",
     "propertyGroups": [
       {
-        "id": 23,
-        "name": "New Components",
+        "id": 25,
+        "name": "Core Properties",
         "parentName": "Crompton Lamps",
         "mfrName": "Crompton Lamps",
-        "status": "Rules Configuration",
-        "priority": "Low",
+        "status": "Core Value Mapping",
+        "priority": "High",
         "assignee": "Linda Miller",
-        "lastUpdated": "08/20/2021",
-        "priceEffectiveDate": "",
-        "propertyGroups": [
-          {
-            "id": 24,
-            "name": "Reference IDS",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "ELT in progress",
-            "priority": "High",
-            "assignee": "Jeff White",
-            "lastUpdated": "02/20/2020",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 25,
-            "name": "Core Properties",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "Core Value Mapping",
-            "priority": "High",
-            "assignee": "Linda Miller",
-            "lastUpdated": "02/20/2020",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 26,
-            "name": "Pricing",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "Price Value Mapping",
-            "priority": "High",
-            "assignee": "Jeff White",
-            "lastUpdated": "07/27/2022",
-            "priceEffectiveDate": "03/06/2023"
-          },
-          {
-            "id": 27,
-            "name": "Attribution",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "Attribute Value Mappings",
-            "priority": "High",
-            "assignee": "Jeff White",
-            "lastUpdated": "11/22/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 28,
-            "name": "Specifications",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "Specification Value Mapping",
-            "priority": "High",
-            "assignee": "Jeff White",
-            "lastUpdated": "10/07/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 29,
-            "name": "Derived",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "Derived Header in progress",
-            "priority": "High",
-            "assignee": "Jeff White",
-            "lastUpdated": "09/22/2022",
-            "priceEffectiveDate": "",
-            "propertyGroups": [
-              {
-                "id": 30,
-                "name": "Derived Attributes",
-                "parentName": "Crompton Lamps",
-                "mfrName": "Crompton Lamps",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Jeff White",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              },
-              {
-                "id": 31,
-                "name": "Derived Specifications",
-                "parentName": "Crompton Lamps",
-                "mfrName": "Crompton Lamps",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Jeff White",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              },
-              {
-                "id": 32,
-                "name": "Extension Documents",
-                "parentName": "Crompton Lamps",
-                "mfrName": "Crompton Lamps",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Danny Damaso",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              }
-            ]
-          }
-        ]
+        "lastUpdated": "02/20/2020",
+        "priceEffectiveDate": ""
       },
       {
-        "id": 33,
-        "name": "Existing Components",
+        "id": 26,
+        "name": "Pricing",
         "parentName": "Crompton Lamps",
         "mfrName": "Crompton Lamps",
-        "status": "Rules Configuration",
-        "priority": "Low",
-        "assignee": "Danny Damaso",
-        "lastUpdated": "02/20/2023",
+        "status": "Price Value Mapping",
+        "priority": "High",
+        "assignee": "Jeff White",
+        "lastUpdated": "07/27/2022",
+        "priceEffectiveDate": "03/06/2023"
+      },
+      {
+        "id": 27,
+        "name": "Attribution",
+        "parentName": "Crompton Lamps",
+        "mfrName": "Crompton Lamps",
+        "status": "Attribute Value Mapping",
+        "priority": "High",
+        "assignee": "Jeff White",
+        "lastUpdated": "11/22/2022",
+        "priceEffectiveDate": ""
+      },
+      {
+        "id": 28,
+        "name": "Specifications",
+        "parentName": "Crompton Lamps",
+        "mfrName": "Crompton Lamps",
+        "status": "Specification Value Mapping",
+        "priority": "High",
+        "assignee": "Jeff White",
+        "lastUpdated": "10/07/2022",
+        "priceEffectiveDate": ""
+      },
+      {
+        "id": 29,
+        "name": "Derived",
+        "parentName": "Crompton Lamps",
+        "mfrName": "Crompton Lamps",
+        "status": "Derived Header in progress",
+        "priority": "High",
+        "assignee": "Jeff White",
+        "lastUpdated": "09/22/2022",
         "priceEffectiveDate": "",
         "propertyGroups": [
           {
-            "id": 34,
-            "name": "Reference IDS",
+            "id": 30,
+            "name": "Derived Attributes",
             "parentName": "Crompton Lamps",
             "mfrName": "Crompton Lamps",
             "status": "ELT in progress",
             "priority": "High",
             "assignee": "Jeff White",
-            "lastUpdated": "02/20/2023",
+            "lastUpdated": "09/22/2022",
             "priceEffectiveDate": ""
           },
           {
-            "id": 35,
-            "name": "Core Properties",
+            "id": 31,
+            "name": "Derived Specifications",
             "parentName": "Crompton Lamps",
             "mfrName": "Crompton Lamps",
-            "status": "Core Value Mapping",
-            "priority": "High",
-            "assignee": "Jeff White",
-            "lastUpdated": "02/20/2023",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 36,
-            "name": "Pricing",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "Price Value Mapping",
-            "priority": "High",
-            "assignee": "Ruben Ruiz",
-            "lastUpdated": "12/10/2022",
-            "priceEffectiveDate": "03/12/2020"
-          },
-          {
-            "id": 38,
-            "name": "Attribution",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "Attribute Value Mapping",
-            "priority": "High",
-            "assignee": "Danny Damaso",
-            "lastUpdated": "11/22/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 39,
-            "name": "Specifications",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "Specification Value Mapping",
-            "priority": "High",
-            "assignee": "Ruben Ruiz",
-            "lastUpdated": "10/07/2022",
-            "priceEffectiveDate": ""
-          },
-          {
-            "id": 40,
-            "name": "Derived",
-            "parentName": "Crompton Lamps",
-            "mfrName": "Crompton Lamps",
-            "status": "Derived Header in progress",
+            "status": "ELT in progress",
             "priority": "High",
             "assignee": "Jeff White",
             "lastUpdated": "09/22/2022",
-            "priceEffectiveDate": "",
-            "propertyGroups": [
-              {
-                "id": 41,
-                "name": "Derived Attributes",
-                "parentName": "Crompton Lamps",
-                "mfrName": "Crompton Lamps",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Jeff White",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              },
-              {
-                "id": 42,
-                "name": "Derived Specifications",
-                "parentName": "Crompton Lamps",
-                "mfrName": "Crompton Lamps",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Jeff White",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              },
-              {
-                "id": 43,
-                "name": "Extension Documents",
-                "parentName": "Crompton Lamps",
-                "mfrName": "Crompton Lamps",
-                "status": "ELT in progress",
-                "priority": "High",
-                "assignee": "Jeff White",
-                "lastUpdated": "09/22/2022",
-                "priceEffectiveDate": ""
-              }
-            ]
+            "priceEffectiveDate": ""
+          },
+          {
+            "id": 32,
+            "name": "Extension Documents",
+            "parentName": "Crompton Lamps",
+            "mfrName": "Crompton Lamps",
+            "status": "ELT in progress",
+            "priority": "High",
+            "assignee": "Danny Damaso",
+            "lastUpdated": "09/22/2022",
+            "priceEffectiveDate": ""
           }
         ]
       }
@@ -492,17 +216,6 @@
     "lastUpdated": "02/02/2021",
     "priceEffectiveDate": "",
     "propertyGroups": [
-      {
-        "id": 45,
-        "name": "Reference IDs",
-        "parentName": "AlphaInnoTec",
-        "mfrName": "AlphaInnoTec",
-        "status": "Rules Configuration",
-        "priority": "Low",
-        "assignee": "Linda Miller",
-        "lastUpdated": "03/31/2021",
-        "priceEffectiveDate": ""
-      },
       {
         "id": 46,
         "name": "Core Properties",
@@ -561,17 +274,6 @@
     "priceEffectiveDate": "",
     "propertyGroups": [
       {
-        "id": 51,
-        "name": "Reference IDs",
-        "parentName": "Marshall-Tufflex Ltd",
-        "mfrName": "Marshall-Tufflex Ltd",
-        "status": "Rules Configuration",
-        "priority": "Low",
-        "assignee": "Amando Dela Rosa",
-        "lastUpdated": "05/31/2020",
-        "priceEffectiveDate": ""
-      },
-      {
         "id": 52,
         "name": "Core Properties",
         "parentName": "Marshall-Tufflex Ltd",
@@ -628,17 +330,6 @@
     "lastUpdated": "08/19/2019",
     "priceEffectiveDate": "",
     "propertyGroups": [
-      {
-        "id": 57,
-        "name": "Reference IDs",
-        "parentName": "Rolec Services Ltd",
-        "mfrName": "Rolec Services Ltd",
-        "status": "Rules Configuration",
-        "priority": "Low",
-        "assignee": "Mike Podoris",
-        "lastUpdated": "05/31/2020",
-        "priceEffectiveDate": ""
-      },
       {
         "id": 58,
         "name": "Core Properties",
@@ -708,17 +399,6 @@
     "priceEffectiveDate": "",
     "propertyGroups": [
       {
-        "id": 63,
-        "name": "Reference IDs",
-        "parentName": "Wago Limited",
-        "mfrName": "Wago Limited",
-        "status": "Rules Configuration",
-        "priority": "Low",
-        "assignee": "Arne Koelewijn",
-        "lastUpdated": "05/31/2016",
-        "priceEffectiveDate": ""
-      },
-      {
         "id": 64,
         "name": "Core Properties",
         "parentName": "Wago Limited",
@@ -775,17 +455,6 @@
     "lastUpdated": "05/26/2010",
     "priceEffectiveDate": "",
     "propertyGroups": [
-      {
-        "id": 69,
-        "name": "Reference IDs",
-        "parentName": "Zekelman Industries",
-        "mfrName": "Zekelman Industries",
-        "status": "Rules Configuration",
-        "priority": "Low",
-        "assignee": "John Duggan",
-        "lastUpdated": "05/31/2016",
-        "priceEffectiveDate": ""
-      },
       {
         "id": 70,
         "name": "Core Properties",

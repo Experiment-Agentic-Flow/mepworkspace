@@ -1,15 +1,17 @@
 import { createFeatureSelector, createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
-  updatedItemType: string;
+  updatedItemType: QuantityTakeoffItemType;
+  isTakeoffManagerLoaded: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   selectedRowTakeoffItem: undefined,
-  updatedItemType: undefined
+  updatedItemType: undefined,
+  isTakeoffManagerLoaded: false,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -25,5 +27,13 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.clearItemType, (state) => ({
     ...state,
     updatedItemType: undefined
-  }))
+  })),
+  on(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess, (state) => ({
+    ...state,
+    isTakeoffManagerLoaded: true,
+  })),
+  on(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded, (state) => ({
+    ...state,
+    isTakeoffManagerLoaded: false,
+  })),
 );
