@@ -26,7 +26,7 @@ export class AnnotationObjectInfo {
     switch (annotation.groupType) {
       case AnnotationGroupType.areaTakeoff:
       case AnnotationGroupType.lengthTakeoff:
-      case AnnotationGroupType.countTakeoff:
+      case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.autoCountTakeoff:
         return true;
       default:
@@ -41,7 +41,7 @@ export class AnnotationObjectInfo {
 
     const countableGroupTypes: string[] = [
       AnnotationGroupType.lengthTakeoff,
-      AnnotationGroupType.countTakeoff,
+      AnnotationGroupType.manualCountTakeoff,
       AnnotationGroupType.autoCountTakeoff,
     ];
     return countableGroupTypes.includes(obj.groupType);
@@ -51,12 +51,12 @@ export class AnnotationObjectInfo {
     return this.isTakeoffType(annotation) && Boolean(annotation.takeoffId);
   }
 
-  canGroupBeLinkedWithEstimating(annotationGroup: AnnotationGroup, estimatingGroupType: string): boolean {
-    // is enough to pass the first annotaion from the group because all the annotations from a group have the same groupType
+  canGroupBeLinkedWithEstimating(annotationGroup: AnnotationGroup, estimatingGroupType: AnnotationGroupType): boolean {
+    // is enough to pass the first annotation from the group because all the annotations from a group have the same groupType
     return this.canBeLinkedWithEstimating(annotationGroup.annotations[0], estimatingGroupType);
   }
 
-  canBeLinkedWithEstimating(annotation: Annotation, estimatingGroupType) {
+  canBeLinkedWithEstimating(annotation: Annotation, estimatingGroupType: AnnotationGroupType) {
     if (!annotation || this.isLinked(annotation)) {
       return false;
     }
@@ -67,8 +67,8 @@ export class AnnotationObjectInfo {
       case AnnotationGroupType.lengthTakeoff: {
         return groupType === AnnotationGroupType.lengthTakeoff;
       }
-      case AnnotationGroupType.countTakeoff: {
-        return groupType === AnnotationGroupType.countTakeoff || groupType === AnnotationGroupType.autoCountTakeoff;
+      case AnnotationGroupType.manualCountTakeoff: {
+        return groupType === AnnotationGroupType.manualCountTakeoff || groupType === AnnotationGroupType.autoCountTakeoff;
       }
       case AnnotationGroupType.areaTakeoff: {
         return groupType === AnnotationGroupType.areaTakeoff;
@@ -86,7 +86,7 @@ export class AnnotationObjectInfo {
   private getCountableAnnotationsByGroupTypes(annotations: Annotation[]) {
     const potentialCountedAnnotations = annotations.filter((annotation): annotation is CountTakeoffAnnotation => {
       return (
-        annotation.groupType === AnnotationGroupType.countTakeoff ||
+        annotation.groupType === AnnotationGroupType.manualCountTakeoff ||
         annotation.groupType === AnnotationGroupType.autoCountTakeoff
       );
     });
@@ -125,7 +125,7 @@ export class AnnotationObjectInfo {
       case AnnotationGroupType.arrow:
       case AnnotationGroupType.autoCountTakeoff:
       case AnnotationGroupType.circle:
-      case AnnotationGroupType.countTakeoff:
+      case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.dimension:
       case AnnotationGroupType.freehandHighlighter:
       case AnnotationGroupType.lengthTakeoff:
@@ -149,7 +149,7 @@ export class AnnotationObjectInfo {
 
     switch (annotation.groupType.toLowerCase()) {
       case AnnotationGroupType.lengthTakeoff.toLowerCase():
-      case AnnotationGroupType.countTakeoff.toLowerCase():
+      case AnnotationGroupType.manualCountTakeoff.toLowerCase():
       case AnnotationGroupType.autoCountTakeoff.toLowerCase():
         return true;
       default:
@@ -184,7 +184,7 @@ export class AnnotationObjectInfo {
           return false;
         }
         return !obj.isIsometric;
-      case AnnotationGroupType.countTakeoff.toLowerCase():
+      case AnnotationGroupType.manualCountTakeoff.toLowerCase():
       case AnnotationGroupType.autoCountTakeoff.toLowerCase():
         // Prevent split if all points in group are selected
         return Array.isArray(subGroup) && subGroup.length > 0 && subGroup.length < group.length;
@@ -205,7 +205,7 @@ export class AnnotationObjectInfo {
 
     const allowedTypes = [
       AnnotationGroupType.lengthTakeoff.toLowerCase(),
-      AnnotationGroupType.countTakeoff.toLowerCase(),
+      AnnotationGroupType.manualCountTakeoff.toLowerCase(),
       AnnotationGroupType.autoCountTakeoff.toLowerCase(),
     ];
 
@@ -215,7 +215,7 @@ export class AnnotationObjectInfo {
   supportIncludeInCount(annotation: Annotation) {
     const allowedTypes = [
       AnnotationGroupType.lengthTakeoff.toLowerCase(),
-      AnnotationGroupType.countTakeoff.toLowerCase(),
+      AnnotationGroupType.manualCountTakeoff.toLowerCase(),
       AnnotationGroupType.autoCountTakeoff.toLowerCase(),
     ];
     return Boolean(

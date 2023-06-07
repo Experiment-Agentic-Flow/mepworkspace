@@ -26,7 +26,7 @@ export class LegendAnnotationProcessor {
     let validAnnotations = annotations.filter((obj): obj is AnnotationValidForLegend => {
       const isGroupTypeOk =
         obj.groupType === AnnotationGroupType.lengthTakeoff ||
-        obj.groupType === AnnotationGroupType.countTakeoff ||
+        obj.groupType === AnnotationGroupType.manualCountTakeoff ||
         obj.groupType === AnnotationGroupType.autoCountTakeoff;
 
       return isGroupTypeOk && obj.takeoffId && obj.groupId && !obj.hidden;

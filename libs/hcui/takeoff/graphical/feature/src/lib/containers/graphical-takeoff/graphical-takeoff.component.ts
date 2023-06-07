@@ -6,14 +6,11 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import {
   AnnotationGroup,
+  AnnotationGroupType,
   DrawingCompareConfig,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -41,7 +38,6 @@ import {
 } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -816,13 +812,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
       lineItem.measureType === ItemMeasureType.Count
     ) {
-      return GROUP_TYPE.pointGroup;
+      return AnnotationGroupType.manualCountTakeoff;
     } else if (
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
       lineItem.measureType === ItemMeasureType.Length
     ) {
-      return GROUP_TYPE.connectedLine;
+      return AnnotationGroupType.lengthTakeoff;
     }
   }
 

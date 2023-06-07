@@ -89,7 +89,7 @@ export class AnnotationQuantityProcessor {
     annotations = sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
     annotations.forEach((annotation, i) => {
       const isCountGroup =
-        annotation.groupType === AnnotationGroupType.countTakeoff ||
+        annotation.groupType === AnnotationGroupType.manualCountTakeoff ||
         annotation.groupType === AnnotationGroupType.autoCountTakeoff;
       const isConnectedLine = annotation.groupType === AnnotationGroupType.lengthTakeoff;
 
@@ -101,7 +101,7 @@ export class AnnotationQuantityProcessor {
       if (
         'length' in annotation &&
         annotation.length > 0 &&
-        annotation.groupType !== AnnotationGroupType.countTakeoff &&
+        annotation.groupType !== AnnotationGroupType.manualCountTakeoff &&
         annotation.groupType !== AnnotationGroupType.autoCountTakeoff &&
         !(annotation.groupType === AnnotationGroupType.lengthTakeoff && annotation.type === AnnotationType.circle) &&
         'counted' in annotation &&
