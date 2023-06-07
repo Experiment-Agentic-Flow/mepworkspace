@@ -1,6 +1,10 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationWith, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  LegacyAnnotationGroup,
+  TakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -21,7 +25,9 @@ export class AutomaticFittingsEffects {
       ofType(AutomaticFittingsActions.getConnectorPoints),
       withLatestFrom(this.annotationsFacade.currentAnnotation$),
       map(([action, currentAnnotation]) => {
-        const connectorPoints = this.automaticFittingsSolverService.getConnectorPoints(currentAnnotation as LegacyAnnotationGroup);
+        const connectorPoints = this.automaticFittingsSolverService.getConnectorPoints(
+          currentAnnotation as LegacyAnnotationGroup
+        );
 
         if (connectorPoints.length > 0) {
           return AutomaticFittingsActions.getAnnotationDetails({
@@ -152,7 +158,7 @@ export class AutomaticFittingsEffects {
       ofType(AutomaticFittingsActions.generateLineItemFittings),
       withLatestFrom(this.annotationsFacade.currentAnnotation$, this.stateService.userId$, this.stateService.userName$),
       map(([action, currentAnnotation, userId, userName]) => {
-        const currentAnnotationCopy: AnnotationGroup<AnnotationWith<'takeoffId'>> = cloneDeep(currentAnnotation);
+        const currentAnnotationCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(currentAnnotation);
         currentAnnotationCopy.description = action.estimateLineItem.itemDescription;
         if (!currentAnnotationCopy.user) {
           currentAnnotationCopy.user = {

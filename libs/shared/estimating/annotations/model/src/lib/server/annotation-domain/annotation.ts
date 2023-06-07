@@ -20,10 +20,7 @@ export type WorkspaceAnnotation = RectangularWorkspaceAnnotation | PolygonWorksp
 
 export type CountTakeoffAnnotation = ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation;
 
-export type TakeoffAnnotation =
-  | AreaTakeoffAnnotation
-  | CountTakeoffAnnotation
-  | LengthTakeoffAnnotation;
+export type TakeoffAnnotation = AreaTakeoffAnnotation | CountTakeoffAnnotation | LengthTakeoffAnnotation;
 
 export type NonTakeoffAnnotation =
   | PolygonAnnotation
