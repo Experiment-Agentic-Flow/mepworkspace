@@ -1,6 +1,7 @@
 using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using Microsoft.AspNetCore.Components.Authorization;
 using System;
 using System.Collections.Generic;
 using Xunit;

@@ -170,8 +170,7 @@ namespace analyticsPortal_e2e.Pages
     public void AddEmailAddress(string addEmail)
     {
       ActionsHelper.Click(_byEmailNotificationAddEmail);
-      ActionsHelper.SendKeys(_byEmailNotificationAddEmail, addEmail);
-      ActionsHelper.PressEnterKey();
+      ActionsHelper.SendKeys(_byEmailNotificationAddEmail, addEmail + Keys.Enter);
     }
 
     #endregion
