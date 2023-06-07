@@ -11,6 +11,7 @@ import {
   DxButtonModule,
   DxCheckBoxModule,
   DxDataGridModule,
+  DxDropDownBoxModule,
   DxDropDownButtonModule,
   DxPopupModule,
   DxRadioGroupModule,
@@ -18,6 +19,7 @@ import {
   DxTagBoxModule,
   DxTextBoxModule,
   DxToolbarModule,
+  DxTreeViewModule,
 } from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -25,6 +27,11 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { ConfirmationPopupComponent } from './components/confirmation-popup/confirmation-popup.component';
+import { CorrespondenceContactsTemplateComponent } from './components/notification-settings/templates/correspondence-contacts-template.component';
+import { CorrespondenceTypeTemplateComponent } from './components/notification-settings/templates/correspondence-type-template.component';
+import { CorrespondenceTypeHeaderTemplateComponent } from './components/notification-settings/templates/correspondence-type-header-template.component';
+import { CorrespondenceFrequencyTemplateComponent } from './components/notification-settings/templates/correspondence-frequency-template.component';
+import { CorrespondenceHeaderCustomCellTemplateComponent } from './components/notification-settings/templates/correspondence-header-custom-cell-template';
 
 export const settingsFeatureRoute: Route[] = [
   {
@@ -54,9 +61,21 @@ export const settingsFeatureRoute: Route[] = [
     DxRadioGroupModule,
     DxPopupModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    DxDropDownBoxModule,
+    DxTreeViewModule
   ],
-  declarations: [SettingsComponent, NotificationSettingsComponent, IntegrationSettingsComponent, ConfirmationPopupComponent],
+  declarations: [
+    SettingsComponent,
+    NotificationSettingsComponent,
+    IntegrationSettingsComponent,
+    CorrespondenceContactsTemplateComponent,
+    CorrespondenceTypeTemplateComponent,
+    CorrespondenceTypeHeaderTemplateComponent,
+    CorrespondenceFrequencyTemplateComponent,
+    ConfirmationPopupComponent,
+    CorrespondenceHeaderCustomCellTemplateComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -65,4 +84,4 @@ export const settingsFeatureRoute: Route[] = [
     },
   ],
 })
-export class SxuiSettingsFeatureModule {}
+export class SxuiSettingsFeatureModule { }
