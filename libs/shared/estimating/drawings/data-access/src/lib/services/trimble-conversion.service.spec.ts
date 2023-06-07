@@ -45,7 +45,7 @@ describe('TrimbleConversionService', () => {
       );
       let flushedUploadRequest = false;
 
-      const file = { name: 'file-name.pdf' } as File;
+      const file = { blob: {} as Blob, fileName: 'file-name.pdf' };
       const callback = jasmine.createSpy('callback');
 
       trimbleConversionService.uploadFiles([file], callback).then(() => {
@@ -60,7 +60,7 @@ describe('TrimbleConversionService', () => {
 
         expect(req.request.method).toBe('PUT');
         expect(req.request.url).toEqual('upload-url');
-        expect(req.request.body).toBe(file);
+        expect(req.request.body).toBe(file.blob);
         expect(req.request.headers.get('skipIntercept')).toEqual('true');
         req.flush('👌');
 

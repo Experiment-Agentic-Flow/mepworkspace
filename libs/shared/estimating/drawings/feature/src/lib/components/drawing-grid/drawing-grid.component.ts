@@ -526,7 +526,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   uploadChunk = (file: File) => {
-    return this.drawingsFacade.uploadDrawings([file], this.selectedEstimateId);
+    return this.drawingsFacade.uploadDrawings([{ blob: file, fileName: file.name }], this.selectedEstimateId);
   };
 
   onChunkUploaded(e) {
@@ -579,16 +579,5 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
-  }
-
-  onContentReady(event) {
-    const contentElement = event.component.content();
-    if (event.element.id === 'addDrawingsModalId') {
-      contentElement.style.padding = '16px 16px 0';
-
-      contentElement.onmousewheel = function (e) {
-        e.stopPropagation();
-      };
-    }
   }
 }

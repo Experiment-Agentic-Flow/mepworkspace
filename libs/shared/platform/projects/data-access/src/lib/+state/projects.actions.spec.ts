@@ -117,4 +117,20 @@ describe('Projects Actions', () => {
   it('should return getProjectFailure action', () => {
     expect(fromProjects.getProjectFailure({ errorMessage: 'failed' }).type).toBe('[Projects] Get Project Failure');
   });
+
+  it('should return getFilesAndFolders action', () => {
+    expect(fromProjects.getFilesAndFolders().type).toEqual('[Files And Folders] Get Files And Folders');
+  });
+
+  it('should return getFilesAndFoldersSuccess action', () => {
+    expect(fromProjects.getFilesAndFoldersSuccess({ filesAndFolders: [] }).type).toEqual(
+      '[Files And Folders] Get Files And Folders Success'
+    );
+  });
+
+  it('should return getFilesAndFoldersFailure action', () => {
+    expect(fromProjects.getFilesAndFoldersFailure({ error: 'failed' }).type).toEqual(
+      '[Files And Folders] Get Files And Folders Failure'
+    );
+  });
 });
