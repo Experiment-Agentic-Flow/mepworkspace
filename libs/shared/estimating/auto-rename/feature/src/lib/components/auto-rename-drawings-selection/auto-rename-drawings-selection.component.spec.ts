@@ -3,7 +3,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AutoRenameDrawingsSelectionComponent } from './auto-rename-drawings-selection.component';
 
 
-describe('DrawingCompareSidePanelComponent', () => {
+describe('AutoRenameDrawingsSelectionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
