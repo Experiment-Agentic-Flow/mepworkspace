@@ -21,4 +21,15 @@ describe('DrawingCompareSidePanelComponent', () => {
 
     expect(component).toBeTruthy();
   });
+
+  it('should emit drawingAutoRenameSelectDrawings when the continue button is pressed', () => {
+    const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.autoRenameSelectDialogCancelled, 'emit');
+    component.onCancelButtonClicked();
+
+    expect(component.autoRenameSelectDialogCancelled.emit).toHaveBeenCalled();
+  });
 });

@@ -1,5 +1,15 @@
 @import 'trimbleThemes/theme.scss';
 
-.selection-container {
-height: 400px;
+.select-drawings-container {
+  height: 400px;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+
+  & .th-button {
+    padding: 0 16px;
+    margin: 16px 0 0 8px;
+  }
 }
