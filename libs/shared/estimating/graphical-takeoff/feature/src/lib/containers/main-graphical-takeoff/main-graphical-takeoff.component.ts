@@ -1477,7 +1477,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
   }
 
-  onDrawingAutoRenamePanelSelectDrawings(): void {
+  onDrawingAutoRenamePanelOpenSelectionDialog(): void {
     this.isAutoRenameSelectDrawingsVisible = true;
   }
 

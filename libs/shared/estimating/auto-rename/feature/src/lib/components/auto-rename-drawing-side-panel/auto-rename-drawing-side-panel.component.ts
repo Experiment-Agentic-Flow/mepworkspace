@@ -9,12 +9,12 @@ export class DrawingAutoRenameSidePanelComponent {
   @Input() isOpen: boolean;
 
   @Output() drawingAutoRenamePanelCancelled = new EventEmitter();
-  @Output() drawingAutoRenameSelectDrawings = new EventEmitter();
+  @Output() drawingAutoRenameOpenSelectionDialog = new EventEmitter();
 
   constructor() {}
 
   onContinueButtonClicked(){
-    this.drawingAutoRenameSelectDrawings.emit();
+    this.drawingAutoRenameOpenSelectionDialog.emit();
   }
 
   onPanelClosedClicked() {

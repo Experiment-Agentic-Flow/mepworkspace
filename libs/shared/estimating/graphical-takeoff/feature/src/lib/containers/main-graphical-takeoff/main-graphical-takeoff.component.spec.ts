@@ -5536,7 +5536,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('AutoRenameSelectDrawingsDialog', () => {
       it('should show the dialog when the continue button is pressed', () => {
-        component.onDrawingAutoRenamePanelSelectDrawings();
+        component.onDrawingAutoRenamePanelOpenSelectionDialog();
         expect(component.isAutoRenameSelectDrawingsVisible).toBeTrue();
       });
 
