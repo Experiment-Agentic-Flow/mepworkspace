@@ -1,0 +1,23 @@
+Feature: BOMPricing
+
+BOM Pricing Tests
+
+@BOMPricing
+Scenario: Pick Suppliers
+Given the <user> has logged in
+When BOM pricing is initiated
+Then the Pick Suppliers page loads
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+
+@BOMPricing
+Scenario: Select Lowest Price
+Given the <user> has logged in
+When lowest price is selected
+Then the Pricing Results page is valid
+
+Examples:
+      | user           |
+      | ProjectOwner   |

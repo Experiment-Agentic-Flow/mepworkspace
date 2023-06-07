@@ -487,6 +487,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.currentLaborUnit = LaborUnits.MCAALabor;
     }
     this.setAllowedLaborUnits(true);
+
+    if(!this.allowedLaborUnits.includes(this.currentLaborUnit)) {
+      this.currentLaborUnit = this.allowedLaborUnits[0];
+    }
   }
 
   setIsMechanicalNA(industry) {

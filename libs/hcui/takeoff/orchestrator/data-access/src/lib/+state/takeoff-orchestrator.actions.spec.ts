@@ -55,9 +55,9 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return unlinkAnnotationFailed action', () => {
-    expect(TakeoffOrchestratorActions.unlinkAnnotationFailed().type).toBe(
-      '[TakeoffOrchestrator] Unlink Annotation Failed'
-    );
+    expect(
+      TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: { errorMessage: 'My error' } }).type
+    ).toBe('[TakeoffOrchestrator] Unlink Annotation Failed');
   });
 
   it('should return unlinkLineItemAnnotationCompleted action', () => {
