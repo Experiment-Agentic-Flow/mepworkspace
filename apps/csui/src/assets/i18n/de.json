@@ -32,6 +32,7 @@
   "permanentlyDeleteItem": "Artikel endgültig löschen?",
   "cancelButton": "Abbrechen",
   "createButton": "Erstellen",
+  "addButton": "Hinzufügen",
   "saveButton": "Speichern",
   "calendar": {
     "today": "Heute"
