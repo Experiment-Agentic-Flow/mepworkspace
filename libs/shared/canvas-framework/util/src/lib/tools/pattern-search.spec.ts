@@ -337,6 +337,19 @@ describe('PatternSearchTool', () => {
       expect(Calculate.getPatternCoordsFromCanvasCoords).toHaveBeenCalledTimes(workspacePoints.length + 1);
     });
 
+    it('should include tool source property in callback args', () => {
+      ActiveTool.tool.source = "tool-source";
+
+      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
+      (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);
+
+      patternSearchTool.onMouseUp({ button: 1 });
+
+      const patternArgs = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(patternArgs.source).toEqual(ActiveTool.tool.source);
+    });
+
     [NaN, 0].forEach((value) =>
       it('should not invokePatternSearchArea for invalid coordinates', () => {
         const coord = { x: value, y: value };

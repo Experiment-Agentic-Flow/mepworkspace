@@ -283,6 +283,8 @@ export class OldEstimateExportService {
       averageCrewRate: null,
       directLabour: null,
       directLabourSubTotal: null,
+      globalFinalMarkupsAndTotal: null,
+      projectSubTotal: null,
       indirectLabour: null,
       indirectLabourSubTotal: null,
       estimateExport: {

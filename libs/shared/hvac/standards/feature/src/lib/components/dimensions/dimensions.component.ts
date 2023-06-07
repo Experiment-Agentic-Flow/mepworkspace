@@ -113,6 +113,10 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   }
 
   onContentReady(event): void {
+    if(!this.gridOptions.dataSource?.[0]) {
+      this.isSpinnerVisible$.next(false);
+      return;
+    }
     if (this.gridOptions.dataSource?.[0].pressureClassId === this.selectedPressureClassId) {
       this.setFocusedCell();
       this.isSpinnerVisible$.next(false);
