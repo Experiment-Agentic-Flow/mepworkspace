@@ -27,7 +27,7 @@ describe('LibraryTakeoffDetailComponent', () => {
         MockComponent(ItemCatalogNumberComponent),
         MockComponent(ItemDescriptionComponent),
         MockComponent(ItemSizeComponent),
-        MockComponent(TakeoffMeasureComponent)
+        MockComponent(TakeoffMeasureComponent),
       ],
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
@@ -106,6 +106,7 @@ describe('LibraryTakeoffDetailComponent', () => {
       const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
 
       expect(sizeComponent.sizes).toEqual(availableSizes);
+      expect(sizeComponent.isEditable).toBeTrue();
     });
 
     it('should update state when a size selection is made', () => {

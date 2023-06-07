@@ -15,7 +15,9 @@ Scenario: Edit an assembly by changing the qty of the item
   When the estimator changes the quantity of the existing item 
   And the estimator clicks on save button
   And the estimator clicks on close button
-  Then the assembly is saved successfully
+  Then the edited assembly is saved successfully
+  And the estimator opens the assembly
+  And the quantity is correct
 
    Examples:
 		| regionIndustry |
@@ -38,7 +40,7 @@ Scenario: Edit an assembly by changing the name of the assembly
   And the estimator adds an item
   And the estimator clicks on save button
   And the estimator clicks on close button
-  And the estimator opens the assembly
+  And the estimator opens the assembly clicking the edit button
   When the estimator changes the name of the assembly
   And the estimator clicks on save button
   And the estimator clicks on close button
@@ -69,7 +71,9 @@ Scenario: Edit an assembly by adding a new item
   When the estimator adds an item
   And the estimator clicks on save button
   And the estimator clicks on close button
-  Then the assembly is saved successfully
+  Then the edited assembly is saved successfully
+  And the estimator opens the assembly
+  And the count of items is correct
 
    Examples:
 		| regionIndustry |
@@ -99,7 +103,9 @@ Scenario: Edit an assembly by deleting an item
   When the estimator deletes the item
   And the estimator clicks on save button
   And the estimator clicks on close button
-  Then the assembly is saved successfully
+  Then the edited assembly is saved successfully
+  And the estimator opens the assembly
+  And the count of items is correct
 
    Examples:
 		| regionIndustry |

@@ -1,0 +1,32 @@
+{
+  "name": "construction-content-portal-content-tools-data-access",
+  "projectType": "library",
+  "sourceRoot": "libs/construction-content-portal/content-tools/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/construction-content-portal/content-tools/data-access/**/*.ts",
+          "libs/construction-content-portal/content-tools/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/construction-content-portal/content-tools/data-access/src/test.ts",
+        "tsConfig": "libs/construction-content-portal/content-tools/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/construction-content-portal/content-tools/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/construction-content-portal-content-tools-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:construction-content-portal", "type:data-access"]
+}

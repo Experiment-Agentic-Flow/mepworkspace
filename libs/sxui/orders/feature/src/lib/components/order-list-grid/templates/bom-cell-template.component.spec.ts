@@ -1,56 +1,46 @@
-import { Component } from "@angular/core";
-import { fakeAsync, flush, TestBed, tick, waitForAsync } from "@angular/core/testing";
-import { RouterTestingModule } from "@angular/router/testing";
-import { DxTemplateModule } from "devextreme-angular";
-import { DxDataGridModule } from "devextreme-angular/ui/data-grid";
-import { MockService } from "ng-mocks";
-import { BomCellTemplateComponent } from "./bom-cell-template.component";
-import { Navigation, NavigationExtras, Router } from "@angular/router";
-import { StateService } from "../../../application-services/state.service";
+import { Component } from '@angular/core';
+import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { DxTemplateModule } from 'devextreme-angular';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { MockService } from 'ng-mocks';
+import { BomCellTemplateComponent } from './bom-cell-template.component';
+import { Navigation, NavigationExtras, Router } from '@angular/router';
+import { StateService } from '../../../application-services/state.service';
 
 @Component({
-    template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-      <dxi-column
-        dataField="bomName"
-        caption="Bom Name"
-        cellTemplate="bomTemplate"
-      ></dxi-column>
-      <mep-bom-cell-template></mep-bom-cell-template>
-    </dx-data-grid>`,
-  })
-
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+    <dxi-column dataField="bomName" caption="Bom Name" cellTemplate="bomTemplate"></dxi-column>
+    <mep-bom-cell-template></mep-bom-cell-template>
+  </dx-data-grid>`,
+})
 class WrapperComponent {
   dataSource = [
     {
       bomId: '1',
       bomName: 'test',
       projectId: '2',
-      projectName: 'project-name'
-    }
+      projectName: 'project-name',
+    },
   ];
-};
+}
 
 const stateServiceStub = MockService(StateService, {
-  selectProject: () => {}
+  selectProject: () => {},
 });
 
 describe('BomNameTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [
-          DxDataGridModule,
-          DxTemplateModule,
-          RouterTestingModule.withRoutes(
-            [{ path: 'bom/1', component: BomCellTemplateComponent }]
-          )],
-        declarations: [BomCellTemplateComponent, WrapperComponent],
-        providers: [
-          { provide: StateService, useFactory: () => stateServiceStub }
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        RouterTestingModule.withRoutes([{ path: 'bom/1', component: BomCellTemplateComponent }]),
+      ],
+      declarations: [BomCellTemplateComponent, WrapperComponent],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -58,15 +48,16 @@ describe('BomNameTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display projectName value', fakeAsync(() => {
+  it('should display projectName value from cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
 
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const projectElement = cellTemplate.querySelector('a') as HTMLAnchorElement;
 
-    expect(cellTemplate.innerText).toEqual('test');
+    expect(projectElement.innerText.trim()).toEqual('test');
     expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
     expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('bomName');
   }));

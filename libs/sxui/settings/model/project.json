@@ -1,0 +1,32 @@
+{
+  "name": "sxui-settings-model",
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/settings/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/sxui/settings/model/**/*.ts",
+          "libs/sxui/settings/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/settings/model/src/test.ts",
+        "tsConfig": "libs/sxui/settings/model/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/settings/model/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxui-settings-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:model"]
+}

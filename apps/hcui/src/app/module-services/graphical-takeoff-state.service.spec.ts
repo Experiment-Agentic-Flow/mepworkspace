@@ -85,6 +85,9 @@ describe('GraphicalTakeoffStateService', () => {
       get featureDevRefactorCustomTakeoff$() {
         return EMPTY;
       },
+      get featureLinkUnlinkAnnotation$() {
+        return of(false);
+      },
     };
 
     const wbsFacadeStub = <any>{
@@ -107,13 +110,21 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
+      isLinkedSuccessfully$: of(false),
+      linkLineItemAnnotation() {},
       startDeleteTakeoff() {},
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
+      get linkErrorInformation$() {
+        return EMPTY;
+      },
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      },
     };
 
-    const notifyDetachedWindowService = <any> {
-      notifyActiveAnnotationsUpdated() { }
+    const notifyDetachedWindowService = <any>{
+      notifyActiveAnnotationsUpdated() {},
     };
 
     TestBed.configureTestingModule({
@@ -132,7 +143,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsStub },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
         { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
-        { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService }
+        { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
       ],
     });
   });
@@ -192,7 +203,7 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('should call notifyDetachedWindowService.notifyActiveAnnotationsUpdated() to notify detached window', () => {
-    const service : GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
     const notifyDetachedWindowService: NotifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
     spyOn(notifyDetachedWindowService, 'notifyActiveAnnotationsUpdated');
 
@@ -636,6 +647,75 @@ describe('GraphicalTakeoffStateService', () => {
 
       const emit = [];
       subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isLinkedSuccessfully$', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      takeoffOrchestratorFacade.isLinkedSuccessfully$ = of(testcase);
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureLinkUnlinkAnnotation$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
+
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureLinkUnlinkAnnotation$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'linkLineItemAnnotation');
+    const linkInformation = {
+      estimateLineItemId: 'eliId1',
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId1',
+      count: 3,
+      length: 0,
+    };
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.linkLineItemAnnotation(linkInformation);
+
+    expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
+  });
+
+  it('should set linkErrorInformation$', () => {
+    const linkErrorInformation = { errorMessage: 'Error message' };
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOnProperty(takeoffOrchestratorFacade, 'linkErrorInformation$').and.returnValue(of(linkErrorInformation));
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.linkErrorInformation$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(linkErrorInformation);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isDeleteTakeoffSuccessfully$', () => {
+      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      spyOnProperty(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(testcase));
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isDeleteTakeoffSuccessfully$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });

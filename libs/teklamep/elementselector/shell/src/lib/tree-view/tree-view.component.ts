@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
@@ -30,7 +30,7 @@ import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { combineLatest } from 'rxjs';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ElementSelectorConfig, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { filter } from 'rxjs/operators';
 
 @Component({
@@ -46,7 +46,8 @@ export class TreeViewComponent implements OnInit {
     private readonly filtersStore: Store<fromESState.FiltersState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
-    private readonly aptrinsicService: AptrinsicService
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly changeDetectorRef: ChangeDetectorRef
   ) {}
 
   showLoadingScreenOnTreeView = false;
@@ -83,23 +84,26 @@ export class TreeViewComponent implements OnInit {
     this.storeEditComponent.pipe(select(fromESState.getInitialPreselectionState)).subscribe((preselectionState) => {
       this.initialPreselection = preselectionState;
     });
-  
 
-    this.storeEditComponent.pipe(
-      select(fromESState.getCommonProperties),
-      filter((commonProperties) => !!commonProperties))
-    .subscribe((commonProperties) => {
-      this.commonProperies = commonProperties;
-      this.editComponent = undefined;
-    });
+    this.storeEditComponent
+      .pipe(
+        select(fromESState.getCommonProperties),
+        filter((commonProperties) => !!commonProperties)
+      )
+      .subscribe((commonProperties) => {
+        this.commonProperies = commonProperties;
+        this.editComponent = undefined;
+      });
 
-    this.storeEditComponent.pipe(
-      select(fromESState.getEditComponent),
-      filter((commonProperties) => !!commonProperties)
-      ).subscribe((editComponent) => {
-      this.editComponent=editComponent;
-      this.commonProperies = undefined;
-    });
+    this.storeEditComponent
+      .pipe(
+        select(fromESState.getEditComponent),
+        filter((commonProperties) => !!commonProperties)
+      )
+      .subscribe((editComponent) => {
+        this.editComponent = editComponent;
+        this.commonProperies = undefined;
+      });
 
     this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {
       // after reading the result from state we must create a deep colone
@@ -110,9 +114,9 @@ export class TreeViewComponent implements OnInit {
         this.sortProductLinesAndSetTags(data);
         this.manufacturers = data.manufacturers;
 
-       if (this.initialPreselection) {
+        if (this.initialPreselection) {
           this.preselectProductLine();
-         } else {
+        } else {
           this.selectedProductLine = this.emptyProductLine;
         }
       }
@@ -136,12 +140,16 @@ export class TreeViewComponent implements OnInit {
 
       // if is edit mode we should show loading till the selectable propertis are loaded only first time
       this.showLoadingScreenOnTreeView =
-        UserConfig.IsEditMode && this.firstSelectablePropsLoad ? selectablePropsLoadingState : treeViewLoadingState;
+        (UserConfig.getPortalConfig<ElementSelectorConfig>()?.isEditMode || UserConfig.IsEditMode) &&
+        this.firstSelectablePropsLoad
+          ? selectablePropsLoadingState
+          : treeViewLoadingState;
 
       // when selectablePropsLoadingState is true first time we should set firstLaodOfComponents on false
       if (selectablePropsLoadingState && this.firstSelectablePropsLoad) {
         this.firstSelectablePropsLoad = false;
       }
+      this.changeDetectorRef.detectChanges();
     });
 
     this.filtersStore.pipe(select(fromESState.getFiltersState)).subscribe((filter) => {
@@ -178,7 +186,6 @@ export class TreeViewComponent implements OnInit {
   preselectProductLine() {
     if (this.commonProperies && Object.keys(this.commonProperies).length) {
       this.selectProductLine(this.commonProperies.manufacturerName, this.commonProperies.productLine);
-
     }
 
     if (this.editComponent) {

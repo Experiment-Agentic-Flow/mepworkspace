@@ -36,12 +36,18 @@ export class LibraryTakeoffSearchConfigFactory {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.isCHLicenseFlag$,
       this.licenseFacade.featureTopazDiscoveryUK$,
+      this.licenseFacade.featureDevTopazDiscoveryNAMech$,
     ]).pipe(
-      switchMap(([industry, isUKLicense, isCHLicense, isTopazUKEnabled]) => {
+      switchMap(([industry, isUKLicense, isCHLicense, isTopazUKEnabled, isTopazDiscoveryNAMechEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
           if (isTopazUKEnabled) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
+            if (industry === DiscriminatorIndustry.Electrical) {
+              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
+            }
+            if (industry === DiscriminatorIndustry.Mechanical) {
+              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
+            }
           } else {
             configs.push(this.luckinsSearchConfigFactory.getSearchConfig(LuckinsComponentProvider.Luckins));
           }
@@ -51,7 +57,12 @@ export class LibraryTakeoffSearchConfigFactory {
           if (industry === DiscriminatorIndustry.Electrical) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
           } else {
-            configs.push(this.buildingDataSearchConfigFactory.getSearchConfig());
+            if (isTopazDiscoveryNAMechEnabled) {
+              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
+
+            } else {
+              configs.push(this.buildingDataSearchConfigFactory.getSearchConfig());
+            }
           }
         }
 

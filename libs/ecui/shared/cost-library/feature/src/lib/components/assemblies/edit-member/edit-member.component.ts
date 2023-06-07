@@ -103,10 +103,7 @@ export class EditMemberComponent implements OnInit, OnDestroy {
         this.attributeWbsTypeIds = [];
       }
       this.estimateAddItemPopup.show();
-      if (!this.itemLogic.focused) {
-          this.itemLogic.focused = true;
-      }
-      
+     
     }
   }
 
@@ -130,10 +127,6 @@ export class EditMemberComponent implements OnInit, OnDestroy {
         this.onFormulaChanged(changes, addEstimateTakeoffItem.id);
       }
       this.itemAdd.emit(addEstimateTakeoffItem);
-      this.itemLogic.focused = false;
-    }
-    else {
-      this.itemLogic.focused = false;
     }
   }
 

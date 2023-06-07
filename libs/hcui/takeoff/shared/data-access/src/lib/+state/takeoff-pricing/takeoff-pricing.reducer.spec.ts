@@ -73,4 +73,16 @@ describe('TakeoffPricingReducer', () => {
       expect(result).toEqual(initialPricingState);
     });
   });
+
+  describe('takeoffPriceAndLaborCalculated', () => {
+    it('should set the calculated price details', () => {
+      const result = takeoffPricingReducer(state, SharedTakeoffAction.takeoffPriceAndLaborCalculated({ labor: 1, laborQuantity: 100, laborTotal: 10, price: 3, priceQuantity: 42, priceTotal: 55 }));
+
+      expect(result).toEqual({ price: 3, priceQuantity: 42, priceTotal: 55 });
+
+      const result2 = takeoffPricingReducer(state, SharedTakeoffAction.takeoffPriceAndLaborCalculated({ labor: 1, laborQuantity: 100, laborTotal: 10, price: 3, priceQuantity: null, priceTotal: 55 }));
+  
+      expect(result2).toEqual({ price: 3, priceQuantity: 1, priceTotal: 55 });
+    });
+  });
 });

@@ -9,6 +9,7 @@ import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
 import { DistributorIntegrationService } from '../services/distributor-integration.service';
+import { ContractorIntegrationService } from '../services/contractor-integration.service';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -19,7 +20,8 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     protected projectsService: ProjectsService,
     protected projectsFacade: SxuiProjectsFacade,
     private bomService: BomService,
-    private distributorIntegrationService: DistributorIntegrationService
+    private distributorIntegrationService: DistributorIntegrationService,
+    private contractorIntegrationService: ContractorIntegrationService
   ) {
     super(actions$, toastService, translocoService, projectsService, projectsFacade);
   }
@@ -74,6 +76,22 @@ export class SxuiProjectsEffects extends ProjectsEffects {
             return of(SxuiProjectsActions.loadBomFailure({ errorMessage: error }));
           })
         );
+      })
+    )
+  );
+
+  loadErpProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.loadErpProjects),
+      switchMap((action) => {
+        return this.contractorIntegrationService.getErpProjects(action.pageNumber, action.pageSize).pipe(
+          map((erpProjects) => {
+            return SxuiProjectsActions.loadErpProjectsSuccess({ erpProjects: erpProjects });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.loadErpProjectsFailure({ errorMessage: error }));
+          })
+        )
       })
     )
   );

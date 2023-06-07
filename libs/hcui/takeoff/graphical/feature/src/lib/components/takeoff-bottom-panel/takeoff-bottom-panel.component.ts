@@ -12,6 +12,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-bottom-panel',
@@ -51,9 +52,8 @@ export class TakeoffBottomPanelComponent {
     stateService.featureDevRefactorCustomTakeoff$
       .pipe(take(1))
       .subscribe(
-        (featureDevRefactorCustomTakeoff) =>
-          (this.featureDevRefactorCustomTakeoff = featureDevRefactorCustomTakeoff)
-    );
+        (featureDevRefactorCustomTakeoff) => (this.featureDevRefactorCustomTakeoff = featureDevRefactorCustomTakeoff)
+      );
   }
 
   @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
@@ -70,7 +70,11 @@ export class TakeoffBottomPanelComponent {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
-  @Output() linkAnnotationChanged = new EventEmitter<boolean>();
+  @Output() linkAnnotationChanged = new EventEmitter<{
+    isOpen: boolean;
+    lineItem: EstimateLineItem;
+    isAnnotationDetailsPanelVisible: boolean;
+  }>();
 
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
@@ -129,8 +133,12 @@ export class TakeoffBottomPanelComponent {
     this.takeoffCancelled.emit();
   }
 
-  onLinkChange(isOpen: boolean) {
-    this.linkAnnotationChanged.emit(isOpen);
+  onLinkChange(linkSnackBarDetails: {
+    isOpen: boolean;
+    lineItem: EstimateLineItem;
+    isAnnotationDetailsPanelVisible: boolean;
+  }) {
+    this.linkAnnotationChanged.emit(linkSnackBarDetails);
   }
 
   get takeoffBottomPanelType() {

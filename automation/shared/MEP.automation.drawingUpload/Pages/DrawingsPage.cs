@@ -107,7 +107,9 @@ namespace MEP.automation.drawingUpload.Pages
     }
 
     public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));
-    public void WaitForUploadedDateTextToBePresent(int pages, string text) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[data-test-row=\"" + pages + "\"][title='" + text + "']"));
+
+    // Changed the default time from one minute to two minutes to give the upload time to complete in case the system is running slower than normal
+    public void WaitForUploadedDateTextToBePresent(int pages, string text) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[data-test-row=\"" + pages + "\"][title='" + text + "']"), Times.TWO_MINUTES);
     #endregion
   }
 }

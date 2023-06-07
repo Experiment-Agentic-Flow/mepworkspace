@@ -22,7 +22,7 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'number',
           name: 'number',
           allowResizing: true,
-          minWidth: 50,
+          minWidth: 100,
           allowSearch: true
         }
       },

@@ -23,4 +23,5 @@ export interface ContentItem {
   availableSizes?: ContentItemSize[];
   unitPrice: number;
   quantity?: number;
+  totalQuantity?: number;
 }

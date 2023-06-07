@@ -126,4 +126,12 @@ describe('ErrorHandlerService', () => {
     const spy = spyOn(service.keyError, 'next').and.callThrough();
     expect(spy).toHaveBeenCalledTimes(0);
   });
+
+  it('show error - invalid error', () => {
+    const spyReset = spyOn(service.resetBehaviourSubject, 'next');
+
+    service.resetErrorsAndWarnings();
+
+    expect(spyReset).toHaveBeenCalledTimes(1);
+  });
 });

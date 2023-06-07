@@ -145,7 +145,7 @@ describe('DetailsComponent', () => {
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).setFilterProperties).toHaveBeenCalledTimes(1);
     expect((component as any).setViewCreationEmitter).toHaveBeenCalledTimes(1);
-    expect(contentBrowserFacade.editEntity$.pipe).toHaveBeenCalledTimes(2);
+    expect(contentBrowserFacade.editEntity$.pipe).toHaveBeenCalledTimes(1);
     expect(UserConfig.resetEditTrimbleId).toHaveBeenCalledTimes(1);
   });
 

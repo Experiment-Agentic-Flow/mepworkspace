@@ -9,7 +9,7 @@ import * as TakeoffSelectors from './shared-takeoff.selectors';
 
 describe('SharedTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
-  
+
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -75,7 +75,7 @@ describe('SharedTakeoffFacade', () => {
 
     it('should NOT continue to emit when takeoff details change', () => {
       const takeofSubject = new BehaviorSubject(<any>{ count: 1, length: 2 });
-      
+
 
       const storeMock = TestBed.inject(MockStore);
       spyOn(storeMock, 'select').and.returnValue(takeofSubject.asObservable());
@@ -144,6 +144,32 @@ describe('SharedTakeoffFacade', () => {
       subject.commitTakeoff();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.commitTakeoff());
+    });
+  });
+
+  describe('updateTakeoffCatalogNumber', () => {
+    it('should dispatch an action to update catalog number', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const catalogNumber ="1234"
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.updateTakeoffCatalogNumber(catalogNumber);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffCatalogNumber({catalogNumber}));
+    });
+  });
+
+  describe('updateTakeoffDescription', () => {
+    it('should dispatch an action to update description', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const description ="desc"
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.updateTakeoffDescription(description);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffDescription({description}));
     });
   });
 });

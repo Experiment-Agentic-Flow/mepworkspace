@@ -8,7 +8,6 @@ namespace hcui_e2e.Pages.ContentSearch
   {
     public ContentSearchPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-
     }
 
     #region By locators
@@ -36,23 +35,36 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("add-search-item");
 
-    #endregion
+    #endregion By locators
 
     #region methods
 
     public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
+
     public void ClickAssemblySourcesDropdownArrow() => ActionsHelper.Click(_byAssemblySources);
+
     public void ClickAuditTrailLink() => ActionsHelper.Click(_byEstimateTakeoffAuditTrail);
+
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
+
     public void ClickColumnPicker() => ActionsHelper.Click(_byColumnPicker);
+
     public void ClickCommitButton() => ActionsHelper.Click(_bySubmitButton);
+
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
+
     public void ClickFavoritesFirstItem() => ActionsHelper.Click(_byFavoritesFirstItem);
+
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesTakeoff);
+
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
+
     public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
+
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
+
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
+
     public void ClickTakeoffButton()
     {
       ActionsHelper.Click(_byTakeoffButton);
@@ -61,16 +73,23 @@ namespace hcui_e2e.Pages.ContentSearch
 
       WaitHelper.WaitUntilElementIsVisible(_bySubmitButton);
     }
+
     public void EnterDataInAssemblySourceSearchTextbox(string searchText) => ActionsHelper.SendKeys(_byAssemblySearchInput, searchText);
+
     public void EnterDataInContentSourceSearchTextbox(string data) => ActionsHelper.SendKeys(_byContentSearchInput, data);
+
     public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
+
     public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
+
     public void EnterDataInQuantityTextbox(string data) => ActionsHelper.SendKeys(_byQuantityTextbox, data);
+
     public void SelectAssemblySource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllAssemblySourcesDisplayed, contentSource);
+
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);
+
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.FIVE_SECONDS);
 
-    #endregion
-
+    #endregion methods
   }
 }

@@ -18,14 +18,8 @@ import { JobTransformationDerivedHeaderModel } from '@hcworkspace/construction-c
       [showBorders]="true"
       >
         <dxo-row-dragging [allowReordering]="true" [onReorder]="onReorderDerivedHeader" [showDragIcons]="true"></dxo-row-dragging>
-        <dxo-scrolling mode="none"></dxo-scrolling>
+        <dxo-scrolling mode="infinite"></dxo-scrolling>
         <dxo-sorting mode="none"></dxo-sorting>
-        <dxi-column
-          [width]="30"
-          caption="#"
-          dataField="id"
-          alignment = "left"
-        ></dxi-column>
         <dxi-column
           [width]="270"
           caption="{{ t('derivedHeader') }}"

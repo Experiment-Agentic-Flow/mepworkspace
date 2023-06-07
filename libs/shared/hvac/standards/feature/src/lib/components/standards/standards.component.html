@@ -2,13 +2,21 @@
   [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="medium">
 
-  <as-split direction="horizontal" unit="pixel" gutterSize="0">
+  <div class="breadcrumb-container">
+    <mep-breadcrumb
+      [breadcrumbList]="breadcrumbs"
+      (itemSelected)="onBreadcrumbSelected($event)">
+    </mep-breadcrumb>
+  </div>
+
+  <as-split direction="horizontal" unit="pixel" gutterSize="0" class="split-container">
     <as-split-area size="284" id="standardsTreeArea">
-      <create-popover-menu 
+      <create-popover-menu
         *ngIf="isAddTreeItemPopoverVisible"
         (onOutsideClick)="isAddTreeItemPopoverVisible=false"
         (onAddStandardClick)="openAddStandardDialog()"
         (onAddPressureClick)="openAddPressureDialog()"
+        [isAddPressureDisabled]="!selectedStandardItem && !selectedPressureClassItem"
         >
       </create-popover-menu>
 
@@ -22,6 +30,7 @@
         [itemsExpr]="'pressureClasses'"
         [width]="284"
         [selectNodesRecursive]="false"
+        [selectionMode]="'single'"
         [animationEnabled]="false"
         (itemClickEvent)="onItemClick($event)"
         (itemCollapsedEvent)="onItemCollapsed($event)"
@@ -31,7 +40,16 @@
     </as-split-area>
 
     <as-split-area size="*">
-      <hvac-standards-standard-properties #standardProperties id="standardProperties" *ngIf="selectedStandardItem; else noSelectedStandard"></hvac-standards-standard-properties>
+      <div class="details-container" *ngIf="selectedStandardItem || selectedPressureClassItem; else noSelectedStandard">
+
+        <div *ngIf="isPressureClassSelected$ | async; else standardSelected">
+          <mep-hvac-standards-pressure-classes id="pressureClasses" #pressureClasses></mep-hvac-standards-pressure-classes>
+        </div>
+        <ng-template #standardSelected>
+          <hvac-standards-standard-properties></hvac-standards-standard-properties>
+        </ng-template>
+
+      </div>
 
       <ng-template #noSelectedStandard>
         <div id="noItemsCardContainer">

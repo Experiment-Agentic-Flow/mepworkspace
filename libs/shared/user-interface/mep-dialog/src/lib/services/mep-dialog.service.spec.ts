@@ -4,6 +4,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { DialogService } from '@ngneat/dialog';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
+  defaultCancelWarningConfirmationDialog,
   defaultDeleteConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
@@ -61,6 +62,7 @@ describe('MepDialogService', () => {
       mepDialogService.customDialog(options);
 
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
         enableClose: false,
         width: options.dialogWidth,
         height: options.dialogHeight,
@@ -84,6 +86,7 @@ describe('MepDialogService', () => {
 
       const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
         enableClose: false,
         width: defaultDeleteConfirmationDialog.dialogWidth,
         height: defaultDeleteConfirmationDialog.dialogHeight,
@@ -107,6 +110,7 @@ describe('MepDialogService', () => {
 
       const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
         enableClose: false,
         width: defaultQuitEditingConfirmationDialog.dialogWidth,
         height: defaultQuitEditingConfirmationDialog.dialogHeight,
@@ -130,6 +134,7 @@ describe('MepDialogService', () => {
 
       const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
         enableClose: false,
         width: defaultQuitCreatingConfirmationDialog.dialogWidth,
         height: defaultQuitCreatingConfirmationDialog.dialogHeight,
@@ -140,6 +145,30 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitCreatingConfirmationDialog.isCloseDisabled,
+        },
+      });
+    });
+  });
+
+  describe('cancelWarningConfirmation', () => {
+    it('should call open on the dialog service with specific defaults', () => {
+      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+
+      mepDialogService.cancelWarningConfirmation();
+
+      const translationKey = `${featureScopeName}.`;
+      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
+        enableClose: false,
+        width: defaultCancelWarningConfirmationDialog.dialogWidth,
+        height: defaultCancelWarningConfirmationDialog.dialogHeight,
+        minHeight: defaultCancelWarningConfirmationDialog.dialogMinHeight,
+        data: {
+          title: translationKey + defaultCancelWarningConfirmationDialog.title,
+          message: translationKey + defaultCancelWarningConfirmationDialog.message,
+          primaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.primaryButtonText,
+          secondaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.secondaryButtonText,
+          isCloseButtonDisabled: defaultCancelWarningConfirmationDialog.isCloseDisabled,
         },
       });
     });

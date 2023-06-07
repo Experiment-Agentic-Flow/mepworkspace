@@ -17,4 +17,5 @@ export const ROUTE_PATHS = {
   INVALID_LICENSE: 'invalidLicense',
   SET_PROJECT: 'set-project',
   ATTACHMENTS: 'attachments',
+  MANAGE_PROJECT: 'manage-project'
 };

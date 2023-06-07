@@ -1,5 +1,5 @@
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   initialState as sharedProjectsInitialState,
   ProjectsState,
@@ -16,6 +16,7 @@ export interface SxuiProjectsState extends ProjectsState {
   boms: BomModel[];
   bom: BomModel;
   selectedBom: BomModel;
+  erpProjects: Paginated<ErpProjectResponse>;
 }
 
 export interface ProjectsPartialState {
@@ -28,6 +29,7 @@ export const initialState: SxuiProjectsState = {
   boms: [],
   bom: undefined,
   selectedBom: undefined,
+  erpProjects: undefined
 };
 
 const projectsReducer = createReducer(
@@ -63,6 +65,11 @@ const projectsReducer = createReducer(
   })),
   on(SxuiProjectsActions.loadErpRegistrationsSuccess, (state) => ({
     ...state
+  })),
+  on(SxuiProjectsActions.loadErpProjects, (state) => ({ ...state, erpProjects: undefined })),
+  on(SxuiProjectsActions.loadErpProjectsSuccess, (state, action) => ({
+    ...state,
+    erpProjects: action.erpProjects
   }))
 );
 
@@ -74,6 +81,7 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     boms: state.boms,
     bom: state.bom,
     selectedBom: state.selectedBom,
+    erpProjects: state.erpProjects
   };
   return projectsReducer(sxuiProjectState, action);
 };

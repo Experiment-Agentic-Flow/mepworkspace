@@ -5,10 +5,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxListModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
-
 import { TranslocoModule } from '@ngneat/transloco';
 
-import { DialogModule } from '@ngneat/dialog';
 
 @NgModule({
   imports: [
@@ -20,7 +18,6 @@ import { DialogModule } from '@ngneat/dialog';
     TranslocoModule,
     NgSelectModule,
     SharedUserInterfaceDirectivesModule,
-    DialogModule.forRoot(),
   ],
   exports: [MepBreadcrumbComponent],
   declarations: [MepBreadcrumbComponent],

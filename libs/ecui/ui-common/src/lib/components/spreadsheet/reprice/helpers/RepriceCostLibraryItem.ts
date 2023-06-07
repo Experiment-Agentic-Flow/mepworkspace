@@ -317,7 +317,6 @@ export class RepriceCostLibraryItem {
       newValue = 0;
     }
     if (oldValue !== newValue) {
-      this.itemRepriced = true;
       this.createJsonPatch(propertyName, newValue, clItemUpdateCostType, estimateItemCostTypeId);
     }
   }
@@ -461,7 +460,7 @@ export class RepriceCostLibraryItem {
       if (costTypeToUpdate && costTypeToUpdate.costTypeId) {
         ////update existing cost type
         result = { costTypeCode: estimateItemCostTypeCode, costItem: item.costs[estimateItemCostTypeCode] };
-      } else if ((estimateItemCostType && (costCenterAvailable || isClWithNoCostCenter)) || (costTypeToUpdate && costTypeToUpdate?.costTypeId.trim().length === 0)) {
+      } else if ((estimateItemCostType && (costCenterAvailable || isClWithNoCostCenter)) || (costTypeToUpdate && costTypeToUpdate?.costTypeId?.trim().length === 0)) {
         //// Add new cost Type
         this.addCostType(estimateItemCostType?.costTypeId, costLibrary?.costCenters);
         result = { costTypeCode: estimateItemCostTypeCode, costItem: item.costs[costTypeCodeToUpdate] };
@@ -496,7 +495,10 @@ export class RepriceCostLibraryItem {
   }
 
   createJsonPatch(fieldName: string, newValue: any, clItemUpdateCostType: { costTypeCode: string; costItem: CostDto }, estimateItemCostTypeId: string) {
-    this.itemPatches.replace("costs." + clItemUpdateCostType?.costTypeCode + '.' + fieldName, newValue);
+    if (clItemUpdateCostType) {
+      this.itemRepriced = true;
+      this.itemPatches.replace("costs." + clItemUpdateCostType?.costTypeCode + '.' + fieldName, newValue);
+    }
 
     if (clItemUpdateCostType && clItemUpdateCostType?.costItem) {
       if (!clItemUpdateCostType.costItem.costTypeId) {

@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, isNumber } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
+import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 
 describe('TakeoffItemGridConfig', () => {
   beforeEach(() => {
@@ -16,12 +17,58 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   it('should provide the columns to the grid', () => {
-    const dataFields = ['itemDescription', 'itemType'];
+    const dataFields = [
+      'itemDescription',
+      'itemType',
+      'count',
+      'length',
+      'width',
+      'height',
+      'netVolume',
+      'grossVolume',
+      'bottomSurfaceArea',
+      'topSurfaceArea',
+      'endsSurfaceArea',
+      'netReferenceSideSurfaceArea',
+      'netOppositeReferenceSideSurfaceArea',
+      'referenceSideOpeningSurfaceArea',
+      'oppositeReferenceSideOpeningSurfaceArea',
+      'perimeter',
+      'edgePerimeter',
+      'netBottomSurfaceArea',
+      'netTopSurfaceArea',
+      'edgeSurfaceArea',
+      'holeCount',
+      'holePerimeter',
+      'holeSurfaceArea',
+      'referenceSideSurfaceArea',
+      'oppositeReferenceSideSurfaceArea',
+      'verticalSurfaceArea',
+      'elementSurfaceArea',
+      'surfaceArea',
+      'floorSurfaceArea',
+      'treadSurfaceArea',
+      'sideSurfaceArea',
+      'verticalMullions',
+      'horizontalMullions',
+    ];
     const config = TestBed.inject(TakeoffItemGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+  it('should get quantity values for the item types', () => {
+    const config = TestBed.inject(TakeoffItemGridConfig);
+    let itemtypes = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
+    itemtypes.forEach((itemType) => {
+      if (isNumber(itemType)) {
+        let columns = [];
+        columns = config.getValues(itemType);
+        expect(columns.length).toBeGreaterThan(0);
+      }
     });
   });
 });

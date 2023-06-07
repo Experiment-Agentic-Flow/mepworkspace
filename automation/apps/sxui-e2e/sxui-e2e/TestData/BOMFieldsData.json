@@ -1,0 +1,9 @@
+[
+  {
+    "BOMItemRequiredQuantity": "2345",
+    "BOMItemExpectedNumberOfOrders": "1",
+    "BOMItemLesserQuantity": "2295",
+    "BOMItemGreaterQuantity": "2445",
+    "BOMItemLesserExpectedOutstandingQuantity": "50"
+  }
+]
