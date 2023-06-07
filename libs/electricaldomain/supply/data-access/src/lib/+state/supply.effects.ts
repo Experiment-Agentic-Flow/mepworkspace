@@ -6,7 +6,7 @@ import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operator
 
 import * as SupplyActions from './supply.actions';
 import {ApplyResponse, SupplyEntity, GetFaultLevelsRequest} from './supply.models';
-import { FaultLevels, FaultLevelsResponse, OptionsWrapper, TnEarthingSettings, TnEarthingSettingsOptions } from '../../../../../common/data-access/src/lib/common.models';
+import { FaultLevels, FaultLevelsResponse, OptionsWrapper, TnEarthingSettings, TnEarthingSettingsOptions, TnFaultLevelRequest } from '../../../../../common/data-access/src/lib/common.models';
 import { isThreePhase, isTnSystemEarthing } from '../../../../../common/data-access/src/lib/common.functions';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
@@ -345,9 +345,17 @@ this.actions$.pipe(
 calcFaultLevelByTnSupplySystem$ = createEffect(() =>
 this.actions$.pipe(
   ofType(SupplyActions.calcFaultLevelByTnSupply),
+  withLatestFrom(this.supplyFacade.fetchedSupply$),
   switchMap(
-    action => {
-      return this.supplyService.getFaultLevelsByTnSupply(action.tnFaultLevelRequest).pipe(
+    ([action, supply]) => {
+
+      let faulLevelRequest : TnFaultLevelRequest = {
+        phase : supply!.phase!,
+        phaseNominalVoltage : isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!,
+        tnEarthingSettings : supply!.tnEarthingSettings!
+      };
+
+      return this.supplyService.getFaultLevelsByTnSupply(faulLevelRequest).pipe(
         map(
           (response: FaultLevelsResponse) => SupplyActions.calcFaultLevelByTnSupplySuccess({faultLevelResponse: response})
         ),

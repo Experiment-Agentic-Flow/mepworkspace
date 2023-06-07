@@ -80,3 +80,5 @@
     </div>
     <label>NOTE: Calculated values are only valid for supplies up to 100A.</label>
 </ng-template>
+<br />
+<button type="button" (click)="calcFaultLevelBySupplyParams()" [disabled]="!isApplyFLFromSupplyParams()">Apply</button>

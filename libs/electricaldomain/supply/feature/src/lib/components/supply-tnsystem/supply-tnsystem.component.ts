@@ -1,7 +1,8 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { TnEarthingSettings, TnEarthingSettingsOptions, TnEarthingSupply, SelectionOptions,  SelectionOption, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { SupplyEntity, SupplyOptions, fetchTnEarthingSettingsOptions, setTnEarthingSettings } from '@hcworkspace/electricaldomain/supply/data-access';
+import { SupplyEntity, setTnEarthingSettings, calcFaultLevelByTnSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
   selector: 'mep-supply-tnsystem',
@@ -16,6 +17,9 @@ export class SupplyTnsystemComponent implements OnInit {
   @Input() tnEarthingSettings: TnEarthingSettings | undefined
   @Input() tnEarthingSettingsOptions: TnEarthingSettingsOptions | undefined;
   @Input() phase: Phase | undefined;
+  @Input() isValidPhase: boolean | undefined;
+  @Input() isValid1pVoltage: boolean | undefined;
+  @Input() isValid3pVoltage: boolean | undefined;
 
   Phase = Phase;
   earthingSupply = TnEarthingSupply;
@@ -71,5 +75,19 @@ export class SupplyTnsystemComponent implements OnInit {
 
   getEarthingModeOption(mode: TnEarthingSupply): SelectionOption<TnEarthingSupply>{
     return this.tnEarthingSettingsOptions!.earthingSupply.availableOptions.find(obj => obj.value == mode)!;
+  }
+
+  isApplyFLFromSupplyParams(): boolean{
+    var isApplyBtnValid = this.isValidPhase! && this.isValid1pVoltage!
+
+    if(isThreePhase(this.phase!)){
+      isApplyBtnValid = isApplyBtnValid && this.isValid3pVoltage!;
+    }
+
+    return isApplyBtnValid;
+  }
+
+  calcFaultLevelBySupplyParams(): void {
+    this.store.dispatch(calcFaultLevelByTnSupply());
   }
 }

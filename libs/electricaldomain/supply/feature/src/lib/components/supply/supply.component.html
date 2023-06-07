@@ -73,11 +73,12 @@
           <mep-supply-tnsystem
             [tnEarthingSettings]="supply.tnEarthingSettings"
             [tnEarthingSettingsOptions]="tnEarthingSettingsOptions"
-            [phase]="supply.phase">
+            [phase]="supply.phase"
+            [isValidPhase]="isValidPhase"
+            [isValid1pVoltage]="isValid1pVoltage"
+            [isValid3pVoltage]="isValid3pVoltage">
           </mep-supply-tnsystem>
         </div>
-        <br />
-        <button type="button" (click)="calcFaultLevelBySupplyParams()" [disabled]="!isApplyFLFromSupplyParams()">Apply</button>
       </div>
       <br>
       <mep-supply-fault-levels

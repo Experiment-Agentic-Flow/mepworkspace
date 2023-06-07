@@ -374,7 +374,7 @@ on(SupplyActions.setProtectiveEquipotentialBonding,(state, {protectiveEquipotent
 
     on(SupplyActions.fetchTnEarthingSettingsOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
 
-    on(SupplyActions.calcFaultLevelByTnSupply, (state, {tnFaultLevelRequest}) => ({...state, loaded: false, error: null}) ),
+    on(SupplyActions.calcFaultLevelByTnSupply, (state) => ({...state, loaded: false, error: null}) ),
 
     on(SupplyActions.calcFaultLevelByTnSupplySuccess,(state, {faultLevelResponse}) =>({...state, 
       loaded: true, 

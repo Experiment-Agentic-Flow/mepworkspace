@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { SupplyEntity, SupplyFacade, ViewSupply, calcFaultLevelByTnSupply, initializeSupply, updateSupply} from '@hcworkspace/electricaldomain/supply/data-access';
+import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply} from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, VoltageDropMode, FaultLevelOptions, TnEarthingSettingsOptions, TnFaultLevelRequest } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, FaultLevelOptions, TnEarthingSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -124,27 +124,5 @@ export class SupplyComponent implements OnInit {
     }
 
     return isFormValid;
-  }
-
-  isApplyFLFromSupplyParams(): boolean{
-    var isApplyBtnValid = this.isValidPhase && this.isValid1pVoltage
-
-    if(isThreePhase(this.supply.phase!)){
-      isApplyBtnValid = isApplyBtnValid && this.isValid3pVoltage;
-    }
-
-    return isApplyBtnValid;
-  }
-
-  calcFaultLevelBySupplyParams(): void {
-    if(this.supply.systemEarthing == SystemEarthing.Tn){
-        var faulLevelRequest : TnFaultLevelRequest = {
-          phase : this.supply.phase!,
-          phaseNominalVoltage : isThreePhase(this.supply.phase!) ? this.supply.nominalThreePhaseVoltage! : this.supply.nominalSinglePhaseVoltage!,
-          tnEarthingSettings : this.supply.tnEarthingSettings!
-        };
-
-        this.store.dispatch(calcFaultLevelByTnSupply({tnFaultLevelRequest: faulLevelRequest!}));
-      }
   }
 }
