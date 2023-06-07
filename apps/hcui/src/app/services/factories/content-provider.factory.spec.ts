@@ -10,7 +10,9 @@ import {
   AssembliesContentProviderWithDrillDown,
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
+  WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
   WorkbenchAssembliesMechanicalContentProvider,
+  WorkbenchAssembliesMechanicalContentProviderWithCategorySearch,
   BuildingDataContentProvider,
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
@@ -51,6 +53,7 @@ describe('ContentProviderFactory ', () => {
       featureDevRefactorTakeoff$: of(false),
       featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
       license$: of(),
+      featureDevWorkbenchDrilldowns$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
@@ -68,7 +71,9 @@ describe('ContentProviderFactory ', () => {
     const assembliesContentProvider = {};
     const assembliesContentProviderWithDrillDown = {};
     const workbenchAssembliesElectricalContentProvider = {};
+    const workbenchAssembliesElectricalContentProviderWithCategorySearch = {};
     const workbenchAssembliesMechanicalContentProvider = {};
+    const workbenchAssembliesMechanicalContentProviderWithCategorySearch = {};
     const estimateFacade = {
       selectedEstimate$: of(<any>{}),
     };
@@ -110,6 +115,14 @@ describe('ContentProviderFactory ', () => {
         {
           provide: WorkbenchAssembliesMechanicalContentProvider,
           useFactory: () => workbenchAssembliesMechanicalContentProvider,
+        },
+        {
+          provide: WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
+          useFactory: () => workbenchAssembliesElectricalContentProviderWithCategorySearch,
+        },
+        {
+          provide: WorkbenchAssembliesMechanicalContentProviderWithCategorySearch,
+          useFactory: () => workbenchAssembliesMechanicalContentProviderWithCategorySearch,
         },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
@@ -187,11 +200,13 @@ describe('ContentProviderFactory ', () => {
       expect(assembliesProviders).toEqual([assembliesContentProvider, workbenchAssembliesElectricalContentProvider]);
     });
 
-    it('should return both of the assemblies content providers if customer has Workbench access and NA Electrical with drilldown', () => {
+    it('should return both of the assemblies content providers if customer has Workbench access with category search and NA Electrical with drilldown', () => {
       const assembliesContentProviderWithDrillDown = TestBed.inject(AssembliesContentProviderWithDrillDown);
       assembliesContentProviderWithDrillDown.providerKey = Catalog.Assemblies;
-      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
-      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProviderWithCategorySearch = TestBed.inject(
+        WorkbenchAssembliesElectricalContentProviderWithCategorySearch
+      );
+      workbenchAssembliesElectricalContentProviderWithCategorySearch.providerKey = Catalog.AssemblyLibrary;
 
       const trimbleLicense = {
         features: [FEA_MEP_CRAFTTABLE],
@@ -206,6 +221,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(true);
       licenseFacade.license$ = of(trimbleLicense);
       licenseFacade.featureFlagData$ = of({ TruEst_AssembliesDrilldowns: true } as FeatureToggleData);
+      licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
@@ -216,7 +232,7 @@ describe('ContentProviderFactory ', () => {
 
       expect(assembliesProviders).toEqual([
         assembliesContentProviderWithDrillDown,
-        workbenchAssembliesElectricalContentProvider,
+        workbenchAssembliesElectricalContentProviderWithCategorySearch,
       ]);
     });
 
@@ -312,6 +328,44 @@ describe('ContentProviderFactory ', () => {
         subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
         expect(assembliesProviders).toEqual([workbenchAssembliesProvider]);
+      });
+    });
+
+    [
+      { estimateIndustry: DiscriminatorIndustry.Electrical },
+      { estimateIndustry: DiscriminatorIndustry.Mechanical },
+    ].forEach((testCase) => {
+      it('should return Workbench assemblies content provider with category search if customer have access to Workbench and is UK region', () => {
+        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+        assembliesContentProvider.providerKey = Catalog.Assemblies;
+        const workbenchAssembliesProviderWithCategory =
+          testCase.estimateIndustry === DiscriminatorIndustry.Electrical
+            ? TestBed.inject(WorkbenchAssembliesElectricalContentProviderWithCategorySearch)
+            : TestBed.inject(WorkbenchAssembliesMechanicalContentProviderWithCategorySearch);
+        workbenchAssembliesProviderWithCategory.providerKey = Catalog.AssemblyLibrary;
+
+        const trimbleLicense = {
+          features: [FEA_MEP_CRAFTTABLE],
+        } as TrimbleLicense;
+
+        const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+
+        applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
+        licenseFacade.featureCraftTableAssembly$ = of(true);
+        licenseFacade.license$ = of(trimbleLicense);
+        licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
+        estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
+        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+
+        const subject = TestBed.inject(ContentProviderFactory);
+
+        let assembliesProviders;
+        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+
+        expect(assembliesProviders).toEqual([workbenchAssembliesProviderWithCategory]);
       });
     });
 
@@ -1045,7 +1099,7 @@ describe('ContentProviderFactory ', () => {
 
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
-      
+
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
@@ -1104,7 +1158,7 @@ describe('ContentProviderFactory ', () => {
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
 
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
-      discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent
+      discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
       const subject = TestBed.inject(ContentProviderFactory);
 
       let providers;

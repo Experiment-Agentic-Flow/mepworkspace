@@ -35,6 +35,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
     featureDevRefactorTakeoff$: of(false),
     featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
     license$: of(),
+    featureDevWorkbenchDrilldowns$: of(false),
   };
   const appSettingsFacadeStub = {
     applicationSettings$: of(<any>{}),
@@ -84,7 +85,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(WorkbenchAssembliesProvider.Electrical)
+        .withArgs(WorkbenchAssembliesProvider.Electrical, false)
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const trimbleLicense = {
@@ -126,7 +127,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(WorkbenchAssembliesProvider.Electrical)
+        .withArgs(WorkbenchAssembliesProvider.Electrical, false)
         .and.returnValue(of(workbenchAssembliesSearchConfig));
       const trimbleLicense = {
         features: [FEA_MEP_CRAFTTABLE],
@@ -167,7 +168,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(WorkbenchAssembliesProvider.Electrical)
+        .withArgs(WorkbenchAssembliesProvider.Electrical, false)
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const trimbleLicense = {
@@ -200,7 +201,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       { estimateIndustry: DiscriminatorIndustry.Electrical },
       { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
-      it('should return Workbench assemblies content provider if customer have access to Workbench and is UK region', () => {
+      it('should return Workbench assemblies content provider with category search enabled if customer have access to Workbench and is UK region', () => {
         const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
         const topazAssembliesSearchConfig = {
           providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
@@ -216,7 +217,8 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
           .withArgs(
             testCase.estimateIndustry === DiscriminatorIndustry.Electrical
               ? WorkbenchAssembliesProvider.Electrical
-              : WorkbenchAssembliesProvider.Mechanical
+              : WorkbenchAssembliesProvider.Mechanical,
+            true
           )
           .and.returnValue(of(workbenchAssembliesSearchConfig));
 
@@ -231,6 +233,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(true);
+        licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
         licenseFacade.license$ = of(trimbleLicense);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
         spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
@@ -267,7 +270,8 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
           .withArgs(
             testCase.estimateIndustry === DiscriminatorIndustry.Electrical
               ? WorkbenchAssembliesProvider.Electrical
-              : WorkbenchAssembliesProvider.Mechanical
+              : WorkbenchAssembliesProvider.Mechanical,
+            false
           )
           .and.returnValue(of(workbenchAssembliesSearchConfig));
 

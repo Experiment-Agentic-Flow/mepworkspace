@@ -33,9 +33,10 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
       this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.license$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
+      this.licenseFacade.featureDevWorkbenchDrilldowns$
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      switchMap(([customerRegion, isCraftTableAssembliesEnabled, license, selectedEstimate]) => {
+      switchMap(([customerRegion, isCraftTableAssembliesEnabled, license, selectedEstimate, isWorkbenchDrilldownEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [
           this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)),
         ];
@@ -44,7 +45,8 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
             customerRegion,
             isCraftTableAssembliesEnabled,
             license.features,
-            selectedEstimate.industry
+            selectedEstimate.industry,
+            isWorkbenchDrilldownEnabled
           )
         );
 
@@ -58,7 +60,8 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     customerRegion: string,
     isCraftTableAssembliesEnabled: boolean,
     licenseFeatures: string[],
-    estimateIndustry: DiscriminatorIndustry
+    estimateIndustry: DiscriminatorIndustry,
+    isWorkbenchDrilldownEnabled: boolean,
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
     const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
@@ -72,11 +75,11 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     ) {
       if (estimateIndustry === DiscriminatorIndustry.Electrical) {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical)
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical, isWorkbenchDrilldownEnabled)
         );
       } else {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Mechanical)
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, isWorkbenchDrilldownEnabled)
         );
       }
     }

@@ -15,18 +15,20 @@ import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search
 
 export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
+  paginationMode: 'client' | 'server' = 'server';
+  filterCategoriesSupported = false;
+  keywordSearchSupported = true;
+  resultsFilteringSupported = false;
+  categorySearchLevel: 'leaf' | 'all' = 'all';
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
-    private rootFolderPath: string
-  ) {}
-
-  paginationMode: 'client' | 'server' = 'server';
-  filterCategoriesSupported = true;
-  keywordSearchSupported = true;
-  resultsFilteringSupported = false;
-  categorySearchLevel: 'leaf' | 'all' = 'all';
+    private rootFolderPath: string,
+    private categorySearchEnabled: boolean
+  ) {
+    this.filterCategoriesSupported = this.categorySearchEnabled;
+  }
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     let result: Observable<AssemblyLibrarySearchResponse>;
