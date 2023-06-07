@@ -104,10 +104,8 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
-      subject.getSearchConfigs();
-
       let assembliesProviderConfigs;
-      subject.assembliesContentSearchProvidersConfigs$.subscribe(
+      subject.getSearchConfigs().subscribe(
         (providerConfigs) => (assembliesProviderConfigs = providerConfigs)
       );
 
