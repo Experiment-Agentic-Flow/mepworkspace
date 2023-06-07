@@ -26,6 +26,10 @@
     "showNever": "Nie anzeigen",
     "showAlways": "Immer anzeigen"
   },
+  "canvasMaximumZoomSettings": {
+    "maximumZoomLevel": "Maximale Zoomstufe",
+    "maximumZoomLevelWarning": "Eine Erhöhung der Zoomstufen kann die Ladezeiten verlängern und die Leistung verringern."
+  },
   "polarSettings": {
     "polarSettings": "Polar-Einstellungen",
     "polarAngles": "Polarwinkel",

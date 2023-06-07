@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
@@ -6,6 +6,7 @@ import { createEditingOptions } from 'libs/shared/user-interface/mep-grid/src/li
 import { Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-labor',
@@ -17,16 +18,32 @@ import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-
 })
 export class TakeoffLaborComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
+  @Input() laborColumnCaption: string = null;
+  @Input() showLaborQuantity: boolean = true;
   unsubscribe$ = new Subject();
   
   constructor(
     private takeoffLaborFacade: TakeoffLaborFacade,
     private columnDefinitions: TakeoffLaborGridColumnDefinition,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
+    if(this.laborColumnCaption) {
+      this.columnDefinitions.labor.caption = `${this.laborColumnCaption} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`
+    }
+
+    const columnsList = this.showLaborQuantity ?
+      [this.columnDefinitions.labor, this.columnDefinitions.laborQuantity, this.columnDefinitions.laborTotal] :
+      [this.columnDefinitions.labor, this.columnDefinitions.laborTotal];
+
+    if(!this.showLaborQuantity) {
+      this.columnDefinitions.labor.width = "50%";
+      this.columnDefinitions.laborTotal.width = "50%";
+    }
+
     this.gridOptions = createGridOptions({
-      columns: [this.columnDefinitions.labor, this.columnDefinitions.laborQuantity, this.columnDefinitions.laborTotal],
+      columns: columnsList,
       dataSource: new DataSource({
         load: (options) => {
           return this.takeoffLaborFacade.takeoffLabor$.pipe(

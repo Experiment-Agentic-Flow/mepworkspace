@@ -21,6 +21,8 @@ import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pric
 export class TakeoffPricingComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   @Input() currency: string;
+  @Input() priceColumnCaption: string = null;
+  @Input() showPriceQuantity: boolean = true;
   unsubscribe$ = new Subject();
   
   constructor(
@@ -30,12 +32,21 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.columnDefinitions.price.caption = `${this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.price')}  (${getCurrencySymbol(this.currency,'narrow')})`;
+    this.columnDefinitions.price.caption = `${this.priceColumnCaption ?? this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.price')}  (${getCurrencySymbol(this.currency,'narrow')})`;
     this.columnDefinitions.priceQuantity.caption = this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.priceUnit');
     this.columnDefinitions.priceTotal.caption = `${this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.totalPrice')}  (${getCurrencySymbol(this.currency,'narrow')})`;
 
+    const columnsList = this.showPriceQuantity ?
+      [this.columnDefinitions.price, this.columnDefinitions.priceQuantity, this.columnDefinitions.priceTotal] :
+      [this.columnDefinitions.price, this.columnDefinitions.priceTotal];
+
+    if(!this.showPriceQuantity) {
+      this.columnDefinitions.price.width = "50%";
+      this.columnDefinitions.priceTotal.width = "50%";
+    }
+
     this.gridOptions = createGridOptions({
-      columns: [this.columnDefinitions.price, this.columnDefinitions.priceQuantity, this.columnDefinitions.priceTotal],
+      columns: columnsList,
       dataSource: new DataSource({
         load: (options) => {
           return this.takeoffPricingFacade.takeoffPricing$.pipe(

@@ -68,6 +68,14 @@ export class AnnotationObjectInfo {
     }
   }
 
+  canGroupBeLinkedWithEstimating(
+    annotationGroup: AnnotationGroup,
+    estimatingGroupType: string
+  ): boolean {
+    // is enough to pass the first annotaion from the group because all the annotations from a group have the same groupType
+    return this.canBeLinkedWithEstimating(annotationGroup.annotations[0], estimatingGroupType);
+  }
+
   isMultiPageRun(obj: AnnotationGroup) {
     return obj?.multiPageId ? true : false;
   }

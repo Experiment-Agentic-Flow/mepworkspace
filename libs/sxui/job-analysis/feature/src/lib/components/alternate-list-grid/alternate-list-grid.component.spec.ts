@@ -4,12 +4,14 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
+import { MEPDialogOptions, MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { Subject, of } from 'rxjs';
 
 describe('AlternateListGridComponent', () => {
   let component: AlternateListGridComponent;
   let fixture: ComponentFixture<AlternateListGridComponent>;
   const routerStub = MockService(Router);
-  const mockDate = [
+  const mockData = [
     {
       jobId: "4232132321",
       id: 1001,
@@ -24,13 +26,13 @@ describe('AlternateListGridComponent', () => {
       parentResponseManufacturer: "ArlingtonIndustries",
       resManufacturerCatalogCode: "SG38",
       description: "1/8 Saddle Grip",
-      price: "$54.84",
+      price: 14,
       uom: "M",
       matchStatus: "Main Price",
       parentMatchStatus: "Main Price",
       responseStatus: "Alternate Match",
       parentResponseStatus: "Alternate Match",
-      altItems: []
+      altItems: [],
     },
     {
       jobId: "4232132322",
@@ -46,7 +48,7 @@ describe('AlternateListGridComponent', () => {
       parentResponseManufacturer: "ARIndustries",
       resManufacturerCatalogCode: "DG28",
       description: "3/8 Saddle Grip",
-      price: "$54.84",
+      price: 14,
       uom: "N",
       matchStatus: "Main Price",
       parentMatchStatus: "Main Price",
@@ -66,16 +68,16 @@ describe('AlternateListGridComponent', () => {
           parentResponseManufacturer: "ARIndustries",
           resManufacturerCatalogCode: "SG38",
           description: "1/8 Saddle Grip",
-          price: "$54.84",
+          price: 14,
           uom: "M",
           matchStatus: "",
           parentMatchStatus: "Main Price",
           responseStatus: "",
           parentResponseStatus: "Matched by Manufacturer Data",
-          alternateSource: "Trimble"
-        }
-      ]
-    }
+          alternateSource: "Trimble",
+        },
+      ],
+    },
   ];
   const selectionChangeMockData = [
     {
@@ -94,70 +96,73 @@ describe('AlternateListGridComponent', () => {
             parentResponseManufacturer: "ARIndustries",
             resManufacturerCatalogCode: "SG38",
             description: "1/8 Saddle Grip",
-            price: "$54.84",
+            price: 14,
             uom: "M",
             matchStatus: "",
             parentMatchStatus: "Main Price",
             responseStatus: "",
             parentResponseStatus: "Matched by Manufacturer Data",
-            alternateSource: "Trimble"
-          }
-        ]
+            alternateSource: "Trimble",
+          },
+        ],
       },
-      expectedValue: false
+      expectedValue: false,
     },
     {
       event: {
-        selectedRowsData: []
+        selectedRowsData: [],
       },
-      expectedValue: true
-    }
+      expectedValue: true,
+    },
   ];
-  const alternateListMockData = [{
-    jobId: "4232132321",
-    id: 1002,
-    qty: 2315,
-    reqUpc: 113,
-    reqManufacturer: "Industry-2",
-    parentRequestManufacturer: "Industry-2",
-    reqManufacturerCatalogCode: "CD",
-    alt: 5,
-    resUpc: 12346,
-    resManufacturer: "ARIndustries",
-    parentResponseManufacturer: "ARIndustries",
-    resManufacturerCatalogCode: "DG28",
-    description: "3/8 Saddle Grip",
-    price: "$54.84",
-    uom: "N",
-    matchStatus: "Main Price",
-    parentMatchStatus: "Main Price",
-    responseStatus: "Matched by Manufacturer Data",
-    parentResponseStatus: "Matched by Manufacturer Data",
-    altItems: [
-      {
-        id: 21,
-        qty: null,
-        reqUpc: null,
-        reqManufacturer: "",
-        parentRequestManufacturer: "Industry-2",
-        reqManufacturerCatalogCode: "",
-        alt: null,
-        resUpc: 12345,
-        resManufacturer: "ArlingtonIndustries 21",
-        parentResponseManufacturer: "ARIndustries",
-        resManufacturerCatalogCode: "SG38",
-        description: "1/8 Saddle Grip",
-        price: "$54.84",
-        uom: "M",
-        matchStatus: "",
-        parentMatchStatus: "Main Price",
-        responseStatus: "",
-        parentResponseStatus: "Matched by Manufacturer Data",
-        alternateSource: "Trimble"
-      }
-    ]
-  }
-  ]
+  const alternateListMockData = [
+    {
+      jobId: "4232132321",
+      id: 1002,
+      qty: 2315,
+      reqUpc: 113,
+      reqManufacturer: "Industry-2",
+      parentRequestManufacturer: "Industry-2",
+      reqManufacturerCatalogCode: "CD",
+      alt: 5,
+      resUpc: 12346,
+      resManufacturer: "ARIndustries",
+      parentResponseManufacturer: "ARIndustries",
+      resManufacturerCatalogCode: "DG28",
+      description: "3/8 Saddle Grip",
+      price: 14,
+      uom: "N",
+      matchStatus: "Main Price",
+      parentMatchStatus: "Main Price",
+      responseStatus: "Matched by Manufacturer Data",
+      parentResponseStatus: "Matched by Manufacturer Data",
+      altItems: [
+        {
+          id: 21,
+          qty: null,
+          reqUpc: null,
+          reqManufacturer: "",
+          parentRequestManufacturer: "Industry-2",
+          reqManufacturerCatalogCode: "",
+          alt: null,
+          resUpc: 12345,
+          resManufacturer: "ArlingtonIndustries 21",
+          parentResponseManufacturer: "ARIndustries",
+          resManufacturerCatalogCode: "SG38",
+          description: "1/8 Saddle Grip",
+          price: 14,
+          uom: "M",
+          matchStatus: "",
+          parentMatchStatus: "Main Price",
+          responseStatus: "",
+          parentResponseStatus: "Matched by Manufacturer Data",
+          alternateSource: "Trimble",
+        },
+      ],
+    },
+  ];
+  let dialogConfirmation: Subject<boolean>;
+  let dialogService: MepDialogService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -165,35 +170,40 @@ describe('AlternateListGridComponent', () => {
       declarations: [AlternateListGridComponent],
       providers: [
         { provide: Router, useFactory: () => routerStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-    })
-      .compileComponents();
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AlternateListGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+      dialogConfirmation = new Subject<boolean>();
+      dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
- 
+
   describe('onAddItemClick', () => {
     it('should redirect to add alternate items view', () => {
       fixture = TestBed.createComponent(AlternateListGridComponent);
-    component = fixture.componentInstance; 
-    component.jobRequestDetailsData = mockDate[0];
-    fixture.detectChanges();
-    const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
-    component.onAddItemClick();
-    expect(router.navigate).toHaveBeenCalledWith(['/jobAnalysis/priceRequestDetails/addAlternateItem'], {
-      state: {
-        data: mockDate[0],
-      },
+      component = fixture.componentInstance;
+      component.jobRequestDetailsData = mockData[0];
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      component.onAddItemClick();
+      expect(router.navigate).toHaveBeenCalledWith(['/jobAnalysis/priceRequestDetails/addAlternateItem'], {
+        state: {
+          data: mockData[0],
+        },
+      });
     });
-    });
-  })
+  });
 
   describe('getAlternateItemsCountText', () => {
     it('should get Alternate Items Count value as 0 Items Found', () => {
@@ -201,10 +211,10 @@ describe('AlternateListGridComponent', () => {
       fixture = TestBed.createComponent(AlternateListGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.jobRequestDetailsData = mockDate[0]
+      component.jobRequestDetailsData = mockData[0];
       spyOn(component, 'getAlternateItemsCountText').and.callThrough();
       const result = component.getAlternateItemsCountText();
-      expect(result).toEqual("0 en.jobAnalysis.jobAnalysisListGrid.itemsFound");
+      expect(result).toEqual('0 en.jobAnalysis.jobAnalysisListGrid.itemsFound');
     });
 
     it('should get Alternate Items Count value as 1 Items', () => {
@@ -212,19 +222,19 @@ describe('AlternateListGridComponent', () => {
       fixture = TestBed.createComponent(AlternateListGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.jobRequestDetailsData = alternateListMockData[0]
+      component.jobRequestDetailsData = alternateListMockData[0];
       spyOn(component, 'getAlternateItemsCountText').and.callThrough();
       const result = component.getAlternateItemsCountText();
-      expect(result).toEqual("1 en.jobAnalysis.jobAnalysisListGrid.items");
+      expect(result).toEqual('1 en.jobAnalysis.jobAnalysisListGrid.items');
     });
-  })
+  });
 
   describe('onConfirmDelete', () => {
     it(`should delete selected alternate Items`, () => {
       const fixture = TestBed.createComponent(AlternateListGridComponent);
       const component = fixture.componentInstance;
-      component.jobRequestDetailsData = mockDate[1]
-      component.selectedAlternateItems = [mockDate[1].altItems[0]]
+      component.jobRequestDetailsData = mockData[1];
+      component.selectedAlternateItems = [mockData[1].altItems[0]];
 
       component.onConfirmDelete();
     });
@@ -238,28 +248,28 @@ describe('AlternateListGridComponent', () => {
         fixture.detectChanges();
         const result = component.onSelectionChanged(testData.event);
         expect(component.disableDeleteIcon).toEqual(testData.expectedValue);
-      })
-    })
-  })
+      });
+    });
+  });
 
   describe('onDeleteIconClick', () => {
     it(`should show the delete alternates confirmation popup`, () => {
       const fixture = TestBed.createComponent(AlternateListGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      component.jobRequestDetailsData = mockData[1];
+      component.selectedAlternateItems = [mockData[1].altItems[0]];
       component.onDeleteIconClick();
-      expect(component.showConfirmationPopUp).toBeTrue();
+      expect(dialogService.customDialog).toHaveBeenCalledWith({
+        title: `en.${component.translationBaseSelector}.deleteAlternatesTitle`,
+        message: `en.${component.translationBaseSelector}.deleteAlternateConfirmationText`,
+        primaryButtonText: `en.${component.translationBaseSelector}.yesDelete`,
+        secondaryButtonText: `en.${component.translationBaseSelector}.cancel`,
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
     });
   });
-
-  describe('onConfirmationPopUpClose', () => {
-    it(`should close the delete alternates confirmation popup`, () => {
-      const fixture = TestBed.createComponent(AlternateListGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.onConfirmationPopUpClose();
-      expect(component.showConfirmationPopUp).toBeFalse();
-    });
-  });
-
 });

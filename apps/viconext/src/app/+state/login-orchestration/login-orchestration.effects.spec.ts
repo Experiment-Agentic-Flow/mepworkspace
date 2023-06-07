@@ -62,6 +62,6 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.setToken$).toBeObservable(actions$ as any);
     expect(httpClientGetSpy).toHaveBeenCalled();
-    expect(routerSpy).toHaveBeenCalledWith(['']);
+    expect(routerSpy).toHaveBeenCalledWith(['graphical-takeoff']);
   });
 });

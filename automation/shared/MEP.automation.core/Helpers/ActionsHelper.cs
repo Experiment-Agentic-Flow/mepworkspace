@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
@@ -321,9 +322,18 @@ namespace MEP.automation.core.Helpers
       _actions.MoveToElement(elementName).Perform();
     }
 
-    public string ReturnAttributeValue(By locator, string attributeName, double maxWaitMs = Times.MINUTE)
+    public string ReturnAttributeValue(By locator, string attributeName, int? index = null, double maxWaitMs = Times.MINUTE)
     {
-      var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      IWebElement element;
+
+      if (index.HasValue)
+      {
+        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
+      }
+      else
+      {
+        element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      }
       return element.GetAttribute(attributeName);
     }
 
@@ -429,6 +439,17 @@ namespace MEP.automation.core.Helpers
         element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       }
       return element.Text;
+    }
+
+    public List<string> ReturnAttributeValueFromACollectionOfWebElements(By locator, string attributeName, double maxWaitMs = Times.MINUTE)
+    {
+      List<string> list = new List<string>();
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      foreach (var ele in elements)
+      {
+        list.Add(ele.GetAttribute(attributeName));
+      }
+      return list;
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]

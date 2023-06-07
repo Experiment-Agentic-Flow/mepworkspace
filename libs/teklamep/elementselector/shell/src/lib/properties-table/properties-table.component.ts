@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
+import { Component, OnInit, ViewChildren, QueryList, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { DxListComponent } from 'devextreme-angular/ui/list';
@@ -64,7 +64,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly contentService: ContentService,
     private readonly utilService: util.UtilsService,
-    private readonly translate: TranslocoService
+    private readonly translate: TranslocoService,
+    private readonly changeDetectorRef: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -92,6 +93,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       if (Object.keys(this.selectableProperties).length > 0) {
         this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
       }
+      this.changeDetectorRef.detectChanges();
     });
 
     this.storeSelectableProperties

@@ -18,6 +18,7 @@ using Xunit;
 using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.LinkedLength.MultiPage;
 using MEP.automation.drawingUpload.Pages;
+using System.Threading;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
 {
@@ -25,7 +26,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
   class MultiPageLinkedLengthFeatureSteps
   {
     //Drawing Data
-    CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+    CanvasDrawings canvasDrawingPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
 
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
@@ -90,8 +91,14 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     [Given(@"the estimator uploads a multi page drawing and sets (.*) scale")]
     public void GivenTheEstimatorUploadsAMultiPageDrawingAndSetsScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAnyDrawing(canvasDrawings.fourPageDrawing, FileExtension.Pdf);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded("4Page");
+      _drawingsHelper.UploadAnyDrawings(new List<(string fileName, FileExtension)>
+      {
+        (canvasDrawingPages.multiPageDrawing1, FileExtension.Png),
+        (canvasDrawingPages.multiPageDrawing2, FileExtension.Png),
+        (canvasDrawingPages.multiPageDrawing3, FileExtension.Png),
+        (canvasDrawingPages.multiPageDrawing4, FileExtension.Png),
+      });
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded("MultiPageDrawings");
 
       switch (unitOfMeasure)
       {
@@ -147,12 +154,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       };
 
       _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("settings");
       _settingsStyleHelper.CreateNewStyleWithParameters();
       _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("drawings");
       _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
       _canvasLayerHelper.SelectLayerByNameFromDropdown();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();

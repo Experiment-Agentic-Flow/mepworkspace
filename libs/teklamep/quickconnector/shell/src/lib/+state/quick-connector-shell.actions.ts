@@ -47,6 +47,13 @@ export const loadDescriptionsSuccess = createAction(
   props<{ solutionsWithDescription: NodeSolution[] }>()
 );
 
+/**
+ * Load descriptions success
+ */
+export const refreshState = createAction(
+  '[Solutions list] Refresh state'
+);
+
 /** Show retrieving solutions loading screen Action */
 export const retrievingSolutionsShowLoadingScreen = createAction(
   'Show retrieving solutions loading succes',

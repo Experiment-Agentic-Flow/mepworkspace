@@ -2,7 +2,7 @@ import { BomCellTemplateComponent } from './../templates/bom-cell-template.compo
 import { PurchaseOrderCellTemplateComponent } from './../templates/purchase-order-cell-template.component';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { OrderStatusCellTemplateComponent } from '../templates/order-status-cell-template.components';
 import { OrderProjectNameCellTemplateComponent } from '../templates/order-project-name-cell-template.component';
 import { OrderErpSyncStatusCellTemplateComponent } from '../templates/order-erp-sync-status-cell-template.component';
@@ -19,7 +19,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.po#`),
       dataField: 'number',
       name: 'number',
-      minWidth: 50,
+      minWidth: 100,
       allowSearch: true,
       customCellTemplate: {
         templateName: 'purchaseOrderTemplate',
@@ -44,7 +44,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.projectName`),
       dataField: 'projectName',
       name: 'projectName',
-      customCellTemplate : {
+      customCellTemplate: {
         templateName: 'projectNameTemplate',
         component: OrderProjectNameCellTemplateComponent
       },
@@ -113,7 +113,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.erpSyncStatus`),
       dataField: 'erpSyncStatus',
       name: 'erpSyncStatus',
-      customCellTemplate : {
+      customCellTemplate: {
         templateName: 'erpSyncStatusTemplate',
         component: OrderErpSyncStatusCellTemplateComponent
       },
@@ -127,7 +127,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
       dataField: 'status',
       name: 'status',
-      customCellTemplate : {
+      customCellTemplate: {
         templateName: 'statusTemplate',
         component: OrderStatusCellTemplateComponent
       },

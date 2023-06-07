@@ -144,6 +144,10 @@ export class CustomItemGridColumnDefinition {
   }
 
   private validateItemDescriptionUnique(event) {
+    if (event.data.itemDescription === '') {
+      return Promise.resolve(true);
+    }
+
     return this.estimateItemService
       .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
       .pipe(map((result) => !result))

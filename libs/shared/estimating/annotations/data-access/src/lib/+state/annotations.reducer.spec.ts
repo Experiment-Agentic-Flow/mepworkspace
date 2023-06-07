@@ -2784,6 +2784,57 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('linkAnnotationSuccess', () => {
+    it('should update the annotationGroups with linkedAnnotationGroup on linkAnnotationSuccess', () => {
+      const state = {
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [
+              { takeoffId: undefined },
+              { takeoffId: '999' },
+            ],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: 'count',
+          },
+          {
+            id: '222',
+            annotations: [
+              { takeoffId: '123456' },
+              { takeoffId: '999' },
+            ],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ]
+      } as AnnotationsState;
+
+      const linkedAnnotationGroup = {
+        id: '111',
+        estimateLineItemId: '999',
+        annotations: [
+          { takeoffId: '999' },
+          { takeoffId: '999' },
+        ],
+      };
+
+      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup.estimateLineItemId, linkedAnnotationGroup.id);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.annotationGroups[0].estimateLineItemId).toEqual(linkedAnnotationGroup.estimateLineItemId);
+      result.annotationGroups[0].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
+      });
+      expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
+      expect(result.annotationGroups[1].annotations[0].takeoffId).toEqual('123456');
+      expect(result.annotationGroups[1].annotations[1].takeoffId).toEqual('999');
+    });
+  });
+
   /** Freezes given object and nested objects (useful in testing immutability). */
   function deepFreeze<T>(obj: T) {
     Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));

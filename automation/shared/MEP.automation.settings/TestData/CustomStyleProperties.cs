@@ -3,6 +3,7 @@ namespace MEP.automation.settings.TestData
   class CustomStyleProperties
   {
     public string highlighterWidth { get; set; }
+    public string industry { get; set; }
     public string linePattern { get; set; }
     public string pointSize { get; set; }
     public string pointText { get; set; }

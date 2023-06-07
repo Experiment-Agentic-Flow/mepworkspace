@@ -20,7 +20,7 @@ namespace MEP.automation.drawingUpload.Helper
     public DrawingsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _actionsHelper = new ActionsHelper(_webDriverManager); ;
+      _actionsHelper = new ActionsHelper(_webDriverManager);
       _drawingsPage = new DrawingsPage(webDriverManager);
       _waitHelper = new WaitHelper(webDriverManager); 
     }
@@ -48,11 +48,11 @@ namespace MEP.automation.drawingUpload.Helper
           break;
 
         case "AutoCountDrawings":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
+          _drawingsPage.WaitForUploadedDateTextToBePresent(1, uploadedDate);
           break;
 
-        case "4Page":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(3, uploadedDate);
+        case "MultiPageDrawings":
+          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
           break;
 
         default:

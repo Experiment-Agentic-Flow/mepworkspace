@@ -13,7 +13,7 @@ export class DrawingsWorksheet {
   ) { }
   
   export(workbook: Workbook, drawingList: Drawing[], estimate: Estimate): Worksheet {
-    const worksheet: Worksheet = workbook.getWorksheet(this.translocoService.translate('estimateExport.drawings.drawingsSheet'));
+    const worksheet: Worksheet = workbook.getWorksheet('Drawings');
 
     //get drawing information for estimate export
     const drawingsData = this.getDrawingData(drawingList);
@@ -39,6 +39,7 @@ export class DrawingsWorksheet {
     worksheet.getColumn('A').width = nameColumnWidth;
     worksheet.getColumn('B').width = dateColumnWidth;
 
+    worksheet.name = this.translocoService.translate('estimateExport.drawings.drawingsSheet');
     return worksheet;
   }
 

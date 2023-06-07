@@ -1,17 +1,17 @@
 <div id="customItemsTakeoffContainer" class="h-100">
   Custom Items Takeoff Container
-  <mep-custom-items-grid
+  <mep-custom-item-takeoff-grid
     [dataSource]="itemsDataSource"
     [deselectRow]="shouldDeselectRow"
     [gridStoreKey]="gridStoreKey"
     (takeoffSelectedCustomItem)="onTakeoffContentSelected($event)"
     (createCustomItem)="onCreateCustomItem()"
-  ></mep-custom-items-grid>
+  ></mep-custom-item-takeoff-grid>
 
   <div *ngIf="isDisplayTakeoffCustomItemPanel$ | async">
-    <mep-custom-items-takeoff-panel></mep-custom-items-takeoff-panel>
+    <mep-custom-items-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled" data-test="customItemTakeoffPanel"></mep-custom-items-takeoff-panel>
   </div>
   <div *ngIf="isDisplayCreateCustomItemPanel$ | async">
-    <mep-create-custom-item-panel> </mep-create-custom-item-panel>
+    <mep-create-custom-item-panel  [isAutoFittingsEnabled]="isAutoFittingsEnabled"> </mep-create-custom-item-panel>
   </div>
 </div>

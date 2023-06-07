@@ -1,9 +1,9 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorService, TakeoffCalculatorMessageKey, GraphicalTakeoffUtils, AnnotationsChange, PassesChange } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorService, TakeoffCalculatorMessageKey, GraphicalTakeoffUtils, AnnotationsChange, PassesChange, AddEstimateItemFromTakeoffCalculator } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { BaseModalData, BsComponentModalComponent, BsSimpleModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -43,11 +43,11 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   showInputConsoleMessages = true;
 
   estimate: Estimate;  
-  showOnlyTakeoffCalc = false;
-  showItemPicker = false;
+  //showOnlyTakeoffCalc = false;
+  showItemPicker = true;
+  disableItemPicker = false;
 
   variableKey = 'variable';
-  itemLogic: TextInputLogic = new TextInputLogic();
   showAddItemScreen: boolean;
   parentTabId: string;
   estimateItemsList: EstimateItem[];
@@ -90,9 +90,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     });
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
+      //console.log("EcuiTakeoffCalculatorComponent.multiWindowService:" + value.event);
       if (value.event === "estimateItemSelected") {
-        this.showOnlyTakeoffCalc = true;
-        this.showItemPicker = false;
+        //this.showOnlyTakeoffCalc = true;
+        //this.showItemPicker = false;
         this.keepAnnotationSelected = false;
         this.parentTabId = value.senderId;
 
@@ -125,6 +126,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
       });    
     }
   }
+
 
   ngOnDestroy(): void {
     this.stateService.clearSelectedAnnotationGroup();
@@ -213,10 +215,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
       this.showAddItemScreen = true;
 
       this.estimateAddItemPopup.show();
-      if (!this.itemLogic.focused) {
-        this.itemLogic.focused = true;
-      }
-
     }
   }
 
@@ -228,35 +226,32 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
 
     if (type === "ok") {
       const addEstimateTakeoffItems = event[0] as AddEstimateTakeoffItem[];
-      this.addEstimateTakeoffItem = addEstimateTakeoffItems[0];
-      this.itemLogic.value = this.addEstimateTakeoffItem.description;
-      this.itemLogic.focused = false;
-      this.selectedEstimateItem = this.addEstimateTakeoffItem.toEstimateItem(this.estimate);
-    }
-    else {
-      this.itemLogic.focused = false;
-    }
-  }
+      const added = new AddEstimateItemFromTakeoffCalculator(addEstimateTakeoffItems[0].costLibraryId, addEstimateTakeoffItems[0].id, addEstimateTakeoffItems[0].costCenterId);
+      this.estimateItemAddInProgress = true;
 
-  get toolTipItem() {
-    return this.itemLogic.hasValue ? this.itemLogic.value : "";
+      if ( ! this.parentTabId) {
+        const estimate = JSON.parse(localStorage.getItem("estimate"));
+        this.parentTabId = localStorage.getItem(estimate?.id + "-parentTabId");      
+      }
+
+      this.multiWindowService.sendMessage(this.parentTabId, "AddNewEstimateItem", added);
+    }
   }
 
   // TODO: DineshDanDiscuss
-  addEstimateItem(isLinked: boolean) {
-    this.keepAnnotationSelected = isLinked;
-    if (this.showItemPicker && isLinked) {
-      this.showItemPicker = false;
-      this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', { "costLibraryItemId": this.addEstimateTakeoffItem.id, "costLibraryId": this.addEstimateTakeoffItem.costLibraryId, "costCenterId": this.addEstimateTakeoffItem.costCenterId });
-      this.estimateItemAddInProgress = true;
-    }
-  }
+  // addEstimateItem(isLinked: boolean) {
+  //   this.keepAnnotationSelected = isLinked;
+  //   if (this.showItemPicker && isLinked) {
+  //     this.showItemPicker = false;
+  //     this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', { costLibraryItemId: this.addEstimateTakeoffItem.id, costLibraryId: this.addEstimateTakeoffItem.costLibraryId, costCenterId: this.addEstimateTakeoffItem.costCenterId });
+  //     this.estimateItemAddInProgress = true;
+  //   }
+  // }
 
   onEmptyEstimateItemSelected(value?: Message) {
     this.selectedEstimateItem = undefined;
-    this.showItemPicker = true;
+    //this.showItemPicker = true;
 
-    this.itemLogic = new TextInputLogic();
     if (value) {
       this.estimate = value.data;
       this.parentTabId = value.senderId;

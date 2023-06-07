@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { FSObject } from 'trimble-connect-sdk';
 
 import { ProjectsConfig } from './../config/projectsConfig';
 
@@ -47,6 +48,12 @@ export class ProjectsService {
 
   deleteProject(projectId: string) {
     return this.httpClient.delete<any>(`${this.projectConfig.connectURI}/projects/${projectId}`);
+  }
+
+  getFilesAndFolders(projectId: string) {
+    return this.httpClient.get<{ items: FSObject[] }>(
+      `${this.projectConfig.connectURI}/files/fs/snapshot?projectId=${projectId}`
+    );
   }
 
   getUsersConnectLicenses() {

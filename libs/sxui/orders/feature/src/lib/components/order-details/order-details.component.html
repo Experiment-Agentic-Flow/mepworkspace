@@ -43,7 +43,7 @@
               <div id="bomName" class="order-field-value">{{ order.bomName }}</div>
             </div>
 
-            <div class="fx-flex-19 order-details-column" #erpJobCode>
+            <div class="fx-flex-19 order-details-column" #tooltipTarget>
               <label
                 class="theme-input-label"
                 [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
@@ -51,13 +51,10 @@
               >
                 {{ t('erpJobCode') }}
               </label>
-              <div id="erpJobCode" class="order-field-value">{{selectedProject?.procurement?.erpJobCode}}&nbsp;</div>
+              <div id="erpJobCode" class="order-field-value">{{ erpJobCode }}&nbsp;</div>
 
-
-              <dx-tooltip [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                <p>
-                  {{ t('orderItems.enterErpJobCodeOnProjectPage') }}
-                </p>
+              <dx-tooltip [target]="tooltipTarget" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                {{ t('orderItems.enterErpJobCodeOnProjectPage') }}
               </dx-tooltip>
 
               <label
@@ -166,7 +163,7 @@
               <label
                 class="theme-input-label margin-bottom-8"
                 data-test-label="contact-email"
-                [class.theme-input-required-asterisk]="orderForm.get('isEmailToSupplier').value"
+                [class.theme-input-required-asterisk]="contactEmailHasValue()"
               >
                 {{ t('contactEmail') }}
               </label>
@@ -220,7 +217,7 @@
                 <label
                   class="theme-input-label margin-bottom-8"
                   data-test-label="required-date"
-                  [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
+                  [class.theme-input-required-asterisk]="isRequiredByDateMissing()"
                 >
                   {{ t('requiredDate') }}
                 </label>
@@ -249,6 +246,11 @@
                   data-test-error="required-date"
                 >
                   {{ t('requiredByDateWarning') }}
+                </label>
+
+                <label *ngIf="requiredByDateIsNotInFuture()"
+                   class="theme-input-error-message" data-test-error="required-future-date">
+                  {{ t('requiredByDateFutureDateWarning') }}
                 </label>
               </div>
 

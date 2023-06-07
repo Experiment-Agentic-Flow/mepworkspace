@@ -2,8 +2,11 @@
   {
     // Drawings
     "singlePageDrawing": "SinglePage",
-    "fourPageDrawing": "4Page",
-    "autoCountDrawingPage1": "AutoCountDrawingPage1",
-    "autoCountDrawingPage2": "AutoCountDrawingPage2"
+    "multiPageDrawing1": "MultiPageDrawing1",
+    "multiPageDrawing2": "MultiPageDrawing2",
+    "multiPageDrawing3": "MultiPageDrawing3",
+    "multiPageDrawing4": "MultiPageDrawing4",
+    "autoCountDrawing1": "AutoCountDrawing1",
+    "autoCountDrawing2": "AutoCountDrawing2"
   }
 ]
