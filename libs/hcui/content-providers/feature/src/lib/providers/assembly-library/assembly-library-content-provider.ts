@@ -115,7 +115,9 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
         return item;
       }),
       catchError((error) => {
-        this.toastService.error('error getting details');
+        this.toastService.error('', 'toastError', 5000, [
+            this.translocoService.translate('takeoff.assemblyLibraryUnavailable'),
+        ]);
         return throwError(error);
       })
     );
