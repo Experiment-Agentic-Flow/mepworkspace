@@ -28,7 +28,9 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
       const subject = TestBed.inject(QuantityTakeoffPanelFacade);
       let isQuantityTakeoffPanelOpen;
-      subject.isQuantityTakeoffPanelOpen$.subscribe((takeoffPanelOpen) => (isQuantityTakeoffPanelOpen = takeoffPanelOpen));
+      subject.isQuantityTakeoffPanelOpen$.subscribe(
+        (takeoffPanelOpen) => (isQuantityTakeoffPanelOpen = takeoffPanelOpen)
+      );
 
       expect(isQuantityTakeoffPanelOpen).toEqual(true);
     });
@@ -56,9 +58,8 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffPanelAction.quantityTakeoffPanelCommitted());
     });
-
   });
-  
+
   describe('quantityTakeoffPanelCancelled', () => {
     it('should dispatch takeoff panel cancelled action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -69,7 +70,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled());
     });
-  });  
+  });
 
   describe('quantityTakeoffPanelClosed', () => {
     it('should dispatch takeoff panel closed action', () => {
@@ -81,7 +82,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffPanelAction.quantityTakeoffPanelClosed());
     });
-  });  
+  });
 
   describe('quantityTakeoffPanelDestroyed', () => {
     it('should dispatch takeoff panel destroyed action', () => {
@@ -93,6 +94,5 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffPanelAction.quantityTakeoffPanelDestroyed());
     });
-  });  
-  
+  });
 });

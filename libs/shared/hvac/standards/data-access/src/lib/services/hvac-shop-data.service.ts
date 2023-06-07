@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
@@ -33,7 +33,7 @@ export class HvacShopDataService {
     const dimensions: Dimension[] = [];
     this.pressureClasses.forEach(pressureClass => {
       dims.forEach(dimension => {
-        Object.values(Shape).forEach(shape => {
+        for (const shape of Object.values(Shape)) {
           dimensions.push({
             dimensionId: this.getUuid(),
             pressureClassId: pressureClass.pressureClassId,
@@ -41,7 +41,7 @@ export class HvacShopDataService {
             gauge: 16,
             shape: shape as Shape
           });
-        });
+        };
       });
     });
     return dimensions;
@@ -80,8 +80,8 @@ export class HvacShopDataService {
     return this.getMockStandards().find(standard => standard.standardId === standardId);
   }
 
-  getMockDimensions(pressureClassId, shape): Dimension[] {
-    return this.dimensions.filter(dimension => dimension.pressureClassId === pressureClassId && dimension.shape === shape);
+  getMockDimensions(pressureClassId): Dimension[] {
+    return this.dimensions.filter(dimension => dimension.pressureClassId === pressureClassId);
   }
 
   getMockPressureClass(pressureClassId): PressureClass {
@@ -108,6 +108,7 @@ export class HvacShopDataService {
     const newStandard = {
       ...createRequest,
       standardId: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
+      pressureClasses: []
     } as Standard;
 
     this.standards.push(newStandard);
@@ -244,12 +245,12 @@ export class HvacShopDataService {
     );
   }
 
-  getDimensions(pressureClassId: string, shape: Shape): Observable<Dimension[]> {
+  getDimensions(pressureClassId: string): Observable<Dimension[]> {
     this.debugLogger('getDimensions start', arguments);
     // TODO - should we use a request object to do it this way?
     //return this.httpClient.get<Dimension[]>(`${this.config.hvacShopDataURI}/dimensions/${pressureClassId}`);
 
-    const availableDimensions: Dimension[] = this.getMockDimensions(pressureClassId, shape);
+    const availableDimensions: Dimension[] = this.getMockDimensions(pressureClassId);
 
     return of(availableDimensions).pipe(
       delay(1500),
@@ -288,6 +289,33 @@ export class HvacShopDataService {
       concatMap(dimension => {
         this.debugLogger('Dimension edited:', dimension);
         return of(dimension);
+      })
+    );
+  }
+
+  createPressureClass(request: CreatePressureClassRequest): Observable<PressureClass> {
+    this.debugLogger('createPressureClass start', arguments);
+    //return this.httpClient.post<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses`, request);
+
+    const newPressureClass = {
+      ...request,
+      pressureClassId: this.getUuid(),
+    } as PressureClass;
+
+    this.pressureClasses.push(newPressureClass);
+    this.standards.find(standard => standard.standardId === request.standardId).pressureClasses.push(
+      // we need to remove the standardId because the tree breaks if there are duplicate ids
+      {
+        pressureClassId: newPressureClass.pressureClassId,
+        name: newPressureClass.name,
+      }
+    );
+
+    return of(newPressureClass).pipe(
+      delay(1500),
+      concatMap(pressureClass => {
+        this.debugLogger('PressureClass added:', newPressureClass);
+        return of(pressureClass);
       })
     );
   }

@@ -31,10 +31,22 @@ describe('EstimateDetailsAndTotalsSection', () => {
         },
         finalPricing: <any>{
           footerProjectTotal: 215.65,
+          materialPricing: {
+            total: 10.00,
+          },
+          laborPricing: {
+            total: 10.00,
+          },
           rentalEquipmentPricing: {
             total: 20.15,
             subtotal: 15.0,
             adjustment: 0.115,
+          },
+          generalExpensePricing: {
+            total: 10.00,
+          },
+          subContractorsPricing: {
+            total: 10.00,
           },
         },
       };
@@ -66,6 +78,8 @@ describe('EstimateDetailsAndTotalsSection', () => {
           translatedHeader: 'en.estimateExport.finalPricing.measurementUnits',
           removableRowForRegion: ['UK', 'CH'],
         },
+        globalFinalMarkupsAndTotal: { translatedHeader: 'en.estimateExport.finalPricing.globalFinalMarkupsAndTotal' },
+        projectSubTotal: { cellValue: '60.15', translatedHeader: 'en.estimateExport.finalPricing.projectSubTotal ($):' },
         totalLabourHours: { cellValue: '20.000', translatedHeader: 'en.estimateExport.finalPricing.totalDirectLabourHours' },
         projectTotal: { cellValue: '215.65', translatedHeader: 'en.estimateExport.finalPricing.projectTotal ($):' },
       });

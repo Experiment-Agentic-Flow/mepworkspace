@@ -216,7 +216,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadDimensions),
       switchMap((action) => {
-        return this.hvacShopDataService.getDimensions(action.pressureClassId, action.shape).pipe(
+        return this.hvacShopDataService.getDimensions(action.pressureClassId).pipe(
           map((dimensions) => {
             return hvacStandardsActions.loadDimensionsSuccess({ dimensions });
           }),
@@ -242,6 +242,24 @@ export class HvacStandardsEffects {
             const innerError = this.createErrorMessage('hvacStandards.dimensions.editDimensionError', error);
             this.showErrorNotification(innerError);
             return of(hvacStandardsActions.editDimensionFailure({ payload: innerError }));
+          })
+        )
+      )
+    )
+  );
+
+  createPressureClass$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.createPressureClass),
+      switchMap((action) =>
+        this.hvacShopDataService.createPressureClass(action.request).pipe(
+          map((pressureClass) => {
+            return hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.pressureClasses.createPressureClassError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.createPressureClassFailure({ payload: innerError }));
           })
         )
       )
