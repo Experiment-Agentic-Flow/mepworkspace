@@ -169,11 +169,11 @@ export class NewStyleComponent implements OnInit {
       symbolPointId: [],
       linePattern: [this.style?.linePattern ?? null, [Validators.required]],
       pointSize: [this.style?.pointSize ?? 10, [Validators.required, Validators.min(1), Validators.max(200)]],
-      strokeWidth: [this.style?.strokeWidth ?? 7, [Validators.required, Validators.min(1), Validators.max(50)]],
+      strokeWidth: [this.style?.strokeWidth ?? 7, [Validators.required, Validators.min(0.1), Validators.max(50)]],
       pointText: [this.style?.pointText ?? ''],
       highlighterWidth: [
         this.style?.highlighterWidth ?? 20,
-        [Validators.required, Validators.min(1), Validators.max(50)],
+        [Validators.required, Validators.min(0.1), Validators.max(50)],
       ],
       transparency: [this.style?.transparency ?? 0, [Validators.required, Validators.min(0), Validators.max(80)]],
       lineColor: [this.style?.lineColor ?? '#002D5B', Validators.required],
