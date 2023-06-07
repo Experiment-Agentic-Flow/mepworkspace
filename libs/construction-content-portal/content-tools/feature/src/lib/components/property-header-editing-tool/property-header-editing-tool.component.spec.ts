@@ -11,7 +11,7 @@ describe('PropertyHeaderEditingToolComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule, 
+        TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
       declarations: [ PropertyHeaderEditingToolComponent ],
@@ -67,8 +67,8 @@ describe('PropertyHeaderEditingToolComponent', () => {
   });
 
   it('should change status when cell is edited', () => {
-    let event = { 
-      data: { 
+    let event = {
+      data: {
         changes : [
          { key: { status : ApprovalStatusEnum.PendingApproval} }
         ]
@@ -85,16 +85,51 @@ describe('PropertyHeaderEditingToolComponent', () => {
     expect(component.newHeaderPopupFlag).toBeTruthy();
   });
 
-  it('should submit new header property', () => {
-    spyOn(component, 'onSubmitNewPropertyHeaderValue').and.callThrough();
-    component.onSubmitNewPropertyHeaderValue();
-    expect(component.onSubmitNewPropertyHeaderValue).toHaveBeenCalled();
-  });
-
   it('should close the new property header popup', () => {
     spyOn(component, 'onAddNewPropertyHeaderValueDialogClose').and.callThrough();
     component.onAddNewPropertyHeaderValueDialogClose();
     expect(component.newHeaderPopupFlag).toBeFalsy();
+  });
+
+  describe('submit new header property', () => {
+    const cases = [
+      {
+        name: "Product"
+      },
+      {
+        name: "New Product Name"
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should submit new header property`, () => {
+        spyOn(component, 'onSubmitNewPropertyHeaderValue').and.callThrough();
+        component.newPropertyHeaderValue =  testData.name;
+        component.onSubmitNewPropertyHeaderValue();
+        expect(component.onSubmitNewPropertyHeaderValue).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('edit icon disable behaviour', () => {
+    const cases = [
+      {
+        data: { event : { row: { data: { status: ApprovalStatusEnum.PendingApproval } } } },
+        expected: true
+      },
+      {
+        data: { event : { row: { data: { status: ApprovalStatusEnum.Approved } } } },
+        expected: false
+      }
+    ]
+
+    cases.forEach(c=>{
+      it('should view/hide edit icon', () => {
+        spyOn(component, 'isEditIconDisabled').and.callThrough();
+        const result = component.isEditIconDisabled(c.data.event);
+        expect(result).toEqual(c.expected);
+      });
+    });
   });
 
 });

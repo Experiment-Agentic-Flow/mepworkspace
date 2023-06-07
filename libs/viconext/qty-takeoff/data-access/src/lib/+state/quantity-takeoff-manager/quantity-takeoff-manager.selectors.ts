@@ -10,3 +10,8 @@ export const getQuantityTakeoffManagerState = createSelector(
 export const getSelectedRowItem = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) => state.selectedRowTakeoffItem);
 
 export const getUpdatedItemType = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) => state.updatedItemType);
+
+export const getTakeoffManagerLoaded = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isTakeoffManagerLoaded
+);
