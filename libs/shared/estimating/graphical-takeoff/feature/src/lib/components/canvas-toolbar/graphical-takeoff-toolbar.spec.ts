@@ -95,7 +95,7 @@ describe('GraphicalTakeoffToolbar', () => {
 
     activeCanvasService = MockService(ActiveCanvasService, {
       annotationMode: new BehaviorSubject(MODES.select),
-      activeTool$: new BehaviorSubject(''),
+      activeToolName$: new BehaviorSubject(''),
       polarMode$: EMPTY,
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
@@ -132,10 +132,10 @@ describe('GraphicalTakeoffToolbar', () => {
 
     expect(annotationTool.state).toBeFalsy();
 
-    activeCanvasService.activeTool$.next('drawLine');
+    activeCanvasService.activeToolName$.next('drawLine');
     expect(annotationTool.state).toBeTruthy();
 
-    activeCanvasService.activeTool$.next('otherTool');
+    activeCanvasService.activeToolName$.next('otherTool');
     expect(annotationTool.state).toBeFalsy();
   });
 

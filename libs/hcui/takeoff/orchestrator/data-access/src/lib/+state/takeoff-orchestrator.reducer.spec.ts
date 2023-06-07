@@ -29,7 +29,7 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.takeoffErrorInformation).toBe(takeoffErrorInformation);
   });
 
-  it('should set unlinkInformation when unlinkLineItemAnnotationSuccess()', () => {
+  it('should set unlinkInformation and unlinkErrorInformation when unlinkLineItemAnnotationSuccess()', () => {
     const unlinkInformation = { success: true, estimateLineItemId: 'estimateLineItemId' };
     const action = TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
       unlinkInformation: unlinkInformation,
@@ -39,15 +39,29 @@ describe('TakeoffOrchestrator Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.unlinkInformation).toBe(unlinkInformation);
+    expect(result.unlinkErrorInformation).toEqual(undefined);
   });
 
-  it('should set unlinkInformation with undefined when unlinkLineItemAnnotationCompleted()', () => {
+  it('should set unlinkInformation and unlinkErrorInformation with undefined when unlinkLineItemAnnotationCompleted()', () => {
     const action = TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
     expect(result.unlinkInformation).toBe(undefined);
+    expect(result.unlinkErrorInformation).toEqual(undefined);
+  });
+
+  it('should set unlinkErrorInformation when unlinkAnnotationFailed()', () => {
+    const unlinkErrorInformation = { errorMessage: 'My error' };
+    const action = TakeoffOrchestratorActions.unlinkAnnotationFailed({
+      unlinkErrorInformation: unlinkErrorInformation,
+    });
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.unlinkErrorInformation).toEqual(unlinkErrorInformation);
   });
 
   it('should set deleteTakeoffInformation when deleteTakeoffSuccess()', () => {

@@ -16,7 +16,7 @@ export interface NextTakeoff {
 })
 export class ActiveCanvasService {
   annotationMode = new BehaviorSubject(MODES.select);
-  activeTool$ = new BehaviorSubject('');
+  activeToolName$ = new BehaviorSubject('');
 
   /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
   cancelRun$ = new Subject<boolean>();
@@ -129,8 +129,8 @@ export class ActiveCanvasService {
     this.annotationMode.next(mode);
   }
 
-  setActiveTool(tool: string) {
-    this.activeTool$.next(tool);
+  setActiveTool(toolName: string) {
+    this.activeToolName$.next(toolName);
   }
 
   setPolarMode(state: boolean) {
@@ -164,7 +164,7 @@ export class ActiveCanvasService {
   setInitializedCanvasManager() {
     this.initializedCanvasManagerSubject.next(true);
   }
-  
+
   resetInitializedCanvasManager() {
     this.initializedCanvasManagerSubject.next(false);
   }
@@ -172,7 +172,7 @@ export class ActiveCanvasService {
   toggleIsCanvasViewportSet(value: boolean) {
     this.isCanvasViewportSetSubject.next(value);
   }
- 
+
   setAnyAnnotationsLoaded(isLoaded: boolean) {
     this.areAnyAnnotationsLoadedSubject.next(isLoaded);
   }
