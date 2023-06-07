@@ -182,7 +182,7 @@ export const environment: IEnvironment = {
   },
   get estimateLineItemURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
-    //return "http://localhost:50649/estimatelineitem";
+    //return "https://localhost:50649/estimatelineitem";
   },
   get estimateLineItemURIV2() {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2';

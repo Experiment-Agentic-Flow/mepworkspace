@@ -84,7 +84,7 @@ describe('TakeoffOrchestrator Reducer', () => {
   });
 
   it('should set linkInformation to true and linkErrorInformation to undefined when linkLineItemAnnotationSuccess()', () => {
-    const linkInformation = { success: true };
+    const linkInformation = {  success: true,  estimateLineItemId: 'lineItem_id1', annotationGroupId: 'annotationGroup_id1' };
     const action = TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: linkInformation });
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
