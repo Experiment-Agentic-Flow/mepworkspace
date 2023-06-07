@@ -97,7 +97,8 @@ export class AssemblyTakeoffEffects {
         AssemblyTakeoffAction.assemblyLengthChanged,
         AssemblyTakeoffAction.assemblyItemHowManyChanged,
         AssemblyTakeoffAction.assemblyItemHowOftenChanged,
-        AssemblyTakeoffAction.assemblyItemMeasureTypeChanged
+        AssemblyTakeoffAction.assemblyItemMeasureTypeChanged,
+        AssemblyTakeoffAction.assemblyItemDeleted
       ),
       withLatestFrom(
         this.assemblyTakeoffFacade.assemblyCount$,
