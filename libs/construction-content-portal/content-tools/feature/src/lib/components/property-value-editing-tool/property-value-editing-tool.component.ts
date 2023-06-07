@@ -55,6 +55,7 @@ export class PropertyValueEditingToolComponent implements OnInit {
     this.newValuePopupFlag = true;
     this.newPropertyValue = "";
     this.newPropertyDescription = "";
+    this.duplicateIndicator = false;
   }
 
   public onSubmitNewPropertyValue() {

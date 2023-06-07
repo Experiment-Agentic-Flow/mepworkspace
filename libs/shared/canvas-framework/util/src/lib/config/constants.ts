@@ -7,7 +7,7 @@ export enum MODES {
 }
 
 export enum TOOLS {
-  autoCount = 'Auto Count',
+  patternSearch = 'Pattern Search',
 }
 
 export enum CURSORS {

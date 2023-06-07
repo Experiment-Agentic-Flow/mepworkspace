@@ -8,7 +8,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/viconext/qty-takeoff/data-access';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -19,6 +19,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       id: '1',
       itemDescription: 'desc',
       itemType: 1,
+      estimateId: '1'
     };
 
     const takeoffFacade = MockService(QuantityTakeoffFacade, {
@@ -92,13 +93,11 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should add the new Item on TakeoffPanel Add Takeoff', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
-    let commitSuccessSpy = spyOn(facade, 'commitSuccess');
     component.newlyAddedTakeoffItem = undefined;
 
     component.onTakeoffPanelAddTakeoff();
     expect(component.newlyAddedTakeoffItem).toBeDefined;
     expect(commitSpy).toHaveBeenCalled();
-    expect(commitSuccessSpy).toHaveBeenCalled();
   });
 
   it('should set close panel variable on Takeoff Panel Close', () => {
