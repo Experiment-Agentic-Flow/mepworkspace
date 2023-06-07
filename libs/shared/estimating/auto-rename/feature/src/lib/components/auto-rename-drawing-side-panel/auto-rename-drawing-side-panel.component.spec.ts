@@ -48,15 +48,15 @@ describe('DrawingCompareSidePanelComponent', () => {
     expect(component.drawingAutoRenamePanelCancelled.emit).toHaveBeenCalled();
   });
 
-  it('should emit drawingAutoRenameSelectDrawings when the continue button is pressed', () => {
+  it('should emit drawingAutoRenameOpenSelectionDialog when the continue button is pressed', () => {
     const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.drawingAutoRenameSelectDrawings, 'emit');
+    spyOn(component.drawingAutoRenameOpenSelectionDialog, 'emit');
     component.onContinueButtonClicked();
 
-    expect(component.drawingAutoRenameSelectDrawings.emit).toHaveBeenCalled();
+    expect(component.drawingAutoRenameOpenSelectionDialog.emit).toHaveBeenCalled();
   });
 
  
