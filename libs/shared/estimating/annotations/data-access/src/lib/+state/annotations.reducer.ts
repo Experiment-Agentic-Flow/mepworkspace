@@ -27,6 +27,7 @@ import {
   getMeasurementReportData,
   getMeasurementReportDataError,
   getMeasurementReportDataSuccess,
+  linkAnnotationSuccess,
   loadDrawingAnnotationsSuccess,
   manuallyAlignDrawingsError,
   manuallyAlignDrawingsSuccess,
@@ -690,6 +691,30 @@ export function annotationsReducer(
       };
       break;
     }
+
+    case linkAnnotationSuccess.type: {
+      const annotationGroups = [...state.annotationGroups];
+      const linkedAnnotationGroup = annotationGroups.find(anotationGroup => anotationGroup.id === action.annotationGroupId);
+
+      const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup);
+      linkedAnnotationGroupClone.estimateLineItemId = action.estimateLineItemId;
+
+      linkedAnnotationGroupClone.annotations.forEach((annotation) => {
+        annotation.takeoffId = action.estimateLineItemId;
+      });
+
+      const existingIndex = annotationGroups.findIndex(
+        (existingGroup) => existingGroup.id === linkedAnnotationGroupClone.id
+      );
+      annotationGroups[existingIndex] = linkedAnnotationGroupClone;
+
+      state = {
+        ...state,
+        annotationGroups: annotationGroups
+      };
+      break;
+    }
+
     case updateDescriptionsByTakeoffIdsSuccess.type: {
       const annotationsGroups = [...state.annotationGroups];
 

@@ -46,7 +46,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.assemblyTakeoffFacade.countChanged(count);
   }
 
-  lengthChanged(length) {    
+  lengthChanged(length) {
     this.assemblyTakeoffFacade.lengthChanged(length);
   }
 

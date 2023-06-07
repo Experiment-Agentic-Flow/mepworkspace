@@ -60,6 +60,7 @@ export class BomComponent implements OnInit, OnDestroy {
 
     switch(previousRoute.route) {
       case '/orders/myorders':
+        this.projectsFacade.selectedBom$ = this.projectsFacade.bom$;
         this.breadCrumbs$ = this.bomBreadcrumbsService.myOrdersBreadCrumbs$;
         break;
 

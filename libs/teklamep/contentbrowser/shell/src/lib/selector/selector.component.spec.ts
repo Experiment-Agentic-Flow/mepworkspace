@@ -9,7 +9,6 @@ import { SelectorComponent } from './selector.component';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TreeViewState } from '../+state/content-browser.reducer';
 import { RouterTestingModule } from '@angular/router/testing';
-import { using } from 'jasmine-test-cases';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { GridSelectionListComponent } from '../grid-selection-list/grid-selection-list.component';

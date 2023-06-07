@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CANVAS_CALLBACK_NAME, COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -17,6 +16,7 @@ import { Subject, combineLatest } from 'rxjs';
 import { filter, skip, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
+import { ToolsProvider } from '../../services/tools.provider';
 
 @Component({
   selector: 'mep-compare-drawings',
@@ -345,11 +345,13 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
       initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
       initialDrawingColor: '#A10000',
+      initialDrawingTransparency: 0,  // this is 1.0 opacity
       revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
       revisedDrawingPath:
         this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
       revisedDrawingMatrix: this.currentMatrix,
       revisedDrawingColor: '#012394',
+      revisedDrawingTransparency: 35, // this is 0.65 opacity
     };
 
     return overlay;

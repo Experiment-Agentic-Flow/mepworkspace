@@ -34,6 +34,7 @@ import { OrderItemsResolutionCellTemplateComponent } from './components/order-it
 import {MatIconModule} from '@angular/material/icon';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { OrderErpSyncStatusCellTemplateComponent } from './components/order-list-grid/templates/order-erp-sync-status-cell-template.component';
+import { TotalCostCellTemplateComponent } from './components/order-items/templates/total-cost-cell-template.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -98,6 +99,7 @@ export const ordersFeatureRoutes: Route[] = [
     PurchaseOrderCellTemplateComponent,
     OrderProjectNameCellTemplateComponent,
     BomCellTemplateComponent,
+    TotalCostCellTemplateComponent,
     OrderCivicAddressComponent,
     OrderErpSyncStatusCellTemplateComponent
   ],

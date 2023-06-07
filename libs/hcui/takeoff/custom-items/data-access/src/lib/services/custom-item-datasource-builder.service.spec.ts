@@ -1,18 +1,16 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { DataSourceLoadService } from './data-source-load.service';
-import * as $ from 'jquery';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { provideMockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { CustomItemsConfig } from '../config/custom-items.config';
 import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
-import { of } from 'rxjs';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 describe('CustomItemDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
@@ -24,10 +22,6 @@ describe('CustomItemDataSourceBuilderService', () => {
       selectedEstimateId$: of('testEstimateId'),
     });
 
-    const dataSourceLoadServiceStub: DataSourceLoadService = MockService(DataSourceLoadService, {
-      getLoadFunction() {},
-    });
-
     const mepToastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
@@ -35,7 +29,6 @@ describe('CustomItemDataSourceBuilderService', () => {
       providers: [
         CustomItemDataSourceBuilderService,
         { provide: CustomItemsConfig, useFactory: () => configStub },
-        { provide: DataSourceLoadService, useFactory: () => dataSourceLoadServiceStub },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideMockStore(),
@@ -53,17 +46,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     stateService.selectedEstimateId$ = of(undefined);
 
     const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const getStore = (options: any) => {
-      const store = new CustomStore(options);
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-      store.load = (): any => {
-        return deferred.promise();
-      };
-      return store;
-    };
+    const getStore = (options: any) => new CustomStore(options);
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {},
@@ -76,43 +59,8 @@ describe('CustomItemDataSourceBuilderService', () => {
     expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });
 
-  it('getDataSourceConfiguration should check the value of the data source', () => {
-    const dataSourceLoadService = TestBed.inject(DataSourceLoadService);
-
-    spyOn(dataSourceLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-
-      return deferred.promise();
-    });
-
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('testEstimateId');
-
-    const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const result: any = service.getDataSourceConfiguration(null);
-
-    expect(result).toBeDefined();
-    expect(result.key()).toEqual('id');
-    result.load().done((result: { id: any }[]) => expect(result[0].id).toEqual(123));
-  });
-
   it('should append token on header before making request', () => {
-    const getStore = (options: any) => {
-      const store = new CustomStore(options);
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-      store.load = (): any => {
-        return deferred.promise();
-      };
-
-      return store;
-    };
-
+    const getStore = (options: any) => new CustomStore(options);
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {},
@@ -133,34 +81,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
   });
 
-  it('getDataSourceConfiguration should not set loadFunction when is undefined', () => {
-    const dataSourceLoadService = TestBed.inject(DataSourceLoadService);
-
-    spyOn(dataSourceLoadService, 'getLoadFunction').and.returnValue(undefined);
-
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('123');
-
-    const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const result: any = service.getDataSourceConfiguration(null);
-
-    expect(result).toBeDefined();
-
-    result.load().done((result: any) => expect(result).toBeUndefined());
-  });
-
   it('getDataSourceConfiguration should set the filter with estimateId and catalog', () => {
-    const dataSourceLoadService = TestBed.inject(DataSourceLoadService);
-
-    spyOn(dataSourceLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-
-      return deferred.promise();
-    });
-
     const stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('123');
 
@@ -177,21 +98,11 @@ describe('CustomItemDataSourceBuilderService', () => {
   });
 
   it('getDataSourceConfiguration should set DataSource', () => {
-    const dataSourceLoadService = TestBed.inject(DataSourceLoadService);
-
-    spyOn(dataSourceLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'test item' }])).then((value) =>
-        deferred.resolve(value)
-      );
-
-      return deferred.promise();
-    });
-
     const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
     const result = service.getDataSourceConfiguration(null);
 
     expect(result).toBeDefined();
+    expect(result.key()).toEqual('id');
   });
 
   it('should notify with an update failed message for update request failure', () => {

@@ -252,7 +252,7 @@ export default class Utilities implements OnDestroy {
       ActiveCanvas.canvas.remove(...rectangles);
     }
 
-    if (ActiveTool.tool.name === TOOLS.autoCount) {
+    if (ActiveTool.tool.name === TOOLS.patternSearch) {
       Utilities.showAnnotations();
     }
 

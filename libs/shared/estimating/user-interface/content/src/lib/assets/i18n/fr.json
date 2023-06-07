@@ -5,7 +5,8 @@
     "placeholder": "Entrer la description"
   },
   "itemCatalogNumber": {
-    "catalogNumber": "Référence catalogue"
+    "catalogNumber": "Référence catalogue",
+    "placeholder": "Saisir la référence catalogue"
   },
   "itemSize": {
     "size": "Dimensions",

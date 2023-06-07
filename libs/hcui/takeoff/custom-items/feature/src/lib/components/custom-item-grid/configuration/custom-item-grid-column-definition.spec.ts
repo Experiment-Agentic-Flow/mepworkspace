@@ -1,13 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  SizeCellTemplateComponent,
-  SizeEditCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
-import {  CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 describe('CustomItemGridColumnDefinition', () => {
   const customItemValidationService = MockService(CustomItemValidationService);
@@ -41,6 +38,7 @@ describe('CustomItemGridColumnDefinition', () => {
               data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'new-value', sizeString: '14' },
               value: 'new-value',
             },
+
           ],
           asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value', '14']],
         },
@@ -68,7 +66,10 @@ describe('CustomItemGridColumnDefinition', () => {
               value: '6x1',
             },
           ],
-          asyncValidationRuleParams: [['item-id', 'estimate-id', 'description', '6x1']],
+          asyncValidationRuleParams: [
+            ['item-id', 'estimate-id', 'description', '6x1'],
+            ['item-id', 'estimate-id', '', '6x1'],
+          ],
         },
       },
       { propertyName: 'manufacturer', expected: { dataField: 'manufacturer', alignment: 'left' } },
@@ -123,6 +124,7 @@ describe('CustomItemGridColumnDefinition', () => {
               const rules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type !== 'async');
 
               expect(rules).toEqual(testData.expected.validationRules);
+
               break;
 
             case 'asyncValidationFunctions':
@@ -131,18 +133,21 @@ describe('CustomItemGridColumnDefinition', () => {
                 (rule) => rule.type === 'async'
               );
               let asyncRuleCount = 0;
+
               asyncRules.forEach((asyncRule) => {
                 const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
-                const functionSpy = jasmine.createSpy(functionName).and.returnValue(of());
+                const functionSpy = jasmine.createSpy(functionName).and.returnValue(of({}));
                 customItemValidationService[functionName] = functionSpy;
 
                 const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
+
                 const ruleParams = testData.expected.asyncValidationRuleParams[asyncRuleCount++];
 
                 asyncRule.validationCallback(ruleData);
 
                 expect(functionSpy).toHaveBeenCalledWith(...ruleParams);
               });
+
               break;
 
             case 'asyncValidationRuleData':
@@ -152,6 +157,48 @@ describe('CustomItemGridColumnDefinition', () => {
             default:
               expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
           }
+        });
+      });
+    });
+  });
+
+  describe('configure custom item', () => {
+    const cases = [
+      {
+        propertyName: 'itemDescription',
+        expected: {
+          dataField: 'itemDescription',
+          alignment: 'left',
+          validationRules: [{ type: 'required', message: 'caption' }],
+          asyncValidationFunctions: ['customItemExists'],
+          asyncValidationRuleData: [
+            {
+              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: '', sizeString: '14' },
+              value: '',
+            },
+          ],
+          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value', '14']],
+        },
+      },
+    ];
+
+    cases.forEach((testData) => {
+      it(`should entry in case where ItemDescription is empty`, () => {
+        const customItemValidationService = TestBed.inject(CustomItemValidationService);
+
+        const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+        const asyncRules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type === 'async');
+        let asyncRuleCount = 0;
+
+        asyncRules.forEach((asyncRule) => {
+          const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
+          const functionSpy = jasmine.createSpy(functionName).and.returnValue(of({}));
+          customItemValidationService[functionName] = functionSpy;
+
+          const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
+
+          asyncRule.validationCallback(ruleData);
+          expect(functionSpy).not.toHaveBeenCalled();
         });
       });
     });

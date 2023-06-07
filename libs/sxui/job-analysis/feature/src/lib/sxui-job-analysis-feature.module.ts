@@ -26,6 +26,8 @@ import { ImportCrossReferenceComponent } from './components/import-cross-referen
 import { ImportButtonComponent } from './components/import-button/import-button.component';
 import { ExportButtonComponent } from './components/export-button/export-button.component';
 import { SxuiUtilsCommonModule } from 'libs/sxui/utils-common/src';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { AltItemsCustomCellTemplateComponent } from './search-config/templates/alt-items-custom-cell-template.component';
 
 export const JobAnalysisFeatureRoute: Route[] = [
   {
@@ -63,7 +65,8 @@ export const JobAnalysisFeatureRoute: Route[] = [
     DxDropDownButtonModule,
     DxSelectBoxModule,
     DxProgressBarModule,
-    SxuiUtilsCommonModule
+    SxuiUtilsCommonModule,
+    SharedContentSearchFeatureModule
   ],
   declarations: [
     PriceRequestListGridComponent,
@@ -81,7 +84,8 @@ export const JobAnalysisFeatureRoute: Route[] = [
     AddAlternateItemComponent,
     ImportCrossReferenceComponent,
     ImportButtonComponent,
-    ExportButtonComponent
+    ExportButtonComponent,
+    AltItemsCustomCellTemplateComponent
   ],
   providers: [
     {

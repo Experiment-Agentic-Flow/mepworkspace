@@ -1,5 +1,15 @@
 <div class="add-alternate-item-wrapper" *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'">
   <div class="add-alternate-item-breadcrumb" *ngIf="breadcrumbList?.length">
     <mep-breadcrumb id="addAlternateBreadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
-  </div> 
+  </div>
 </div>
+<div class="px-0 alt-item-search-wrapper" id="testAltItemsSearchContainer">
+  <mep-content-search
+    id="testAltItemsSearch"
+    data-test="alt-items-content-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+</div>
+
+

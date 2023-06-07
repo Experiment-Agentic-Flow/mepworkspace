@@ -9,6 +9,7 @@ export interface CanvasSettings {
   showOutline: boolean;
   outlineColor: string;
   strokeWidth: number;
+  maxZoomLevel: number;
 }
 
 export interface PolarSettings {

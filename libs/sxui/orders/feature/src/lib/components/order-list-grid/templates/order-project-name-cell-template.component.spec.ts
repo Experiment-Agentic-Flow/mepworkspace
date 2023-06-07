@@ -40,15 +40,16 @@ describe('OrderProjectNameCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display projectName value', fakeAsync(() => {
+  it('should display projectName value from cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
 
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const projectElement = cellTemplate.querySelector('a') as HTMLAnchorElement;
 
-    expect(cellTemplate.innerText).toEqual('test');
+    expect(projectElement.innerText.trim()).toEqual('test');
     expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
     expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('projectName');
   }));

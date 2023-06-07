@@ -279,13 +279,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       };
       
       _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("settings");
       _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
       _userSettingsPage.SelectDeselectPolarModeCountCheckbox("DeselectCheckbox");
       _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("drawings");
       _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
@@ -303,7 +303,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
     public void ThenTheEstimatorBringsThePolarModeCheckboxToDefaultState()
     {
       _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("settings");
       _userSettingsPage.SelectDeselectPolarModeCountCheckbox("SelectCheckbox");
     }
   }

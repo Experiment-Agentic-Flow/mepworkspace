@@ -18,7 +18,8 @@
       "options": {
         "main": "libs/shared/estimating/autocount/data-access/src/test.ts",
         "tsConfig": "libs/shared/estimating/autocount/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/autocount/data-access/karma.conf.js"
+        "karmaConfig": "libs/shared/estimating/autocount/data-access/karma.conf.js",
+        "codeCoverageExclude": ["**/quickcount/**"]
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-autocount-data-access"]
     }

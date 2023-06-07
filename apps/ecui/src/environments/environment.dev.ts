@@ -71,7 +71,7 @@ export const environment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
-  autocountURI: 'https://dev-services.trimbleplatform.ninja/autocount',
+  patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket in dev, uncomment the below line
@@ -105,7 +105,6 @@ export const environment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     measurementSummary: false,
-    renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,

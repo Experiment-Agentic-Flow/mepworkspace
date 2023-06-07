@@ -100,7 +100,8 @@
   #annotationPropertiesSlider,
   #manageLayerSlider,
   #autoCountSlider,
-  #drawingCompareSlider {
+  #drawingCompareSlider,
+  #drawingAutoRenameSlider {
     > .side-panel-right {
       height: calc(100% - 148px) !important;
     }
@@ -120,7 +121,8 @@
     #annotationPropertiesSlider,
     #manageLayerSlider,
     #autoCountSlider,
-    #drawingCompareSlider {
+    #drawingCompareSlider,
+    #drawingAutoRenameSlider {
       > .side-panel-right {
         height: calc(100% - 182px) !important;
       }

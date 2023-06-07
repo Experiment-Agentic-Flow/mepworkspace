@@ -7,7 +7,8 @@
         </mat-radio-button>
     </mat-radio-group>
     <div *ngIf="ttEarthingSettings != undefined">
-        <input type="checkbox" [(ngModel)]="ttEarthingSettings.protectiveEquipotentialBonding" [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!)"/> 
+        <input type="checkbox" [(ngModel)]="ttEarthingSettings.protectiveEquipotentialBonding" [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!)"
+        (change)="onUpdateProtectiveEquipotentialBonding()"/> 
         <label [ngStyle]="{'color': enableProtectiveEquipotentialBonding(systemEarthing!) ? 'black' : 'gray'}">Protective Equipotential Bonding connections comply with 411.3.1.2</label>
     </div>
     <!-- Validation for System Earthing -->

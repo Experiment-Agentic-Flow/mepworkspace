@@ -22,7 +22,6 @@ import { StateService } from '../../application-services/state.service';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
@@ -30,6 +29,9 @@ import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+
+
 
 @Component({
   selector: 'mep-slider-panel',

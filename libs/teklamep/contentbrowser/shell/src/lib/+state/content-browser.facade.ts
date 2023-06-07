@@ -47,6 +47,10 @@ export class ContentBrowserFacade {
     this.entityStore.dispatch(ContentBrowserActions.changeSelectedEntity({ selectedEntity }));
   }
 
+  resetEditEntity(): void {
+    this.entityStore.dispatch(ContentBrowserActions.resetEditEntity());
+  }
+
   updateFilters(filters: FilterProperties): void {
     this.entityStore.dispatch(ContentBrowserActions.changeFilterProperties({ filters }));
   }
@@ -61,6 +65,10 @@ export class ContentBrowserFacade {
 
   displayWarning(warning: { name: string; type: string }): void {
     this.errorStore.dispatch(fromSharedState.displayWarning({ newWarning: warning }));
+  }
+
+  resetErrorsAndWarnings(): void {
+    this.errorStore.dispatch(fromSharedState.reset());
   }
 
   InitializeEditMode(trimbleId: string): void {

@@ -1,7 +1,7 @@
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { TestBed } from '@angular/core/testing';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -12,6 +12,26 @@ import { projectsQuery } from './projects.selectors';
 
 describe('ProjectsFacade', () => {
   let store: MockStore<ProjectsPartialState>;
+
+  const mockErpProjectsResponse = {
+    itemCount: 2,
+    items: [
+      {
+        id: 'erpProjectId-1',
+        name: 'erpProjectName-1',
+        erpJobCode: 'erpProjectCode-1'
+      },
+      {
+        id: 'erpProjectId-2',
+        name: 'erpProjectName-2',
+        erpJobCode: 'erpProjectCode-2'
+      }
+  ] as ErpProjectResponse[],
+    pageNumber: 1,
+    pageSize: 2,
+    totalItems: 2,
+    totalPages: 1
+  } as Paginated<ErpProjectResponse>
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -220,6 +240,43 @@ describe('ProjectsFacade', () => {
       subject.loadErpRegistrations('distributorId', 'queryType');
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType'));
+    });
+  });
+
+  describe('ErpProjects', () => {
+    it('should dispatch an action to load erpProjects with provided pageNumber and pageSize', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.loadErpProjects(1, 2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 2 }));
+    });
+
+    it('should dispatch an action to load erpProjects with default pageNumber and pageSize', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.loadErpProjects();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 100 }));
+    });
+
+    it('should return erpProjectsResponse', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === projectsQuery.getErpProjects) {
+          return of(mockErpProjectsResponse);
+        }
+        return EMPTY;
+      });
+      const facade = new SxuiProjectsFacade(store);
+      let expectedErpProjects: Paginated<ErpProjectResponse> = undefined;
+
+      facade.erpProjects$.subscribe((erpProjects) => (expectedErpProjects = erpProjects));
+
+      expect(expectedErpProjects).toEqual(mockErpProjectsResponse);
     });
   });
 });

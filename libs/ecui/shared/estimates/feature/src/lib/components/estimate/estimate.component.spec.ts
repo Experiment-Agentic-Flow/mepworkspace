@@ -1318,34 +1318,34 @@ describe('EstimateComponent', () => {
 
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
-    spyOn(component, 'sendMessage');
+    spyOn(component, 'sendMultiWindowMessage');
 
     component.itemFieldChanged('id2', 'takeoffUnit', ChangeMethod.CellEdit);
 
     expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(component.takeoffCalculatorEstimateItem);
-    expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', component.takeoffCalculatorEstimateItem);
+    expect(component.sendMultiWindowMessage).toHaveBeenCalledWith('estimateItemSelected', component.takeoffCalculatorEstimateItem);
   });
 
   it('should not emit estimate item to redux and multi window service if costItems field is changed', () => {
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
-    spyOn(component, 'sendMessage');
+    spyOn(component, 'sendMultiWindowMessage');
 
     component.itemFieldChanged('id-1', 'costItemsByCode', ChangeMethod.CellEdit);
 
     expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
-    expect(component.sendMessage).not.toHaveBeenCalled();
+    expect(component.sendMultiWindowMessage).not.toHaveBeenCalled();
   });
 
   it('should not emit estimate item to redux and multi window service if wbsItems field is changed', () => {
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
-    spyOn(component, 'sendMessage');
+    spyOn(component, 'sendMultiWindowMessage');
 
     component.itemFieldChanged('id-1', 'wbsItemsByCode', ChangeMethod.CellEdit);
 
     expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
-    expect(component.sendMessage).not.toHaveBeenCalled();
+    expect(component.sendMultiWindowMessage).not.toHaveBeenCalled();
   });
 
   describe('setupTakeoffCalculatorOnEstmateItem', () => {
@@ -1722,7 +1722,7 @@ describe('EstimateComponent', () => {
 
   //   const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
   //   spyOn(estimateItemsFacade, 'selectEstimateItem');
-  //   spyOn(component, 'sendMessage');
+  //   spyOn(component, 'sendMultiWindowMessage');
   //   const fieldWasChangedTrackableChangeSpy = spyOn(
   //     component.transition.estimateViewRecManager,
   //     'fieldWasChangedTrackableChange'
@@ -1733,7 +1733,7 @@ describe('EstimateComponent', () => {
 
   //   expect(component.variablesLinks).toEqual({ [canvasLink.variableName]: canvasLink });
   //   expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
-  //   expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
+  //   expect(component.sendMultiWindowMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
   //   expect(fieldWasChangedTrackableChangeSpy).toHaveBeenCalled();
   // });
 
@@ -1764,7 +1764,7 @@ describe('EstimateComponent', () => {
 
   //   const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
   //   spyOn(estimateItemsFacade, 'selectEstimateItem');
-  //   spyOn(component, 'sendMessage');
+  //   spyOn(component, 'sendMultiWindowMessage');
   //   const fieldWasChangedTrackableChangeSpy = spyOn(
   //     component.transition.estimateViewRecManager,
   //     'fieldWasChangedTrackableChange'
@@ -1775,7 +1775,7 @@ describe('EstimateComponent', () => {
 
   //   expect(component.variablesLinks).toEqual({ [canvasLink.variableName]: canvasLink });
   //   expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
-  //   expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
+  //   expect(component.sendMultiWindowMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
   //   expect(fieldWasChangedTrackableChangeSpy).toHaveBeenCalled();
   //   expect(estimateItem.takeoffId).toBe('new-takeoff-id');
   // });
@@ -1860,7 +1860,7 @@ describe('EstimateComponent', () => {
 
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
-    spyOn(component, 'sendMessage');
+    spyOn(component, 'sendMultiWindowMessage');
     spyOn(component.transition.estimateViewRecManager, 'fieldWasChangedTrackableChange');
     getActiveViewRecSpy.and.returnValue(estimateItem);
 
@@ -1982,7 +1982,7 @@ describe('EstimateComponent', () => {
 
   it('should send message to windows and update estimates store when Est info name changes', () => {
     const mockData = { fieldName: 'name', oldValue: 'Est 1' };
-    const sendMessageSpy = spyOn(component, 'sendMessage');
+    const sendMessageSpy = spyOn(component, 'sendMultiWindowMessage');
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
     const mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };

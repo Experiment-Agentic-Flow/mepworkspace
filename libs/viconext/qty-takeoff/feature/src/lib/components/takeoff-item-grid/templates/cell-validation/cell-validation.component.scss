@@ -1,0 +1,35 @@
+.cell-validation-template {
+    &.read-only-cell {
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+  
+    .link-icon-container {
+      cursor: pointer;
+      padding-right: 0px;
+  
+      .svg-icon-link-filled {
+        display: none;
+      }
+  
+      &:hover {
+        .svg-icon-link {
+          display: none;
+        }
+  
+        .svg-icon-link-filled {
+          display: block;
+        }
+      }
+    }
+  
+    .col.text-truncate {
+      padding-left: 0.3rem;
+    }
+  }
+  
+  ::ng-deep .count-length-floating-tooltip {
+    z-index: 1503;
+    top: -50px !important;
+  }
+  

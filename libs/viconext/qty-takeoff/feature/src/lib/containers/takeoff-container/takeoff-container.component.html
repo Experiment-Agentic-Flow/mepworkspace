@@ -1,11 +1,15 @@
 <div class="h-100">
   <as-split direction="vertical" [useTransition]="true" (dragEnd)="onDragEnd($event)">
-      <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
-          <h6 class="text-center"> Yet to Come! </h6>
-      </as-split-area>
-      <as-split-area id="takeoffBottomPanelSplit" [size]="bottomPanelSplitSize" [minSize]="defaultBottomPanelSplit"
-          [maxSize]="defaultCanvasSplit">
-          <mep-takeoff-manager-overview></mep-takeoff-manager-overview>
-      </as-split-area>
+    <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
+      <mep-main-graphical-takeoff [hasBottomPanel]="true"> </mep-main-graphical-takeoff>
+    </as-split-area>
+    <as-split-area
+      id="takeoffBottomPanelSplit"
+      [size]="bottomPanelSplitSize"
+      [minSize]="defaultBottomPanelSplit"
+      [maxSize]="defaultCanvasSplit"
+    >
+      <mep-takeoff-manager-overview></mep-takeoff-manager-overview>
+    </as-split-area>
   </as-split>
 </div>

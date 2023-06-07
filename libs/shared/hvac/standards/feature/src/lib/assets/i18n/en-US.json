@@ -9,7 +9,8 @@
   },
   "navigation": {
     "landing": "Company HVAC Settings",
-    "materials": "Materials"
+    "materials": "Materials",
+    "standards": "Standards"
   },
   "standards": {
     "title": "Standards",
@@ -36,7 +37,34 @@
       "general": {
         "standardMaterialLabel": "Standard Material"
       }
+    },
+    "pressureClass": {
+      "createPressureClassError": "Failed to create pressure class.",
+      "addPressureDialog": {
+        "pressureName": "Pressure Name",
+        "duplicateNameMessage": "Pressure name must be unique",
+        "createPressure": "Add a Pressure"
+      },
+      "rectangular": {
+        "label": "Dimension",
+        "description": "If dimension (dim) value is not shown in the table, then the next greater dimension value is applied."
+      },
+      "round": {
+        "label": "Diameter",
+        "description": "If diameter (dia) value is not shown in the table, then the next greater diameter value is applied."
+      },
+      "gauge": "Gauge"
+    },
+    "shapes": {
+      "label": "Select a Shape",
+      "rectangular": "Rectangular",
+      "round": "Round",
+      "oval": "Oval"
     }
+  },
+  "dimensions": {
+    "loadDimensionsError": "Failed to load dimensions.",
+    "editDimensionError": "Failed to edit dimensions."
   },
   "underConstruction" : {
     "title": "Site Under Construction",

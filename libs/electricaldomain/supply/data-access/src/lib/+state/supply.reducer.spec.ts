@@ -32,7 +32,7 @@ describe('Supply Reducer', () => {
   it('initializeSupply should return a Supply', () => {
     const supplyStateLocal = supplyState;
     supplyStateLocal.loaded = true;
-    const result = supplyReducer(supplyState, SupplyActions.initializeSupplySuccess({ supply: supplyEntity}));
+    const result = supplyReducer(supplyState, SupplyActions.initializeSupplySuccess({ projectId: 'PRJ01', supplyId: 'SUPP-1',  supply: supplyEntity}));
     expect(result).toEqual(supplyStateLocal);
     });
 

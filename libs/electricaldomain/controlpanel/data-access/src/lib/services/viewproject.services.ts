@@ -1,0 +1,18 @@
+import { Inject, Injectable } from "@angular/core";
+import { Observable } from "rxjs";
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { ControlPanelDataAccessConfig } from "../config/controlpanel.config";
+import { Project } from "../models/project.models";
+@Injectable({
+    providedIn: 'root'
+})
+export class ViewProjectService{
+
+constructor(private httpClient: HttpClient, @Inject(ControlPanelDataAccessConfig) private env: ControlPanelDataAccessConfig) {}
+
+getProject(projectId: string) : Observable<Project>{
+    let url = `${this.env.viewProject_URI}/ViewCreatedProjects/${projectId}`;
+    return this.httpClient.get<Project>(url);
+}
+
+}

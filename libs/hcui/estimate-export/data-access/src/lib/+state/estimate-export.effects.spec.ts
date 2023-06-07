@@ -13,6 +13,7 @@ import { StateService } from '../aplication-services/state.service';
 import { PricedItem, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
 import { Bom } from '../models/bom.model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { MockService } from 'ng-mocks';
 
 describe('ExportEstimateEffects', () => {
   let actions$: Observable<any>;
@@ -29,7 +30,7 @@ describe('ExportEstimateEffects', () => {
       getBomListSummaryV2() {},
     };
 
-    const stateServiceStub: StateService = {
+    const stateServiceStub: StateService = MockService(StateService,{
       closeoutState$: of(<any>{}),
       allDrawings$: of(<any>{}),
       getSummaryWithDrawings() {
@@ -38,8 +39,9 @@ describe('ExportEstimateEffects', () => {
       getSummary() {
         return of(<any>{});
       },
-      featureImproveFinalPricing$: of(false)
-    };
+      featureImproveFinalPricing$: of(false),
+      selectedProject$: of(<any>{name: 'test project'})
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoLocaleModule.forRoot(), TranslocoTestingModule],
@@ -101,11 +103,12 @@ describe('ExportEstimateEffects', () => {
       const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
 
       actions$ = hot('a', {
-        a: EstimateExportActions.ExportEstimate({ resource: <any>{}, selectedEstimate: <any>{}, bomItems: <any>{} }),
+        a: EstimateExportActions.ExportEstimate({ resource: <any>{ type: 'type'}, selectedEstimate: <any>{name: 'selected estimate'}, bomItems: <any>{} }),
       });
 
       expect(subject.exportEstimate$).toBeObservable(hot('a', { a: EstimateExportActions.ExportEstimateSuccess() }));
       expect(downloadSpy).toHaveBeenCalledTimes(1);
+      expect(downloadSpy).toHaveBeenCalledWith(jasmine.any(Object), 'type', 'test project', 'selected estimate');
     });
 
     it('should emit an ExportEstimateError action when there was an error on estimate export', () => {
