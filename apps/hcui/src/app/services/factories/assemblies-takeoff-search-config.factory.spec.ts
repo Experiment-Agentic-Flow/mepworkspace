@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyLibraryContentProvider } from '@hcworkspace/hcui/content-providers/feature';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -16,6 +15,11 @@ import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssembliesTakeoffSearchConfigFactory } from './assemblies-takeoff-search-config.factory';
+import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import {
+  WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+  WorkbenchAssembliesProvider,
+} from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 
 describe('AssembliesTakeoffSearchConfigFactory ', () => {
   const featureScopeName = 'topazAssembliesContentProvider';
@@ -31,11 +35,11 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
     featureDevRefactorTakeoff$: of(false),
     featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
     license$: of(),
+    featureDevWorkbenchDrilldowns$: of(false),
   };
   const appSettingsFacadeStub = {
     applicationSettings$: of(<any>{}),
   };
-  const assemblyLibraryContentProvider = {};
   const assembliesHelperMock = {
     checkIfSelectedRegionAndIndustriesAreSupported() {
       return false;
@@ -51,7 +55,10 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: AssemblyLibraryContentProvider, useFactory: () => assemblyLibraryContentProvider },
+        {
+          provide: WorkbenchAssembliesSearchConfigFactory,
+          useFactory: () => MockService(WorkbenchAssembliesSearchConfigFactory),
+        },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
         {
           provide: TRANSLOCO_SCOPE,
@@ -68,11 +75,18 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
     it('should return both of the assemblies content providers if customer has Workbench access and NA Electrical', () => {
       const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
       const topazAssembliesSearchConfig = {
-        providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY
+        providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
-      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(of(topazAssembliesSearchConfig));
-      const assembliesContentSearchProvidersConfig = TestBed.inject(AssemblyLibraryContentProvider);
-      assembliesContentSearchProvidersConfig.providerKey = Catalog.AssemblyLibrary;
+      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
+        of(topazAssembliesSearchConfig)
+      );
+      const workbenchAssembliesSearchConfig = {
+        providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+      } as ContentSearchProviderConfig;
+      const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs(WorkbenchAssembliesProvider.Electrical, false)
+        .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const trimbleLicense = {
         features: [FEA_MEP_CRAFTTABLE],
@@ -90,23 +104,29 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
-      subject.getSearchConfigs();
-
       let assembliesProviderConfigs;
-      subject.assembliesContentSearchProvidersConfigs$.subscribe((providerConfigs) => (assembliesProviderConfigs = providerConfigs));
+      subject.getSearchConfigs().subscribe(
+        (providerConfigs) => (assembliesProviderConfigs = providerConfigs)
+      );
 
-      expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig, assembliesContentSearchProvidersConfig.contentSearchConfig]);
+      expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
     });
 
     it('should not return the assemblies content providers if customer has Workbench access and NA Mechanical', () => {
       const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
       const topazAssembliesSearchConfig = {
-        providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY
+        providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
-      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(of(topazAssembliesSearchConfig));
-      const assembliesContentSearchProvidersConfig = TestBed.inject(AssemblyLibraryContentProvider);
-      assembliesContentSearchProvidersConfig.providerKey = Catalog.AssemblyLibrary;
-
+      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
+        of(topazAssembliesSearchConfig)
+      );
+      const workbenchAssembliesSearchConfig = {
+        providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+      } as ContentSearchProviderConfig;
+      const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs(WorkbenchAssembliesProvider.Electrical, false)
+        .and.returnValue(of(workbenchAssembliesSearchConfig));
       const trimbleLicense = {
         features: [FEA_MEP_CRAFTTABLE],
       } as TrimbleLicense;
@@ -126,7 +146,9 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       subject.getSearchConfigs();
 
       let assembliesProviderConfigs;
-      subject.assembliesContentSearchProvidersConfigs$.subscribe((providerConfigs) => (assembliesProviderConfigs = providerConfigs));
+      subject.assembliesContentSearchProvidersConfigs$.subscribe(
+        (providerConfigs) => (assembliesProviderConfigs = providerConfigs)
+      );
 
       expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig]);
     });
@@ -134,11 +156,18 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
     it('should only return Trimble assemblies content provider if customer does not have access to Workbench and is NA Electrical', () => {
       const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
       const topazAssembliesSearchConfig = {
-        providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY
+        providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
-      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(of(topazAssembliesSearchConfig));
-      const assembliesContentSearchProvidersConfig = TestBed.inject(AssemblyLibraryContentProvider);
-      assembliesContentSearchProvidersConfig.providerKey = Catalog.AssemblyLibrary;
+      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
+        of(topazAssembliesSearchConfig)
+      );
+      const workbenchAssembliesSearchConfig = {
+        providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+      } as ContentSearchProviderConfig;
+      const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs(WorkbenchAssembliesProvider.Electrical, false)
+        .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const trimbleLicense = {
         features: ['FEA-MEP-CORE'],
@@ -159,7 +188,9 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       subject.getSearchConfigs();
 
       let assembliesProviderConfigs;
-      subject.assembliesContentSearchProvidersConfigs$.subscribe((providerConfigs) => (assembliesProviderConfigs = providerConfigs));
+      subject.assembliesContentSearchProvidersConfigs$.subscribe(
+        (providerConfigs) => (assembliesProviderConfigs = providerConfigs)
+      );
 
       expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig]);
     });
@@ -168,14 +199,26 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       { estimateIndustry: DiscriminatorIndustry.Electrical },
       { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
-      it('should return Workbench assemblies content provider if customer have access to Workbench and is UK region', () => {
+      it('should return Workbench assemblies content provider with category search enabled if customer have access to Workbench and is UK region', () => {
         const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
         const topazAssembliesSearchConfig = {
-          providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY
+          providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
         } as ContentSearchProviderConfig;
-        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(of(topazAssembliesSearchConfig));
-        const assembliesContentSearchProvidersConfig = TestBed.inject(AssemblyLibraryContentProvider);
-        assembliesContentSearchProvidersConfig.providerKey = Catalog.AssemblyLibrary;
+        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
+          of(topazAssembliesSearchConfig)
+        );
+        const workbenchAssembliesSearchConfig = {
+          providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+        } as ContentSearchProviderConfig;
+        const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+        spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+          .withArgs(
+            testCase.estimateIndustry === DiscriminatorIndustry.Electrical
+              ? WorkbenchAssembliesProvider.Electrical
+              : WorkbenchAssembliesProvider.Mechanical,
+            true
+          )
+          .and.returnValue(of(workbenchAssembliesSearchConfig));
 
         const trimbleLicense = {
           features: [FEA_MEP_CRAFTTABLE],
@@ -188,6 +231,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(true);
+        licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
         licenseFacade.license$ = of(trimbleLicense);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
         spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
@@ -196,9 +240,11 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         subject.getSearchConfigs();
 
         let assembliesProviderConfigs;
-        subject.assembliesContentSearchProvidersConfigs$.subscribe((providerConfigs) => (assembliesProviderConfigs = providerConfigs));
+        subject.assembliesContentSearchProvidersConfigs$.subscribe(
+          (providerConfigs) => (assembliesProviderConfigs = providerConfigs)
+        );
 
-        expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig, assembliesContentSearchProvidersConfig.contentSearchConfig]);
+        expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
       });
     });
 
@@ -209,11 +255,23 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       it('should not return assemblies content provider if customer does not have access to Workbench and is UK region', () => {
         const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
         const topazAssembliesSearchConfig = {
-          providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY
+          providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
         } as ContentSearchProviderConfig;
-        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(of(topazAssembliesSearchConfig));
-        const assembliesContentSearchProvidersConfig = TestBed.inject(AssemblyLibraryContentProvider);
-        assembliesContentSearchProvidersConfig.providerKey = Catalog.AssemblyLibrary;
+        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
+          of(topazAssembliesSearchConfig)
+        );
+        const workbenchAssembliesSearchConfig = {
+          providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+        } as ContentSearchProviderConfig;
+        const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+        spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+          .withArgs(
+            testCase.estimateIndustry === DiscriminatorIndustry.Electrical
+              ? WorkbenchAssembliesProvider.Electrical
+              : WorkbenchAssembliesProvider.Mechanical,
+            false
+          )
+          .and.returnValue(of(workbenchAssembliesSearchConfig));
 
         const trimbleLicense = {
           features: ['FEA-MEP-CORE'],
@@ -234,7 +292,9 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         subject.getSearchConfigs();
 
         let assembliesProviderConfigs;
-        subject.assembliesContentSearchProvidersConfigs$.subscribe((providerConfigs) => (assembliesProviderConfigs = providerConfigs));
+        subject.assembliesContentSearchProvidersConfigs$.subscribe(
+          (providerConfigs) => (assembliesProviderConfigs = providerConfigs)
+        );
 
         expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig]);
       });
