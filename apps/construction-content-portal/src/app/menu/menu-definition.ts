@@ -66,7 +66,7 @@ export class MenuDefinition {
         {
           id: 'menuSearchEditComponent',
           text: this.translocoService.translate('leftNavigation.editComponent'),
-          link: '/contentTools/searchEditComponent',
+          link: '/contentTools/editComponent',
           icon: '',
           items: [],
         },
@@ -76,7 +76,7 @@ export class MenuDefinition {
           link: '/contentTools/editClassification',
           icon: '',
           items: [],
-        }
+        },
       ],
     };
   }
@@ -130,8 +130,7 @@ export class MenuDefinition {
           icon: '',
           items: [],
         },
-      ]
-    }
+      ],
+    };
   }
-
 }
