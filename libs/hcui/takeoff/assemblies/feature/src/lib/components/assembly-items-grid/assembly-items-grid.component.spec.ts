@@ -9,7 +9,6 @@ import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { BehaviorSubject, of } from 'rxjs';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import DataSource from 'devextreme/data/data_source';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { skip } from 'rxjs/operators';
@@ -100,8 +99,22 @@ describe('AssemblyItemsGridComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
-      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
       fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+  
+      component.mepGrid.dxGrid = dxGridMock as any;
+  
+      component.ngOnInit();
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
+
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
@@ -125,26 +138,52 @@ describe('AssemblyItemsGridComponent', () => {
 
       expect(assemblyItemsFacade.assemblyItemDeleted).not.toHaveBeenCalled();
     }));
-  });
 
-  describe('deleteSelectedAssemblyItem', () => {
     it('should enable the delete icon if a row selected and more than one row in the grid', () => {
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+  
+      component.mepGrid.dxGrid = dxGridMock as any;
+  
+      component.ngOnInit();
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
       component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
-      expect(emits[0]).toEqual(true);
+      console.log(emits)
+      expect(emits[0]).toEqual(false);
     });
     it('should disable the delete icon if no row selected', () => {
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+  
+      component.mepGrid.dxGrid = dxGridMock as any;
+  
+      component.ngOnInit();
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
@@ -157,6 +196,19 @@ describe('AssemblyItemsGridComponent', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+  
+      component.mepGrid.dxGrid = dxGridMock as any;
+  
+      component.ngOnInit();
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
@@ -199,6 +251,19 @@ describe('AssemblyItemsGridComponent', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+  
+      component.mepGrid.dxGrid = dxGridMock as any;
+  
+      component.ngOnInit();
 
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }, { id: '3' }]);
       
@@ -216,6 +281,19 @@ describe('AssemblyItemsGridComponent', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+  
+      component.mepGrid.dxGrid = dxGridMock as any;
+  
+      component.ngOnInit();
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].tooltipText$.pipe(skip(1)).subscribe((text) => emits.push(text));
@@ -230,6 +308,20 @@ describe('AssemblyItemsGridComponent', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      const dxGridMock = {
+        instance: {
+          getVisibleColumns: () => {
+            return [{ name: 'measureType' }];
+          },
+          columnOption: () => {},
+        },
+        dataSource: [],
+      };
+  
+      component.mepGrid.dxGrid = dxGridMock as any;
+  
+      component.ngOnInit();
+
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].tooltipText$.pipe(skip(1)).subscribe((text) => emits.push(text));
