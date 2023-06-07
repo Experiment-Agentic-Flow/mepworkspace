@@ -3,7 +3,7 @@ import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
-import { WorkbenchAssembliesElectricalContentProvider } from './workbench-assemblies-electrical-content-provider';
+import { WorkbenchAssembliesElectricalContentProvider, WorkbenchAssembliesElectricalContentProviderWithCategorySearch } from './workbench-assemblies-electrical-content-provider';
 
 import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
@@ -52,6 +52,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
       imports: [TranslocoTestingModule],
       providers: [
         WorkbenchAssembliesElectricalContentProvider,
+        WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
@@ -76,10 +77,22 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
     const expectedConfig = { provider: 'na-elec' } as any;
     const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
     spyOn(configFactory, 'getSearchConfig')
-      .withArgs(WorkbenchAssembliesProvider.Electrical)
+      .withArgs(WorkbenchAssembliesProvider.Electrical, false)
       .and.returnValue(of(expectedConfig));
 
     const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+
+    expect(subject.contentSearchConfig).toEqual(expectedConfig);
+  });
+
+  it('should provide workbench assemblies Electrical with category search enabled search configuration', () => {
+    const expectedConfig = { provider: 'na-elec' } as any;
+    const configFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+    spyOn(configFactory, 'getSearchConfig')
+      .withArgs(WorkbenchAssembliesProvider.Electrical, true)
+      .and.returnValue(of(expectedConfig));
+
+    const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProviderWithCategorySearch);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
   });

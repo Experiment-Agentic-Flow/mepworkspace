@@ -11,8 +11,8 @@ export class AssemblyLibrarySearchAdapterFactory {
     private toastService: MepToastService
   ) {}
 
-  createAdapter(rootFolderPath: string) {
-    const adapter = new AssemblyLibrarySearchAdapter(this.assemblyLibrarySearchService, this.toastService, rootFolderPath);
+  createAdapter(rootFolderPath: string, categorySearchEnabled = false) {
+    const adapter = new AssemblyLibrarySearchAdapter(this.assemblyLibrarySearchService, this.toastService, rootFolderPath, categorySearchEnabled);
     return adapter;
   }
 }

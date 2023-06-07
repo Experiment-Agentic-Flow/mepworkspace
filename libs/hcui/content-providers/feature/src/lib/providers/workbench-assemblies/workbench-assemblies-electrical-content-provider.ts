@@ -31,9 +31,13 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
     private searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
     private assemblyLibrarySearchService: AssemblyLibrarySearchService
   ) {
-    this.searchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical).subscribe((config) => {
+    this.searchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical, this.getCategorySearchEnabled()).subscribe((config) => {
       this.contentSearchConfig = config;
     });
+  }
+
+  getCategorySearchEnabled() {
+    return false;
   }
 
   getContentDetails(assemblyId: string) {
@@ -153,5 +157,19 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
   private setMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
+  }
+}
+
+@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
+export class WorkbenchAssembliesElectricalContentProviderWithCategorySearch extends WorkbenchAssembliesElectricalContentProvider {
+  constructor(
+    searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
+    assemblyLibrarySearchService: AssemblyLibrarySearchService
+  ) {
+    super(searchConfigFactory, assemblyLibrarySearchService);
+  }
+
+  getCategorySearchEnabled() {
+    return true;
   }
 }
