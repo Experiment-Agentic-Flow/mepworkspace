@@ -5536,12 +5536,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('AutoRenameSelectDrawingsDialog', () => {
       it('should show the dialog when the continue button is pressed', () => {
-        component.onDrawingAutoRenamePanelOpenSelectionDialog();
+        component.openAutoRenameDrawingSelectionDialog();
         expect(component.isAutoRenameSelectDrawingsVisible).toBeTrue();
       });
 
       it('should close the dialog when the cancel button is pressed', () => {
-        component.cancelAutoRenameSelectDrawingsDialog();
+        component.cancelAutoRenameDrawingSelectionDialog();
         expect(component.isAutoRenameSelectDrawingsVisible).toBeFalse();
       });
     });
