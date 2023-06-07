@@ -75,6 +75,7 @@ export interface CanvasObject {
   subJobId?: string;
 }
 
+/** @deprecated Use `AnnotationType` from `shared/estimating/annotations/model` instead. */
 export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
   circle = 'circle',
@@ -90,6 +91,7 @@ export enum CANVAS_OBJECT_TYPE {
   triangle = 'triangle',
 }
 
+/** @deprecated Use `AnnotationGroupType` from `shared/estimating/annotations/model` instead. */
 export enum CANVAS_OBJECT_GROUP_TYPE {
   connectedLine = 'connectedLine',
   pointGroup = 'pointGroup',

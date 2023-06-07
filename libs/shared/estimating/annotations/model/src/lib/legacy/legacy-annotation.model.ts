@@ -1,3 +1,4 @@
+import { MultiDrawingLink, ObjectConnectionIds } from '../server/annotation-domain/annotations/common-annotation-props';
 import { LinkedView } from '../server/annotation-domain/annotations/linked-view-annotation';
 
 /** @deprecated use Annotation or UngroupedAnnotation instead */
@@ -98,32 +99,6 @@ export interface LegacyAnnotation {
   subJobId?: string;
   objects?: any;
   points?: { x: number; y: number }[];
-}
-
-export interface ObjectConnectionIds {
-  attach: 'start' | 'end';
-  lineId: string;
-  mirrorObjId?: string;
-}
-
-export interface MultiDrawingLink {
-  linkRevisionId: string;
-  linkDrawingName: string;
-  linkGroupId: string;
-  linkPointId: string;
-  thisRevisionId: string;
-  thisDrawingName: string;
-  allCounts: DrawingCount[];
-}
-
-export interface DrawingCount {
-  revisionId: string;
-  linkPointId: string;
-  groupId: string;
-  drawingName: string;
-  length: number;
-  count: number;
-  segment: number;
 }
 
 export interface AnnotationPropertiesToUpdate {

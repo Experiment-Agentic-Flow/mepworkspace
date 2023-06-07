@@ -14,7 +14,9 @@ import {
   ActionType,
   Annotation,
   AnnotationPropertiesToUpdate,
+  AutoCountTakeoffAnnotation,
   CalibrationKnownLength,
+  CountTakeoffAnnotation,
   CrudOperation,
   DrawingCompareConfig,
   ImageName,
@@ -1984,7 +1986,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  
   /* istanbul ignore next */
   drawQuickCountResults(results: { items: QuickcountResultItem[]; imageHeight: number }) {
     const items = results.items;
@@ -2153,7 +2154,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  public getExistingCounts(countableAnnotations: Annotation[]): Count[] {
+  public getExistingCounts(countableAnnotations: (CountTakeoffAnnotation | AutoCountTakeoffAnnotation)[]): Count[] {
     const counts: Count[] = [];
     countableAnnotations.forEach((counted) => {
       const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);

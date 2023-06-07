@@ -1,8 +1,8 @@
 import { AnnotationGroupType } from '../types/annotation-group-type';
 import { AnnotationType } from '../types/annotation-type';
-import { CommonAnnotationProps } from './common-annotation-props';
+import { CommonWorkspaceAnnotationProps } from './common-annotation-props';
 
-export type RectangularWorkspaceAnnotation = CommonAnnotationProps & {
+export type RectangularWorkspaceAnnotation = CommonWorkspaceAnnotationProps & {
   type: AnnotationType.rectangularWorkspace;
   groupType: AnnotationGroupType.rectangularWorkspace;
 };

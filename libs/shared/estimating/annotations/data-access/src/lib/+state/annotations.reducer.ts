@@ -1,5 +1,11 @@
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  CommonContinuationPointProps,
+  CommonTakeoffAnnotationProps,
+  CrudOperation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -48,24 +54,23 @@ import {
   toggleAnnotationDetailsPanel,
   toggleEstimatingFilters,
   toggleRenameCurrentDrawingForm,
+  unlinkAnnotationSuccess,
   unlinkTakeoffsSuccess,
   updateAnnotationGroup,
   updateAnnotationGroupSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
-  updateAnnotationStylesSuccess,
   updateCurrentAdderOrElevationValue,
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
-  unlinkAnnotationSuccess,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
   annotationGroups: AnnotationGroup[];
-  currentAnnotation: AnnotationGroup;
+  currentAnnotation: AnnotationGroup & { measureType: unknown };
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
@@ -148,7 +153,7 @@ export function annotationsReducer(
 ): AnnotationsState {
   switch (action.type) {
     case createAnnotationGroup.type: {
-      const newAnnotationGroup: AnnotationGroup = {
+      const currentAnnotation: AnnotationsState['currentAnnotation'] = {
         id: action.payload.id || Guid.create().toString(),
         annotations: [],
         drawingId: action.payload.drawingId,
@@ -158,7 +163,7 @@ export function annotationsReducer(
         description: action.payload.description,
         user: { ...action.payload.user },
       };
-      state = { ...state, currentAnnotation: newAnnotationGroup };
+      state = { ...state, currentAnnotation };
       break;
     }
     case updateCurrentAnnotationGroup.type: {
@@ -243,14 +248,14 @@ export function annotationsReducer(
             replacedAnnotationGroups.push(replaced);
             savedGroupIds.push(saveObject.annotationGroup.id);
 
-            annotationGroups[existingIndex] = saveObject.annotationGroup;
+            annotationGroups[existingIndex] = saveObject.annotationGroup as AnnotationGroup;
           }
         } else {
           if (saveObject.crudOperation === CrudOperation.delete) {
             deletedGroupIds.push(saveObject.annotationGroup.id);
           } else {
             // if save
-            annotationGroups.push(saveObject.annotationGroup);
+            annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
             savedGroupIds.push(saveObject.annotationGroup.id);
           }
         }
@@ -292,11 +297,11 @@ export function annotationsReducer(
           replacedAnnotationGroups.push(replaced as AnnotationGroup);
           savedGroupIds.push(saveObject.annotationGroup.id);
 
-          annotationGroups[existingIndex] = saveObject.annotationGroup;
+          annotationGroups[existingIndex] = saveObject.annotationGroup as AnnotationGroup;
         } else {
           savedGroupIds.push(saveObject.annotationGroup.id);
 
-          annotationGroups.push(saveObject.annotationGroup);
+          annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
         }
       });
 
@@ -394,8 +399,10 @@ export function annotationsReducer(
       const annotationGroups = state.annotationGroups.filter((group) => {
         if (
           group.id === deletedGroupId ||
-          group.annotations.some((annotation) =>
-            annotation.multiDrawingLink?.allCounts?.some((drawingCount) => drawingCount.groupId === deletedGroupId)
+          group.annotations.some(
+            (annotation) =>
+              'multiDrawingLink' in annotation &&
+              annotation.multiDrawingLink?.allCounts?.some((drawingCount) => drawingCount.groupId === deletedGroupId)
           )
         ) {
           drawingId = group.multiPageId
@@ -695,12 +702,14 @@ export function annotationsReducer(
     case linkAnnotationSuccess.type: {
       //to be deleted after the implementation is done
       //for now the linkedGroup is an empty object, so estimateLineItemId is undefined
-      if(!action.linkedGroup.estimateLineItemId){
+      if (!action.linkedGroup.estimateLineItemId) {
         break;
       }
 
       const annotationGroups = [...state.annotationGroups];
-      const linkedAnnotationGroup = annotationGroups.find(anotationGroup => anotationGroup.id === action.linkedGroup.id);
+      const linkedAnnotationGroup = annotationGroups.find(
+        (annotationGroup) => annotationGroup.id === action.linkedGroup.id
+      );
 
       const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup);
       linkedAnnotationGroupClone.estimateLineItemId = action.linkedGroup.estimateLineItemId;
@@ -712,7 +721,7 @@ export function annotationsReducer(
 
       state = {
         ...state,
-        annotationGroups: annotationGroups
+        annotationGroups,
       };
       break;
     }
@@ -843,21 +852,26 @@ function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnot
       .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
       .map((annotationGroup) => cloneDeep(annotationGroup));
 
-    const drawingCounts = currentAnnotationGroup.annotations.find(
-      (annotation: Annotation) => annotation.multiDrawingLink
+    const drawingCounts = (
+      currentAnnotationGroup.annotations.find(
+        (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
+      ) as CommonContinuationPointProps
     )?.multiDrawingLink.allCounts;
 
     multiPageAnnotationGroups.forEach((annotationGroup) => {
       //update drawingCounts
-      const connectionPoints = annotationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);
-      connectionPoints.forEach((connectionPoint) => {
-        connectionPoint.multiDrawingLink.allCounts = drawingCounts;
+      annotationGroup.annotations.forEach((annotation) => {
+        if ('multiDrawingLink' in annotation && annotation.multiDrawingLink) {
+          annotation.multiDrawingLink.allCounts = drawingCounts;
+        }
       });
-      //update estinateLineItem and takeoff
+
+      //update estimateLineItem and takeoff
       annotationGroup.estimateLineItemId = currentAnnotationGroup.estimateLineItemId;
       annotationGroup.annotations.forEach((annotation) => {
-        annotation.takeoffId = currentAnnotationGroup.estimateLineItemId;
+        (annotation as CommonTakeoffAnnotationProps).takeoffId = currentAnnotationGroup.estimateLineItemId;
       });
+
       const index = annotationGroups.findIndex((annotationGroups) => annotationGroups.id === annotationGroup.id);
       annotationGroups[index] = annotationGroup;
     });

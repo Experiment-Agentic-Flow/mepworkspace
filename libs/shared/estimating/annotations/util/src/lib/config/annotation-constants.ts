@@ -1,4 +1,5 @@
 export class AnnotationsConstants {
+  /** @deprecated Use `AnnotationGroupType` from `shared/estimating/annotations/model` instead. */
   static GROUP_TYPE = {
     areaAnnotation: 'areaAnnotation',
     arrow: 'arrow',
@@ -25,6 +26,7 @@ export class AnnotationsConstants {
     pointGroupDrawingCompare: 'pointGroupDrawingCompare',
   };
 
+  /** @deprecated Use `AnnotationType` from `shared/estimating/annotations/model` instead. */
   static TYPE = {
     circle: 'circle',
     line: 'line',

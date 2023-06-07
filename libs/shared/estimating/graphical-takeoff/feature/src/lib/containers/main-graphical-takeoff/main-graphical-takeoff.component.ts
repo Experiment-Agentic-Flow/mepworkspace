@@ -4,7 +4,6 @@ import {
   CanvasCallback,
   CanvasCommand,
   CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   LinkType,
   MultiPageRunInfo,
@@ -29,12 +28,15 @@ import {
 import {
   Annotation,
   AnnotationGroup,
-  AnnotationUser,
+  AnnotationGroupType,
+  AutoCountTakeoffAnnotation,
+  CountTakeoffAnnotation,
   defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
   RenameMenuOptions,
+  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -116,7 +118,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
-  activeAnnotations: { objects: any[] } = null;
+  activeAnnotations: { objects: UngroupedAnnotation[] } = null;
   filteredAnnotationGroups: AnnotationGroup[];
   tabs = [
     {
@@ -220,7 +222,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public takeoffIdsToDelete: string[] = [];
   public annotationGroupIdToDelete: string = null;
   public annotationGroups: AnnotationGroup[];
-  public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -1278,11 +1279,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId
     ) {
       switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
-        case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
+        case AnnotationGroupType.countTakeoff: {
           this.processCommand(this.toolsProvider.pointGroup);
           break;
         }
-        case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
+        case AnnotationGroupType.lengthTakeoff: {
           this.processCommand(this.toolsProvider.connectedLine);
           break;
         }
@@ -1728,7 +1729,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommand(command);
   }
 
-  private updateCounted(countableAnnotations: Annotation[]) {
+  private updateCounted(countableAnnotations: (CountTakeoffAnnotation | AutoCountTakeoffAnnotation)[]) {
     if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
       return;
     }

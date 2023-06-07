@@ -13,8 +13,24 @@ export type CommonAnnotationProps = {
   /** @remarks All annotations support lock (and unlock) as described in HON-20144. */
   originX: string;
   originY: string;
+  width?: number;
+  height?: number;
   angle?: number;
+  /** stroke color */
+  baseStroke?: string;
+  strokeWidth?: number;
+  opacity: number;
   locked: boolean;
+  /**
+   * `false` if the annotation was soft deleted, `true` otherwise
+   * @remark This should always be the opposite of `hidden`. One of the properties is redundant.
+   */
+  visible: boolean;
+  /**
+   * `true` if the annotation was soft deleted, `false` otherwise
+   * @remark This should always be the opposite of `visible`. One of the properties is redundant.
+   */
+  hidden: boolean;
   /** @remark `undefined` also means it is is not isometric */
   isIsometric?: boolean;
 };
@@ -22,6 +38,8 @@ export type CommonAnnotationProps = {
 export type CommonCircleAnnotationProps = CommonAnnotationProps & {
   type: AnnotationType.circle;
   radius: number;
+  baseFill: string;
+  baseVertexStroke: string;
 };
 
 export type CommonLineAnnotationProps = CommonAnnotationProps & {
@@ -51,15 +69,47 @@ export type CommonCountableAnnotationProps = CommonAnnotationProps & {
   counted?: boolean;
 };
 
+export type CommonConnectedAnnotationProps = CommonAnnotationProps & { connectionIds?: ObjectConnectionIds[] };
+
+export interface ObjectConnectionIds {
+  attach: 'start' | 'end';
+  lineId: string;
+  mirrorObjId?: string;
+}
+
+export type CommonWorkspaceAnnotationProps = CommonAnnotationProps & {
+  label: string;
+  detailScale: WorkspaceDetailScale;
+};
+
+export type WorkspaceDetailScale = {
+  id: string;
+  name: string;
+  screenLength: number;
+  screenUoM: WorkspaceDetailScaleUnitOfMeasure;
+  drawingId: string;
+  drawingLength: number;
+  drawingUoM: WorkspaceDetailScaleUnitOfMeasure;
+  order: number;
+  scaleType: number; // TODO: enum for scale type
+};
+
+export type WorkspaceDetailScaleUnitOfMeasure = {
+  id: string;
+  name: string;
+  abbreviation: string;
+  isMetric: boolean;
+};
+
 /**
  * In a multi-page (multi-drawing) run, a continuation point is the start and
  * end point that links to the rest of the run on another page (drawing).
  */
 export type CommonContinuationPointProps = CommonAnnotationProps & {
-  multiDrawingLink?: MultiDrawingLinkInfo;
+  multiDrawingLink?: MultiDrawingLink;
 };
 
-export type MultiDrawingLinkInfo = {
+export type MultiDrawingLink = {
   linkRevisionId: string;
   linkDrawingName: string;
   linkPointId: string;
