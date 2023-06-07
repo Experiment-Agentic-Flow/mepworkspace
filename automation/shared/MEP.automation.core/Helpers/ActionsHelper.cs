@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
@@ -14,9 +13,9 @@ namespace MEP.automation.core.Helpers
   public class ActionsHelper
   {
     private readonly Actions _actions;
-    private WebDriverWait _wait;
     private readonly WaitHelper _waitHelper;
     private readonly WebDriverManager _webDriverManager;
+    private WebDriverWait _wait;
 
     public ActionsHelper(WebDriverManager webDriverManager)
     {
@@ -127,28 +126,6 @@ namespace MEP.automation.core.Helpers
 
     #endregion Click Methods
 
-    public void DragAndDrop(By source, By target, int? indexSource = null, int? indexTarget = null, double maxWaitMs = Times.MINUTE)
-    {
-      IWebElement sourceElement;
-      IWebElement targetElement;
-      if (indexSource.HasValue && indexTarget.HasValue)
-      {
-        sourceElement = _waitHelper.WaitUntilAllElementsArePresent(source, maxWaitMs).ElementAt(indexSource.Value);
-        targetElement = _waitHelper.WaitUntilAllElementsArePresent(target, maxWaitMs).ElementAt(indexTarget.Value);
-
-        _wait.Until(ExpectedConditions.ElementToBeClickable(sourceElement));
-        _wait.Until(ExpectedConditions.ElementToBeClickable(targetElement));
-      }
-      else
-      {
-        sourceElement = _waitHelper.WaitUntilElementIsClickable(source, maxWaitMs);
-        targetElement = _waitHelper.WaitUntilElementIsClickable(target, maxWaitMs);
-      }
-      _actions.Reset();
-      _actions.DragAndDrop(sourceElement, targetElement).Perform();
-      _actions.Release();
-    }
-
     public bool DoesElementExist(By locator, double maxWaitMs = Times.MINUTE)
     {
       try
@@ -190,6 +167,28 @@ namespace MEP.automation.core.Helpers
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       _actions.Reset();
       _actions.DoubleClick(elementName).Perform();
+    }
+
+    public void DragAndDrop(By source, By target, int? indexSource = null, int? indexTarget = null, double maxWaitMs = Times.MINUTE)
+    {
+      IWebElement sourceElement;
+      IWebElement targetElement;
+      if (indexSource.HasValue && indexTarget.HasValue)
+      {
+        sourceElement = _waitHelper.WaitUntilAllElementsArePresent(source, maxWaitMs).ElementAt(indexSource.Value);
+        targetElement = _waitHelper.WaitUntilAllElementsArePresent(target, maxWaitMs).ElementAt(indexTarget.Value);
+
+        _wait.Until(ExpectedConditions.ElementToBeClickable(sourceElement));
+        _wait.Until(ExpectedConditions.ElementToBeClickable(targetElement));
+      }
+      else
+      {
+        sourceElement = _waitHelper.WaitUntilElementIsClickable(source, maxWaitMs);
+        targetElement = _waitHelper.WaitUntilElementIsClickable(target, maxWaitMs);
+      }
+      _actions.Reset();
+      _actions.DragAndDrop(sourceElement, targetElement).Perform();
+      _actions.Release();
     }
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;
@@ -258,19 +257,6 @@ namespace MEP.automation.core.Helpers
       }
     }
 
-    public bool IsElementVisible(By locator, double maxWaitMs = Times.MINUTE)
-    {
-      try
-      {
-        _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-        return true;
-      }
-      catch (Exception)
-      {
-        return false;
-      }
-    }
-
     // DO NOT DELETE due to zero references - instead move the calls from Obsolete method below to this one
     public bool IsElementTextPresent(By locator, string text, double maxWaitMs = Times.MINUTE)
     {
@@ -299,6 +285,19 @@ namespace MEP.automation.core.Helpers
       }
     }
 
+    public bool IsElementVisible(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      try
+      {
+        _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        return true;
+      }
+      catch (Exception)
+      {
+        return false;
+      }
+    }
+
     public void MoveScrollbar(By locator, int[] coords)
     {
       var _scrollbar = _waitHelper.WaitUntilElementIsClickable(locator);
@@ -322,6 +321,24 @@ namespace MEP.automation.core.Helpers
       _actions.MoveToElement(elementName).Perform();
     }
 
+    public void PressDisconnectedShortcutKey()
+    {
+      _actions.Reset();
+      _actions.KeyDown("g").Perform();
+    }
+
+    public void PressDownArrowKey()
+    {
+      _actions.Reset();
+      _actions.SendKeys(Keys.ArrowDown).Perform();
+    }
+
+    public void PressPageDownKey()
+    {
+      _actions.Reset();
+      _actions.SendKeys(Keys.PageDown).Perform();
+    }
+
     public string ReturnAttributeValue(By locator, string attributeName, int? index = null, double maxWaitMs = Times.MINUTE)
     {
       IWebElement element;
@@ -342,6 +359,17 @@ namespace MEP.automation.core.Helpers
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.GetAttribute(attributeName);
+    }
+
+    public List<string> ReturnAttributeValueFromACollectionOfWebElements(By locator, string attributeName, double maxWaitMs = Times.MINUTE)
+    {
+      List<string> list = new List<string>();
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      foreach (var ele in elements)
+      {
+        list.Add(ele.GetAttribute(attributeName));
+      }
+      return list;
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
@@ -441,17 +469,6 @@ namespace MEP.automation.core.Helpers
       return element.Text;
     }
 
-    public List<string> ReturnAttributeValueFromACollectionOfWebElements(By locator, string attributeName, double maxWaitMs = Times.MINUTE)
-    {
-      List<string> list = new List<string>();
-      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
-      foreach (var ele in elements)
-      {
-        list.Add(ele.GetAttribute(attributeName));
-      }
-      return list;
-    }
-
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public string ReturnText(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -497,11 +514,13 @@ namespace MEP.automation.core.Helpers
       elementName.SendKeys(Text);
     }
 
-    public void UploadFile(By locator, string filePath, double maxWaitMs = Times.MINUTE)
+    public void UploadFile(By locator, string folder, string filename, double maxWaitMs = Times.MINUTE)
     {
-      var absolutePath = Path.GetFullPath(filePath);
+      var separator = Path.DirectorySeparatorChar;
+      var fileName = $"{folder}{separator}{filename}";
+      var absolutePath = Path.GetFullPath(fileName);
       var element = _waitHelper.WaitUntilElementExists(locator, maxWaitMs);
-      element.SendKeys(absolutePath);
+      element.SendKeys("testdata/EasternOrder_SX2264.xlsx");
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
@@ -509,24 +528,6 @@ namespace MEP.automation.core.Helpers
     {
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
-    }
-
-    public void PressDownArrowKey()
-    {
-      _actions.Reset();
-      _actions.SendKeys(Keys.ArrowDown).Perform();
-    }
-
-    public void PressPageDownKey()
-    {
-      _actions.Reset();
-      _actions.SendKeys(Keys.PageDown).Perform();
-    }
-
-    public void PressDisconnectedShortcutKey()
-    {
-      _actions.Reset();
-      _actions.KeyDown("g").Perform();
     }
   }
 }

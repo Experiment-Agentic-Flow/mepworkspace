@@ -53,7 +53,7 @@
     <None Update="TestData\BOMFieldsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Eastern Order_SX2264.xlsx">
+    <None Update="TestData\EasternOrder_SX2264.xlsx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\OrderFieldsData.json">
