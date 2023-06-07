@@ -22,7 +22,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit autoRenameSelectDialogCancelled when the cancel button is pressed', () => {
+  it('should emit selectionCancel when the cancel button is pressed', () => {
     const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
