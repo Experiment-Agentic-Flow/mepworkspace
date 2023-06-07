@@ -29,6 +29,7 @@ import { CanvasContextMenuComponent } from './components/canvas-context-menu/can
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
@@ -51,6 +52,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   imports: [
     CommonModule,
     ScrollingModule,
+    ColorPickerModule,
     FormsModule,
     ReactiveFormsModule,
     DxPopupModule,

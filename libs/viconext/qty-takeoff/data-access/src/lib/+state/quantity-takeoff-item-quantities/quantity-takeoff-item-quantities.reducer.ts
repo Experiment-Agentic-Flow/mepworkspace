@@ -1,12 +1,13 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
+import { QuantityValue } from '@hcworkspace/viconext/qty-takeoff/model';
 
 export interface QuantityTakeoffItemQuantitiesState {
-  count: number;
-    width: number;
-    height: number;
-    perimeter: number;
-    elementSurfaceArea: number;
+    count: QuantityValue;
+    width: QuantityValue;
+    height: QuantityValue;
+    perimeter: QuantityValue;
+    elementSurfaceArea: QuantityValue;
  }
 
 export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
