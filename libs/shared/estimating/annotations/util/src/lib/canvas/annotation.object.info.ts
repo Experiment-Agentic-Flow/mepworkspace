@@ -4,10 +4,8 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
-  AreaTakeoffAnnotation,
-  AutoCountTakeoffAnnotation,
-  ManualCountTakeoffAnnotation,
-  LengthTakeoffAnnotation,
+  CountTakeoffAnnotation,
+  TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { PENDING_MULTI_DRAWING_LINK_ID } from 'libs/shared/estimating/annotations/model/src/lib/server/annotation-domain/annotations/common-annotation-props';
 
@@ -20,13 +18,7 @@ import { PENDING_MULTI_DRAWING_LINK_ID } from 'libs/shared/estimating/annotation
   providedIn: 'root',
 })
 export class AnnotationObjectInfo {
-  isTakeoffType(
-    annotation: Annotation
-  ): annotation is
-    | AreaTakeoffAnnotation
-    | LengthTakeoffAnnotation
-    | ManualCountTakeoffAnnotation
-    | AutoCountTakeoffAnnotation {
+  isTakeoffType(annotation: Annotation): annotation is TakeoffAnnotation {
     if (!annotation?.groupType) {
       return false;
     }
@@ -59,10 +51,7 @@ export class AnnotationObjectInfo {
     return this.isTakeoffType(annotation) && Boolean(annotation.takeoffId);
   }
 
-  canGroupBeLinkedWithEstimating(
-    annotationGroup: AnnotationGroup,
-    estimatingGroupType: string
-  ): boolean {
+  canGroupBeLinkedWithEstimating(annotationGroup: AnnotationGroup, estimatingGroupType: string): boolean {
     // is enough to pass the first annotaion from the group because all the annotations from a group have the same groupType
     return this.canBeLinkedWithEstimating(annotationGroup.annotations[0], estimatingGroupType);
   }
@@ -95,14 +84,12 @@ export class AnnotationObjectInfo {
   }
 
   private getCountableAnnotationsByGroupTypes(annotations: Annotation[]) {
-    const potentialCountedAnnotations = annotations.filter(
-      (annotation): annotation is ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation => {
-        return (
-          annotation.groupType === AnnotationGroupType.countTakeoff ||
-          annotation.groupType === AnnotationGroupType.autoCountTakeoff
-        );
-      }
-    );
+    const potentialCountedAnnotations = annotations.filter((annotation): annotation is CountTakeoffAnnotation => {
+      return (
+        annotation.groupType === AnnotationGroupType.countTakeoff ||
+        annotation.groupType === AnnotationGroupType.autoCountTakeoff
+      );
+    });
     return potentialCountedAnnotations;
   }
 

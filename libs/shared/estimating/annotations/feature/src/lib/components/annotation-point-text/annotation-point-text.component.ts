@@ -2,9 +2,8 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@ang
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  AutoCountTakeoffAnnotation,
+  CountTakeoffAnnotation,
   LengthTakeoffCircleAnnotation,
-  ManualCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { fromEvent, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
@@ -18,11 +17,7 @@ export class AnnotationPointTextComponent implements AfterViewInit, OnDestroy {
   @ViewChild('updatePointTextInput') updatePointTextInput: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   updatePointTextform: FormGroup;
-  selectedCountAnnotations: (
-    | ManualCountTakeoffAnnotation
-    | LengthTakeoffCircleAnnotation
-    | AutoCountTakeoffAnnotation
-  )[];
+  selectedCountAnnotations: (CountTakeoffAnnotation | LengthTakeoffCircleAnnotation)[];
   get pointText() {
     return this.updatePointTextform.get('pointText');
   }

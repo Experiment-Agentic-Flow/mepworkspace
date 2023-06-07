@@ -2,12 +2,12 @@ import { AreaTakeoffAnnotation } from './annotations/area-takeoff-annotation';
 import { ArrowAnnotation } from './annotations/arrow-annotation';
 import { AutoCountTakeoffAnnotation } from './annotations/auto-count-takeoff-annotation';
 import { CircleAnnotation } from './annotations/circle-annotation';
-import { ManualCountTakeoffAnnotation } from './annotations/manual-count-takeoff-annotation';
 import { DimensionAnnotation } from './annotations/dimension-annotation';
 import { FreehandHighlighterAnnotation } from './annotations/freehand-highlighter-annotation';
 import { LengthTakeoffAnnotation } from './annotations/length-takeoff-annotation';
 import { LineHighlighterAnnotation } from './annotations/line-highlighter-annotation';
 import { LinkedViewAnnotation } from './annotations/linked-view-annotation';
+import { ManualCountTakeoffAnnotation } from './annotations/manual-count-takeoff-annotation';
 import { NoteAnnotation } from './annotations/note-annotation';
 import { PolygonAnnotation } from './annotations/polygon-annotation';
 import { PolygonWorkspaceAnnotation } from './annotations/polygon-workspace-annotation';
@@ -18,11 +18,12 @@ export type Annotation = WorkspaceAnnotation | TakeoffAnnotation | NonTakeoffAnn
 
 export type WorkspaceAnnotation = RectangularWorkspaceAnnotation | PolygonWorkspaceAnnotation;
 
+export type CountTakeoffAnnotation = ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation;
+
 export type TakeoffAnnotation =
   | AreaTakeoffAnnotation
-  | ManualCountTakeoffAnnotation
-  | LengthTakeoffAnnotation
-  | AutoCountTakeoffAnnotation;
+  | CountTakeoffAnnotation
+  | LengthTakeoffAnnotation;
 
 export type NonTakeoffAnnotation =
   | PolygonAnnotation
@@ -38,7 +39,7 @@ export type NonTakeoffAnnotation =
 type FilteredUnion<T, K extends string> = T extends { [Key in K]?: any } ? T : never;
 /**
  * Utility type to filter the Annotation union to only those types that define the property given by key.
- * @example 
+ * @example
  * type AnnotationsWithCircleStyle = AnnotationWith<'circleStyle'>;
  * // results in:
  * type AnnotationsWithCircleStyle = ManualCountTakeoffAnnotation | LengthTakeoffCircleAnnotation | AutoCountTakeoffAnnotation;

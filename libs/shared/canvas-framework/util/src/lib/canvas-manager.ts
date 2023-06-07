@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import {
+  CanvasCommand,
+  CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
   COMMAND,
-  CanvasCommand,
-  CanvasTool,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   ToolStyle,
@@ -14,9 +14,8 @@ import {
   ActionType,
   Annotation,
   AnnotationPropertiesToUpdate,
-  AutoCountTakeoffAnnotation,
   CalibrationKnownLength,
-  ManualCountTakeoffAnnotation,
+  CountTakeoffAnnotation,
   CrudOperation,
   DrawingCompareConfig,
   ImageName,
@@ -37,7 +36,7 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
@@ -2176,9 +2175,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  public getExistingCounts(
-    countableAnnotations: (ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation)[]
-  ): Count[] {
+  public getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Count[] {
     const counts: Count[] = [];
     countableAnnotations.forEach((counted) => {
       const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
