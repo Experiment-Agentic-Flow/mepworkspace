@@ -11,6 +11,7 @@ export class OverlaySettingsComponent implements OnChanges {
   readonly overlayTransparencyDefault = 35; // equivalent to the default 0.65 opacity
   readonly activeColorDefault = '#A10000';
   readonly overlayColorDefault = '#012394';
+  readonly disabledColor = '#CBCDD6';
 
   @Input() activeDrawingName: string;
   @Input() overlayDrawingName: string;
