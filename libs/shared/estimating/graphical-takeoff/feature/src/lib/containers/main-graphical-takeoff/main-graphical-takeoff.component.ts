@@ -30,7 +30,7 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   AutoCountTakeoffAnnotation,
-  CountTakeoffAnnotation,
+  ManualCountTakeoffAnnotation,
   defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
@@ -1734,7 +1734,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommand(command);
   }
 
-  private updateCounted(countableAnnotations: (CountTakeoffAnnotation | AutoCountTakeoffAnnotation)[]) {
+  private updateCounted(countableAnnotations: (ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation)[]) {
     if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
       return;
     }

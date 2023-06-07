@@ -1,10 +1,13 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AutoCountTakeoffAnnotation, CountTakeoffAnnotation, LengthTakeoffCircleAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, map, takeUntil, takeWhile } from 'rxjs/operators';
-import { fromEvent } from 'rxjs';
+import {
+  AutoCountTakeoffAnnotation,
+  LengthTakeoffCircleAnnotation,
+  ManualCountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { fromEvent, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-point-text',
@@ -15,7 +18,11 @@ export class AnnotationPointTextComponent implements AfterViewInit, OnDestroy {
   @ViewChild('updatePointTextInput') updatePointTextInput: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   updatePointTextform: FormGroup;
-  selectedCountAnnotations: (CountTakeoffAnnotation | LengthTakeoffCircleAnnotation | AutoCountTakeoffAnnotation)[];
+  selectedCountAnnotations: (
+    | ManualCountTakeoffAnnotation
+    | LengthTakeoffCircleAnnotation
+    | AutoCountTakeoffAnnotation
+  )[];
   get pointText() {
     return this.updatePointTextform.get('pointText');
   }
