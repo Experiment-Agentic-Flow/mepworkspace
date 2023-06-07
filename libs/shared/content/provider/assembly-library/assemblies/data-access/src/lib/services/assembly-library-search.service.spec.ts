@@ -1,27 +1,34 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryAttributes, DiscoveryContributor, DiscoveryItemResponse, DiscoveryProduct, DiscoveryReference } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import {
+  DiscoveryAttributes,
+  DiscoveryContributor,
+  DiscoveryItemResponse,
+  DiscoveryProduct,
+  DiscoveryReference,
+} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
-import { LaborData, LengthCountAssemblyComponent, PricingData } from '@hcworkspace/shared/content/provider/model';
+import {
+  LaborData,
+  LengthCountAssemblyComponent,
+  LengthCountAssemblyDetail,
+  PricingData,
+} from '@hcworkspace/shared/content/provider/model';
+import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
+import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 
 describe('AssemblyLibrarySearchService', () => {
-  let state: StateService;
   beforeEach(() => {
-    state = MockService(StateService);
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         AssemblyLibrarySearchService,
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
-        { provide: StateService, useValue: state },
       ],
     });
   });
@@ -40,9 +47,8 @@ describe('AssemblyLibrarySearchService', () => {
       const searchString = 'test string';
       const size = 100;
       const results = [];
+      const rootFolderPath = 'Electrical';
       const rootFolderId = 'electricalFolderId';
-
-      state.rootFolderId$ = of(rootFolderId);
 
       const serverResponse = <any>{
         files: [
@@ -87,7 +93,14 @@ describe('AssemblyLibrarySearchService', () => {
       } as AssemblyLibrarySearchResponse;
 
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject.getAssembliesByKeywordSearch(size, searchString).subscribe((result) => results.push(result));
+      spyOn(subject, 'getRootFolders')
+        .withArgs(rootFolderPath)
+        .and.returnValue(
+          of([{ id: rootFolderId, name: 'Electrical', path: 'Electrical' }] as AssemblyLibraryFolderResponse[])
+        );
+      subject
+        .getAssembliesByKeywordSearch(rootFolderPath, size, searchString)
+        .subscribe((result) => results.push(result));
 
       const encodeSearch = encodeURIComponent(searchString);
       const expectedUrl = `${config.assetServiceURI}/files/search`;
@@ -101,6 +114,173 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(expectedUrl);
       expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+  });
+
+  describe('getRootFolders', () => {
+    it('should get root folders based on the path', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assetServiceURI = 'https://asset.com/assembly';
+      const rootFolderPath = 'Electrical';
+      const rootFolders: AssemblyLibraryFolderResponse[] = [
+        {
+          id: 'id-1',
+          path: 'Electrical',
+          name: 'Electrical',
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getRootFolders(rootFolderPath).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${config.assetServiceURI}/folders/root-folders`;
+      const expectedUrlWithParams = `${expectedUrl}?SubFolders=${rootFolderPath}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(rootFolders);
+
+      expect(emits[0]).toEqual(rootFolders);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+  });
+
+  describe('getFoldersByParentId', () => {
+    it('should get folders by the parent id', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assetServiceURI = 'https://asset.com/assembly';
+      const parentId = 'parent-id-1';
+      const folders: AssemblyLibraryFolderResponse[] = [
+        {
+          id: 'id-1',
+          path: 'path-1',
+          name: 'name-1',
+        },
+        {
+          id: 'id-2',
+          path: 'path-2',
+          name: 'name-2',
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getFoldersByParentId(parentId).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${config.assetServiceURI}/folders/${parentId}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(folders);
+
+      expect(emits[0]).toEqual(folders);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+  });
+
+  describe('getAssemblies', () => {
+    it('should get first page assemblies by folder id', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assetServiceURI = 'https://asset.com/assembly';
+      const folderId = 'folder-id-1';
+      const pageSize = 1;
+      const pageNumber = 1;
+      const assembliesResponse = [
+        {
+          id: 'id-1',
+          assetName: 'asset-name-1',
+          assetType: 'asset-type-1',
+          path: 'assemblies/path-1',
+          downloadUrl: 'download-url-1',
+        },
+        {
+          id: 'id-2',
+          assetName: 'asset-name-2',
+          assetType: 'asset-type-2',
+          path: 'assemblies/path-2',
+          downloadUrl: 'download-url-2',
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getAssemblies(folderId, pageNumber, pageSize).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${config.assetServiceURI}/files/folder/${folderId}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(assembliesResponse);
+
+      expect(emits[0]).toEqual({
+        totalItems: 2,
+        items: [
+          {
+            assemblyId: 'id-1',
+            name: 'asset-name-1',
+            assemblyType: 'asset-type-1',
+            path: 'path-1',
+            downloadUrl: 'download-url-1',
+            components: [],
+          },
+        ] as LengthCountAssemblyDetail[],
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+
+    it('should get second page assemblies by folder id', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assetServiceURI = 'https://asset.com/assembly';
+      const folderId = 'folder-id-1';
+      const pageSize = 1;
+      const pageNumber = 2;
+      const assembliesResponse = [
+        {
+          id: 'id-1',
+          assetName: 'asset-name-1',
+          assetType: 'asset-type-1',
+          path: 'assemblies/path-1',
+          downloadUrl: 'download-url-1',
+        },
+        {
+          id: 'id-2',
+          assetName: 'asset-name-2',
+          assetType: 'asset-type-2',
+          path: 'assemblies/path-2',
+          downloadUrl: 'download-url-2',
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getAssemblies(folderId, pageNumber, pageSize).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${config.assetServiceURI}/files/folder/${folderId}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(assembliesResponse);
+
+      expect(emits[0]).toEqual({
+        totalItems: 2,
+        items: [
+          {
+            assemblyId: 'id-2',
+            name: 'asset-name-2',
+            assemblyType: 'asset-type-2',
+            path: 'path-2',
+            downloadUrl: 'download-url-2',
+            components: [],
+          },
+        ] as LengthCountAssemblyDetail[],
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
     });
   });
 
@@ -436,17 +616,17 @@ describe('AssemblyLibrarySearchService', () => {
           class: 'topaz item class',
           type: 'topaz item type',
           line: 'topaz item line',
-          manufacturerName: 'topaz item manufacturer name'
+          manufacturerName: 'topaz item manufacturer name',
         } as DiscoveryProduct,
         contributors: [
           { provider: 'traser', data: { column3Price: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
           { provider: 'accubid', data: { accubidLabor: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
-        ] as DiscoveryContributor[]
-      }
+        ] as DiscoveryContributor[],
+      };
       const assemblyComponentSummary: any = {
         quantity: 1,
-        frequency: 1
-      }
+        frequency: 1,
+      };
       const expectedResult: LengthCountAssemblyComponent = {
         componentId: '517185',
         componentName: 'Topaz Item',
@@ -472,9 +652,9 @@ describe('AssemblyLibrarySearchService', () => {
           provider: 'accubid',
           value: 123,
           uom: '456',
-          uomQuantity: 789
-        } as LaborData
-      }
+          uomQuantity: 789,
+        } as LaborData,
+      };
 
       const result = subject.mapItemDetailsToAssemblyComponent(topazRespnseItem, assemblyComponentSummary);
 
