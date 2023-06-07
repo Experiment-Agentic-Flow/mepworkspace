@@ -249,6 +249,52 @@ describe('AssemblyTakeoffEffects', () => {
       expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
     });
 
+    it(`should call assemblyTakeoffService 
+    and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item is deleted`, () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      assemblyTakeoffFacade.assemblyItems$ = of(<any>[{itemId: 5678}])
+      assemblyTakeoffFacade.assemblyCount$ = of(5);
+      assemblyTakeoffFacade.assemblyLength$ = of(10.56);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const scheduler = getTestScheduler();
+      scheduler.run(() => {
+        const actions =  'a 200ms a b';
+        const expected = '100ms a - 200ms b';
+
+        actions$ = hot(actions, {
+          a: AssemblyTakeoffAction.assemblyItemDeleted({itemId: "1234"}),
+          b: AssemblyTakeoffAction.assemblyItemDeleted({itemId: "1234"}),
+        });
+
+        
+
+        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(cold(expected, {
+          a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            price: 1, 
+            priceQuantity: 1, 
+            priceTotal: 11, 
+            labor: 2, 
+            laborQuantity: 1, 
+            laborTotal: 22 
+        }),
+          b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            price: 1, 
+            priceQuantity: 1, 
+            priceTotal: 11, 
+            labor: 2, 
+            laborQuantity: 1, 
+            laborTotal: 22 
+          }),
+        }));
+      });
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56,5,<any>[{itemId: 5678}]);
+    });
+
     it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's count is updated`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
