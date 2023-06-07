@@ -56,7 +56,7 @@
       "gauge": "Gauge"
     },
     "shapes": {
-      "label": "Select A Shape",
+      "label": "Select a Shape",
       "rectangular": "Rectangular",
       "round": "Round",
       "oval": "Oval"
