@@ -1,11 +1,34 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AnnotationGroup, AnnotationWith, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import {
+  AnnotationGroup,
+  DrawingCompareConfig,
+  TakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+} from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
+} from '@hcworkspace/takeoff/estimate/feature';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import cloneDeep from 'lodash/cloneDeep';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import {
   distinctUntilChanged,
   filter,
@@ -16,26 +39,8 @@ import {
   takeUntil,
   withLatestFrom,
 } from 'rxjs/operators';
-import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import {
-  TakeoffAddItemComponentReadyEventArgs,
-  TakeoffAddItemMeasureTypeEventArgs,
-  TakeoffAddItemQuantityClearedEventArgs,
-  TakeoffCommittedEventArgs,
-} from '@hcworkspace/takeoff/estimate/feature';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
@@ -381,7 +386,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.isAutomaticFittings) {
       const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
         return annotationGroup.estimateLineItemId === estimateLineItemId;
-      }) as AnnotationGroup<AnnotationWith<'takeoffId'>>;
+      }) as AnnotationGroup<TakeoffAnnotation>;
 
       //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
       if (annotationGroup != null) {

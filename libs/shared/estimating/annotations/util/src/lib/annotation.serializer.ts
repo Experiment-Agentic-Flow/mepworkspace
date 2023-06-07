@@ -34,12 +34,6 @@ export class AnnotationSerializer {
     'customDescription',
   ];
 
-  /**
-   * the path property of fabric.Path annotation
-   */
-  private readonly PATH_PROPERTY_KEY = 'path';
-  private readonly OBJECTS_PROPERTY_KEY = 'objects';
-
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
   serializeObject(obj) {
