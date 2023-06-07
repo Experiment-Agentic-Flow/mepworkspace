@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import {
   Annotation,
-  ManualCountTakeoffAnnotation,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
+  ManualCountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
