@@ -68,7 +68,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isLineItemAttachmentsEnabled: boolean;
   isLinkUnlinkAnnotationEnabled: boolean;
   isDeleteTakeoffSagaEnabled: boolean = false;
-  isSpinnerVisible: boolean;
+  private isSpinnerVisible = new BehaviorSubject<boolean>(false);
+  isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject();
 
   @Input() dataSource: DataSource;
@@ -396,6 +397,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.isDeleteTakeoffSagaEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isDeleteTakeoffSagaEnabled = enabled;
     });
+
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.unlinkErrorInformation$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([featureLinkUnlinkAnnotation, unlinkErrorInformation]) =>
+            featureLinkUnlinkAnnotation && unlinkErrorInformation?.errorMessage != null
+        )
+      )
+      .subscribe(() => {
+        this.onToggleSpinner(false);
+      });
   }
 
   private addNoDataText(event: any) {
@@ -639,7 +652,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onToggleSpinner(value: boolean) {
-    this.isSpinnerVisible = value;
+    this.isSpinnerVisible.next(value);
   }
 
   ngOnDestroy() {
