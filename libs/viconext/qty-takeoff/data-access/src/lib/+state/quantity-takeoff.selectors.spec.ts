@@ -67,8 +67,10 @@ describe('Takeoff Selectors', () => {
       const result = getQuantityTakeoff(storeState);
       expect(result).toEqual({
         id: featureState.id.value,
-        ...featureState.quantityTakeoffItemDetails,
+        itemDescription: featureState.quantityTakeoffItemDetails.itemDescription,
+        itemType: featureState.quantityTakeoffItemDetails.itemType,
         ...featureState.quantityTakeoffItemQuantities,
+        estimateId: undefined
       });
     });
   });

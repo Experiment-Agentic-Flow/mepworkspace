@@ -21,15 +21,6 @@ export class UnauthenticatedHeaderComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    if(sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.userNotFound) {
-      // eslint-disable-next-line max-len
-      this.toastService.error('Your account has not been fully set up yet. Please contact your account manager for help setting up your account.');
-      sessionStorage.setItem(LogoutReasons.logoutReason, null);
-    }
-    if(sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.distributor) {
-      // eslint-disable-next-line max-len
-      this.toastService.error('Distributor users are not currently supported.');
-    }
   }
 
   public login(): boolean {
