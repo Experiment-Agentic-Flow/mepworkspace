@@ -166,6 +166,32 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
 
+    [When(@"the estimator draws a line highlighter on seconadry window using default layer and style")]
+    public void WhenTheEstimatorDrawsALineHighlighterOnSeconadryWindowUsingDefaultLayerAndStyle()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord
+      };
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("LineHighlighter", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator draws a freehand highlighter on seconadry window using default layer and style")]
+    public void WhenTheEstimatorDrawsAFreehandHighlighterOnSeconadryWindowUsingDefaultLayerAndStyle()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord
+      };
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("FreehandHighlighter", "ClickAndDrag", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
     [When(@"the estimator draws a circle on secondary window using default layer and style")]
     public void WhenTheEstimatorDrawsACircleOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
