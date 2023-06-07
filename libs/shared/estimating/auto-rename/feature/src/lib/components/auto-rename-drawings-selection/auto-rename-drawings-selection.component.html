@@ -1,9 +1,9 @@
-<div  *transloco="let d; read: 'sharedAutoRenameFeature.autoRenameSelectDrawings'">
-  <div class="select-drawings-container">
+<div class="select-drawings-container" *transloco="let d; read: 'sharedAutoRenameFeature.autoRenameSelectDrawings'">
+  <div class="select-drawings-header">
     <h3>{{ d('instructionalTextDescription') }}</h3>
     <p>{{ d('instructionalTextNote') }}</p>
   </div>
-  <div class="dialog-buttons">
+  <div class="select-drawings-buttons">
     <button class="th-button theme-button-secondary" (click)="onCancelButtonClicked()">
       {{ d('cancel') }}
     </button>
