@@ -18,10 +18,7 @@ export class SupplyTnsystemComponent implements OnInit {
   @Input() phase: Phase | undefined;
 
   Phase = Phase;
-  defaultCableSize = 95;
-  defaultCableLength = 10;
   earthingSupply = TnEarthingSupply;
-
   isCableLengthZero: boolean;
 
   ngOnInit(): void {
@@ -31,14 +28,17 @@ export class SupplyTnsystemComponent implements OnInit {
     }
 
     this.defaultSelections();
+    this.checkCableLengthIsZero();
   }
 
   defaultSelections(): void{
-    if(this.phase == Phase.Three && !this.tnEarthingSettingsOptions!.cableSize.availableOptions.some(opt => opt.value == this.tnEarthingSettings!.cableSize))
-    this.tnEarthingSettings!.cableSize = this.defaultCableSize;
+    if(this.phase == Phase.Three && !this.tnEarthingSettingsOptions!.cableSize.availableOptions.some(opt => opt.value == this.tnEarthingSettings!.cableSize)){
+      this.tnEarthingSettings!.cableSize = this.tnEarthingSettingsOptions!.cableSize.availableOptions.find( fd => fd.available)?.value!;
+    }
 
-    if(!this.tnEarthingSettingsOptions!.cableLength.availableOptions.some(opt => opt.value == this.tnEarthingSettings!.cableLength))
-      this.tnEarthingSettings!.cableLength = this.defaultCableLength;
+    if(!this.tnEarthingSettingsOptions!.cableLength.availableOptions.some(opt => opt.value == this.tnEarthingSettings!.cableLength)){
+      this.tnEarthingSettings!.cableLength = this.tnEarthingSettingsOptions!.cableLength.availableOptions.find( fd => fd.available)?.value!;
+    }
     
     this.triggerSetTnEarthingInState(false);
   }
@@ -62,6 +62,10 @@ export class SupplyTnsystemComponent implements OnInit {
 
   onUpdateCableLength(): void{
     this.triggerSetTnEarthingInState(false);
+    this.checkCableLengthIsZero();
+  }
+
+  checkCableLengthIsZero(): void{
     this.isCableLengthZero = this.tnEarthingSettings?.cableLength! <= 0;
   }
 
