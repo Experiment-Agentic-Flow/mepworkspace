@@ -59,6 +59,14 @@ export class AnnotationObjectInfo {
     return this.isTakeoffType(annotation) && Boolean(annotation.takeoffId);
   }
 
+  canGroupBeLinkedWithEstimating(
+    annotationGroup: AnnotationGroup,
+    estimatingGroupType: string
+  ): boolean {
+    // is enough to pass the first annotaion from the group because all the annotations from a group have the same groupType
+    return this.canBeLinkedWithEstimating(annotationGroup.annotations[0], estimatingGroupType);
+  }
+
   canBeLinkedWithEstimating(annotation: Annotation, estimatingGroupType) {
     if (!annotation || this.isLinked(annotation)) {
       return false;

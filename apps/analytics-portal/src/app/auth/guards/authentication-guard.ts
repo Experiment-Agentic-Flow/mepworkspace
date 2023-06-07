@@ -45,7 +45,11 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
       this.identityService.navigateToTIDLogin(location.pathname);
       return false;
     }
-    if(!this.stateService.currentUser.tosAccepted && !this.storageService.getRedirectUrl().includes('data-sharing')) {
+    if(this.stateService.currentUser.customerId === -1){
+      return false;
+    }
+    else if(!this.stateService.currentUser.tosAccepted &&
+      !this.storageService.getRedirectUrl().includes('data-sharing')) {
       this.router.navigateByUrl('/terms');
       return false;
     }

@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -174,7 +174,30 @@ describe('HvacShopDataService', () => {
       tick(1501);
 
       expect(emissions[0]).toEqual(expectedDimension);
-      expect(service.dimensions.find(m => m.dimensionId == dimensionId)).toEqual(expectedDimension);
+      expect(service.dimensions.find(m => m.dimensionId === dimensionId)).toEqual(expectedDimension);
+    }));
+  });
+
+  describe('createPressureClass', () => {
+    it('should create a new pressure class', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const pressureClassId = '0';
+      const standardId = 'zs16';
+      spyOn(service, 'getUuid').and.callFake(() => {
+        return pressureClassId;
+      });
+      const name = 'pressureClass';
+      const request: CreatePressureClassRequest = { standardId, name };
+      const expectedPressureClass: PressureClass = { standardId, pressureClassId, name };
+
+      const emissions = [];
+      service.createPressureClass(request).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(expectedPressureClass);
+      expect(service.pressureClasses.find(m => m.pressureClassId === pressureClassId)).toEqual(expectedPressureClass);
     }));
   });
 

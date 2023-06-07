@@ -227,7 +227,7 @@ describe('FinalPricingWorksheet', () => {
           worksheet.eachRow((row, rowNumber) => {
             const headerCell = worksheet.getCell('A' + rowNumber);
             const valueCell = worksheet.getCell('B' + rowNumber);
-
+            expect(headerCell.name).toBeUndefined();
             if (! didchildrow && i == 1 && finalPricingData[keys[0]]?.childRows?.length) {
               expect(headerCell.value).toEqual(finalPricingData[keys[0]].childRows[0].translatedHeader);
               expect(valueCell.value).toEqual(finalPricingData[keys[0]].childRows[0].cellValue);

@@ -1,5 +1,8 @@
-import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
-import { QuantityTakeoffItemQuantitiesState, initialQuantitiesState, quantityTakeoffItemQuantitiesReducer } from './quantity-takeoff-item-quantities.reducer';
+import {
+  QuantityTakeoffItemQuantitiesState,
+  initialQuantitiesState,
+  quantityTakeoffItemQuantitiesReducer,
+} from './quantity-takeoff-item-quantities.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 
@@ -22,45 +25,60 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   describe('quantityTakeoffItemCountUpdated', () => {
     it('should update count', () => {
       const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: value }));
+      const result = quantityTakeoffItemQuantitiesReducer(
+        state,
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: { value } })
+      );
 
-      expect(result.count).toEqual(value);
+      expect(result.count).toEqual({ value });
     });
   });
 
   describe('quantityTakeoffItemElementSurfaceAreaUpdated', () => {
     it('should update elementSurfaceArea', () => {
       const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: value }));
+      const result = quantityTakeoffItemQuantitiesReducer(
+        state,
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: { value } })
+      );
 
-      expect(result.elementSurfaceArea).toEqual(value);
+      expect(result.elementSurfaceArea).toEqual({ value });
     });
   });
-  
+
   describe('quantityTakeoffItemHeightUpdated', () => {
     it('should update height', () => {
       const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: value }));
+      const result = quantityTakeoffItemQuantitiesReducer(
+        state,
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: { value } })
+      );
 
-      expect(result.height).toEqual(value);
+      expect(result.height).toEqual({ value });
     });
   });
-  
+
   describe('quantityTakeoffItemPerimeterUpdated', () => {
     it('should update perimeter', () => {
       const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: value }));
+      const result = quantityTakeoffItemQuantitiesReducer(
+        state,
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: { value } })
+      );
 
-      expect(result.perimeter).toEqual(value);
+      expect(result.perimeter).toEqual({ value });
     });
   });
-  
+
   describe('quantityTakeoffItemWidthUpdated', () => {
     it('should update width', () => {
       const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: value }));
+      const result = quantityTakeoffItemQuantitiesReducer(
+        state,
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: { value } })
+      );
 
-      expect(result.width).toEqual(value);
+      expect(result.width).toEqual({ value });
     });
   });
 
