@@ -142,9 +142,6 @@ describe('TakeoffOrchestratorEffects', () => {
             } else {
               return EMPTY;
             }
-            if (eventName === 'LinkLineItemAnnotationError') {
-              return EMPTY;
-            }
           }),
         };
         spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -198,9 +195,6 @@ describe('TakeoffOrchestratorEffects', () => {
           } else {
             return EMPTY;
           }
-          if (eventName === 'LinkLineItemAnnotationError') {
-            return EMPTY;
-          }
         }),
       };
       spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -246,9 +240,6 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return of(unlinkResultInformation);
           } else {
-            return EMPTY;
-          }
-          if (eventName === 'LinkLineItemAnnotationError') {
             return EMPTY;
           }
         }),
@@ -346,9 +337,6 @@ describe('TakeoffOrchestratorEffects', () => {
           } else {
             return EMPTY;
           }
-          if (eventName === 'LinkLineItemAnnotationError') {
-            return EMPTY;
-          }
         }),
       };
       spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -397,9 +385,6 @@ describe('TakeoffOrchestratorEffects', () => {
           } else {
             return EMPTY;
           }
-          if (eventName === 'LinkLineItemAnnotationError') {
-            return EMPTY;
-          }
         }),
       };
       spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -440,33 +425,21 @@ describe('TakeoffOrchestratorEffects', () => {
         .withArgs('estimateTakeoffFeature.linkAnnotation.failedLink')
         .and.returnValue(message);
 
-        const linkErrorInformation: {
-          errorMessage?: string;
-        } = {
-          errorMessage: 'Error message',
-        };
+      const linkErrorInformation: {
+        errorMessage?: string;
+      } = {
+        errorMessage: 'Error message',
+      };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateLineItemsAnnotationCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'CreateLineItemsAnnotationError') {
-            return EMPTY;
-          }
-          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'DeleteTakeoffCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'LinkLineItemAnnotationCompleted') {
-            return EMPTY;
-          }
           if (eventName === 'LinkLineItemAnnotationError') {
             return of(linkErrorInformation);
+          } else {
+            return EMPTY;
           }
         }),
       };
+
       spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
         const result = callback({ hub });
         return () => result;
