@@ -35,8 +35,8 @@ export class SharedAutocountFeatureStateService extends StateService {
     let drawing:Drawing =  {
       "id": "5802c243-ecc3-4706-a0a0-74c26289364d",
       "userId": "3dbf7b6e-d412-4741-9bf3-a19c55d48ac9",
-      "name": "AutoCountDrawingPage1",
-      "originalFileName": "AutoCountDrawingPage1",
+      "name": "QuantityTakeoffDrawing",
+      "originalFileName": "QuantityTakeoffDrawing",
       "imagePath": null,
       "pngPath": "https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022.png",
       "pdfPath": null,
@@ -92,8 +92,8 @@ export class SharedAutocountFeatureStateService extends StateService {
       let drawing:Drawing[] = [ {
         "id": "5802c243-ecc3-4706-a0a0-74c26289364d",
         "userId": "3dbf7b6e-d412-4741-9bf3-a19c55d48ac9",
-        "name": "AutoCountDrawingPage1",
-        "originalFileName": "AutoCountDrawingPage1",
+        "name": "QuantityTakeoffDrawing",
+        "originalFileName": "QuantityTakeoffDrawing",
         "imagePath": null,
         "pngPath": "https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022.png",
         "pdfPath": null,

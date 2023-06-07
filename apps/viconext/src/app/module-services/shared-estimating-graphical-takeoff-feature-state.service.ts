@@ -84,6 +84,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   isDownloadDrawingOverlayInProgress$ = of(false);
   loadAllScales = () => this.loadAllScales();
   replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
+  updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
   saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
@@ -175,8 +176,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     let drawing: Drawing = {
       id: '5802c243-ecc3-4706-a0a0-74c26289364d',
       userId: '3dbf7b6e-d412-4741-9bf3-a19c55d48ac9',
-      name: 'AutoCountDrawingPage1',
-      originalFileName: 'AutoCountDrawingPage1',
+      name: 'QuantityTakeoffDrawing',
+      originalFileName: 'QuantityTakeoffDrawing',
       imagePath: null,
       pngPath: 'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022.png',
       pdfPath: null,
@@ -234,8 +235,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       {
         id: '5802c243-ecc3-4706-a0a0-74c26289364d',
         userId: '3dbf7b6e-d412-4741-9bf3-a19c55d48ac9',
-        name: 'AutoCountDrawingPage1',
-        originalFileName: 'AutoCountDrawingPage1',
+        name: 'QuantityTakeoffDrawing',
+        originalFileName: 'QuantityTakeoffDrawing',
         imagePath: null,
         pngPath: 'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022.png',
         pdfPath: null,
