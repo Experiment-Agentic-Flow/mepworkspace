@@ -1,11 +1,13 @@
 import { ContentBrowserReceiveController } from './content-browser-receive-controller';
 import { ContentBrowserFacade } from './+state/content-browser.facade';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { Router } from '@angular/router';
 import { fakeAsync, tick } from '@angular/core/testing';
 
 describe('ContentBrowserReceiveController', () => {
   let receiveController: ContentBrowserReceiveController;
   let cbFacadeSpy: jasmine.SpyObj<ContentBrowserFacade>;
+  let errorHandlerSpy: jasmine.SpyObj<ErrorHandlerService>;;
   let routerSpy: jasmine.SpyObj<Router>;
   let testFunction: jasmine.Spy<() => {}>;
 
@@ -18,13 +20,15 @@ describe('ContentBrowserReceiveController', () => {
       'updateSelectedFilters',
       'changeSelectedEntity',
       'resetEditEntity',
+      'resetErrorsAndWarnings'
     ]);
+    errorHandlerSpy = jasmine.createSpyObj<ErrorHandlerService>('ErrorHandlerService', ['resetErrorsAndWarnings']);
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
-    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy,testFunction );
+    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy , errorHandlerSpy,testFunction);
   });
 
   it('should call initialize edit mode when the obj has a trimbleId', () => {
-    const trimbleId = 'trimbleId';
+      const trimbleId = 'trimbleId';
     receiveController.initialize({
       accessToken: '',
       consent: '',
@@ -42,7 +46,7 @@ describe('ContentBrowserReceiveController', () => {
 
   it('should call preselected product type when the obj has a product type and no trimble id', () => {
     const productType = 'Valve';
-    receiveController.initialize({
+     receiveController.initialize({
       accessToken: '',
       consent: '',
       featureFlags: undefined,
@@ -59,7 +63,7 @@ describe('ContentBrowserReceiveController', () => {
 
   it('should call preselected component group when the obj has a component group and no trimble id or product type', () => {
     const componentGroup = 'component group';
-    receiveController.initialize({
+     receiveController.initialize({
       accessToken: '',
       consent: '',
       featureFlags: undefined,

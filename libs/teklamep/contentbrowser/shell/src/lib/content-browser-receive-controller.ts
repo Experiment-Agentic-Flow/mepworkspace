@@ -1,18 +1,21 @@
 import { ContentBrowserConfig, ReceiveController, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentBrowserFacade } from './+state/content-browser.facade';
 import { Router } from '@angular/router';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 export class ContentBrowserReceiveController extends ReceiveController {
 
   initFunction: () => void;
-  constructor(private contentBrowserFacade: ContentBrowserFacade, private router: Router, initFunction: () => void) {
 
+  constructor(private contentBrowserFacade: ContentBrowserFacade, private router: Router, private errorHandlerService: ErrorHandlerService, initFunction: () => void) {
     super();
     this.initFunction = initFunction;
   }
 
   public initialize(obj: ContentBrowserConfig): void {
-
+    
+    this.errorHandlerService.resetErrorsAndWarnings();
+    this.contentBrowserFacade.resetErrorsAndWarnings();
     UserConfig.setPortalConfig(obj);
     this.initFunction();
     if (obj.isEditMode && obj.trimbleIdForEdit) {

@@ -165,14 +165,14 @@ describe('DimensionsComponent', () => {
       expect(focusSpy).toHaveBeenCalled();
     });
 
-    it('should not set the spinner visibility to false if the dataSource is falsy', () => {
+    it('should set the spinner visibility to false if the dataSource is falsy', () => {
       component.isSpinnerVisible$.next(true);
       component.gridOptions.dataSource = null;
       const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
 
       component.onContentReady(null);
 
-      expect(spinnerSpy).not.toHaveBeenCalled();
+      expect(spinnerSpy).toHaveBeenCalledWith(false);
     });
 
     it('should not set the spinner visibility to false if the dataSource is truthy and the data therein does not correlate to the selectedPressureClassId', () => {
