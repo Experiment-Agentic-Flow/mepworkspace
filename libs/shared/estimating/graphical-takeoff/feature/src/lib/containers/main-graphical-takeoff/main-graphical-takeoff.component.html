@@ -325,22 +325,8 @@
         class: 'drawing-auto-rename-dialog graphical-takeoff-dialog'
       }"
     >
-      <div *dxTemplate="let contentTemplateData of 'content'">
-        <mep-auto-rename-drawings-selection> </mep-auto-rename-drawings-selection>
-
-        <div class="dialog-buttons">
-          <button
-            id="buttonCancel"
-            class="th-button theme-button-secondary"
-            (click)="cancelAutoRenameSelectDrawingsDialog()"
-          >
-            {{ 'cancel' | transloco }}
-          </button>
-          <button id="compareDrawingButton" [disabled]="true" class="th-button theme-button-primary">
-            {{ d('continue') }}
-          </button>
-        </div>
-      </div>
+      <mep-auto-rename-drawings-selection (autoRenameSelectDialogCancelled)="cancelAutoRenameSelectDrawingsDialog()">
+      </mep-auto-rename-drawings-selection>
     </dx-popup>
   </div>
 

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-auto-rename-drawings-selection',
@@ -6,11 +6,13 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./auto-rename-drawings-selection.component.scss'],
 })
 export class AutoRenameDrawingsSelectionComponent {
-  @Input() title: string;
-  @Input() description: string;
-  @Input() tooltip: string;
+  @Output() autoRenameSelectDialogCancelled = new EventEmitter();
 
   constructor() {}
 
   ngOnInit(): void {}
+
+  onCancelButtonClicked() {
+    this.autoRenameSelectDialogCancelled.emit();
+  }
 }
