@@ -27,9 +27,9 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.autoRenameSelectDialogCancelled, 'emit');
-    component.onCancelButtonClicked();
+    spyOn(component.selectionCancel, 'emit');
+    component.onSelectionCancelled();
 
-    expect(component.autoRenameSelectDialogCancelled.emit).toHaveBeenCalled();
+    expect(component.selectionCancel.emit).toHaveBeenCalled();
   });
 });
