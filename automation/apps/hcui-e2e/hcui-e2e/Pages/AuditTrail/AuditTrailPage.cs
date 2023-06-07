@@ -25,6 +25,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byLaborHrs = By.CssSelector("[data-test-field='labor']");
     private By _byLaborUnit = By.CssSelector("[data-test-field='laborQuantity']");
     private By _byLength = By.CssSelector("[data-test-field='length']");
+    private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byNoData = By.Id("noDataSpan");
     private By _byOrigin = By.CssSelector("[data-test-field='origin']");
@@ -88,6 +89,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_byLaborUnit, index: index);
 
     public string ReturnTextForLength(int index) => ActionsHelper.ReturnText(_byLength, index: index);
+
+    public string ReturnTextForManufacturer(int index) => ActionsHelper.ReturnText(_byManufacturer, index: index);
 
     public string ReturnTextForNetPrice(int index) => ActionsHelper.ReturnText(_byNetPrice, index: index);
 
