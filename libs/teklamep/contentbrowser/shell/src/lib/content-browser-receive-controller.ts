@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 
 export class ContentBrowserReceiveController extends ReceiveController {
 
-  initFunction:()=>void;
-  constructor(private contentBrowserFacade: ContentBrowserFacade, initFunction: () => void, private router: Router) {
+  initFunction: () => void;
+  constructor(private contentBrowserFacade: ContentBrowserFacade, private router: Router, initFunction: () => void) {
 
     super();
     this.initFunction = initFunction;
@@ -37,6 +37,6 @@ export class ContentBrowserReceiveController extends ReceiveController {
     UserConfig.getPortalConfig<ContentBrowserConfig>().trimbleIdForEdit = '';
     UserConfig.getPortalConfig<ContentBrowserConfig>().preselectedProductType = '';
     UserConfig.getPortalConfig<ContentBrowserConfig>().preselectedComponentGroup = '';
-   
+
   }
 }

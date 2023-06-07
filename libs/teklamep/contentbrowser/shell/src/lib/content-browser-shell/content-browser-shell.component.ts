@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, HostListener, Inject, OnInit } from '@angular/core';
+import { Component, HostListener, Inject, OnInit } from '@angular/core';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store, select } from '@ngrx/store';
@@ -98,11 +98,10 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly dataService: ContentDataService,
     private readonly receiveMessageService: ReceiveMessageHandler,
     private readonly requestController: RequestController,
-    private ref: ChangeDetectorRef,
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
-    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade, this.initwhenLayoutIsChanging, router));
+    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade, router, this.initwhenLayoutIsChanging,));
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
@@ -111,19 +110,6 @@ export class ContentBrowserShellComponent implements OnInit {
       this.selectedFilterIds = selectedFilterCategories.map((filter) => filter.id);
       this.breadCrumbs = selectedFilterCategories.map((filter) => ({ name: filter.filterHeading }));
     });
-  }
-
-  initwhenLayoutIsChanging() {
-    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
-      UserConfig.PreselectedProductType || UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode
-      || UserConfig.IsEditMode
-    ) {
-      this.navbarDisabled = true;
-      document.getElementById('navbar-sel').classList.add("disabled");
-    } else {
-      document.getElementById('navbar-sel').classList.remove("disabled");
-      this.navbarDisabled = false;
-    }
   }
 
   ngOnInit(): void {
@@ -172,6 +158,22 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   /**
+   * Init navbar disbale value when layout is changed
+   */
+  private initwhenLayoutIsChanging() {
+    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
+      UserConfig.PreselectedProductType || UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode
+      || UserConfig.IsEditMode
+    ) {
+      this.navbarDisabled = true;
+      document.getElementById('navbar-sel')?.classList.add("disabled");
+    } else {
+      document.getElementById('navbar-sel')?.classList.remove("disabled");
+      this.navbarDisabled = false;
+    }
+  }
+
+  /**
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
@@ -196,8 +198,8 @@ export class ContentBrowserShellComponent implements OnInit {
 
       this.handlerService.handleError(error);
 
-      //this.isPrimaryButtonEnabled = false;
-     // this.navbarDisabled = true;
+      this.isPrimaryButtonEnabled = false;
+      this.navbarDisabled = true;
 
       if (!error.status) {
         return;

@@ -7,8 +7,10 @@ describe('ContentBrowserReceiveController', () => {
   let receiveController: ContentBrowserReceiveController;
   let cbFacadeSpy: jasmine.SpyObj<ContentBrowserFacade>;
   let routerSpy: jasmine.SpyObj<Router>;
+  let testFunction: jasmine.Spy<() => {}>;
 
   beforeEach(() => {
+    testFunction = jasmine.createSpy('initFunction', () => {});
     cbFacadeSpy = jasmine.createSpyObj<ContentBrowserFacade>('ContentBrowserFacade', [
       'InitializeEditMode',
       'LoadPreselectedProductType',
@@ -18,7 +20,7 @@ describe('ContentBrowserReceiveController', () => {
       'resetEditEntity',
     ]);
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
-    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy);
+    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy,testFunction );
   });
 
   it('should call initialize edit mode when the obj has a trimbleId', () => {
@@ -90,5 +92,6 @@ describe('ContentBrowserReceiveController', () => {
     expect(cbFacadeSpy.updateSelectedFilters).toHaveBeenCalledOnceWith([]);
     expect(cbFacadeSpy.changeSelectedEntity).toHaveBeenCalledOnceWith({});
     expect(cbFacadeSpy.resetEditEntity).toHaveBeenCalled();
+    expect(testFunction).toHaveBeenCalled();
   }));
 });
