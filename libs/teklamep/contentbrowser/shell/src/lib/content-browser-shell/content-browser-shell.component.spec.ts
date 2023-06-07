@@ -20,7 +20,6 @@ import { BehaviorSubject, of } from 'rxjs';
 import { AdditionalFilter, ContentDataService, FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { SearchFilter } from '@hcworkspace/teklamep/shared/search-bar';
-import { pressureStage } from '@hcworkspace/teklamep/shared/content-service';
 describe('ContentBrowserShellComponent', () => {
   let component: ContentBrowserShellComponent;
   let fixture: ComponentFixture<ContentBrowserShellComponent>;

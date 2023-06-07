@@ -140,14 +140,13 @@ export class ContentBrowserShellComponent implements OnInit {
     ) {
       this.showSearchBar = true;
     }
-   
+
     if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
       UserConfig.PreselectedProductType
     ) {
       this.navbarDisabled = true;
-    }else{
-      this.navbarDisabled = false;
     }
+
     if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode || UserConfig.IsEditMode) {
       this.primaryButtonTextName = 'edit';
       this.navbarDisabled = true;
@@ -168,8 +167,8 @@ export class ContentBrowserShellComponent implements OnInit {
       this.navbarDisabled = true;
       document.getElementById('navbar-sel')?.classList.add("disabled");
     } else {
-      document.getElementById('navbar-sel')?.classList.remove("disabled");
       this.navbarDisabled = false;
+      document.getElementById('navbar-sel')?.classList.remove("disabled");
     }
   }
 
