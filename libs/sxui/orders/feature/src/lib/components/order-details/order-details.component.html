@@ -163,7 +163,7 @@
               <label
                 class="theme-input-label margin-bottom-8"
                 data-test-label="contact-email"
-                [class.theme-input-required-asterisk]="orderForm.get('isEmailToSupplier').value"
+                [class.theme-input-required-asterisk]="contactEmailHasValue()"
               >
                 {{ t('contactEmail') }}
               </label>
@@ -217,7 +217,7 @@
                 <label
                   class="theme-input-label margin-bottom-8"
                   data-test-label="required-date"
-                  [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
+                  [class.theme-input-required-asterisk]="isRequiredByDateMissing()"
                 >
                   {{ t('requiredDate') }}
                 </label>
@@ -246,6 +246,11 @@
                   data-test-error="required-date"
                 >
                   {{ t('requiredByDateWarning') }}
+                </label>
+
+                <label *ngIf="requiredByDateIsNotInFuture()"
+                   class="theme-input-error-message" data-test-error="required-future-date">
+                  {{ t('requiredByDateFutureDateWarning') }}
                 </label>
               </div>
 

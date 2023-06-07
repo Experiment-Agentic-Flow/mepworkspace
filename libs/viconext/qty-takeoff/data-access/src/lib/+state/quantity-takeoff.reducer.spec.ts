@@ -66,9 +66,9 @@ describe('TakeoffReducer', () => {
   const generatePopulateState = (state) => {
     const populatedState = cloneDeep(state);
     populatedState.id = { value: 'id' } as any;
-    populatedState.quantityTakeoffItemDetails = { itemDescription: 'description', itemType: 'Manual', isItemDescriptionUniqueError: false };
+    populatedState.quantityTakeoffItemDetails = { itemDescription: 'description', itemType: 1, isItemDescriptionUniqueError: false };
     populatedState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: true };
-    populatedState.quantityTakeoffManager = { selectedRowTakeoffItem: undefined, updatedItemType: undefined }
+    populatedState.quantityTakeoffManager = { selectedRowTakeoffItem: undefined, updatedItemType: undefined, isTakeoffManagerLoaded: false }
 
     return populatedState;
   };

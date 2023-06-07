@@ -45,6 +45,7 @@ updateSupply(projectId: string, supplyId: string, proposedState: ViewSupply) : O
 
 getFaultLevels(getFaultLevelsRequest: GetFaultLevelsRequest) : Observable<FaultLevels>{
     console.log('%cGetFaultLevels URL:', 'background: black; color: Orange');
+    console.log("getFaultLevelsRequest.type: " + getFaultLevelsRequest.type);
     return this.httpClient.post<FaultLevels>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/getFaultLevels`, getFaultLevelsRequest);
 }
 

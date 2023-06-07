@@ -1,12 +1,28 @@
-<div class="pressure-classes" *transloco="let t; read: 'hvacStandards'"
-  [mepSpinner]="isSpinnerVisible$ | async"
-  mepSpinnerSize="medium"
->
-  <div id="pressureClassesDescription">
-    {{ t('standards.pressureClass.description') }}
-  </div>
+<div class="pressure-classes" *transloco="let t; read: 'hvacStandards.standards.shapes'">
+  <ng-select
+    [clearable]="false"
+    [searchable]="false"
+    bindLabel="name"
+    bindValue="shape"
+    name="selectShape"
+    id="selectShape"
+    [(ngModel)]="selectedShape"
+  >
+    <ng-option [value]="shape" *ngFor="let shape of shapes">
+      <span id="{{ shape }}">
+        {{ t(shape.toLowerCase()) }}
+      </span>
+    </ng-option>
+  </ng-select>
 
-  <div id="pressureClassesGridContainer" class="mep-grid mep-grid-compact">
-    <mep-grid id="pressureClassesGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true" #mepGrid></mep-grid>
-  </div>
+  <mep-hvac-standards-dimensions
+    id="dimensionsRectangular"
+    [shape]="shapes[0]"
+    *ngIf="selectedShape === shapes[0]"
+  ></mep-hvac-standards-dimensions>
+  <mep-hvac-standards-dimensions
+    id="dimensionsRound"
+    [shape]="shapes[1]"
+    *ngIf="selectedShape === shapes[1]"
+  ></mep-hvac-standards-dimensions>
 </div>

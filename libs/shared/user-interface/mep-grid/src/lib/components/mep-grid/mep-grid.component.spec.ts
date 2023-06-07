@@ -2124,6 +2124,14 @@ describe('MEPGridComponent', () => {
       expect(event.newData[key]).toBe('dummy value with space');
     });
 
+    it('should not trim the values if they are not of string type',()=>
+    { component.gridOptions.trimValues = true;
+      const event = { newData: { catalogNumber: 123 } };
+      const key = Object.keys(event.newData)[0];
+      component.onRowUpdating(event);
+      expect(event.newData[key]).toBe(123);
+    })
+
     it('should trim the values when grid cell contains more input fields', () => {
       component.gridOptions.trimValues = true;
       const event = { newData: { catalogNumber: [' value 1 ', ' value 2 ', ' value 3 '] } };

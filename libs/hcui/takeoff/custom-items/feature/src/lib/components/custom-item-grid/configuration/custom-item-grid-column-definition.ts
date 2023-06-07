@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
 import { map, take } from 'rxjs/operators';
 import { CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import {
-  SizeCellTemplateComponent,
-  SizeEditCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
+import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import {
   createColumnOptions,
   MEPColumnOptions,
@@ -20,9 +17,8 @@ import { TranslocoService } from '@ngneat/transloco';
 export class CustomItemGridColumnDefinition {
   constructor(
     private translocoService: TranslocoService,
-    private customItemValidationService: CustomItemValidationService,
-  ) {
-  }
+    private customItemValidationService: CustomItemValidationService
+  ) {}
 
   get catalogNumber(): MEPColumnOptions {
     return createColumnOptions({
@@ -116,9 +112,9 @@ export class CustomItemGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'labor',
-      caption: `${this.translocoService.translate('takeoffCustomItemsFeature.grid.labor')} (${this.translocoService.translate(
-        'takeoffCustomItemsFeature.grid.hrs'
-      )})`,
+      caption: `${this.translocoService.translate(
+        'takeoffCustomItemsFeature.grid.labor'
+      )} (${this.translocoService.translate('takeoffCustomItemsFeature.grid.hrs')})`,
       cellTemplate: 'precisionThreeCell',
       validationRules: [
         createRangeRule({
@@ -144,6 +140,10 @@ export class CustomItemGridColumnDefinition {
   }
 
   private validateItemDescriptionUnique(event) {
+    if (event.data.itemDescription === '') {
+      return Promise.resolve(true);
+    }
+
     return this.customItemValidationService
       .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
       .pipe(map((result) => !result))

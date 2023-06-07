@@ -1,21 +1,32 @@
 import { ContentBrowserReceiveController } from './content-browser-receive-controller';
 import { ContentBrowserFacade } from './+state/content-browser.facade';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { Router } from '@angular/router';
+import { fakeAsync, tick } from '@angular/core/testing';
 
 describe('ContentBrowserReceiveController', () => {
   let receiveController: ContentBrowserReceiveController;
   let cbFacadeSpy: jasmine.SpyObj<ContentBrowserFacade>;
+  let errorHandlerSpy: jasmine.SpyObj<ErrorHandlerService>;;
+  let routerSpy: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
     cbFacadeSpy = jasmine.createSpyObj<ContentBrowserFacade>('ContentBrowserFacade', [
       'InitializeEditMode',
       'LoadPreselectedProductType',
       'LoadPreselectedComponentGroup',
+      'updateSelectedFilters',
+      'changeSelectedEntity',
+      'resetEditEntity',
+      'resetErrorsAndWarnings'
     ]);
-    receiveController = new ContentBrowserReceiveController(cbFacadeSpy);
+    errorHandlerSpy = jasmine.createSpyObj<ErrorHandlerService>('ErrorHandlerService', ['resetErrorsAndWarnings']);
+    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy, errorHandlerSpy);
   });
 
   it('should call initialize edit mode when the obj has a trimbleId', () => {
-    const trimbleId = 'trimbleId';
+      const trimbleId = 'trimbleId';
     receiveController.initialize({
       accessToken: '',
       consent: '',
@@ -33,7 +44,7 @@ describe('ContentBrowserReceiveController', () => {
 
   it('should call preselected product type when the obj has a product type and no trimble id', () => {
     const productType = 'Valve';
-    receiveController.initialize({
+     receiveController.initialize({
       accessToken: '',
       consent: '',
       featureFlags: undefined,
@@ -50,7 +61,7 @@ describe('ContentBrowserReceiveController', () => {
 
   it('should call preselected component group when the obj has a component group and no trimble id or product type', () => {
     const componentGroup = 'component group';
-    receiveController.initialize({
+     receiveController.initialize({
       accessToken: '',
       consent: '',
       featureFlags: undefined,
@@ -64,4 +75,24 @@ describe('ContentBrowserReceiveController', () => {
     expect(cbFacadeSpy.LoadPreselectedProductType).not.toHaveBeenCalled();
     expect(cbFacadeSpy.LoadPreselectedComponentGroup).toHaveBeenCalledOnceWith(componentGroup);
   });
+
+  it('should navigate to selector page and reset to initial state when no trimble id, product type or component group', fakeAsync(() => {
+    routerSpy.navigate.and.returnValue(Promise.resolve(true));
+
+    receiveController.initialize({
+      accessToken: '',
+      consent: '',
+      featureFlags: undefined,
+      isEditMode: true,
+      preselectedComponentGroup: '',
+      preselectedProductType: '',
+      trimbleIdForEdit: '',
+    });
+
+    tick();
+
+    expect(cbFacadeSpy.updateSelectedFilters).toHaveBeenCalledOnceWith([]);
+    expect(cbFacadeSpy.changeSelectedEntity).toHaveBeenCalledOnceWith({});
+    expect(cbFacadeSpy.resetEditEntity).toHaveBeenCalled();
+  }));
 });
