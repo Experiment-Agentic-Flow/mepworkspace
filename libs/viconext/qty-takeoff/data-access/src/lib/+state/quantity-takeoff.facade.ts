@@ -36,7 +36,7 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.activateQuantityTakeoffPanel());
   }
 
-  commitSuccess(){
-    this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess());
+  commitSuccess(value: QuantityTakeoffItem){
+    this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: value }));
   }
 }

@@ -59,6 +59,7 @@ export abstract class StateService {
   abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
   abstract loadAllScales();
   abstract replaceDrawingOverlay(overlay: DrawingOverlay);
+  abstract updateDrawingOverlay(overlay: DrawingOverlay);
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean);
   abstract selectDrawing(drawingId: any): any;

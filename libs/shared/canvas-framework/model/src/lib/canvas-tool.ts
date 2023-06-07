@@ -21,4 +21,5 @@ export interface CanvasTool {
   scalePage?: boolean;
   scaleFull?: boolean;
   hoverCursor?: string;
+  source?: any;
 }
