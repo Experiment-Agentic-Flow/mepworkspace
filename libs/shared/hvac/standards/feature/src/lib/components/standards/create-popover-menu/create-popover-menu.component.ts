@@ -1,4 +1,4 @@
-import { Component, HostListener, Output, EventEmitter } from '@angular/core';
+import { Component, HostListener, Output, EventEmitter, Input } from '@angular/core';
 
 @Component({
   selector: 'create-popover-menu',
@@ -11,6 +11,7 @@ export class CreatePopoverMenuComponent {
   @Output() onOutsideClick = new EventEmitter(); // Used to hide the menu, triggered when the user clicks outside the component or on one of the menu items
   @Output() onAddStandardClick = new EventEmitter();  // Triggered when the user clicks the Add Standard menu item
   @Output() onAddPressureClick = new EventEmitter(); // Triggered when the user clicks the Add Pressure menu item
+  @Input() isAddPressureDisabled = true; // used to disable the Add Pressure menu item
   private clickedInside = true;
 
   constructor() {}

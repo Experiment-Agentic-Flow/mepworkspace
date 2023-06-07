@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { act, Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
@@ -15,7 +15,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 @Injectable()
 export class AssemblyTakeoffEffects {
   constructor(
-    private actions$: Actions, 
+    private actions$: Actions,
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
@@ -90,13 +90,34 @@ export class AssemblyTakeoffEffects {
 
   calculateAssemblyPriceLabor$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.assemblyCountChanged, AssemblyTakeoffAction.assemblyLengthChanged),
-      withLatestFrom(this.assemblyTakeoffFacade.assemblyCount$, this.assemblyTakeoffFacade.assemblyLength$, this.assemblyTakeoffFacade.assemblyItems$),
+      ofType(
+        AssemblyTakeoffAction.assemblyCountChanged,
+        AssemblyTakeoffAction.assemblyLengthChanged,
+        AssemblyTakeoffAction.assemblyItemHowManyChanged,
+        AssemblyTakeoffAction.assemblyItemHowOftenChanged,
+        AssemblyTakeoffAction.assemblyItemMeasureTypeChanged
+      ),
+      withLatestFrom(
+        this.assemblyTakeoffFacade.assemblyCount$,
+        this.assemblyTakeoffFacade.assemblyLength$,
+        this.assemblyTakeoffFacade.assemblyItems$
+      ),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
-      switchMap(([action, count, length, items]) => { 
-        return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(length, count, items).pipe(
-          map( (response) => SharedTakeoffActions.takeoffPriceAndLaborCalculated({ price: response.unitPrice, priceQuantity: 1, priceTotal: response.totalPrice, labor: response.unitLabor, laborQuantity: 1, laborTotal: response.totalLabor })
-        ))
+      switchMap(([action, count, length, items]) => {
+        return this.assemblyTakeoffService
+          .calculateLengthCountAssemblyPriceLabor(length, count, items)
+          .pipe(
+            map((response) =>
+              SharedTakeoffActions.takeoffPriceAndLaborCalculated({
+                price: response.unitPrice,
+                priceQuantity: 1,
+                priceTotal: response.totalPrice,
+                labor: response.unitLabor,
+                laborQuantity: 1,
+                laborTotal: response.totalLabor,
+              })
+            )
+          );
       })
     )
   );

@@ -5,15 +5,20 @@ import { MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssemblyLibrarySearchAdapter', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [TranslocoTestingModule, HttpClientTestingModule],
       providers: [
         AssemblyLibrarySearchAdapter,
         { provide: AssemblyLibrarySearchService, useFactory: () => MockService(AssemblyLibrarySearchService) },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
       ],
     });
   });
@@ -87,33 +92,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       });
     });
 
-    it('should throw error when search text is an empty', () => {
-      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      const toastService = TestBed.inject(ToastService);
-      const error = {
-        status: 400,
-        error: {
-          errors: { '': ["'SearchText' should not be empty"] },
-        },
-      };
-
-      spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValues(throwError(error));
-      spyOn(toastService, 'error');
-
-      const emits = [];
-      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: '' }).subscribe(
-        (_) => {},
-        (error) => {
-          emits.push(error);
-        }
-      );
-
-      expect(emits[0]).toEqual(error);
-      expect(toastService.error).toHaveBeenCalledWith("'SearchText' should not be empty");
-    });
-
-    it('should not show the toast error message other than bad request', () => {
+    it('should throw error and show the toast error message when an error occurs', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
       const toastService = TestBed.inject(ToastService);
@@ -124,6 +103,8 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
       spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValues(throwError(error));
       spyOn(toastService, 'error');
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
 
       const emits = [];
       subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: '' }).subscribe(
@@ -134,10 +115,11 @@ describe('AssemblyLibrarySearchAdapter', () => {
       );
 
       expect(emits[0]).toEqual(error);
-      expect(toastService.error).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('takeoff.assemblyLibraryUnavailable');
     });
   });
-  
+
   describe('Results Filtering', () => {
     it('should be configured to not support results filtering', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);

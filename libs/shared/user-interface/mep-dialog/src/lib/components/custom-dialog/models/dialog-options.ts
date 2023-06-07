@@ -43,3 +43,10 @@ export const defaultQuitCreatingConfirmationDialog: MEPDialogOptions = createDia
   primaryButtonText: 'yesQuit',
   secondaryButtonText: 'keepCreating',
 });
+
+export const defaultCancelWarningConfirmationDialog: MEPDialogOptions = createDialogOptions({
+  title: 'confirmation',
+  message: 'cancelWarningMessage',
+  primaryButtonText: 'yesCancel',
+  secondaryButtonText: 'no',
+});

@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
 import * as quantityTakeoffItemDetailsAction from './quantity-takeoff-item-detail.actions';
 import * as quantityTakeoffItemDetailQuery from './quantity-takeoff-item-detail.selectors';
+import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 
 /**
  * Ngrx facade for the AddTakeoffItemDetailsComponent
@@ -23,7 +24,7 @@ export class QuantityTakeoffItemDetailsFacade {
     this.store.dispatch(quantityTakeoffItemDetailsAction.quantityTakeoffItemDescriptionUpdated({ value }));
   }
 
-  itemTypeUpdated(value: string) {
+  itemTypeUpdated(value: QuantityTakeoffItemType) {
     this.store.dispatch(quantityTakeoffItemDetailsAction.quantityTakeoffItemTypeUpdated({ value }));
   }
 
