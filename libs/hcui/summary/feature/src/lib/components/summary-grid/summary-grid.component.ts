@@ -290,6 +290,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         selectedRowsOnly: areSelectedRows,
       })
       .then(() => {
+        worksheet.spliceRows(1, 0, [this.translocoService.translate('summary.grid.laborUnfactored')]);
+        worksheet.getCell('A1').alignment = { horizontal: 'center' };
+        worksheet.getCell('A1').font = { italic: true, bold: true };
+        worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
+        worksheet.views = [{ state: 'frozen', ySplit: 2 }];
+
         workbook.xlsx.writeBuffer().then((buffer) => {
           this.fileSaver.saveAs(
             new Blob([buffer], { type: 'application/octet-stream' }),

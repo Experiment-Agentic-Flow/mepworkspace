@@ -10,6 +10,9 @@ import { of, Subject } from 'rxjs';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
 import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
+import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
+import { AddTakeoffItemDetailsComponent } from '../add-takeoff-item-details/add-takeoff-item-details.component';
+import { AddTakeoffItemQuantitiesComponent } from '../add-takeoff-item-quantities/add-takeoff-item-quantities.component';
 
 describe('TakeoffPanelComponent', () => {
   const commitTakeoffSubject = new Subject<any>();
@@ -27,7 +30,7 @@ describe('TakeoffPanelComponent', () => {
       isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of("test"),
-      takeoffItemTypeUpdated$: of("cable"),
+      takeoffItemTypeUpdated$: of(1),
     });
 
     TestBed.configureTestingModule({
@@ -37,6 +40,8 @@ describe('TakeoffPanelComponent', () => {
         SliderPanelComponent,
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
+        MockComponent(AddTakeoffItemDetailsComponent),
+        MockComponent(AddTakeoffItemQuantitiesComponent),
         FormGroupDirective,
       ],
       providers: [
@@ -178,13 +183,13 @@ describe('TakeoffPanelComponent', () => {
 
       expect(component.showTakeoffQuantitiesSection).toBeFalsy();
 
-      component.onItemTypeChange("Window");
+      component.onItemTypeChange(QuantityTakeoffItemType.window);
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
 
-      component.onItemTypeChange("manual");
+      component.onItemTypeChange(QuantityTakeoffItemType.manual);
       expect(component.showTakeoffQuantitiesSection).toBeFalsy();
 
-      component.onItemTypeChange("Pipe Fitting");
+      component.onItemTypeChange(QuantityTakeoffItemType.pipeFitting);
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
     })
   })

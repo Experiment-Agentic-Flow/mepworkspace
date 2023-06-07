@@ -12,6 +12,7 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { Guid } from 'guid-typescript';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
+import { TranslocoService } from '@ngneat/transloco';
 
 export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
@@ -24,6 +25,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
+    private translocoService: TranslocoService,
     private rootFolderPath: string,
     private categorySearchEnabled: boolean
   ) {
@@ -58,9 +60,9 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
         return assemblyLibrarySearchResults;
       }),
       catchError((error) => {
-        if (error.status === 400) {
-          this.toastService.error(error.error.errors[''][0]);
-        }
+        this.toastService.error('', 'toastError', 5000, [
+          this.translocoService.translate('takeoff.assemblyLibraryUnavailable'),
+        ]);
 
         return throwError(error);
       })

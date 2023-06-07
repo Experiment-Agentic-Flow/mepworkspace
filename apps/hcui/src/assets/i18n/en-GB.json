@@ -111,6 +111,7 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Priced Items",
       "labor": "Labour",
+      "laborUnfactored": "Labor data is unfactored",
       "total": "Total",
       "loading": "Loading...",
       "noData": "No data",
@@ -715,7 +716,8 @@
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
-    }
+    },
+    "assemblyLibraryUnavailable":"Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
@@ -1333,6 +1335,9 @@
       "totalLaborHours": "Total Labour Hours",
       "totalDirectLabourHours": "Total Direct Labour Hours",
       "projectTotal": "Estimate Total",
+      "calculatedCrewRate": "Direct Labour Rate (Calculated Crew Rate)",
+      "globalFinalMarkupsAndTotal": "Global Final Markups and Project Total",
+      "projectSubTotal": "Project Sub-Total",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
       "labor": "Labour",
@@ -1355,8 +1360,8 @@
       "directLabourSubTotal": "Direct Labour Sub-Total",
       "indirectLabourSubTotal": "Indirect Labour Sub-Total",
       "labourSubTotal": "Labour Sub-Total",
-      "quantityAtRate": "({{quantity}} @ {{rate}})", 
-      "hrs": "hrs", 
+      "quantityAtRate": "({{quantity}} @ {{rate}})",
+      "hrs": "hrs",
       "rateTypeList": {
         "hours": "Hours",
         "days": "Days",

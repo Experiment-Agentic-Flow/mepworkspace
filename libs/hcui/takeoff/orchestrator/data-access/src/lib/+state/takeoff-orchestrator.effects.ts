@@ -96,6 +96,15 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
+        const onUnlinkAnnotationError$ = hub
+          .on<{ errorMessage?: string }>('UnlinkLineItemAnnotationError')
+          .pipe(
+            map((unlinkErrorInformation) => {
+              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.failedUnlink'));
+              return TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: unlinkErrorInformation });
+            })
+          );
+
         const onLinkAnnotationSuccess$ = hub.on<boolean>('LinkLineItemAnnotationCompleted').pipe(
           map((linkResultInformation) => {
             this.toastService.success(
@@ -124,6 +133,7 @@ export class TakeoffOrchestratorEffects {
           onTakeoffCreated$,
           onTakeoffError$,
           onUnlinkAnnotationSuccess$,
+          onUnlinkAnnotationError$,
           onLinkAnnotationSuccess$,
           onDeleteTakeoffSuccess$,
           of(ngrxSignalr.startSignalRHub(hub))
@@ -163,8 +173,8 @@ export class TakeoffOrchestratorEffects {
           switchMap(() => {
             return EMPTY;
           }),
-          catchError(() => {
-            return of(TakeoffOrchestratorActions.unlinkAnnotationFailed());
+          catchError((error) => {
+            return of(TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: { errorMessage: error } }));
           })
         )
       )
