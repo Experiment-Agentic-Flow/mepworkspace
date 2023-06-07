@@ -27,6 +27,7 @@
           (snackbarOk)="onAnnotationLinkBtnClicked()"
           (snackbarCancel)="onAnnotationLinkCancelled()"
           [config]="drawingSnackbarService.annotationLinkConfig"
+          [isOkBtnDisabled]="(stateService.selectedAnnotationGroup$ | async) == null"
         ></mep-snackbar>
       </as-split-area>
       <as-split-area

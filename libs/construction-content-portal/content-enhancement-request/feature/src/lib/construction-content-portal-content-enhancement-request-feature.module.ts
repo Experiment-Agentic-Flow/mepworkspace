@@ -29,6 +29,7 @@ import { ContentLifecycleRequestComponent } from './components/content-lifecycle
 import { ManufacturerRequestComponent } from './components/manufacturer-request/manufacturer-request.component';
 import { PropertyHeaderRequestComponent } from './components/property-header-request/property-header-request.component';
 import { PropertyValueRequestComponent } from './components/property-value-request/property-value-request.component';
+import { ClassificationRequestComponent } from './components/classification-request/classification-request.component';
 import { ComponentRequestComponent } from './components/component-request/component-request.component';
 
 export const contentEnhancementRequestFeatureRoutes: Route[] = [
@@ -66,6 +67,15 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
     data:{
       menuType: "Home",
       menuItemIds: ['menuPropertyValueRequest']
+    }
+  },
+  {
+    path: 'classificationRequest',
+    component: ClassificationRequestComponent,
+    canDeactivate: [CanDeactivateGuard],
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuClassificationRequest']
     }
   },
   {
@@ -110,6 +120,7 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
     ManufacturerRequestComponent,
     PropertyHeaderRequestComponent,
     PropertyValueRequestComponent,
+    ClassificationRequestComponent,
     ComponentRequestComponent
   ],
   providers: [

@@ -1,0 +1,101 @@
+import { Injectable } from '@angular/core';
+//import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
+import { defaultData, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+//import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { combineLatest, Observable, of } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
+import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class SharedGraphicalTakeoffSettingsStateService extends StateService {
+  allSymbolPoints$;
+  selectedSymbolPointIds$;
+  enableAddersElevationFeature$: Observable<boolean>;
+  enableSymbolPointsFeature$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
+  userSettings$: Observable<any>;
+
+  constructor(
+    private symbolPointsFacade: SymbolPointsFacade,
+    private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService,
+    private sharedUserSettingsFacade: SharedUserSettingsFacade
+  ) {
+    super();
+    this.userSettings$ = combineLatest([
+      this.sharedUserSettingsFacade.userSettings$,
+      this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$,
+      this.sharedUserSettingsFacade.IsUserSettingsLoaded$,
+    ]).pipe(
+      filter(([userSettings, defaultShortcuts, isLoaded]) => isLoaded),
+      map(([userSettings, defaultShortcuts, isLoaded]) => {
+        let settings: any;
+        if (userSettings) {
+          const keyboardShortcuts: KeyboardShortcuts = { ...defaultShortcuts };
+          if (userSettings.keyboardShortcuts) {
+            Object.keys(keyboardShortcuts).forEach((key) => {
+              const keyboardShortcut = userSettings.keyboardShortcuts[key];
+              if (keyboardShortcut) {
+                keyboardShortcuts[key] = keyboardShortcut;
+              }
+            });
+          }
+
+          settings = {
+            ...userSettings,
+            canvasSettings: {
+              ...userSettings.canvasSettings,
+              verticalLength: !!userSettings.canvasSettings.verticalLength
+                ? userSettings.canvasSettings.verticalLength
+                : defaultData.canvasSettings.verticalLength,
+              showSegmentLength:
+                userSettings.canvasSettings.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength,
+              showVerticalLength:
+                userSettings.canvasSettings.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
+              showPointText: userSettings.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText,
+              adderValue: userSettings.canvasSettings.adderValue ?? defaultData.canvasSettings.adderValue,
+              showOutline: userSettings.canvasSettings.showOutline ?? defaultData.canvasSettings.showOutline,
+              outlineColor: userSettings.canvasSettings.outlineColor ?? defaultData.canvasSettings.outlineColor,
+              strokeWidth: userSettings.canvasSettings.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
+            },
+            keyboardShortcuts,
+          };
+        }
+        const result = settings ?? { ...defaultData, keyboardShortcuts: defaultShortcuts };
+        return result;
+      })
+    );
+
+    this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
+    this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
+    
+    this.enableAddersElevationFeature$ = of(true);
+    this.enableSymbolPointsFeature$ = of(true);
+    this.isEUContent$ = of(true);
+    this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
+  }
+  public loadAllSymbolPoints() {
+    this.symbolPointsFacade.loadSymbolPoints();
+  }
+
+  public loadSelectedSymbolPointIds() {
+    this.symbolPointsFacade.loadSelectedSymbolPointIds();
+  }
+
+  public updateSelectedSymbolPointIds(selectedSymbolPointIDs: string[]) {
+    this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs);
+  }
+
+  public saveUserSettings(settings) {
+    this.sharedUserSettingsFacade.saveUserSettings(settings);
+  }
+
+  updateUserSettings(propertyPath: string, data: any) {
+    this.sharedUserSettingsFacade.updateUserSettings(propertyPath, data);
+  }
+}
