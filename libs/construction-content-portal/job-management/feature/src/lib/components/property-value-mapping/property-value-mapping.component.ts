@@ -29,6 +29,7 @@ export class PropertyValueMappingComponent implements OnInit, OnChanges {
 
   public receiveMappedToColumn(): void {
     this.emitMappedToValue.emit();
+    this.filterPropertyMappingData();
   }
 
   public filterPropertyMappingData(): void {

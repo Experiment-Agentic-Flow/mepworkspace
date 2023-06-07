@@ -7,10 +7,11 @@ import { Shape } from '@hcworkspace/shared/hvac/standards/model';
   styleUrls: ['./pressure-classes.component.scss'],
 })
 export class PressureClassesComponent {
-  shapes = {
-    rectangular: Shape.Rectangular,
-    round: Shape.Round
-  };
+  shapes = [
+    Shape.Rectangular,
+    Shape.Round
+  ];
+  selectedShape: Shape = Shape.Rectangular;
 
   constructor() { }
 }

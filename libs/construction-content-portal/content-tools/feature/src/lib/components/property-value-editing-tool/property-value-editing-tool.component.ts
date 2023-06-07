@@ -55,6 +55,7 @@ export class PropertyValueEditingToolComponent implements OnInit {
     this.newValuePopupFlag = true;
     this.newPropertyValue = "";
     this.newPropertyDescription = "";
+    this.duplicateIndicator = false;
   }
 
   public onSubmitNewPropertyValue() {
@@ -76,5 +77,9 @@ export class PropertyValueEditingToolComponent implements OnInit {
 
   public onAddNewPropertyValueDialogClose(){
     this.newValuePopupFlag = false;
+  }
+
+  public isEditIconDisabled(e) {
+    return e.row.data.status === ApprovalStatusEnum.PendingApproval ? true : false;
   }
 }

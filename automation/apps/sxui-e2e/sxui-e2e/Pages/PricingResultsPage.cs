@@ -13,9 +13,20 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
+    private By _byAcceptedPrice = By.CssSelector("[data-test-field='acceptedPrice']");
+    private By _byAcceptedPriceColumnHeader = By.CssSelector("[data-test-header='acceptedPrice']");
     private By _byApplySelectionsButton = By.Id("btnApplySelections");
+    private By _byBudgetColumnHeader = By.CssSelector("[data-test-header='budget']");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byItemDescriptionColumnHeader = By.CssSelector("[data-test-header='itemDescription']");
+    private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
+    private By _byLowestPrice = By.CssSelector("[data-test-field='ab1f1fef-c952-4cc6-9cd2-c6a5f1cc3217']");
+    private By _byPageHeader = By.Id("priceResultsTitle");
+    private By _byPriceUnitColumnHeader = By.CssSelector("[data-test-header='uom']");
+    private By _byQuantityColumnHeader = By.CssSelector("[data-test-header='quantity']");
+    private By _bySelectedCount = By.Id("selectedPriceCount");
     private By _bySelectLowestPriceButton = By.Id("selectLowestPriceButton");
+    private By _bySizeColumnHeader = By.CssSelector("[data-test-header='size']");
     private By _byStatusContainer = By.Id("statusContainer");
 
     #endregion By Locators
@@ -25,6 +36,28 @@ namespace sxui_e2e.Pages
     public void ClickApplySelectionsButton() => ActionsHelper.Click(_byApplySelectionsButton);
 
     public void ClickSelectLowestPriceButton() => ActionsHelper.Click(_bySelectLowestPriceButton);
+
+    public string ReturnAcceptedPrice() => ActionsHelper.ReturnText(_byAcceptedPrice);
+
+    public string ReturnAcceptedPriceColumnHeader() => ActionsHelper.ReturnText(_byAcceptedPriceColumnHeader);
+
+    public string ReturnBudgetColumnHeader() => ActionsHelper.ReturnText(_byBudgetColumnHeader);
+
+    public string ReturnDescriptionColumnHeader() => ActionsHelper.ReturnText(_byItemDescriptionColumnHeader);
+
+    public string ReturnLowestPrice() => ActionsHelper.ReturnText(_byLowestPrice);
+
+    public string ReturnPageHeader() => ActionsHelper.ReturnText(_byPageHeader);
+
+    public string ReturnPriceUnitColumnHeader() => ActionsHelper.ReturnText(_byPriceUnitColumnHeader);
+
+    public string ReturnQuantity() => ActionsHelper.ReturnText(_byItemQuantity);
+
+    public string ReturnQuantityColumnHeader() => ActionsHelper.ReturnText(_byQuantityColumnHeader);
+
+    public string ReturnSelectedCount() => ActionsHelper.ReturnText(_bySelectedCount);
+
+    public string ReturnSizeColumnHeader() => ActionsHelper.ReturnText(_bySizeColumnHeader);
 
     public void WaitUntilItemDescriptionVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
 

@@ -72,6 +72,7 @@ describe('AssemblyItemsGridDefinition', () => {
             {
               type: 'range',
               min: 0.0,
+              message: 'en.assembliesTakeoffFeature.assemblyItems.assemblyItemCountValidationRangeMessage',
             },
           ],
         },
