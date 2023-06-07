@@ -322,8 +322,19 @@ describe('HvacStandardsFacade', () => {
     const standardId = 'standardId';
     const request = { standardId, name: 'pressureClass' };
 
-    subject.createPressure(request);
+    subject.createPressureClass(request);
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createPressureClass({ request }));
+  });
+
+  it('should dispatch an action to delete the pressure class', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const pressureClassId = 'pressureClassId';
+
+    subject.deletePressureClass(pressureClassId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deletePressureClass({ pressureClassId }));
   });
 });
