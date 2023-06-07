@@ -1,7 +1,11 @@
 import cloneDeep from 'lodash/cloneDeep';
 import * as TakeoffAction from '../quantity-takeoff.actions';
 import * as TakeoffPanelAction from './quantity-takeoff-panel.actions';
-import { QuantityTakeoffPanelState, initialPanelState, quantityTakeoffPanelReducer } from './quantity-takeoff-panel.reducer';
+import {
+  QuantityTakeoffPanelState,
+  initialPanelState,
+  quantityTakeoffPanelReducer,
+} from './quantity-takeoff-panel.reducer';
 
 describe('QunatityTakeoffPanelReducer', () => {
   let state: QuantityTakeoffPanelState;

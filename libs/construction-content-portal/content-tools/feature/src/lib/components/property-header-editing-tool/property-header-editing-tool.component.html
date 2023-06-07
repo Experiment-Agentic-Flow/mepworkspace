@@ -64,6 +64,9 @@
         <dxi-column [width]="50" caption="{{t('id')}}" dataField="id" [allowEditing]="false"></dxi-column>
         <dxi-column caption="{{t('values')}}" dataField="value"></dxi-column>
         <dxi-column caption="{{t('status')}}" dataField="status" cellTemplate="statusTemplate" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="{{t('edit')}}" type="buttons">
+          <dxi-button id="editBtn" name="edit" [disabled]="isEditIconDisabled"></dxi-button>
+        </dxi-column>
 
         <div *dxTemplate="let cell of 'statusTemplate'">
           <mep-chip
@@ -97,8 +100,8 @@
             <div class="dx-field-label">{{t('propertyHeader')}}<span class="mandatory-field">*</span></div>
             <div class="dx-field-value">
               <dxi-item>
-                <dx-text-box 
-                  id="propertyHeaderText" 
+                <dx-text-box
+                  id="propertyHeaderText"
                   (change)="newPropertyChangeEvent($event)"
                   [(value)]="newPropertyHeaderValue"
                   placeholder="{{t('enter')}}"
@@ -106,6 +109,7 @@
               </dxi-item>
             </div>
           </div>
+          <p id="propValueDuplicate" *ngIf="duplicateIndicator" class="duplicateMessage">{{t('duplicateMessage')}}</p>
         </div>
         <div>
           <div class="add-new-header-footer">
@@ -137,5 +141,5 @@
       </div>
     </dx-scroll-view>
   </dx-popup>
-  
+
 </div>

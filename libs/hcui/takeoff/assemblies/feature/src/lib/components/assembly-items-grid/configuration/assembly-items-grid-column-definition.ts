@@ -74,6 +74,9 @@ export class AssemblyItemsGridDefinition {
     validationRules: [
       createRangeRule({
         min: 0.0,
+        message: this.translocoService.translate(
+          'assembliesTakeoffFeature.assemblyItems.assemblyItemCountValidationRangeMessage'
+        ),
       }),
     ],
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),

@@ -27,7 +27,7 @@ export class SharedEstimate {
 export class MEPEstimateDto extends SharedEstimate {
   static constraints = {
     name: { minLength: 1, maxLength: 256 },
-    //size: { maxLength: 18 }
+    size: { maxLength: 18 }
   };
   id: string;
   name: string;

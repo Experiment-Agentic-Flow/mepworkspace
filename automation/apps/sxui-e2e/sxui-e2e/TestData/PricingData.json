@@ -1,0 +1,18 @@
+[
+  {
+    "PickSuppliersHeader": "Pick Suppliers",
+    "PickSuppliersColumnName": "Supplier Name",
+    "PickSuppliersColumnAddress": "Supplier Address",
+    "PricingResultsHeader": "Pricing Results",
+    "PricingResultsQuantity": "2,345.00",
+    "PricingResultsDistributorPrice": "33,256.32",
+    "PricingResultsAcceptedPrice": "33,256.32",
+    "PricingResultsSelectedCount": "1 of 1 Items Selected",
+    "PricingResultsDescriptionColumnHeader": "Item Description",
+    "PricingResultsSizeColumnHeader": "Size",
+    "PricingResultsPriceUnitColumnHeader": "Price Unit",
+    "PricingResultsQuantityColumnHeader": "Quantity",
+    "PricingResultsAcceptedPriceColumnHeader": "Accepted Price",
+    "PricingResultsBudgetColumnHeader": "Budget"
+  }
+]
