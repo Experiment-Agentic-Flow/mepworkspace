@@ -111,6 +111,7 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Priced Items",
       "labor": "Labor",
+      "laborUnfactored": "Labor data is unfactored",
       "total": "Total",
       "loading": "Loading...",
       "noData": "No data",
@@ -715,7 +716,8 @@
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
-    }
+    },
+    "assemblyLibraryUnavailable":"Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
