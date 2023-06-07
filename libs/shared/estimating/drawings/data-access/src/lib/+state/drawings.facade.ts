@@ -5,7 +5,7 @@ import {
   DrawingOverlay,
   Legend,
   StatusType,
-  UploadRequest,
+  UploadRequest
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
@@ -16,18 +16,14 @@ import {
   ClearSelectedDrawingIds,
   DeleteDrawing,
   DeleteDrawingOverlay,
-  DeleteDrawings,
-  EditDrawingName,
+  DeleteDrawings, EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
   EditDrawingStatus,
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
-  GetDrawingsWithAnnotations,
-  LoadDrawingScales,
-  LoadDrawings,
-  NextDrawing,
+  GetDrawingsWithAnnotations, LoadDrawings, LoadDrawingScales, NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
@@ -47,8 +43,7 @@ import {
   SetCalibratedDrawingScale,
   SetDrawingsListFilterText,
   SortDrawings,
-  SwapDrawings,
-  UpdateDrawingOverlay,  
+  SwapDrawings, UpdateDrawingOverlay
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -119,7 +114,7 @@ export class DrawingsFacade {
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
-  uploadDrawings(files: File[], estimateId: string) {
+  uploadDrawings(files: { blob: Blob; fileName: string }[], estimateId: string) {
     return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {
       this.saveDocumentToConvert(fileName, estimateId, drawingId);
     });
