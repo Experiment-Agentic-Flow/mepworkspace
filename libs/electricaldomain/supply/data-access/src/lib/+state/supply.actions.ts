@@ -62,7 +62,7 @@ export const setTnEarthingSettings = createAction('[Set tn earthing settings]', 
 export const fetchTnEarthingSettingsOptions = createAction('[Fetch tn earthing settings options]', props<{tnEarthingSettings: TnEarthingSettings, phase: Phase}>());
 export const fetchTnEarthingSettingsOptionsSuccess = createAction('[Supply/tnearthing/{phase}] Upd Success', props<{tnEarthingSettingsOptions: TnEarthingSettingsOptions}>());
 export const fetchTnEarthingSettingsOptionsFailure = createAction('[Supply/tnearthing/{phase}] Upd Failure', props<{error: any}>());
-export const calcFaultLevelByTnSupply = createAction('[Calculate fault level by tn supply systme]', props<{tnFaultLevelRequest : TnFaultLevelRequest}>());
+export const calcFaultLevelByTnSupply = createAction('[Calculate fault level by tn supply systme]');
 export const calcFaultLevelByTnSupplySuccess = createAction('[Calculation/tnfaultlevels] Upd Success', props<{faultLevelResponse: FaultLevelsResponse}>());
 export const calcFaultLevelByTnSupplyFailure = createAction('[Calculation/tnfaultlevels] Upd Failure', props<{error: any}>());
 
