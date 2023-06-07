@@ -106,6 +106,16 @@ export class StandardsComponent implements OnInit, OnDestroy {
               this.isDeleteDisabled$.next(false);
             });
           }
+
+          // used to check if the pressure class was edited
+          if (this.selectedPressureClassItem) {
+            const pressureClass = this.getSelectedStandard().pressureClasses.find((pressureClass) =>
+              pressureClass.pressureClassId === this.selectedPressureClassItem.pressureClassId);
+            if (this.selectedPressureClassItem !== pressureClass) {
+
+              this.setSelectedPressureClass(pressureClass.pressureClassId, true);
+            }
+          }
         }
       });
 
@@ -115,7 +125,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         if (selectedPressureClassId) {
           this.setSelectedPressureClass(selectedPressureClassId);
           this.isSpinnerVisible$.next(false);
-          this.isEditDisabled$.next(true); // temporary until editing is implemented
+          this.isEditDisabled$.next(false);
           this.isDeleteDisabled$.next(false);
           this.isPressureClassSelected$.next(true);
         }
@@ -165,7 +175,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         tooltipText: this.getEditItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
-          this.openEditStandardDialog();
+          this.editSelectedItem();
         },
       }),
       createToolbarItem({
@@ -229,6 +239,21 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.onBreadcrumbSelected(1);
       }
     });
+  }
+
+  editSelectedItem() {
+    if (this.isPressureClassSelected$.value) {
+      this.openEditPressureClassDialog();
+    }
+    else {
+      this.openEditStandardDialog();
+    }
+  }
+
+  openEditPressureClassDialog(): void {
+    this.dialogParameters = this.manageDialogHandler.createEditPressureDialog(this.selectedPressureClassItem, this.getSelectedStandard());
+    this.isDialogVisible$.next(true);
+    this.dialog.instance.show();
   }
 
   openEditStandardDialog(): void {
@@ -299,8 +324,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.breadcrumbs = [...this.defaultBreadcrumbs, { id, name }];
   }
 
-  setSelectedPressureClass(pressureClassId) {
-    if (this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
+  setSelectedPressureClass(pressureClassId, override = false) {
+    if (!override && this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
       // Same item selected, nothing to do
       return;
     }
