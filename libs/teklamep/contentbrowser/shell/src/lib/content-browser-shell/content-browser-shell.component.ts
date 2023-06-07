@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, HostListener, Inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, Inject, OnInit } from '@angular/core';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store, select } from '@ngrx/store';
@@ -98,10 +98,11 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly dataService: ContentDataService,
     private readonly receiveMessageService: ReceiveMessageHandler,
     private readonly requestController: RequestController,
+    private ref: ChangeDetectorRef,
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
-    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade, this.initwhenLayoutChange, router));
+    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade, this.initwhenLayoutIsChanging, router));
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
@@ -112,16 +113,16 @@ export class ContentBrowserShellComponent implements OnInit {
     });
   }
 
-  initwhenLayoutChange() {
+  initwhenLayoutIsChanging() {
     if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
-      UserConfig.PreselectedProductType
+      UserConfig.PreselectedProductType || UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode
+      || UserConfig.IsEditMode
     ) {
       this.navbarDisabled = true;
+      document.getElementById('navbar-sel').classList.add("disabled");
     } else {
-      alert(this.navbarDisabled)
-      this.router.navigate(['/selector']).then(() => {
-        this.navbarDisabled = false;
-      });
+      document.getElementById('navbar-sel').classList.remove("disabled");
+      this.navbarDisabled = false;
     }
   }
 
@@ -158,12 +159,12 @@ export class ContentBrowserShellComponent implements OnInit {
       UserConfig.PreselectedProductType
     ) {
       this.navbarDisabled = true;
-      alert("here")
     }else{
       this.navbarDisabled = false;
     }
     if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode || UserConfig.IsEditMode) {
       this.primaryButtonTextName = 'edit';
+      this.navbarDisabled = true;
     }
 
     this.trimbleIdForEdit =
