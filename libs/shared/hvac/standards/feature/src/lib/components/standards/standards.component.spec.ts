@@ -1,8 +1,8 @@
-import { Metal, PressureClass, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
+import { HvacStandardsFacade, setSelectedStandard } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardsComponent } from './standards.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
@@ -68,6 +68,12 @@ describe('StandardsComponent', () => {
             beginUpdate() { },
             endUpdate() { },
             unselectAll() { },
+            getScrollable() {
+              return {
+                scrollTop() { },
+                scrollTo() { }
+              }
+            }
           }
         }
       } as any;
@@ -125,6 +131,23 @@ describe('StandardsComponent', () => {
         expect(component.standardsDataSource).toBe(testValue);
       });
 
+      it('should sort pressureClasses and set selected to false if pressureClasses is defined', () => {
+        const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
+        testValue[0].pressureClasses = [
+          { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
+          { pressureClassId: 'pressureClassId1', name: 'pressureClass1' },
+          { pressureClassId: 'pressureClassId3', name: 'pressureClass3' }
+        ];
+        testValue[0].pressureClasses[0]['selected'] = true;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+
+        component.ngOnInit();
+
+        expect(component.standardsDataSource[0].pressureClasses[0]['selected']).toBe(false);
+        expect(component.standardsDataSource[0].pressureClasses[0].pressureClassId).toBe('pressureClassId1');
+      });
+
       it(`should set the selectedStandardItem when the standards list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
         const selectItemSpy = spyOn(component.mepTree.treeView.instance, 'selectItem');
         const testId = 'testId';
@@ -168,6 +191,7 @@ describe('StandardsComponent', () => {
         const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
         const editSpy = spyOn(component.isEditDisabled$, 'next');
         const selectedSpy = spyOn(component.isPressureClassSelected$, 'next');
+        spyOn(component, 'setSelectedPressureClass');
 
         component.ngOnInit();
 
@@ -184,6 +208,16 @@ describe('StandardsComponent', () => {
         component.ngOnInit();
 
         expect(selectedSpy).toHaveBeenCalledWith(false);
+      });
+
+      it('should call setSelectedPressureClass if selectedPressureClassId is truthy', () => {
+        const pressureClassId = 'pressureClassId';
+        hvacFacade.selectedPressureClassId$ = of(pressureClassId);
+        const setSpy = spyOn(component, 'setSelectedPressureClass');
+
+        component.ngOnInit();
+
+        expect(setSpy).toHaveBeenCalledWith(pressureClassId);
       });
     });
   });
@@ -272,9 +306,17 @@ describe('StandardsComponent', () => {
 
     describe('openAddPressureDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
+        const expectedParameters = {};
 
-        //TODO - to implement
+        const showSpy = spyOn(component.dialog.instance, 'show');
+        const dialogParameterManagerSpy = spyOn(component.manageDialogHandler, 'createAddPressureDialog').and.returnValue(expectedParameters);
+        component.selectedStandardItem = { standardId: 'standardId' } as Standard;
+
         component.openAddPressureDialog();
+
+        expect(showSpy).toHaveBeenCalledTimes(1);
+        expect(dialogParameterManagerSpy).toHaveBeenCalledTimes(1);
+        expect(component.isDialogVisible$.value).toBeTrue();
       });
     });
 
@@ -294,21 +336,95 @@ describe('StandardsComponent', () => {
     });
   });
 
+  describe('setPressureClassBreadcrumbs', () => {
+    it('should add the standard as the second-to-last breadcrumb and the pressure class as the last breadcrumb', () => {
+      const standardId = 'standardId';
+      const standardName = 'standard';
+      const pressureClassId = 'pressureClassId';
+      const pressureClassName = 'pressureClassName';
+      const expectedStandardBreadcrumb = { id: standardId, name: standardName };
+      const expectedPressureClassBreadcrumb = { id: pressureClassId, name: pressureClassName };
+      spyOn(component, 'getSelectedStandard').and.returnValue({ standardId, name: standardName, pressureClasses: [{ pressureClassId, name: pressureClassName }] });
+
+      component.setPressureClassBreadcrumbs(pressureClassId);
+
+      expect(component.breadcrumbs[2]).toEqual(expectedStandardBreadcrumb);
+      expect(component.breadcrumbs[3]).toEqual(expectedPressureClassBreadcrumb);
+      expect(component.breadcrumbs.length).toEqual(4);
+    });
+  });
+
+  describe('getSelectedStandard', () => {
+    it('should return the selected standard', () => {
+      const expectedStandard = { standardId: 'standardId', name: 'standard' } as Standard;
+      component.selectedStandardItem = expectedStandard;
+
+      const result = component.getSelectedStandard();
+
+      expect(result).toEqual(expectedStandard);
+    });
+
+    it('should return the standard from the standardsDataSource if a selectedPressureClassItem is defined', () => {
+      const pressureClass = { pressureClassId: 'pressureClassId' } as PressureClass;
+      const expectedStandard = { standardId: 'standardId', name: 'standard', pressureClasses: [pressureClass] } as Standard;
+      component.selectedPressureClassItem = pressureClass;
+      component.standardsDataSource = [expectedStandard];
+
+      const result = component.getSelectedStandard();
+
+      expect(result).toEqual(expectedStandard);
+    });
+
+    it('should return undefined if no standard is selected and no pressure class is selected', () => {
+      const result = component.getSelectedStandard();
+
+      expect(result).toBeUndefined();
+    });
+  });
+
+
+  describe('setStandardBreadcrumbs', () => {
+    it('should add the standard as the last breadcrumb', () => {
+      const standardId = 'standardId';
+      const standardName = 'standard';
+      const expectedBreadcrumb = { id: standardId, name: standardName };
+
+      component.setStandardBreadcrumbs(standardId, standardName);
+
+      expect(component.breadcrumbs[2]).toEqual(expectedBreadcrumb);
+      expect(component.breadcrumbs.length).toEqual(3);
+    });
+
+    it('should add the standard as the final breadcrumb even if a pressureClass is selected', () => {
+      const id = 'standardId';
+      const name = 'standard';
+      const expectedBreadcrumb = { id, name };
+      component.breadcrumbs = [
+        ...component.defaultBreadcrumbs,
+        {
+          id: 'test id 1',
+          name: 'test name 1'
+        },
+        {
+          id: 'test id 2',
+          name: 'test name 2'
+        }
+      ]
+
+      component.setStandardBreadcrumbs(id, name);
+
+      expect(component.breadcrumbs[2]).toEqual(expectedBreadcrumb);
+      expect(component.breadcrumbs.length).toEqual(3);
+    });
+  });
+
   describe('onItemClick', () => {
     let componentStub;
+    let standardSpy;
 
     beforeEach(() => {
       componentStub = { unselectAll() { }, selectItem(data) { } };
-      component.mepTree = {
-        treeView: {
-          instance: {
-            selectItem(standardId) { },
-            expandItem(standardId) { },
-            beginUpdate() { },
-            endUpdate() { }
-          }
-        }
-      } as any;
+      standardSpy = spyOn(component, 'setSelectedStandard');
     });
 
     it('should re-select the item', fakeAsync(() => {
@@ -324,197 +440,198 @@ describe('StandardsComponent', () => {
       expect(selectSpy).toHaveBeenCalledWith(event.itemData);
     }));
 
-    describe('standard', () => {
-      it('should not set selectedStandardItem when the selectedStandardItem is undefined and event.standardId is undefined', () => {
-        const event = { itemData: 'testData', component: componentStub };
+    it('should not call setSelectedStandard when pressureClassId is truthy', () => {
+      const event = { itemData: { pressureClassId: 'pressureClass' }, component: componentStub };
 
-        component.onItemClick(event);
+      component.onItemClick(event);
 
-        expect(component.selectedStandardItem).toBe(undefined);
-      });
-
-      it('should not set selectedStandardItem when selectedPressureClassItem is truthy', () => {
-        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
-        component.selectedPressureClassItem = 'test' as any;
-
-        const standard = { standardId: 'standardId2' } as Standard;
-        component.selectedStandardItem = standard;
-
-        component.onItemClick(event);
-
-        // Expecting to keep the previous standard id
-        expect(component.selectedStandardItem).not.toBe(standard);
-        expect(component.selectedStandardItem).toBe(event.itemData as Standard);
-      });
-
-      it('should not set selectedStandardItem when the selectedStandardItem.standardId and event.standardId have the same value', () => {
-        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
-
-        const standard = { standardId: 'standardId' } as Standard;
-        component.selectedStandardItem = standard;
-
-        component.onItemClick(event);
-
-        // Expecting to keep the previous standard id
-        expect(component.selectedStandardItem).not.toBe(event.itemData as Standard);
-        expect(component.selectedStandardItem).toBe(standard);
-      });
-
-      it('should set selectedStandardItem when selectedStandardItem is undefined and event.standardId is defined', () => {
-        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
-
-        component.onItemClick(event);
-
-        expect(component.selectedStandardItem).toBe(event.itemData as Standard);
-      });
-
-      it('should set selectedStandardItem when selectedStandardItem.standardId has a different value than event.standardId', () => {
-        const event = { itemData: { standardId: 'newStandardId' }, component: componentStub };
-
-        component.selectedStandardItem = { standardId: 'standardId' } as Standard;
-
-        component.onItemClick(event);
-
-        expect(component.selectedStandardItem).toBe(event.itemData as Standard);
-      });
-
-      it('should call loadStandard on the facade with the selected standardId', () => {
-        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
-
-        component.onItemClick(event);
-
-        expect(hvacFacade.loadStandard).toHaveBeenCalledWith('standardId');
-      });
-
-      it('should call setSelectedStandard on the facade with the selected standardId', () => {
-        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
-
-        component.onItemClick(event);
-
-        expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith('standardId');
-      });
-
-      it('should add the standard as the final breadcrumb', () => {
-        const id = 'standardId';
-        const name = 'standard';
-        const event = { itemData: { standardId: id, name: name }, component: componentStub };
-        const expectedBreadcrumb = { id, name };
-        component.onItemClick(event);
-
-        expect(component.breadcrumbs[2]).toEqual(expectedBreadcrumb);
-        expect(component.breadcrumbs.length).toEqual(3);
-      });
-
-      it('should add the standard as the final breadcrumb even if a pressureClass is selected', () => {
-        const id = 'standardId';
-        const name = 'standard';
-        const event = { itemData: { standardId: id, name: name }, component: componentStub };
-        const expectedBreadcrumb = { id, name };
-        component.breadcrumbs = [
-          ...component.defaultBreadcrumbs,
-          {
-            id: 'test id 1',
-            name: 'test name 1'
-          },
-          {
-            id: 'test id 2',
-            name: 'test name 2'
-          }
-        ]
-
-        component.onItemClick(event);
-
-        expect(component.breadcrumbs[2]).toEqual(expectedBreadcrumb);
-        expect(component.breadcrumbs.length).toEqual(3);
-      });
-
-      it('should add the standard as the final breadcrumb even if that standard was selected previously', () => {
-        const id = 'standardId';
-        const name = 'standard';
-        const event = { itemData: { standardId: id, name: name }, component: componentStub };
-        const expectedBreadcrumb = { id, name };
-        component.selectedStandardItem = event.itemData as any;
-        component.breadcrumbs = [
-          ...component.defaultBreadcrumbs,
-          {
-            id: 'test id 1',
-            name: 'test name 1'
-          },
-          {
-            id: 'test id 2',
-            name: 'test name 2'
-          }
-        ]
-
-        component.onItemClick(event);
-
-        expect(component.breadcrumbs[2]).toEqual(expectedBreadcrumb);
-        expect(component.breadcrumbs.length).toEqual(3);
-      });
+      expect(standardSpy).not.toHaveBeenCalled();
     });
 
-    describe('pressureClass', () => {
-      it('should not set selectedPressureClassItem when the selectedPressureClassItem is undefined and event.pressureClassId is undefined', () => {
-        const event = { itemData: 'testData', component: componentStub };
+    it('should call setSelectedStandard when pressureClassId is falsy', () => {
+      const standardId = 'standardId';
+      const event = { itemData: { standardId }, component: componentStub };
 
-        component.onItemClick(event);
+      component.onItemClick(event);
 
-        expect(component.selectedPressureClassItem).toBe(undefined);
-      });
+      expect(standardSpy).toHaveBeenCalledWith(standardId);
+    });
 
-      it('should not set selectedPressureClassItem when the selectedPressureClassItem.pressureClassId and event.pressureClassId have the same value', () => {
-        const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
+    it('should call setSelectedPressureClass when pressureClassId is truthy', () => {
+      const pressureClassId = 'pressureClassId';
+      const event = { itemData: { pressureClassId }, component: componentStub };
 
-        const pressureClass = { pressureClassId: 'pressureClassId' } as PressureClass;
-        component.selectedPressureClassItem = pressureClass;
+      component.onItemClick(event);
 
-        component.onItemClick(event);
+      expect(hvacFacade.setSelectedPressureClass).toHaveBeenCalledWith(pressureClassId);
+    });
 
-        // Expecting to keep the previous pressureClass id
-        expect(component.selectedPressureClassItem).not.toBe(event.itemData as PressureClass);
-        expect(component.selectedPressureClassItem).toBe(pressureClass);
-      });
+    it('should not call setSelectedPressureClass when pressureClassId is falsy', () => {
+      const event = { itemData: { standardId: 'standardId' }, component: componentStub };
 
-      it('should set selectedPressureClassItem when selectedPressureClassItem is undefined and event.pressureClassId is defined', () => {
-        const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
+      component.onItemClick(event);
 
-        component.onItemClick(event);
+      expect(hvacFacade.setSelectedPressureClass).not.toHaveBeenCalled();
+    });
+  });
 
-        expect(component.selectedPressureClassItem).toBe(event.itemData as PressureClass);
-      });
+  describe('setSelectedStandard', () => {
+    beforeEach(() => {
+      component.mepTree = {
+        treeView: {
+          instance: {
+            expandItem(standardId) { },
+          }
+        }
+      } as any;
+    });
 
-      it('should set selectedPressureClassItem when selectedPressureClassItem.pressureClassId has a different value than event.pressureClassId', () => {
-        const event = { itemData: { pressureClassId: 'newPressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
+    it('should not set selectedStandardItem when the selectedStandardItem.standardId and the passed in standardId have the same value', () => {
+      const standardId = 'standardId';
+      const standard = { standardId } as Standard;
+      component.selectedStandardItem = standard;
 
-        component.selectedPressureClassItem = { pressureClassId: 'pressureClassId' } as PressureClass;
+      component.setSelectedStandard(standardId);
 
-        component.onItemClick(event);
+      expect(hvacFacade.loadStandard).not.toHaveBeenCalled();
+      expect(component.selectedStandardItem).toBe(standard);
+    });
 
-        expect(component.selectedPressureClassItem).toBe(event.itemData as PressureClass);
-      });
+    it('should call hvacFacade.setselectedStandard when selectedStandardItem is undefined and the passed in standardId is defined', () => {
+      const standardId = 'standardId';
+      component.selectedStandardItem = undefined;
 
-      it('should call setSelectedPressureClass on the facade with the selected pressureClassId', () => {
-        const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
+      component.setSelectedStandard(standardId);
 
-        component.onItemClick(event);
+      expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith(standardId);
+    });
 
-        expect(hvacFacade.setSelectedPressureClass).toHaveBeenCalledWith('pressureClassId');
-      });
+    it('should call hvacFacade.setselectedStandard when selectedStandardItem.standardId has a different value than the passed in standardId', () => {
+      const standardId = 'standardId';
+      const newStandardId = 'newStandardId';
 
-      it('should add the standard as the second-to-last breadcrumb and the pressure class as the last breadcrumb', () => {
-        const standardId = 'standardId';
-        const standardName = 'standard';
-        const pressureClassId = 'pressureClassId';
-        const pressureClassName = 'pressureClassName';
-        const event = { itemData: { pressureClassId: pressureClassId, name: pressureClassName }, node: { parent: { key: standardId, text: standardName } }, component: componentStub };
-        const expectedStandardBreadcrumb = { id: standardId, name: standardName };
-        const expectedPressureClassBreadcrumb = { id: pressureClassId, name: pressureClassName };
-        component.onItemClick(event);
+      component.selectedStandardItem = { standardId } as any;
 
-        expect(component.breadcrumbs[2]).toEqual(expectedStandardBreadcrumb);
-        expect(component.breadcrumbs[3]).toEqual(expectedPressureClassBreadcrumb);
-        expect(component.breadcrumbs.length).toEqual(4);
-      });
+      component.setSelectedStandard(newStandardId);
+
+      expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith(newStandardId);
+    });
+
+    it('should call loadStandard on the facade with the selected standardId', () => {
+      const standardId = 'standardId';
+
+      component.setSelectedStandard(standardId);
+
+      expect(hvacFacade.loadStandard).toHaveBeenCalledWith(standardId);
+    });
+  });
+
+  describe('setSelectedPressureClass', () => {
+    beforeEach(() => {
+      component.mepTree = {
+        treeView: {
+          instance: {
+            expandItem(standardId) { },
+            beginUpdate() { },
+            endUpdate() { },
+          }
+        }
+      } as any;
+    });
+    it('should not set selectedPressureClassItem when the selectedPressureClassItem is undefined and the passed in pressureClassId is undefined', () => {
+      component.setSelectedPressureClass(undefined);
+
+      expect(component.selectedPressureClassItem).toBe(undefined);
+    });
+
+    it('should not call setPressureClassBreadcrumbs if the passed in pressureClassId is undefined', () => {
+      const pressureClassId = undefined;
+      const setBreadcrumbsSpy = spyOn(component, 'setPressureClassBreadcrumbs');
+
+      component.setSelectedPressureClass(pressureClassId);
+
+      expect(setBreadcrumbsSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not set selectedPressureClassItem when the selectedPressureClassItem.pressureClassId and the passed in pressureClassId have the same value', () => {
+      const pressureClassId = 'pressureClassId';
+      const pressureClass = { pressureClassId } as PressureClass;
+      component.selectedPressureClassItem = pressureClass;
+      const setBreadcrumbsSpy = spyOn(component, 'setPressureClassBreadcrumbs');
+
+      component.setSelectedPressureClass(pressureClassId);
+
+      expect(setBreadcrumbsSpy).not.toHaveBeenCalled();
+      expect(component.selectedPressureClassItem).toBe(pressureClass);
+    });
+
+    it('should set selectedPressureClassItem when selectedPressureClassItem is undefined and the passed in pressureClassId is defined', () => {
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassItem = undefined;
+      component.standardsDataSource = [
+        {
+          standardId: 'standardId',
+          pressureClasses: [
+            { pressureClassId }
+          ]
+        }
+      ] as Standard[];
+
+      component.setSelectedPressureClass(pressureClassId);
+
+      expect(component.selectedPressureClassItem.pressureClassId).toBe(pressureClassId);
+    });
+
+    it('should set selectedShape to rectangular when a pressureClass is selected', () => {
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassItem = undefined;
+      component.standardsDataSource = [
+        {
+          standardId: 'standardId',
+          pressureClasses: [
+            { pressureClassId }
+          ]
+        }
+      ] as Standard[];
+      component.pressureClasses = { selectedShape: Shape.Round } as any;
+
+      component.setSelectedPressureClass(pressureClassId);
+
+      expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
+    });
+
+    it('should set selectedPressureClassItem when selectedPressureClassItem.pressureClassId has a different value than the passed in pressureClassId', () => {
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassItem = { pressureClassId: 'differentPressureClassId' } as PressureClass;
+      component.standardsDataSource = [
+        {
+          standardId: 'standardId',
+          pressureClasses: [
+            { pressureClassId }
+          ]
+        }
+      ] as Standard[];
+
+      component.setSelectedPressureClass(pressureClassId);
+
+      expect(component.selectedPressureClassItem.pressureClassId).toBe(pressureClassId);
+    });
+
+    it('should call setPressureClassBreadcrumbs if the passed in pressureClassId is defined', () => {
+      const pressureClassId = 'pressureClassId';
+      const setBreadcrumbsSpy = spyOn(component, 'setPressureClassBreadcrumbs');
+      component.standardsDataSource = [
+        {
+          standardId: 'standardId',
+          pressureClasses: [
+            { pressureClassId }
+          ]
+        }
+      ] as Standard[];
+
+      component.setSelectedPressureClass(pressureClassId);
+
+      expect(setBreadcrumbsSpy).toHaveBeenCalledWith(pressureClassId);
     });
   });
 

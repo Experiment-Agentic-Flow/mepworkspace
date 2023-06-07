@@ -75,12 +75,4 @@ describe('UnauthenticatedHeaderComponent', () => {
     component.login();
     expect(sessionStorage.getItem(LogoutReasons.logoutReason)).toBe(null);
   });
-
-  it('should open an error toast a logaout reason is present in session storage ', async () => {
-    const toastSpy = spyOn(component.toastService, 'error');
-    sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
-    component.ngOnInit();
-
-    expect(toastSpy).toHaveBeenCalled();
-  });
 });

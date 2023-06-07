@@ -41,5 +41,7 @@
     "parentProductAfter": "Parent Product Class After",
     "component": "Component",
     "product": "Product",
-    "catalogNumber": "Catalog Number"
+    "catalogNumber": "Catalog Number",
+    "productTypeBefore": "Product Type Before",
+    "productTypeAfter": "Product Type After"
 }
