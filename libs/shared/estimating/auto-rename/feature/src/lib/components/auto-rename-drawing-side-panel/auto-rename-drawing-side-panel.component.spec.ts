@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DrawingAutoRenameSidePanelComponent } from './auto-rename-drawing-side-panel.component';
 
-describe('DrawingCompareSidePanelComponent', () => {
+describe('DrawingAutoRenameSidePanelComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
