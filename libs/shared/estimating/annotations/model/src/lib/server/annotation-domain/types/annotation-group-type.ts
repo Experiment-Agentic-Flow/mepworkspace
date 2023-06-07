@@ -5,7 +5,7 @@ export enum AnnotationGroupType {
 
   // takeoff
   areaTakeoff = 'areaAnnotation',
-  countTakeoff = 'pointGroup',
+  manualCountTakeoff = 'pointGroup',
   lengthTakeoff = 'connectedLine',
   autoCountTakeoff = 'searchResults',
 

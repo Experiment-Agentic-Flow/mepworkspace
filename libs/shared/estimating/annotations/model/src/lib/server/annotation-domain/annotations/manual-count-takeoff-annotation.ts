@@ -11,7 +11,7 @@ export type ManualCountTakeoffAnnotation = CommonCircleAnnotationProps &
   CommonTakeoffAnnotationProps &
   CommonCountableAnnotationProps &
   CommonContinuationPointProps & {
-    groupType: AnnotationGroupType.countTakeoff;
+    groupType: AnnotationGroupType.manualCountTakeoff;
     circleStyle: CircleStyle;
     symbolPointId?: string;
     pointText?: string;

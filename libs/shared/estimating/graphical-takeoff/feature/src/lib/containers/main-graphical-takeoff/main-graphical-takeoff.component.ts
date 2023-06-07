@@ -1280,7 +1280,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId
     ) {
       switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
-        case AnnotationGroupType.countTakeoff: {
+        case AnnotationGroupType.manualCountTakeoff: {
           this.processCommand(this.toolsProvider.pointGroup);
           break;
         }
