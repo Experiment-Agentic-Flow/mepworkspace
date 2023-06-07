@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   Annotation,
-  CountTakeoffAnnotation,
+  ManualCountTakeoffAnnotation,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
   UngroupedAnnotation,
@@ -327,7 +327,7 @@ export class LegendItemProcessor {
         'angle',
         'flipX',
         'flipY',
-      ] as (keyof LengthTakeoffCircleAnnotation | CountTakeoffAnnotation)[],
+      ] as (keyof LengthTakeoffCircleAnnotation | ManualCountTakeoffAnnotation)[],
     };
     const styleModels = [circleStyleModel, lineStyleModel];
 

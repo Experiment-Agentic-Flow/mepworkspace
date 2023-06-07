@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
 import {
-  Annotation,
   AnnotationGroupType,
   AutoCountTakeoffAnnotation,
-  CountTakeoffAnnotation,
   LengthTakeoffAnnotation,
+  ManualCountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import sortBy from 'lodash/sortBy';
 
 type AnnotationValidForLegend = UngroupedAnnotation<
-  LengthTakeoffAnnotation | CountTakeoffAnnotation | AutoCountTakeoffAnnotation
+  LengthTakeoffAnnotation | ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation
 >;
 
 @Injectable({

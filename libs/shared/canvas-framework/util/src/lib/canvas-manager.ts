@@ -16,7 +16,7 @@ import {
   AnnotationPropertiesToUpdate,
   AutoCountTakeoffAnnotation,
   CalibrationKnownLength,
-  CountTakeoffAnnotation,
+  ManualCountTakeoffAnnotation,
   CrudOperation,
   DrawingCompareConfig,
   ImageName,
@@ -1957,7 +1957,8 @@ export class CanvasManager {
     overlayColor?: string;
     activeColor?: string;
     overlayOpacity?: number;
-    activeOpacity?: number;  }) {
+    activeOpacity?: number;
+  }) {
     const overlayMatrix = options.invertOverlayMatrix
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
       : options.overlayMatrix;
@@ -2175,7 +2176,9 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  public getExistingCounts(countableAnnotations: (CountTakeoffAnnotation | AutoCountTakeoffAnnotation)[]): Count[] {
+  public getExistingCounts(
+    countableAnnotations: (ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation)[]
+  ): Count[] {
     const counts: Count[] = [];
     countableAnnotations.forEach((counted) => {
       const coords = this.annotationObjectInfo.getAbsoluteCoords(counted);
@@ -2339,7 +2342,9 @@ export class CanvasManager {
   }
 
   changeImageOpacity(isOverlayImage: boolean, opacity: number) {
-    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+    const image = (
+      isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage : ActiveCanvas.backgroundCanvas.backgroundImage
+    ) as fabric.Image;
     if (image) {
       image.opacity = opacity;
     }
@@ -2348,7 +2353,9 @@ export class CanvasManager {
   }
 
   changeImageColor(isOverlayImage: boolean, color: string) {
-    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+    const image = (
+      isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage : ActiveCanvas.backgroundCanvas.backgroundImage
+    ) as fabric.Image;
 
     if (image) {
       ActiveCanvas.applyColorToImage(image, color);

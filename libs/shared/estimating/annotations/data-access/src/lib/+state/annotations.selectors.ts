@@ -3,7 +3,7 @@ import {
   AnnotationGroupType,
   AnnotationType,
   AutoCountTakeoffAnnotation,
-  CountTakeoffAnnotation,
+  ManualCountTakeoffAnnotation,
   LengthTakeoffAnnotation,
   LengthTakeoffCircleAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -150,7 +150,7 @@ const getSelectedCircleAnnotations = createSelector(
         selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.searchResults)
     ) {
       return selectedAnnotation.annotations.filter(
-        (x): x is LengthTakeoffCircleAnnotation | CountTakeoffAnnotation | AutoCountTakeoffAnnotation =>
+        (x): x is LengthTakeoffCircleAnnotation | ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation =>
           selectedAnnotationIds.includes(x.id) && x.type === AnnotationType.circle
       );
     }

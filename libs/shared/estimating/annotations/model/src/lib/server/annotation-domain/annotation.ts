@@ -2,7 +2,7 @@ import { AreaTakeoffAnnotation } from './annotations/area-takeoff-annotation';
 import { ArrowAnnotation } from './annotations/arrow-annotation';
 import { AutoCountTakeoffAnnotation } from './annotations/auto-count-takeoff-annotation';
 import { CircleAnnotation } from './annotations/circle-annotation';
-import { CountTakeoffAnnotation } from './annotations/count-takeoff-annotation';
+import { ManualCountTakeoffAnnotation } from './annotations/manual-count-takeoff-annotation';
 import { DimensionAnnotation } from './annotations/dimension-annotation';
 import { FreehandHighlighterAnnotation } from './annotations/freehand-highlighter-annotation';
 import { LengthTakeoffAnnotation } from './annotations/length-takeoff-annotation';
@@ -20,7 +20,7 @@ export type WorkspaceAnnotation = RectangularWorkspaceAnnotation | PolygonWorksp
 
 export type TakeoffAnnotation =
   | AreaTakeoffAnnotation
-  | CountTakeoffAnnotation
+  | ManualCountTakeoffAnnotation
   | LengthTakeoffAnnotation
   | AutoCountTakeoffAnnotation;
 
@@ -41,6 +41,6 @@ type FilteredUnion<T, K extends string> = T extends { [Key in K]?: any } ? T : n
  * @example 
  * type AnnotationsWithCircleStyle = AnnotationWith<'circleStyle'>;
  * // results in:
- * type AnnotationsWithCircleStyle = CountTakeoffAnnotation | LengthTakeoffCircleAnnotation | AutoCountTakeoffAnnotation;
+ * type AnnotationsWithCircleStyle = ManualCountTakeoffAnnotation | LengthTakeoffCircleAnnotation | AutoCountTakeoffAnnotation;
  */
 export type AnnotationWith<TKey extends string> = FilteredUnion<Annotation, TKey>;

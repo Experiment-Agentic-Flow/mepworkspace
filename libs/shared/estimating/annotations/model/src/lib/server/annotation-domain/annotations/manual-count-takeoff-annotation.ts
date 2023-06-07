@@ -7,7 +7,7 @@ import {
   CommonTakeoffAnnotationProps,
 } from './common-annotation-props';
 
-export type CountTakeoffAnnotation = CommonCircleAnnotationProps &
+export type ManualCountTakeoffAnnotation = CommonCircleAnnotationProps &
   CommonTakeoffAnnotationProps &
   CommonCountableAnnotationProps &
   CommonContinuationPointProps & {

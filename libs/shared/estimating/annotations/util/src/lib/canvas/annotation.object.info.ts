@@ -6,7 +6,7 @@ import {
   AnnotationType,
   AreaTakeoffAnnotation,
   AutoCountTakeoffAnnotation,
-  CountTakeoffAnnotation,
+  ManualCountTakeoffAnnotation,
   LengthTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { PENDING_MULTI_DRAWING_LINK_ID } from 'libs/shared/estimating/annotations/model/src/lib/server/annotation-domain/annotations/common-annotation-props';
@@ -25,7 +25,7 @@ export class AnnotationObjectInfo {
   ): annotation is
     | AreaTakeoffAnnotation
     | LengthTakeoffAnnotation
-    | CountTakeoffAnnotation
+    | ManualCountTakeoffAnnotation
     | AutoCountTakeoffAnnotation {
     if (!annotation?.groupType) {
       return false;
@@ -96,7 +96,7 @@ export class AnnotationObjectInfo {
 
   private getCountableAnnotationsByGroupTypes(annotations: Annotation[]) {
     const potentialCountedAnnotations = annotations.filter(
-      (annotation): annotation is CountTakeoffAnnotation | AutoCountTakeoffAnnotation => {
+      (annotation): annotation is ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation => {
         return (
           annotation.groupType === AnnotationGroupType.countTakeoff ||
           annotation.groupType === AnnotationGroupType.autoCountTakeoff
