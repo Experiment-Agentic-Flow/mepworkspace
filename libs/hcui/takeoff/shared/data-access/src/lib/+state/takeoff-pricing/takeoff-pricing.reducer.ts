@@ -6,7 +6,7 @@ import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.action
 export interface TakeoffPricingState extends TakeoffPricing {}
 
 export const initialPricingState: TakeoffPricingState = {
-  price: null,
+  price: 0,
   priceQuantity: 1,
   priceTotal: 0,
 };
@@ -30,7 +30,6 @@ export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
   on(SharedTakeoffAction.takeoffPriceLoaded, (state, action) => {
     return {
       ...state,
-
       price: action.price || 0,
       priceQuantity: action.priceQuantity || 1,
       priceTotal: 0,
@@ -38,5 +37,11 @@ export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
   }),
   on(SharedTakeoffAction.takeoffContentLoading, (state, action) => ({
     ...initialPricingState,
+  })),
+  on(SharedTakeoffAction.takeoffPriceAndLaborCalculated, (state, action) => ({
+    ...state,
+    price: action.price,
+    priceQuantity: action.priceQuantity || 1,
+    priceTotal: action.priceTotal
   }))
 );

@@ -9,6 +9,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
 import { TakeoffLaborComponent } from './takeoff-labor.component';
+import { Component, ViewChild } from '@angular/core';
 
 describe('TakeoffLaborComponent', () => {
   const columnDefinitionsStub = {
@@ -119,6 +120,64 @@ describe('TakeoffLaborComponent', () => {
       (component.gridOptions.dataSource as DataSource).load().then(() => {
         expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
           { labor: 10, laborQuantity: 5, laborTotal: 20 },
+        ]);
+        done();
+      });
+    });
+
+    it('should hide the laborQuantity column and change column sizes if showLaborQuantity is false', (done) => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45 });
+      component.showLaborQuantity = false;
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.columns[0]).toEqual(
+        jasmine.objectContaining({
+          allowEditing: false,
+          caption: 'en.sharedTakeoffFeature.takeoffLabor.labor (en.sharedTakeoffFeature.takeoffLabor.hrs)',
+          width: '50%',
+        })
+      );
+      expect(component.gridOptions.columns[1]).toEqual(
+        jasmine.objectContaining({
+          allowEditing: false,
+          caption: 'en.sharedTakeoffFeature.takeoffLabor.totalLabor (en.sharedTakeoffFeature.takeoffLabor.hrs)',
+          width: '50%',
+        })
+      );
+
+      (component.gridOptions.dataSource as DataSource).load().then(() => {
+        expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
+          { labor: 38.79, laborQuantity: 9, laborTotal: 78.45 },
+        ]);
+        done();
+      });
+    });
+
+    it('shouldupdate the laborColumn caption if laborColumnCaption has a value', (done) => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45 });
+      component.laborColumnCaption = 'new caption';
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.columns[0]).toEqual(
+        jasmine.objectContaining({
+          allowEditing: false,
+          caption: 'new caption (en.sharedTakeoffFeature.takeoffLabor.hrs)',
+        })
+      );
+
+      (component.gridOptions.dataSource as DataSource).load().then(() => {
+        expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
+          { labor: 38.79, laborQuantity: 9, laborTotal: 78.45 },
         ]);
         done();
       });

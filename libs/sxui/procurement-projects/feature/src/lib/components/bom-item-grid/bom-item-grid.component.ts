@@ -298,35 +298,27 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  getIsDigitalOrder() {
-    let isDigital: boolean
-    let items: CreateOrderLineViewModel[] = [];
-    let isOnCache = true;
+  async getIsDigitalOrder() {
+    const selectedRows = this.selectedRows$.value.filter(row => !!row.supplierName?.trim() && !!row.supplierId);
+    const items: CreateOrderLineViewModel[] = [];
 
-    this.selectedRows$.value.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).map((row) => {
-      let erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
+    for (const row of selectedRows) {
+      const erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
 
-      if(erpRegistration?.supplierId === row.supplierId) {
-        isDigital = erpRegistration.isDigital;
-        items.push(this.createItem(row, isDigital));
-      } else {
-        isOnCache = false;
-        this.hasErpRegistrations(row.supplierId).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-          isDigital = (result && this.isDigitalOrdersEnabled);
-          let erpRegistration = { supplierId: row.supplierId, isDigital: isDigital };
-          sessionStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
-          items.push(this.createItem(row, isDigital));
-
-          if(items.length > 0){
-            this.createOrder(items);
-          }
-        });
+      if (erpRegistration?.supplierId === row.supplierId) {
+        items.push(this.createItem(row, erpRegistration.isDigital));
+        continue;
       }
-    });
 
-    if(isOnCache){
-      this.createOrder(items);
+      const result = await this.hasErpRegistrations(row.supplierId).toPromise();
+      const isDigital = result && this.isDigitalOrdersEnabled;
+      const newErpRegistration = { supplierId: row.supplierId, isDigital: isDigital };
+
+      sessionStorage.setItem('erpRegistration', JSON.stringify(newErpRegistration));
+      items.push(this.createItem(row, isDigital));
     }
+
+    this.createOrder(items);
   }
 
   hasErpRegistrations(supplierId: string) {

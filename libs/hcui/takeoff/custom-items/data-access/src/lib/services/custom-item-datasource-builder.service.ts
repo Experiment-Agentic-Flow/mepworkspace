@@ -1,14 +1,12 @@
 import { Inject, Injectable } from '@angular/core';
-import DataSource from 'devextreme/data/data_source';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import { DataSourceLoadService } from './data-source-load.service';
-import { take, tap } from 'rxjs/operators';
+import { ContentCatalog } from '@hcworkspace/hcui/takeoff/shared/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { TranslocoService } from '@ngneat/transloco';
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import DataSource from 'devextreme/data/data_source';
+import { take, tap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { CustomItemsConfig } from '../config/custom-items.config';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import {  ContentCatalog  } from '@hcworkspace/hcui/takeoff/shared/model';
-
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +17,6 @@ export class CustomItemDataSourceBuilderService {
 
   constructor(
     @Inject(CustomItemsConfig) private customItemsConfig: CustomItemsConfig,
-    private dataSourceLoadService: DataSourceLoadService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private stateService: StateService
@@ -58,11 +55,6 @@ export class CustomItemDataSourceBuilderService {
       estimateId: this.selectedEstimateId,
     };
     const store = AspNetData.createStore(options);
-    const loadFunction = this.dataSourceLoadService.getLoadFunction();
-
-    if (loadFunction !== undefined) {
-      store.load = loadFunction;
-    }
 
     dataSource = new DataSource({
       store: store,
@@ -84,7 +76,6 @@ export class CustomItemDataSourceBuilderService {
   }
 
   private buildFilter() {
-    
     const filter = [['estimateId', '=', this.selectedEstimateId]];
     filter.push(['catalog', '=', ContentCatalog.Custom]);
 

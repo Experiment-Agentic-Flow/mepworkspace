@@ -18,7 +18,7 @@ import {
 } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
 import DataSource from 'devextreme/data/data_source';
-import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
+import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';

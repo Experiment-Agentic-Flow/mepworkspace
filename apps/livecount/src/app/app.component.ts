@@ -1,16 +1,21 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AUX_OUTLET_NAME, UserSetting } from '@hcworkspace/shared/application/navigation/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import jwt_decode from 'jwt-decode';
-import { createSignalRHub, ISignalRHub } from 'ngrx-signalr';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { ISignalRHub, createSignalRHub } from 'ngrx-signalr';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
+import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 
 @Component({
@@ -28,9 +33,12 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private aptrinsicService: AptrinsicService,
-    private navigationFacade: NavigationFacade,
     private estimatesFacade: EstimatesFacade,
     private logRocketService: LogRocketService,
+    private navigationFacade: NavigationFacade,
+    private projectsFacade: ProjectsFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private router: Router,
     private translocoService: TranslocoService
   ) {
     const hub = {
@@ -70,14 +78,33 @@ export class AppComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.navigationFacade.setUserSettings([
-          {
-            id: 'companySettingsMenuLink',
-            link: '/companysettings',
-            description: this.translocoService.translate('settingsMenu.companySettings'),
-            isVisible: true,
-          },
-        ]);
+        combineLatest([this.mepAuthenticateFacade.hasIdToken$, this.projectsFacade.selectedProjectId$])
+          .pipe(takeUntil(this.unsubscribe$))
+          .subscribe(([isStandaloneBrowserApp, selectedProjectId]) => {
+            const userSettings: UserSetting[] = [
+              {
+                id: 'companySettingsMenuLink',
+                link: '/companysettings',
+                description: this.translocoService.translate('settingsMenu.companySettings'),
+                isVisible: true,
+              },
+            ];
+
+            if (!isStandaloneBrowserApp && selectedProjectId) {
+              userSettings.unshift({
+                id: 'editProjectMenuOpenModal',
+                description: this.translocoService.translate('settingsMenu.inviteOthersToThisProject'),
+                isVisible: true,
+                onClick: () => {
+                  const outlets = {};
+                  outlets[AUX_OUTLET_NAME] = ROUTE_PATHS.MANAGE_PROJECT;
+                  this.router.navigate([{ outlets: outlets }]);
+                },
+              });
+            }
+
+            this.navigationFacade.setUserSettings(userSettings);
+          });
       });
 
     this.logRocketService.initLogRocket();

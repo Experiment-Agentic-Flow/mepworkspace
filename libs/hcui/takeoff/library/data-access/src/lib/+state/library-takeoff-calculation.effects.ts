@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
 import {
-  broadcastEvents,
   SharedTakeoffFacade,
-  takeoffPriceCalculated,
+  broadcastEvents,
   takeoffLaborCalculated,
+  takeoffPriceCalculated,
 } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { filter, switchMap, withLatestFrom } from 'rxjs/operators';
 import { LibraryTakeoffFacade } from './library-takeoff.facade';
+import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/shared/util';
 
 @Injectable()
 export class LibraryTakeoffCalculationEffects {
@@ -23,7 +24,7 @@ export class LibraryTakeoffCalculationEffects {
       switchMap(([action, takeoff]) => {
         return of(
           takeoffPriceCalculated({
-            priceTotal: this.calculateTotalPrice(
+            priceTotal: PriceAndLaborTotals.calculateTotalPrice(
               takeoff.pricing.price,
               action.updatedValue,
               takeoff.pricing.priceQuantity
@@ -45,7 +46,11 @@ export class LibraryTakeoffCalculationEffects {
       switchMap(([action, takeoff]) => {
         return of(
           takeoffLaborCalculated({
-            laborTotal: this.calculateTotalLabor(takeoff.labor.labor, action.updatedValue, takeoff.labor.laborQuantity),
+            laborTotal: PriceAndLaborTotals.calculateTotalLabor(
+              takeoff.labor.labor,
+              action.updatedValue,
+              takeoff.labor.laborQuantity
+            ),
           })
         );
       })
@@ -57,23 +62,4 @@ export class LibraryTakeoffCalculationEffects {
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private libraryTakeoffFacade: LibraryTakeoffFacade
   ) {}
-
-  private calculateTotalPrice(price: number, quantity: number, priceQuantity: number): number {
-    const validCalculationTerms = price && quantity && priceQuantity;
-
-    //possibly will be calculated server side on a later iteration
-    return validCalculationTerms ? this.roundToDecimals((price * quantity) / priceQuantity, 2) : 0;
-  }
-
-  private calculateTotalLabor(labor: number, quantity: number, laborUnit: number): number {
-    const validCalculationTerms = labor && laborUnit && quantity;
-
-    //possibly will be calculated server side on a later iteration
-    return validCalculationTerms ? this.roundToDecimals((labor * quantity) / laborUnit, 3) : 0;
-  }
-
-  private roundToDecimals(value: number, decimals: number): number {
-    const p = Math.pow(10, decimals);
-    return Math.round(value * p) / p;
-  }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
@@ -35,7 +35,7 @@ export class AnnotationsEffects {
     private annotationsService: AnnotationsService,
     private annotationsFacade: AnnotationsFacade,
     private translocoService: TranslocoService,
-    private toolsService: ToolsService,
+    private canvasCommandBuilder: CanvasCommandBuilder,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
@@ -84,7 +84,7 @@ export class AnnotationsEffects {
           },
           message: '',
         };
-        return this.toolsService.buildCommand(commandRequest).pipe(
+        return this.canvasCommandBuilder.buildCommand(commandRequest).pipe(
           map((data: CanvasCommand) => {
             return AnnotationActions.setActiveCanvasCommand(data);
           })
@@ -102,7 +102,7 @@ export class AnnotationsEffects {
           commandArgs: null,
           message: null,
         };
-        return this.toolsService.buildCommand(commandRequest).pipe(
+        return this.canvasCommandBuilder.buildCommand(commandRequest).pipe(
           map((data: CanvasCommand) => {
             return AnnotationActions.setActiveCanvasCommand(data);
           })
@@ -120,7 +120,7 @@ export class AnnotationsEffects {
           commandArgs: null,
           message: null,
         };
-        return this.toolsService.buildCommand(cancelCommandRequest).pipe(
+        return this.canvasCommandBuilder.buildCommand(cancelCommandRequest).pipe(
           mergeMap((data: CanvasCommand) => {
             return [AnnotationActions.setActiveCanvasCommand(data)];
           })
@@ -138,7 +138,7 @@ export class AnnotationsEffects {
           commandArgs: null,
           message: null,
         };
-        return this.toolsService.buildCommand(commandRequest).pipe(
+        return this.canvasCommandBuilder.buildCommand(commandRequest).pipe(
           map((data: CanvasCommand) => {
             return AnnotationActions.setActiveCanvasCommand(data);
           })
@@ -462,7 +462,7 @@ export class AnnotationsEffects {
           groupId: selectedAnnotation?.id,
           text: action.text,
         };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectNoteText, commandArgs);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectNoteText, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -479,7 +479,7 @@ export class AnnotationsEffects {
           pointText: action.pointText,
           selectedAnnotationIds,
         };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectPointText, commandArgs);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectPointText, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -490,7 +490,7 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationActions.updateAnnotationProperties),
       concatMap((action) => {
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateAnnotationProperties, action.payload);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateAnnotationProperties, action.payload);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -586,7 +586,7 @@ export class AnnotationsEffects {
           groupId: selectedAnnotation.id,
           label: action.label,
         };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLabel, commandArgs);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectLabel, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -602,7 +602,7 @@ export class AnnotationsEffects {
           groupId: selectedAnnotation.id,
           detailScale: action.detailScale,
         };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectDetailScale, commandArgs);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectDetailScale, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -619,7 +619,7 @@ export class AnnotationsEffects {
           id: selectedAnnotationId,
           counted: action.counted,
         };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectCountById, commandArgs);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectCountById, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -636,7 +636,7 @@ export class AnnotationsEffects {
           id: selectedAnnotationId,
           counted: action.counted,
         };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLengthById, commandArgs);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectLengthById, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -653,7 +653,7 @@ export class AnnotationsEffects {
           layerId: action.selectedLayerId,
           linkedView: selectedAnnotationGroup.annotations[0]?.linkedView,
         };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -671,7 +671,7 @@ export class AnnotationsEffects {
           adderOrElevation: action.adderOrElevation,
           adderElevationValue: action.value,
         };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })

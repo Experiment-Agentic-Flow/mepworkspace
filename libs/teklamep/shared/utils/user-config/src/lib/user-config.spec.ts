@@ -5,6 +5,7 @@
 import { using } from 'jasmine-test-cases';
 import { TestBed } from '@angular/core/testing';
 import { OpenMode, UserConfig } from './user-config';
+import { DataTransformationType, PortalConfigBase } from './portal-configuration';
 
 let userConfig: any;
 
@@ -59,7 +60,7 @@ describe('UserConfig', () => {
         true,
         'true',
         undefined,
-       undefined,
+        undefined,
       ],
       [
         {
@@ -94,7 +95,7 @@ describe('UserConfig', () => {
         true,
         'true',
         undefined,
-       undefined,
+        undefined,
       ],
       [
         {
@@ -169,7 +170,7 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         undefined,
-       OpenMode.ForFlowpaths,
+        OpenMode.ForFlowpaths,
         undefined,
         undefined,
         undefined,
@@ -367,6 +368,7 @@ describe('UserConfig', () => {
     const token = 'token';
     (UserConfig as any).AccessToken = token;
     expect(UserConfig.AccessToken).toEqual(token);
+    (UserConfig as any).AccessToken = UserConfig.StringEmpty;
   });
 
   it('set the consent', () => {
@@ -387,26 +389,57 @@ describe('UserConfig', () => {
     const preselectedDiscipline = 'heating';
     (UserConfig as any).PreselectedDiscipline = preselectedDiscipline;
     expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);
-    (UserConfig as any).Content = UserConfig.StringEmpty;
+    (UserConfig as any).PreselectedDiscipline = UserConfig.StringEmpty;
   });
 
   it('reset parameters to default', () => {
-   UserConfig.resetParametersToDefault();
-   expect(UserConfig.OpenMode).toEqual(OpenMode.ForFlowpaths);
-   expect(UserConfig.FeatureFlags).toEqual({});
-   expect(UserConfig.Consent).toEqual(UserConfig.StringEmpty);
-   expect(UserConfig.ResultBoundObjectName).toEqual(UserConfig.StringEmpty);
-   expect(UserConfig.IsDisciplineGiven).toEqual(false);
-   expect(UserConfig.Discipline).toEqual(UserConfig.StringEmpty);
-   expect(UserConfig.IsEditMode).toEqual(false);
-   expect(UserConfig.TrimbleIdForEdit).toEqual(UserConfig.StringEmpty);
-   expect(UserConfig.PreselectedProductType).toEqual(UserConfig.StringEmpty);
-   expect(UserConfig.PreselectedComponentGroup).toEqual(UserConfig.StringEmpty);
-   expect(UserConfig.CommonProperties).toEqual({});
-   expect(UserConfig.IsShapeGiven).toEqual(false);
-   expect(UserConfig.Shape).toEqual(UserConfig.StringEmpty);
-   expect(UserConfig.Content).toEqual(UserConfig.StringEmpty);
-   expect(UserConfig.PreselectedDiscipline).toEqual(UserConfig.StringEmpty);
+    UserConfig.resetParametersToDefault();
+    expect(UserConfig.OpenMode).toEqual(OpenMode.ForFlowpaths);
+    expect(UserConfig.FeatureFlags).toEqual({});
+    expect(UserConfig.Consent).toEqual(UserConfig.StringEmpty);
+    expect(UserConfig.ResultBoundObjectName).toEqual(UserConfig.StringEmpty);
+    expect(UserConfig.IsDisciplineGiven).toEqual(false);
+    expect(UserConfig.Discipline).toEqual(UserConfig.StringEmpty);
+    expect(UserConfig.IsEditMode).toEqual(false);
+    expect(UserConfig.TrimbleIdForEdit).toEqual(UserConfig.StringEmpty);
+    expect(UserConfig.PreselectedProductType).toEqual(UserConfig.StringEmpty);
+    expect(UserConfig.PreselectedComponentGroup).toEqual(UserConfig.StringEmpty);
+    expect(UserConfig.CommonProperties).toEqual({});
+    expect(UserConfig.IsShapeGiven).toEqual(false);
+    expect(UserConfig.Shape).toEqual(UserConfig.StringEmpty);
+    expect(UserConfig.Content).toEqual(UserConfig.StringEmpty);
+    expect(UserConfig.PreselectedDiscipline).toEqual(UserConfig.StringEmpty);
   });
 
+  it('set portalConfig', () => {
+    const portalConfig: PortalConfigBase = {
+      accessToken: 'token',
+      consent: 'true',
+      featureFlags: null,
+    };
+    UserConfig.setPortalConfig(portalConfig);
+    expect(UserConfig.getPortalConfig()).toEqual(portalConfig);
+    expect(UserConfig.BasePortalConfig).toEqual(portalConfig);
+    UserConfig.setPortalConfig(undefined);
+  });
+
+  it('set comunication config', () => {
+    window['inputDataBoundObject'] = {
+      getHostProperty: (arg: string) => {
+        return arg;
+      },
+    };
+    const expectedResult: any = {
+      accessToken: 'accessToken',
+      consent: 'consent',
+      featureFlags: 'featureFlags',
+    };
+    UserConfig.setCommunicationConfig(new URL('http://url.com'), {
+      accessToken: DataTransformationType.Default,
+      consent: DataTransformationType.Default,
+      featureFlags: DataTransformationType.JsonParse,
+    });
+    expect(UserConfig.getPortalConfig()).toEqual(expectedResult);
+    window['inputDataBoundObject'] = undefined;
+  });
 });

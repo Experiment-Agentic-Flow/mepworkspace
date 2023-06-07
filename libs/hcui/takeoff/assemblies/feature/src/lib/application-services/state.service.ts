@@ -3,4 +3,5 @@ import { Observable } from 'rxjs';
 
 export abstract class TakeoffAssembliesFeatureStateServiceInterface {
   abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  abstract currency$: Observable<string>;
 }

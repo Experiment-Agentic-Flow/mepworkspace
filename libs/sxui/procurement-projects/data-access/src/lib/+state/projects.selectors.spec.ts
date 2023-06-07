@@ -1,9 +1,30 @@
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { projectsQuery } from './projects.selectors';
 
 describe('SxuiProjects Selectors', () => {
   let storeState: any = null;
+
+  const mockErpProjectsResponse = {
+    itemCount: 2,
+    items: [
+      {
+        id: 'erpProjectId-1',
+        name: 'erpProjectName-1',
+        erpJobCode: 'erpProjectCode-1'
+      },
+      {
+        id: 'erpProjectId-2',
+        name: 'erpProjectName-2',
+        erpJobCode: 'erpProjectCode-2'
+      }
+  ] as ErpProjectResponse[],
+    pageNumber: 1,
+    pageSize: 2,
+    totalItems: 2,
+    totalPages: 1
+  } as Paginated<ErpProjectResponse>
+
   beforeEach(() => {
     storeState = {
       projects: {
@@ -86,5 +107,13 @@ describe('SxuiProjects Selectors', () => {
     const result = projectsQuery.getSelectedBom(storeState);
 
     expect(result).toEqual(storeState.projects.selectedBom);
+  });
+
+  it('getErpProjects() should return the ErpProjects', () => {
+    storeState.projects.erpProjects = mockErpProjectsResponse;
+    const result = projectsQuery.getErpProjects(storeState);
+
+    expect(result).toEqual(mockErpProjectsResponse);
+    expect(result.items).toEqual(mockErpProjectsResponse.items);
   });
 });

@@ -9,5 +9,6 @@ namespace MEP.automation.core.Values
     public const int ONE_SECOND = 1000;
     public const int TEN_SECONDS = 10000;
     public const int TWO_HUNDRED_MS = 200;
+    public const int TWO_MINUTES = 120000;
   }
 }

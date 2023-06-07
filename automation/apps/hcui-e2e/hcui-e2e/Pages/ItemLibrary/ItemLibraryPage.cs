@@ -20,6 +20,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAddNewItemList = By.Id("addNewItemListOption");
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
+    private By _byBreadcrumb = By.CssSelector("[class=\"ticons ticons-chevron_right\"]");
+    private By _byBreadcrumbFolder = By.CssSelector("[class=\"breadcrumb-active\"]");
     private By _byCancelButton = By.Id("modalCancel");
     private By _byDeleteButton = By.Id("deleteButton");
     private By _byEditNameButton = By.Id("editNameButton");
@@ -30,30 +32,49 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byMenuProjects = By.Id("menuProjects");
     private By _byNoItemsCard = By.Id("noItemsCard");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
+    private By _bySecondItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-2\"]");
     private By _byYesDeleteButton = By.CssSelector("[aria-label='Delete']");
 
-    #endregion
-
+    #endregion By locators
 
     #region methods
 
+    public string BreadcrumbFolderDisplayedValue() => ActionsHelper.ReturnText(_byBreadcrumbFolder);
+
     public void ClickAddFolderButton() => ActionsHelper.Click(_byAddFolderButton);
+
     public void ClickAddItemListButton() => ActionsHelper.Click(_byAddItemListButton);
+
     public void ClickAddNewButton() => ActionsHelper.Click(_byAddNewButton);
+
     public void ClickAddNewFolder() => ActionsHelper.Click(_byAddNewFolder);
+
     public void ClickAddNewItemList() => ActionsHelper.Click(_byAddNewItemList);
+
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
+
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
+
     public void ClickEditNameButton() => ActionsHelper.Click(_byEditNameButton);
+
     public void ClickFirstFolderName() => ActionsHelper.Click(_byAllFolderNames);
+
     public void ClickFirstItemListName() => ActionsHelper.Click(_byAllItemListNames);
+
     public void ClickFolderDisplayed() => ActionsHelper.Click(_byFirstFolder);
+
     public void ClickItemListDisplayed() => ActionsHelper.Click(_byItemListNameDisplayed);
+
     public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
+
     public void ClickMenuProjects() => ActionsHelper.Click(_byMenuProjects);
+
     public void ClickYesDeleteButton() => ActionsHelper.Click(_byYesDeleteButton);
+
     public int CountOfAllFoldersDisplayed() => ActionsHelper.ReturnCount(_byAllFolderNames, Times.TWO_HUNDRED_MS);
+
     public int CountOfAllItemListsDisplayed() => ActionsHelper.ReturnCount(_byAllItemListNames, Times.TWO_HUNDRED_MS);
+
     public void EnterFolderName(string folderName)
     {
       ActionsHelper.Clear(_byFolderTextbox);
@@ -79,7 +100,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     }
 
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
-        
+
     public string ItemListDisplayedValue()
     {
       try
@@ -96,15 +117,18 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void WaitForAddFolderButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAddFolderButton);
 
+    public void WaitForBreadcrumbToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumb);
+
     public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.FIVE_SECONDS);
 
-    public void WaitForNoItemsCardToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsCard, Times.FIVE_SECONDS);
-  
     public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
+
+    public void WaitForNoItemsCardToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsCard, Times.FIVE_SECONDS);
+
+    public void WaitForSecondItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySecondItemListNameDisplayed);
 
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
 
-    #endregion
-
+    #endregion methods
   }
 }

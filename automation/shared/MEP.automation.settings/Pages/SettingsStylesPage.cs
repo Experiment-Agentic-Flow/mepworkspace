@@ -24,6 +24,8 @@ namespace MEP.automation.settings.Pages
     private By _byCustomLCNStyle = By.CssSelector("[title='_LCN AUTO STYLE']");
     private By _byDeleteStyleButton = By.Id("deleteButton");
     private By _byHighlighterWidth = By.CssSelector("[formcontrolname='highlighterWidth']");
+    private By _byIndustryDropdown = By.Id("industry-selector");
+    private By _byIndustryComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byPickFillColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(4) > .colorPicker");
@@ -60,7 +62,8 @@ namespace MEP.automation.settings.Pages
     public void ClickCustomLcnStyle() => ActionsHelper.Click(_byCustomLCNStyle);
     public void ClickDeleteStyleButton() => ActionsHelper.Click(_byDeleteStyleButton);
     public void ClickFirstRowInStylesList() => ActionsHelper.Click(_byStylesListRow, index: 0);
-    public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, index: 1);
+    public void ClickIndustryDropdown() => ActionsHelper.Click(_byIndustryDropdown);
+    public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, index: 2);
     public void ClickPickFillColorSelector() => ActionsHelper.Click(_byPickFillColorSelector);
     public void ClickPickFillColorBlue() => ActionsHelper.Click(_byPickFillColorBlue);
     public void ClickPickHighlighterColorSelector() => ActionsHelper.Click(_byPickHighlighterColorSelector);
@@ -69,8 +72,9 @@ namespace MEP.automation.settings.Pages
     public void ClickPickLineColorRed() => ActionsHelper.Click(_byPickLineColorRed);
     public void ClickPickPointColorSelector() => ActionsHelper.Click(_byPickPointColorSelector);
     public void ClickPickPointColorOrange() => ActionsHelper.Click(_byPickPointColorOrange);
-    public void ClickPointStyleDropdown() => ActionsHelper.Click(_byPointStyleDropdown, index: 0);
+    public void ClickPointStyleDropdown() => ActionsHelper.Click(_byPointStyleDropdown, index: 1);
     public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab, index: 4);
+    public void ClickSpecificRecordIndustryDropdown(string industry) => ActionsHelper.ClickOnEqualText(_byIndustryComboBox, industry);
     public void ClickSpecificRecordLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
     public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
     public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 2000);

@@ -65,7 +65,6 @@ export const environment: IEnvironment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     measurementSummary: false,
-    renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
@@ -83,7 +82,7 @@ export const environment: IEnvironment = {
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
   },
-  get autocountURI() {
+  get patternURI() {
     return 'https://dev-services.trimbleplatform.ninja/autocount';
     // return "http://localhost:60088";
   },
@@ -183,11 +182,11 @@ export const environment: IEnvironment = {
   },
   get estimateLineItemURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
-    //return "http://localhost:50649/estimatelineitem";
+    //return "https://localhost:50649/estimatelineitem";
   },
   get estimateLineItemURIV2() {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2';
-    //return "http://localhost:50649/estimatelineitem/v2";
+    //return "https://localhost:50649/estimatelineitem/v2";
   },
   get estimateURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/estimate';

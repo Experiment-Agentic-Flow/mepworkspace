@@ -1,8 +1,8 @@
-import { Component, Input, OnChanges, EventEmitter, Output, SimpleChanges } from '@angular/core';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -117,7 +117,13 @@ export class CanvasSettingsComponent implements OnChanges {
 
   canvasSettingsChangedEmitter() {
     this.canvasSettingsChanged.emit({
-      value: { canvasSettings: { ...this.canvasSettingsForm.value, showOutline: this.isShowOutline } },
+      value: {
+        canvasSettings: {
+          ...this.canvasSettingsForm.value,
+          showOutline: this.isShowOutline,
+          maxZoomLevel: this.canvasSettingsViewModel.maxZoomLevel,
+        },
+      },
     });
   }
 }

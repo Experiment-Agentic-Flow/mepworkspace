@@ -21,4 +21,9 @@
       </mep-accordion>
     </div>
   </div>
+  
+  <div *mepFormTemplate="let form of 'priceLaborDetails'">
+    <mep-takeoff-pricing [currency]="currency$ | async" [showPriceQuantity]="false" [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"></mep-takeoff-pricing>
+    <mep-takeoff-labor [showLaborQuantity]="false" [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"></mep-takeoff-labor>
+  </div>
 </mep-takeoff-panel>

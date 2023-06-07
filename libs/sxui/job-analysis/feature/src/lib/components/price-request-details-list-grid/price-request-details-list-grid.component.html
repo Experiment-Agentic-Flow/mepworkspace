@@ -145,7 +145,7 @@
           [allowHeaderFiltering]="false"
           [minWidth]="100"
           [alignment]="'left'"
-          cellTemplate="customCellTemplate"
+          cellTemplate="customCurrencyCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
@@ -196,8 +196,19 @@
       <div *dxTemplate="let cell of 'headerCustomCellTemplate'" [attr.data-test-field]="cell.column.name + 'Header'">
         {{ cell.column.caption }}
       </div>
-      <div *dxTemplate="let cell of 'customCellTemplate'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+      <div
+        *dxTemplate="let cell of 'customCellTemplate'"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
+      >
         {{ cell.data[cell.column.dataField] }}
+      </div>
+      <div
+        *dxTemplate="let cell of 'customCurrencyCellTemplate'"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
+      >
+        {{ cell.data[cell.column.dataField] | currency: 'USD' }}
       </div>
       <mep-alt-cell-template [dataGrid]="dataGrid"></mep-alt-cell-template>
       <mep-response-manufacturer-cell-template></mep-response-manufacturer-cell-template>

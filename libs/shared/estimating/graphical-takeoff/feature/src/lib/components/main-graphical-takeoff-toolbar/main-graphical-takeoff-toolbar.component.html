@@ -1,0 +1,74 @@
+<div class="canvas-toolbar-controls" [class.toolbar-disabled]="disabled">
+  <div class="control-section scale-container right-separator">
+    <ng-select
+      #scaleSelector
+      id="scale-selector"
+      [clearable]="false"
+      [searchable]="false"
+      [items]="availableScales"
+      [(ngModel)]="_selectedScaleId"
+      (change)="onScaleChanged($event)"
+      bindLabel="name"
+      bindValue="id"
+      [loading]="true"
+      [placeholder]="scaleDropDownPlaceholderText"
+      [closeOnSelect]="true"
+      [class.no-scale-set]="!_selectedScaleId"
+      [disabled]="isScaleSelectorDisabled || disabled || takeoffEditingDisabled"
+      (close)="onScaleSelectorClosed()"
+    >
+      <ng-template ng-loadingspinner-tmp>
+        <span></span>
+      </ng-template>
+      <ng-template ng-footer-tmp *ngIf="!isMultiPageRunPanelOpen">
+        <button id="btnCalibrateDrawingButton" class="theme-button-ghost" (click)="onCalibrateClicked($event)">
+          <i class="ticons ticons-create small-icon"></i>
+          <span>{{ calibrateDrawingButtonText }}</span>
+        </button>
+      </ng-template>
+    </ng-select>
+  </div>
+  <div class="control-section right-separator">
+    <mep-layer-selector
+      #layerSelector
+      [selectedLayer]="this.stateService.activeLayerId$ | async"
+      (layerSelectionChanged)="setActiveLayerAndStyle($event)"
+    ></mep-layer-selector>
+  </div>
+  <div class="control-section right-separator styles-container">
+    <mep-style-selector
+      #styleSelector
+      [selectedStyle]="this.stateService.activeStyleId$ | async"
+      (styleSelectionChanged)="this.stateService.setActiveStyle($event)"
+    ></mep-style-selector>
+  </div>
+  <div class="control-section right-separator" *ngIf="workspaceTools.length > 0">
+    <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="workspaceTools"
+      (toolSelectedEvent)="onToolSelected($event)">
+    </mep-canvas-toolbar>
+  </div>
+  <div class="control-section right-separator" *ngIf="takeoffTools.length > 0">
+    <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="takeoffTools" (toolSelectedEvent)="onToolSelected($event)">
+    </mep-canvas-toolbar>
+  </div>
+  <div class="control-section right-separator" *ngIf="nonTakeoffTools.length > 0">
+    <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="nonTakeoffTools" (toolSelectedEvent)="onToolSelected($event)">
+    </mep-canvas-toolbar>
+  </div>
+  <div class="control-section right-separator" *ngIf="modeTools.length > 0">
+    <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="modeTools" (toolSelectedEvent)="onToolSelected($event)">
+    </mep-canvas-toolbar>
+  </div>
+  <div class="control-section" *ngIf="drawingTools.length > 0">
+    <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="drawingTools" (toolSelectedEvent)="onToolSelected($event)">
+    </mep-canvas-toolbar>
+  </div>
+
+  <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="shortcutTools" (toolSelectedEvent)="onToolSelected($event)">
+  </mep-canvas-toolbar>
+
+  <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
+    <mep-canvas-toolbar [tools]="debugTools" (toolSelectedEvent)="onToolSelected($event)">
+    </mep-canvas-toolbar>
+  </div>
+</div>

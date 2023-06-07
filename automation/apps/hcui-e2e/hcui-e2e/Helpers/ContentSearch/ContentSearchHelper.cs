@@ -87,6 +87,7 @@ namespace hcui_e2e.Helpers.Content
           _contentSearchPage.SelectContentSource(naMechContent.Source);
           _contentSearchPage.EnterDataInContentSourceSearchTextbox(naMechContent.SearchString);
           break;
+
         case "USElec":
         case "CAElec":
           if (searchAssembly == true)
@@ -100,16 +101,19 @@ namespace hcui_e2e.Helpers.Content
             _contentSearchPage.EnterDataInContentSourceSearchTextbox(naElecContent.SearchString);
           }
           break;
+
         case "UKMech":
         case "UKElec":
           _contentSearchPage.SelectContentSource(ukContent.Source);
           _contentSearchPage.EnterDataInContentSourceSearchTextbox(ukContent.CatalogNumber);
           break;
+
         case "CHMech":
         case "CHElec":
           _contentSearchPage.SelectContentSource(chContent.Source);
           _contentSearchPage.EnterDataInContentSourceSearchTextbox(chContent.CatalogNumber);
           break;
+
         default:
           break;
       }
@@ -119,10 +123,9 @@ namespace hcui_e2e.Helpers.Content
 
     public void SearchContent(Content contentRegion, string scenarioRegionIndustry, bool searchAssembly = false)
     {
-
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/search");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
 
       switch (scenarioRegionIndustry)
@@ -132,6 +135,7 @@ namespace hcui_e2e.Helpers.Content
           _contentSearchPage.SelectContentSource(contentRegion.Source);
           _contentSearchPage.EnterDataInContentSourceSearchTextbox(contentRegion.SearchString);
           break;
+
         case "USElec":
         case "CAElec":
           if (searchAssembly == true)
@@ -145,23 +149,25 @@ namespace hcui_e2e.Helpers.Content
             _contentSearchPage.EnterDataInContentSourceSearchTextbox(contentRegion.SearchString);
           }
           break;
+
         case "UKMech":
         case "UKElec":
           _contentSearchPage.SelectContentSource(contentRegion.Source);
           _contentSearchPage.EnterDataInContentSourceSearchTextbox(contentRegion.CatalogNumber);
           break;
+
         case "CHMech":
         case "CHElec":
           _contentSearchPage.SelectContentSource(contentRegion.Source);
           _contentSearchPage.EnterDataInContentSourceSearchTextbox(contentRegion.CatalogNumber);
           break;
+
         default:
           break;
       }
       _contentSearchPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
-
 
     //To do : change the references to new TakeOffContent method
     public void TakeoffContent(string quantity, bool takeoffAssembly = false)
@@ -175,6 +181,7 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
     public void TakeoffContent(Content content, string quantity, bool takeoffAssembly = false)
     {
       CommonStepsForTakeoffContent(content, quantity, takeoffAssembly);
@@ -220,7 +227,6 @@ namespace hcui_e2e.Helpers.Content
 
       if (takeoffAssembly == false)
       {
-
         _contentSearchPage.EnterDataInQuantityTextbox("0");
         _contentSearchPage.WaitForPriceFieldToBeVisible();
         _contentSearchPage.EnterDataInQuantityTextbox(quantity);
@@ -228,10 +234,8 @@ namespace hcui_e2e.Helpers.Content
         //     _contentSearchPage.ClickMeasureTypeSelect();
         //     _contentSearchPage.ClickMeasureTypeSelect();
       }
-
       else
       {
-
         _contentSearchPage.WaitForPriceFieldToBeVisible();
 
         switch (naElecAssembliesContent.Measure)
@@ -239,9 +243,11 @@ namespace hcui_e2e.Helpers.Content
           case "C":
             _contentSearchPage.EnterDataInCountTextbox(quantity);
             break;
+
           case "L":
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             break;
+
           default:
             _contentSearchPage.EnterDataInCountTextbox(quantity);
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
@@ -273,9 +279,11 @@ namespace hcui_e2e.Helpers.Content
           case "C":
             _contentSearchPage.EnterDataInCountTextbox(quantity);
             break;
+
           case "L":
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             break;
+
           default:
             _contentSearchPage.EnterDataInCountTextbox(quantity);
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
@@ -288,7 +296,7 @@ namespace hcui_e2e.Helpers.Content
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/search");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
     }
@@ -344,9 +352,11 @@ namespace hcui_e2e.Helpers.Content
           case "C":
             _contentSearchPage.EnterDataInCountTextbox(quantity);
             break;
+
           case "L":
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             break;
+
           default:
             _contentSearchPage.EnterDataInCountTextbox(quantity);
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
