@@ -21,7 +21,7 @@ export default class Config {
   //see https://mozilla.github.io/pdf.js/examples/#:~:text=size%20in%20pixels%28-,72DPI,-%29%20and%20initial%20rotation
   static readonly DEFAULT_PDF_DPI = 72;
 
-  static readonly MAX_ZOOM_LEVEL = 5;
+  static MAX_ZOOM_LEVEL = 5;
 
   // The drawing used to load at the center of the canvas with the size 300 with 150,
   // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855.

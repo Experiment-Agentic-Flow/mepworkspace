@@ -30,7 +30,7 @@ class WrapperComponent {
 describe('PurchaseOrderCellTemplateComponent', () => {
   const stateServiceStub = MockService(StateService, {
     selectedProject$: EMPTY,
-    selectProject: () => {}
+    selectProject: () => {},
   });
 
   beforeEach(waitForAsync(() => {
@@ -47,15 +47,16 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display purchase order number value', fakeAsync(() => {
+  it('should display purchase order number value from cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
 
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const projectElement = cellTemplate.querySelector('a') as HTMLAnchorElement;
 
-    expect(cellTemplate.innerText).toBe('test');
+    expect(projectElement.innerText.trim()).toEqual('test');
     expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
     expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toBe('purchaseOrderNo');
   }));

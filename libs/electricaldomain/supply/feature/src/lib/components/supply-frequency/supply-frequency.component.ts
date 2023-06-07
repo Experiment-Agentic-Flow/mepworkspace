@@ -1,5 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyEntity, setFrequency } from '@hcworkspace/electricaldomain/supply/data-access';
 
 @Component({
   selector: 'mep-supply-frequency',
@@ -7,12 +9,11 @@ import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/l
   styleUrls: ['./supply-frequency.component.scss', '../supply/supply.component.scss'],
 })
 export class SupplyFrequencyComponent implements OnInit {
-  constructor() {
+  constructor(private readonly store: Store<SupplyEntity>) {
     this.isValidFrequency = true;
   }
 
   @Input() frequency: number | undefined;
-  @Output() changeFrequency = new EventEmitter();
 
   @Input() frequencyOptions: SelectionOptions<number> | undefined;
 
@@ -32,8 +33,10 @@ export class SupplyFrequencyComponent implements OnInit {
   }
 
   onUpdateFrequency(): void {
-    // Update the frequency output
-    this.changeFrequency.emit(this.frequency)
+    console.log("Entered the \"onUpdateFrequency\" function");
+
+    console.log("Called the \"setFrequency\" action");
+    this.store.dispatch(setFrequency({frequency: this.frequency!}));
 
     this.isValidFrequency = this.isFrequencyPresentInFrequencyOptions();
 
@@ -48,7 +51,7 @@ export class SupplyFrequencyComponent implements OnInit {
       frequencyValidationError += frequencyOption.value + " Hz, "
     });
 
-    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available frequency Option)
+    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available frequency option)
     frequencyValidationError = frequencyValidationError.slice(0,-2);
     frequencyValidationError += ")."
 

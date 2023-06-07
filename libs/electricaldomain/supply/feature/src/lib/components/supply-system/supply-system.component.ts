@@ -1,5 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyEntity, setSystemEarthing, setProtectiveEquipotentialBonding } from '@hcworkspace/electricaldomain/supply/data-access';
 import { MatRadioChange } from '@angular/material/radio';
 
 @Component({
@@ -8,12 +10,11 @@ import { MatRadioChange } from '@angular/material/radio';
   styleUrls: ['./supply-system.component.scss', '../supply/supply.component.scss'],
 })
 export class SupplySystemComponent implements OnInit {
-  constructor() {
+  constructor(private readonly store: Store<SupplyEntity>) {
     this.isValidSystemEarthing = true;
   }
 
   @Input() systemEarthing: SystemEarthing | undefined
-  @Output() changeSystemEarthing = new EventEmitter();
 
   @Input() systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
 
@@ -40,8 +41,8 @@ export class SupplySystemComponent implements OnInit {
 
     this.systemEarthing = event.value;
 
-    // Update the System Earthing output
-    this.changeSystemEarthing.emit(this.systemEarthing);
+    console.log("Called the \"setSystemEarthing\" action");
+    this.store.dispatch(setSystemEarthing({systemEarthing: this.systemEarthing!}));
 
     this.isValidSystemEarthing = this.isSystemEarthingPresentInSystemEarthingOptions();
 
@@ -56,16 +57,25 @@ export class SupplySystemComponent implements OnInit {
   }
 
   systemEarthingValidationError(): string {
-    var systemEarthingValidationError = "The " + SystemEarthing[this.systemEarthing!] + " System Earthing is not present in the list of available System Earthing  Options (";
+    var systemEarthingValidationError = "The " + SystemEarthing[this.systemEarthing!] + " system earthing is not present in the list of available system earthing options (";
 
     this.systemEarthingOptions?.availableOptions.forEach((systemEarthingOption) => {
       systemEarthingValidationError += SystemEarthing[systemEarthingOption.value!] + ", "
     });
 
-    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available frequency Option)
+    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available system earthing option)
     systemEarthingValidationError = systemEarthingValidationError.slice(0,-2);
     systemEarthingValidationError += ")."
 
     return systemEarthingValidationError;
+  }
+
+  onUpdateProtectiveEquipotentialBonding(): void {
+    console.log("Entered the onUpdateProtectiveEquipotentialBonding");
+
+    console.log("this.ttEarthingSettings!.protectiveEquipotentialBonding: " + this.ttEarthingSettings!.protectiveEquipotentialBonding);
+
+    console.log("Called the \"setProtectiveEquipotentialBonding\" action");
+    this.store.dispatch(setProtectiveEquipotentialBonding({protectiveEquipotentialBonding: this.ttEarthingSettings!.protectiveEquipotentialBonding}));
   }
 }

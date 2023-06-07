@@ -1,6 +1,8 @@
 {
   "takeoffPanel": {
-    "takeoffAssembly": "Takeoff Assembly"
+    "takeoffAssembly": "Takeoff Assembly",
+    "priceColumnCaption": "Price per Unit",
+    "laborColumnCaption": "Labor per Unit"
   },
   "assemblyItems": {
     "header": "Details",
@@ -17,6 +19,7 @@
     "quantity": "Quantity",
     "count": "Count",
     "length": "Length",
-    "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than or equal to 0"
+    "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than or equal to 0",
+    "assemblyItemCountValidationRangeMessage": "This value must be a number greater than or equal to 0"
   }
 }

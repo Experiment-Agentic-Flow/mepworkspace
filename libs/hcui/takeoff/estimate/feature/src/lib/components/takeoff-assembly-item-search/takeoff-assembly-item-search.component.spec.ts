@@ -18,7 +18,7 @@ import {
 } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
 import DataSource from 'devextreme/data/data_source';
-import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
+import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -258,7 +258,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const contentSearch = fixture.debugElement
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
-      expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain(Catalog.AssemblyLibrary);
+      expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain(
+        Catalog.AssemblyLibrary
+      );
       expect(contentSearch.options.providers.length).toEqual(2);
     });
 
@@ -674,12 +676,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
 
         const contentProvider: any = fixture.componentInstance.getContentProvider(
-          {
-            providerKey: 'favorites',
-            data: {
-              source: sourceCatalog,
-            },
-          },
+          'favorites',
+          { source: sourceCatalog },
           <any>contentProviders
         );
 
@@ -699,7 +697,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
 
         const contentProvider: any = fixture.componentInstance.getContentProvider(
-          { providerKey: providerKey },
+          providerKey,
+          { id: 1 },
           <any>contentProviders
         );
 

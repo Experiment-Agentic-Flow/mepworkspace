@@ -8,7 +8,6 @@ import { CountrySelectComponent } from './components/country-select/country-sele
 import { AddressComponent } from './components/inputs/address/address.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { ClearButtonDirective } from './components/directives/clear-button.directive';
-import { DialogModule } from '@ngneat/dialog';
 import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
 import { EmailInputComponent } from './components/email-input/email-input.component';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
@@ -24,7 +23,6 @@ import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-in
     NgSelectModule,
     SharedUserInterfaceDirectivesModule,
     DxPopupModule,
-    DialogModule.forRoot(),
     DxSwitchModule,
   ],
   exports: [

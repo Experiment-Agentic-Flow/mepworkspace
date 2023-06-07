@@ -52,8 +52,14 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"the estimator uploads multiple page drawing")]
     public void WhenTheEstimatorUploadsMultiplePageDrawing()
     {
-      _drawingsHelper.UploadAnyDrawing(canvasDrawings.fourPageDrawing, FileExtension.Pdf);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(canvasDrawings.fourPageDrawing);
+      _drawingsHelper.UploadAnyDrawings(new List <(string fileName, FileExtension)>
+      {
+        (canvasDrawings.multiPageDrawing1, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing2, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing3, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing4, FileExtension.Png),
+      });
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded("MultiPageDrawings");
     }
 
     [When(@"the estimator expands the Scale dropdown")]

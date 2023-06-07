@@ -1,13 +1,15 @@
-import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createReducer, on } from '@ngrx/store';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
+import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import cloneDeep from 'lodash/cloneDeep';
 
 export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 
 export interface AssemblyTakeoffState {
   contentCatalog: string;
   assemblyType: AssemblyType | undefined;
-  assemblyItems: ContentItem[] | undefined;
+  assemblyItems: AssemblyContentItem[] | undefined;
   assemblyCount: number;
   assemblyLength: number;
 }
@@ -16,12 +18,24 @@ export const initialState: AssemblyTakeoffState = {
   contentCatalog: undefined,
   assemblyType: undefined,
   assemblyItems: undefined,
-  assemblyCount: 0,
-  assemblyLength: 0,
+  assemblyCount: undefined,
+  assemblyLength: undefined,
 };
 
 export interface AssemblyTakeoffPartialState {
   readonly [ASSEMBLY_TAKEOFF_FEATURE_KEY]: AssemblyTakeoffState;
+}
+
+function calculateLengthBasedTotalQuantity(
+  quantity: number,
+  assemblyLength: number,
+  assemblyItemFrequency: number
+): number {
+  return (quantity * (assemblyLength ? assemblyLength : 0)) / assemblyItemFrequency;
+}
+
+function calculateCountBasedTotalQuantity(quantity: number, count: number): number {
+  return quantity * (count ? count : 0);
 }
 
 export const assemblyTakeoffReducer = createReducer(
@@ -33,16 +47,97 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyTakeoffAction.assemblyDetailsLoaded, (state, action) => ({
     ...state,
     assemblyType: action.details.assemblyType,
-    assemblyItems: action.details.assemblyItems,
+    assemblyItems: action.details.assemblyItems.map((item) => {
+      return {
+        ...item,
+        totalQuantity: 0,
+        priceQuantity: item.priceQuantity ?? 1,
+        laborQuantity: item.laborQuantity ?? 1,
+      };
+    }),
   })),
   on(AssemblyTakeoffAction.assemblyCountChanged, (state, action) => ({
     ...state,
     assemblyCount: action.count,
-    assemblyItems: state.assemblyItems.map((item) => item.measureType === ItemMeasureType.Count ? {...item, totalQuantity: (item.quantity * action.count) } : item)
+    assemblyItems: state.assemblyItems.map((item) => {
+      if (action.count && item.measureType === ItemMeasureType.Count)
+        return { ...item, totalQuantity: item.quantity * action.count };
+      return { ...item, totalQuantity: item.totalQuantity ?? 0 };
+    }),
   })),
   on(AssemblyTakeoffAction.assemblyLengthChanged, (state, action) => ({
     ...state,
     assemblyLength: action.length,
-    assemblyItems: state.assemblyItems.map((item) => item.measureType === ItemMeasureType.Length ? {...item, totalQuantity: (item.quantity * action.length) / item.assemblyItemFrequency } : item)
-  }))
+    assemblyItems: state.assemblyItems.map((item) => {
+      if (action.length && item.measureType === ItemMeasureType.Length)
+        return { ...item, totalQuantity: (item.quantity * action.length) / item.assemblyItemFrequency };
+      return { ...item, totalQuantity: item.totalQuantity ?? 0 };
+    }),
+  })),
+  on(AssemblyTakeoffAction.assemblyItemHowManyChanged, (state, action) => {
+    const items = cloneDeep(state.assemblyItems);
+    const item = items.find((item) => item.itemId === action.itemId);
+
+    if (!!item) {
+      if (item.measureType == ItemMeasureType.Count) {
+        item.totalQuantity = calculateCountBasedTotalQuantity(action.count, state.assemblyCount);
+      } else if (item.measureType == ItemMeasureType.Length) {
+        item.totalQuantity = calculateLengthBasedTotalQuantity(
+          action.count,
+          state.assemblyLength,
+          item.assemblyItemFrequency
+        );
+      }
+      item.quantity = action.count;
+      item.quantityManuallyChanged = true;
+    }
+
+    return {
+      ...state,
+      assemblyItems: items,
+    };
+  }),
+  on(AssemblyTakeoffAction.assemblyItemHowOftenChanged, (state, action) => {
+    const items = cloneDeep(state.assemblyItems);
+    const item = items.find((item) => item.itemId === action.itemId);
+
+    if (!!item) {
+      item.assemblyItemFrequency = action.frequency;
+      item.assemblyItemFrequencyManuallyChanged = true;
+
+      if (item.measureType == ItemMeasureType.Length) {
+        item.totalQuantity = calculateLengthBasedTotalQuantity(item.quantity, state.assemblyLength, action.frequency);
+      }
+    }
+
+    return {
+      ...state,
+      assemblyItems: items,
+    };
+  }),
+  on(AssemblyTakeoffAction.assemblyItemMeasureTypeChanged, (state, action) => {
+    const items = cloneDeep(state.assemblyItems);
+    const item = items.find((item) => item.itemId === action.itemId);
+
+    if (!!item) {
+      let totalQuantity = 0;
+      if (action.measureType === ItemMeasureType.Count) {
+        totalQuantity = calculateCountBasedTotalQuantity(item.quantity, state.assemblyCount);
+      } else if (action.measureType === ItemMeasureType.Length) {
+        totalQuantity = calculateLengthBasedTotalQuantity(
+          item.quantity,
+          state.assemblyLength,
+          item.assemblyItemFrequency
+        );
+      }
+
+      item.measureType = action.measureType;
+      item.totalQuantity = totalQuantity;
+    }
+
+    return {
+      ...state,
+      assemblyItems: items,
+    };
+  })
 );

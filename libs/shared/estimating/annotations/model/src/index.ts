@@ -21,3 +21,5 @@ export * from './lib/description-by-takeoffIds.model';
 
 export * from './lib/snackbar-names.enum';
 export * from './lib/measurement-report-request.model';
+
+export * from './lib/rename-menu-options.enum';

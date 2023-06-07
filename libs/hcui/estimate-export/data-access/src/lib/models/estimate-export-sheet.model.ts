@@ -1,6 +1,8 @@
 import { ColumnTemplate } from './column-template.model';
 import { RowTemplate } from './row-template.model';
 export interface FinalPricingSheetTemplate {
+  averageCrewRate: RowTemplate;
+  directLabourSubTotal: RowTemplate;
   estimateExport: RowTemplate;
   estimateName: RowTemplate;
   estimateNumber: RowTemplate;
@@ -9,6 +11,8 @@ export interface FinalPricingSheetTemplate {
   contentLanguage: RowTemplate;
   laborUnits: RowTemplate;
   measurementUnits: RowTemplate;
+  globalFinalMarkupsAndTotal: RowTemplate;
+  projectSubTotal: RowTemplate;
   totalLabourHours: RowTemplate;
   projectTotal: RowTemplate;
   finalTotalMarkup: RowTemplate;
@@ -22,11 +26,14 @@ export interface FinalPricingSheetTemplate {
   materialPricing_markup: RowTemplate;
   materialPricing_total: RowTemplate;
   labor: RowTemplate;
+  directLabour: RowTemplate;
   laborPricing_subtotal: RowTemplate;
   laborPricing_tax: RowTemplate;
   laborPricing_overhead: RowTemplate;
   laborPricing_markup: RowTemplate;
   laborPricing_total: RowTemplate;
+  indirectLabour: RowTemplate,
+  indirectLabourSubTotal: RowTemplate,
   equipment: RowTemplate;
   equipment_total: RowTemplate;
   equipment_subtotal: RowTemplate;

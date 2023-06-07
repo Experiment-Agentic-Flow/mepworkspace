@@ -1,18 +1,69 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-manage-procurement-project',
   templateUrl: './manage-procurement-project.component.html',
   styleUrls: ['./manage-procurement-project.component.scss'],
 })
-export class ManageProcurementProjectComponent implements OnInit {
-  projectForm: FormGroup;
+export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
+  @Input() loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
-  constructor(private manageProcurementProjectService: ManageProcurementProjectService) {}
+  private unsubscribe = new Subject();
+
+  projectForm: FormGroup;
+  erpProjects: ErpProjectResponse[] = [];
+
+  constructor(
+    private manageProcurementProjectService: ManageProcurementProjectService,
+    private projectsFacade: SxuiProjectsFacade
+    ) {}
 
   ngOnInit(): void {
     this.projectForm = this.manageProcurementProjectService.getProjectForm();
+
+    this.loadErpProjectsEvent.subscribe(() => {
+      this.loadAllErpProjects();
+    });
+  }
+
+  async loadAllErpProjects() {
+    const response = await this.loadErpProjectsByPage();
+    this.erpProjects = [...response.erpProjects];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.loadErpProjectsByPage(index);
+      this.erpProjects = [...nextPageResponse.erpProjects];
+    }
+  }
+
+  async loadErpProjectsByPage(pageNumber = 1): Promise<{erpProjects: ErpProjectResponse[], totalPages: number}> {
+    return new Promise((resolve) => {
+      this.projectsFacade.loadErpProjects(pageNumber);
+      this.projectsFacade.erpProjects$
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe((response) => {
+          if (response && response.items) {
+            resolve({ erpProjects: response.items, totalPages: response.totalPages });
+          }
+        });
+    });
+  }
+
+  addCustomItem(data) {
+    if (!data.text) {
+      data.customItem = null;
+    } else {
+      data.customItem = { erpJobCode: data.text } as ErpProjectResponse;;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

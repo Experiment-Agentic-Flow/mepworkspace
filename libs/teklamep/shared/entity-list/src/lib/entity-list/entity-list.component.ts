@@ -27,8 +27,12 @@ export class EntityListComponent implements OnInit {
   @Input() entitiesUniqueIdentifierPropertyName = 'id';
   @Input() loadEntitiesCallback: () => ScrollBarResult;
   @Input() set editEntity(value: any) {
+    this.dataGrid?.instance?.getDataSource()?.reload();
     this.editProduct = value;
     this.setInfiniteScrollDataSource();
+    if (this.validationLoadData) {
+      this.validationLoadData.firstTimeEdit = true;
+    }
   }
   @Input() resetListSubject = new Subject<any>();
   @Output() selectEntity = new EventEmitter<any>();
@@ -97,7 +101,6 @@ export class EntityListComponent implements OnInit {
         Number(event.component.getRowIndexByKey(selectedItem[this.entitiesUniqueIdentifierPropertyName])) + 1;
       selectedItem = { ...selectedItem, index: editProductIndex };
     }
-
     this.dispatchSelectedElement(selectedItem);
   }
 
@@ -239,7 +242,7 @@ export class EntityListComponent implements OnInit {
         }
 
         this.isContentAvailable = entities.length !== 0;
-        
+
         loadingScreenSubject.next(false);
 
         return entities;

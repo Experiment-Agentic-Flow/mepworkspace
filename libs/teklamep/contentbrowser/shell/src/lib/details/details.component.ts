@@ -12,7 +12,7 @@ import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/t
 import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
-import { distinctUntilChanged, first } from 'rxjs/operators';
+import { distinctUntilChanged, filter, first } from 'rxjs/operators';
 import { CbDropdownFilter, CbSliderFilter } from '../models/content-browser-filters';
 import { FilterManager } from './filter-manager';
 import { ICategoryMapper } from './categories/category-mapper-interface';
@@ -21,7 +21,7 @@ import { PumpMapper } from './categories/pump-mapper';
 import { DefaultMapper } from './categories/default-mapper';
 import { FloorFCUMapper } from './categories/floorFCU-mapper';
 import { RadiatorMapper } from './categories/radiator-mapper';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ContentBrowserConfig, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ExpansionTankMapper } from './categories/expansion-tank-mapper';
 import { HeatExchangerMapper } from './categories/heat-exchanger-mapper';
 import { AccessoriesMapper } from './categories/accessories-mapper';
@@ -75,17 +75,15 @@ export class DetailsComponent implements OnInit, OnDestroy {
     this.setError();
     this.setFilterProperties();
     this.setViewCreationEmitter();
-    if (UserConfig.TrimbleIdForEdit) {
-      const sub = this.contentBrowserFacade.editEntity$
-        .pipe(first((item) => item.componentId))
-        .subscribe((editEntity) => {
-          this.firstTimeEdit = true;
-          this.editProduct = editEntity;
-          this.dataService.setImageAndGeometry(this.editProduct);
-        });
-      UserConfig.resetEditTrimbleId();
-      this.openSubscriptions.push(sub);
-    }
+    const sub = this.contentBrowserFacade.editEntity$
+      .pipe(filter((item) => item?.componentId))
+      .subscribe((editEntity) => {
+        this.firstTimeEdit = true;
+        this.editProduct = editEntity;
+        this.dataService.setImageAndGeometry(this.editProduct);
+      });
+    UserConfig.resetEditTrimbleId();
+    this.openSubscriptions.push(sub);
   }
 
   toggleFilters() {

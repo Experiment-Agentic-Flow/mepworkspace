@@ -26,6 +26,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup;
 
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
+  @ViewChild('noAddedItemVisible') noAddedItemVisible: BsSimpleModalComponent;
   @Input() unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   
   @Input() selectedEstimateItem: EstimateItem;
@@ -69,15 +70,21 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.multiWindowService.onMessage().pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
-      if(value.event === "estimateItemSelected"){
-        this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
-        this.selectedEstimateItem.fromDto(value.data);
-
-        this.stateService.selectEstimateItem(this.selectedEstimateItem);
-        this.canvasManager.selectAllObjectsByTakeoffIds([value.data.takeoffId], true);
-      }
+      this.multiWindowServiceMessageHandler(value);
     });
   }
+
+  multiWindowServiceMessageHandler(value: Message) {
+    if(value.event === "estimateItemSelected"){
+      this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
+      this.selectedEstimateItem.fromDto(value.data);
+
+      this.stateService.selectEstimateItem(this.selectedEstimateItem);
+      this.canvasManager.selectAllObjectsByTakeoffIds([value.data.takeoffId], true);
+    } else  if (value.event === "estimateItemAddedNotVisible") {
+      this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
+    }         
+  }  
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
@@ -117,11 +124,11 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isInvalidLink(isInvalid: boolean) {
     if (isInvalid) {
-      this.showOkModal(this.annotationCantLinkModal)
+      this.showAnnotationCantLinkModal(this.annotationCantLinkModal);
     }
   }
 
-  showOkModal(modal: BsSimpleModalComponent) {
+  showAnnotationCantLinkModal(modal: BsSimpleModalComponent) {
     if (modal) {
       const data = new BaseModalData();
       data.modalClass = 'modal-lg';
@@ -136,6 +143,22 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       modal.show();
     }
   }
+
+  showNoAddedItemVisibleModal(modal: BsSimpleModalComponent) {
+    if (modal) {
+      const data = new BaseModalData();
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
+
+      data.title = this.translation.translate("canvasSidePanel.noAddedItemIsInViewTitle");
+      data.paragraphs = [this.translation.translate("canvasSidePanel.noAddedItemIsInViewDescription")];
+
+      data.okText = this.translation.translate('ok');
+
+      modal.init(data);
+      modal.show();
+    }
+  }  
 
   onSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
     if (selectedAnnotationGroup) {

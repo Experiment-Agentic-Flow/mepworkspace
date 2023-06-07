@@ -32,6 +32,7 @@
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "cancelButton": "Cancel",
   "createButton": "Create",
+  "addButton": "Add",
   "saveButton": "Save",
   "calendar": {
     "today": "Today"

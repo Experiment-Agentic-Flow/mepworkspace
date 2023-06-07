@@ -68,10 +68,11 @@ describe('DrawingsWorksheet', () => {
 
       drawingsWorksheet.export(fakeWorkBook, drawingList, null);
 
-      expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('en.estimateExport.drawings.drawingsSheet')
+      expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('Drawings')
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual(drawingData.drawingName.translatedHeader);
       expect(worksheet.getCell('B1').value).toEqual(drawingData.uploadedDate.translatedHeader);
+      expect(worksheet.name).toEqual('en.estimateExport.drawings.drawingsSheet');
       let i = 0;
       worksheet.eachRow((row, rowNumber) => {
         const uploadDateCell = worksheet.getCell('B' + rowNumber);

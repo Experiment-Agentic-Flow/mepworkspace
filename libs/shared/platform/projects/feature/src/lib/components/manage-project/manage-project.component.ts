@@ -29,6 +29,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() isNewProject: boolean;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Output() open: EventEmitter<boolean> = new EventEmitter();
 
   unsubscribe = new Subject();
   projectForm: FormGroup;
@@ -114,6 +115,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   }
 
   onShowing() {
+    this.open.emit();
+
     if (!this.isNewProject) {
       this.projectsFacade.loadUsersForProject(this.selectedProject.id);
       this.setEditValues();

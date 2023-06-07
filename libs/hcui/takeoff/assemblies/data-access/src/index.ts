@@ -3,3 +3,5 @@ export * from './lib/application-services/state.service';
 export * from './lib/+state/assembly-takeoff.facade';
 export * from './lib/+state/assembly-items.facade';
 export * as AssemblyTakeoffAction from './lib/+state/assembly-takeoff.actions';
+
+export * from './lib/config/assembly-takeoff.config';

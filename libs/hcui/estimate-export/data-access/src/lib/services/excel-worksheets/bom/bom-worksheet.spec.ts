@@ -168,60 +168,29 @@ describe('BomWorksheet', () => {
       spyOn(fakeWorkBook,"getWorksheet").and.returnValue(worksheet);
 
       const bomWorksheet = TestBed.inject(BomWorksheet);
+
       spyOn(bomWorksheet, 'getBomData').and.returnValue(bomData);
 
       bomWorksheet.export(fakeWorkBook, bomList, estimate);
 
 
-      expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('en.estimateExport.bom.bomSheet')
+      expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('BOM')
       expect(worksheet).toBeTruthy();
-      expect(worksheet.getCell('A1').value).toEqual(bomData.itemType.translatedHeader);
-      expect(worksheet.getCell('B1').value).toEqual(bomData.catalogNumber.translatedHeader);
-      expect(worksheet.getCell('C1').value).toEqual(bomData.itemDescription.translatedHeader);
-      expect(worksheet.getCell('D1').value).toEqual(bomData.size.translatedHeader);
-      expect(worksheet.getCell('E1').value).toEqual(bomData.manufacturer.translatedHeader);
-      expect(worksheet.getCell('F1').value).toEqual(bomData.vendor.translatedHeader);
-      expect(worksheet.getCell('G1').value).toEqual(bomData.quantity.translatedHeader);
-      expect(worksheet.getCell('H1').value).toEqual(bomData.price.translatedHeader);
-      expect(worksheet.getCell('I1').value).toEqual(bomData.discountMultiplier.translatedHeader);
-      expect(worksheet.getCell('J1').value).toEqual(bomData.netPrice.translatedHeader);
-      expect(worksheet.getCell('K1').value).toEqual(bomData.labor.translatedHeader);
-      expect(worksheet.getCell('L1').value).toEqual(bomData.priceUnit.translatedHeader);
-      expect(worksheet.getCell('M1').value).toEqual(bomData.laborUnit.translatedHeader);
-      expect(worksheet.getCell('N1').value).toEqual(bomData.totalPrice.translatedHeader);
-      expect(worksheet.getCell('O1').value).toEqual(bomData.totalLabor.translatedHeader);
+      expect(worksheet.getCell('A1').value).toEqual(bomData.itemDescription.translatedHeader);
+      expect(worksheet.getCell('B1').value).toEqual(bomData.quantity.translatedHeader);
+      expect(worksheet.getCell('C1').value).toEqual(bomData.totalPrice.translatedHeader);
+      expect(worksheet.getCell('D1').value).toEqual(bomData.totalLabor.translatedHeader);
+      expect(worksheet.name).toEqual('en.estimateExport.bom.bomSheet');
 
       let i = 0;
       worksheet.eachRow((row, rowNumber) => {
-        const itemTypeCell = worksheet.getCell('A' + rowNumber);
-        const catalogNumberCell = worksheet.getCell('B' + rowNumber);
-        const itemDescriptionCell = worksheet.getCell('C' + rowNumber);
-        const sizeCell = worksheet.getCell('D' + rowNumber);
-        const manufacturerCell = worksheet.getCell('E' + rowNumber);
-        const vendorCell = worksheet.getCell('F' + rowNumber);
-        const quantityCell = worksheet.getCell('G' + rowNumber);
-        const priceCell = worksheet.getCell('H' + rowNumber);
-        const discountMultiplierCell = worksheet.getCell('I' + rowNumber);
-        const netPriceCell = worksheet.getCell('J' + rowNumber);
-        const laborCell = worksheet.getCell('K' + rowNumber);
-        const priceUnitCell = worksheet.getCell('L' + rowNumber);
-        const laborUnitCell = worksheet.getCell('M' + rowNumber);
-        const totalPriceCell = worksheet.getCell('N' + rowNumber);
-        const totalLaborCell = worksheet.getCell('O' + rowNumber);
+        const itemDescriptionCell = worksheet.getCell('A' + rowNumber);
+        const quantityCell = worksheet.getCell('B' + rowNumber);
+        const totalPriceCell = worksheet.getCell('C' + rowNumber);
+        const totalLaborCell = worksheet.getCell('D' + rowNumber);
         if (rowNumber > 1) {
-          expect(itemTypeCell.value).toEqual(bomData.itemType.values[i]);
-          expect(catalogNumberCell.value).toEqual(bomData.catalogNumber.values[i]);
           expect(itemDescriptionCell.value).toEqual(bomData.itemDescription.values[i]);
-          expect(sizeCell.value).toEqual(bomData.size.values[i]);
-          expect(manufacturerCell.value).toEqual(bomData.manufacturer.values[i]);
-          expect(vendorCell.value).toEqual(bomData.vendor.values[i]);
           expect(quantityCell.value).toEqual(bomData.quantity.values[i]);
-          expect(priceCell.value).toEqual(bomData.price.values[i]);
-          expect(discountMultiplierCell.value).toEqual(bomData.discountMultiplier.values[i]);
-          expect(netPriceCell.value).toEqual(bomData.netPrice.values[i]);
-          expect(laborCell.value).toEqual(bomData.labor.values[i]);
-          expect(priceUnitCell.value).toEqual(bomData.priceUnit.values[i]);
-          expect(laborUnitCell.value).toEqual(bomData.laborUnit.values[i]);
           expect(totalPriceCell.value).toEqual(bomData.totalPrice.values[i]);
           expect(totalLaborCell.value).toEqual(bomData.totalLabor.values[i]);
 

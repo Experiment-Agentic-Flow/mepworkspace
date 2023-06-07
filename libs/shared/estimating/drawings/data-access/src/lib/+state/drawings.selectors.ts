@@ -1,7 +1,7 @@
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
+import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
@@ -34,7 +34,7 @@ const getAllDrawings = createSelector(getDrawingsList, getActiveSort, (drawingsL
           sensitivity: 'base',
         });
   });
-  
+
   const ndIndex = sortedList.findIndex((drawing) => drawing.order === 1000000);
   if (ndIndex > -1) {
     sortedList.unshift(sortedList[ndIndex]);
@@ -150,8 +150,6 @@ const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => st
 
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
-const getIsDownloadDrawingOverlayInProgress = createSelector(getDrawingsState, (state) => state.isDownloadDrawingOverlayInProgress);
-
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -186,5 +184,4 @@ export const drawingsQuery = {
   getDrawingsListFilterText,
 
   getDrawingOverlayList,
-  getIsDownloadDrawingOverlayInProgress
 };

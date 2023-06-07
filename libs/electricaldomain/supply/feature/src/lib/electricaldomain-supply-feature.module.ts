@@ -6,11 +6,18 @@ import { SupplyComponent } from './components/supply/supply.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatRadioModule, MAT_RADIO_DEFAULT_OPTIONS } from '@angular/material/radio';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { SupplyPhaseComponent } from './components/supply-phase/supply-phase.component';
 import { SupplyFrequencyComponent } from './components/supply-frequency/supply-frequency.component';
 import { SupplyVoltageComponent } from './components/supply-voltage/supply-voltage.component';
+import { SupplyPhaseConductorSizingComponent } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
+import { SupplyParallelSuppliesComponent } from './components/supply-parallel-supplies/supply-parallel-supplies.component';
 import { SupplySystemComponent } from './components/supply-system/supply-system.component';
+import { SupplyVoltagedropsettingComponent } from './components/supply-voltagedropsetting/supply-voltagedropsetting.component';
+import { SupplyFaultLevelsComponent } from './components/supply-fault-levels/supply-fault-levels.component';
 
 export const supplyRoutes: Route[] = [
   {
@@ -21,32 +28,37 @@ export const supplyRoutes: Route[] = [
     // resolve: {
     //   SummaryResolverService,
     // },
-  }
+  },
 ];
 @NgModule({
   imports: [
-    CommonModule,  
+    CommonModule,
     RouterModule.forChild(supplyRoutes),
-    FormsModule,   
+    FormsModule,
     MatProgressSpinnerModule,
     MatProgressBarModule,
-    MatRadioModule
-      ],
+    MatRadioModule,
+    MatDividerModule,
+    MatIconModule,
+    MatTooltipModule
+  ],
   declarations: [
     SupplyComponent,
     SupplyPhaseComponent,
     SupplyFrequencyComponent,
     SupplyVoltageComponent,
-    SupplySystemComponent
+SupplyPhaseConductorSizingComponent,
+    SupplyParallelSuppliesComponent,
+    SupplySystemComponent,
+    SupplyVoltagedropsettingComponent,
+    SupplyFaultLevelsComponent,
   ],
-  exports: [
-    SupplyComponent
-  ],
+  exports: [SupplyComponent],
   providers: [
     {
       provide: MAT_RADIO_DEFAULT_OPTIONS,
       useValue: { color: 'accent' },
-  }
-  ]
+    },
+  ],
 })
 export class ElectricaldomainSupplyFeatureModule {}

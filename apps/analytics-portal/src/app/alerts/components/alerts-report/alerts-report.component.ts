@@ -146,6 +146,12 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.subscriptions.forEach(s => s.unsubscribe());
   }
   ngOnChanges(changes: SimpleChanges): void {
+    let diffAlert = true;
+    if(!changes.alert.firstChange &&
+      changes.alert.currentValue.alertDefinitionId
+       === changes.alert.previousValue.alertDefinitionId){
+        diffAlert = false;
+       }
     this.catalogKeys = [];
     this.regions = [];
     this.regionsAll = [];
@@ -159,11 +165,12 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
         if(!a.isDeleted) { this.emails.push(a.email); }
       });
     }
-    this.expirationTimers.forEach(e => clearInterval(e));
-     if(!changes.alert.firstChange){
+
+     if(!changes.alert.firstChange && diffAlert){
+      this.expirationTimers.forEach(e => clearInterval(e));
       this.reportService.resetHtmlElement(this.report.nativeElement);
+      this.initReportsExternal();
      }
-    this.initReportsExternal();
   }
   /**
    * Formatting list of search filters for dropdown.

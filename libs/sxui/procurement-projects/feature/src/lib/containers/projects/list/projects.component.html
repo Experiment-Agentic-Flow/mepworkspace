@@ -9,13 +9,17 @@
     <mep-manage-project
       manageProjectComponent
       (close)="onCloseManageProjectPopup()"
+      (open)="onOpenManageProjectPopup()"
       [isPopUpVisible]="projectsGrid.isManageProjectPopUpVisible"
       [isNewProject]="projectsGrid.isNewProject"
     >
       <mep-manage-procurement-project-address
         manageProjectFirstColumnAdditionalFields
       ></mep-manage-procurement-project-address>
-      <mep-manage-procurement-project manageProjectSecondColumnAdditionalFields></mep-manage-procurement-project>
+      <mep-manage-procurement-project
+        [loadErpProjectsEvent]="loadErpProjectsEvent"
+        manageProjectSecondColumnAdditionalFields>
+      </mep-manage-procurement-project>
     </mep-manage-project>
   </mep-projects>
 </div>

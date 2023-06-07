@@ -44,7 +44,7 @@ export class OrderDetailsComponent implements OnInit {
   enableERPValidation = false;
   selectedTab: number;
   sameAddressIsCheck: boolean;
-  selectedProject: ProcurementProjectResponse;
+  erpJobCode: string;
   isChecked: boolean;
   isBillingValid: boolean;
   isDeliveryValid: boolean;
@@ -138,21 +138,6 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
-    this.ordersFacade.order$.pipe(
-        filter((order) => !!order),
-        take(1)
-      ).subscribe((order) => {
-
-        this.stateService.getProject(order.projectId);
-
-        this.stateService.selectedProject$.pipe(
-            filter((selectedProject) => selectedProject != null),
-            take(2)
-          ).subscribe((selectedProject) => {
-          this.selectedProject = selectedProject as ProcurementProjectResponse;
-        })
-    });
-
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
         filter(([order, _]) => !!order),
@@ -161,6 +146,8 @@ export class OrderDetailsComponent implements OnInit {
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
+
+        this.getErpJobCode(order);
 
         this.loadBillingAddressEvent.emit(order.billing);
         this.loadDeliveryAddressEvent.emit(order.delivery);
@@ -183,7 +170,7 @@ export class OrderDetailsComponent implements OnInit {
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
-            erpJobCode:  this.selectedProject?.procurement?.erpJobCode,
+            erpJobCode:  this.erpJobCode,
           },
           { emitEvent: false }
         );
@@ -314,6 +301,17 @@ export class OrderDetailsComponent implements OnInit {
     return null;
   }
 
+  minDateValidator(control: AbstractControl) {
+    const value = control?.value;
+    const isFutureDate = value < new Date();
+
+    if (isFutureDate === true && this.isFormValidationEnabled()) {
+      return { futureDate: true };
+    }
+
+    return null;
+  }
+
   maxLenghtValidator(control: AbstractControl) {
     const value = control?.value;
     const validation = typeof value === 'string' && value.length > 50;
@@ -347,8 +345,37 @@ export class OrderDetailsComponent implements OnInit {
     this.isDeliveryValid = this.addressIsValid(this.shippingComponent?.civicAddressForm);
   }
 
+  contactEmailHasValue(): boolean{
+    return ((this.order.contactEmails === null || this.order.contactEmails?.length === 0) && this.orderForm.get('isEmailToSupplier').value);
+  }
+
+  requiredByDateIsNotInFuture(): boolean{
+    return this.orderForm.get('requiredByDate').errors?.futureDate && !this.orderForm.get('requiredByDate').errors?.required && (this.isSendSubmitted || this.isSyncSubmitted)
+  }
+
+  isRequiredByDateMissing(): boolean{
+    return (this.order.isDigital || !this.isOrderDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  private getErpJobCode(order: OrderResponse) {
+    let erpJobCode = order.erpSync.erpJobCode;
+
+    if(erpJobCode) {
+      this.erpJobCode = erpJobCode;
+    } else {
+      this.stateService.getProject(order.projectId);
+
+      this.stateService.selectedProject$.pipe(
+          filter((selectedProject) => selectedProject != null),
+          takeUntil(this.unsubscribe$)
+        ).subscribe((selectedProject) => {
+          this.erpJobCode = (selectedProject as ProcurementProjectResponse)?.procurement?.erpJobCode;
+        });
+    }
   }
 
   private setupOrderForm() {
@@ -363,7 +390,7 @@ export class OrderDetailsComponent implements OnInit {
       status: null,
       isEmailToSupplier: false,
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
-      requiredByDate: [null, [this.requiredValidator.bind(this)]],
+      requiredByDate: [null, [this.requiredValidator.bind(this), this.minDateValidator.bind(this)]],
       glCode: [null, [ERPFieldRequiredValidator]],
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
@@ -460,4 +487,6 @@ export class OrderDetailsComponent implements OnInit {
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
     return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
   }
+
+
 }

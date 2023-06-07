@@ -54,7 +54,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
     this.manageContractorsFacade.editRelationShipData$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((res: Contractor) => {
-        this.relationShipData = res;
+        this.relationShipData = JSON.parse(JSON.stringify(res));
       });
   }
 
