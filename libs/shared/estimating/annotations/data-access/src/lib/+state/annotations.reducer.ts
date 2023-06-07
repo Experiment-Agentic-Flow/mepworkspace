@@ -5,6 +5,7 @@ import {
   CommonContinuationPointProps,
   CommonTakeoffAnnotationProps,
   CrudOperation,
+  TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Guid } from 'guid-typescript';
@@ -700,19 +701,17 @@ export function annotationsReducer(
     }
 
     case linkAnnotationSuccess.type: {
-      //to be deleted after the implementation is done
-      //for now the linkedGroup is an empty object, so estimateLineItemId is undefined
-      if (!action.linkedGroup.estimateLineItemId) {
-        break;
-      }
-
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
-        (annotationGroup) => annotationGroup.id === action.linkedGroup.id
+        (annotationGroup) => annotationGroup.id === action.annotationGroupId
       );
 
-      const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup);
-      linkedAnnotationGroupClone.estimateLineItemId = action.linkedGroup.estimateLineItemId;
+      const linkedAnnotationGroupClone: AnnotationGroup<TakeoffAnnotation> = cloneDeep(linkedAnnotationGroup);
+      linkedAnnotationGroupClone.estimateLineItemId = action.estimateLineItemId;
+
+      linkedAnnotationGroupClone.annotations.forEach((annotation) => {
+        annotation.takeoffId = action.estimateLineItemId;
+      });
 
       const existingIndex = annotationGroups.findIndex(
         (existingGroup) => existingGroup.id === linkedAnnotationGroupClone.id

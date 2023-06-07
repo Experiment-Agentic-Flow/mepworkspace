@@ -303,7 +303,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
       ]),
       strokeWidth: new FormControl({ value: 0, disabled: false }, [
         Validators.required,
-        Validators.min(1),
+        Validators.min(0.1),
         Validators.max(50),
       ]),
       transparency: new FormControl({ value: 0, disabled: false }),
