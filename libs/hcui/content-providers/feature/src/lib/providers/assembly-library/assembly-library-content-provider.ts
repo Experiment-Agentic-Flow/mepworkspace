@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { take, filter, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
@@ -11,7 +11,7 @@ import {
   ContentProvider,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import {
   AssemblyLibrarySearchAdapter,
@@ -19,6 +19,7 @@ import {
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssemblyLibraryContentProvider implements ContentProvider {
@@ -28,7 +29,8 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
   constructor(
     private assemblyLibrarySearchAdapter: AssemblyLibrarySearchAdapter,
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toastService: ToastService
   ) {
     this.translocoService.events$
       .pipe(
@@ -111,6 +113,10 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
         }
 
         return item;
+      }),
+      catchError((error) => {
+        this.toastService.error('error getting details');
+        return throwError(error);
       })
     );
   }

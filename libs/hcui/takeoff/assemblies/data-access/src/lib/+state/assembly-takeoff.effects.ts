@@ -42,12 +42,10 @@ export class AssemblyTakeoffEffects {
             return AssemblyTakeoffAction.contentDetailsLoaded({ content })
           }),
           catchError((error) => {
-            this.toastService.error('Same error message');
             return of(SharedTakeoffActions.takeoffContentLoadingFailure({ error }));
           })
         )
       ),
-      //map((content) => AssemblyTakeoffAction.contentDetailsLoaded({ content }))
     )
   );
 
