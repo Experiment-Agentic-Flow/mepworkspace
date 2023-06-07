@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { RepeatSearchTarget, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ImageUtil } from '@hcworkspace/shared/legacy/util';
@@ -75,7 +75,7 @@ export class PatternUtils {
   }
 
   async buildRequestTargetData(
-    targets: { pngPath: string; svgPath?: string; workspace?: Annotation }[]
+    targets: { pngPath: string; svgPath?: string; workspace?: WorkspaceAnnotation }[]
   ): Promise<RepeatSearchTarget[]> {
     const repeatTargetPromises = [];
 
@@ -86,7 +86,11 @@ export class PatternUtils {
     return Promise.all(repeatTargetPromises);
   }
 
-  private async buildRepeatSearchTarget(target: { pngPath: string; svgPath?: string; workspace?: Annotation }) {
+  private async buildRepeatSearchTarget(target: {
+    pngPath: string;
+    svgPath?: string;
+    workspace?: WorkspaceAnnotation;
+  }) {
     let repeatSearchTarget: RepeatSearchTarget = { fileUrl: target.pngPath };
 
     if (target.workspace) {
@@ -103,7 +107,7 @@ export class PatternUtils {
     return repeatSearchTarget;
   }
 
-  private async buildWorkspaceRepeatData(pngPath: string, svgPath: string, workspace: Annotation) {
+  private async buildWorkspaceRepeatData(pngPath: string, svgPath: string, workspace: WorkspaceAnnotation) {
     const imgPath = svgPath ? svgPath : pngPath;
     const imageDPI = svgPath ? Config.SVG_IMAGE_DPI : Config.PNG_IMAGE_DPI;
 

@@ -86,16 +86,15 @@ export class AnnotationObjectInfo {
     return group?.multiPageId ? true : false;
   }
 
-  private isPotentialCount(annotation: Annotation): boolean {
-    const potentialCountGroupTypes = [AnnotationGroupType.countTakeoff, AnnotationGroupType.autoCountTakeoff];
-    return potentialCountGroupTypes.includes(annotation.groupType);
-  }
-
-  private getCountableAnnotationsByGroupTypes(annotations: Annotation[]): Annotation[] {
-    const potentialCountedAnnotations = annotations.filter((annotation) => {
-      const isPotentialCount = this.isPotentialCount(annotation);
-      return isPotentialCount;
-    });
+  private getCountableAnnotationsByGroupTypes(annotations: Annotation[]) {
+    const potentialCountedAnnotations = annotations.filter(
+      (annotation): annotation is CountTakeoffAnnotation | AutoCountTakeoffAnnotation => {
+        return (
+          annotation.groupType === AnnotationGroupType.countTakeoff ||
+          annotation.groupType === AnnotationGroupType.autoCountTakeoff
+        );
+      }
+    );
     return potentialCountedAnnotations;
   }
 

@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, switchMap, withLatestFrom, map } from 'rxjs/operators';
-import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
-import * as AutomaticFittingsActions from './automatic-fittings.actions';
-import cloneDeep from 'lodash/cloneDeep';
-import { TranslocoService } from '@ngneat/transloco';
-import { Observable, of, zip } from 'rxjs';
+import { AnnotationGroup, AnnotationWith, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { NodeSolverService } from '../services/nodesolver.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AutomaticFittingsFacade } from './automatic-fittings.facade';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import cloneDeep from 'lodash/cloneDeep';
+import { Observable, of, zip } from 'rxjs';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import { NodeSolverService } from '../services/nodesolver.service';
+import * as AutomaticFittingsActions from './automatic-fittings.actions';
+import { AutomaticFittingsFacade } from './automatic-fittings.facade';
 
 @Injectable()
 export class AutomaticFittingsEffects {
@@ -21,7 +21,7 @@ export class AutomaticFittingsEffects {
       ofType(AutomaticFittingsActions.getConnectorPoints),
       withLatestFrom(this.annotationsFacade.currentAnnotation$),
       map(([action, currentAnnotation]) => {
-        const connectorPoints = this.automaticFittingsSolverService.getConnectorPoints(currentAnnotation);
+        const connectorPoints = this.automaticFittingsSolverService.getConnectorPoints(currentAnnotation as LegacyAnnotationGroup);
 
         if (connectorPoints.length > 0) {
           return AutomaticFittingsActions.getAnnotationDetails({
@@ -48,7 +48,7 @@ export class AutomaticFittingsEffects {
         action.connectorPoints.forEach((connectorPoint) => {
           annotationDetails = this.automaticFittingsSolverService.getAnnotationDetails(
             connectorPoint,
-            currentAnnotation
+            currentAnnotation as LegacyAnnotationGroup
           );
 
           // get a bend only for angles greater than 0 (45 or 90)
@@ -152,7 +152,7 @@ export class AutomaticFittingsEffects {
       ofType(AutomaticFittingsActions.generateLineItemFittings),
       withLatestFrom(this.annotationsFacade.currentAnnotation$, this.stateService.userId$, this.stateService.userName$),
       map(([action, currentAnnotation, userId, userName]) => {
-        const currentAnnotationCopy: AnnotationGroup = cloneDeep(currentAnnotation);
+        const currentAnnotationCopy: AnnotationGroup<AnnotationWith<'takeoffId'>> = cloneDeep(currentAnnotation);
         currentAnnotationCopy.description = action.estimateLineItem.itemDescription;
         if (!currentAnnotationCopy.user) {
           currentAnnotationCopy.user = {

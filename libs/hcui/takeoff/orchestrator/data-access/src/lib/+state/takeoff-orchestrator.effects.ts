@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -181,7 +181,7 @@ export class TakeoffOrchestratorEffects {
         if (annotationGroupId != null) {
           const annotationGroup = annotationGroups?.find((annotationGroup) => {
             return annotationGroup.id === annotationGroupId;
-          });
+          }) as AnnotationGroup<AnnotationWith<'takeoffId'>>;
 
           //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
           const takeoffIds = new Set(annotationGroup?.annotations?.map((annotation) => annotation.takeoffId));

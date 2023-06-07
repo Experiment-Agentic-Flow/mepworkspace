@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AutoCountTakeoffAnnotation, CountTakeoffAnnotation, LengthTakeoffCircleAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, takeUntil, takeWhile } from 'rxjs/operators';
 import { fromEvent } from 'rxjs';
@@ -15,7 +15,7 @@ export class AnnotationPointTextComponent implements AfterViewInit, OnDestroy {
   @ViewChild('updatePointTextInput') updatePointTextInput: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   updatePointTextform: FormGroup;
-  selectedCountAnnotations: Annotation[];
+  selectedCountAnnotations: (CountTakeoffAnnotation | LengthTakeoffCircleAnnotation | AutoCountTakeoffAnnotation)[];
   get pointText() {
     return this.updatePointTextform.get('pointText');
   }
@@ -32,8 +32,8 @@ export class AnnotationPointTextComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.annotationsFacade.selectedCircleAnnotations$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selctedpointText) => {
-        this.selectedCountAnnotations = selctedpointText;
+      .subscribe((selectedCircleAnnotations) => {
+        this.selectedCountAnnotations = selectedCircleAnnotations;
 
         if (this.selectedCountAnnotations?.length === 1) {
           this.pointText.setValue(this.selectedCountAnnotations[0].pointText);

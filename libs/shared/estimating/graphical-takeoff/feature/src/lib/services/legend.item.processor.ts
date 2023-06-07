@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  CountTakeoffAnnotation,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -38,7 +44,7 @@ export class LegendItemProcessor {
   /**
    * Creates an array of legend items based on an array of grouped annotations.
    */
-  generateLegendItems(annotations: Annotation[][]) {
+  generateLegendItems(annotations: UngroupedAnnotation[][]) {
     const legendItems: LegendItem[] = [];
 
     annotations.forEach((annotationGroup) => {
@@ -57,7 +63,7 @@ export class LegendItemProcessor {
    * Build a legend item based on a group of filtered annotations.
    * Requirements: same user, same takeoff, same group type
    */
-  private buildLegendItem(annotations: Annotation[]) {
+  private buildLegendItem(annotations: UngroupedAnnotation[]) {
     const legendItem: LegendItem = {
       estimator: '',
       quantity: 0,
@@ -148,7 +154,7 @@ export class LegendItemProcessor {
   /**
    * Takes the annotation's description and attaches it to the legend item.
    */
-  private setDescription(currentAnnotation: Annotation, legendItem: LegendItem) {
+  private setDescription(currentAnnotation: UngroupedAnnotation, legendItem: LegendItem) {
     if (!currentAnnotation.description) {
       return;
     }
@@ -202,7 +208,7 @@ export class LegendItemProcessor {
    * Sets the legend item's view type and estimator's initials.
    * @returns true if properties were set, false otherwise.
    */
-  private trySetBasicProperties(currentAnnotation: Annotation, legendItem: LegendItem) {
+  private trySetBasicProperties(currentAnnotation: UngroupedAnnotation, legendItem: LegendItem) {
     if (!currentAnnotation.groupType) {
       return false;
     }
@@ -292,7 +298,11 @@ export class LegendItemProcessor {
     const lineStyleModel = {
       type: this.annotationTypes.line,
       properties: ['stroke', 'strokeWidth', 'strokeDashArray'],
-      annotationPropertiesToRead: ['baseStroke', 'strokeWidth', 'baseStrokeDashArray'] as (keyof Annotation)[],
+      annotationPropertiesToRead: [
+        'baseStroke',
+        'strokeWidth',
+        'baseStrokeDashArray',
+      ] as (keyof LengthTakeoffLineAnnotation)[],
     };
     const circleStyleModel = {
       type: this.annotationTypes.circle,
@@ -317,7 +327,7 @@ export class LegendItemProcessor {
         'angle',
         'flipX',
         'flipY',
-      ] as (keyof Annotation)[],
+      ] as (keyof LengthTakeoffCircleAnnotation | CountTakeoffAnnotation)[],
     };
     const styleModels = [circleStyleModel, lineStyleModel];
 
@@ -332,7 +342,7 @@ export class LegendItemProcessor {
       styleModel.annotationPropertiesToRead.forEach((annotationPropertyName, i) => {
         const propertyName = propertyNames[i];
 
-        if (annotationPropertyName === 'radius') {
+        if (annotationPropertyName === 'radius' && 'radius' in annotation) {
           annotation.radius = annotation.radius > this.maxRadius ? this.maxRadius : annotation.radius;
         }
         if (annotationPropertyName === 'strokeWidth') {

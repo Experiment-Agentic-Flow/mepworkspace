@@ -2,6 +2,7 @@ import { AnnotationGroupType } from '../types/annotation-group-type';
 import {
   CommonAnnotationProps,
   CommonCircleAnnotationProps,
+  CommonConnectedAnnotationProps,
   CommonLineAnnotationProps,
 } from './common-annotation-props';
 
@@ -9,7 +10,9 @@ type CommonLineHighlighterAnnotationProps = CommonAnnotationProps & {
   groupType: AnnotationGroupType.lineHighlighter;
 };
 
-export type LineHighlighterCircleAnnotation = CommonLineHighlighterAnnotationProps & CommonCircleAnnotationProps;
+export type LineHighlighterCircleAnnotation = CommonLineHighlighterAnnotationProps &
+  CommonCircleAnnotationProps &
+  CommonConnectedAnnotationProps;
 
 export type LineHighlighterLineAnnotation = CommonLineHighlighterAnnotationProps & CommonLineAnnotationProps;
 

@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationWith, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
@@ -376,14 +376,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.isAutomaticFittings) {
       const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
         return annotationGroup.estimateLineItemId === estimateLineItemId;
-      });
+      }) as AnnotationGroup<AnnotationWith<'takeoffId'>>;
 
       //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
       if (annotationGroup != null) {
         const annotationsList = annotationGroup?.annotations;
 
         //get all the takeoff ids from an annotation, including fittings and line item ids
-        let takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
+        const takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))];
 
         this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, estimateLineItemId);
       } else if (estimateLineItemId) {

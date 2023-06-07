@@ -19,6 +19,7 @@ export * from './lib/server/annotation-domain/annotations/area-takeoff-annotatio
 export * from './lib/server/annotation-domain/annotations/arrow-annotation';
 export * from './lib/server/annotation-domain/annotations/auto-count-takeoff-annotation';
 export * from './lib/server/annotation-domain/annotations/circle-annotation';
+export * from './lib/server/annotation-domain/annotations/common-annotation-props';
 export * from './lib/server/annotation-domain/annotations/count-takeoff-annotation';
 export * from './lib/server/annotation-domain/annotations/dimension-annotation';
 export * from './lib/server/annotation-domain/annotations/freehand-highlighter-annotation';
@@ -32,6 +33,7 @@ export * from './lib/server/annotation-domain/annotations/rectangle-annotation';
 export * from './lib/server/annotation-domain/annotations/rectangular-workspace-annotation';
 export * from './lib/server/annotation-domain/types/annotation-group-type';
 export * from './lib/server/annotation-domain/types/annotation-type';
+export * from './lib/server/annotation-domain/types/circle-style';
 export * from './lib/shared-annotations-model.module';
 export * from './lib/snackbar-names.enum';
 export * from './lib/takeoffIds-by-drawingId.model';
