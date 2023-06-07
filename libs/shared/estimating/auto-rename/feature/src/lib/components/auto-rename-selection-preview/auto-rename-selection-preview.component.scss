@@ -1,0 +1,34 @@
+@import 'trimbleThemes/theme.scss';
+
+.selection-box {
+  height: 200px;
+}
+
+.selection-container {
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  gap: 10px;
+}
+
+#drawingName {
+  text-align: left;
+  font-size: $font-size-regular;
+  font-weight: $font-weight-bold;
+}
+
+#drawingDescription {
+  font-size: $font-size-14;
+}
+
+.selection-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.edit-container {
+  margin-left: auto;
+  margin-right: 25px;
+}

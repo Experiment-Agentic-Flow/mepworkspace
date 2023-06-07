@@ -1,5 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
-import { OnInit } from '@angular/core'; 
+import { OnInit } from '@angular/core';
 import mockData from './../../assets/json/mockdata.json';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { UserName, Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
@@ -21,7 +21,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.manageContractorsFacade.assignPopupData$.pipe(takeUntil(this.unsubscribe$)).subscribe((res: Contractor) => {
-      this.assignPopupData = res;
+      this.assignPopupData = JSON.parse(JSON.stringify(res));
       this.seletedUsers = res.users.map((data) => data.id);
     });
   }

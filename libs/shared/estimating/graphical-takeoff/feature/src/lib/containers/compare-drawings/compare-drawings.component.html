@@ -1,6 +1,6 @@
 <!-- Required for binding the undo key -->
-<canvas-toolbar [tools]="undoToolAsArray" style="display: none" (toolSelectedEvent)="onToolSelected($event)">
-</canvas-toolbar>
+<mep-canvas-toolbar [tools]="undoToolAsArray" style="display: none" (toolSelectedEvent)="onToolSelected($event)">
+</mep-canvas-toolbar>
 
 <mep-compare-drawings-toolbar
   [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
@@ -42,10 +42,10 @@
 ></mep-snackbar>
 
 <div id="takeoffMasterContainer" class="drawing-compare-canvas-container">
-  <mep-drawing-view-toolbar
+  <mep-canvas-navigation-toolbar
     [isInDrawingCompareMode]="true"
     (toolSelected)="onToolSelected($event)"
-  ></mep-drawing-view-toolbar>
+  ></mep-canvas-navigation-toolbar>
   <mep-canvas
     id="drawingCompareCanvas"
     [isInDrawingCompareMode]="true"

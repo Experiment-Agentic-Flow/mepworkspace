@@ -1,3 +1,3 @@
 export abstract class FmsEnvironmentsConfig {
-  fmsConnectEnvironment: string = 'stage' ;
+  abstract fmsConnectEnvironment: string;
 }

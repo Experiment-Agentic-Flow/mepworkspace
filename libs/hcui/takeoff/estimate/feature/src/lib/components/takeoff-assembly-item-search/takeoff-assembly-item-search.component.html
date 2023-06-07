@@ -68,13 +68,13 @@
         </button>
       </div>
     </div>
-    <mep-custom-item-grid
+    <mep-custom-item-takeoff-grid
       [dataSource]="itemsDataSource"
       [isGridEditingDisabled]="true"
       [isToolbarVisible]="false"
       gridStoreKey="add-assembly-custom-item-grid"
       (selectionChanged)="onCustomItemSelectionChanged($event)"
       [deselectRow]="shouldDeselectRow"
-    ></mep-custom-item-grid>
+    ></mep-custom-item-takeoff-grid>
   </ng-template>
 </div>

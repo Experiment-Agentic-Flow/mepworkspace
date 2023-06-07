@@ -1,34 +1,22 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { StateService } from '../../application-services/state.service';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { ExportService } from '../../services/export.service';
 
 @Component({
   selector: 'mep-export-overlay-popup',
   templateUrl: './export-overlay-popup.component.html',
   styleUrls: ['./export-overlay-popup.component.scss'],
 })
-export class ExportOverlayPopupComponent implements OnInit, OnDestroy {
+export class ExportOverlayPopupComponent {
   @Input() overlays: DrawingOverlay[];
   @Input() isOpen: boolean;
 
   @Output() closeClicked = new EventEmitter();
 
-  unsubscribe$ = new Subject();
   selectedOverlays: Set<string> = new Set([]);
   exportInProgress = false;
 
-
-  constructor(private stateService: StateService) {}
-
-  ngOnInit(): void {
-    this.stateService.isDownloadDrawingOverlayInProgress$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe((inProgress) => {
-      this.exportInProgress = inProgress;
-    });
-  }
+  constructor(private exportService: ExportService) {}
 
   onClickOverlay(overlay) {
     if (this.selectedOverlays.has(overlay.id)) {
@@ -39,21 +27,25 @@ export class ExportOverlayPopupComponent implements OnInit, OnDestroy {
   }
 
   exportSelectedOverlays() {
-    const selectedOverlays = this.overlays.filter(o => this.selectedOverlays.has(o.id));
-    if(selectedOverlays.length === 1) {
-      this.stateService.downloadDrawingOverlay(selectedOverlays[0]);
-    }
-    else {
-      this.stateService.downloadMultipleDrawingOverlays(selectedOverlays)
-    }
+    const selectedOverlays = this.overlays.filter((o) => this.selectedOverlays.has(o.id));
+
+    const exportPromise =
+      selectedOverlays.length === 1
+        ? this.exportService.exportOverlay(selectedOverlays[0])
+        : this.exportService.exportMultipleOverlays(selectedOverlays);
+
+    this.exportInProgress = true;
+    exportPromise
+      .catch((err) => {
+        console.error(err);
+      })
+      .then(() => {
+        this.exportInProgress = false;
+      });
   }
 
   cancel() {
     this.closeClicked.emit();
     this.selectedOverlays = new Set([]);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }

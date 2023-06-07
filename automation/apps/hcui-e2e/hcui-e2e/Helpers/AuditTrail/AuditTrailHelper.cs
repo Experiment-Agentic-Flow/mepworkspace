@@ -69,6 +69,8 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForReplaceIconToBeClickableAndVisible();
       _auditTrailPage.ClickOnReplaceIcon();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }

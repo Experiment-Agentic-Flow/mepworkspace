@@ -1,39 +1,34 @@
-import { TakeoffFacade } from './takeoff.facade';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Actions, createEffect,ofType } from '@ngrx/effects';
+import { TakeoffDataModel, TakeoffViewModel } from '@hcworkspace/hcui/legacy/takeoff/model';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
+import { map, tap, withLatestFrom } from 'rxjs/operators';
+import { TakeoffService } from '../services/takeoff.service';
 import {
+  AddNewLuckinsTakeoffItem,
+  ChangeTakeoffScale,
+  DeleteTakeoff,
+  DeleteTakeoffError,
+  EndNewRun,
   LoadTakeoff,
-  TakeoffLoadError,
-  TakeoffActionTypes,
+  LoadUniqueLuckinsTakeoffItems,
+  NewLuckinsTakeoffItemAdded,
+  NewRunEnded,
+  NewRunStarted,
   SaveTakeoff,
+  StartNewRun,
+  TakeoffActionTypes,
+  TakeoffDeleted,
+  TakeoffLoadError,
+  TakeoffRecordsLoaded,
   TakeoffSaveError,
   TakeoffSaved,
-  DeleteTakeoff,
-  TakeoffDeleted,
-  ChangeTakeoffScale,
-  DeleteTakeoffError,
-  TakeoffRecordsLoaded,
-  NewRunUpdated,
-  AddTakeoffCanvasCommand,
-  NewRunEnded,
-  NewRunCancelled,
-  NewRunStarted,
-  EndNewRun,
-  StartNewRun,
-  LoadUniqueLuckinsTakeoffItems,
-  UniqueLuckinsTakeoffItemsLoaded,
-  AddNewLuckinsTakeoffItem,
-  NewLuckinsTakeoffItemAdded,
+  UniqueLuckinsTakeoffItemsLoaded
 } from './takeoff.actions';
-import { TakeoffService } from '../services/takeoff.service';
-import { map, tap, withLatestFrom } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { HttpErrorResponse } from '@angular/common/http';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { TakeoffDataModel, TakeoffViewModel } from '@hcworkspace/hcui/legacy/takeoff/model';
-import { CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { TakeoffFacade } from './takeoff.facade';
 import { TakeoffState } from './takeoff.reducer';
 
 @Injectable()
@@ -135,66 +130,6 @@ export class TakeoffEffects {
     )
   );
 
-  runStarted$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffActionTypes.NewRunStarted),
-      fetch({
-        run: (action: NewRunStarted) => {
-          if (action.payload.secondaryPayload.isValid) {
-            //build new canvas command request
-            const commandRequest: CanvasCommandRequest = {
-              command: COMMAND.startRun,
-              commandArgs: action.payload.secondaryPayload,
-              message: null,
-            };
-            return this.toolsService.buildCommand(commandRequest).pipe(
-              map((data) => {
-                return new AddTakeoffCanvasCommand(data);
-              })
-            );
-          }
-        },
-        onError: (action: NewRunStarted, error) => {
-          this.apiErrorRaise(error, 'RunStarted');
-          return new TakeoffLoadError(error);
-        },
-      })
-    )
-  );
-
-  runUpdated$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffActionTypes.NewRunUpdated),
-      withLatestFrom(this.takeoffStateStore$),
-      fetch({
-        run: (action: NewRunUpdated, state: any) => {
-          const newRun = state.takeoff.newRun ? state.takeoff.newRun.secondaryPayload : null;
-          if (newRun && action.options) {
-            //if the audittrail changed we may need to issue a new canvas command
-            const updatedRun = { ...newRun, ...action.options };
-            if (this.toolsService.validateTakeoffArgs(updatedRun)) {
-              //build new canvas command request
-              const commandRequest: CanvasCommandRequest = {
-                command: COMMAND.startRun,
-                commandArgs: updatedRun,
-                message: 'Get your run on',
-              };
-              return this.toolsService.buildCommand(commandRequest).pipe(
-                map((data) => {
-                  return new AddTakeoffCanvasCommand(data);
-                })
-              );
-            }
-          }
-        },
-        onError: (action: NewRunUpdated, error) => {
-          this.apiErrorRaise(error, 'RunStarted');
-          return new TakeoffLoadError(error);
-        },
-      })
-    )
-  );
-
   endRun$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffActionTypes.EndNewRun),
@@ -234,58 +169,6 @@ export class TakeoffEffects {
         },
         onError: (action: EndNewRun, error) => {
           this.apiErrorRaise(error, 'EndNewRun');
-          return new TakeoffLoadError(error);
-        },
-      })
-    )
-  );
-
-  runEnded$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffActionTypes.NewRunEnded),
-      fetch({
-        run: (action: NewRunEnded) => {
-          if (action.generateCommand) {
-            //build new canvas command request
-            const commandRequest: CanvasCommandRequest = {
-              command: COMMAND.endRun,
-              commandArgs: null,
-              message: null,
-            };
-            return this.toolsService.buildCommand(commandRequest).pipe(
-              map((data) => {
-                return new AddTakeoffCanvasCommand(data);
-              })
-            );
-          }
-        },
-        onError: (action: NewRunEnded, error) => {
-          this.apiErrorRaise(error, 'RunEnded');
-          return new TakeoffLoadError(error);
-        },
-      })
-    )
-  );
-
-  runCancelled$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffActionTypes.NewRunCancelled),
-      fetch({
-        run: (action: NewRunCancelled) => {
-          //build new canvas command request
-          const commandRequest: CanvasCommandRequest = {
-            command: COMMAND.cancelRun,
-            commandArgs: null,
-            message: null,
-          };
-          return this.toolsService.buildCommand(commandRequest).pipe(
-            map((data) => {
-              return new AddTakeoffCanvasCommand(data);
-            })
-          );
-        },
-        onError: (action: NewRunCancelled, error) => {
-          this.apiErrorRaise(error, 'RunCancelled');
           return new TakeoffLoadError(error);
         },
       })
@@ -372,7 +255,6 @@ export class TakeoffEffects {
     private takeoffStateStore$: Store<TakeoffState>,
     private actions$: Actions,
     private takeoffService: TakeoffService,
-    private toolsService: ToolsService,
     private logsFacade: LogsFacade,
     private takeoffFacade: TakeoffFacade
   ) {}

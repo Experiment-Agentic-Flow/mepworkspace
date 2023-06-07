@@ -27,11 +27,14 @@ import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
+import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
+  let assemblyItemsUpdateMonitor: AssemblyItemsUpdateMonitor;
   let assetManagerService: AssetManagerService;
   let stateService: StateService;
   let mepDialogService: MepDialogService;
@@ -73,11 +76,17 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.selectedRootFolderId$ = of();
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
+    assembliesFacade.isEditingAssemblyItem$ = of();
+    assembliesFacade.isSavingAssembly$ = of();
 
     stateService = MockService(StateService, {
       selectedCustomerId$: EMPTY,
       access3DViewer$: EMPTY,
     });
+
+    assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
+    spyOnAllFunctions(assemblyItemsUpdateMonitor);
+    assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
 
     assetManagerService = MockService(AssetManagerService);
     spyOnAllFunctions(assetManagerService);
@@ -102,9 +111,11 @@ describe('AssemblyBuilderComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
+        { provide: AssemblyItemsUpdateMonitor, useValue: assemblyItemsUpdateMonitor },
         { provide: StateService, useFactory: () => stateService },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     }).compileComponents();
   });
@@ -385,6 +396,28 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
       expect(component.viewerParent).toBeFalsy();
     });
+
+    it('should not save the assembly when assembly item has been edited with invalid value ', () => {
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+      assembliesFacade.isEditingAssemblyItem$ = of(false);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateFailure);
+
+      initComponent();
+
+      expect(toastService.error).toHaveBeenCalledTimes(1);
+    });
+
+    it('should save the assembly when assembly items grid has been updated successfully and the editing is finalized', () => {
+      assembliesFacade.isEditingAssemblyItem$ = of(false);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateCompleted);
+      assembliesFacade.assemblyItems$ = of([]);
+      assembliesFacade.selectedAssembly$ = of({ assetName: 'name' } as Assembly);
+
+      initComponent();
+
+      expect(assembliesFacade.saveAssembly).toHaveBeenCalledOnceWith('name');
+    });
   });
 
   describe('ngOnDestroy', () => {
@@ -434,27 +467,94 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onSaveAssembly', () => {
-    it('should call  saveAssembly on assembliesFacade when assembly is saved', () => {
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
+    it('should set IsSavingAssembly on true', () => {
+      initComponent();
 
       component.onSaveAssembly();
 
-      expect(assembliesFacade.saveAssembly).toHaveBeenCalled();
+      expect(assembliesFacade.setIsSavingAssembly).toHaveBeenCalledWith(true);
+    });
+
+    it('should not start assembly items grid update when item(s) have been edited if IsSavingAssembly is not set on true', () => {
+      assembliesFacade.isSavingAssembly$ = of(false);
+      assembliesFacade.isEditingAssemblyItem$ = of(true);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      initComponent();
+
+      component.onSaveAssembly();
+
+      expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).not.toHaveBeenCalled();
+    });
+
+    it('should not start saving assembly when save button is clicked and no assembly items have been edited if IsSavingAssembly is not set on true', () => {
+      assembliesFacade.isSavingAssembly$ = of(false);
+      assembliesFacade.isEditingAssemblyItem$ = of(false);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      initComponent();
+
+      component.onSaveAssembly();
+
+      expect(assembliesFacade.saveAssembly).not.toHaveBeenCalled();
+    });
+
+    it('should start assembly items grid update ia assemblyItemsUpdateMonitor when save button is clicked and item(s) have been edited', () => {
+      assembliesFacade.isSavingAssembly$ = of(true);
+      assembliesFacade.isEditingAssemblyItem$ = of(true);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      initComponent();
+
+      component.onSaveAssembly();
+
+      expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledWith(
+        UPDATE_STATUS.updateNeeded
+      );
+    });
+
+    it('should call  saveAssembly on assembliesFacade when save button is clicked and no item(s) are edited', () => {
+      assembliesFacade.isSavingAssembly$ = of(true);
+      assembliesFacade.isEditingAssemblyItem$ = of(false);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
+      initComponent();
+      component.assemblyName = 'assembly name';
+
+      component.onSaveAssembly();
+
+      expect(assembliesFacade.saveAssembly).toHaveBeenCalledOnceWith('assembly name');
     });
   });
 
   describe('onCloseAssembly', () => {
-    it('should navigate to assemblies', () => {
+    it('should navigate to assemblies if no item is edited in assembly items grid', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
       initComponent();
 
+      component.onCloseAssembly();
+      const canDeactivate = component.canDeactivate();
+
+      expect(canDeactivate).toBeTrue();
+      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+      expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledWith(UPDATE_STATUS.none);
+    });
+
+    it('should open confirmation dialog if there are changes made to the assembly', fakeAsync((done) => {
+      assembliesFacade.isEditingAssemblyItem$ = of(true);
+      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
-      component.onCloseAssembly();
+      initComponent();
 
+      component.onCloseAssembly();
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+      result$.subscribe((result) => {
+        expect(result).toBeFalse();
+        done();
+      });
       expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
-    });
+      expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledWith(UPDATE_STATUS.none);
+    }));
   });
 
   it('should set isSpinnerVisible from assembliesFacade.isSpinnerVisible$', () => {
@@ -644,6 +744,5 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
     });
-
   });
 });

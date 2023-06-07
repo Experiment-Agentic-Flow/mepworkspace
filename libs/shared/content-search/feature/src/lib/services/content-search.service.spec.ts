@@ -52,6 +52,7 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   isResultFilteringActive = false;
   isResultFilterApplied = false;
   isResultFilteringEnabled = false;
+  hideProviderDropdown = false;
   resultFilterClicked = new EventEmitter<void>();
 }
 

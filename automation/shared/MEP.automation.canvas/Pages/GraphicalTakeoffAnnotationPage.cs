@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Interactions;
 using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
@@ -20,12 +19,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
     private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
+    private By _byCircleAnnotationButton = By.Id("canvasToolCircle");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
+    private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
+    private By _byFreehandHighlighterButton = By.Id("canvasFreeHandHighlighter");
+    private By _byNoteAnnotationButton = By.Id("canvasToolNote");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
+    private By _byLineHighligherButton = By.Id("canvasHighlighterLine");
+    private By _byLinkedView = By.Id("canvasLinkedView");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
     private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
     private By _byPolygonWorkspaceAnnotationButton = By.Id("canvasPolygonWorkspace");
@@ -57,12 +62,32 @@ namespace MEP.automation.graphicalTakeoff.Pages
           ActionsHelper.Click(_byAutoCountAnnotationButton);
           break;
 
+        case "Circle":
+          ActionsHelper.Click(_byCircleAnnotationButton);
+          break;
+
         case "Dimension":
           ActionsHelper.Click(_byDimensionToolButton);
           break;
 
+        case "FreehandHighlighter":
+          ActionsHelper.Click(_byFreehandHighlighterButton);
+          break;
+
+        case "LineHighlighter":
+          ActionsHelper.Click(_byLineHighligherButton);
+          break;
+
+        case "LinkedView":
+          ActionsHelper.Click(_byLinkedView);
+          break;
+
         case "Polygon":
           ActionsHelper.Click(_byPolygonAnnotationButton);
+          break;
+
+        case "Note":
+          ActionsHelper.Click(_byNoteAnnotationButton);
           break;
 
         case "PolygonWorkspace":
@@ -111,6 +136,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickDrawingRenameCommitButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasCommitButton);
     public void ClickDrawingRenameButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvas);
     public void ClickDrawingRenameTextFieldCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasTextField);
+    public void ClickFollowTakeoffLink() => ActionsHelper.Click(_byFollowTakeoffLink);
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(_byVerticalLengthCommitButton);
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
     public void SendKeysDrawingRenameTextField(string updatedDrawingName)

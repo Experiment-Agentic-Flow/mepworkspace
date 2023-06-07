@@ -140,7 +140,7 @@ describe('GraphicalTakeoffStateService', () => {
     const ag = { id: "1", annotations: [a]} as AnnotationGroup;
 
     service.unlinkTakeoffs([]);
-    service.linkAnnotationGroup("1", "2");    
+    service.linkAnnotationGroup("1", "2");
     service.setSelectedAnnotations("1", []);
     let count = service.getAnnotationGroupCount(undefined);
     let length = service.getAnnotationGroupLength(undefined);
@@ -154,6 +154,6 @@ describe('GraphicalTakeoffStateService', () => {
     area = service.getAnnotationGroupArea(ag);
     expect(count).toBeUndefined();
     expect(length).toBe(2);
-    expect(area).toBe(3);    
-  });  
+    expect(area).toBe(3);
+  });
 });

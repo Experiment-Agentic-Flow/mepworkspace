@@ -21,7 +21,7 @@
             </ng-option>
           </ng-select>
 
-          <div id="multiIndustryContainer">
+          <div *ngIf="isIndustrySelectionEnabled" id="multiIndustryContainer">
             <label id="industry-select-label" class="selectLabel industryLabel">
               {{ t('industrySelectBoxTitle') }}
             </label>

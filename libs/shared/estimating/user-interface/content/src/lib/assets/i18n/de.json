@@ -5,7 +5,8 @@
     "placeholder": "Beschreibung eingeben"
   },
   "itemCatalogNumber": {
-    "catalogNumber": "Katalognummer"
+    "catalogNumber": "Katalognummer",
+    "placeholder": "Katalognummer eingeben"
   },
   "itemSize": {
     "size": "Abmessung",

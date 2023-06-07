@@ -1,0 +1,14 @@
+{
+  "autoRenamePanel": {
+    "title": "Automatisches Umbenennen",
+    "drawingNameTitle": "Zeichnungsname",
+    "drawingNameDescription": "Markieren Sie den Zeichnungsnamen in Ihrem Dokument",
+    "drawingNameTooltip": "",
+    "sheetNumberTitle": "Blattnummer",
+    "sheetNumberDescription": "Markieren Sie die Blattnummer in Ihrem Dokument",
+    "sheetNumberTooltip": "",
+    "edit": "Auswahl bearbeiten",
+    "continue": "Fortsetzen",
+    "cancel": "Abbrechen"
+  }
+}

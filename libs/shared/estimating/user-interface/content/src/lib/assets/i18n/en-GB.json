@@ -5,7 +5,8 @@
     "placeholder": "Enter Description"
   },
   "itemCatalogNumber": {
-    "catalogNumber": "Catalogue Number"
+    "catalogNumber": "Catalogue Number",
+    "placeholder": "Enter Catalogue Number"
   },
   "itemSize": {
     "size": "Size",

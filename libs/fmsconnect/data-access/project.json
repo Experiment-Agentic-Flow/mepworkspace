@@ -1,0 +1,18 @@
+{
+  "name": "fmsconnect-data-access",
+  "projectType": "library",
+  "sourceRoot": "libs/fmsconnect/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/fmsconnect/data-access/src/test.ts",
+        "tsConfig": "libs/fmsconnect/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/fmsconnect/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fmsconnect-data-access"]
+    }
+  },
+  "tags": ["scope:fmsconnect", "type:data-access"]
+}

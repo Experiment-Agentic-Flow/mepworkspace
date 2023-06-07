@@ -21,7 +21,7 @@ export class OrderItemsGridConfig {
       this.columnDefinitions.supplierPrice,
       this.columnDefinitions.quantity,
       this.columnDefinitions.supplierQuantity,
-      this.columnDefinitions.resolution,
+      this.columnDefinitions.resolution
     ];
   }
 }

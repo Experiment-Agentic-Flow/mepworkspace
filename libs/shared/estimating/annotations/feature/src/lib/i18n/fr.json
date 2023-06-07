@@ -111,11 +111,11 @@
       "placeholder": "Entrer la distance",
       "setScale": "Configurer l'échelle"
     },
-    "renameCurrentDrawing": "Renommer le dessin courant",
+    "renameCurrentDrawing": "Renommer le dessin",
     "nameRequired": "Le nom est requis",
     "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
     "cancel": "Annuler",
-    "commit": "Valider",
+    "save": "Enregistrer",
     "manualRenameDrawing": "Renommer manuellement",
     "autoRenameDrawing": "Renommer automatiquement"
   },
@@ -139,6 +139,9 @@
     "title": "Comparaison de dessins",
     "savedOverlays": "Superpositions enregistrées",
     "overlaySettings": "Paramètres de superposition",    
+    "color": "[Color]",
+    "hide": "[Hide]",
+    "transparency": "[Transparency]",    
     "compareButton": "Comparer",
     "cancelButton": "Annuler",
     "exitButton": "Quitter",

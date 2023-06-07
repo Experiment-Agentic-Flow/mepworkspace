@@ -259,7 +259,7 @@ describe('ElementSelectorEffects', () => {
   });
 
   it('loadDisciplines$ - throw error', () => {
-    actions$ = hot('-a', {
+    actions$ = hot('-a-|', {
       a: actions.initializeFilters({
         commonProperties: null,
         editComponent: null,
@@ -269,7 +269,7 @@ describe('ElementSelectorEffects', () => {
     spyOn((esEffects as any).filtersService, 'getAvailableDisciplines').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadDisciplines$).toBeObservable(
-      hot('-(a|)', {
+      hot('-a-|', {
         a: fromSharedState.displayError({ newError: error }),
       })
     );
@@ -340,7 +340,7 @@ describe('ElementSelectorEffects', () => {
   });
 
   it('loadShapes$ - throw error', () => {
-    actions$ = hot('-a', {
+    actions$ = hot('-a-|', {
       a: actions.loadDisciplinesSuccess({
         commonProperties: null,
         editComponent: null,
@@ -352,7 +352,7 @@ describe('ElementSelectorEffects', () => {
     spyOn(service, 'getAvailableShapes').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadShapes$).toBeObservable(
-      hot('-(a|)', {
+      hot('-a-|', {
         a: fromSharedState.displayError({ newError: error }),
       })
     );
@@ -444,7 +444,7 @@ describe('ElementSelectorEffects', () => {
     );
 
   it('loadManufacturers$ - throw error', () => {
-    actions$ = hot('-a', {
+    actions$ = hot('-a-|', {
       a: actions.changeFitting({ newFitting: 'test' }),
     });
 
@@ -453,7 +453,7 @@ describe('ElementSelectorEffects', () => {
     spyOn(service, 'getManufacturersAndProductLines').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadManufacturers$).toBeObservable(
-      hot('-(a|)', {
+      hot('-a-|', {
         a: fromSharedState.displayError({ newError: error }),
       })
     );
@@ -566,7 +566,7 @@ describe('ElementSelectorEffects', () => {
     });
 
   it('loadSelectablePropertiesContent - throw error', () => {
-    actions$ = hot('-a', {
+    actions$ = hot('-a-|', {
       a: actions.changeProductLine({ newSelectedProductLine: 'Generic' }),
     });
 
@@ -574,7 +574,7 @@ describe('ElementSelectorEffects', () => {
     spyOn(service, 'getSelectableProperties').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-a-|', { a: fromSharedState.displayError({ newError: error }) })
     );
   });
 
@@ -614,7 +614,7 @@ describe('ElementSelectorEffects', () => {
     });
 
   it('loadFittings - throw error', () => {
-    actions$ = hot('-a', {
+    actions$ = hot('-a-|', {
       a: actions.loadShapesSuccess({ editComponent: null, commonProperties: undefined, shapes: [], shape: undefined }),
     });
 
@@ -622,7 +622,7 @@ describe('ElementSelectorEffects', () => {
     spyOn(service, 'loadCategories').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadCategories$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+      hot('-a-|', { a: fromSharedState.displayError({ newError: error }) })
     );
   });
 
@@ -677,7 +677,7 @@ describe('ElementSelectorEffects', () => {
     });
 
   it('loadEditComponent$ - throw error', () => {
-    actions$ = hot('-a', {
+    actions$ = hot('-a-|', {
       a: actions.loadToBeEditedComponent({ id: 'test' }),
     });
 
@@ -686,7 +686,7 @@ describe('ElementSelectorEffects', () => {
     spyOn(service, 'getProductById').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadEditComponent$).toBeObservable(
-      hot('-(a|)', {
+      hot('-a-|', {
         a: actions.loadToBeEditedComponentFail({
           errorObject: error,
           errorType: errorUtil.errorType,

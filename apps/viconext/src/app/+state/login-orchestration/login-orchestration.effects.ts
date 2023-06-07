@@ -35,7 +35,7 @@ export class LoginOrchestrationEffects {
         alert('Access Denied');
         this.mepAuthenticateFacade.logout();
       } else {
-        this.router.navigate(['']);
+        this.router.navigate(['graphical-takeoff']);
       }
     });
   }

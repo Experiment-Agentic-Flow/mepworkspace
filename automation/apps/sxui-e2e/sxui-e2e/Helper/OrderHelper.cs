@@ -11,12 +11,15 @@ namespace sxui_e2e.Helper
 {
   public class OrderHelper
   {
+    public BOMFieldsData _bOMFieldsData;
+    private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
     private BOMHelper _bOMHelper;
     private BOMListPage _bOMListPage;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderFieldsData _orderFieldsData;
+    private OrderFieldsData _orderFieldsDataEdits;
     private PickSuppliersPage _pickSuppliersPage;
     private PricingResultsPage _pricingResultsPage;
     private ProjectDetailPage _projectDetailPage;
@@ -39,7 +42,10 @@ namespace sxui_e2e.Helper
       _projectsPage = projectsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
-      InitializeOrderData(0);
+      _orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
+      _orderFieldsData = _orderFieldsDataAll[0];
+      _orderFieldsDataEdits = _orderFieldsDataAll[1];
+      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
     }
 
     public void CreateBOM()
@@ -77,9 +83,7 @@ namespace sxui_e2e.Helper
           _myOrdersPage.WaitUntilOrderNumberIsVisible();
           _myOrdersPage.ClickOrderNumber();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
-          _orderDetailPage.ClickDeleteOrderIcon();
-          _orderDetailPage.WaitUntilConfirmationPopUpVisible();
-          _orderDetailPage.ClickConfirmationButton();
+          DeleteConfirmation();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
         }
@@ -93,34 +97,41 @@ namespace sxui_e2e.Helper
       _orderDetailPage.ClickItemRow();
       // powernap usually not needed here but if system is running slow, the extra milliseconds are needed
       _waitHelper.PowerNap("medium");
+      DeleteConfirmation();
+    }
+
+    public void DeleteConfirmation()
+    {
       _orderDetailPage.ClickDeleteItemIcon();
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
     }
 
-    public void EditOrder()
+    public void EditItemQuantity(string value)
     {
-      InitializeOrderData(1);
-      _orderDetailPage.WaitUntilTotalOrderCostVisible();
-      EnterDeliveryDetails();
+      if (value == "greater") EnterQuantity(_bOMFieldsData.BOMItemGreaterQuantity);
+      else EnterQuantity(_bOMFieldsData.BOMItemLesserQuantity);
+      SendOrder();
+      _orderDetailPage.ClickBreadcrumbBom();
     }
 
-    public void EnterDeliveryDetails()
+    public void EditOrder()
+    {
+      _orderDetailPage.WaitUntilTotalOrderCostVisible();
+      EnterDeliveryDetails(_orderFieldsDataEdits);
+      EnterQuantity("100");
+    }
+
+    public void EnterDeliveryDetails(OrderFieldsData orderFieldsData)
     {
       _orderDetailPage.ClickDeliveryDetailsTab();
-      _orderDetailPage.EnterRequiredDate(_orderFieldsData.RequiredDate);
-      _orderDetailPage.ClickBillingCountryDropDownArrow();
-      _orderDetailPage.ClickBillingCountry(_orderFieldsData.BillingCountry);
-      _orderDetailPage.ClearBillingAddress1();
-      _orderDetailPage.EnterBillingAddress1(_orderFieldsData.BillingAddress1);
-      _orderDetailPage.ClearBillingAddress2();
-      _orderDetailPage.EnterBillingAddress2(_orderFieldsData.BillingAddress2);
-      _orderDetailPage.ClearBillingCity();
-      _orderDetailPage.EnterBillingCity(_orderFieldsData.BillingCity);
-      _orderDetailPage.ClickBillingStateDropDownArrow();
-      _orderDetailPage.ClickBillingState(_orderFieldsData.BillingState);
-      _orderDetailPage.ClearBillingPostalCode();
-      _orderDetailPage.EnterBillingPostalCode(_orderFieldsData.BillingPostalCode);
+      _orderDetailPage.EnterRequiredDate(orderFieldsData.RequiredDate);
+      _orderDetailPage.EnterBillingCountry(orderFieldsData.BillingCountry);
+      _orderDetailPage.EnterBillingAddress1(orderFieldsData.BillingAddress1);
+      _orderDetailPage.EnterBillingAddress2(orderFieldsData.BillingAddress2);
+      _orderDetailPage.EnterBillingCity(orderFieldsData.BillingCity);
+      _orderDetailPage.EnterBillingState(orderFieldsData.BillingState);
+      _orderDetailPage.EnterBillingPostalCode(orderFieldsData.BillingPostalCode);
       _orderDetailPage.CheckSameAddressAsBilling();
       _orderDetailPage.ClickOrderDetailsTab();
     }
@@ -129,26 +140,30 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickItemQuantity(0);
       _orderDetailPage.EnterItemQuantity(quantity);
+      _waitHelper.PowerNap("large");
+      if (quantity != "0" && quantity != "-10")
+      {
+        _orderDetailPage.WaitUntilItemQuantityVisible();
+      }
     }
 
     public void FillOutOrder(string ordertype)
     {
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
-      _waitHelper.PowerNap("medium");
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _orderDetailPage.WaitUntilTotalOrderCostVisible();
-      InitializeOrderData(0);
+      _orderDetailPage.WaitUntilPurchaseOrderNumberVisible();
 
       if (ordertype == "manual")
       {
+        _waitHelper.PowerNap("large");
         _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
         _orderDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
       }
-
-      EnterDeliveryDetails();
+      EnterDeliveryDetails(_orderFieldsData);
     }
 
     public void FindOrder(string expectedOrder)
@@ -158,6 +173,23 @@ namespace sxui_e2e.Helper
     }
 
     public void GetPrices(string ordertype)
+    {
+      PickSuppliers(ordertype);
+      SelectLowestPrice();
+
+      _pricingResultsPage.ClickApplySelectionsButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _bOMDetailPage.WaitUntilCheckBoxVisible();
+    }
+
+    public void GoToOrders()
+    {
+      _orderDetailPage.ClickMyOrdersButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void PickSuppliers(string ordertype)
     {
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.ClickCheckbox();
@@ -181,29 +213,6 @@ namespace sxui_e2e.Helper
           break;
         }
       }
-
-      _pickSuppliersPage.ClickGetPrices();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _pricingResultsPage.WaitUntilStatusContainerVisible();
-      _pricingResultsPage.WaitUntilStatusContainerInvisible();
-      _pricingResultsPage.WaitUntilItemDescriptionVisible();
-      _pricingResultsPage.ClickSelectLowestPriceButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _pricingResultsPage.ClickApplySelectionsButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _bOMDetailPage.WaitUntilCheckBoxVisible();
-    }
-
-    public void GoToOrders()
-    {
-      _orderDetailPage.ClickMyOrdersButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    }
-
-    public void InitializeOrderData(int index)
-    {
-      _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[index];
     }
 
     public void SaveAndFindOrder(string expectedOrder)
@@ -225,6 +234,18 @@ namespace sxui_e2e.Helper
       SaveAndFindOrder(expectedOrder);
       _myOrdersPage.ClickOrderNumber();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void SelectLowestPrice()
+    {
+      _pickSuppliersPage.ClickGetPrices();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _pricingResultsPage.WaitUntilStatusContainerVisible();
+      _pricingResultsPage.WaitUntilStatusContainerInvisible();
+      _pricingResultsPage.WaitUntilItemDescriptionVisible();
+      _pricingResultsPage.ClickSelectLowestPriceButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void SendOrder()

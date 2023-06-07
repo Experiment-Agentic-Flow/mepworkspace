@@ -10,6 +10,9 @@ import { DistributorIntegrationService } from '../services/distributor-integrati
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsEffects } from './projects.effects';
 import { SxuiProjectsFacade } from './projects.facade';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { ContractorIntegrationService } from '../services/contractor-integration.service';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -25,6 +28,7 @@ describe('ProjectsEffects', () => {
     lastUpdatedDate: new Date(),
     projectId: 'id',
   };
+
   const mockBom2 = {
     id: '2',
     name: 'BOM 1234',
@@ -35,6 +39,26 @@ describe('ProjectsEffects', () => {
     lastUpdatedDate: new Date(),
     projectId: 'id',
   };
+
+  const mockErpProjectsResponse = {
+    itemCount: 2,
+    items: [
+      {
+        id: 'erpProjectId-1',
+        name: 'erpProjectName-1',
+        erpJobCode: 'erpProjectCode-1'
+      },
+      {
+        id: 'erpProjectId-2',
+        name: 'erpProjectName-2',
+        erpJobCode: 'erpProjectCode-2'
+      }
+  ] as ErpProjectResponse[],
+    pageNumber: 1,
+    pageSize: 2,
+    totalItems: 2,
+    totalPages: 1
+  } as Paginated<ErpProjectResponse>
 
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = {
@@ -57,6 +81,7 @@ describe('ProjectsEffects', () => {
         { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
         { provide: BomService, useFactory: () => MockService(BomService) },
         { provide: DistributorIntegrationService, useFactory: () => MockService(DistributorIntegrationService) },
+        { provide: ContractorIntegrationService, useFactory: () => MockService(ContractorIntegrationService) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacadeStub },
         provideMockActions(() => actions$),
@@ -181,6 +206,37 @@ describe('ProjectsEffects', () => {
 
       expect(service.getBom).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.loadBomFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('loadErpProjects', () => {
+    it('should GET erpProjects and dispatch loadErpProjectsSuccess action', () => {
+      const service = TestBed.inject(ContractorIntegrationService);
+
+      const expectedResult = mockErpProjectsResponse;
+      service.getErpProjects = jasmine.createSpy('getErpProjects').and.returnValue(of(mockErpProjectsResponse));
+
+      let result;
+      effects.loadErpProjects$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 2 }));
+
+      expect(service.getErpProjects).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.loadErpProjectsSuccess({ erpProjects: expectedResult }));
+    });
+
+    it('should dispatch loadErpProjectsFailure action when error is thrown from getErpProjects on the service ', () => {
+      const service = TestBed.inject(ContractorIntegrationService);
+      service.getErpProjects = jasmine.createSpy('getErpProjects').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.loadErpProjects$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 2 }));
+
+      expect(service.getErpProjects).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.loadErpProjectsFailure({ errorMessage: 'error' }));
     });
   });
 });

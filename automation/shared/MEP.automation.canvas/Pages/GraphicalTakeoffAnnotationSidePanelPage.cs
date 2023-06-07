@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
 namespace MEP.automation.graphicalTakeoff.Pages
@@ -20,6 +21,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
     private By _byLineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Line')]//input");
+    private By _byNoteTextField = By.Id("updateNoteTextInput");
     private By _byStyleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byLayerDropdown = By.Id("layer-selector");
@@ -57,6 +59,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextLayerDropdown() => ActionsHelper.ReturnText(_byLayerDropdown);
     public string ReturnTextLayerDropdownValue() => ActionsHelper.ReturnText(_byLayerDropdownValue);
     public string ReturnTextLineStyleValueField() => ActionsHelper.ReturnAttributeValue(_byLineStyle, "value");
+    public string ReturnTextNoteText() => ActionsHelper.ReturnAttributeValue(_byNoteTextField, "value");
     public string ReturnTextOutlineColorValue() => ActionsHelper.ReturnAttributeValue(_byOutlineColor, "value");
     public string ReturnTextPerimeterQuantity() => ActionsHelper.ReturnText(_byPerimeterQuantity);
     public string ReturnTextTotalCount() => ActionsHelper.ReturnText(_byTotalCount);

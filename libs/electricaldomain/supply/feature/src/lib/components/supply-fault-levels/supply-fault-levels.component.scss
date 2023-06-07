@@ -1,0 +1,43 @@
+mat-divider.faultLevels {
+    border-top-color: black;
+    width: 680px;
+    margin-left: 90px;
+    margin-top: 15px;
+}
+
+div.validationErrorFaultLevels {
+    color: red;
+    font-weight: bold;
+    margin-left: 100px;
+    margin-top: 10px;
+}
+
+div.table{
+    display: table;
+    margin-left: 100px;
+}
+
+div.row{
+    display: table-row;
+}
+
+div.col1st{
+    display: table-cell;
+    padding-top: 15px;
+}
+
+div.col{
+    display: table-cell;
+    padding-top: 15px;
+    padding-left: 70px;
+}
+
+input.with1pxMarginLeft[type='number']{
+    width: 70px;
+    margin-left: 1px;
+}
+
+input.with5pxMarginLeft[type='number']{
+    width: 70px;
+    margin-left: 5px;
+}

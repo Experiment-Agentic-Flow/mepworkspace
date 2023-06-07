@@ -91,9 +91,11 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.createFolderSuccess),
       withLatestFrom(this.assembliesFacade.selectedRootFolderId$),
-      map(([action, selectedRootFolderId]) => {
-        if (action.newFolder.parentId !== selectedRootFolderId)
-          return AssembliesActions.addExpandedFolderKey({ folderKey: action.newFolder.parentId });
+      filter(([action, selectedRootFolderId]) => {
+        return action.newFolder.parentId !== selectedRootFolderId;
+      }),
+      map(([action]) => {
+        return AssembliesActions.addExpandedFolderKey({ folderKey: action.newFolder.parentId });
       })
     )
   );

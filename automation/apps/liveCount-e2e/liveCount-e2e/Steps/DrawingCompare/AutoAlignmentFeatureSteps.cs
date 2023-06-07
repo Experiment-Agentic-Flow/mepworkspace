@@ -77,9 +77,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     [When(@"the estimator selects the annotation on resulting compare to drawing")]
     public void WhenTheEstimatorSelectsTheAnnotationOnResultingCompareToDrawing()
     {
-      int[] xyCoords = {
-        205,227
-      };
+      int[] xyCoords = { 87,127 };
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }

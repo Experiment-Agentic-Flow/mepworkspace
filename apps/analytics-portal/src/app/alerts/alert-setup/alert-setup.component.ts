@@ -361,7 +361,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
               if(!a.commodity){
                 a.commodity = 'No Commodity';
               }
-              a.uniqueId = a.commodity + a.catalogKey;
             });
             this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
             this.filtersLoaded = true;
@@ -432,11 +431,13 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       // format for endpoint
       const alert = this.processOldAlert();
       this.subscriptions.push(
-      this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
+      this.alertsService.editAlert(alert).subscribe(() => {
         this.stateService.hideModalProgress();
         // format to show on close
         alert.trigger = AlertTrigger[alert.trigger.toString()];
         alert.monitor = AlertMonitor[alert.monitor.toString()];
+        alert.alertDefinitionId = this.alert.alertDefinitionId;
+
         this.setDateRange(alert);
         this.returnEvent.emit(alert);
       },
@@ -945,6 +946,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       });
     }
     else{
+      console.log(this.catalogNumberSelect);
       this.alertForm.patchValue({
           catalogNumbers: this.catalogNumberSelect
         });
