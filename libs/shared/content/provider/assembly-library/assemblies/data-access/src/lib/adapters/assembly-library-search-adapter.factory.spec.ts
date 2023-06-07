@@ -5,6 +5,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-adapter.factory';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
   beforeEach(() => {
@@ -12,11 +13,12 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const toastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         AssemblyLibrarySearchAdapterFactory,
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
   });
@@ -30,21 +32,25 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
     const searchService = TestBed.inject(AssemblyLibrarySearchService);
     const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
 
     const rootFolderPath = 'Electrical';
     const adapter = subject.createAdapter(rootFolderPath);
 
-    expect(adapter).toEqual(new AssemblyLibrarySearchAdapter(searchService, toastService, rootFolderPath, false));
+    expect(adapter).toEqual(
+      new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath, false)
+    );
   });
 
   it('should provide a search adapter with category search enabled', () => {
     const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
     const searchService = TestBed.inject(AssemblyLibrarySearchService);
     const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
 
     const rootFolderPath = 'Electrical';
     const adapter = subject.createAdapter(rootFolderPath, true);
 
-    expect(adapter).toEqual(new AssemblyLibrarySearchAdapter(searchService, toastService, rootFolderPath, true));
+    expect(adapter).toEqual(new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath, true));
   });
 });

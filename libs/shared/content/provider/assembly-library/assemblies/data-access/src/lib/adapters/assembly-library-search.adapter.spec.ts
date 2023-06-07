@@ -23,20 +23,13 @@ describe('AssemblyLibrarySearchAdapter', () => {
         {
           provide: AssemblyLibrarySearchAdapter,
           useFactory: () =>
-            new AssemblyLibrarySearchAdapter(
-              assemblyLibrarySearchServiceStub,
-              mepToastServiceStub,
-              translocoServiceStub,
-              rootFolderPath,
-              categorySearchEnabled
-            ),
+            new AssemblyLibrarySearchAdapter(assemblyLibrarySearchServiceStub, mepToastServiceStub, translocoServiceStub, rootFolderPath, categorySearchEnabled),
         },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => mepToastServiceStub },
-        { provide: AssemblyLibrarySearchService, useFactory: () => MockService(AssemblyLibrarySearchService) },
         {
           provide: TranslocoService,
-          useFactory: () => translocoServiceStub,
+          useFactory: () => translocoServiceStub ,
         },
       ],
     });
