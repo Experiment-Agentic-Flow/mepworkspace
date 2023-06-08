@@ -178,3 +178,14 @@ export const editPressureClassFailure = createAction(
   '[HvacStandards] Edit Pressure Class Failure',
   props<{ payload: any }>()
 );
+export const deleteDimension = createAction(
+  '[HvacStandards] Delete Dimension',
+  props<{ dimensionId: string }>()
+);
+export const deleteDimensionSuccess = createAction(
+  '[HvacStandards] Delete Dimension Success',
+  props<{ dimensionId: string }>()
+);
+export const deleteDimensionFailure = createAction(
+  '[HvacStandards] Delete Dimension Failure'
+);

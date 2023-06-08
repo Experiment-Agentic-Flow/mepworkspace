@@ -349,4 +349,15 @@ describe('HvacStandardsFacade', () => {
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }));
   });
+
+  it('should dispatch an action to delete the dimension', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const dimensionId = 'dimensionId';
+
+    subject.deleteDimension(dimensionId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deleteDimension({ dimensionId }));
+  });
 });
