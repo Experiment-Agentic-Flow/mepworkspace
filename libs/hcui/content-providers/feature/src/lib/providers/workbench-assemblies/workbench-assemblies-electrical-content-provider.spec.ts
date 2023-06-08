@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { WorkbenchAssembliesElectricalContentProvider, WorkbenchAssembliesElectricalContentProviderWithCategorySearch } from './workbench-assemblies-electrical-content-provider';
 
@@ -16,6 +16,7 @@ import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
   WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('WorkbenchAssembliesElectricalContentProvider', () => {
   beforeEach(() => {
@@ -633,6 +634,31 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
           })
         );
       });
+    });
+
+    it('should throw error and show the red toaster error message when an error ocurs', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const toastService = TestBed.inject(ToastService);
+      const translateService = TestBed.inject(TranslocoService);
+      const mockError = {
+        status: 0,
+        message: 'A error happened',
+      };
+      const mockAssemblyId = 'Error Id';
+      spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').and.returnValue(throwError(mockError));
+      spyOn(toastService, 'error');
+      const translateSpy = spyOn(translateService, 'translate');
+
+      const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      const emits = [];
+      subject.getContentDetails(mockAssemblyId).subscribe(
+        (_) => { },
+        (error) => {
+          emits.push(error);
+        });
+      expect(emits[0]).toEqual(mockError);
+      expect(toastService.error).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('takeoff.assemblyLibraryUnavailable');
     });
   });
 });
