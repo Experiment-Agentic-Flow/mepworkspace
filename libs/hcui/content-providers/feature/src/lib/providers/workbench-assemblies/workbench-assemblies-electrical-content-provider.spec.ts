@@ -58,6 +58,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
         { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
     });
   });
