@@ -29,11 +29,11 @@ describe('DrawingAutoRenameSidePanelComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.drawingAutoRenamePanelCancelled, 'emit');
+    spyOn(component.cancelClicked, 'emit');
     component.onPanelClosedClicked();
 
     expect(component.isOpen).toBeFalse();
-    expect(component.drawingAutoRenamePanelCancelled.emit).toHaveBeenCalled();
+    expect(component.cancelClicked.emit).toHaveBeenCalled();
   });
 
   it('should emit drawingComparePanelCancelled when cancel button is pressed', () => {
@@ -41,22 +41,22 @@ describe('DrawingAutoRenameSidePanelComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.drawingAutoRenamePanelCancelled, 'emit');
+    spyOn(component.cancelClicked, 'emit');
     component.onCancelButtonClicked();
 
     expect(component.isOpen).toBeFalse();
-    expect(component.drawingAutoRenamePanelCancelled.emit).toHaveBeenCalled();
+    expect(component.cancelClicked.emit).toHaveBeenCalled();
   });
 
-  it('should emit drawingAutoRenameOpenSelectionDialog when the continue button is pressed', () => {
+  it('should emit continueClicked when the continue button is pressed', () => {
     const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.drawingAutoRenameOpenSelectionDialog, 'emit');
+    spyOn(component.continueClicked, 'emit');
     component.onContinueButtonClicked();
 
-    expect(component.drawingAutoRenameOpenSelectionDialog.emit).toHaveBeenCalled();
+    expect(component.continueClicked.emit).toHaveBeenCalled();
   });
 
  
