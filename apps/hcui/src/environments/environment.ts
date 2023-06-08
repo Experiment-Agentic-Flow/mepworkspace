@@ -172,6 +172,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
     //return 'http://localhost:50013/estimatedata/estimate';
   },
+  get estimateDataURIV2() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
+    //return 'http://localhost:50013/estimatedata/v2/estimate/';
+  },
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',

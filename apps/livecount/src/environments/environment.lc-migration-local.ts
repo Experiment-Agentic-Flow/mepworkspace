@@ -20,5 +20,10 @@ export const environment: IEnvironment = {
       return 'https://dev-migration-services.trimbleplatform.ninja/estimatedata/estimate';
       // return 'http://localhost:50013/estimatedata/estimate';
     },
+
+    get estimateDataURIV2() {
+      return 'https://dev-migration-services.trimbleplatform.ninja/estimatedata/v2/estimate';
+      // return 'http://localhost:50013/estimatedata/v2/estimate';
+    },
   },
 };
