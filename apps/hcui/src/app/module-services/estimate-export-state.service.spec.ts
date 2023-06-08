@@ -8,6 +8,7 @@ import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcu
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('EstimateExportStateService', () => {
   const closeoutFacadeStub = MockService(CloseoutFacade,{
@@ -29,6 +30,9 @@ describe('EstimateExportStateService', () => {
   const licenseFacadeStub = <any>{
     featureImproveFinalPricing$: of(false),
   };
+  const projectsFacadeStub = <any>{
+    selectedProject$: of(<any>{name: 'test project'}),
+  };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -45,6 +49,7 @@ describe('EstimateExportStateService', () => {
         { provide: SummaryService, useFactory: () => summaryServiceStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     })
   );
@@ -107,6 +112,18 @@ describe('EstimateExportStateService', () => {
     subject.loadedGeneralExpense$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
+  });
+
+  it('should return selectedProject$ from projects facade', () => {
+    const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProject$ = of(<any>{name: 'test project!'});
+
+    const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+    const emit = [];
+    subject.selectedProject$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(<any>{name: 'test project!'});
   });
 
   it('should getSummaryWithDrawings on click', () => {

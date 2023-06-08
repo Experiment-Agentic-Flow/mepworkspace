@@ -105,16 +105,25 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onLinkAnnotationSuccess$ = hub.on<boolean>('LinkLineItemAnnotationCompleted').pipe(
+        const onLinkAnnotationSuccess$ = hub.on<{ success: boolean;  estimateLineItemId: string; annotationGroupId: string }>('LinkLineItemAnnotationCompleted').pipe(
           map((linkResultInformation) => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.successLink')
             );
             return TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
-              linkInformation: { success: linkResultInformation },
+              linkInformation: linkResultInformation,
             })
           })
         );
+
+        const onLinkAnnotationFailed$ = hub
+          .on<{ errorMessage?: string }>('LinkLineItemAnnotationError')
+          .pipe(
+            map( (linkErrorInformation) => {
+              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.failedLink'));
+              return TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: linkErrorInformation });
+            })
+          );
 
         const onDeleteTakeoffSuccess$ = hub
           .on<{ success: boolean; annotationGroupId: string }>('DeleteTakeoffCompleted')
@@ -135,6 +144,7 @@ export class TakeoffOrchestratorEffects {
           onUnlinkAnnotationSuccess$,
           onUnlinkAnnotationError$,
           onLinkAnnotationSuccess$,
+          onLinkAnnotationFailed$,
           onDeleteTakeoffSuccess$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
@@ -233,8 +243,8 @@ export class TakeoffOrchestratorEffects {
           switchMap(() => {
             return EMPTY;
           }),
-          catchError(() => {
-            return of(TakeoffOrchestratorActions.linkLineItemAnnotationFailed());
+          catchError((error) => {
+            return of(TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: error } }));
           })
         )
       )
