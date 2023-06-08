@@ -6,6 +6,7 @@ import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
+import { switchMap, take } from 'rxjs/operators';
 
 /**
  * Ngrx facade provides access to takeoff feature state
@@ -14,10 +15,16 @@ import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFacade {
   quantityTakeoffFinished$: Observable<void>;
+  quantityTakeoffStarted$: Observable<QuantityTakeoffItem>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
     this.quantityTakeoffItem$ = this.store.select(QuantityTakeoffQuery.getQuantityTakeoff);
+
+    this.quantityTakeoffStarted$ = this.actions$.pipe(
+      ofType(QuantityTakeoffAction.activateQuantityTakeoffPanel),
+      switchMap(() => this.store.select(QuantityTakeoffQuery.getQuantityTakeoff).pipe(take(1))),
+    );
 
     this.quantityTakeoffFinished$ = this.actions$.pipe(
       ofType(QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled, QuantityTakeoffPanelAction.quantityTakeoffPanelClosed, QuantityTakeoffAction.quantityTakeoffCommitSuccess)
