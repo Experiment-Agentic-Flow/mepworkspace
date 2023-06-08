@@ -4,7 +4,7 @@ import {map} from "rxjs/operators";
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SupplyDataAccessConfig } from "../config/supply.config";
 import { ApplyResponse, SupplyEntity, ViewSupply, GetFaultLevelsRequest } from "./supply.models";
-import { FaultLevels, ElectrodeType, Phase, RodLayout, SystemEarthing, TnEarthingSupply } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { FaultLevels, ElectrodeType, Phase, RodLayout, SystemEarthing, TnEarthingSupply, TnEarthingSettings, OptionsWrapper, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 const SUPPLY_ENDPOINT = 'supply';
 const CALC_ENDPOINT = "calculation"
 @Injectable({
@@ -45,7 +45,18 @@ updateSupply(projectId: string, supplyId: string, proposedState: ViewSupply) : O
 
 getFaultLevels(getFaultLevelsRequest: GetFaultLevelsRequest) : Observable<FaultLevels>{
     console.log('%cGetFaultLevels URL:', 'background: black; color: Orange');
+    console.log("getFaultLevelsRequest.type: " + getFaultLevelsRequest.type);
     return this.httpClient.post<FaultLevels>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/getFaultLevels`, getFaultLevelsRequest);
 }
 
+getTnEarthingsSettingsOptions(phase: Phase, proposedState: TnEarthingSettings) : Observable<OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>>{
+    console.log('%cUpdateTnEarthingOptions URL:', 'background: black; color: Orange');
+    console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/tnearthing/${phase}`);
+    return this.httpClient.post<OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/tnearthing/${phase}`,proposedState);
+}
+
+getFaultLevelsByTnSupply(tnFaultLevelRequest: TnFaultLevelRequest) : Observable<FaultLevelsResponse>{
+    console.log('%cGetFaultLevelsByTnSupply URL:', 'background: black; color: Orange');
+    return this.httpClient.post<FaultLevelsResponse>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/tnfaultlevels`, tnFaultLevelRequest);
+}
 }

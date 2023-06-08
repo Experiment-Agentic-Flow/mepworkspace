@@ -32,11 +32,14 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byMenuProjects = By.Id("menuProjects");
     private By _byNoItemsCard = By.Id("noItemsCard");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
+    private By _bySecondItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-2\"]");
     private By _byYesDeleteButton = By.CssSelector("[aria-label='Delete']");
 
     #endregion By locators
 
     #region methods
+
+    public string BreadcrumbFolderDisplayedValue() => ActionsHelper.ReturnText(_byBreadcrumbFolder);
 
     public void ClickAddFolderButton() => ActionsHelper.Click(_byAddFolderButton);
 
@@ -96,8 +99,6 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.SendKeys(_byFolderTextbox, editedItemListName);
     }
 
-    public string BreadcrumbFolderDisplayedValue() => ActionsHelper.ReturnText(_byBreadcrumbFolder);
-
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
 
     public string ItemListDisplayedValue()
@@ -120,9 +121,11 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.FIVE_SECONDS);
 
+    public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
+
     public void WaitForNoItemsCardToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsCard, Times.FIVE_SECONDS);
 
-    public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
+    public void WaitForSecondItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySecondItemListNameDisplayed);
 
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
 

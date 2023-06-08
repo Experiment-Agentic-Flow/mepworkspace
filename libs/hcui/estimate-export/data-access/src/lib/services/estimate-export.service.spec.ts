@@ -1,7 +1,7 @@
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, tick } from '@angular/core/testing';
 import { Worksheet, Workbook } from 'exceljs';
 import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
@@ -300,4 +300,32 @@ describe('EstimateExportService', () => {
       expect(result).toEqual(bomList);
     });
   });
+
+  describe('downloadEstimateReport', () => {
+    it('should use translated filename if NOT improveFinalPricing FF', () => {
+      const estimateExportService = TestBed.inject(EstimateExportService);
+
+      spyOn(estimateExportService.fileSaver, 'saveAs');
+      const buffer = new ArrayBuffer(0);
+      const expectedBlob = new Blob([buffer], { type: 'type' });
+
+      const result = estimateExportService.downloadEstimateReport(buffer, 'type', 'project name', 'estimate name');
+
+      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledOnceWith(expectedBlob, 'en.estimateExport.finalPricing.estimateExport');
+    });
+
+    it('should combine projectName and estimateName and strip bad characters before saving if improveFinalPricing FF', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureImproveFinalPricing$ = of(true);
+      
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      spyOn(estimateExportService.fileSaver, 'saveAs');
+      const buffer = new ArrayBuffer(0);
+      const expectedBlob = new Blob([buffer], { type: 'type' });
+
+      const result = estimateExportService.downloadEstimateReport(buffer, 'type', 'project name', 'estimate name');
+
+      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledOnceWith(expectedBlob, 'project name - estimate name');
+    });
+  })
 });

@@ -57,7 +57,7 @@ export class PropertyHeaderEditingToolComponent implements OnInit {
 
   public onSubmitNewPropertyHeaderValue() {
     let newHeaderValue = {
-      id: this.currentPropertyHeader.productDetails.length+1, 
+      id: this.currentPropertyHeader.productDetails.length+1,
       value: this.newPropertyHeaderValue,
       status: ApprovalStatusEnum.PendingApproval
     }
@@ -73,6 +73,10 @@ export class PropertyHeaderEditingToolComponent implements OnInit {
 
   public onAddNewPropertyHeaderValueDialogClose(){
     this.newHeaderPopupFlag = false;
+  }
+
+  public isEditIconDisabled(e) {
+    return e.row.data.status === ApprovalStatusEnum.PendingApproval ? true : false;
   }
 
 }

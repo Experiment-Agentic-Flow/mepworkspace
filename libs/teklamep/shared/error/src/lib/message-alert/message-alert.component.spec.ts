@@ -57,8 +57,8 @@ describe('ErrorHandlerComponent', () => {
     component.keyError = { name: 'Web Address Not Found', type: 'warning' };
     fixture.detectChanges();
 
-    component.reset();
-    
+    component.resetError();
+
     expect(component.keyError).toEqual(null);
   });
 
@@ -186,4 +186,12 @@ describe('ErrorHandlerComponent', () => {
       expect(component.keyWarning).toEqual(expectedKeyWarning);
       expect(component.closeWarning).toHaveBeenCalledTimes(closeWarningCalledTimes);
     });
+
+  it('reset error', () => {
+
+    spyOnProperty((component as any).service, 'ResetErrorsAndWarnings').and.returnValue(of(true));
+
+    component.ngOnInit();
+    expect(component.keyError).toEqual(null);
+  });
 });
