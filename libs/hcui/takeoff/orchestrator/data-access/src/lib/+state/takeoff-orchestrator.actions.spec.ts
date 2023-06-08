@@ -130,7 +130,7 @@ describe('TakeoffOrchestrator Actions', () => {
     });
 
     it('should return linkLineItemAnnotationFailed action', () => {
-      expect(TakeoffOrchestratorActions.linkLineItemAnnotationFailed().type).toBe(
+      expect(TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: "error" }}).type).toBe(
         '[TakeoffOrchestrator] Link LineItem Annotation Failed'
       );
     });

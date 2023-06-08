@@ -37,6 +37,7 @@ describe('HvacStandardsEffects', () => {
       editDimension() { },
       createPressureClass() { },
       deleteStandard() { },
+      deletePressureClass() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: MepToastService = <any>{
@@ -234,7 +235,7 @@ describe('HvacStandardsEffects', () => {
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createPressureClass').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.pressureClasses.createPressureClassError', error: 'error!' };
+      const expectedError = { message: 'en.en.hvacStandards.standards.pressureClass.createPressureClassError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.createPressureClass$).toBeObservable(
@@ -605,6 +606,44 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.deleteStandard$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.deleteStandardFailure(),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('deletePressureClass$', () => {
+    it('should return deletePressureClassSuccess action when it is called', () => {
+      const pressureClassId = 'pressureClassId';
+      actions$ = hot('a', { a: hvacStandardsActions.deletePressureClass({ pressureClassId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'deletePressureClass').and.returnValue(of(pressureClassId));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.deletePressureClass$).toBeObservable(hot('a', { a: hvacStandardsActions.deletePressureClassSuccess({ pressureClassId }) }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return deletePressureClassFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+      const pressureClassId = 'pressureClassId';
+
+      actions$ = hot('a', { a: hvacStandardsActions.deletePressureClass({ pressureClassId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'deletePressureClass').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.pressureClass.deletePressureClassError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.deletePressureClass$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.deletePressureClassFailure(),
         })
       );
 

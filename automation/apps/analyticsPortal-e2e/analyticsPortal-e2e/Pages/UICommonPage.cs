@@ -19,18 +19,17 @@ namespace analyticsPortal_e2e.Pages
 
     #region By Locators
 
-    private By _byMenuButton = By.CssSelector("#header-button-menu > a");
-    private By _byMenuBtnDiv = By.CssSelector("#header-button-menu");
-    private By _byHomeButton = By.CssSelector("#mainSidebar a[href='/home'] > span > i");
-    private By _byReportsButton = By.CssSelector("li > a[href = '/reports'] > span > i");
+    private By _byMenuButton = By.CssSelector("#headerButtonMenu > a");
+    private By _byMenuBtnDiv = By.CssSelector("#headerButtonMenu");
+    private By _byHomeButton = By.Id("navIconHome");                          // .CssSelector("#mainSidebar a[href='/home'] > span > i");
+    private By _byReportsButton = By.Id("navIconReports");                   // .CssSelector("li > a[href = '/reports'] > span > i");
     private By _byContactsButton = By.CssSelector("li > a[href = '/contacts'] > span > i");
-    private By _byAlertsButton = By.CssSelector("li > a[href = '/alerts'] > span");
-    private By _byHelpButton = By.CssSelector("li > a[href = '/help'] > span");
-    private By _byHelpButtonId = By.Id("nav-link-help");
+    private By _byAlertsButton = By.Id("navIconAlerts");                     // .CssSelector("li > a[href = '/alerts'] > span");
+    private By _byHelpButton = By.Id("navIconHelp");                         // .CssSelector("li > a[href = '/help'] > span");
     private By _byProfileButton = By.CssSelector("#profileButton > a");
     private By _byProfileEmailAddress = By.CssSelector("div.modal-body > div > div.body-text:nth-child(1)");
     private By _byProfileCancelButton = By.CssSelector("button.btn.btn-outline-dark");
-    private By _byLogoutButton = By.CssSelector("#logoutButton > a");
+    private By _byLogoutButton = By.CssSelector("#headerButtonLogout > a");       //  ("#logoutButton > a");
 
     #endregion
 

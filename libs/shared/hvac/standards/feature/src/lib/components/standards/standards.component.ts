@@ -42,6 +42,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   treeView: dxTreeView;
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
+  isDeleteDisabled$ = new BehaviorSubject(true);
   isPressureClassSelected$ = new BehaviorSubject(false);
   isDialogVisible$ = new BehaviorSubject(false);
   manageDialogHandler: ManageDialogHandler;
@@ -102,6 +103,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
               this.mepTree.treeView.instance.endUpdate();
               this.mepTree.treeView.instance.getScrollable().scrollTo(scrollTop);
               this.isEditDisabled$.next(false);
+              this.isDeleteDisabled$.next(false);
             });
           }
         }
@@ -113,7 +115,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         if (selectedPressureClassId) {
           this.setSelectedPressureClass(selectedPressureClassId);
           this.isSpinnerVisible$.next(false);
-          this.isEditDisabled$.next(true); // temporary until editing/deleting is implemented
+          this.isEditDisabled$.next(true); // temporary until editing is implemented
+          this.isDeleteDisabled$.next(false);
           this.isPressureClassSelected$.next(true);
         }
         else {
@@ -150,10 +153,10 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultDeleteToolbarItem,
-        disableItem$: this.isEditDisabled$,
+        disableItem$: this.isDeleteDisabled$,
         id: 'deleteStandard',
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteStandard(this.selectedStandardItem.standardId);
+          this.deleteSelectedItem();
         },
       }),
       createToolbarItem({
@@ -176,6 +179,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
     ] as MEPToolbarItem[];
   }
 
+  deleteSelectedItem() {
+    if (this.isPressureClassSelected$.value) {
+      this.deletePressureClass(this.selectedPressureClassItem.pressureClassId);
+    }
+    else {
+      this.deleteStandard(this.selectedStandardItem.standardId);
+    }
+  }
+
   deleteStandard(standardId): void {
     const deleteDialog = this.dialogService.deleteConfirmation();
 
@@ -189,7 +201,32 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.hvacStandardsFacade.deleteStandard(standardId);
         this.selectedStandardItem = undefined;
         this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
         this.standardsDataSource = [...this.standardsDataSource.filter(standard => standard.standardId !== standardId)];
+        this.onBreadcrumbSelected(1);
+      }
+    });
+  }
+
+  deletePressureClass(pressureClassId): void {
+    const deleteDialog = this.dialogService.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        // reset the state of the pressure class to be deleted in case of failure
+        this.mepTree.treeView.instance.unselectItem(pressureClassId);
+
+        this.hvacStandardsFacade.deletePressureClass(pressureClassId);
+        this.selectedPressureClassItem = undefined;
+        this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
+        this.standardsDataSource = [...this.standardsDataSource.map(standard => {
+          if (standard.pressureClasses) {
+            standard.pressureClasses = [...standard.pressureClasses.filter(pressureClass => pressureClass.pressureClassId !== pressureClassId)];
+          }
+          return standard;
+        })];
+        this.onBreadcrumbSelected(1);
       }
     });
   }
@@ -267,8 +304,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
       // Same item selected, nothing to do
       return;
     }
-    
-    if(this.pressureClasses) {
+
+    if (this.pressureClasses) {
       this.pressureClasses.selectedShape = Shape.Rectangular;
     }
 
