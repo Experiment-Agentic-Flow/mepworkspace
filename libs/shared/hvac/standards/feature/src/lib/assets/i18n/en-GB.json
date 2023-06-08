@@ -41,10 +41,12 @@
     "pressureClass": {
       "createPressureClassError": "Failed to create pressure class.",
       "deletePressureClassError": "Failed to delete pressure class.",
-      "addPressureDialog": {
+      "editPressureClassError": "Failed to edit pressure class.",
+      "pressureDialog": {
         "pressureName": "Pressure Name",
         "duplicateNameMessage": "Pressure name must be unique",
-        "createPressure": "Add a Pressure"
+        "createPressure": "Add a Pressure",
+        "editPressure": "Edit Pressure"
       },
       "rectangular": {
         "label": "Dimension",
