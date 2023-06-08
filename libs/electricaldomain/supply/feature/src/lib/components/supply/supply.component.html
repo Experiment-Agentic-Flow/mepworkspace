@@ -66,6 +66,20 @@
         [ttEarthingSettings]="supply.ttEarthingSettings"
         (isValid)="isValidSystemEarthing=$event">
       </mep-supply-system>
+      <br />
+      <div *ngIf="supply.systemEarthing != systemEarthing.Unspecified">
+        <h4>Calculate fault levels from supply parameters</h4>
+        <div *ngIf="supply.systemEarthing == systemEarthing.Tn">
+          <mep-supply-tnsystem
+            [tnEarthingSettings]="supply.tnEarthingSettings"
+            [tnEarthingSettingsOptions]="tnEarthingSettingsOptions"
+            [phase]="supply.phase"
+            [isValidPhase]="isValidPhase"
+            [isValid1pVoltage]="isValid1pVoltage"
+            [isValid3pVoltage]="isValid3pVoltage">
+          </mep-supply-tnsystem>
+        </div>
+      </div>
       <br>
       <mep-supply-fault-levels
         [phaseFaultLevels]="supply.phaseFaultLevels"
