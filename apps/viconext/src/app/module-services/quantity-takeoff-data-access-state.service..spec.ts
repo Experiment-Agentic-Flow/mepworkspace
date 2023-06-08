@@ -31,4 +31,12 @@ describe('QuantityTakeoffDataAccessStateService', () => {
 
     expect(result).toEqual('token');
   });
+  
+  it('should return selectedEstimateId$ with mock value', () => {
+    const service: QuantityTakeoffDataAccessStateService = TestBed.inject(QuantityTakeoffDataAccessStateService);
+    let result = '';
+    service.selectedEstimateId$.subscribe((id) => (result = id));
+
+    expect(result).toEqual(service.mockEstimateId);
+  });
 });

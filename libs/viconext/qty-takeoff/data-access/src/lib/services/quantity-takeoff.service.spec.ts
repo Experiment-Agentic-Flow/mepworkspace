@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { QuantityTakeoffConfig } from '../config/quantity-takeoff.config';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
@@ -13,6 +13,8 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import * as $ from 'jquery';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
+import { Guid } from 'guid-typescript';
 
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
@@ -159,5 +161,28 @@ describe('QuantityTakeoffService', () => {
     let result = service.getItemTypes();
 
     expect(result.length).toBe(29);
+  });
+
+  it('should make a service call to add takeoff item', () => {
+    const newTakeoffItem = {
+      id: Guid.create().toString(),
+      estimateId: '1',
+      itemDescription: 'item desc',
+      itemType: QuantityTakeoffItemType.manual,
+    } as QuantityTakeoffItem;
+
+    const config = TestBed.inject(QuantityTakeoffConfig);
+    config.quantityTakeoffURI = 'http://quantityTakeoff.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    service.addTakeoffItem(newTakeoffItem).subscribe();
+
+    const request = httpTestingController.expectOne(
+      `${config.quantityTakeoffURI}/QuantityTakeoffItem`
+    );
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.body).toEqual(newTakeoffItem);
   });
 });
