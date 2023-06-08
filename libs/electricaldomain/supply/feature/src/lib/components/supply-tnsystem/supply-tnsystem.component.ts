@@ -1,6 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { TnEarthingSettings, TnEarthingSettingsOptions, TnEarthingSupply, SelectionOptions,  SelectionOption, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { TnEarthingSettings, TnEarthingSettingsOptions, TnEarthingSupply, SelectionOption, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, setTnEarthingSettings, calcFaultLevelByTnSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
@@ -26,10 +26,12 @@ export class SupplyTnsystemComponent implements OnInit {
   isCableLengthZero: boolean;
 
   ngOnInit(): void {
-    if(!this.tnEarthingSettingsOptions!.earthingSupply.availableOptions.some(opt => opt.available && opt.value == this.tnEarthingSettings!.earthingSupply)){
+    Promise.resolve().then( () => {
+      if(!this.tnEarthingSettingsOptions!.earthingSupply.availableOptions.some(opt => opt.available && opt.value == this.tnEarthingSettings!.earthingSupply)){
         this.tnEarthingSettings!.earthingSupply = this.phase == Phase.Three ? TnEarthingSupply.ThreePhaseLowVoltageDistributionMain : TnEarthingSupply.SinglePhaseAluminiumCable;
         this.onEarthingSupplyChange();
-    }
+      }
+    })
 
     this.defaultSelections();
     this.checkCableLengthIsZero();

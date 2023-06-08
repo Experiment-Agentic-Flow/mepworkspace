@@ -47,11 +47,11 @@
 </div>
 <ng-template #SinglePhaseTn>
     <div>
-<div class="row">
-    <div class="col">
-        <label>Service Cable:</label>
-    </div>
-</div>
+        <div class="row">
+            <div class="col">
+                <label>Service Cable:</label>
+            </div>
+        </div>
         <div class="row">
             <div class="col">
                 <label class="textrightalign">Type</label>
@@ -67,18 +67,20 @@
         </div>
         <div class="row">
             <div class="col">
-                    <label class="textrightalign">Length</label>
+                <label class="textrightalign">Length</label>
             </div>
             <div class="col">
-                    <select id='cblLen' name='cableLength' [(ngModel)]="tnEarthingSettings!.cableLength" (change)="onUpdateCableLength()">
-                        <option *ngFor="let item of tnEarthingSettingsOptions!.cableLength.availableOptions" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.cableLength">
-                            {{item.displayValue}}
-                        </option>    
-                    </select>
+                <select id='cblLen' name='cableLength' [(ngModel)]="tnEarthingSettings!.cableLength" (change)="onUpdateCableLength()">
+                    <option *ngFor="let item of tnEarthingSettingsOptions!.cableLength.availableOptions" [ngValue]="item.value" [selected]="item.value == tnEarthingSettings!.cableLength">
+                        {{item.displayValue}}
+                    </option>    
+                </select>
             </div>
         </div>
     </div>
-    <label>NOTE: Calculated values are only valid for supplies up to 100A.</label>
+    <div>
+        <label>NOTE: Calculated values are only valid for supplies up to 100A.</label>
+    </div>
 </ng-template>
-<br />
+<br/>
 <button type="button" (click)="calcFaultLevelBySupplyParams()" [disabled]="!isApplyFLFromSupplyParams()">Apply</button>
