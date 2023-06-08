@@ -1,62 +1,489 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { take } from 'rxjs/operators';
+import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../../application-services/state.service';
+import { DrawingFileOrFolder, FILE_TYPE, FOLDER_TYPE } from '../../models/drawing-file-or-folder';
 import { AddDrawingsComponent } from './add-drawings.component';
+import { TreeViewFoldersComponent } from './tree-view-folders.component';
 
 describe('AddDrawingsComponent', () => {
   let component: AddDrawingsComponent;
   let fixture: ComponentFixture<AddDrawingsComponent>;
   let stateService: StateService;
+  let drawingsFacade: DrawingsFacade;
+  let drawingsService: DrawingsService;
+
+  const project_root_Id = 'project_root_Id';
 
   beforeEach(async () => {
+    drawingsFacade = MockService(DrawingsFacade);
+    spyOnAllFunctions(drawingsFacade);
+
+    drawingsService = MockService(DrawingsService, {});
+    spyOnAllFunctions(drawingsService);
+    (drawingsService.downloadTrimbleConnectFile as jasmine.Spy).and.returnValue(Promise.resolve({} as Blob));
+
     stateService = MockService(StateService, {
-      selectedEstimate$: EMPTY,
+      selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
+      selectedProject$: of({
+        id: 'selected_project_Id',
+        name: 'selected_project_name',
+        rootId: project_root_Id,
+      } as ProjectResponse),
+      filesAndFolders$: EMPTY,
+      getFilesAndFolders: () => {},
     });
     spyOnAllFunctions(stateService);
 
+    spyOn(console, 'log');
+
     await TestBed.configureTestingModule({
-      declarations: [AddDrawingsComponent],
+      declarations: [AddDrawingsComponent, MockComponent(TreeViewFoldersComponent)],
       imports: [TranslocoTestingModule, DxPopupModule],
-      providers: [{ provide: StateService, useValue: stateService }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: DrawingsService, useValue: drawingsService },
+        { provide: StateService, useValue: stateService },
+      ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(AddDrawingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+
+    spyOn(component.close, 'emit');
+  }
 
   it('should create', () => {
+    createComponent();
     expect(component).toBeTruthy();
   });
 
   it('should take the estimate name', () => {
     stateService.selectedEstimate$ = of({ name: 'AddDrawingEstimate' } as Estimate);
 
-    fixture = TestBed.createComponent(AddDrawingsComponent);
-    component = fixture.componentInstance;
+    createComponent();
 
     expect(component.selectedEstimateName).toEqual('AddDrawingEstimate');
   });
 
+  describe('drawingsFilesOrFolders$', () => {
+    it('should not include folders which do not contain files', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: undefined, // should discard root project id
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_2_Id',
+            name: 'File_2.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+        ] as DrawingFileOrFolder[]);
+        done();
+      });
+    });
+
+    it('should not include files with unsupported extension', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.jpg', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.tiff', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_4_Id', nm: 'File_4.tif', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_5_Id', nm: 'File_5.png', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_6_Id', nm: 'File_6.jpg', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+        { id: 'File_7_Id', nm: 'File_7.svg', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: undefined, // should discard root project id
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_3_Id',
+            name: 'File_3.tiff',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_4_Id',
+            name: 'File_4.tif',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_5_Id',
+            name: 'File_5.png',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+        ] as DrawingFileOrFolder[]);
+        done();
+      });
+    });
+  });
+
+  describe('activeFiles$', () => {
+    it('should show only the files from the active folder', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      // selecting file to later assert selected value
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+        icon: './assets/shared/images/folder-closed.svg',
+      } as DrawingFileOrFolder);
+
+      component.activeFiles$.pipe(take(1)).subscribe((activeFiles) => {
+        expect(activeFiles).toEqual([
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: true,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_2_Id',
+            name: 'File_2.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+        ]);
+        done();
+      });
+    });
+  });
+
+  describe('allActiveFilesSelected$', () => {
+    it('should emit true if all the files from the active folder are selected', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+      component.onFileSelectionChanged({
+        id: 'File_2_Id',
+        name: 'File_2.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+
+      component.allActiveFilesSelected$.pipe(take(1)).subscribe((allActiveFilesSelected) => {
+        expect(allActiveFilesSelected).toEqual(true);
+        done();
+      });
+    });
+
+    it('should emit false if only some of the files from the active folder are selected', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+
+      component.allActiveFilesSelected$.pipe(take(1)).subscribe((allActiveFilesSelected) => {
+        expect(allActiveFilesSelected).toEqual(false);
+        done();
+      });
+    });
+  });
+
+  describe('activateFolder', () => {
+    it('should activate the folder', (done) => {
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+
+      component.activeFolderId$.pipe(take(1)).subscribe((activeFolderId) => {
+        expect(activeFolderId).toEqual('Folder_1_Id');
+        done();
+      });
+    });
+  });
+
+  describe('onFileSelectionChanged', () => {
+    it(`should select if not already selected`, (done) => {
+      createComponent();
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+      component.onFileSelectionChanged({
+        id: 'File_2_Id',
+        name: 'File_2.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_1_Id', 'File_2_Id']);
+        done();
+      });
+    });
+
+    it(`should deselect if already selected`, (done) => {
+      createComponent();
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+      component.onFileSelectionChanged({
+        id: 'File_2_Id',
+        name: 'File_2.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: true,
+      } as DrawingFileOrFolder);
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_1_Id']);
+        done();
+      });
+    });
+  });
+
+  describe('onFolderSelectionChanged', () => {
+    it(`should select all the files from the folder and from the subfolders if folder was not selected before`, (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+        { id: 'Folder_3_Id', nm: 'Folder_3', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_4_Id', nm: 'File_4.pdf', pid: 'Folder_3_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      // selecting one file before to verify that this will not appear twice in selectedFileIds$
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+
+      component.onFolderSelectionChanged({
+        id: 'Folder_3_Id',
+        name: 'Folder_3',
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: true,
+        icon: './assets/shared/images/folder-closed.svg',
+      });
+      component.onFolderSelectionChanged({
+        id: 'Folder_1_Id',
+        name: 'Folder_1',
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: true,
+        icon: './assets/shared/images/folder-closed.svg',
+      });
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_1_Id', 'File_4_Id', 'File_2_Id', 'File_3_Id']);
+        done();
+      });
+    });
+
+    it(`should deselect all the files from the folder and from the subfolders if folder was selected before`, (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+        { id: 'Folder_3_Id', nm: 'Folder_3', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_4_Id', nm: 'File_4.pdf', pid: 'Folder_3_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.onFolderSelectionChanged({
+        id: 'Folder_3_Id',
+        name: 'Folder_3',
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: true,
+        icon: './assets/shared/images/folder-closed.svg',
+      });
+      component.onFolderSelectionChanged({
+        id: 'Folder_1_Id',
+        name: 'Folder_1',
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: false,
+        icon: './assets/shared/images/folder-closed.svg',
+      });
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_4_Id']);
+        done();
+      });
+    });
+  });
+
+  describe('toggleActiveFilesSelection', () => {
+    it('should select all the files from the active folder if not all files are selected', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      component.toggleActiveFilesSelection();
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_1_Id', 'File_2_Id']);
+        done();
+      });
+    });
+
+    it('should deselect all the files from the active folder if all files are selected', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      component.toggleActiveFilesSelection();
+      component.toggleActiveFilesSelection();
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual([]);
+        done();
+      });
+    });
+  });
+
   describe('cancelAddDrawingsModal', () => {
     it('should close the Add Drawings modal', () => {
-      const emit = spyOn(component.close, 'emit');
-
+      createComponent();
       component.cancelAddDrawingsModal();
 
-      expect(component.activeTabId).toEqual('addFromFileId');
-      expect(emit).toHaveBeenCalled();
+      expect(component.activeTabId).toEqual(component.addFromFileTabId);
+      expect(component.close.emit).toHaveBeenCalled();
     });
   });
 
   describe('onTabChange', () => {
     it('should change the tab', () => {
+      createComponent();
+
       component.activeTabId = 'tab1';
       const event = { detail: 'tab2' };
 
@@ -64,5 +491,150 @@ describe('AddDrawingsComponent', () => {
 
       expect(component.activeTabId).toEqual('tab2');
     });
+  });
+
+  describe('addDrawings()', () => {
+    it('should download file from Trimble Connect and upload it to S3', fakeAsync(() => {
+      const filesAndFolders: FSObject[] = [
+        {
+          id: 'folder_root_Id',
+          nm: 'folder_root_name',
+          pid: project_root_Id,
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'folder_Id',
+          nm: 'folder_name',
+          pid: 'folder_root_Id',
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'sub_folder_Id',
+          nm: 'sub_folder_name',
+          pid: 'folder_Id',
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'file_Id_1',
+          nm: 'file_name_1.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
+        },
+        {
+          id: 'file_Id_2',
+          nm: 'file_name_2.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
+        },
+        {
+          id: 'file_Id_3',
+          nm: 'file_name_3.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
+        },
+      ];
+
+      stateService.filesAndFolders$ = of(filesAndFolders);
+
+      createComponent();
+
+      component.onFolderSelectionChanged({ id: 'sub_folder_Id', selected: true } as DrawingFileOrFolder);
+      component.addDrawings();
+
+      expect(component.close.emit).toHaveBeenCalledTimes(1);
+
+      let selectedFileIds = [];
+      component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
+        selectedFileIds = selFileIds;
+      });
+
+      flush();
+
+      expect(selectedFileIds).toEqual(['file_Id_1', 'file_Id_2', 'file_Id_3']);
+
+      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledTimes(3);
+      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_1');
+      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_2');
+      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_3');
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
+        [
+          { blob: {} as Blob, fileName: 'file_name_1.pdf' },
+          { blob: {} as Blob, fileName: 'file_name_2.pdf' },
+          { blob: {} as Blob, fileName: 'file_name_3.pdf' },
+        ],
+        'selected_estimate_Id'
+      );
+      expect(console.log).not.toHaveBeenCalled();
+    }));
+
+    it('should not upload files to S3 if fails download of files from Trimble Connect', fakeAsync(() => {
+      (drawingsService.downloadTrimbleConnectFile as jasmine.Spy).and.returnValue(Promise.reject('error'));
+
+      const filesAndFolders: FSObject[] = [
+        {
+          id: 'folder_root_Id',
+          nm: 'folder_root_name',
+          pid: project_root_Id,
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'folder_Id',
+          nm: 'folder_name',
+          pid: 'folder_root_Id',
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'sub_folder_Id',
+          nm: 'sub_folder_name',
+          pid: 'folder_Id',
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'file_Id_1',
+          nm: 'file_name_1.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
+        },
+        {
+          id: 'file_Id_2',
+          nm: 'file_name_2.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
+        },
+        {
+          id: 'file_Id_3',
+          nm: 'file_name_3.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
+        },
+      ];
+
+      stateService.filesAndFolders$ = of(filesAndFolders);
+
+      createComponent();
+
+      component.onFolderSelectionChanged({ id: 'sub_folder_Id', selected: true } as DrawingFileOrFolder);
+      component.addDrawings();
+
+      expect(component.close.emit).toHaveBeenCalledTimes(1);
+
+      let selectedFileIds = [];
+      component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
+        selectedFileIds = selFileIds;
+      });
+
+      flush();
+
+      expect(selectedFileIds).toEqual(['file_Id_1', 'file_Id_2', 'file_Id_3']);
+
+      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledTimes(3);
+      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_1');
+      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_2');
+      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_3');
+
+      expect(drawingsFacade.uploadDrawings).not.toHaveBeenCalled();
+      expect(console.log).toHaveBeenCalledOnceWith('error');
+    }));
   });
 });

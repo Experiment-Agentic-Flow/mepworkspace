@@ -99,7 +99,21 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
     selectedShopId: updatedValue.selectedShopId,
-  }))
+  })),
+  on(hvacStandardsActions.createPressureClassSuccess, (state, action) => ({
+    ...state,
+    standards: state.standards.map((standard) => {
+      if (standard.standardId === action.payload.standardId) {
+        return {
+          ...standard,
+          pressureClasses: [...standard.pressureClasses, {name: action.payload.name, pressureClassId: action.payload.pressureClassId}],
+        };
+      }
+      return standard;
+    }),
+    selectedPressureClassId: action.payload.pressureClassId,
+    selectedStandardId: null
+  })),
 );
 
 export function reducer(state: HvacStandardsState | undefined, action: Action) {

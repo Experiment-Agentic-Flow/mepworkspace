@@ -72,10 +72,11 @@ export class IdentityService {
     this.userService.getUserProfile(environment.appId, res.uuid).subscribe(
       (user: UserViewModel) => {
         this.stateService.setCurrentUser(user);
-        this.incrementLoginCountAndDateForUser(user);
-        this.licenseCheck();
-        this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
-        this.stateService.effectiveChildCustomer, true);
+        if(this.licenseCheck()){
+          this.incrementLoginCountAndDateForUser(user);
+          this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
+          this.stateService.effectiveChildCustomer, true);
+        }
       },
       async (error) => {
         switch (error.status) {
@@ -92,6 +93,9 @@ export class IdentityService {
   }
 
   public async addCustomerIdClaims(parentCustomer: CustomerModel, childCustomer: CustomerModel, login = false){
+    if(this.stateService.currentUser.customerId === -1){
+      this.logout();
+    }
     const claims = [
       {
         type: ClaimType.parentCustomerId,
@@ -170,9 +174,10 @@ export class IdentityService {
   public handleUserNotFound(response: AuthExchangeResponseModel): void {
     this.createNewUser(response).subscribe((newUser: UserViewModel) => {
       this.stateService.setCurrentUser(newUser);
-      this.licenseCheck();
-      this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
-        this.stateService.effectiveChildCustomer, true);
+      if(this.licenseCheck()){
+        this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
+          this.stateService.effectiveChildCustomer, true);
+      }
     },
       async (error) => {
         this.licenseCheck();
@@ -244,15 +249,18 @@ export class IdentityService {
     this.navigate(`${environment.tidUrl}/oauth/logout?${idTokenHint}post_logout_redirect_uri=${environment.postLogoutRedirectUri}`);
   }
 
-  public licenseCheck(){
+  public licenseCheck(): boolean{
     if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.distributor.toLowerCase()){
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.distributor);
       this.logout();
+      return false;
     }
     if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
       this.logout();
+      return false;
     }
+    return true;
   }
 
   public navigateToRedirectUrl() {
