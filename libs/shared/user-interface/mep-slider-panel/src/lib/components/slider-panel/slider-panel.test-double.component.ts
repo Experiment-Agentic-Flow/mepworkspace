@@ -1,4 +1,5 @@
-import { Component, ContentChild, EventEmitter, Input, Output, TemplateRef } from '@angular/core';
+import { Component, ContentChild, EventEmitter, forwardRef, Input, Output, TemplateRef } from '@angular/core';
+import { SliderPanelComponent } from './slider-panel.component';
 @Component({
   selector: 'mep-slider-panel',
   template: ` <ng-container>
@@ -7,6 +8,12 @@ import { Component, ContentChild, EventEmitter, Input, Output, TemplateRef } fro
     <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
     <ng-template [ngTemplateOutlet]="panelFooter"></ng-template>
   </ng-container>`,
+  providers: [
+    // This is provided for convenience so that unit tests that directly refer to or inject SliderPanelComponent
+    // can do so and still get the double component instance; for example tests that use:
+    // fixture.debugElement.query(By.directive(SliderPanelComponent)).injector.get(SliderPanelComponent);
+    { provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelTestDoubleComponent) }
+  ],
 })
 export class SliderPanelTestDoubleComponent {
   @ContentChild('additionalButtonTemplate') public additionalButtonTemplate: TemplateRef<any>;
@@ -19,7 +26,7 @@ export class SliderPanelTestDoubleComponent {
 
   @Input() grayBackground: boolean = false;
   @Input() canTrapFocus: boolean = false;
-  @Input() slideDirection: string = 'right';
+  @Input('direction') slideDirection: string = 'right';
   @Input() panelWidth: string = '300';
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;

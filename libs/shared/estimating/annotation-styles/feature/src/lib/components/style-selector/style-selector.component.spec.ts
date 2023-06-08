@@ -21,8 +21,8 @@ describe('StyleSelectorComponent', () => {
 
   beforeEach(async () => {
     stylesFacade = MockService(StylesFacade, {
-      companyStyles$: of(),
-      jobStyles$: of(),
+      companyStyles$: EMPTY,
+      jobStyles$: EMPTY,
     });
 
     const stateService = MockService(StateService, {

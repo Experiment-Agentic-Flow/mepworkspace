@@ -21,23 +21,11 @@ import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import {
+  SliderPanelComponent,
+  SliderPanelTestDoubleComponent,
+} from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { Guid } from 'guid-typescript';
-
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
 
 describe('TakeoffAssemblyItemSearchComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -75,7 +63,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         TakeoffAssemblyItemSearchComponent,
-        SliderPanelMockComponent,
+        SliderPanelTestDoubleComponent,
         MockComponent(TakeoffToolbarComponent),
         MockComponent(ContentSearchComponent),
         MockComponent(CustomItemGridComponent),
@@ -116,10 +104,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       sliderPanelComponent = fixture.debugElement
         .query(By.directive(SliderPanelComponent))
         .injector.get(SliderPanelComponent);
-    });
-
-    it('should open slider panel from bottom', () => {
-      expect(sliderPanelComponent.slideDirection).toEqual('bottom');
     });
 
     it('should open slider panel from bottom', () => {
