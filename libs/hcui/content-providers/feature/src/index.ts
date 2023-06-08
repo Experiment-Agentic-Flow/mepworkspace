@@ -13,4 +13,5 @@ export * from './lib/providers/topaz/assemblies-content-provider';
 export * from './lib/providers/topaz/hvac-rectangular-content-provider';
 export * from './lib/providers/topaz/hvac-round-content-provider';
 export * from './lib/application-services/state.service';
-export * from './lib/providers/assembly-library/assembly-library-content-provider';
+export * from './lib/providers/workbench-assemblies/workbench-assemblies-electrical-content-provider';
+export * from './lib/providers/workbench-assemblies/workbench-assemblies-mechanical-content-provider';

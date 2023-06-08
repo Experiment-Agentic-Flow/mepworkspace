@@ -6,16 +6,20 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { MockModule, MockService, MockComponent } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
-import { Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { OverlaySettingsComponent } from './overlay-settings.component';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CompareDrawingsComponent } from '../../containers/compare-drawings/compare-drawings.component';
+import { StateService } from '../../application-services/state.service';
+import { By } from '@angular/platform-browser';
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;
   let fixture: ComponentFixture<OverlaySettingsComponent>;
   let savedOverlaysService;
   let canvasManager: CanvasManager;
+  let stateServiceMock: StateService;
 
   beforeEach(async () => {
     MockModule(ColorPickerModule),
@@ -23,6 +27,10 @@ describe('OverlaySettingsComponent', () => {
     savedOverlaysService = {
       notifyOverlayClosed$: new Subject(),
     };
+
+    stateServiceMock = MockService(StateService,{
+      featureOverlaySettings$: of(false),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -42,6 +50,7 @@ describe('OverlaySettingsComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: StateService, useFactory: () => stateServiceMock },
       ],
     }).compileComponents();
   });
@@ -165,6 +174,40 @@ describe('OverlaySettingsComponent', () => {
         expect(component.overlayImageToggle.option).toHaveBeenCalledWith('value', false);
         expect(component.activeImageToggle.option).toHaveBeenCalledWith('value', false);
       });
+    });
+  });
+
+  describe('featureOverlaySettings$', () => {
+    it('should set the value showColorAndTransparency to the value emitted', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureOverlaySettings$ = of(true);
+      
+      const fixture = TestBed.createComponent(OverlaySettingsComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.showColorAndTransparency).toBe(true);
+    });
+
+    it('should show the colour and transparency controls if featureOverlaySettings is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureOverlaySettings$ = of(true);
+
+      const fixture = TestBed.createComponent(OverlaySettingsComponent);
+      fixture.detectChanges();
+      const colorAndTransparencyContainer = fixture.debugElement.query(By.css('#colorAndTransparencyContainer'));
+
+      expect(colorAndTransparencyContainer).toBeTruthy();
+    });
+
+    it('should hide the colour and transparency controls if featureOverlaySettings is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureOverlaySettings$ = of(false);
+
+      const fixture = TestBed.createComponent(OverlaySettingsComponent);
+      fixture.detectChanges();
+      const colorAndTransparencyContainer = fixture.debugElement.query(By.css('#colorAndTransparencyContainer'));
+
+      expect(colorAndTransparencyContainer).toBeFalsy();
     });
   });
 

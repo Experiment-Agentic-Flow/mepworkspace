@@ -39,6 +39,15 @@
       }
     },
     "pressureClass": {
+      "createPressureClassError": "Failed to create pressure class.",
+      "deletePressureClassError": "Failed to delete pressure class.",
+      "editPressureClassError": "Failed to edit pressure class.",
+      "pressureDialog": {
+        "pressureName": "Pressure Name",
+        "duplicateNameMessage": "Pressure name must be unique",
+        "createPressure": "Add a Pressure",
+        "editPressure": "Edit Pressure"
+      },
       "rectangular": {
         "label": "Dimension",
         "description": "If dimension (dim) value is not shown in the table, then the next greater dimension value is applied."
@@ -50,6 +59,7 @@
       "gauge": "Gauge"
     },
     "shapes": {
+      "label": "Select a Shape",
       "rectangular": "Rectangular",
       "round": "Round",
       "oval": "Oval"

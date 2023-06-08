@@ -84,6 +84,7 @@ describe('GraphicalTakeoffComponent', () => {
       featureLinkUnlinkAnnotation$: of(false),
       isLinkedSuccessfully$: of(false),
       selectedAnnotationGroup$: of(<any>{}),
+      linkErrorInformation$: of(),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -2006,21 +2007,27 @@ describe('GraphicalTakeoffComponent', () => {
     it('should show the spinner', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.isSpinnerVisible = false;
 
       component.onToggleSpinner(true);
+      fixture.detectChanges();
 
-      expect(component.isSpinnerVisible).toBe(true);
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
     });
 
     it('should hide the spinner', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
 
       component.onToggleSpinner(false);
+      fixture.detectChanges();
 
-      expect(component.isSpinnerVisible).toBe(false);
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
     });
   });
 
@@ -2391,7 +2398,6 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
 
       component.selectedLineItemId = 'estimateLineItemId';
-      component.isSpinnerVisible = false;
       fixture.detectChanges();
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
@@ -2405,21 +2411,36 @@ describe('GraphicalTakeoffComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
     });
 
-    it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ are true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureLinkUnlinkAnnotation$ = of(true);
-      stateService.isLinkedSuccessfully$ = of(true);
+    [
+      {
+        isLinkedSuccessfully: true,
+        linkErrorInformation: undefined
+      },
+      {
+        isLinkedSuccessfully: false,
+        linkErrorInformation: { errorMessage: 'error'}
+      },
+      {
+        isLinkedSuccessfully: undefined,
+        linkErrorInformation: { errorMessage: 'error'}
+      }
+    ].forEach((testCase) => {
+      it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ or linkErrorInformation$', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureLinkUnlinkAnnotation$ = of(true);
+        stateService.isLinkedSuccessfully$ = of(testCase.isLinkedSuccessfully);
+        stateService.linkErrorInformation$ = of(testCase.linkErrorInformation);
 
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
-      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
-      fixture.detectChanges();
+        fixture.detectChanges();
 
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-      expect(spinner.mepSpinner).toEqual(false);
-      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+        const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+        expect(spinner.mepSpinner).toEqual(false);
+        expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+      });
     });
 
     it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
@@ -2614,7 +2635,6 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
 
     const component = fixture.componentInstance;
-    component.isSpinnerVisible = true;
     const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
     fixture.detectChanges();

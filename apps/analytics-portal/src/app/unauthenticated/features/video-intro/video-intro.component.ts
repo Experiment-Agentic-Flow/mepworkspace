@@ -20,6 +20,8 @@ import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { PublicService } from '../../../../../src/app/services/public.service';
+import { LogoutReasons } from '../../../home/models/logout-reasons';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-unauthenticated',
@@ -37,10 +39,20 @@ export class VideoIntroComponent implements OnInit, OnDestroy {
     private renderer2: Renderer2,
     public router: Router,
     public publicService: PublicService,
+    public toastService: ToastService,
     @Inject(DOCUMENT) private document: Document
   ) { }
 
   ngOnInit() {
+    if(sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.userNotFound) {
+      // eslint-disable-next-line max-len
+      this.toastService.error('Your account has not been fully set up yet. Please contact your account manager for help setting up your account.');
+    }
+    if(sessionStorage.getItem(LogoutReasons.logoutReason) === LogoutReasons.distributor) {
+      // eslint-disable-next-line max-len
+      this.toastService.error('Distributor users are not currently supported.');
+    }
+
     const vidyardImport = this.renderer2.createElement('script');
     vidyardImport.type = `text/javascript`;
     vidyardImport.src = 'https://play.vidyard.com/embed/v4.js';

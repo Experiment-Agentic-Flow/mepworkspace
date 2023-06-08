@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Interactions;
 using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
@@ -27,8 +26,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
+    private By _byFreehandHighlighterButton = By.Id("canvasFreeHandHighlighter");
     private By _byNoteAnnotationButton = By.Id("canvasToolNote");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
+    private By _byLineHighligherButton = By.Id("canvasHighlighterLine");
     private By _byLinkedView = By.Id("canvasLinkedView");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
     private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
@@ -67,6 +68,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
         case "Dimension":
           ActionsHelper.Click(_byDimensionToolButton);
+          break;
+
+        case "FreehandHighlighter":
+          ActionsHelper.Click(_byFreehandHighlighterButton);
+          break;
+
+        case "LineHighlighter":
+          ActionsHelper.Click(_byLineHighligherButton);
           break;
 
         case "LinkedView":
