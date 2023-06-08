@@ -40,6 +40,7 @@
     },
     "pressureClass": {
       "createPressureClassError": "Failed to create pressure class.",
+      "deletePressureClassError": "Failed to delete pressure class.",
       "addPressureDialog": {
         "pressureName": "Pressure Name",
         "duplicateNameMessage": "Pressure name must be unique",

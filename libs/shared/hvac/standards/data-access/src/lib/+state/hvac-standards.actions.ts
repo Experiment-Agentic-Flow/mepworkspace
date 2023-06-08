@@ -155,3 +155,14 @@ export const createPressureClassFailure = createAction(
   '[HvacStandards] Create Pressure Failure',
   props<{ payload: any }>()
 );
+export const deletePressureClass = createAction(
+  '[HvacStandards] Delete Pressure Class',
+  props<{ pressureClassId: string }>()
+);
+export const deletePressureClassSuccess = createAction(
+  '[HvacStandards] Delete Pressure Class Success',
+  props<{ pressureClassId: string }>()
+);
+export const deletePressureClassFailure = createAction(
+  '[HvacStandards] Delete Pressure Class Failure'
+);

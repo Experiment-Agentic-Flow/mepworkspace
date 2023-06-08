@@ -282,7 +282,7 @@ describe('ManageDialogHandler', () => {
 
       manageDialogHandler.createPressure(pressureClassName);
 
-      expect(hvacFacade.createPressure).toHaveBeenCalledWith(request);
+      expect(hvacFacade.createPressureClass).toHaveBeenCalledWith(request);
     });
   });
 

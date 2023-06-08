@@ -236,6 +236,21 @@ describe('HvacShopDataService', () => {
     }));
   });
 
+  describe('deletePressureClass', () => {
+    it('should delete a pressure class', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
+      const emissions = [];
+      service.deletePressureClass(pressureClassId).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(pressureClassId);
+    }));
+  });
+
   describe('getAllMetals', () => {
     it('should get all metals', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);

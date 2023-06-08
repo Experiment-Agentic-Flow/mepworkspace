@@ -320,6 +320,24 @@ export class HvacShopDataService {
     );
   }
 
+  deletePressureClass(pressureClassId: string): Observable<string> {
+    this.debugLogger('deletePressureClass start', arguments);
+    //return this.httpClient.delete<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`);
+
+    this.pressureClasses = this.pressureClasses.filter(pressure => pressure.pressureClassId !== pressureClassId);
+    this.standards.forEach(standard => {
+      standard.pressureClasses = standard.pressureClasses.filter(pressure => pressure.pressureClassId !== pressureClassId);
+    });
+
+    return of(pressureClassId).pipe(
+      delay(1500),
+      concatMap(pressureClass => {
+        this.debugLogger('PressureClass deleted:', pressureClass);
+        return of(pressureClass);
+      })
+    );
+  }
+
   // adding this so that it can be deleted and all logging will fail, making cleanup easier
   private debugLogger(action: string, params?): void {
     // TODO remove logging
