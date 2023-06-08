@@ -218,7 +218,7 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
-    expect(component.navbarDisabled).toEqual(false);
+    expect(component.navbarDisabled).toEqual(true);
     expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(1);
   });
 
@@ -247,7 +247,7 @@ describe('ContentBrowserShellComponent', () => {
     expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('edit');
     expect(component.trimbleIdForEdit).toEqual(trimbleIdMock);
-    expect(component.navbarDisabled).toEqual(false);
+    expect(component.navbarDisabled).toEqual(true);
     expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(0);
   });
 
@@ -648,6 +648,21 @@ describe('ContentBrowserShellComponent', () => {
       component.beforeUnloadHandler();
 
       expect(spy).toHaveBeenCalledTimes(args.expectedCallTimes);
+    });
+  });
+
+  [
+    { preselectedProductType: 'some', isEditMode: false, expectedNavBarDis: true },
+    { preselectedProductType: '', isEditMode: false, expectedNavBarDis: false },
+    { preselectedProductType: '', isEditMode: true, expectedNavBarDis: true },
+  ].forEach((args) => {
+    it('init when layout is changing', () => {
+      spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(args.preselectedProductType);
+      spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(args.isEditMode);
+
+      (component as any).initwhenLayoutIsChanging();
+
+      expect(component.navbarDisabled).toBe(args.expectedNavBarDis);
     });
   });
 });
