@@ -114,5 +114,11 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
+    public DateTime CurrentDateTime()
+    {
+      DateTime now = DateTime.Now;
+      return now;
+    }
+
   }
 }

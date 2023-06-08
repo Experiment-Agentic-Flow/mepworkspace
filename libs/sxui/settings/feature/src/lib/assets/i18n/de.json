@@ -61,6 +61,7 @@
     "resetCaption": "Reset will clear all the previous settings.",
     "areYouSureReset": "Are you sure you want to reset it?",
     "national Distributor": "National Distributor",
-    "settingsSavedSuccessfully": "Settings have been saved successfully"
+    "settingsSavedSuccessfully": "Settings have been saved successfully",
+    "select":"Select"
   }
 }

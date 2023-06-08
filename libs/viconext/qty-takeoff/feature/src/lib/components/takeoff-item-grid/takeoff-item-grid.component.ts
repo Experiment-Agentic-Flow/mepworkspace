@@ -227,6 +227,9 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
    * @returns
    */
   private loadColumnsByRowsItemType(rows: QuantityTakeoffItem[]) {
+    //Remove the below filter line once all the item types implementations are done.
+    rows = rows.filter(row => row.itemType === QuantityTakeoffItemType.pipeFitting || row.itemType === QuantityTakeoffItemType.window);
+
     const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))];
     let tempCol = [];
     uniqueItemTypes.forEach((itemType) => {

@@ -147,6 +147,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
+  TruEst_OverlaySettings: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
 }
 
@@ -226,5 +227,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_OrganizeDrawings: false,
   TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
   TruEst_ImproveFinalPricing: false,
+  TruEst_OverlaySettings: false,
   TruEst_DEV_WorkbenchDrilldowns: false,
 };
