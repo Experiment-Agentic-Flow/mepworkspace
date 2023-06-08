@@ -10,6 +10,7 @@ import { BomSheetTemplate, DrawingsSheetTemplate } from '../../../models/estimat
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Bom } from '../../../models/bom.model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
+import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('BomWorksheet', () => {
   beforeEach(() => {
@@ -42,7 +43,14 @@ describe('BomWorksheet', () => {
         createdDate: new Date('20/1/2020'),
         currency: 'USD',
       };
-      const bomData = bomWorksheet.getBomData(pricedItemList, estimate);
+
+      const closeoutState: CloseoutState = <any>{
+        breakdown: {
+          globalFactors: [1]
+        }
+      };
+
+      const bomData = bomWorksheet.getBomData(pricedItemList, closeoutState, estimate);
       const expectedBomData = <any>{
         itemType: 'test',
         size: 'sizeTest',
@@ -56,6 +64,11 @@ describe('BomWorksheet', () => {
   describe('export', () => {
     it('should update BOM worksheet with BOM information', () => {
       const estimate = <any>{ region: 'US', id: '1' };
+      const closeoutState: CloseoutState = <any>{
+        breakdown: {
+          globalFactors: [1]
+        }
+      };
       const bomData: BomSheetTemplate = {
         itemType: {
           values: ['test', 'itemTypeTestValue'],
@@ -119,6 +132,10 @@ describe('BomWorksheet', () => {
           values: ['test', 'totalLaborTestValue'],
           translatedHeader: 'Total Labor',
         },
+        totalFactoredLabor: {
+          values: ['test', 'totalLaborTestValue'],
+          translatedHeader: 'Total Labor',
+        },
       };
       const bomList: Bom[] = [
         {
@@ -171,7 +188,7 @@ describe('BomWorksheet', () => {
 
       spyOn(bomWorksheet, 'getBomData').and.returnValue(bomData);
 
-      bomWorksheet.export(fakeWorkBook, bomList, estimate);
+      bomWorksheet.export(fakeWorkBook, bomList, closeoutState, estimate);
 
 
       expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('BOM')
