@@ -22,6 +22,7 @@ export const environment: IEnvironment = {
     annotationsStylesURI: 'https://dev-migration-services.trimbleplatform.ninja/annotationsstyles',
     drawingsURI: 'https://dev-migration-services.trimbleplatform.ninja/drawings',
     estimateDataURI: 'https://dev-migration-services.trimbleplatform.ninja/estimatedata/estimate',
+    estimateDataURIV2: 'https://dev-migration-services.trimbleplatform.ninja/estimatedata/v2/estimate',
     viewsURI: 'https://dev-migration-services.trimbleplatform.ninja/drawings/view',
   },
 };
