@@ -6,13 +6,13 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   styleUrls: ['./auto-rename-drawings-selection.component.scss'],
 })
 export class AutoRenameDrawingsSelectionComponent {
-  @Output() selectionCancel = new EventEmitter();
+  @Output() selectionCancelled = new EventEmitter();
 
   constructor() {}
 
   ngOnInit(): void {}
 
-  onSelectionCancelled() {
-    this.selectionCancel.emit();
+  onCancelButtonClicked() {
+    this.selectionCancelled.emit();
   }
 }

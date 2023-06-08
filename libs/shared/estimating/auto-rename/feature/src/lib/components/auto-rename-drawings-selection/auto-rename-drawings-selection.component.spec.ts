@@ -22,14 +22,14 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit selectionCancel when the cancel button is pressed', () => {
+  it('should emit selectionCancelled when the cancel button is pressed', () => {
     const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.selectionCancel, 'emit');
-    component.onSelectionCancelled();
+    spyOn(component.selectionCancelled, 'emit');
+    component.onCancelButtonClicked();
 
-    expect(component.selectionCancel.emit).toHaveBeenCalled();
+    expect(component.selectionCancelled.emit).toHaveBeenCalled();
   });
 });

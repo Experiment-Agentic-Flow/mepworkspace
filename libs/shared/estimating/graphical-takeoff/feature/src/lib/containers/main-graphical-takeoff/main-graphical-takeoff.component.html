@@ -319,13 +319,13 @@
       [hideOnOutsideClick]="false"
       [showCloseButton]="false"
       [(visible)]="isAutoRenameSelectDrawingsVisible"
-      (onHidden)="cancelAutoRenameDrawingSelectionDialog()"
+      (onHidden)="onDrawingAutoRenameCancelSelectionDialog()"
       [wrapperAttr]="{
         id: 'drawingAutoRenameSelectDrawingsItemDialog',
         class: 'drawing-auto-rename-dialog graphical-takeoff-dialog'
       }"
     >
-      <mep-auto-rename-drawings-selection (selectionCancel)="cancelAutoRenameDrawingSelectionDialog()">
+      <mep-auto-rename-drawings-selection (selectionCancelled)="onDrawingAutoRenameCancelSelectionDialog()">
       </mep-auto-rename-drawings-selection>
     </dx-popup>
   </div>
@@ -374,8 +374,8 @@
 
 <mep-drawing-auto-rename-side-panel
   [isOpen]="showAutoRenameDrawing"
-  (drawingAutoRenamePanelCancelled)="onDrawingAutoRenamePanelCancelled()"
-  (drawingAutoRenameOpenSelectionDialog)="openAutoRenameDrawingSelectionDialog()"
+  (cancelClicked)="onDrawingAutoRenamePanelCancelled()"
+  (continueClicked)="onDrawingAutoRenamePanelContinue()"
 >
 </mep-drawing-auto-rename-side-panel>
 
