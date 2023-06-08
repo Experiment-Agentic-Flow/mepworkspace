@@ -232,6 +232,12 @@
     <Compile Update="TestData\UnlinkedLength\MultiPage\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\UnlinkedLength\ScaleChange\Imperial.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\UnlinkedLength\ScaleChange\Metric.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\UnlinkedLength\Split\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -508,6 +514,12 @@
     <None Update="TestData\UnlinkedLength\MultiPage\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\UnlinkedLength\ScaleChange\Imperial.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\UnlinkedLength\ScaleChange\Metric.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\UnlinkedLength\Split\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -581,6 +593,7 @@
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\CopyPaste\" />
     <Folder Include="Features\Annotations\UnlinkedLength\Isometric\" />
+    <Folder Include="Features\Annotations\UnlinkedLength\ScaleChange\" />
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
     <Folder Include="Features\CanvasDrawingsList\" />
