@@ -45,4 +45,16 @@ describe('TakeoffContainerComponent', () => {
     component.onDragEnd({ sizes: [35, 65] });
     expect(localStorageSpy).toHaveBeenCalledOnceWith(component.splitSizeStorageKey, 65);
   });
+
+  it('should collapse bottom panel on side panel open', () => {
+    component.onPanelStateChange(true);
+    expect(component.isSplitDisabled).toBeTrue();
+    expect(component.isBottomPanelOpen).toBeFalse();
+  });
+
+  it('should expand bottom panel on side panel close', () => {
+    component.onPanelStateChange(false);
+    expect(component.isSplitDisabled).toBeFalse();
+    expect(component.isBottomPanelOpen).toBeTrue();
+  });
 });
