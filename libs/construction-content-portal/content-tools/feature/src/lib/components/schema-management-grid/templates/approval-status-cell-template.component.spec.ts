@@ -56,12 +56,15 @@ describe('ApprovalStatusCellTemplateComponent', () => {
     const cases = [
       {
         data: { approvalStatus: 'Approved' },
+        expected: 'Not Approved',
       },
       {
         data: { approvalStatus: 'Not Approved' },
+        expected: 'Approved',
       },
       {
         data: { approvalStatus: 'Pending Approval' },
+        expected: 'Pending Approval',
       },
     ];
     cases.forEach((data) => {
@@ -72,8 +75,8 @@ describe('ApprovalStatusCellTemplateComponent', () => {
 
         spyOn(component, 'approvalStatus').and.callThrough();
         component.approvalStatus(data, data.data.approvalStatus);
-        expect(component.approvalStatus).toHaveBeenCalled();
         expect(spy).toHaveBeenCalled();
+        expect(data.data.approvalStatus).toEqual(data.expected);
       });
     });
   });
