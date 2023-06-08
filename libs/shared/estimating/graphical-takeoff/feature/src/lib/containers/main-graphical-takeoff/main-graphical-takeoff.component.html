@@ -348,7 +348,9 @@
 
 <mep-drawing-auto-rename-side-panel
   [isOpen]="showAutoRenameDrawing"
+  [isDrawingNameSnapshotSelected]="isDrawingNameSnapshotSelected"
   (drawingAutoRenamePanelCancelled)="onDrawingAutoRenamePanelCancelled()"
+  (selectDrawingNameSnapshotArea)="onAutoRenameSelectDrawingNameSnapshot()"
 >
 </mep-drawing-auto-rename-side-panel>
 
@@ -415,6 +417,12 @@
 <mep-snackbar
   *ngIf="snackbarService.linkToEstimatingConfig"
   [config]="snackbarService.linkToEstimatingConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.autoRenameSelectSnapshotConfig"
+  (snackbarCancel)="onAutoRenameSelectSnapshotCancelled()"
+  [config]="snackbarService.autoRenameSelectSnapshotConfig"
 ></mep-snackbar>
 
 <mep-scale-change-notification-pop-up

@@ -2230,6 +2230,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onToolSelected(dummyCanvasCommand);
 
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledTimes(1);
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
@@ -5530,7 +5531,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('AutoRenamePanel', () => {
       it('should toggle the rename drawing form on panel cancelled', () => {
         component.onDrawingAutoRenamePanelCancelled();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it('should show the auto rename snackbar on drawing name snapshot selection', () => {
+        component.onAutoRenameSelectDrawingNameSnapshot();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(true);
+      });
+
+      it('should hide the auto rename snackbar on drawing name snapshot cancellation', () => {
+        component.onAutoRenameSelectSnapshotCancelled();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
       });
     });
   });

@@ -10,5 +10,11 @@
     "edit": "Modifier la sélection",
     "continue": "Continuer",
     "cancel": "Annuler"
+  },
+  "selectSnapshot": {
+    "toast":{
+      "toastContent": "Surligner le nom du dessin que vous souhaitez renommer automatiquement",
+      "cancelButton": "Annuler"
+    }
   }
 }
