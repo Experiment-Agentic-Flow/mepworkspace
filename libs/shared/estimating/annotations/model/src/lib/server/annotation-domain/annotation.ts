@@ -19,7 +19,6 @@ export type Annotation = WorkspaceAnnotation | TakeoffAnnotation | NonTakeoffAnn
 export type WorkspaceAnnotation = RectangularWorkspaceAnnotation | PolygonWorkspaceAnnotation;
 
 export type CountTakeoffAnnotation = ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation;
-
 export type TakeoffAnnotation = AreaTakeoffAnnotation | CountTakeoffAnnotation | LengthTakeoffAnnotation;
 
 export type NonTakeoffAnnotation =
