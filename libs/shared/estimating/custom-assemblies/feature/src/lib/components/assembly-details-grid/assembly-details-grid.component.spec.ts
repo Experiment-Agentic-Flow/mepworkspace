@@ -1,4 +1,4 @@
-import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -13,10 +13,10 @@ import {
   AssemblyItemView,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
-import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
+import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
+import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -479,6 +479,17 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(event.data.quantity.oldValue).toEqual(event.data.quantity.value);
     });
   });
+
+  describe('onEditingStart', () => {
+    it('should call setIsEditingAssemblyItem with true', () => {
+      initComponent();
+
+      component.onEditingStart();
+
+      expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledWith(true);
+    });
+  });
+
   describe('onKeyDown', () => {
     it('should emit a validateAssembly event on KeyDown when the key is Escape', () => {
       initComponent();

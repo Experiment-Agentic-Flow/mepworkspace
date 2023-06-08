@@ -12,7 +12,7 @@
                     <form>
                         <label>Line Fault</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.faultCurrent" name="PhaseFaultLevelFaultCurrent" (change)="onUpdatePhaseFaultLevelFaultCurrent()" 
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevelFaultCurrent" name="PhaseFaultLevelFaultCurrent" (change)="onUpdatePhaseFaultLevelFaultCurrent()" 
                         [ngStyle]="{'background-color': isValidPhaseFaultLevelFaultCurrent ? 'white' : 'pink'}"
                         class='with5pxMarginLeft' />
                         &nbsp;
@@ -23,7 +23,7 @@
                     <form>
                         <label>Ze</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.ze" name="PhaseFaultLevelZe" (change)="onUpdatePhaseFaultLevelZe()" 
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevelZe" name="PhaseFaultLevelZe" (change)="onUpdatePhaseFaultLevelZe()" 
                         [ngStyle]="{'background-color': isValidPhaseFaultLevelZe ? 'white' : 'pink'}"
                         class='with1pxMarginLeft' />
                         &nbsp;
@@ -34,7 +34,7 @@
                     <form>
                         <label>PF</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.powerFactor" name="PhaseFaultLevelPowerFactor" (change)="onUpdatePhaseFaultLevelPowerFactor()" 
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevelPowerFactor" name="PhaseFaultLevelPowerFactor" (change)="onUpdatePhaseFaultLevelPowerFactor()" 
                         [ngStyle]="{'background-color': isValidPhaseFaultLevelPowerFactor ? 'white' : 'pink'}"
                         class='with1pxMarginLeft' />
                     </form>
@@ -48,7 +48,7 @@
                     <form>
                         <label>Re</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.re" name="PhaseFaultLevelRe" (change)="onUpdatePhaseFaultLevelRe()" 
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevelRe" name="PhaseFaultLevelRe" (change)="onUpdatePhaseFaultLevelRe()" 
                         [ngStyle]="{'background-color': isValidPhaseFaultLevelRe ? 'white' : 'pink'}" />
                         &nbsp;
                         <label>Ω</label>
@@ -58,7 +58,7 @@
                     <form>
                         <label>Xe</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.xe" name="PhaseFaultLevelXe" (change)="onUpdatePhaseFaultLevelXe()" 
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevelXe" name="PhaseFaultLevelXe" (change)="onUpdatePhaseFaultLevelXe()" 
                         [ngStyle]="{'background-color': isValidPhaseFaultLevelXe ? 'white' : 'pink'}" />
                         &nbsp;
                         <label>Ω</label>
@@ -86,7 +86,7 @@
                     <form>
                         <label>Earth Fault</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.faultCurrent" name="EarthFaultLevelFaultCurrent" (change)="onUpdateEarthFaultLevelFaultCurrent()" 
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevelFaultCurrent" name="EarthFaultLevelFaultCurrent" (change)="onUpdateEarthFaultLevelFaultCurrent()" 
                         [ngStyle]="{'background-color': isValidEarthFaultLevelFaultCurrent ? 'white' : 'pink'}" />
                         &nbsp;
                         <label>kA</label>
@@ -96,7 +96,7 @@
                     <form>
                         <label>Ze</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.ze" name="EarthFaultLevelZe" (change)="onUpdateEarthFaultLevelZe()" 
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevelZe" name="EarthFaultLevelZe" (change)="onUpdateEarthFaultLevelZe()" 
                         [ngStyle]="{'background-color': isValidEarthFaultLevelZe ? 'white' : 'pink'}"
                         class='with1pxMarginLeft' />
                         &nbsp;
@@ -107,7 +107,7 @@
                     <form>
                         <label>PF</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.powerFactor" name="EarthFaultLevelPowerFactor" (change)="onUpdateEarthFaultLevelPowerFactor()" 
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevelPowerFactor" name="EarthFaultLevelPowerFactor" (change)="onUpdateEarthFaultLevelPowerFactor()" 
                         [ngStyle]="{'background-color': isValidEarthFaultLevelPowerFactor ? 'white' : 'pink'}"
                         class='with1pxMarginLeft' />             
                     </form>
@@ -121,7 +121,7 @@
                     <form>
                         <label>Re</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.re" name="EarthFaultLevelRe" (change)="onUpdateEarthFaultLevelRe()" 
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevelRe" name="EarthFaultLevelRe" (change)="onUpdateEarthFaultLevelRe()" 
                         [ngStyle]="{'background-color': isValidEarthFaultLevelRe ? 'white' : 'pink'}" />
                         &nbsp;
                         <label>Ω</label>
@@ -131,7 +131,7 @@
                     <form>
                         <label>Xe</label>
                         &nbsp;
-                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.xe" name="EarthFaultLevelXe" (change)="onUpdateEarthFaultLevelXe()" 
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevelXe" name="EarthFaultLevelXe" (change)="onUpdateEarthFaultLevelXe()" 
                         [ngStyle]="{'background-color': isValidEarthFaultLevelXe ? 'white' : 'pink'}" />
                         &nbsp;
                         <label>Ω</label>

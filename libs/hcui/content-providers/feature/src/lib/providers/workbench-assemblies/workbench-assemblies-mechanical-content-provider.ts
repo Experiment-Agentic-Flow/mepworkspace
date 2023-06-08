@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
-import { scopeName } from '../../transloco.scope';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { of } from 'rxjs';
+import cloneDeep from 'lodash/cloneDeep';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
   AssemblyType,
@@ -11,54 +10,41 @@ import {
   ContentProvider,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { of, throwError } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
+import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import {
+  WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+  WorkbenchAssembliesProvider,
+} from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import {
   AssemblyLibrarySearchAdapter,
   AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
-export class AssemblyLibraryContentProvider implements ContentProvider {
-  providerKey = Catalog.AssemblyLibrary;
+export class WorkbenchAssembliesMechanicalContentProvider implements ContentProvider {
+  providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
-    private assemblyLibrarySearchAdapter: AssemblyLibrarySearchAdapter,
-    private assemblyLibrarySearchService: AssemblyLibrarySearchService,
-    private translocoService: TranslocoService,
-    private toastService: ToastService
+    private searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
+    private assemblyLibrarySearchService: AssemblyLibrarySearchService
   ) {
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
-        take(1)
-      )
-      .subscribe(() => {
-        this.contentSearchConfig = {
-          providerName: this.translocoService.translate(`${scopeName}.assemblyLibrary.providerName`),
-          providerKey: this.providerKey,
-          searchAdapter: this.assemblyLibrarySearchAdapter,
-          components: {
-            resultsComponent: {
-              componentConfig: {
-                gridOptions: createGridOptions({ columns: this.getSearchColumnDefinitions() }),
-              },
-            },
-          },
-        };
+    this.searchConfigFactory
+      .getSearchConfig(WorkbenchAssembliesProvider.Mechanical, this.getCategorySearchEnabled())
+      .subscribe((config) => {
+        this.contentSearchConfig = config;
       });
   }
 
+  getCategorySearchEnabled() {
+    return false;
+  }
+
   getContentDetails(assemblyId: string) {
-    return of(
-      this.assemblyLibrarySearchAdapter.cachedLengthCountSearchResults.find(
-        (assembly) => assembly.assemblyId === assemblyId
-      )
-    ).pipe(
+    const searchAdapter = this.contentSearchConfig.searchAdapter as AssemblyLibrarySearchAdapter;
+    return of(searchAdapter.cachedLengthCountSearchResults.find((assembly) => assembly.assemblyId === assemblyId)).pipe(
       switchMap((assembly) => {
         //Only take cached version if it has components, as not the full details are contained in the search results
         if (assembly?.components?.length > 0) {
@@ -82,7 +68,7 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
           priceLaborUnitMeasure: '',
           size: undefined,
           unitPrice: undefined,
-          catalog: Catalog.AssemblyLibrary,
+          catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
         };
 
         const assemblyType =
@@ -113,12 +99,6 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
         }
 
         return item;
-      }),
-      catchError((error) => {
-        this.toastService.error('', 'toastError', 5000, [
-            this.translocoService.translate('takeoff.assemblyLibraryUnavailable'),
-        ]);
-        return throwError(error);
       })
     );
   }
@@ -154,19 +134,6 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
     return componentName && componentName !== 'NULL' ? componentName : 'No Size';
   }
 
-  private getSearchColumnDefinitions(): Array<MEPColumnOptions> {
-    return [
-      createColumnOptions({
-        dataField: 'name',
-        caption: this.translocoService.translate(`${scopeName}.assemblyLibrary.assemblyDescription`),
-      }),
-      createColumnOptions({
-        dataField: 'path',
-        caption: this.translocoService.translate(`${scopeName}.assemblyLibrary.folderPath`),
-      }),
-    ];
-  }
-
   private setUnitPrice(component) {
     let unitPrice = 0;
     if (component.traser?.column3Price) {
@@ -192,5 +159,19 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
   private setMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
+  }
+}
+
+@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
+export class WorkbenchAssembliesMechanicalContentProviderWithCategorySearch extends WorkbenchAssembliesMechanicalContentProvider {
+  constructor(
+    searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
+    assemblyLibrarySearchService: AssemblyLibrarySearchService
+  ) {
+    super(searchConfigFactory, assemblyLibrarySearchService);
+  }
+
+  getCategorySearchEnabled() {
+    return true;
   }
 }
