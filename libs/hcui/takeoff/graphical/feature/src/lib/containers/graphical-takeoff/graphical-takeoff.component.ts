@@ -69,6 +69,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
+  hideBottomPanel$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
@@ -564,9 +565,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
     this.drawingSnackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
     this.isAnnotationDetailsPanelOpen = linkSnackBarDetails.isAnnotationDetailsPanelVisible;
-    linkSnackBarDetails.isOpen
-      ? this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem)
-      : this.canvasManager.resetAllAnnotationsSelectionBehavior();
+
+    if(linkSnackBarDetails.isOpen) {
+      this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem);
+
+      this.closeBottomPanel();
+      this.hideBottomPanel$.next(linkSnackBarDetails.isOpen);
+    } else {
+      this.canvasManager.resetAllAnnotationsSelectionBehavior();
+
+      this.openBottomPanel();
+      this.hideBottomPanel$.next(false);
+    }
   }
 
   onAnnotationLinkBtnClicked() {
@@ -587,6 +597,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasManager.resetAllAnnotationsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.isAnnotationDetailsPanelOpen = true;
+    this.openBottomPanel();
+    this.hideBottomPanel$.next(false);
   }
 
   onTakeoffPanelOpenChange(isOpen) {
@@ -708,6 +720,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case TakeoffBottomPanelType.CustomItem:
         this.activeToolbarItem = ToolbarOptions.CustomItem;
+        break;
+      case TakeoffBottomPanelType.AuditTrail:
+        this.activeToolbarItem = ToolbarOptions.AuditTrail;
         break;
     }
   }
