@@ -26,15 +26,6 @@ export class MenuDefinition {
       link: '',
       icon: 'settings.svg',
       items: [
-        // CONHI-30830 - Disable for now
-
-        // {
-        //   id: 'menuSchemaManagement',
-        //   text: this.translocoService.translate('leftNavigation.schemaManagement'),
-        //   link: '/contentTools/schemaManagement',
-        //   icon: '',
-        //   items: [],
-        // },
         {
           id: 'menuContentLifecycle',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),
@@ -77,6 +68,14 @@ export class MenuDefinition {
           icon: '',
           items: [],
         },
+        // CONHI-30830 - Disable for now
+        // {
+        //   id: 'menuSchemaManagement',
+        //   text: this.translocoService.translate('leftNavigation.schemaManagement'),
+        //   link: '/contentTools/schemaManagement',
+        //   icon: '',
+        //   items: [],
+        // },
       ],
     };
   }
