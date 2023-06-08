@@ -140,7 +140,7 @@ describe('HelpComponent', () => {
     const contGuideCard = fixture.debugElement.query(By.css('#helpCardContractorguide'));
     const scoreCard = fixture.debugElement.query(By.css('#helpCardScore'));
     const contReleaseCard = fixture.debugElement.query(By.css('#helpCardContractorrelease'));
-    const contCardTitle = fixture.debugElement.query(By.css('#help-title-contractorguide'));
+    const contCardTitle = fixture.debugElement.query(By.css('#helpTitleContractorguide'));
 
     expect(contGuideCard).toBeTruthy();
     expect(scoreCard).toBeFalsy();
