@@ -2,11 +2,13 @@ import { ContentBrowserReceiveController } from './content-browser-receive-contr
 import { ContentBrowserFacade } from './+state/content-browser.facade';
 import { Router } from '@angular/router';
 import { fakeAsync, tick } from '@angular/core/testing';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 describe('ContentBrowserReceiveController', () => {
   let receiveController: ContentBrowserReceiveController;
   let cbFacadeSpy: jasmine.SpyObj<ContentBrowserFacade>;
   let routerSpy: jasmine.SpyObj<Router>;
+  let errorSpy: jasmine.SpyObj<ErrorHandlerService>;
   let testFunction: jasmine.Spy<() => {}>;
 
   beforeEach(() => {
@@ -20,8 +22,12 @@ describe('ContentBrowserReceiveController', () => {
       'resetEditEntity',
       'resetErrorsAndWarnings'
     ]);
+
+    errorSpy = jasmine.createSpyObj<ErrorHandlerService>('ErrorHandlerService', [
+      'resetErrorsAndWarnings'
+    ]);
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
-    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy ,testFunction);
+    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy ,errorSpy, testFunction);
   });
 
   it('should call initialize edit mode when the obj has a trimbleId', () => {
