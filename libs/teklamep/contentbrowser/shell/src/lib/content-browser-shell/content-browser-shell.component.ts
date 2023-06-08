@@ -101,7 +101,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
-    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade,router, this.initwhenLayoutIsChanging));
+    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade,router, handlerService, this.initwhenLayoutIsChanging));
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
@@ -160,8 +160,6 @@ export class ContentBrowserShellComponent implements OnInit {
    * Init navbar disbale value when layout is changed
    */
   private initwhenLayoutIsChanging() {
-    this.handlerService.resetErrorsAndWarnings();
-    this.contentBrowserFacade.resetErrorsAndWarnings();
 
     if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
       UserConfig.PreselectedProductType || UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode

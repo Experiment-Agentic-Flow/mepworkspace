@@ -7,13 +7,16 @@ export class ContentBrowserReceiveController extends ReceiveController {
 
   initFunction: () => void;
 
-  constructor(private contentBrowserFacade: ContentBrowserFacade, private router: Router, initFunction: () => void) {
+  constructor(private contentBrowserFacade: ContentBrowserFacade, private router: Router,
+    private readonly handlerService: ErrorHandlerService, initFunction: () => void, ) {
     super();
     this.initFunction = initFunction;
   }
 
   public initialize(obj: ContentBrowserConfig): void {
     UserConfig.setPortalConfig(obj);
+    this.handlerService.resetErrorsAndWarnings();
+    this.contentBrowserFacade.resetErrorsAndWarnings();
     this.initFunction();
     if (obj.isEditMode && obj.trimbleIdForEdit) {
       this.contentBrowserFacade.InitializeEditMode(obj.trimbleIdForEdit);
