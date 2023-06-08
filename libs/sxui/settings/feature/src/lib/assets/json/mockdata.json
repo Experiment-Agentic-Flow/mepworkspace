@@ -102,19 +102,16 @@
       "id": 1,
       "type": "contractorRequestDistributorRelationship",
       "typeValue": false,
-      "selectedFrequency": "40hz",
-      "selectedContacts": [
-        {
-          "id": 1,
-          "email": "abc@xyz.com"
-        }
-      ]
+      "selectedFrequency": null,
+      "contactList":[],
+      "selectedContacts": []
     },
     {
       "id": 2,
       "type": "contractorPriceRequest",
       "typeValue": false,
       "selectedFrequency": null,
+      "contactList":[],
       "selectedContacts": []
     },
     {
@@ -122,6 +119,7 @@
       "type": "distributorPriceUpdateReceived",
       "typeValue": false,
       "selectedFrequency": null,
+      "contactList":[],
       "selectedContacts": []
     },
     {
@@ -129,13 +127,15 @@
       "type": "contractorRequestDistributorRelationship-ManualReminder",
       "typeValue": false,
       "selectedFrequency": null,
-      "selectedContacts": []
+      "contactList":[],
+      "selectedContacts":[]
     },
     {
       "id": 5,
       "type": "distributorPriceUpdateCausedSuspiciousPriceChanges",
       "typeValue": false,
       "selectedFrequency": null,
+      "contactList":[],
       "selectedContacts": []
     }
   ]

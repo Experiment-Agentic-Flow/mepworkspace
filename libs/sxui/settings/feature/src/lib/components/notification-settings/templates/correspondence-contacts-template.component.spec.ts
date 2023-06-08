@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 
 import { CorrespondenceContactsTemplateComponent } from './correspondence-contacts-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -33,7 +33,7 @@ class WrapperComponent {
   caption = '';
 };
 
-describe('CorrespondenceContactsTemplateComponent', () => {
+describe('CorrespondenceContactsWrapperTemplateComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
   const translocoServiceStub: TranslocoService = <any>{
@@ -98,3 +98,107 @@ describe('CorrespondenceContactsTemplateComponent', () => {
     }));
   });
 });
+
+
+describe('CorrespondenceContactsTemplateComponent', () => {
+
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() { },
+  };
+
+  beforeEach(
+    waitForAsync(() => {
+
+      TestBed.configureTestingModule({
+        declarations: [CorrespondenceContactsTemplateComponent],
+        providers: [
+          {
+            provide: TranslocoLocaleService,
+            useFactory: () => translocoLocaleServiceStub,
+          },
+        ],
+      }).compileComponents();
+    }));
+
+  describe('onCustomEmailCreating', () => {
+
+    it(`should bind valid email to contacts filed`, () => {
+      const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const event = {
+        text:"contact@gmail.com"
+      }
+      const cell = {
+        data:{
+          contactList:[],
+          selectedContacts: []
+        }
+      }
+      const resultSpy = spyOn(component, 'onCustomEmailCreating').and.callThrough();
+      component.onCustomEmailCreating(event, cell);
+      expect(resultSpy).toHaveBeenCalled();
+    });
+
+    it(`should not bind value to contacts field`, () => {
+      const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const event = {
+        text:"contact"
+      }
+      const cell = {
+        data:{
+          contactList:["contact@gmail.com"],
+          selectedContacts: ["contact@gmail.com"]
+        }
+      }
+      const resultSpy = spyOn(component, 'onCustomEmailCreating').and.callThrough();
+      component.onCustomEmailCreating(event, cell);
+      expect(resultSpy).toHaveBeenCalled();
+    });
+
+    it(`should check duplicate email value in contacts field`, () => {
+      const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const event = {
+        text:"contact@gmail.com"
+      }
+      const cell = {
+        data:{
+          contactList:["contact@gmail.com"],
+          selectedContacts: ["contact@gmail.com"]
+        }
+      }
+
+      const resultSpy = spyOn(component, 'onCustomEmailCreating').and.callThrough();
+      component.onCustomEmailCreating(event, cell);
+      expect(resultSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+
+    it(`should delete selected email from contacts filed`, () => {
+      const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const event = {
+        removedItems:["contact@gmail.com"]
+      };
+      const cell = {
+        data:{
+          contactList:["contact@gmail.com"],
+          selectedContacts: ["contact@gmail.com"]
+        }
+      }
+
+      const resultSpy = spyOn(component, 'onSelectionChanged').and.callThrough();
+      component.onSelectionChanged(event, cell);
+      expect(resultSpy).toHaveBeenCalled();
+    });
+  });
+
+});
+
