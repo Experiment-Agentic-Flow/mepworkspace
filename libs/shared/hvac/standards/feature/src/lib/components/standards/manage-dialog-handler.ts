@@ -160,6 +160,6 @@ export class ManageDialogHandler {
       standardId: this.selectedStandardItem.standardId,
       name: pressureName
     };
-    this.hvacStandardsFacade.createPressure(createPressureClassRequest);
+    this.hvacStandardsFacade.createPressureClass(createPressureClassRequest);
   }
 }

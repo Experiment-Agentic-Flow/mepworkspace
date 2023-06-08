@@ -236,11 +236,10 @@ describe('StandardsComponent', () => {
     });
 
     describe('delete', () => {
-      it('should call deleteStandard on item clicked', () => {
-        const deleteSpy = spyOn(component, 'deleteStandard');
+      it('should call deleteSelectedItem on item clicked', () => {
+        const deleteSpy = spyOn(component, 'deleteSelectedItem');
         component.setToolbarItems();
         fixture.detectChanges();
-        component.selectedStandardItem = { standardId: 'standardId' } as Standard;
 
         component.toolbarItems.find((t) => t.template === 'deleteAction').itemClicked();
         expect(component.toolbarItems.length).toBe(4);
@@ -675,12 +674,37 @@ describe('StandardsComponent', () => {
     });
   });
 
+  describe('deleteSelectedItem', () => {
+    it('should call deleteStandard if isPressureClassSelected$ is falsy', () => {
+      const standardId = 'standardId';
+      component.isPressureClassSelected$.next(false);
+      component.selectedStandardItem = { standardId: standardId } as Standard;
+      spyOn(component, 'deleteStandard');
+
+      component.deleteSelectedItem();
+
+      expect(component.deleteStandard).toHaveBeenCalledWith(standardId);
+    });
+
+    it('should call deletePressureClass if isPressureClassSelected$ is truthy', () => {
+      const pressureClassId = 'pressureClassId';
+      component.isPressureClassSelected$.next(true);
+      component.selectedPressureClassItem = { pressureClassId: pressureClassId } as PressureClass;
+      spyOn(component, 'deletePressureClass');
+
+      component.deleteSelectedItem();
+
+      expect(component.deletePressureClass).toHaveBeenCalledWith(pressureClassId);
+    });
+  });
+
   describe('deleteStandard', () => {
     const standardId = 'standardId';
     let dialogService;
     beforeEach(() => {
       component.selectedStandardItem = { standardId: standardId } as Standard;
       component.standardsDataSource = [{ standardId: standardId }, { standardId: 'testId' }] as Standard[];
+      component.onBreadcrumbSelected = spyOn(component, 'onBreadcrumbSelected');
       dialogService = TestBed.inject(MepDialogService);
       component.mepTree = {
         treeView: {
@@ -715,6 +739,15 @@ describe('StandardsComponent', () => {
       component.deleteStandard(standardId);
 
       expect(component.isEditDisabled$.value).toBeTrue();
+    });
+
+    it('should set isDeleteDisabled$ to true', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.isDeleteDisabled$.next(false);
+
+      component.deleteStandard(standardId);
+
+      expect(component.isDeleteDisabled$.value).toBeTrue();
     });
 
     it('should remove the deleted standard from standardsDataSource', () => {
@@ -753,6 +786,14 @@ describe('StandardsComponent', () => {
       expect(unselectSpy).toHaveBeenCalledWith(standardId);
     });
 
+    it('should call onBreadcrumbSelected with 1', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.deleteStandard(standardId);
+
+      expect(component.onBreadcrumbSelected).toHaveBeenCalledWith(1);
+    });
+
     it('should not call hvacStandardsFacade.deleteStandard if the deletion is not confirmed', () => {
       const dialogService = TestBed.inject(MepDialogService);
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -760,6 +801,101 @@ describe('StandardsComponent', () => {
       component.deleteStandard(standardId);
 
       expect(hvacFacade.deleteStandard).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deletePressureClass', () => {
+    const standardId = 'standardId';
+    const pressureClassId = 'pressureClassId';
+    let dialogService;
+    beforeEach(() => {
+      component.selectedStandardItem = { standardId: standardId } as Standard;
+      component.standardsDataSource = [{ standardId: standardId, pressureClasses: [{ pressureClassId }] }, { standardId: 'testId' }] as Standard[];
+      component.onBreadcrumbSelected = spyOn(component, 'onBreadcrumbSelected');
+      dialogService = TestBed.inject(MepDialogService);
+      component.mepTree = {
+        treeView: {
+          instance: {
+            unselectItem(standardId) { },
+          }
+        }
+      } as any;
+    });
+
+    it('should call hvacStandardsFacade.deletePressureClass with the selected pressure class id', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(hvacFacade.deletePressureClass).toHaveBeenCalledWith(pressureClassId);
+    });
+
+    it('should call set selectedPressureClassItem to undefined', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.selectedPressureClassItem).toBeUndefined();
+    });
+
+    it('should set isEditDisabled$ to true', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.isEditDisabled$.next(false);
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.isEditDisabled$.value).toBeTrue();
+    });
+
+    it('should set isDeleteDisabled$ to true', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.isDeleteDisabled$.next(false);
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.isDeleteDisabled$.value).toBeTrue();
+    });
+
+    it('should remove the deleted pressureClass from standardsDataSource', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.isEditDisabled$.next(false);
+      expect(component.standardsDataSource.length).toEqual(2);
+      expect(component.standardsDataSource.find(standard => standard.standardId === standardId).pressureClasses.length).toEqual(1);
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.standardsDataSource.find(standard => standard.standardId === standardId).pressureClasses.length).toEqual(0);
+      expect(component.standardsDataSource.find(
+        standard => standard.standardId === standardId).pressureClasses.find(
+          pressureClass => pressureClass.pressureClassId == pressureClassId))
+        .toBeUndefined();
+    });
+
+    it('should unselect the deleted pressure class', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const unselectSpy = spyOn(component.mepTree.treeView.instance, 'unselectItem');
+      component.isEditDisabled$.next(false);
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(unselectSpy).toHaveBeenCalledWith(pressureClassId);
+    });
+
+    it('should call onBreadcrumbSelected with 1', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.onBreadcrumbSelected).toHaveBeenCalledWith(1);
+    });
+
+    it('should not call hvacStandardsFacade.deletePressureClass if the deletion is not confirmed', () => {
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(hvacFacade.deletePressureClass).not.toHaveBeenCalled();
     });
   });
 

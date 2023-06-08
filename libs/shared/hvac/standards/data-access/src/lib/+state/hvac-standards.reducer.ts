@@ -114,6 +114,18 @@ export const hvacStandardsReducer = createReducer(
     selectedPressureClassId: action.payload.pressureClassId,
     selectedStandardId: null
   })),
+  on(hvacStandardsActions.deletePressureClassSuccess, (state, action) => ({
+    ...state,
+    standards: state.standards.map((standard) => {
+      if (standard.pressureClasses.some((pressureClass) => pressureClass.pressureClassId === action.pressureClassId)) {
+        return {
+          ...standard,
+          pressureClasses: [...standard.pressureClasses.filter((pressureClass) => pressureClass.pressureClassId !== action.pressureClassId)],
+        };
+      }
+      return standard;
+    }),
+  })),
 );
 
 export function reducer(state: HvacStandardsState | undefined, action: Action) {
