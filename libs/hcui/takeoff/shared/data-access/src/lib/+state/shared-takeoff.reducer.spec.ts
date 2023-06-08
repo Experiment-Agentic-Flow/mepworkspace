@@ -8,6 +8,8 @@ import { initialLaborState } from './takeoff-labor/takeoff-labor.reducer';
 import { initialPricingState } from './takeoff-pricing/takeoff-pricing.reducer';
 import { initialPanelState } from './takeoff-panel/takeoff-panel.reducer';
 import { initialMeasureState } from './takeoff-measure/takeoff-measure.reducer';
+import { initialSizeState } from './takeoff-size/takeoff-size.reducer';
+import { TakeoffSize } from '@hcworkspace/hcui/takeoff/shared/model';
 
 describe('SharedTakeoffReducer', () => {
   let state: SharedTakeoffState;
@@ -20,8 +22,27 @@ describe('SharedTakeoffReducer', () => {
       measure: { ...initialMeasureState },
       pricing: { ...initialPricingState },
       takeoffPanel: { ...initialPanelState },
+      size: { ...initialSizeState },
     });
   });
+
+  const generatePopulateState = (state) => {
+    const populatedState = cloneDeep(state);
+    populatedState.id = { value: 'id' } as any;
+    populatedState.takeoffPanel.isTakeoffPanelBusy = true;
+    populatedState.detail = { catalog: 'catalog', description: 'description', itemId: 'itemId' };
+    populatedState.labor = { labor: 1, laborQuantity: 100, laborTotal: 100 };
+    populatedState.measure = {
+      measureType: ItemMeasureType.Count,
+      count: 10,
+      isTakeoffMeasureTypeReadOnly: false,
+      length: null,
+    };
+    populatedState.pricing = { price: 1, priceQuantity: 100, priceTotal: 100 };
+    populatedState.size = { firstSize: '100 cm', secondSize: '20', thirdSize: '10 DIN' } as TakeoffSize;
+
+    return populatedState;
+  };
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
@@ -65,21 +86,4 @@ describe('SharedTakeoffReducer', () => {
       expect(reducedState).toEqual(populatedState);
     });
   });
-
-  const generatePopulateState = (state) => {
-    const populatedState = cloneDeep(state);
-    populatedState.id = { value: 'id' } as any;
-    populatedState.takeoffPanel.isTakeoffPanelBusy = true;
-    populatedState.detail = { catalog: 'catalog', description: 'description', itemId: 'itemId' };
-    populatedState.labor = { labor: 1, laborQuantity: 100, laborTotal: 100 };
-    populatedState.measure = {
-      measureType: ItemMeasureType.Count,
-      count: 10,
-      isTakeoffMeasureTypeReadOnly: false,
-      length: null,
-    };
-    populatedState.pricing = { price: 1, priceQuantity: 100, priceTotal: 100 };
-
-    return populatedState;
-  };
 });
