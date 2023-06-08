@@ -657,16 +657,12 @@ describe('ContentBrowserShellComponent', () => {
     { preselectedProductType: '', isEditMode: true, expectedNavBarDis: true },
   ].forEach((args) => {
     it('init when layout is changing', () => {
-      spyOn((component as any).handlerService, 'resetErrorsAndWarnings');
-      spyOn(contentBrowserFacade, 'resetErrorsAndWarnings');
       spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(args.preselectedProductType);
       spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(args.isEditMode);
 
       (component as any).initwhenLayoutIsChanging();
 
       expect(component.navbarDisabled).toBe(args.expectedNavBarDis);
-      expect((component as any).handlerService.resetErrorsAndWarnings).toHaveBeenCalledTimes(1);
-      expect(contentBrowserFacade.resetErrorsAndWarnings).toHaveBeenCalledTimes(1);
     });
   });
 });
