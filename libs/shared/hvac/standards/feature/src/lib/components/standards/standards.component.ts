@@ -42,6 +42,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   treeView: dxTreeView;
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
+  isDeleteDisabled$ = new BehaviorSubject(true);
   isPressureClassSelected$ = new BehaviorSubject(false);
   isDialogVisible$ = new BehaviorSubject(false);
   manageDialogHandler: ManageDialogHandler;
@@ -71,9 +72,21 @@ export class StandardsComponent implements OnInit, OnDestroy {
         if (standards) {
           this.isSpinnerVisible$.next(false);
 
+          standards.forEach((standard) => {
+            if (standard.pressureClasses) {
+              standard.pressureClasses.sort((a, b) => a.name.localeCompare(b.name));
+
+              standard.pressureClasses.forEach((pressureClass) => {
+                // this is needed to stop dx from showing the wrong item as selected after sort
+                pressureClass['selected'] = false;
+              });
+            }
+          });
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
+
           if (selectedStandardId) {
             this.selectedStandardItem = standards.find((standard) => standard.standardId === selectedStandardId);
+            this.setStandardBreadcrumbs(selectedStandardId, this.selectedStandardItem.name);
             this.isPressureClassSelected$.next(false);
             this.selectedPressureClassItem = null;
             // stops the refresh of TreeView from flashing
@@ -90,7 +103,18 @@ export class StandardsComponent implements OnInit, OnDestroy {
               this.mepTree.treeView.instance.endUpdate();
               this.mepTree.treeView.instance.getScrollable().scrollTo(scrollTop);
               this.isEditDisabled$.next(false);
+              this.isDeleteDisabled$.next(false);
             });
+          }
+
+          // used to check if the pressure class was edited
+          if (this.selectedPressureClassItem) {
+            const pressureClass = this.getSelectedStandard().pressureClasses.find((pressureClass) =>
+              pressureClass.pressureClassId === this.selectedPressureClassItem.pressureClassId);
+            if (this.selectedPressureClassItem !== pressureClass) {
+
+              this.setSelectedPressureClass(pressureClass.pressureClassId, true);
+            }
           }
         }
       });
@@ -99,8 +123,10 @@ export class StandardsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedPressureClassId) => {
         if (selectedPressureClassId) {
+          this.setSelectedPressureClass(selectedPressureClassId);
           this.isSpinnerVisible$.next(false);
-          this.isEditDisabled$.next(true); // temporary until editing/deleting is implemented
+          this.isEditDisabled$.next(false);
+          this.isDeleteDisabled$.next(false);
           this.isPressureClassSelected$.next(true);
         }
         else {
@@ -137,10 +163,10 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultDeleteToolbarItem,
-        disableItem$: this.isEditDisabled$,
+        disableItem$: this.isDeleteDisabled$,
         id: 'deleteStandard',
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteStandard(this.selectedStandardItem.standardId);
+          this.deleteSelectedItem();
         },
       }),
       createToolbarItem({
@@ -149,7 +175,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         tooltipText: this.getEditItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
-          this.openEditStandardDialog();
+          this.editSelectedItem();
         },
       }),
       createToolbarItem({
@@ -161,6 +187,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
         },
       }),
     ] as MEPToolbarItem[];
+  }
+
+  deleteSelectedItem() {
+    if (this.isPressureClassSelected$.value) {
+      this.deletePressureClass(this.selectedPressureClassItem.pressureClassId);
+    }
+    else {
+      this.deleteStandard(this.selectedStandardItem.standardId);
+    }
   }
 
   deleteStandard(standardId): void {
@@ -176,9 +211,49 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.hvacStandardsFacade.deleteStandard(standardId);
         this.selectedStandardItem = undefined;
         this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
         this.standardsDataSource = [...this.standardsDataSource.filter(standard => standard.standardId !== standardId)];
+        this.onBreadcrumbSelected(1);
       }
     });
+  }
+
+  deletePressureClass(pressureClassId): void {
+    const deleteDialog = this.dialogService.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        // reset the state of the pressure class to be deleted in case of failure
+        this.mepTree.treeView.instance.unselectItem(pressureClassId);
+
+        this.hvacStandardsFacade.deletePressureClass(pressureClassId);
+        this.selectedPressureClassItem = undefined;
+        this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
+        this.standardsDataSource = [...this.standardsDataSource.map(standard => {
+          if (standard.pressureClasses) {
+            standard.pressureClasses = [...standard.pressureClasses.filter(pressureClass => pressureClass.pressureClassId !== pressureClassId)];
+          }
+          return standard;
+        })];
+        this.onBreadcrumbSelected(1);
+      }
+    });
+  }
+
+  editSelectedItem() {
+    if (this.isPressureClassSelected$.value) {
+      this.openEditPressureClassDialog();
+    }
+    else {
+      this.openEditStandardDialog();
+    }
+  }
+
+  openEditPressureClassDialog(): void {
+    this.dialogParameters = this.manageDialogHandler.createEditPressureDialog(this.selectedPressureClassItem, this.getSelectedStandard());
+    this.isDialogVisible$.next(true);
+    this.dialog.instance.show();
   }
 
   openEditStandardDialog(): void {
@@ -194,7 +269,21 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   openAddPressureDialog(): void {
-    //TODO - to implement
+    this.dialogParameters = this.manageDialogHandler.createAddPressureDialog(this.getSelectedStandard());
+    this.isDialogVisible$.next(true);
+    this.dialog.instance.show();
+  }
+
+  getSelectedStandard(): Standard {
+    if (this.selectedStandardItem) {
+      return this.selectedStandardItem;
+    }
+    else if (this.selectedPressureClassItem) {
+      return this.standardsDataSource.find(standard => standard.pressureClasses.find(pressureClass =>
+        pressureClass.pressureClassId === this.selectedPressureClassItem.pressureClassId
+      ));
+    }
+    return undefined;
   }
 
   private getEditItemTooltip(): string {
@@ -202,53 +291,82 @@ export class StandardsComponent implements OnInit, OnDestroy {
     return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
   }
 
-  // officially recommended solution to disallow deselect:
-  // https://supportcenter.devexpress.com/ticket/details/t846469/treeview-how-to-prevent-unselect-for-current-selected-item
   onItemClick(event): void {
+    // if it doesn't have a pressureClassId, it's a standard
+    if (!event.itemData.pressureClassId) {
+      this.setSelectedStandard(event.itemData.standardId);
+      this.selectedStandardItem = event.itemData;
+    }
+    // otherwise, it's a pressure class
+    else {
+      this.hvacStandardsFacade.setSelectedPressureClass(event.itemData.pressureClassId);
+    }
+
+    // officially recommended solution to disallow deselect:
+    // https://supportcenter.devexpress.com/ticket/details/t846469/treeview-how-to-prevent-unselect-for-current-selected-item
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
     });
+  }
 
-    // if it doesn't have a pressureClassId, it's a standard
-    if (!event.itemData.pressureClassId) {
-      this.breadcrumbs = [...this.defaultBreadcrumbs,
-      {
-        id: event.itemData.standardId,
-        name: event.itemData.name
-      }];
-      if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
-        // Same item selected, nothing to do
-        return;
-      }
-      this.mepTree.treeView.instance.expandItem(event.itemData.standardId);
-      this.selectedStandardItem = event.itemData;
-      this.selectedPressureClassItem = null;
-      this.hvacStandardsFacade.loadStandard(event.itemData.standardId);
-      this.hvacStandardsFacade.setSelectedStandard(event.itemData.standardId);
+  setSelectedStandard(standardId) {
+    if (this.selectedStandardItem?.standardId === standardId) {
+      // Same item selected, nothing to do
+      return;
     }
-    // otherwise, it's a pressure class
-    else {
-      if (this.selectedPressureClassItem?.pressureClassId === event.itemData.pressureClassId) {
-        // Same item selected, nothing to do
-        return;
-      }
-      this.selectedPressureClassItem = event.itemData;
-      this.hvacStandardsFacade.setSelectedPressureClass(event.itemData.pressureClassId);
-      this.selectedStandardItem = null;
-      if(this.pressureClasses) {
-        this.pressureClasses.selectedShape = Shape.Rectangular;
-      }
-      this.breadcrumbs = [...this.defaultBreadcrumbs,
-      {
-        id: event.node.parent.key,
-        name: event.node.parent.text
-      },
-      {
-        id: event.itemData.pressureClassId,
-        name: event.itemData.name
-      }];
+    this.mepTree.treeView.instance.expandItem(standardId);
+    this.hvacStandardsFacade.loadStandard(standardId);
+    this.hvacStandardsFacade.setSelectedStandard(standardId);
+  }
+
+  setStandardBreadcrumbs(id, name) {
+    this.breadcrumbs = [...this.defaultBreadcrumbs, { id, name }];
+  }
+
+  setSelectedPressureClass(pressureClassId, override = false) {
+    if (!override && this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
+      // Same item selected, nothing to do
+      return;
     }
+
+    if (this.pressureClasses) {
+      this.pressureClasses.selectedShape = Shape.Rectangular;
+    }
+
+    const pressureClassStandard = this.standardsDataSource.find(standard =>
+      standard.pressureClasses.find(pressureClass =>
+        pressureClass.pressureClassId === pressureClassId
+      )
+    );
+    const pressureClass = pressureClassStandard.pressureClasses.find(pressureClass =>
+      pressureClass.pressureClassId === pressureClassId
+    );
+
+    pressureClass['selected'] = true;
+
+    this.selectedPressureClassItem = pressureClass;
+    this.selectedStandardItem = null;
+    this.setPressureClassBreadcrumbs(pressureClassId);
+
+    this.mepTree.treeView.instance.beginUpdate();
+    setTimeout(() => {
+      this.mepTree.treeView.instance.expandItem(pressureClassStandard.standardId);
+      this.mepTree.treeView.instance.endUpdate();
+    });
+  }
+
+  setPressureClassBreadcrumbs(pressureClassId) {
+    const selectedStandard = this.getSelectedStandard();
+    this.breadcrumbs = [...this.defaultBreadcrumbs,
+    {
+      id: selectedStandard.standardId,
+      name: selectedStandard.name
+    },
+    {
+      id: pressureClassId,
+      name: selectedStandard.pressureClasses.find(pressureClass => pressureClass.pressureClassId === pressureClassId)?.name
+    }];
   }
 
   onItemCollapsed(event): void {

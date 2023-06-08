@@ -1,16 +1,18 @@
 import { ContentBrowserReceiveController } from './content-browser-receive-controller';
 import { ContentBrowserFacade } from './+state/content-browser.facade';
-import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { Router } from '@angular/router';
 import { fakeAsync, tick } from '@angular/core/testing';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 describe('ContentBrowserReceiveController', () => {
   let receiveController: ContentBrowserReceiveController;
   let cbFacadeSpy: jasmine.SpyObj<ContentBrowserFacade>;
-  let errorHandlerSpy: jasmine.SpyObj<ErrorHandlerService>;;
   let routerSpy: jasmine.SpyObj<Router>;
+  let errorSpy: jasmine.SpyObj<ErrorHandlerService>;
+  let testFunction: jasmine.Spy<() => {}>;
 
   beforeEach(() => {
+    testFunction = jasmine.createSpy('initFunction', () => {});
     cbFacadeSpy = jasmine.createSpyObj<ContentBrowserFacade>('ContentBrowserFacade', [
       'InitializeEditMode',
       'LoadPreselectedProductType',
@@ -20,9 +22,12 @@ describe('ContentBrowserReceiveController', () => {
       'resetEditEntity',
       'resetErrorsAndWarnings'
     ]);
-    errorHandlerSpy = jasmine.createSpyObj<ErrorHandlerService>('ErrorHandlerService', ['resetErrorsAndWarnings']);
+
+    errorSpy = jasmine.createSpyObj<ErrorHandlerService>('ErrorHandlerService', [
+      'resetErrorsAndWarnings'
+    ]);
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
-    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy, errorHandlerSpy);
+    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy ,errorSpy, testFunction);
   });
 
   it('should call initialize edit mode when the obj has a trimbleId', () => {
@@ -94,5 +99,6 @@ describe('ContentBrowserReceiveController', () => {
     expect(cbFacadeSpy.updateSelectedFilters).toHaveBeenCalledOnceWith([]);
     expect(cbFacadeSpy.changeSelectedEntity).toHaveBeenCalledOnceWith({});
     expect(cbFacadeSpy.resetEditEntity).toHaveBeenCalled();
+    expect(testFunction).toHaveBeenCalled();
   }));
 });

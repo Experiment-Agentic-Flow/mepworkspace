@@ -60,6 +60,9 @@
     <None Update="TestData\HelpPageData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\AlertsData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\RoleData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

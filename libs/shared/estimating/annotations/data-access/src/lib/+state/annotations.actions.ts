@@ -294,7 +294,7 @@ export const linkAnnotationGroup = createAction(
 
 export const linkAnnotationSuccess = createAction(
   '[Annotations] Link Annotation Success',
-  (linkedGroup: AnnotationGroup) => ({ linkedGroup })
+  ( estimateLineItemId: string, annotationGroupId: string) => ({estimateLineItemId, annotationGroupId})
 );
 
 export const unlinkTakeoffs = createAction(
