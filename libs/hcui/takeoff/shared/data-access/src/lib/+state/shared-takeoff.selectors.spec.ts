@@ -69,6 +69,11 @@ describe('Shared Takeoff Selectors', () => {
         measureType: ItemMeasureType.Count,
         isTakeoffMeasureTypeReadOnly: true,
       };
+      featureState.size = {
+        firstSize: '100cm',
+        secondSize: '200',
+        thirdSize: '123 DIN',
+      };
       featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1 };
       featureState.pricing = { price: 100, priceQuantity: 1, priceTotal: 100 };
       featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false };
@@ -86,6 +91,7 @@ describe('Shared Takeoff Selectors', () => {
         manufacturer: featureState.detail.manufacturer,
         measureType: featureState.measure.measureType,
         pricing: featureState.pricing,
+        size: featureState.size,
       };
 
       const result = getTakeoff(storeState);
