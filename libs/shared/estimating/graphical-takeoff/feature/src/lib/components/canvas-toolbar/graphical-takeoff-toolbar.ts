@@ -31,13 +31,12 @@ export abstract class GraphicalTakeoffToolbar {
   private startSubscribes() {
     this.activeCanvasService.activeTool$
       .pipe(
-        filter((activeCanvasTool) => !!activeCanvasTool),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((activeCanvasTool) => {
         this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
           if (tool.command === COMMAND.drawAnnotation) {
-            tool.state = activeCanvasTool.name === tool.tool?.name;
+            tool.state = activeCanvasTool?.name === tool.tool?.name;
           }
         });
       });
