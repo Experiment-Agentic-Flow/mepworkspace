@@ -10,5 +10,11 @@
     "edit": "Edit Selection",
     "continue": "Continue",
     "cancel": "Cancel"
+  },
+  "selectSnapshot": {
+    "toast":{
+      "toastContent": "Highlight the drawing name you wish to use for Auto Rename",
+      "cancelButton": "Cancel"
+    }
   }
 }

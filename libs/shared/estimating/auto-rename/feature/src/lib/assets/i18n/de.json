@@ -10,5 +10,11 @@
     "edit": "Auswahl bearbeiten",
     "continue": "Fortsetzen",
     "cancel": "Abbrechen"
+  },
+  "selectSnapshot": {
+    "toast":{
+      "toastContent": "Markieren Sie den Zeichnungsnamen, den Sie für die automatische Umbenennung verwenden möchten",
+      "cancelButton": "Abbrechen"
+    }
   }
 }

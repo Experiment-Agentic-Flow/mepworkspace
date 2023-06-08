@@ -48,5 +48,16 @@ describe('DrawingCompareSidePanelComponent', () => {
     expect(component.drawingAutoRenamePanelCancelled.emit).toHaveBeenCalled();
   });
 
+  it('should emit selectDrawingNameSnapshotArea when the snapshot area box is clicked', () => {
+    const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.selectDrawingNameSnapshotArea, 'emit');
+    component.onSelectDrawingNameSnapshotArea();
+
+    expect(component.selectDrawingNameSnapshotArea.emit).toHaveBeenCalled();
+  });
+
  
 });
