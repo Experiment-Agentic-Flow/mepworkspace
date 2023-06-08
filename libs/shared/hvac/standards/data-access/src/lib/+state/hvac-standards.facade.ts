@@ -74,7 +74,11 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.deleteStandard({ standardId }));
   }
 
-  createPressure(request: CreatePressureClassRequest) {
+  createPressureClass(request: CreatePressureClassRequest) {
     this.store.dispatch(hvacStandardsActions.createPressureClass({ request }));
+  }
+
+  deletePressureClass(pressureClassId: string) {
+    this.store.dispatch(hvacStandardsActions.deletePressureClass({ pressureClassId }));
   }
 }
