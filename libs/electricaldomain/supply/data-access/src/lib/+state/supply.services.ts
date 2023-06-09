@@ -5,7 +5,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SupplyDataAccessConfig } from "../config/supply.config";
 import { ApplyResponse, SupplyEntity, ViewSupply, GetFaultLevelsRequest } from "./supply.models";
 import { FaultLevels, ElectrodeType, Phase, RodLayout, SystemEarthing, TnEarthingSupply, TnEarthingSettings, OptionsWrapper, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse } from "libs/electricaldomain/common/data-access/src/lib/common.models";
-import { serviceIsDisabled } from "libs/electricaldomain/common/data-access/src/lib/common.functions";
+import { throwErrorObservableWithAlertMessage } from "libs/electricaldomain/common/data-access/src/lib/common.functions";
 const SUPPLY_ENDPOINT = 'supply';
 const CALC_ENDPOINT = "calculation"
 @Injectable({
@@ -53,13 +53,13 @@ getFaultLevels(getFaultLevelsRequest: GetFaultLevelsRequest) : Observable<FaultL
 getTnEarthingsSettingsOptions(phase: Phase, proposedState: TnEarthingSettings) : Observable<OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>>{
     console.log('%cUpdateTnEarthingOptions URL:', 'background: black; color: Orange');
     console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/tnearthing/${phase}`);
-    return serviceIsDisabled('The "getTnEarthingsSettingsOptions" service is disabled for the moment.');
+    return throwErrorObservableWithAlertMessage('The "getTnEarthingsSettingsOptions" service is disabled for the moment.');
     // return this.httpClient.post<OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/tnearthing/${phase}`,proposedState);
 }
 
 getFaultLevelsByTnSupply(tnFaultLevelRequest: TnFaultLevelRequest) : Observable<FaultLevelsResponse>{
     console.log('%cGetFaultLevelsByTnSupply URL:', 'background: black; color: Orange');
-    return serviceIsDisabled('The "getFaultLevelsByTnSupply" service is disabled for the moment.');
+    return throwErrorObservableWithAlertMessage('The "getFaultLevelsByTnSupply" service is disabled for the moment.');
     // return this.httpClient.post<FaultLevelsResponse>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/tnfaultlevels`, tnFaultLevelRequest);
 }
 }
