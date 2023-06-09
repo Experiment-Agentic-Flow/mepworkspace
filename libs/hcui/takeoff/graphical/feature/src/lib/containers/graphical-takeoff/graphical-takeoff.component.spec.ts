@@ -2355,6 +2355,62 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalledTimes(1);
     });
+
+    it('should call closeBottomPanel and set hideBottomPanel$ with true on onLinkChange if the snackbar is open', () => {
+      const lineItem: EstimateLineItem = <any>{
+        estimateId: 'estimateId',
+        id: 'lineItemId',
+      };
+      const isOpen = true;
+      const isAnnotationDetailsPanelVisible = false;
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, 'closeBottomPanel');
+      fixture.detectChanges();
+
+      component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
+      const results = [];
+      component.hideBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+
+      expect(component.closeBottomPanel).toHaveBeenCalledTimes(1);
+      expect(results[0]).toBeTruthy();
+    });
+
+    it('should call openBottomPanel and set hideBottomPanel$ with false on onLinkChange if the snackbar is closed', () => {
+      const lineItem: EstimateLineItem = <any>{
+        estimateId: 'estimateId',
+        id: 'lineItemId',
+      };
+      const isOpen = false;
+      const isAnnotationDetailsPanelVisible = true;
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, 'openBottomPanel');
+      fixture.detectChanges();
+
+      component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
+      const results = [];
+      component.hideBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+
+      expect(component.openBottomPanel).toHaveBeenCalledTimes(1);
+      expect(results[0]).toBeFalsy();
+    });
+
+    it('should set the activeBottomPanel with AuditTrail when calling openBottomPanel', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+      fixture.detectChanges();
+
+      component.openBottomPanel();
+
+      expect(component.isBottomPanelOpen).toBeTruthy();
+      expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
+    });
   });
 
   describe('selectedAnnotationGroup$ subscribe in ngOnInit', () => {

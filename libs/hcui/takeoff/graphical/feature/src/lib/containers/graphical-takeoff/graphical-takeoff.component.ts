@@ -570,7 +570,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem);
 
       this.closeBottomPanel();
-      this.hideBottomPanel$.next(linkSnackBarDetails.isOpen);
+      this.hideBottomPanel$.next(true);
     } else {
       this.canvasManager.resetAllAnnotationsSelectionBehavior();
 
@@ -597,6 +597,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasManager.resetAllAnnotationsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.isAnnotationDetailsPanelOpen = true;
+
     this.openBottomPanel();
     this.hideBottomPanel$.next(false);
   }
