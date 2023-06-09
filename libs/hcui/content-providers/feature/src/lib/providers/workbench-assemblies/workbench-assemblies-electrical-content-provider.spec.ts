@@ -16,7 +16,7 @@ import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
   WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('WorkbenchAssembliesElectricalContentProvider', () => {
   beforeEach(() => {
@@ -58,7 +58,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
         { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
       ],
     });
   });
@@ -639,7 +639,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
 
     it('should throw error and show the red toaster error message when an error ocurs', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       const translateService = TestBed.inject(TranslocoService);
       const mockError = {
         status: 0,

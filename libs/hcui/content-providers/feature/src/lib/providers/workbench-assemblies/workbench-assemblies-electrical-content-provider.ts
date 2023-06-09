@@ -22,7 +22,7 @@ import {
   AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class WorkbenchAssembliesElectricalContentProvider implements ContentProvider {
@@ -33,7 +33,7 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
     private searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private translocoService: TranslocoService,
-    private toastService: ToastService
+    private toastService: MepToastService
   ) {
     this.searchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical, this.getCategorySearchEnabled()).subscribe((config) => {
       this.contentSearchConfig = config;
@@ -176,7 +176,7 @@ export class WorkbenchAssembliesElectricalContentProviderWithCategorySearch exte
     searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
     assemblyLibrarySearchService: AssemblyLibrarySearchService,
     translocoService: TranslocoService,
-    toastService: ToastService
+    toastService: MepToastService
   ) {
     super(searchConfigFactory, assemblyLibrarySearchService, translocoService, toastService);
   }
