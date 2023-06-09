@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply} from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, VoltageDropMode, FaultLevelOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, FaultLevelOptions, TnEarthingSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -60,6 +60,10 @@ export class SupplyComponent implements OnInit {
   phaseFaultLevelsOptions: FaultLevelOptions | undefined;
   earthFaultLevelsOptions: FaultLevelOptions | undefined;
 
+  // "mep-supply-tnsystem" is disabled for the moment, so members "tnEarthingSettingsOptions" and "systemEarthing" are commented.
+  // tnEarthingSettingsOptions: TnEarthingSettingsOptions | undefined;
+  // systemEarthing = SystemEarthing;
+
   // Proprieties used for Validation
   isValidPhase: boolean;
   isValidFrequency: boolean;
@@ -94,6 +98,7 @@ export class SupplyComponent implements OnInit {
         this.supply = supply;
       }
     }));
+    
     this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions = phaseOptions});
     this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});
     this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$.pipe().subscribe(nominal3pVoltageOpts => {this.nominalThreePhaseVoltageOptions = nominal3pVoltageOpts});
@@ -104,6 +109,9 @@ export class SupplyComponent implements OnInit {
     this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
     this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLevelsOpts => {this.phaseFaultLevelsOptions = phaseFaultLevelsOpts});
     this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLevelsOpts => {this.earthFaultLevelsOptions = earthFaultLevelsOpts});
+    
+    // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
+    // this.supplyFacade.fetchedTnEarthingSettingOptions$.pipe().subscribe(tnEarthingSettingsOpt => {this.tnEarthingSettingsOptions = tnEarthingSettingsOpt});
   }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
@@ -118,6 +126,7 @@ export class SupplyComponent implements OnInit {
     if(isThreePhase(this.supply.phase!)){
       isFormValid = isFormValid && this.isValid3pVoltage;
     }
+
     return isFormValid;
   }
 }

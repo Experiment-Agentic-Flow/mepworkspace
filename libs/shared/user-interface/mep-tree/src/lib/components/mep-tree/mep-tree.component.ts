@@ -32,6 +32,7 @@ export class MepTreeComponent{
   @Input() expandEvent: ExpandEvent;
   @Input() expandedExpr: string | Function;
   @Input() selectNodesRecursive: Boolean;
+  @Input() selectionMode: string;
   @Input() animationEnabled: Boolean;
 
   // custom

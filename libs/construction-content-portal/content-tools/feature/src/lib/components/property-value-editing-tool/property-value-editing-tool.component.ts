@@ -78,4 +78,8 @@ export class PropertyValueEditingToolComponent implements OnInit {
   public onAddNewPropertyValueDialogClose(){
     this.newValuePopupFlag = false;
   }
+
+  public isEditIconDisabled(e) {
+    return e.row.data.status === ApprovalStatusEnum.PendingApproval ? true : false;
+  }
 }
