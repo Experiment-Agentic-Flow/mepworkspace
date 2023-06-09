@@ -18,7 +18,7 @@ import { catchError, filter, map, skip, switchMap, take, takeUntil, withLatestFr
 
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
