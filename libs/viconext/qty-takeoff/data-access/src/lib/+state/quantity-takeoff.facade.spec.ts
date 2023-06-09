@@ -86,4 +86,18 @@ describe('QuantityTakeoffFacade', () => {
     });
   });
 
+  describe('quantityTakeoffPanelOpened$', () => {
+    it('should provide the quantity takeoff panel state', () => {
+      const isOpened = true;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(QuantityTakeoffQuery.getPanelState, isOpened);
+
+      const subject = TestBed.inject(QuantityTakeoffFacade);
+      let panelState;
+      subject.quantityTakeoffPanelOpened$.subscribe((isOpen) => (panelState = isOpen));
+
+      expect(panelState).toEqual(isOpened);
+    });
+  });
+
 });
