@@ -141,6 +141,11 @@ export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: numbe
   return Number(value.toFixed(allowedDecimalPlaces));
 }
 
+/**
+ * Throws error of type Observable and triggers an Alarm, with the appropriate error/alarm message.
+ * @param errorMessage The error/alarm message
+ * @returns an Observable that emits no items to the Observer and immediately emits an error notification.
+ */
 export const throwErrorObservableWithAlertMessage = (errorMessage: string): Observable<never> =>{
   console.log(errorMessage);
   alert(errorMessage);
