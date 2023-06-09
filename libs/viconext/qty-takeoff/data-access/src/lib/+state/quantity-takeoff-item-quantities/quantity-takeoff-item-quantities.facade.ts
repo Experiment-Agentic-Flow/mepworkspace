@@ -3,6 +3,7 @@ import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import * as quantityTakeoffItemQuantitiesQuery from './quantity-takeoff-item-quantities.selectors';
+import { QuantityValue } from '@hcworkspace/viconext/qty-takeoff/model';
 
 /**
  * Ngrx facade for the AddTakeoffItemDetailsComponent
@@ -19,23 +20,23 @@ export class QuantityTakeoffItemQuantitiesFacade {
 
   constructor(private store: Store<any>, actions$: Actions) { }
 
-  countUpdated(value: number) {
+  countUpdated(value: QuantityValue) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value }));
   }
 
-  widthUpdated(value: number) {
+  widthUpdated(value: QuantityValue) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value }));
   }
 
-  heightUpdated(value: number) {
+  heightUpdated(value: QuantityValue) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value }));
   }
 
-  perimeterUpdated(value: number) {
+  perimeterUpdated(value: QuantityValue) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value }));
   }
 
-  elementSurfaceAreaUpdated(value: number) {
+  elementSurfaceAreaUpdated(value: QuantityValue) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value }));
   }
   clearState() {

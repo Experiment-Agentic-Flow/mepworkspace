@@ -125,7 +125,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
     }
     this.selectedItem = alert;
     if(this.editing || this.isCreating){
-      this.ngOnInit();
+      this.getAlerts();
     }
     this.isCreating = false;
     this.editing = false;

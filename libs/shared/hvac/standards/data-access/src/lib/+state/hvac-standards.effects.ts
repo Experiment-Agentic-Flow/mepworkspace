@@ -248,6 +248,60 @@ export class HvacStandardsEffects {
     )
   );
 
+  createPressureClass$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.createPressureClass),
+      switchMap((action) =>
+        this.hvacShopDataService.createPressureClass(action.request).pipe(
+          map((pressureClass) => {
+            return hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.pressureClass.createPressureClassError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.createPressureClassFailure({ payload: innerError }));
+          })
+        )
+      )
+    )
+  );
+
+  deletePressureClass$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.deletePressureClass),
+      switchMap((action) =>
+        this.hvacShopDataService.deletePressureClass(action.pressureClassId).pipe(
+          map(() => {
+            return hvacStandardsActions.deletePressureClassSuccess({ pressureClassId: action.pressureClassId });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.pressureClass.deletePressureClassError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.deletePressureClassFailure());
+          })
+        )
+      )
+    )
+  );
+
+  editPressureClass$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.editPressureClass),
+      switchMap((action) =>
+        this.hvacShopDataService.editPressureClass(action.payload.pressureClassId, action.payload.request).pipe(
+          map((pressureClass) => {
+            return hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.pressureClass.editPressureClassError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.editPressureClassFailure({ payload: innerError }));
+          })
+        )
+      )
+    )
+  );
+
   private createErrorMessage(key: string, error: any): { message: string; error: any } {
     const message = this.translocoService.translateObject(key);
     return { message, error };
