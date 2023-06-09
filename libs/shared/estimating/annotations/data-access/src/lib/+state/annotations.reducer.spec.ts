@@ -405,7 +405,7 @@ describe('Annotations Reducer', () => {
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
-      expect(result.annotationsDeleted).toEqual({ drawingId: '222', drawingEmptied: false, correlationId: 'new-guid' });
+      expect(result.annotationsDeleted).toEqual({ drawingId: '222', correlationId: 'new-guid' });
     });
 
     it('should not specify drawingId in annotationsDeleted if deleted group is multi-page', () => {
@@ -428,7 +428,6 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsDeleted).toEqual({
         drawingId: undefined,
-        drawingEmptied: true,
         correlationId: 'new-guid',
       });
     });
@@ -495,7 +494,7 @@ describe('Annotations Reducer', () => {
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
-      expect(result.annotationsDeleted).toEqual({ drawingId: '222', drawingEmptied: false, correlationId: 'new-guid' });
+      expect(result.annotationsDeleted).toEqual({ drawingId: '222', correlationId: 'new-guid' });
     });
 
     it('should remove the deleted annotation group with multi drawing link to deleted group id', () => {
@@ -540,7 +539,6 @@ describe('Annotations Reducer', () => {
       expect(result.isAnnotationGroupDeleted).toBe(true);
       expect(result.annotationsDeleted).toEqual({
         drawingId: undefined,
-        drawingEmptied: false,
         correlationId: 'new-guid',
       });
     });
@@ -1168,7 +1166,6 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsDeleted).toEqual({
         drawingId: 'drawing1-id',
-        drawingEmptied: true,
         correlationId: 'new-guid',
       });
     });
@@ -1200,7 +1197,6 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsDeleted).toEqual({
         drawingId: 'drawing1-id',
-        drawingEmptied: false,
         correlationId: 'new-guid',
       });
     });
@@ -1233,7 +1229,6 @@ describe('Annotations Reducer', () => {
       });
       expect(result.annotationsDeleted).toEqual({
         drawingId: undefined,
-        drawingEmptied: false,
         correlationId: 'new-guid',
       });
     });
@@ -2140,27 +2135,32 @@ describe('Annotations Reducer', () => {
       } as AnnotationsState;
     });
 
-    it('should change visibility for updated annotations which are in the current drawing', () => {
-      const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
-        { drawingId: 'drawingId1', takeoffIds: ['estimateLineItemId1'] },
-      ];
+    [true, false].forEach((visible) =>
+      it('should change visibility for updated annotations which are in the current drawing', () => {
+        const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+          { drawingId: 'drawingId1', takeoffIds: ['estimateLineItemId1'] },
+        ];
 
-      const payload = {
-        takeOffIdsByDrawingIds,
-        isVisible: false,
-      };
+        const payload = {
+          takeOffIdsByDrawingIds,
+          isVisible: visible,
+        };
 
-      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload));
-      result.annotationGroups[0].annotations.forEach((annotation) => {
-        expect(annotation.visible).toBe(false);
-        expect(annotation.hidden).toBe(true);
-      });
-      result.annotationGroups[1].annotations.forEach((annotation) => {
-        expect(annotation.visible).toBe(false);
-        expect(annotation.hidden).toBe(true);
-      });
-      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
-    });
+        const result = annotationsReducer(
+          state,
+          annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload)
+        );
+        result.annotationGroups[0].annotations.forEach((annotation) => {
+          expect(annotation.visible).toBe(visible);
+          expect(annotation.hidden).toBe(!visible);
+        });
+        result.annotationGroups[1].annotations.forEach((annotation) => {
+          expect(annotation.visible).toBe(visible);
+          expect(annotation.hidden).toBe(!visible);
+        });
+        expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      })
+    );
 
     it('should change visibility for updated annotations which are in the same multipage', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[] = [
@@ -2215,27 +2215,6 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
     });
-
-    [true, false].forEach((visible) =>
-      it(`should set drawing  emptiness to ${!visible} depending on wheter there are still visible annotations or not`, () => {
-        (state.annotationGroups as AnnotationGroup[]).splice(0, 1);
-        const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
-          { drawingId: 'drawingId1', takeoffIds: ['estimateLineItemId1', 'estimateLineItemId2'] },
-        ];
-
-        const payload = {
-          takeOffIdsByDrawingIds,
-          isVisible: visible,
-        };
-
-        const result = annotationsReducer(
-          state,
-          annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload)
-        );
-
-        expect(result.annotationsDeleted.drawingEmptied).toEqual(!visible);
-      })
-    );
   });
 
   describe('setAnnotationsVisibilityByGroupIdsSuccess', () => {
@@ -2275,21 +2254,23 @@ describe('Annotations Reducer', () => {
       } as AnnotationsState;
     });
 
-    it('should change visibility for updated annotations which are in the current drawing/state', () => {
-      const groupIds: string[] = ['groupId1', 'groupId5'];
-      const payload = {
-        groupIds: groupIds,
-        isVisible: false,
-      };
+    [true, false].forEach((visible) =>
+      it('should change visibility for updated annotations which are in the current drawing/state', () => {
+        const groupIds: string[] = ['groupId1', 'groupId5'];
+        const payload = {
+          groupIds: groupIds,
+          isVisible: visible,
+        };
 
-      const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByGroupIdsSuccess(payload));
-      result.annotationGroups[0].annotations.forEach((annotation) => {
-        expect(annotation.visible).toBe(false);
-        expect(annotation.hidden).toBe(true);
-      });
-      expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
-      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
-    });
+        const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByGroupIdsSuccess(payload));
+        result.annotationGroups[0].annotations.forEach((annotation) => {
+          expect(annotation.visible).toBe(visible);
+          expect(annotation.hidden).toBe(!visible);
+        });
+        expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
+        expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+      })
+    );
 
     it('should change visibility for updated annotations which are in the same multipage', () => {
       const groupIds: string[] = ['groupId3'];
@@ -2309,20 +2290,6 @@ describe('Annotations Reducer', () => {
         expect(annotation.hidden).toBe(true);
       });
     });
-
-    [true, false].forEach((visible) =>
-      it(`should set drawing  emptiness to ${!visible} depending on wheter there are still visible annotations or not`, () => {
-        const groupIds: string[] = ['groupId1', 'groupId2', 'groupId3'];
-        const payload = {
-          groupIds: groupIds,
-          isVisible: visible,
-        };
-
-        const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByGroupIdsSuccess(payload));
-
-        expect(result.annotationsDeleted.drawingEmptied).toEqual(!visible);
-      })
-    );
   });
 
   describe('manuallyAlignDrawingsSuccess', () => {
@@ -2531,7 +2498,6 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups).toEqual(<any>[{ id: '113' }]);
       expect(result.annotationsDeleted).toEqual({
         drawingId: undefined,
-        drawingEmptied: false,
         correlationId: 'new-guid',
       });
     });

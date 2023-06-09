@@ -48,18 +48,17 @@ import {
   toggleAnnotationDetailsPanel,
   toggleEstimatingFilters,
   toggleRenameCurrentDrawingForm,
+  unlinkAnnotationSuccess,
   unlinkTakeoffsSuccess,
   updateAnnotationGroup,
   updateAnnotationGroupSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
-  updateAnnotationStylesSuccess,
   updateCurrentAdderOrElevationValue,
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
-  unlinkAnnotationSuccess,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -89,8 +88,6 @@ export interface AnnotationsState {
      * (undefined if drawing is unknown - consumers should assume it could be any one or more drawing).
      */
     drawingId: string;
-    /** True if after deletion there are no annotations left on the active drawing. */
-    drawingEmptied: boolean;
     correlationId: string;
   };
   currentDrawingCompareMatrix: TransformMatrix | {};
@@ -123,7 +120,6 @@ export const initialState: AnnotationsState = {
   },
   annotationsDeleted: {
     drawingId: '',
-    drawingEmptied: false,
     correlationId: '',
   },
   currentDrawingCompareMatrix: null,
@@ -523,7 +519,7 @@ export function annotationsReducer(
     }
     case setAnnotationsVisibilityByTakeoffIdSuccess.type: {
       const annotationGroups = [...state.annotationGroups];
-      let updateAnnotationGroups: AnnotationGroup[] = [];
+      let updatedAnnotationGroups: AnnotationGroup[] = [];
       action.takeOffIdsByDrawingIds.forEach((takeOffIdsByDrawingId) => {
         const annotationsVisibilityChangedForCurrentDrawing = annotationGroups.some(
           (group) =>
@@ -533,11 +529,11 @@ export function annotationsReducer(
 
         if (annotationsVisibilityChangedForCurrentDrawing) {
           takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
-            updateAnnotationGroups.push(...annotationGroups.filter((group) => takeoffId === group.estimateLineItemId));
+            updatedAnnotationGroups.push(...annotationGroups.filter((group) => takeoffId === group.estimateLineItemId));
           });
         }
       });
-      updateAnnotationGroups.forEach((group) => {
+      updatedAnnotationGroups.forEach((group) => {
         const updatedGroup = cloneDeep(group);
         updatedGroup.annotations.forEach((annotation) => {
           annotation.visible = action.isVisible;
@@ -546,18 +542,30 @@ export function annotationsReducer(
         const existingIndex = annotationGroups.findIndex((existingGroup) => existingGroup.id === group.id);
         annotationGroups[existingIndex] = updatedGroup;
       });
-      const annotationsDeleted = { ...state.annotationsDeleted };
-      annotationsDeleted.drawingEmptied = !annotationGroups.some(g => g.annotations?.some((a) => a.visible));
+
+      let annotationsSaved = state.annotationsSaved;
+      let annotationsDeleted = state.annotationsDeleted;
+      if (action.isVisible) {
+        annotationsSaved = buildAnnotationsSaved(
+          annotationGroups.map((g) => g.id),
+          undefined,
+          updatedAnnotationGroups
+        );
+      } else {
+        annotationsDeleted = buildAnnotationsDeleted(undefined, annotationGroups);
+      }
       state = {
         ...state,
         annotationGroups,
         annotationsDeleted,
+        annotationsSaved,
       };
       break;
     }
     case setAnnotationsVisibilityByGroupIdsSuccess.type: {
       const annotationGroups = [...state.annotationGroups];
       //can have multiple groups with same multiPageId on the same drawing
+      let updatedAnnotationGroups: AnnotationGroup[] = [];
 
       const indexes = annotationGroups
         .map((group, i) =>
@@ -566,18 +574,32 @@ export function annotationsReducer(
         .filter((x) => x !== undefined);
       indexes.forEach((index) => {
         const updatedGroup = cloneDeep(annotationGroups[index]);
+
         updatedGroup.annotations.forEach((annotation) => {
           annotation.visible = action.isVisible;
           annotation.hidden = !action.isVisible;
         });
+
+        updatedAnnotationGroups.push(updatedGroup);
         annotationGroups[index] = updatedGroup;
       });
-      const annotationsDeleted = { ...state.annotationsDeleted };
-      annotationsDeleted.drawingEmptied = !annotationGroups.some((g) => g.annotations.some((a) => a.visible));
+
+      let annotationsSaved = state.annotationsSaved;
+      let annotationsDeleted = state.annotationsDeleted;
+      if (action.isVisible) {
+        annotationsSaved = buildAnnotationsSaved(
+          annotationGroups.map((g) => g.id),
+          undefined,
+          updatedAnnotationGroups
+        );
+      } else {
+        annotationsDeleted = buildAnnotationsDeleted(undefined, annotationGroups);
+      }
       state = {
         ...state,
         annotationGroups,
         annotationsDeleted,
+        annotationsSaved,
       };
       break;
     }
@@ -840,7 +862,6 @@ function buildAnnotationsDeleted(
 ): AnnotationsState['annotationsDeleted'] {
   return {
     drawingId,
-    drawingEmptied: remainingAnnotationGroups.length < 1,
     correlationId: Guid.create().toString(),
   };
 }
