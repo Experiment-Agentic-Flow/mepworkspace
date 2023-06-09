@@ -13,3 +13,4 @@ export * from './lib/models/edit-component.model';
 export * from './lib/models/search-edit-tabs.model';
 export * from './lib/models/product-classification.enum';
 export * from './lib/models/edit-component-details.model';
+export * from './lib/models/schema-management.model';
