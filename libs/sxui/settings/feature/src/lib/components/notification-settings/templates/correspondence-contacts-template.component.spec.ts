@@ -1,15 +1,15 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 
 import { CorrespondenceContactsTemplateComponent } from './correspondence-contacts-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTagBoxModule, DxTemplateModule, DevExtremeModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { Component } from '@angular/core';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceContactsTemplate"></dxi-column>
+    <dxi-column dataField="contacts" caption="contacts" cellTemplate="correspondenceContactsTemplate"></dxi-column>
     <mep-correspondence-contacts-template></mep-correspondence-contacts-template>
   </dx-data-grid>`,
 })
@@ -17,25 +17,17 @@ import { Component } from '@angular/core';
 class WrapperComponent {
   dataSource = [
     {
-          id: 1,
-          type: 'contractorRequestDistributorRelationship',
-          typeValue: false,
-          selectedFrequency: '40hz',
-          selectedContacts: [
-            {
-              "id": 1,
-              "email": "abc@xyz.com"
-            }
-          ]
+      id: 1,
+      type: 'contractorRequestDistributorRelationship',
+      typeValue: false,
+      selectedFrequency: null,
+      contactList: [],
+      selectedContacts: []
     },
   ];
-  dataField = '';
-  caption = '';
 };
 
-describe('CorrespondenceContactsTemplateComponent', () => {
-  let component: WrapperComponent;
-  let fixture: ComponentFixture<WrapperComponent>;
+describe('CorrespondenceContactsWrapperTemplateComponent', () => {
   const translocoServiceStub: TranslocoService = <any>{
     translate(value: any) {
       return value;
@@ -50,51 +42,144 @@ describe('CorrespondenceContactsTemplateComponent', () => {
     },
     langChanges$: of(),
   };
-  const columnMockData = [
-    {
-      dataField: 'contacts',
-      caption: 'Contacts',
-      expectedText: '',
-      expectedRow: '0',
-      expectField: 'contacts',
-    },
-  ];
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule],
-      declarations: [
-        CorrespondenceContactsTemplateComponent,
-        WrapperComponent
-      ],
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, DxTagBoxModule, DevExtremeModule],
+      declarations: [CorrespondenceContactsTemplateComponent, WrapperComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(WrapperComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    }).compileComponents();
+  }));
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
-  columnMockData.forEach((testData) => {
-    it(`should display text, data-test-row and data-test-field value for ${testData.caption}`, fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
+
+  it('should display status template', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    fixture.detectChanges();
+
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    expect(cellTemplate.attributes.getNamedItem('data-test-row')!.value).toEqual('0');
+    expect(cellTemplate.attributes.getNamedItem('data-test-field')!.value).toBe('contacts');
+  }));
+});
+
+
+describe('CorrespondenceContactsTemplateComponent', () => {
+
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() { },
+  };
+
+  beforeEach(
+    waitForAsync(() => {
+
+      TestBed.configureTestingModule({
+        declarations: [CorrespondenceContactsTemplateComponent],
+        providers: [
+          {
+            provide: TranslocoLocaleService,
+            useFactory: () => translocoLocaleServiceStub,
+          },
+        ],
+      }).compileComponents();
+    }));
+
+  describe('onCustomEmailCreating', () => {
+
+    it(`should bind valid email to contacts filed`, () => {
+      const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
       const component = fixture.componentInstance;
-      component.dataField = testData.dataField;
-      component.caption = testData.caption;
       fixture.detectChanges();
+      const event = {
+        text: "contact@gmail.com"
+      }
+      const cell = {
+        data: {
+          contactList: [],
+          selectedContacts: []
+        }
+      }
+      const resultSpy = spyOn(component, 'onCustomEmailCreating').and.callThrough();
+      component.onCustomEmailCreating(event, cell);
+      expect(resultSpy).toHaveBeenCalled();
+      expect(cell.data.selectedContacts.length).toEqual(1);
+    });
 
-      tick(100);
+    it(`should not bind value to contacts field`, () => {
+      const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const event = {
+        text: "contact"
+      }
+      const cell = {
+        data: {
+          contactList: ["contact@gmail.com"],
+          selectedContacts: ["contact@gmail.com"]
+        }
+      }
+      const resultSpy = spyOn(component, 'onCustomEmailCreating').and.callThrough();
+      component.onCustomEmailCreating(event, cell);
+      expect(resultSpy).toHaveBeenCalled();
+      expect(cell.data.selectedContacts.length).toEqual(1);
+      expect(event.text).toEqual(null);
+    });
 
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-      expect(cellTemplate.innerText).toEqual(testData.expectedText);
-      expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual(testData.expectedRow);
+    it(`should check duplicate email value in contacts field`, () => {
+      const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const event = {
+        text: "contact@gmail.com"
+      }
+      const cell = {
+        data: {
+          contactList: ["contact@gmail.com"],
+          selectedContacts: ["contact@gmail.com"]
+        }
+      }
+
+      const resultSpy = spyOn(component, 'onCustomEmailCreating').and.callThrough();
+      component.onCustomEmailCreating(event, cell);
+      expect(resultSpy).toHaveBeenCalled();
+      expect(cell.data.selectedContacts.length).toEqual(1);
+      expect(event.text).toEqual(null);
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+
+    it(`should delete selected email from contacts filed`, fakeAsync(() => {
+      const fixture = TestBed.createComponent(CorrespondenceContactsTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      tick(100)
+      const event = {
+        removedItems: ["contact@gmail.com"]
+      };
+      const cell = {
+        data: {
+          contactList: ["contact@gmail.com"],
+          selectedContacts: ["contact@gmail.com"]
+        }
+      }
+      const resultSpy = spyOn(component, 'onSelectionChanged').and.callThrough();
+      component.onSelectionChanged(event, cell);
+      expect(resultSpy).toHaveBeenCalled();
+      expect(cell.data.selectedContacts.length).toEqual(0);
     }));
   });
+
 });
+
+
+
