@@ -1,0 +1,9 @@
+.ngneat-dialog-backdrop {
+  // This class uses "inset: 0;" as a shorthand for the top, right, bottom and left properties. Inset is only supported
+  // in Chrome 87 and above (see https://developer.mozilla.org/en-US/docs/Web/CSS/inset#browser_compatibility) and
+  // therefore not available in Classic 15, Classic 16 or Enterprise (see HON-21917, HON-22134).
+  top: 0px;
+  right: 0px;
+  bottom: 0px;
+  left: 0px;
+}
