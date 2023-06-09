@@ -10,4 +10,5 @@ export const drawingsConfig: DrawingsDataAccessConfig = {
   annotationsURI:'',
   trimbleConversionURI:'',
   trimbleNotificationsURI:'',
+  connectURI: '',
 };
