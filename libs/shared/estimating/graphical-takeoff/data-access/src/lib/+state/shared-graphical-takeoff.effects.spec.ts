@@ -207,6 +207,26 @@ describe('SharedGraphicalTakeoffEffects', () => {
         expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasAnnotations('test-drawingId'));
       });
 
+      it('should not dispatch SetDrawingHasAnnotations when annotations saved are not visible', () => {
+        annotationsFacade.annotationGroups$ = of([
+          { annotations: [{ visible: false } as Annotation] } as AnnotationGroup,
+        ]);
+        annotationsFacade.annotationsSaved$ = from([
+          null,
+          {
+            annotationGroupIds: ['test-groupId'],
+            drawingId: 'test-drawingId',
+            replacedAnnotationGroups: [],
+            correlationId: 'test-correlationId',
+          },
+        ]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).not.toHaveBeenCalled();
+      });
+
       it('should dispatch GetDrawingsWithAnnotations when annotations are saved, but drawing is not known', () => {
         annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsSaved$ = from([
@@ -253,6 +273,24 @@ describe('SharedGraphicalTakeoffEffects', () => {
     describe('updateDrawingHasAnnotationsOnAnnotationsDeleted', () => {
       it('should dispatch SetDrawingHasNoAnnotations when annotations are deleted on a specific drawing and it is emptied', () => {
         annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
+        annotationsFacade.annotationsDeleted$ = from([
+          null,
+          {
+            drawingId: 'test-drawingId',
+            correlationId: 'test-correlationId',
+          },
+        ]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasNoAnnotations('test-drawingId'));
+      });
+
+      it('should dispatch SetDrawingHasNoAnnotations when remaining annotations are not visible', () => {
+        annotationsFacade.annotationGroups$ = of([
+          { annotations: [{ visible: false } as Annotation] } as AnnotationGroup,
+        ]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
           {
