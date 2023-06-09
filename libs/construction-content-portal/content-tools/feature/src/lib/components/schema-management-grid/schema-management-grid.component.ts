@@ -1,7 +1,7 @@
-import { SchemaManagementModel } from '@hcworkspace/construction-content-portal/schema-management/model';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import schemaManagementMock from './../../assets/json/schema-management.json';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { SchemaManagementModel } from '@hcworkspace/construction-content-portal/content-tools/model';
 @Component({
   selector: 'mep-schema-management-grid',
   templateUrl: './schema-management-grid.component.html',
@@ -9,7 +9,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 })
 export class SchemaManagementGridComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: false }) datagrid: DxDataGridComponent;
-  readonly translationBaseSelector = 'schemaManagement';
+  readonly translationBaseSelector = 'contentTools';
   public schemaManagementData: SchemaManagementModel[];
   public disableFilterBtn: boolean = false;
 
