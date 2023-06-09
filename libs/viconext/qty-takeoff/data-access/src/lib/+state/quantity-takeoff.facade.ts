@@ -15,15 +15,14 @@ import { switchMap, take } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFacade {
   quantityTakeoffFinished$: Observable<void>;
-  quantityTakeoffStarted$: Observable<QuantityTakeoffItem>;
+  quantityTakeoffStarted$: Observable<void>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
     this.quantityTakeoffItem$ = this.store.select(QuantityTakeoffQuery.getQuantityTakeoff);
 
     this.quantityTakeoffStarted$ = this.actions$.pipe(
-      ofType(QuantityTakeoffAction.activateQuantityTakeoffPanel),
-      switchMap(() => this.store.select(QuantityTakeoffQuery.getQuantityTakeoff).pipe(take(1))),
+      ofType(QuantityTakeoffAction.activateQuantityTakeoffPanel)
     );
 
     this.quantityTakeoffFinished$ = this.actions$.pipe(
