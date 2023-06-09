@@ -28,15 +28,22 @@ import {
 export class ItemSizeComponent implements ControlValueAccessor, Validator {
   @Input() sizes: string[] = [];
   @Input() isEditable = false;
+  @Input() isRequired=false;
 
   onTouched: any;
   onChange: any;
   selectedSize = null;
 
-  constructor() {}
+  constructor() { }
+  
+  ngOnChanges(changes: SimpleChanges): void {
+    //Called before any other lifecycle hook. Use it to inject dependencies, but avoid any serious work here.
+    //Add '${implements OnChanges}' to the class.
+    this.onChange?.(this.selectedSize);
+  }
 
   validate(control: AbstractControl<any, any>): ValidationErrors {
-    const validationResult = this.sizes.length > 1 && !this.selectedSize ? { required: true } : null;
+    const validationResult = this.isRequired && !this.selectedSize ? { required: true } : null;
     return validationResult;
   }
 
