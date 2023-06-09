@@ -113,9 +113,11 @@ export class CanvasManager {
         ? (image: fabric.Image) => {
             ActiveCanvas.removeImageColorFilters(image);
             ActiveCanvas.applyColorToImage(image, overlayColor);
+            ActiveCanvas.requestRenderAll();
           }
         : (image: fabric.Image) => {
             ActiveCanvas.removeImageColorFilters(image);
+            ActiveCanvas.requestRenderAll();
           };
     })
   );
@@ -1978,10 +1980,10 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    ActiveCanvas.requestRenderAll();
+    
   }
 
-  async removeOverlayImage() {
+  removeOverlayImage() {
     if (ActiveCanvas.backgroundCanvas?.overlayImage) {
       ActiveCanvas.backgroundCanvas.overlayImage.dispose();
       ActiveCanvas.backgroundCanvas.overlayImage = null;
