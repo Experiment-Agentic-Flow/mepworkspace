@@ -17,9 +17,10 @@ export class QuantityTakeoffFacade {
   quantityTakeoffFinished$: Observable<void>;
   quantityTakeoffStarted$: Observable<void>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
-
+  quantityTakeoffPanelOpened$:Observable<boolean>;
   constructor(private store: Store<any>, private actions$: Actions) {
     this.quantityTakeoffItem$ = this.store.select(QuantityTakeoffQuery.getQuantityTakeoff);
+    this.quantityTakeoffPanelOpened$ = this.store.select(QuantityTakeoffQuery.getPanelState);
 
     this.quantityTakeoffStarted$ = this.actions$.pipe(
       ofType(QuantityTakeoffAction.activateQuantityTakeoffPanel)
