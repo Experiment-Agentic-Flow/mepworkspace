@@ -40,11 +40,11 @@
       "info": {
         "select": {
           "title": "Select a Pressure",
-          "body": "Or click on the + icon to add pressure to your duct consctruction standard."
+          "body": "Otherwise, click on the + icon to add a pressure to your duct consctruction standard."
         },
         "add": {
           "title": "You Don't Have a Pressure!",
-          "body": "Click on the + icon to add pressure to your duct consctruction standard."
+          "body": "Click on the + icon to add a pressure to your duct consctruction standard."
         }
       }
     },
