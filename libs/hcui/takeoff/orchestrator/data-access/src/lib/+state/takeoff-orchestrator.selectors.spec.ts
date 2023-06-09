@@ -32,4 +32,12 @@ describe('TakeoffOrchestrator Selectors', () => {
 
     expect(result).toEqual(expected);
   });
+
+  it("getLinkErrorInformation() should return the value of 'linkErrorInformation'", () => {
+    const expected = { errorMessage: "error"};
+    const storeState = { takeoffOrchestrator: { linkErrorInformation: { errorMessage: "error" } } };
+    const result = takeoffOrchestratorQuery.getLinkErrorInformation(storeState);
+
+    expect(result).toEqual(expected);
+  });
 });

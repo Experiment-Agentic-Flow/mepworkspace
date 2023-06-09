@@ -22,10 +22,11 @@ namespace sxui_e2e.Steps
     private OrderHelper _orderHelper;
     private PickSuppliersPage _pickSuppliersPage;
     private PricingData _pricingData;
-
+    private PricingResultsPage _pricingResultsPage;
     private string expectedOrder;
 
-    public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage)
+    public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper,
+                      BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage)
     {
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
@@ -36,6 +37,7 @@ namespace sxui_e2e.Steps
       _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[1];
       _pricingData = JsonConvert.DeserializeObject<List<PricingData>>(File.ReadAllText(@"TestData/PricingData.json"))[0];
       _pickSuppliersPage = pickSuppliersPage;
+      _pricingResultsPage = pricingResultsPage;
     }
 
     [Then(@"BOM greater quantities are accurate")]
@@ -131,11 +133,37 @@ namespace sxui_e2e.Steps
       //_orderHelper.DeleteAllOrders();
     }
 
+    [Then(@"the Pricing Results page is valid")]
+    public void ThenThePricingResultsPageIsValid()
+    {
+      Assert.Equal(_pricingData.PricingResultsHeader, _pricingResultsPage.ReturnPageHeader());
+      Assert.Equal(_pricingData.PricingResultsAcceptedPrice, _pricingResultsPage.ReturnAcceptedPrice());
+      Assert.Equal(_pricingData.PricingResultsDistributorPrice, _pricingResultsPage.ReturnLowestPrice());
+      Assert.Equal(_pricingData.PricingResultsQuantity, _pricingResultsPage.ReturnQuantity());
+      Assert.Equal(_pricingData.PricingResultsSelectedCount, _pricingResultsPage.ReturnSelectedCount());
+      Assert.Equal(_pricingData.PricingResultsDescriptionColumnHeader, _pricingResultsPage.ReturnDescriptionColumnHeader());
+      Assert.Equal(_pricingData.PricingResultsSizeColumnHeader, _pricingResultsPage.ReturnSizeColumnHeader());
+      Assert.Equal(_pricingData.PricingResultsPriceUnitColumnHeader, _pricingResultsPage.ReturnPriceUnitColumnHeader());
+      Assert.Equal(_pricingData.PricingResultsQuantityColumnHeader, _pricingResultsPage.ReturnQuantityColumnHeader());
+      Assert.Equal(_pricingData.PricingResultsAcceptedPriceColumnHeader, _pricingResultsPage.ReturnAcceptedPriceColumnHeader());
+      Assert.Equal(_pricingData.PricingResultsBudgetColumnHeader, _pricingResultsPage.ReturnBudgetColumnHeader());
+
+      //_orderHelper.DeleteAllOrders();
+    }
+
     [When(@"BOM pricing is initiated")]
     public void WhenBOMPricingIsInitiated()
     {
       _orderHelper.CreateBOM();
       _orderHelper.PickSuppliers("manual");
+    }
+
+    [When(@"lowest price is selected")]
+    public void WhenLowestPriceIsSelected()
+    {
+      _orderHelper.CreateBOM();
+      _orderHelper.PickSuppliers("manual");
+      _orderHelper.SelectLowestPrice();
     }
 
     [When(@"the item quantity is negative")]

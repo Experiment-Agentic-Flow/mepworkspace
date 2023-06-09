@@ -1,2 +1,16 @@
 @import 'trimbleThemes/theme.scss';
 
+.pressure-classes {
+  padding: 16px;
+}
+
+#selectShape {
+  width: 250px;
+}
+
+.shape-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: $col_neutral_gray_8;
+  padding-bottom: 4px;
+}
