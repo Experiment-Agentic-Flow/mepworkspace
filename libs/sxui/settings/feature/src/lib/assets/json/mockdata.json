@@ -124,7 +124,7 @@
     },
     {
       "id": 4,
-      "type": "contractorRequestDistributorRelationshipManualReminder",
+      "type": "manualReminder",
       "typeValue": false,
       "selectedFrequency": null,
       "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
@@ -132,7 +132,7 @@
     },
     {
       "id": 5,
-      "type": "distributorPriceUpdateCausedSuspiciousPriceChanges",
+      "type": "suspiciousPriceChanges",
       "typeValue": false,
       "selectedFrequency": null,
       "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
