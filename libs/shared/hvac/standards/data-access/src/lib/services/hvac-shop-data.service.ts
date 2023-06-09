@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
@@ -315,6 +315,44 @@ export class HvacShopDataService {
       delay(1500),
       concatMap(pressureClass => {
         this.debugLogger('PressureClass added:', newPressureClass);
+        return of(pressureClass);
+      })
+    );
+  }
+
+  deletePressureClass(pressureClassId: string): Observable<string> {
+    this.debugLogger('deletePressureClass start', arguments);
+    //return this.httpClient.delete<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`);
+
+    this.pressureClasses = this.pressureClasses.filter(pressure => pressure.pressureClassId !== pressureClassId);
+    this.standards.forEach(standard => {
+      standard.pressureClasses = standard.pressureClasses.filter(pressure => pressure.pressureClassId !== pressureClassId);
+    });
+
+    return of(pressureClassId).pipe(
+      delay(1500),
+      concatMap(pressureClass => {
+        this.debugLogger('PressureClass deleted:', pressureClass);
+        return of(pressureClass);
+      })
+    );
+  }
+
+  editPressureClass(pressureClassId: string, request: UpdatePressureClassRequest): Observable<PressureClass> {
+    this.debugLogger('editPressureClass start', arguments);
+    //return this.httpClient.put<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`, request);
+
+    const pressureClass = this.pressureClasses.find(pressure => pressure.pressureClassId === pressureClassId);
+    pressureClass.name = request.name;
+
+    this.standards.find(standard => standard.standardId === pressureClass.standardId).pressureClasses.find(
+      pressure => pressure.pressureClassId === pressureClassId
+    ).name = request.name;
+
+    return of(cloneDeep(pressureClass)).pipe(
+      delay(1500),
+      concatMap(pressureClass => {
+        this.debugLogger('PressureClass edited:', pressureClass);
         return of(pressureClass);
       })
     );
