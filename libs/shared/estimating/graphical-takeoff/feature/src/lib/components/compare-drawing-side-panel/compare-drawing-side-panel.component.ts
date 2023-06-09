@@ -59,6 +59,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
+        this.setCurrentOverlay(null);
         this.activeDrawing = selectedDrawing;
         this.savedOverlaysComponent?.deselectAll();
         this.overlaysForDrawing = savedOverlays.filter(
