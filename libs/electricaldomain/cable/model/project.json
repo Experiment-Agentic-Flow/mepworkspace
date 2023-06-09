@@ -1,0 +1,19 @@
+{
+  "name": "electricaldomain-cable-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/electricaldomain/cable/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/cable/model/src/test.ts",
+        "tsConfig": "libs/electricaldomain/cable/model/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/cable/model/karma.conf.js",
+        "polyfills": ["zone.js", "zone.js/testing"]
+      }
+    }
+  },
+  "tags": ["scope:electricaldomain", "type:model"]
+}
