@@ -1,0 +1,32 @@
+{
+  "name": "shared-utilities-image",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/utilities/image/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/utilities/image/**/*.ts",
+          "libs/shared/utilities/image/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/utilities/image/src/test.ts",
+        "tsConfig": "libs/shared/utilities/image/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/utilities/image/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-utilities-image"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

@@ -19,7 +19,6 @@ export class JobReviewPublishComponent implements OnInit, CanComponentDeactivate
   public primaryKey: string;
   public priceEffectiveDate: Date;
   public tabDisabled: boolean = true;
-  public submitButtonStatus: boolean = true;
   public breadcrumbList: Breadcrumb[] = [];
   public dialogFns: DialogFnsType = { alert, custom };
   public approvalStatusEnum = ApprovalStatusEnum;
@@ -51,11 +50,11 @@ export class JobReviewPublishComponent implements OnInit, CanComponentDeactivate
     link.click();
     link.remove();
   }
-  
+
   private onJobConfigReviewPopulateData(){
     this.jobReviewPublishData = jobReviewPublicMock;
   }
-  
+
   public canDeactivate() {
     const result = this.dialogFns
       .custom({
@@ -88,17 +87,6 @@ export class JobReviewPublishComponent implements OnInit, CanComponentDeactivate
     cell.data.status[i].state === ApprovalStatusEnum.Approved
       ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
       : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
-
-      this.submitButtonStatus = false;
-      this.jobReviewPublishData.filter(res=>{
-        res.status.filter(r=>{
-          if(r.state === ApprovalStatusEnum.NotApproved){
-            this.submitButtonStatus = true;
-            return
-          }
-        })
-      })
-
   }
 
 }

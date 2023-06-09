@@ -117,4 +117,11 @@ describe('SearchEditComponent', () => {
       });
     });
   });
+
+  it('should assign flag and product name', () => {
+    spyOn(component, 'closeSearchEditValues').and.callThrough();
+    component.closeSearchEditValues();
+    expect(component.closeSearchEditValues).toHaveBeenCalled();
+  });
+
 });

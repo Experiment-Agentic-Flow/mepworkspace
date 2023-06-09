@@ -36,14 +36,12 @@ export class FinalPricingWorksheet {
       //A column is the column that contains the headers
       const headerCell = worksheet.getCell('A' + rowNumber);
 
-      let removeTrailingSpace = false;
       if (headerCell.name != null) {
         const dataCell: RowTemplate = finalPricingData[headerCell.name];
 
         if (dataCell != null) {          
           if (dataCell.deleteRow){
             rowsToDelete.push(rowNumber);
-            removeTrailingSpace = true;
           }
           //if data cell is a removable one for the estimate region, add it to the delete array
           else if (dataCell.removableRowForRegion != null && dataCell.removableRowForRegion.includes(estimate.region)) {
@@ -78,10 +76,6 @@ export class FinalPricingWorksheet {
         }
         row.commit();
       }
-
-      if (removeTrailingSpace){
-        rowsToDelete.push(rowNumber + 1)
-      }
     });
 
     let extra = 0;
@@ -99,6 +93,8 @@ export class FinalPricingWorksheet {
     
     Object.keys(insert).forEach(key => {
       let rowNum = this.getRowNumberByHeaderName(worksheet, key);
+      //Remove named ranged from cell
+      const headerCell = worksheet.getCell('A' + rowNum);
       if (rowNum > 0) {
         insert[key].childRows.forEach(childRow => {
           rowNum = rowNum + 1;
@@ -106,6 +102,7 @@ export class FinalPricingWorksheet {
           worksheet.getCell('B' + rowNum).alignment = { horizontal: 'right' };
         });
       }
+      headerCell.removeName(headerCell.name);
     });
 
     //set columns width

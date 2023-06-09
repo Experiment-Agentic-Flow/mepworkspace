@@ -15,10 +15,10 @@ import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 export class QuantityTakeoffFacade {
   quantityTakeoffFinished$: Observable<void>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
-
+  quantityTakeoffPanelOpened$:Observable<boolean>;
   constructor(private store: Store<any>, private actions$: Actions) {
     this.quantityTakeoffItem$ = this.store.select(QuantityTakeoffQuery.getQuantityTakeoff);
-
+    this.quantityTakeoffPanelOpened$ = this.store.select(QuantityTakeoffQuery.getPanelState);
     this.quantityTakeoffFinished$ = this.actions$.pipe(
       ofType(QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled, QuantityTakeoffPanelAction.quantityTakeoffPanelClosed, QuantityTakeoffAction.quantityTakeoffCommitSuccess)
     );
@@ -36,7 +36,7 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.activateQuantityTakeoffPanel());
   }
 
-  commitSuccess(){
-    this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess());
+  commitSuccess(value: QuantityTakeoffItem){
+    this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: value }));
   }
 }
