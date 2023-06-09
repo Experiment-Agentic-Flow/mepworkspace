@@ -10,7 +10,6 @@ export type CommonAnnotationProps = {
   left: number;
   /** position on the Y axis */
   top: number;
-  /** @remarks All annotations support lock (and unlock) as described in HON-20144. */
   originX: string;
   originY: string;
   width?: number;
@@ -20,6 +19,7 @@ export type CommonAnnotationProps = {
   baseStroke?: string;
   strokeWidth?: number;
   opacity: number;
+  /** @remarks All annotations support lock (and unlock) as described in HON-20144. */
   locked: boolean;
   /**
    * `false` if the annotation was soft deleted, `true` otherwise
