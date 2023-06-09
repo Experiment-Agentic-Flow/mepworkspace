@@ -11,5 +11,6 @@ export * from './lib/models/create-pressure-class-request.model';
 export * from './lib/models/update-metal-request.model';
 export * from './lib/models/update-standard-request.model';
 export * from './lib/models/update-dimension-request.model';
+export * from './lib/models/update-pressure-class-request.model';
 export * from './lib/models/toolbar-options.enum';
 export * from './lib/models/shape.enum';
