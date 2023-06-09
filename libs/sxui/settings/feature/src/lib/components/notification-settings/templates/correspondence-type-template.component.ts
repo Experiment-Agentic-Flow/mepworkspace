@@ -10,7 +10,7 @@ import { Component } from '@angular/core';
     >
       <div class="type-column-wrapper" *transloco="let t; read: 'settings.settings'">
         <mep-toggle-button
-          id="correspondenceChildToggleBtn"
+          [id]="cell.data.type"
           [labelValue]="t(cell.data.type)"
           [value]="cell.data.typeValue"
           (valueChanged)="onSwitchValueClick($event, cell)"
