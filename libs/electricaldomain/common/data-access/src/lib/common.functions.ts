@@ -141,8 +141,8 @@ export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: numbe
   return Number(value.toFixed(allowedDecimalPlaces));
 }
 
-export const throwErrorObservableWithAlertMessage = (serviceIsDisabledMessage: string): Observable<never> =>{
-  console.log(serviceIsDisabledMessage);
-  alert(serviceIsDisabledMessage);
-  return throwError(() => new Error(serviceIsDisabledMessage));
+export const throwErrorObservableWithAlertMessage = (errorMessage: string): Observable<never> =>{
+  console.log(errorMessage);
+  alert(errorMessage);
+  return throwError(() => new Error(errorMessage));
 }
