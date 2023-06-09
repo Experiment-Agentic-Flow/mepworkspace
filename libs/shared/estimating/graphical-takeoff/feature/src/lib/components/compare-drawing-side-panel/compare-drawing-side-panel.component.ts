@@ -59,33 +59,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
-        return this.initOverlaysForDrawing(savedOverlays, selectedDrawing);
+        this.activeDrawing = selectedDrawing;
+        this.savedOverlaysComponent?.deselectAll();
+        this.overlaysForDrawing = savedOverlays.filter(
+          (overlay) =>
+            overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
+        );
+        return this.overlaysForDrawing;
       })
     );
   }
-
-  initOverlaysForDrawing(savedOverlays: DrawingOverlay[], selectedDrawing: Drawing): DrawingOverlay[] {
-    let drawingId: string;
-    
-    // watch for case where selectedDrawing is undefined, not sure why that would be but it seems to happen sometimes
-    if (selectedDrawing) {
-      drawingId = selectedDrawing.id;
-      this.activeDrawing = selectedDrawing;
-    } else if (this.currentOverlay) {
-      drawingId = this.currentOverlay.initialDrawingId;
-    }
-
-    if ( ! this.currentOverlay)
-      this.savedOverlaysComponent?.deselectAll();
-
-    this.overlaysForDrawing = savedOverlays.filter(
-      (overlay) =>
-        overlay?.initialDrawingId === drawingId || overlay?.revisedDrawingId === drawingId
-    );
-
-    return this.overlaysForDrawing;
-  }
-
 
   onPanelClosed() {
     this.drawingComparePanelCancelled.emit();
