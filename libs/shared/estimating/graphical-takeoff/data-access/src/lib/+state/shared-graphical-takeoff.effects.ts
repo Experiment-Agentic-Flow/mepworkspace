@@ -1,25 +1,24 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   DrawingsFacade,
-  SetDrawingHasAnnotations,
   GetDrawingsWithAnnotations,
+  SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
-import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
-import { NEVER, Observable, of, Subject, zip } from 'rxjs';
-import { catchError, filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Observable, of, Subject, zip } from 'rxjs';
+import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { TranslocoService } from '@ngneat/transloco';
+import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {

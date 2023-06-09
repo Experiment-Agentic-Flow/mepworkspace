@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   DrawingsFacade,
   GetDrawingsWithAnnotations,
@@ -12,6 +13,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
@@ -21,8 +23,6 @@ import { MockService } from 'ng-mocks';
 import { from, NEVER, Observable, of } from 'rxjs';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;
