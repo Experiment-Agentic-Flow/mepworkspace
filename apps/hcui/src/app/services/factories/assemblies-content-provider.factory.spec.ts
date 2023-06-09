@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   DiscoveryNAElectricalContentProvider,
+  DiscoveryNAMechanicalContentProvider,
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
@@ -9,6 +10,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EMPTY, of } from 'rxjs';
 import { AssembliesContentProviderFactory } from './assemblies-content-provider.factory';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 
 describe('AssembliesContentProviderFactory', () => {
   let licenseFacade;
@@ -98,18 +100,54 @@ describe('AssembliesContentProviderFactory', () => {
     expect(provider).toEqual([expectedDiscoveryElectricalContentProvider, expectedDiscoveryMechanicalContentProvider]);
   });
 
-  it('should return the NA Discovery Electrical provider when license is not UK', () => {
+  it('should return the NA Discovery Electrical provider when license is not UK and Electrical industry when selected industries contain Electrical', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
 
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.featureTopazDiscoveryUK$ = of(false);
-
+    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     const subject = TestBed.inject(AssembliesContentProviderFactory);
 
     let provider;
     subject.contentProviders$.subscribe((p) => (provider = p));
 
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
+  });
+
+  it('should return the NA Discovery Mechanical provider when license is not UK and Mechanical industry when selected industries contain Mechanical', () => {
+    const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
+    expectedDiscoveryContentProvider.providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
+
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.featureTopazDiscoveryUK$ = of(false);
+    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
+    const subject = TestBed.inject(AssembliesContentProviderFactory);
+
+    let provider;
+    subject.contentProviders$.subscribe((p) => (provider = p));
+
+    expect(provider).toEqual([expectedDiscoveryContentProvider]);
+  });
+
+  it('should return the NA Discovery Mechanical and NA Discovery Electrical provider for not UK license and both Electrical and Mechanical selected industries', () => {
+    const expectedDiscoveryElectricalContentProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
+    expectedDiscoveryElectricalContentProvider.providerKey = Catalog.TopazNaElectrical;
+    const expectedDiscoveryMechanicalContentProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
+    expectedDiscoveryMechanicalContentProvider.providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
+
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.featureTopazDiscoveryUK$ = of(false);
+    applicationSettingsFacade.selectedIndustries$ = of([
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+    ]);
+
+    const subject = TestBed.inject(AssembliesContentProviderFactory);
+
+    let provider;
+    subject.contentProviders$.subscribe((p) => (provider = p));
+
+    expect(provider).toEqual([expectedDiscoveryElectricalContentProvider, expectedDiscoveryMechanicalContentProvider]);
   });
 });

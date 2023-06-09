@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   DiscoveryNAElectricalContentProvider,
+  DiscoveryNAMechanicalContentProvider,
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
@@ -20,6 +21,7 @@ export class AssembliesContentProviderFactory {
     private licenseFacade: LicenseFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
+    private discoveryNAMechanicalProvider: DiscoveryNAMechanicalContentProvider,
     private discoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
     private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider
   ) {
@@ -41,7 +43,12 @@ export class AssembliesContentProviderFactory {
             }
           }
         } else {
-          contentProviders.push(this.discoveryNAElectricalProvider);
+          if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical)){
+            contentProviders.push(this.discoveryNAElectricalProvider);
+          }
+          if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical)) {
+            contentProviders.push(this.discoveryNAMechanicalProvider);
+          }
         }
 
         return contentProviders;
