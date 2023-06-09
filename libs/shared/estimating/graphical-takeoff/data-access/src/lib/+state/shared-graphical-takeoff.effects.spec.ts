@@ -22,6 +22,7 @@ import { from, NEVER, Observable, of } from 'rxjs';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;
@@ -34,6 +35,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationsSaved$: NEVER,
       annotationsDeleted$: NEVER,
+      annotationGroups$: NEVER,
     });
 
     drawingsFacade = MockService(DrawingsFacade, {
@@ -186,6 +188,9 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
     describe('updateDrawingHasAnnotationsOnAnnotationsSaved', () => {
       it('should dispatch SetDrawingHasAnnotations when annotations are saved on a specific drawing', () => {
+        annotationsFacade.annotationGroups$ = of([
+          { annotations: [{ visible: true } as Annotation] } as AnnotationGroup,
+        ]);
         annotationsFacade.annotationsSaved$ = from([
           null,
           {
@@ -203,6 +208,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
       });
 
       it('should dispatch GetDrawingsWithAnnotations when annotations are saved, but drawing is not known', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsSaved$ = from([
           null,
           {
@@ -225,6 +231,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
       });
 
       it('should not dispatch anything when annotations are saved, but drawing is not known and there are no drawings', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsSaved$ = from([
           null,
           {
@@ -245,11 +252,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
     describe('updateDrawingHasAnnotationsOnAnnotationsDeleted', () => {
       it('should dispatch SetDrawingHasNoAnnotations when annotations are deleted on a specific drawing and it is emptied', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
           {
             drawingId: 'test-drawingId',
-            drawingEmptied: true,
             correlationId: 'test-correlationId',
           },
         ]);
@@ -261,11 +268,13 @@ describe('SharedGraphicalTakeoffEffects', () => {
       });
 
       it('should not dispatch anything if annotations are deleted on a specific drawing, but drawing is not emptied', () => {
+        annotationsFacade.annotationGroups$ = of([
+          { annotations: [{ visible: true } as Annotation] } as AnnotationGroup,
+        ]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
           {
             drawingId: 'test-drawingId',
-            drawingEmptied: false,
             correlationId: 'test-correlationId',
           },
         ]);
@@ -277,11 +286,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
       });
 
       it('should dispatch GetDrawingsWithAnnotations when annotations are deleted, but drawing is not known', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
           {
             drawingId: undefined,
-            drawingEmptied: false,
             correlationId: 'test-correlationId',
           },
         ]);
@@ -298,11 +307,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
       });
 
       it('should not dispatch anything when annotations are deleted, but drawing is not known and there are no drawings', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
           {
             drawingId: undefined,
-            drawingEmptied: false,
             correlationId: 'test-correlationId',
           },
         ]);

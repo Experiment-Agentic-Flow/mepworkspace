@@ -13,7 +13,7 @@ import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
-import { of, Subject, zip } from 'rxjs';
+import { NEVER, Observable, of, Subject, zip } from 'rxjs';
 import { catchError, filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
@@ -139,7 +139,11 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
           // don't know exactly on which drawings the annotations were saved, so update all from server
           this.getDrawingsWithAnnotations();
         } else {
-          this.store.dispatch(new SetDrawingHasAnnotations(saved.drawingId));
+          this.isDrawingEmpty().subscribe((isEmpty) => {
+            if (!isEmpty) {
+              this.store.dispatch(new SetDrawingHasAnnotations(saved.drawingId));
+            }
+          });
         }
       });
   }
@@ -155,10 +159,24 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         if (!deleted.drawingId) {
           // don't know exactly from which drawings the annotations were deleted, so update all from server
           this.getDrawingsWithAnnotations();
-        } else if (deleted.drawingEmptied) {
-          this.store.dispatch(new SetDrawingHasNoAnnotations(deleted.drawingId));
+        } else {
+          this.isDrawingEmpty().subscribe((isEmpty) => {
+            if (isEmpty) {
+              this.store.dispatch(new SetDrawingHasNoAnnotations(deleted.drawingId));
+            }
+          });
         }
       });
+  }
+
+  private isDrawingEmpty(): Observable<boolean> {
+    return this.annotationsFacade.annotationGroups$.pipe(
+      take(1),
+      map((annotationGroups) => {
+        const isDrawingEmpty = !annotationGroups.some((g) => g.annotations?.some((a) => a.visible));
+        return isDrawingEmpty;
+      })
+    );
   }
 
   private getDrawingsWithAnnotations() {
