@@ -61,7 +61,11 @@ export class NotificationSettingsComponent implements OnDestroy {
   }
 
   onConfirmReset() {
-    this.onHeaderToggleSwitchClick(false);
+    this.correspondenceGridData.forEach((data) => {
+      data.selectedContacts = [];
+      data.contactList = [];
+    });
+    this.onHeaderToggleSwitchClick(false)
     this.loadCorrespondenceGrid();
     this.isUseParentChecked = false;
     this.selectedProcessingOptions = [];
