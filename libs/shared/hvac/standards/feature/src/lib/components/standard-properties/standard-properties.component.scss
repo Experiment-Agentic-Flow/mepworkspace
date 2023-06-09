@@ -61,3 +61,67 @@
     font-family: 'Open Sans';
   }
 }
+
+#propertiesCardContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 50px);
+  width: 100%;
+}
+
+#propertiesCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 400px;
+  height: 192px;
+  background-color: $col_neutral_gray_light;
+  border-radius: 32px;
+
+  background-repeat: no-repeat;
+  background-position: 50% 16%;
+}
+
+.select-pressure#propertiesCard {
+  background-image: url('/assets/images/left-panel.svg');
+}
+
+.add-pressure#propertiesCard {
+  background-image: url('/assets/images/left-panel.svg');
+}
+
+#propertiesMessage {
+  padding-top: 80px;
+}
+
+#propertiesTitle {
+  width: 400px;
+  height: 14px;
+
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+
+  text-align: center;
+  letter-spacing: 0.0015em;
+  color: $col_trimble_gray;
+}
+
+#propertiesBody {
+  width: 400px;
+  height: 21px;
+  padding-top: 16px;
+
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  text-align: center;
+  letter-spacing: 0.0015em;
+  color: black;
+}
