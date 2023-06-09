@@ -1,4 +1,5 @@
 import { Phase, NumberOptions, SystemEarthing } from './common.models';
+import { Observable, throwError } from "rxjs";
 
 /**
  * Determines if the phase is of type three phase.
@@ -138,4 +139,10 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
  */
 export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number =>{
   return Number(value.toFixed(allowedDecimalPlaces));
+}
+
+export const serviceIsDisabled = (serviceIsDisabledMessage: string): Observable<never> =>{
+  console.log(serviceIsDisabledMessage);
+  alert(serviceIsDisabledMessage);
+  return throwError(() => new Error(serviceIsDisabledMessage));
 }
