@@ -8,12 +8,12 @@ import { AbstractControl, Validators } from '@angular/forms';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <div *transloco="let t; read: 'settings.settings'">
+      <ng-container  *transloco="let t; read: 'settings.settings'">
         <dx-tag-box
           [elementAttr]="{ id: 'contactEmailValueTagbox'}"
-          [items]="cell.data.contactList"
+          [dataSource]="cell.data.contactList"
           [acceptCustomValue]="true"
-          [openOnFieldClick]="false"
+          [openOnFieldClick]="true"
           customItemCreateEvent="Enter"
           [value]="cell.column.selectedContacts"
           placeholder="{{ t('enterEmails') }}"
@@ -22,7 +22,7 @@ import { AbstractControl, Validators } from '@angular/forms';
           (onCustomItemCreating)="onCustomEmailCreating($event, cell)"
         >
         </dx-tag-box>
-      </div>
+      </ng-container>
     </div>
   `,
 })
@@ -30,7 +30,6 @@ export class CorrespondenceContactsTemplateComponent {
 
   onSelectionChanged(event: any, cell) {
     if (event.removedItems.length) {
-      cell.data.contactList = cell.data.contactList.filter((item) => item != event.removedItems[0]);
       cell.data.selectedContacts = cell.data.selectedContacts.filter((item) => item != event.removedItems[0]);
     }
   }

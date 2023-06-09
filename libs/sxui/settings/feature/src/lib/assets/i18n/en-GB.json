@@ -14,7 +14,7 @@
     "contractorRequestDistributorRelationship": "Contractor Request Distributor Relationship",
     "contractorPriceRequest": "Contractor Price Request",
     "distributorPriceUpdateReceived": "Distributor Price Update Received",
-    "contractorRequestDistributorRelationship-ManualReminder": "Contractor Request Distributor Relationship-Manual Reminder",
+    "contractorRequestDistributorRelationshipManualReminder": "Contractor Request Distributor Relationship-Manual Reminder",
     "distributorPriceUpdateCausedSuspiciousPriceChanges": "Distributor Price Update Caused Suspicious Price Changes",
     "save": "Save",
     "generalDistributorProfile": "General Distributor Profile",
