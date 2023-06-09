@@ -25,7 +25,7 @@ export class TakeoffContainerComponent implements OnInit {
   ngOnInit(): void {
     this.getLatestSplitSize();
 
-    this.quantityTakeoffFacade.quantityTakeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+    this.quantityTakeoffFacade.quantityTakeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isNewTakeoffInProgress = true;
     });
 
