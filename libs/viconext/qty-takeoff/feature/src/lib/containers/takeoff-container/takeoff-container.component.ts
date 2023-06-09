@@ -4,6 +4,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { QuantityTakeoffFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({
   selector: 'mep-takeoff-container',
