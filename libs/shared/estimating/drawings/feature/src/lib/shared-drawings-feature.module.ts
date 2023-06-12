@@ -9,9 +9,9 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -29,8 +29,11 @@ import {
   DxTemplateModule,
   DxTextBoxModule,
   DxTooltipModule,
+  DxTreeViewModule
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
+import { TreeViewFoldersComponent } from './components/add-drawings/tree-view-folders.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
@@ -46,7 +49,6 @@ import { ManageDrawingsComponent } from './components/manage-drawings/manage-dra
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -80,6 +82,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DxContextMenuModule,
     SharedUserInterfaceDirectivesModule,
     SharedUserInterfaceMepDialogModule,
+    DxTreeViewModule,
   ],
   declarations: [
     DrawingScaleComponent,
@@ -97,6 +100,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    TreeViewFoldersComponent,
   ],
   exports: [
     DrawingScaleComponent,
@@ -113,6 +117,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    TreeViewFoldersComponent,
   ],
   providers: [
     {
