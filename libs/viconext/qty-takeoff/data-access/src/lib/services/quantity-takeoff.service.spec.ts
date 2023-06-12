@@ -6,7 +6,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import CustomStore from 'devextreme/data/custom_store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -179,9 +179,7 @@ describe('QuantityTakeoffService', () => {
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     service.addTakeoffItem(newTakeoffItem).subscribe();
 
-    const request = httpTestingController.expectOne(
-      `${config.quantityTakeoffURI}/QuantityTakeoffItem`
-    );
+    const request = httpTestingController.expectOne(`${config.quantityTakeoffURI}/QuantityTakeoffItem`);
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(newTakeoffItem);
   });
