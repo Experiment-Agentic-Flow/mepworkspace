@@ -57,6 +57,10 @@ export class NotificationSettingsComponent implements OnDestroy {
   }
 
   onConfirmReset() {
+    this.correspondenceGridData.forEach((data) => {
+      data.selectedContacts = [];
+      data.contactList = [];
+    });
     this.onHeaderToggleSwitchClick(false)
     this.loadCorrespondenceGrid();
     this.isUseParentChecked = false;
@@ -82,30 +86,32 @@ export class NotificationSettingsComponent implements OnDestroy {
     this.selectedForceOptions = event.component.getSelectedNodeKeys();
   }
 
-  onProcessingOptionChange() {
-    this.updateProcessingOption(this.ProcessingOptionView.instance);
+  onProcessingOptionChange(event) {
+    this.updateProcessingOption(this.ProcessingOptionView.instance, event);
   }
 
-  updateProcessingOption(ProcessingOptionView) {
-    if (this.selectedProcessingOptions.length) {
+  updateProcessingOption(ProcessingOptionView, event) {
+    if (this.selectedProcessingOptions?.length && event.value != null) {
       this.selectedProcessingOptions.forEach(((value) => {
         ProcessingOptionView.selectItem(value);
       }));
     } else {
+      this.selectedProcessingOptions = [];
       ProcessingOptionView.unselectAll();
     }
   }
 
-  onForceOptionChange() {
-    this.updateForceOption(this.ForceOptionView.instance);
+  onForceOptionChange(event) {
+    this.updateForceOption(this.ForceOptionView.instance, event);
   }
 
-  updateForceOption(forceOptionView) {
-    if (this.selectedForceOptions.length) {
+  updateForceOption(forceOptionView, event) {
+    if (this.selectedForceOptions?.length && event.value != null) {
       this.selectedForceOptions.forEach(((value) => {
         forceOptionView.selectItem(value);
       }));
     } else {
+      this.selectedForceOptions = [];
       forceOptionView.unselectAll();
     }
   }

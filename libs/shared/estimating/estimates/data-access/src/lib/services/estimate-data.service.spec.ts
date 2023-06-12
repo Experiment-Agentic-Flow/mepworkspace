@@ -155,7 +155,7 @@ describe('EstimateDataService', () => {
 
   describe('createEstimate', () => {
     it('should create estimate and make a httpClient POST request with correct URL', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(EstimateDataService);
@@ -164,18 +164,18 @@ describe('EstimateDataService', () => {
       subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe((e) => emissions.push(e));
 
       const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/estimate',
+        url: 'http://service/estimatedata/v2/estimate',
         method: 'POST',
       });
       req.flush({ id: 'estimate-id' });
 
       expect(emissions[0]).toEqual({ id: 'estimate-id' });
       expect(req.request.method).toEqual('POST');
-      expect(req.request.url).toEqual(config.estimateDataURI, null);
+      expect(req.request.url).toEqual(config.estimateDataURIV2, null);
     });
 
     it('should make a httpClient POST request with "X-Application" in headers', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate';
       config.applicationId = 'test-app-id';
       const subject = TestBed.inject(EstimateDataService);
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -184,7 +184,7 @@ describe('EstimateDataService', () => {
       subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe((e) => emissions.push(e));
 
       const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/estimate',
+        url: 'http://service/estimatedata/v2/estimate',
         method: 'POST',
       });
 
