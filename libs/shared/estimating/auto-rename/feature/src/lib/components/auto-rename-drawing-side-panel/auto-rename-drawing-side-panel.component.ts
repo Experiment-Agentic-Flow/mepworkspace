@@ -10,7 +10,7 @@ export class DrawingAutoRenameSidePanelComponent {
   @Input() isDrawingNameSnapshotSelected:boolean;
   
   @Output() drawingAutoRenamePanelCancelled = new EventEmitter();
-  @Output() selectDrawingNameSnapshotArea = new EventEmitter();
+  @Output() drawingNameSnapshotAreaSelected  = new EventEmitter();
 
   constructor() {}
 
@@ -24,7 +24,7 @@ export class DrawingAutoRenameSidePanelComponent {
 
   onSelectDrawingNameSnapshotArea()
   {
-    this.selectDrawingNameSnapshotArea.emit();
+    this.drawingNameSnapshotAreaSelected.emit();
   }
 
   private closePanel()
