@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { debounceTime, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
@@ -11,6 +11,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { of } from 'rxjs';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -19,7 +20,7 @@ export class AssemblyTakeoffEffects {
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
-    private store: Store
+    private store: Store,
   ) {}
 
   contentLoading$ = createEffect(() =>
@@ -33,10 +34,16 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.contentSelected),
       withLatestFrom(this.stateService.contentProviders$),
-      switchMap(([action, providers]) => {
-        return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
-      }),
-      map((content) => AssemblyTakeoffAction.contentDetailsLoaded({ content }))
+      switchMap(([action, providers]) =>
+        providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
+          map((content) => {
+            return AssemblyTakeoffAction.contentDetailsLoaded({ content })
+          }),
+          catchError((error) => {
+            return of(SharedTakeoffActions.takeoffContentLoadingFailure({ error }));
+          })
+        )
+      ),
     )
   );
 
@@ -80,10 +87,8 @@ export class AssemblyTakeoffEffects {
         const line: Partial<EstimateLineItem> = {
           assemblyType: state.assemblyType,
           catalog: <Catalog>state.contentCatalog,
-          labor: 0,
-          netPrice: 0,
-          unitPrice: 0,
-          isAssembly: false, // Will need to change to true once we add grid with assembly component information
+          isAssembly: true,
+          children: <any>state.assemblyItems
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
