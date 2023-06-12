@@ -62,6 +62,7 @@ export const deleteTakeoffSuccess = createAction(
 
 export const deleteTakeoffFailed = createAction('[TakeoffOrchestrator] Delete Takeoff Failed',
   props<{ deleteErrorInformation: { errorMessage?: string } }>());
+
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
 
 export const linkLineItemAnnotation = createAction(
