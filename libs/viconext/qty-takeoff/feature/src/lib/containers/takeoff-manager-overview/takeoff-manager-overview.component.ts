@@ -18,7 +18,6 @@ import { Subject } from 'rxjs';
   styleUrls: ['./takeoff-manager-overview.component.scss'],
 })
 export class TakeoffManagerOverviewComponent implements OnInit {
-  @Output() isTakeoffPanelOpen = new EventEmitter<boolean>();
 
   newlyAddedTakeoffItem: QuantityTakeoffItem;
   takeoffItems: DataSource;
@@ -63,9 +62,9 @@ export class TakeoffManagerOverviewComponent implements OnInit {
 
   onTakeoffPanelAddTakeoff() {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
-    this.quantityTakeoffPanelState();
     this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
       this.newlyAddedTakeoffItem = newTakeoffItem;
+    this.quantityTakeoffPanelState();
     });
   }
 
@@ -78,7 +77,6 @@ export class TakeoffManagerOverviewComponent implements OnInit {
       .pipe(take(1))
       .subscribe((isPanelOpen: boolean) => {
         this.isAddTakeoffItemSliderOpened = isPanelOpen;
-        this.isTakeoffPanelOpen.emit(isPanelOpen);
       });
   }
 }
