@@ -73,8 +73,8 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
     regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
       { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     ],
   },
@@ -171,6 +171,10 @@ export const environment: IEnvironment = {
   get estimateDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
     //return 'http://localhost:50013/estimatedata/estimate';
+  },
+  get estimateDataURIV2() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
+    //return 'http://localhost:50013/estimatedata/v2/estimate/';
   },
   get drawingCompareSettings() {
     return {
