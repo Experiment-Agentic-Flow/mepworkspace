@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { AssemblySearchAdapterFactory } from './assembly-search-adapter-factory';
 import { AssemblySearchAdapter } from './assembly-search.adapter';
