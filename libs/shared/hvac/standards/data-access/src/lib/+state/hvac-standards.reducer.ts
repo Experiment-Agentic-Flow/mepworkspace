@@ -142,6 +142,10 @@ export const hvacStandardsReducer = createReducer(
       return standard;
     }),
   })),
+  on(hvacStandardsActions.deleteDimensionSuccess, (state, action) => ({
+    ...state,
+    dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.dimensionId)],
+  })),
 );
 
 export function reducer(state: HvacStandardsState | undefined, action: Action) {
