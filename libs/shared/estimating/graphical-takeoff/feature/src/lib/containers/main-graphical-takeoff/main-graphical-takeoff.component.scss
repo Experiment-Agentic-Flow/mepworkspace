@@ -82,7 +82,7 @@
   }
 }
 
-::ng-deep .drawing-compare-dialog {
+::ng-deep .drawing-compare-dialog, ::ng-deep .drawing-auto-rename-dialog {
   & .dx-popup-content {
     max-width: none;
   }
