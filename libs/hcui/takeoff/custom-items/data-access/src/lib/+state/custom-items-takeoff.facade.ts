@@ -29,4 +29,8 @@ export class CustomItemsTakeoffFacade {
   createCustomItem() {
     this.store.dispatch(CustomItemsTakeoffAction.createCustomItem());
   }
+
+  takeoffComitted() {
+    this.store.dispatch(CustomItemsTakeoffAction.takeoffCommitted());
+  }
 }
