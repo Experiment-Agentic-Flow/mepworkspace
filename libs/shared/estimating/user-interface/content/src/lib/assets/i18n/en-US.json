@@ -11,5 +11,9 @@
   "itemSize": {
     "size": "Size",
     "placeHolder": "Select size"
+  }, 
+  "itemType": {
+    "itemType": "Item Type",
+    "placeholder": "Enter Item Type"
   }
 }
