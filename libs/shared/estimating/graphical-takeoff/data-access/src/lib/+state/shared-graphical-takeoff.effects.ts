@@ -1,23 +1,22 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   DrawingsFacade,
-  SetDrawingHasAnnotations,
   GetDrawingsWithAnnotations,
+  SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
-import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
-import { of, Subject, zip } from 'rxjs';
-import { catchError, filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Observable, of, Subject, zip } from 'rxjs';
+import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -139,7 +138,11 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
           // don't know exactly on which drawings the annotations were saved, so update all from server
           this.getDrawingsWithAnnotations();
         } else {
-          this.store.dispatch(new SetDrawingHasAnnotations(saved.drawingId));
+          this.isDrawingEmpty().subscribe((isEmpty) => {
+            if (!isEmpty) {
+              this.store.dispatch(new SetDrawingHasAnnotations(saved.drawingId));
+            }
+          });
         }
       });
   }
@@ -155,10 +158,24 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         if (!deleted.drawingId) {
           // don't know exactly from which drawings the annotations were deleted, so update all from server
           this.getDrawingsWithAnnotations();
-        } else if (deleted.drawingEmptied) {
-          this.store.dispatch(new SetDrawingHasNoAnnotations(deleted.drawingId));
+        } else {
+          this.isDrawingEmpty().subscribe((isEmpty) => {
+            if (isEmpty) {
+              this.store.dispatch(new SetDrawingHasNoAnnotations(deleted.drawingId));
+            }
+          });
         }
       });
+  }
+
+  private isDrawingEmpty(): Observable<boolean> {
+    return this.annotationsFacade.annotationGroups$.pipe(
+      take(1),
+      map((annotationGroups) => {
+        const isDrawingEmpty = !annotationGroups.some((g) => g.annotations?.some((a) => a.visible));
+        return isDrawingEmpty;
+      })
+    );
   }
 
   private getDrawingsWithAnnotations() {

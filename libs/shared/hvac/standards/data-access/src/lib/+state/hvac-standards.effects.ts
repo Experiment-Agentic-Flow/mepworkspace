@@ -311,6 +311,24 @@ export class HvacStandardsEffects {
     )
   );
 
+  deleteDimension$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.deleteDimension),
+      switchMap((action) =>
+        this.hvacShopDataService.deleteDimension(action.dimensionId).pipe(
+          map(() => {
+            return hvacStandardsActions.deleteDimensionSuccess({ dimensionId: action.dimensionId });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.dimensions.deleteDimensionError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.deleteDimensionFailure());
+          })
+        )
+      )
+    )
+  );
+
   private createErrorMessage(key: string, error: any): { message: string; error: any } {
     const message = this.translocoService.translateObject(key);
     return { message, error };
