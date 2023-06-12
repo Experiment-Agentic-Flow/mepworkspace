@@ -153,9 +153,7 @@ import {
   SharedContentDistributorPricingFeatureModule,
   StateService as SharedContentPricingStateServiceInterface,
 } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import {
-  SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
-} from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import {
@@ -236,7 +234,7 @@ import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature'
+import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -650,7 +648,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiTakeoffCustomItemsDataAccessModule.forRoot(customItemsConfig),
     HcuiSharedUtilBreadcrumbsModule,
     HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig),
-    SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule
+    SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

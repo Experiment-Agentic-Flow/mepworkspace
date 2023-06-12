@@ -962,8 +962,8 @@ describe('CanvasManager', () => {
       expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
     });
 
-    it('should hide annotations on canvas (except workspaces) if the current tool is AutoCount', () => {
-      canvasManager.changeTool({ tool: { name: TOOLS.autoCount } } as CanvasCommand);
+    it('should hide annotations on canvas (except workspaces) if the current tool is PatternSearch', () => {
+      canvasManager.changeTool({ tool: { name: TOOLS.patternSearch } } as CanvasCommand);
 
       expect(utilities.hideAnnotations).toHaveBeenCalledWith([
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
@@ -975,7 +975,7 @@ describe('CanvasManager', () => {
       expect(Utilities.disableAll).toHaveBeenCalled();
     });
 
-    it('should not hide annotations on canvas if the current tool is not AutoCount', () => {
+    it('should not hide annotations on canvas if the current tool is not PatternSearch', () => {
       canvasManager.changeTool({ tool: { name: 'connectedLine' } } as CanvasCommand);
 
       expect(utilities.hideAnnotations).not.toHaveBeenCalled();
@@ -5270,5 +5270,14 @@ describe('CanvasManager', () => {
       if (filter)
         expect(filter.color).toBe(newColor);
     });
-  });  
+  });
+
+  describe('ActiveTool setToolCallback', () => {
+    it('should update the active canvas service with the active tool', () => {
+      const activeTool = { name: 'test-tool'} as CanvasTool;
+      ActiveTool.setToolCallback(activeTool);
+
+      expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(activeTool);
+    });
+  });
 });

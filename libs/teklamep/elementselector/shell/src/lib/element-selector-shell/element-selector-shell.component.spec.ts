@@ -12,7 +12,6 @@ import { using } from 'jasmine-test-cases';
 
 import { ElementSelectorShellComponent } from './element-selector-shell.component';
 import { FiltersComponent } from '../filters/filters.component';
-import { PropertiesTableComponent } from '../properties-table/properties-table.component';
 import { TreeViewComponent } from '../tree-view/tree-view.component';
 import {
   UtilsService,
@@ -369,7 +368,7 @@ describe('ElementSelectorShellComponent', () => {
 
         component.initializeWhenLayoutChange();
 
-        expect((component as any).storeFilters.dispatch).toHaveBeenCalledTimes(1);
+        expect((component as any).storeFilters.dispatch).toHaveBeenCalledTimes(2);
         expect((component as any).initialize).toHaveBeenCalledTimes(1);
         expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
         expect((component as any).isFlowpathSelector).toEqual(expectedIsFlowpathSelector);

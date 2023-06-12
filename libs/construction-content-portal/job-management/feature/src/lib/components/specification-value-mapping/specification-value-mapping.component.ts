@@ -26,7 +26,7 @@ export class SpecificationValueMappingComponent implements OnInit {
   public filterOptions = ['Show All', 'Mapped', 'Not Mapped'];
   public specificationPropertyMappingValues: SpecificationPropertyValueMappingAccordion[];
   public newSpecificationPropertyMappingArray: SpecificationPropertyValueMappingAccordion[];
-  public filteredValue: string = "Filter";
+  public filteredValue: string = FilterStatusEnum.ShowAll;
   public breadcrumbList: Breadcrumb[] = [];
   public disabledCompleteFlag: boolean = true;
   public mappedTo: MappedToModel[];
@@ -38,7 +38,7 @@ export class SpecificationValueMappingComponent implements OnInit {
   public newSpecification: SpecificationPropertyValueMappingGrid;
 
   constructor(
-    private router: Router, 
+    private router: Router,
     private translocoService: TranslocoService,
     private toastService: MepToastService
     ) { }
@@ -83,6 +83,7 @@ export class SpecificationValueMappingComponent implements OnInit {
         return
       }
     })
+    this.filterPropertyMappingData();
   }
 
   public filterPropertyMappingData(): void {

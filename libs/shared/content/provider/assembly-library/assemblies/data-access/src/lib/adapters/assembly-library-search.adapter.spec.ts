@@ -6,23 +6,31 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('AssemblyLibrarySearchAdapter', () => {
   let rootFolderPath;
+  let categorySearchEnabled;
   beforeEach(() => {
     rootFolderPath = 'Electrical';
+    categorySearchEnabled = true;
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const mepToastServiceStub = MockService(MepToastService);
+    const translocoServiceStub = MockService(TranslocoService);
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         {
           provide: AssemblyLibrarySearchAdapter,
           useFactory: () =>
-            new AssemblyLibrarySearchAdapter(assemblyLibrarySearchServiceStub, mepToastServiceStub, rootFolderPath),
+            new AssemblyLibrarySearchAdapter(assemblyLibrarySearchServiceStub, mepToastServiceStub, translocoServiceStub, rootFolderPath, categorySearchEnabled),
         },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => mepToastServiceStub },
+        {
+          provide: TranslocoService,
+          useFactory: () => translocoServiceStub ,
+        },
       ],
     });
   });
@@ -32,9 +40,15 @@ describe('AssemblyLibrarySearchAdapter', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should be configured as NOT supporting category search', () => {
+  it('should be configured as supporting category search', () => {
     const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
     expect(subject.filterCategoriesSupported).toEqual(true);
+  });
+
+  it('should be configured as NOT supporting category search', () => {
+    categorySearchEnabled = false;
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+    expect(subject.filterCategoriesSupported).toEqual(false);
   });
 
   it('should be configured to support server side paging', () => {
@@ -120,33 +134,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       });
     });
 
-    it('should throw error while searching the text', () => {
-      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      const toastService = TestBed.inject(MepToastService);
-      const error = {
-        status: 400,
-        error: {
-          errors: { '': ['Error'] },
-        },
-      };
-
-      spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValues(throwError(error));
-      spyOn(toastService, 'error');
-
-      const emits = [];
-      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'search-term' }).subscribe(
-        (_) => {},
-        (error) => {
-          emits.push(error);
-        }
-      );
-
-      expect(emits[0]).toEqual(error);
-      expect(toastService.error).toHaveBeenCalledWith('Error');
-    });
-
-    it('should not show the toast error message other than bad request', () => {
+    it('should throw error and show the toast error message when an error occurs', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
       const toastService = TestBed.inject(MepToastService);
@@ -157,6 +145,8 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
       spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValues(throwError(error));
       spyOn(toastService, 'error');
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
 
       const emits = [];
       subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'search-term' }).subscribe(
@@ -167,7 +157,8 @@ describe('AssemblyLibrarySearchAdapter', () => {
       );
 
       expect(emits[0]).toEqual(error);
-      expect(toastService.error).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalled();
+      expect(translateSpy).toHaveBeenCalledWith('takeoff.assemblyLibraryUnavailable');
     });
   });
 

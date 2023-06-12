@@ -136,6 +136,9 @@ describe('EstimateTakeoffStateService', () => {
     },
     createTakeoffHubConnection() { },
     disconnectTakeoffHub() { },
+    get unlinkErrorInformation$(){
+      return EMPTY;
+    }
   };
 
   const projectsFacadeStub = <any>{
@@ -1033,5 +1036,17 @@ describe('EstimateTakeoffStateService', () => {
     service.disconnectTakeoffHub(estimateId, userId);
 
     expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
+  });
+
+  it('should set unlinkErrorInformation$', () => {
+    const unlinkErrorInformation = { errorMessage: 'My error' };
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOnProperty(takeoffOrchestratorFacade, 'unlinkErrorInformation$').and.returnValue(of(unlinkErrorInformation));
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.unlinkErrorInformation$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(unlinkErrorInformation);
   });
 });
