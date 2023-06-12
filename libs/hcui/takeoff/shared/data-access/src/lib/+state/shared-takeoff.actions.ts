@@ -41,6 +41,9 @@ export const takeoffContentLoading = createAction(
   '[Shared Takeoff] Content Loading',
   props<{ catalog: string; itemId: string }>()
 );
+
+export const takeoffContentLoadingFailure = createAction('[Shared Takeoff] Content Loading Failure', props<{ error: any }>());
+
 export const takeoffCommitSuccess = createAction('[Shared Takeoff] Takeoff Commit Success');
 
 export const takeoffCommitFailure = createAction('[Shared Takeoff] Takeoff Commit Failure');

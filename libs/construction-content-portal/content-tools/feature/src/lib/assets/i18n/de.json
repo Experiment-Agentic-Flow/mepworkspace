@@ -77,6 +77,15 @@
   "discardChanges": "Discard changes",
   "back": "Back",
   "pendingApproval": "Pending Approval",
-  "duplicateMessage": "The value already exists in the list. Please add a differenct value."
+  "duplicateMessage": "The value already exists in the list. Please add a different value.",
+  "schemaManagement": "Schema Management",
+  "enhancementType": "Enhancement Type",
+  "jobNumber": "Job Number",
+  "dateSubmitted": "Date Submitted",
+  "submittedBy": "Submitted By",
+  "proposedNewProperty": "Proposed New Property",
+  "definition": "Definition",
+  "approvalStatus": "Approval Status",
+  "clearFilter": "Clear Filter(s)"
 }
 

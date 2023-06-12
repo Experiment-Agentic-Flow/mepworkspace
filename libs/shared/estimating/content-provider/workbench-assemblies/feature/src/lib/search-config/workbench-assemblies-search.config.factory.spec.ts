@@ -17,6 +17,7 @@ import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
   WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 describe('WorkbenchAssembliesSearchConfigFactory', () => {
   beforeEach(() => {
@@ -54,7 +55,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig(WorkbenchAssembliesProvider.Electrical).subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(WorkbenchAssembliesProvider.Electrical, false).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerName).toEqual(expectedProviderName);
     });
@@ -62,9 +63,19 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     it('should return configuration with the provider key', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical).subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, true).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
+    });
+
+    it('should return configuration with search adapter', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+      spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter').withArgs(DiscriminatorIndustry.Mechanical, true).and.returnValue(<any>{});
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, true).subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.searchAdapter).toEqual(<any>{});
     });
   });
 
@@ -76,7 +87,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical).subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, false).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
@@ -88,7 +99,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-    subject.getSearchConfig(WorkbenchAssembliesProvider.Electrical).subscribe();
+    subject.getSearchConfig(WorkbenchAssembliesProvider.Electrical, true).subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -102,7 +113,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
     const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-    subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical).subscribe();
+    subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, false).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });

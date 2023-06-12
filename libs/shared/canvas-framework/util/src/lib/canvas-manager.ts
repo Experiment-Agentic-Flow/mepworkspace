@@ -113,9 +113,11 @@ export class CanvasManager {
         ? (image: fabric.Image) => {
             ActiveCanvas.removeImageColorFilters(image);
             ActiveCanvas.applyColorToImage(image, overlayColor);
+            ActiveCanvas.requestRenderAll();
           }
         : (image: fabric.Image) => {
             ActiveCanvas.removeImageColorFilters(image);
+            ActiveCanvas.requestRenderAll();
           };
     })
   );
@@ -158,7 +160,7 @@ export class CanvasManager {
   ) {
     fabricExtensionsService.initialize();
 
-    ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
+    ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool);
   }
 
   bindConnectedObjects(objs: any[] = null) {
@@ -967,7 +969,7 @@ export class CanvasManager {
     }
 
     if (ActiveTool.tool.name !== '') {
-      if (ActiveTool.tool.name === TOOLS.autoCount) {
+      if (ActiveTool.tool.name === TOOLS.patternSearch) {
         this.utilities.hideAnnotations([
           AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
           AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
@@ -1025,7 +1027,7 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveTool.tool?.name !== TOOLS.autoCount && !this.activeCanvasService.hideAnnotations) {
+    if (ActiveTool.tool?.name !== TOOLS.patternSearch && !this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 
@@ -1978,10 +1980,10 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    ActiveCanvas.requestRenderAll();
+    
   }
 
-  async removeOverlayImage() {
+  removeOverlayImage() {
     if (ActiveCanvas.backgroundCanvas?.overlayImage) {
       ActiveCanvas.backgroundCanvas.overlayImage.dispose();
       ActiveCanvas.backgroundCanvas.overlayImage = null;

@@ -14,17 +14,20 @@ export class TrimbleConversionService {
     private stateService: StateService
   ) {}
 
-  async uploadFiles(files: File[], fileUploadedCallback: (fileName: string, drawingId: string) => void) {
+  async uploadFiles(
+    files: { blob: Blob; fileName: string }[],
+    fileUploadedCallback: (fileName: string, drawingId: string) => void
+  ) {
     const newUploads = await this.getNewUploads(files.length).toPromise();
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
 
       const uploadUrl = newUploads[i].uploadUrl;
-      await this.uploadFile(file, uploadUrl).toPromise();
+      await this.uploadFile(file.blob, uploadUrl).toPromise();
 
       const drawingId = newUploads[i].drawingId;
-      fileUploadedCallback(file.name, drawingId);
+      fileUploadedCallback(file.fileName, drawingId);
     }
   }
 
@@ -59,8 +62,8 @@ export class TrimbleConversionService {
     );
   }
 
-  private uploadFile(file: File, uploadUrl: string) {
-    return this.httpClient.put(uploadUrl, file, {
+  private uploadFile(blob: Blob, uploadUrl: string) {
+    return this.httpClient.put(uploadUrl, blob, {
       headers: { skipIntercept: 'true' },
     });
   }

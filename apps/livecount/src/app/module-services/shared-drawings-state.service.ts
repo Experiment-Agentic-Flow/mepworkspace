@@ -32,6 +32,7 @@ export class SharedDrawingsStateService extends StateService {
   setProjectOnEstimateRoute = ROUTE_PATHS.SET_PROJECT;
   enableOrganizeDrawings$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
+  filesAndFolders$ = this.projectsFacade.filesAndFolders$;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -99,5 +100,9 @@ export class SharedDrawingsStateService extends StateService {
 
   getProject(projectId: string) {
     this.projectsFacade.getProject(projectId);
+  }
+
+  getFilesAndFolders() {
+    this.projectsFacade.getFilesAndFolders();
   }
 }

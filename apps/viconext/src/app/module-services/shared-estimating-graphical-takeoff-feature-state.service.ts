@@ -75,6 +75,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
   featureLinkUnlinkAnnotation$ = of(true);
   featureSaveOverlays$ = of(true);
+  featureOverlaySettings$ = of(true);
   getDrawingOverlays = (estimateId: string) => {
     //this.drawingsFacade.getDrawingOverlays('676f2833-434f-49f4-81d9-3537c34a69e5');
   };
@@ -84,6 +85,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   isDownloadDrawingOverlayInProgress$ = of(false);
   loadAllScales = () => this.loadAllScales();
   replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
+  updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
   saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);

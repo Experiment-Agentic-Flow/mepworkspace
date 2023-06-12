@@ -5,11 +5,13 @@ import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 export const getQuantityTakeoffState = createFeatureSelector<QuantityTakeoffState>(QUANTITY_TAKEOFF_FEATURE_KEY);
 
 export const getQuantityTakeoffIdState = createSelector(getQuantityTakeoffState, (state: QuantityTakeoffState) => state.id.value);
-
+export const getPanelState = createSelector(getQuantityTakeoffState,(state: QuantityTakeoffState)=> state.quantityTakeoffPanel.isQuantityTakeoffPanelOpen);
 export const getQuantityTakeoff = createSelector(getQuantityTakeoffState, (state: QuantityTakeoffState) => {
   return {
     id: state.id.value,
-    ...state.quantityTakeoffItemDetails,
-    ...state.quantityTakeoffItemQuantities
+    itemDescription: state.quantityTakeoffItemDetails.itemDescription,
+    itemType: state.quantityTakeoffItemDetails.itemType,
+    ...state.quantityTakeoffItemQuantities,
+    estimateId: undefined
   } as QuantityTakeoffItem;
 });

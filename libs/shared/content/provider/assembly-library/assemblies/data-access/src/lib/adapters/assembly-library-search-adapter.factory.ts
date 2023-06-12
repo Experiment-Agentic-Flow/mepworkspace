@@ -3,16 +3,18 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '../shared-content-provider-assembly-library-assemblies-data-access.module';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({ providedIn: SharedContentProviderAssemblyLibraryAssembliesDataAccessModule })
 export class AssemblyLibrarySearchAdapterFactory {
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {}
 
-  createAdapter(rootFolderPath: string) {
-    const adapter = new AssemblyLibrarySearchAdapter(this.assemblyLibrarySearchService, this.toastService, rootFolderPath);
+  createAdapter(rootFolderPath: string, categorySearchEnabled = false) {
+    const adapter = new AssemblyLibrarySearchAdapter(this.assemblyLibrarySearchService, this.toastService, this.translocoService, rootFolderPath, categorySearchEnabled);
     return adapter;
   }
 }

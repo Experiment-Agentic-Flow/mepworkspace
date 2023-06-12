@@ -72,7 +72,7 @@ describe('AlertsReportComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call initReportsExternal from ngOnChanges', () => {
+  it('should not call initReportsExternal from ngOnChanges', () => {
     const spy = spyOn(component, 'initReportsExternal');
     component.ngOnChanges({
       alert: {
@@ -82,7 +82,7 @@ describe('AlertsReportComponent', () => {
         previousValue: null
       }
     });
-    expect(spy).toHaveBeenCalled();
+    expect(spy).not.toHaveBeenCalled();
   });
 
   it('should create the email list in ngOnChanges', () => {
@@ -117,12 +117,15 @@ describe('AlertsReportComponent', () => {
 
   it('should reset powerBI embed from ngOnChanges after first change', () => {
     const spy = spyOn(component.reportService, 'resetHtmlElement');
+
     component.ngOnChanges({
       alert: {
-        currentValue: component.alert,
+        currentValue:{
+          alertDefinitionId: 'alert2',
+          name: 'abra'} ,
         isFirstChange: () => false,
         firstChange: false,
-        previousValue: null
+        previousValue: component.alert
       }
     });
     expect(spy).toHaveBeenCalled();

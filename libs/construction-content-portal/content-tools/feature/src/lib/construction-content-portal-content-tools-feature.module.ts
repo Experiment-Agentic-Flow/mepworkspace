@@ -29,12 +29,14 @@ import {
 } from 'devextreme-angular';
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
 import { PropertyValueEditingToolComponent } from './components/property-value-editing-tool/property-value-editing-tool.component';
+import { SchemaManagementGridComponent } from './components/schema-management-grid/schema-management-grid.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { EditClassificationComponent } from './components/edit-classification/edit-classification.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchEditToolComponent } from './components/search-edit-tool/search-edit-tool.component';
 import { SearchEditComponent } from './components/search-edit/search-edit.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { ApprovalStatusCellTemplateComponent } from './components/schema-management-grid/templates/approval-status-cell-template.component';
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
@@ -80,7 +82,7 @@ export const contentToolsFeatureRoutes: Route[] = [
     }
   },
   {
-    path: 'searchEditComponent',
+    path: 'editComponent',
     component: SearchEditToolComponent,
     data:{
       menuType: "Home",
@@ -88,11 +90,11 @@ export const contentToolsFeatureRoutes: Route[] = [
     }
   },
   {
-    path: 'searchEditComponent',
-    component: SearchEditComponent,
+    path: 'schemaManagement',
+    component: SchemaManagementGridComponent,
     data:{
       menuType: "Home",
-      menuItemIds: ['menuSearchEditComponent']
+      menuItemIds: ['menuSchemaManagement']
     }
   },
 ];
@@ -133,7 +135,9 @@ export const contentToolsFeatureRoutes: Route[] = [
     PropertyValueEditingToolComponent,
     EditClassificationComponent,
     SearchEditToolComponent,
-    SearchEditComponent
+    SearchEditComponent,
+    SchemaManagementGridComponent,
+    ApprovalStatusCellTemplateComponent
   ],
   providers: [
     {
