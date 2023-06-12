@@ -85,7 +85,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(WorkbenchAssembliesProvider.Electrical, false)
+        .withArgs(WorkbenchAssembliesProvider.Electrical, true)
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const trimbleLicense = {
@@ -99,17 +99,17 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
+      licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
       licenseFacade.license$ = of(trimbleLicense);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
-      let assembliesProviderConfigs;
-      subject.getSearchConfigs().subscribe(
-        (providerConfigs) => (assembliesProviderConfigs = providerConfigs)
-      );
+      const emits = [];
+      
+      subject.getSearchConfigs().subscribe(providerConfigs => emits.push(providerConfigs));
 
-      expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
+      expect(emits[0]).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
     });
 
     it('should not return the assemblies content providers if customer has Workbench access and NA Mechanical', () => {
@@ -143,14 +143,11 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(false);
 
       const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
-      subject.getSearchConfigs();
+      const emits = [];
 
-      let assembliesProviderConfigs;
-      subject.assembliesContentSearchProvidersConfigs$.subscribe(
-        (providerConfigs) => (assembliesProviderConfigs = providerConfigs)
-      );
+      subject.getSearchConfigs().subscribe(providerConfigs => emits.push(providerConfigs));
 
-      expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig]);
+      expect(emits[0]).toEqual([topazAssembliesSearchConfig]);
     });
 
     it('should only return Trimble assemblies content provider if customer does not have access to Workbench and is NA Electrical', () => {
