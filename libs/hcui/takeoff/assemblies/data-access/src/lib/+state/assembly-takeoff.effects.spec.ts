@@ -5,7 +5,7 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Observable, of, ReplaySubject } from 'rxjs';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import { AssemblyTakeoffEffects } from './assembly-takeoff.effects';
@@ -134,6 +134,31 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits[0]).toEqual(AssemblyTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
     });
+
+    it('should dispatch a takeoff content loading failure action when failing to load content', () => {
+      const mockError = {
+        status: 0,
+        message: 'A error happened',
+      };
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: () => throwError(mockError),
+      };
+
+      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.contentProviders$ = of([expectedProvider] as any);
+
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      // Act
+      const emits = [];
+      effect.loadContent$.subscribe((action) => emits.push(action));
+
+      // Assert
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoadingFailure({ error: mockError }));
+    })
   });
 
   describe('takeoffDetails$', () => {

@@ -75,6 +75,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
   featureLinkUnlinkAnnotation$ = of(true);
   featureSaveOverlays$ = of(true);
+  featureOverlaySettings$ = of(true);
   getDrawingOverlays = (estimateId: string) => {
     //this.drawingsFacade.getDrawingOverlays('676f2833-434f-49f4-81d9-3537c34a69e5');
   };

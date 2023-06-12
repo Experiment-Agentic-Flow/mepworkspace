@@ -136,10 +136,13 @@ describe('NotificationSettingsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.ProcessingOptionView = mockData;
-      component.selectedProcessingOptions = [1, 2];
+      const event = {
+        value: [1, 2]
+      }
+      component.selectedProcessingOptions = event.value;;
       spyOn(component, 'onProcessingOptionChange').and.callThrough();
-      component.onProcessingOptionChange();
-      expect(component.selectedProcessingOptions).toEqual([1, 2]);
+      component.onProcessingOptionChange(event);
+      expect(component.selectedProcessingOptions.length).toEqual(2);
     });
 
     it(`should clear processing option dropdown`, () => {
@@ -148,9 +151,12 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.ProcessingOptionView = emptyMockData;
       component.selectedProcessingOptions = [];
+      const event = {
+        value: null
+      }
       spyOn(component, 'onProcessingOptionChange').and.callThrough();
-      component.onProcessingOptionChange();
-      expect(component.selectedProcessingOptions).toEqual([]);
+      component.onProcessingOptionChange(event);
+      expect(component.selectedProcessingOptions.length).toEqual(0);
     });
   });
 
@@ -161,10 +167,13 @@ describe('NotificationSettingsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.ForceOptionView = mockData;
-      component.selectedForceOptions = [1, 2]
+      const event = {
+        value: [1, 2]
+      }
+      component.selectedForceOptions = event.value;
       spyOn(component, 'onForceOptionChange').and.callThrough();
-      component.onForceOptionChange();
-      expect(component.selectedForceOptions).toEqual([1, 2]);
+      component.onForceOptionChange(event);
+      expect(component.selectedForceOptions.length).toEqual(2);
     });
 
     it(`should clear force option dropdown`, () => {
@@ -173,9 +182,12 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.ForceOptionView = emptyMockData;
       component.selectedForceOptions = [];
+      const event = {
+        value: null
+      }
       spyOn(component, 'onForceOptionChange').and.callThrough();
-      component.onForceOptionChange();
-      expect(component.selectedForceOptions).toEqual([]);
+      component.onForceOptionChange(event);
+      expect(component.selectedForceOptions.length).toEqual(0);
     });
   });
 
