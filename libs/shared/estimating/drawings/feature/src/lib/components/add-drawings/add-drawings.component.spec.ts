@@ -3,7 +3,7 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -45,8 +45,13 @@ describe('AddDrawingsComponent', () => {
     spyOn(console, 'log');
 
     await TestBed.configureTestingModule({
-      declarations: [AddDrawingsComponent, MockComponent(TreeViewFoldersComponent)],
-      imports: [TranslocoTestingModule, DxPopupModule],
+      declarations: [
+        AddDrawingsComponent,
+        MockComponent(TreeViewFoldersComponent),
+        MockComponent(DxPopupComponent),
+        MockComponent(DxScrollViewComponent),
+      ],
+      imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DrawingsFacade, useValue: drawingsFacade },
@@ -91,14 +96,6 @@ describe('AddDrawingsComponent', () => {
       component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
         expect(drawingsFilesOrFolders).toEqual([
           {
-            id: 'Folder_1_Id',
-            name: 'Folder_1',
-            parentId: undefined, // should discard root project id
-            type: FOLDER_TYPE,
-            selected: false,
-            icon: './assets/shared/images/folder-closed.svg',
-          },
-          {
             id: 'File_1_Id',
             name: 'File_1.pdf',
             parentId: 'Folder_1_Id',
@@ -111,6 +108,14 @@ describe('AddDrawingsComponent', () => {
             name: 'File_2.pdf',
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: undefined, // should discard root project id
+            type: FOLDER_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
           },
@@ -136,14 +141,6 @@ describe('AddDrawingsComponent', () => {
 
       component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
         expect(drawingsFilesOrFolders).toEqual([
-          {
-            id: 'Folder_1_Id',
-            name: 'Folder_1',
-            parentId: undefined, // should discard root project id
-            type: FOLDER_TYPE,
-            selected: false,
-            icon: './assets/shared/images/folder-closed.svg',
-          },
           {
             id: 'File_1_Id',
             name: 'File_1.pdf',
@@ -173,6 +170,72 @@ describe('AddDrawingsComponent', () => {
             name: 'File_5.png',
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: undefined, // should discard root project id
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+        ] as DrawingFileOrFolder[]);
+        done();
+      });
+    });
+
+    it('should have folders and files sorted ascending by name', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_11_Id', nm: 'File_11.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_2_Id',
+            name: 'File_2.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_3_Id',
+            name: 'File_3.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_11_Id',
+            name: 'File_11.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: undefined, // should discard root project id
+            type: FOLDER_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
           },

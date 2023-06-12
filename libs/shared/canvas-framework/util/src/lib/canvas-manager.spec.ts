@@ -5282,4 +5282,13 @@ describe('CanvasManager', () => {
       if (filter) expect(filter.color).toBe(newColor);
     });
   });
+
+  describe('ActiveTool setToolCallback', () => {
+    it('should update the active canvas service with the active tool', () => {
+      const activeTool = { name: 'test-tool'} as CanvasTool;
+      ActiveTool.setToolCallback(activeTool);
+
+      expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(activeTool);
+    });
+  });
 });
