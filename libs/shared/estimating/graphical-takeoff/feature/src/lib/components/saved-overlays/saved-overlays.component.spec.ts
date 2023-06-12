@@ -143,21 +143,21 @@ describe('SavedOverlaysComponent', () => {
     });
   });
 
-  describe('useAsBackgroundClicked', () => {
+  describe('onToggleValueChanged', () => {
     it(`should set toggleInProgress to false and the currentOverlay to the component in the event 
         and emit showOverlayClicked if the itemId is the actual item that was clicked`, () => {
       component.toggleInProgress = true;
       component.lastItemClicked = '5678';
       const event = {
-        component: { name: 'last item clicked' },
+        component: { name: 'last item clicked', option: () => true },
         value: true,
       };
       spyOn(component.showOverlayClicked, 'emit');
 
-      component.useAsBackgroundClicked(event, '5678');
+      component.onToggleValueChanged(event, '5678');
 
       expect(component.toggleInProgress).toEqual(false);
-      expect(component.currentOverlay).toBe(event.component);
+      expect(component.currentOverlayToggleComponent).toBe(event.component as any);
       expect(component.showOverlayClicked.emit).toHaveBeenCalledWith({ show: true, overlayId: '5678' });
     });
 
@@ -165,12 +165,12 @@ describe('SavedOverlaysComponent', () => {
       component.toggleInProgress = true;
       component.lastItemClicked = '1234';
       const event = {
-        component: { name: 'last item clicked' },
+        component: { name: 'last item clicked', option: () => false },
         value: true,
       };
       spyOn(component.showOverlayClicked, 'emit');
 
-      component.useAsBackgroundClicked(event, '5678');
+      component.onToggleValueChanged(event, '5678');
 
       expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
     });
@@ -179,29 +179,31 @@ describe('SavedOverlaysComponent', () => {
       component.toggleInProgress = true;
       component.lastItemClicked = '';
       const event = {
-        component: { name: 'last item clicked' },
+        component: { name: 'last item clicked', option: () => false },
         value: true,
       };
       spyOn(component.showOverlayClicked, 'emit');
 
-      component.useAsBackgroundClicked(event, '');
+      component.onToggleValueChanged(event, '');
 
       expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
     });
 
     it('should reset the current overlay use as background value to false if there is a current overlay and it is not the overlay in the event', () => {
       component.toggleInProgress = true;
-      component.currentOverlay = { component: { id: '5678' } };
+      component.currentOverlayToggleComponent = { component: { id: '5678' }, option: () => false };
       let previousOverlayValue = true;
       const event = { component: { id: '1234' } };
+      component.lastItemClicked = 'abc';
 
-      component.currentOverlay = {
+      component.currentOverlayToggleComponent = {
         option(property, value) {
           previousOverlayValue = value;
+          return value;
         },
       };
 
-      component.useAsBackgroundClicked(event, '');
+      component.onToggleValueChanged(event, 'abc');
 
       expect(previousOverlayValue).toEqual(false);
     });
@@ -209,18 +211,21 @@ describe('SavedOverlaysComponent', () => {
     it('should not reset the current overlay use as background value to false if there is a current overlay and it is the overlay in the event', () => {
       component.toggleInProgress = true;
       let previousOverlayValue = true;
-      const currentOverlay = {
+      const currentOverlayToggleComponent = {
         option(property, value) {
           previousOverlayValue = value;
+          return value;          
         },
         id: '1234',
       };
+      component.lastItemClicked = '1234';
+            
       const event = {
-        component: currentOverlay,
+        component: currentOverlayToggleComponent,
       };
-      component.currentOverlay = currentOverlay;
+      component.currentOverlayToggleComponent = currentOverlayToggleComponent;
 
-      component.useAsBackgroundClicked(event, '');
+      component.onToggleValueChanged(event, '');
 
       expect(previousOverlayValue).toEqual(true);
     });
@@ -230,7 +235,7 @@ describe('SavedOverlaysComponent', () => {
       let previousOverlayValue = true;
       const event = { component: { id: '1234' } };
 
-      component.useAsBackgroundClicked(event, '');
+      component.onToggleValueChanged(event, '');
 
       expect(previousOverlayValue).toEqual(true);
     });
@@ -242,9 +247,14 @@ describe('SavedOverlaysComponent', () => {
 
       let previousOverlayValue = true;
 
-      component.currentOverlay = {
+      component.currentOverlayToggleComponent = {
         option(property, value) {
-          previousOverlayValue = value;
+          if (typeof value === "boolean") {
+            previousOverlayValue = value;
+            return value;
+          } else {
+            return previousOverlayValue;
+          }
         },
       };
 
@@ -260,10 +270,11 @@ describe('SavedOverlaysComponent', () => {
       component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
       let toggleValue = true;
       let toggleProperty = "";
-      component.currentOverlay = {
+      component.currentOverlayToggleComponent = {
         option(property, value) {
           toggleValue = value;
           toggleProperty = property;
+          return value;          
         },
       };
 
@@ -273,7 +284,7 @@ describe('SavedOverlaysComponent', () => {
       expect(component.selectedItem).toBeNull();
       expect(toggleValue).toBeFalse();
       expect(toggleProperty).toEqual('value');
-      expect(component.currentOverlay).toBeNull();
+      expect(component.currentOverlayToggleComponent).toBeNull();
     });
   });
 });

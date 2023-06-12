@@ -18,6 +18,7 @@ import { SupplyParallelSuppliesComponent } from './components/supply-parallel-su
 import { SupplySystemComponent } from './components/supply-system/supply-system.component';
 import { SupplyVoltagedropsettingComponent } from './components/supply-voltagedropsetting/supply-voltagedropsetting.component';
 import { SupplyFaultLevelsComponent } from './components/supply-fault-levels/supply-fault-levels.component';
+import { SupplyTnsystemComponent } from './components/supply-tnsystem/supply-tnsystem.component';
 
 export const supplyRoutes: Route[] = [
   {
@@ -40,18 +41,19 @@ export const supplyRoutes: Route[] = [
     MatRadioModule,
     MatDividerModule,
     MatIconModule,
-    MatTooltipModule
+    MatTooltipModule,
   ],
   declarations: [
     SupplyComponent,
     SupplyPhaseComponent,
     SupplyFrequencyComponent,
     SupplyVoltageComponent,
-SupplyPhaseConductorSizingComponent,
+    SupplyPhaseConductorSizingComponent,
     SupplyParallelSuppliesComponent,
     SupplySystemComponent,
     SupplyVoltagedropsettingComponent,
     SupplyFaultLevelsComponent,
+    SupplyTnsystemComponent,
   ],
   exports: [SupplyComponent],
   providers: [

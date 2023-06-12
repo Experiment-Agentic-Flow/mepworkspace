@@ -29,7 +29,6 @@ apps/construction-content-portal/    @@Clams
 apps/csui/		                     @@Atom
 apps/ctui/                           @@Beethoven
 apps/ecui/                           @@Twine
-apps/ecui-e2e/                       @@Twine
 apps/electricaldomain/               @@Rocket
 apps/electricaldomain-e2e/           @@Rocket
 apps/elementselector/		         @@TeklaMEP

@@ -82,6 +82,12 @@ export class AppPage {
     return await this.waitForLocator('#selector-breadcrumb .breadcrumb');
   }
 
+   // getters
+   async getListLabel() {
+    return await this.waitForLocator('#entity-filter-label');
+  }
+
+
   async getNavbar() {
     return await this.waitForLocator('mep-navbar-selector');
   }
@@ -196,7 +202,7 @@ export class AppPage {
   }
 
   async moveMouseAway() {
-    await (await this.getBreadcrumbs()).last().click();
+    await (await this.getListLabel()).last().click();
   }
 
   async selectAndDeselectItem(item: Locator) {
