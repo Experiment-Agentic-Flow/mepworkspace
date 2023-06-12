@@ -14,8 +14,8 @@
     "contractorRequestDistributorRelationship": "Contractor Request Distributor Relationship",
     "contractorPriceRequest": "Contractor Price Request",
     "distributorPriceUpdateReceived": "Distributor Price Update Received",
-    "contractorRequestDistributorRelationship-ManualReminder": "Contractor Request Distributor Relationship-Manual Reminder",
-    "distributorPriceUpdateCausedSuspiciousPriceChanges": "Distributor Price Update Caused Suspicious Price Changes",
+    "manualReminder": "Contractor Request Distributor Relationship-Manual Reminder",
+    "suspiciousPriceChanges": "Distributor Price Update Caused Suspicious Price Changes",
     "save": "Save",
     "generalDistributorProfile": "General Distributor Profile",
     "sxVisibility": "SX Visibility",
@@ -61,6 +61,7 @@
     "resetCaption": "Reset will clear all the previous settings.",
     "areYouSureReset": "Are you sure you want to reset it?",
     "national Distributor": "National Distributor",
-    "settingsSavedSuccessfully": "Settings have been saved successfully"
+    "settingsSavedSuccessfully": "Settings have been saved successfully",
+    "select":"Select"
   }
 }

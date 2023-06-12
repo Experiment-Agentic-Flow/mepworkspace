@@ -1,16 +1,20 @@
-import { Component, Input, Output, OnChanges, SimpleChanges, EventEmitter } from '@angular/core';
+import { Component, Input, Output, OnChanges, SimpleChanges, EventEmitter, OnDestroy } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { StateService } from '../../application-services/state.service';
+import { Subject } from "rxjs";
+import { takeUntil } from "rxjs/operators";
 
 @Component({
   selector: 'mep-overlay-settings',
   templateUrl: './overlay-settings.component.html',
   styleUrls: ['./overlay-settings.component.scss'],
 })
-export class OverlaySettingsComponent implements OnChanges {
+export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   readonly activeTransparencyDefault = 0;
   readonly overlayTransparencyDefault = 35; // equivalent to the default 0.65 opacity
   readonly activeColorDefault = '#A10000';
   readonly overlayColorDefault = '#012394';
+  readonly disabledColor = '#CBCDD6';
 
   @Input() activeDrawingName: string;
   @Input() overlayDrawingName: string;
@@ -26,6 +30,7 @@ export class OverlaySettingsComponent implements OnChanges {
   activeImageToggle;
   overlayImageToggle;
   resetInProgress = false;
+  showColorAndTransparency = false;
 
   entries: { transparency: number, color: string, isDisabled: boolean }[] = [
     { transparency: this.activeTransparencyDefault, color: this.activeColorDefault, isDisabled: false },
@@ -55,8 +60,16 @@ export class OverlaySettingsComponent implements OnChanges {
     '#f0f',
   ];
 
+  unsubscribe$ = new Subject();
 
-  constructor(private canvasManager: CanvasManager){}
+  constructor(
+    private canvasManager: CanvasManager,
+    private stateService: StateService) {
+      this.stateService.featureOverlaySettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((showColorAndTransparency: boolean) => {
+        this.showColorAndTransparency = (showColorAndTransparency === true);
+      });      
+  }
+  
 
 
   ngOnChanges(changes: SimpleChanges) {
@@ -130,5 +143,9 @@ export class OverlaySettingsComponent implements OnChanges {
     this.activeImageToggle?.option('value', false);
     this.overlayImageToggle?.option('value', false);
     this.resetInProgress = false;
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

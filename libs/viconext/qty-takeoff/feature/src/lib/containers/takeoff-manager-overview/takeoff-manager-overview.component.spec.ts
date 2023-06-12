@@ -8,7 +8,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/viconext/qty-takeoff/data-access';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -19,11 +19,13 @@ describe('TakeoffManagerOverviewComponent', () => {
       id: '1',
       itemDescription: 'desc',
       itemType: 1,
+      estimateId: '1'
     };
 
     const takeoffFacade = MockService(QuantityTakeoffFacade, {
       quantityTakeoffFinished$: of(null),
       quantityTakeoffItem$: of(newItem),
+      quantityTakeoffPanelOpened$: of(true),
     });
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -83,28 +85,25 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should open slider panel on AddTakeoff Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
-
+    let panelStateSpy = spyOn(component , "quantityTakeoffPanelState");
     component.onAddTakeoffButtonClick();
-    expect(component.isAddTakeoffItemSliderOpened).toBeTruthy();
     expect(facadeSpy).toHaveBeenCalled();
+    expect(panelStateSpy).toHaveBeenCalled();
   });
 
   it('should add the new Item on TakeoffPanel Add Takeoff', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
-    let commitSuccessSpy = spyOn(facade, 'commitSuccess');
     component.newlyAddedTakeoffItem = undefined;
-
     component.onTakeoffPanelAddTakeoff();
     expect(component.newlyAddedTakeoffItem).toBeDefined;
     expect(commitSpy).toHaveBeenCalled();
-    expect(commitSuccessSpy).toHaveBeenCalled();
   });
 
   it('should set close panel variable on Takeoff Panel Close', () => {
-    component.isAddTakeoffItemSliderOpened = true;
-
+    let panelStateSpy = spyOn(component , "quantityTakeoffPanelState");
     component.onTakeoffPanelClose();
-    expect(component.isAddTakeoffItemSliderOpened).toBeFalsy();
+    expect(panelStateSpy).toHaveBeenCalled();
+
   });
 });

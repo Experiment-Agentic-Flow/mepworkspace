@@ -1,6 +1,7 @@
 import { projectsQuery } from './projects.selectors';
 import { ProjectsState } from './projects.reducer';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { FSObject } from 'trimble-connect-sdk';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -21,6 +22,7 @@ describe('Projects Selectors', () => {
         connectLicenseId: '',
         selectedProjectUsers: undefined,
         selectedProject: undefined,
+        filesAndFolders: [],
       },
     };
   });
@@ -40,6 +42,20 @@ describe('Projects Selectors', () => {
     storeState.projects.selectedProjectId = 'test';
     const result = projectsQuery.getSelectedProjectId(storeState);
     expect(result).toEqual('test');
+  });
+
+  it('getFilesAndFolders should return the files and folders for the current project', () => {
+    storeState.projects.filesAndFolders = [
+      { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+      { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+    ] as FSObject[];
+
+    const result = projectsQuery.getFilesAndFolders(storeState);
+    
+    expect(result).toEqual([
+      { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+      { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+    ]);
   });
 
   it('getConnectLicenseId should return the current connect License Id', () => {

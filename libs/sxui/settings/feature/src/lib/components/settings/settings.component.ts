@@ -8,7 +8,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 })
 export class SettingsComponent {
   readonly translationBaseSelector = 'settings.settings';
-  isNotificationSettingsVisible: Boolean = false;
+  isNotificationSettingsVisible: Boolean = true;
 
   constructor(private dialogService: MepDialogService) {}
 

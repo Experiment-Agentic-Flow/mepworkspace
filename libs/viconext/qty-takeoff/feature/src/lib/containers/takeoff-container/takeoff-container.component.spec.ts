@@ -1,14 +1,35 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { TakeoffContainerComponent } from './takeoff-container.component';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitComponent, SplitAreaDirective } from 'angular-split';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/takeoff-manager-overview.component';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { By } from '@angular/platform-browser';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { QuantityTakeoffFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { of } from 'rxjs';
 
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
+
+  const newItem = {
+    id: '1',
+    itemDescription: 'desc',
+    itemType: 1,
+    estimateId: '1'
+  };
+
+  const takeoffFacade = MockService(QuantityTakeoffFacade, {
+    quantityTakeoffFinished$: of(null),
+    quantityTakeoffItem$: of(newItem),
+    quantityTakeoffStarted$: of(null),
+    quantityTakeoffPanelOpened$: of(false),
+    cancelQuantityTakeoff: ()=>{
+      return of(null);
+    }
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -19,6 +40,9 @@ describe('TakeoffContainerComponent', () => {
         MockComponent(SplitComponent),
         MockDirective(SplitAreaDirective),
       ],
+      providers: [
+        { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(TakeoffContainerComponent);
@@ -44,5 +68,42 @@ describe('TakeoffContainerComponent', () => {
     fixture.detectChanges();
     component.onDragEnd({ sizes: [35, 65] });
     expect(localStorageSpy).toHaveBeenCalledOnceWith(component.splitSizeStorageKey, 65);
+  });
+
+  it('should collapse bottom panel on side panel open', () => {
+    component.onPanelOpenStateChange(true);
+    expect(component.isSplitDisabled).toBeTrue();
+    expect(component.isBottomPanelOpen).toBeFalse();
+  });
+
+  it('should expand bottom panel on side panel close', () => {
+    component.onPanelOpenStateChange(false);
+    expect(component.isSplitDisabled).toBeFalse();
+    expect(component.isBottomPanelOpen).toBeTrue();
+  });
+
+  describe('Canvas cancel run', () => {
+    let canvasPanel: MainGraphicalTakeoffComponent;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffContainerComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      canvasPanel = fixture.debugElement
+        .query(By.directive(MainGraphicalTakeoffComponent))
+        .injector.get(MainGraphicalTakeoffComponent);
+    });
+
+    it('should cancel takeOff when the user has pressed the Escape key and the active run has segments', () => {
+      const takeoffFacade = TestBed.inject(QuantityTakeoffFacade);
+      spyOn(takeoffFacade, 'cancelQuantityTakeoff');
+      component.isNewTakeoffInProgress = true;
+
+      canvasPanel.canvasCallback.emit({
+        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
+        data: { isExternal: undefined, groupId: 'group-id' },
+      });
+
+      expect(takeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
+    });
   });
 });

@@ -12,7 +12,7 @@ describe('ItemTypeCellTemplateComponent', () => {
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: of(1),
-    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 1 }),
+    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' }),
   });
 
   beforeEach(waitForAsync(() => {
