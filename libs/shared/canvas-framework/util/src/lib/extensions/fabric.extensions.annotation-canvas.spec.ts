@@ -102,7 +102,8 @@ describe('ANNOTATION CANVAS', function () {
 
   afterEach(function () {
     // clear DOM
-    //document.body.innerHTML = '';
+    canvas?.dispose();
+
     htmlCanvasElement.remove();
   });
 
@@ -138,6 +139,9 @@ describe('ANNOTATION CANVAS', function () {
       canvas.requestRenderAll();
 
       expect(canvas.cancelRequestedRender).toHaveBeenCalled();
+
+      // if canvas = null then we don't call again canvas.dispose() in afterEach(...)
+      canvas = null;
     });
   });
 
