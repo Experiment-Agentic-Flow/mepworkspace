@@ -6,6 +6,6 @@ export const contentSelected = createAction(
   props<{ content: EstimateLineItem }>()
 );
 
-export const createCustomItem = createAction(
-  '[Custom Items Takeoff] Create Custom Item'
-);
+export const createCustomItem = createAction('[Custom Items Takeoff] Create Custom Item');
+
+export const takeoffCommitted = createAction('[Custom Items Takeoff] Committed');

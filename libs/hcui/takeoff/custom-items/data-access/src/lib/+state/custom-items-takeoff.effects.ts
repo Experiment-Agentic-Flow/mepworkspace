@@ -1,12 +1,17 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Store } from '@ngrx/store';
+import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
+
 @Injectable()
 export class CustomItemsTakeoffEffects {
-  constructor(private actions$: Actions) {}
+  constructor(private actions$: Actions, private store: Store) {}
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
@@ -81,6 +86,20 @@ export class CustomItemsTakeoffEffects {
           laborQuantity: action.content.laborQuantity,
         })
       )
+    )
+  );
+
+  generateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomItemsTakeoffAction.takeoffCommitted),
+      withLatestFrom(this.store.select(CustomItemsTakeoffQuery.getCustomItemsTakeoffState)),
+      map(([_, state]) => {
+        const line: Partial<EstimateLineItem> = {
+          catalogNumber: state.contentCatalog,
+          sizeString: state.contentSize,
+        };
+        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
+      })
     )
   );
 }
