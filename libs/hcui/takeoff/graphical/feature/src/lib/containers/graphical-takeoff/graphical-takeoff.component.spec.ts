@@ -1086,6 +1086,17 @@ describe('GraphicalTakeoffComponent', () => {
       expect(takeoffBottomPanelComponent.isPanelOpen).toBe(true);
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.AuditTrail);
     });
+
+    it('should set the activeBottomPanel with AuditTrail when calling openBottomPanel', () => {
+      component = fixture.componentInstance;
+      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+      fixture.detectChanges();
+
+      component.openBottomPanel();
+
+      expect(component.isBottomPanelOpen).toBe(true);
+      expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
+    });
   });
 
   describe('Slider size', () => {
@@ -2356,7 +2367,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalledTimes(1);
     });
 
-    it('should call closeBottomPanel and set hideBottomPanel$ with true on onLinkChange if the snackbar is open', () => {
+    it('should call closeBottomPanel and set isBottomPanelOpen$ with true on onLinkChange if the snackbar is open', () => {
       const lineItem: EstimateLineItem = <any>{
         estimateId: 'estimateId',
         id: 'lineItemId',
@@ -2370,15 +2381,15 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
       const results = [];
-      component.hideBottomPanel$.subscribe((result) => {
+      component.isBottomPanelOpen$.subscribe((result) => {
         results.push(result);
       });
 
       expect(component.closeBottomPanel).toHaveBeenCalledTimes(1);
-      expect(results[0]).toBeTruthy();
+      expect(results[0]).toBe(true);
     });
 
-    it('should call openBottomPanel and set hideBottomPanel$ with false on onLinkChange if the snackbar is closed', () => {
+    it('should call openBottomPanel and set isBottomPanelOpen$ with false on onLinkChange if the snackbar is closed', () => {
       const lineItem: EstimateLineItem = <any>{
         estimateId: 'estimateId',
         id: 'lineItemId',
@@ -2392,24 +2403,12 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
       const results = [];
-      component.hideBottomPanel$.subscribe((result) => {
+      component.isBottomPanelOpen$.subscribe((result) => {
         results.push(result);
       });
 
       expect(component.openBottomPanel).toHaveBeenCalledTimes(1);
-      expect(results[0]).toBeFalsy();
-    });
-
-    it('should set the activeBottomPanel with AuditTrail when calling openBottomPanel', () => {
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
-      fixture.detectChanges();
-
-      component.openBottomPanel();
-
-      expect(component.isBottomPanelOpen).toBeTruthy();
-      expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
+      expect(results[0]).toBe(false);
     });
   });
 
