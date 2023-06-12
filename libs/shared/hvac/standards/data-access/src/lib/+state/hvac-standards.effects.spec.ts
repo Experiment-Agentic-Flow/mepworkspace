@@ -39,6 +39,7 @@ describe('HvacStandardsEffects', () => {
       deleteStandard() { },
       deletePressureClass() { },
       editPressureClass() { },
+      deleteDimension() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: MepToastService = <any>{
@@ -688,6 +689,44 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.editPressureClass$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.editPressureClassFailure({ payload: expectedError }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('deleteDimension$', () => {
+    it('should return deleteDimensionSuccess action when it is called', () => {
+      const dimensionId = 'dimensionId';
+      actions$ = hot('a', { a: hvacStandardsActions.deleteDimension({ dimensionId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'deleteDimension').and.returnValue(of(dimensionId));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.deleteDimension$).toBeObservable(hot('a', { a: hvacStandardsActions.deleteDimensionSuccess({ dimensionId }) }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return deleteDimensionFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+      const dimensionId = 'dimensionId';
+
+      actions$ = hot('a', { a: hvacStandardsActions.deleteDimension({ dimensionId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'deleteDimension').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.dimensions.deleteDimensionError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.deleteDimension$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.deleteDimensionFailure(),
         })
       );
 
