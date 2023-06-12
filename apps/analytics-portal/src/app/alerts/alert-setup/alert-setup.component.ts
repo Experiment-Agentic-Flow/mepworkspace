@@ -63,7 +63,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public regionalSelectAll = true;
   public missingCountyMessage = false;
   // TEST:
-  public maxCatalogKeys = 5;
+  public maxCatalogKeys = 30000;
   public maxCatalogKeysMessage = false;
 
 
