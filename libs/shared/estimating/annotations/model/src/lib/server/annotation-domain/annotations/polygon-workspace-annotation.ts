@@ -5,4 +5,5 @@ import { CommonWorkspaceAnnotationProps } from './common-annotation-props';
 export type PolygonWorkspaceAnnotation = CommonWorkspaceAnnotationProps & {
   type: AnnotationType.polygonWorkspace;
   groupType: AnnotationGroupType.polygonWorkspace;
+  points: { x: number; y: number }[];
 };

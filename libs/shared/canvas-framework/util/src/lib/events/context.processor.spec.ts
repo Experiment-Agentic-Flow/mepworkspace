@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroupType, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -10,7 +10,6 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { MODES } from '../config/constants';
 import { ContextInfo, ContextProcessor } from './context.processor';
-
 const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('ContextProcessor', () => {
@@ -659,7 +658,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return true if not active run and the selected object supports add point', () => {
-      const mock = { activeRun: false, selectedObject: {} };
+      const mock = { activeRun: false, selectedObject: {} as Annotation };
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportAddPointToLine').and.returnValue(true);
 
       const result = contextProcessor.canAddPointToLine(mock as ContextInfo);
@@ -879,7 +878,7 @@ describe('ContextProcessor', () => {
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
       const contextInfo = {
         isLinkToEstimatingStep: true,
-        estimatingGroupType: 'test-tool-name',
+        estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject: { id: 'test-selected-object-id' },
       } as ContextInfo;
 
@@ -887,7 +886,7 @@ describe('ContextProcessor', () => {
 
       expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
         { id: 'test-selected-object-id' } as Annotation,
-        'test-tool-name'
+        AnnotationGroupType.areaTakeoff
       );
       expect(result).toBe(true);
     });
@@ -896,7 +895,7 @@ describe('ContextProcessor', () => {
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(false);
       const contextInfo = {
         isLinkToEstimatingStep: true,
-        estimatingGroupType: 'test-tool-name',
+        estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject: { id: 'test-selected-object-id' },
       } as ContextInfo;
 
@@ -904,7 +903,7 @@ describe('ContextProcessor', () => {
 
       expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
         { id: 'test-selected-object-id' } as Annotation,
-        'test-tool-name'
+        AnnotationGroupType.areaTakeoff
       );
       expect(result).toBe(false);
     });

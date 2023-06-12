@@ -3,7 +3,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
@@ -564,7 +564,7 @@ describe('PointGroupTool', () => {
           },
           multiPageId: 'multipagerunId',
           groupId: 'mockGroupId',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          groupType: AnnotationGroupType.manualCountTakeoff,
           drawingCounts: mockDrawingCounts,
         };
 
@@ -745,7 +745,7 @@ describe('PointGroupTool', () => {
             baseFill: 'lastPoint.baseFill',
             baseStroke: 'lastPoint.baseStroke',
             baseVertexStroke: 'lastPoint.baseVertexStroke',
-            circleStyle: 'lastPoint.circleStyle',
+            circleStyle: 'lastPoint.circleStyle' as CircleStyle,
             customDescription: 'lastPoint.customDescription',
             description: 'lastPoint.description',
             fill: 'lastPoint.fill',
@@ -766,7 +766,7 @@ describe('PointGroupTool', () => {
           drawingCounts: allCounts,
           drawingName: undefined,
           groupId: 'newTestGuid',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          groupType: AnnotationGroupType.manualCountTakeoff,
           linkPointId: 'last-circle-id',
           revisionId: undefined,
           multiPageId: 'lastPoint.multiPageId',
@@ -851,7 +851,7 @@ describe('PointGroupTool', () => {
           },
           drawingCounts: previousDrawingCounts,
           groupId: 'test-group-id',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          groupType: AnnotationGroupType.manualCountTakeoff,
           multiPageId: 'test-multi-page-id',
         };
 
