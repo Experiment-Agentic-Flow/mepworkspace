@@ -160,7 +160,7 @@ export class CanvasManager {
   ) {
     fabricExtensionsService.initialize();
 
-    ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
+    ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool);
   }
 
   bindConnectedObjects(objs: any[] = null) {

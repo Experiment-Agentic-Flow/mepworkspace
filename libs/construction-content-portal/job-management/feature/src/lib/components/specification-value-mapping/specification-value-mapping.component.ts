@@ -25,7 +25,7 @@ export class SpecificationValueMappingComponent implements OnInit {
   public filterOptions = ['Show All', 'Mapped', 'Not Mapped'];
   public specificationPropertyMappingValues: SpecificationPropertyValueMappingAccordion[];
   public newSpecificationPropertyMappingArray: SpecificationPropertyValueMappingAccordion[];
-  public filteredValue: string = 'Filter';
+  public filteredValue: string = FilterStatusEnum.ShowAll;
   public breadcrumbList: Breadcrumb[] = [];
   public disabledCompleteFlag: boolean = true;
   public mappedTo: MappedToModel[];
@@ -81,7 +81,8 @@ export class SpecificationValueMappingComponent implements OnInit {
         this.disabledCompleteFlag = true;
         return;
       }
-    });
+    })
+    this.filterPropertyMappingData();
   }
 
   public filterPropertyMappingData(): void {
