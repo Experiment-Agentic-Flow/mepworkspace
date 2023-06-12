@@ -60,9 +60,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       this.handlePanelCancelled();
     });
 
-    this.takeoffPanelFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$), distinctUntilChanged((prev, curr) => prev.id === curr.id)).subscribe(() => {
+    this.takeoffPanelFacade.activeTakeoff$.pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.takeoffPanelForm.reset();
-    })
+    });
   }
 
   onPanelCloseClicked() {
