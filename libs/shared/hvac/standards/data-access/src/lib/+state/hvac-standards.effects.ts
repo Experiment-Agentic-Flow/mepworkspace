@@ -257,9 +257,63 @@ export class HvacStandardsEffects {
             return hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
           }),
           catchError((error) => {
-            const innerError = this.createErrorMessage('hvacStandards.pressureClasses.createPressureClassError', error);
+            const innerError = this.createErrorMessage('hvacStandards.standards.pressureClass.createPressureClassError', error);
             this.showErrorNotification(innerError);
             return of(hvacStandardsActions.createPressureClassFailure({ payload: innerError }));
+          })
+        )
+      )
+    )
+  );
+
+  deletePressureClass$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.deletePressureClass),
+      switchMap((action) =>
+        this.hvacShopDataService.deletePressureClass(action.pressureClassId).pipe(
+          map(() => {
+            return hvacStandardsActions.deletePressureClassSuccess({ pressureClassId: action.pressureClassId });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.pressureClass.deletePressureClassError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.deletePressureClassFailure());
+          })
+        )
+      )
+    )
+  );
+
+  editPressureClass$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.editPressureClass),
+      switchMap((action) =>
+        this.hvacShopDataService.editPressureClass(action.payload.pressureClassId, action.payload.request).pipe(
+          map((pressureClass) => {
+            return hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.pressureClass.editPressureClassError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.editPressureClassFailure({ payload: innerError }));
+          })
+        )
+      )
+    )
+  );
+
+  deleteDimension$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.deleteDimension),
+      switchMap((action) =>
+        this.hvacShopDataService.deleteDimension(action.dimensionId).pipe(
+          map(() => {
+            return hvacStandardsActions.deleteDimensionSuccess({ dimensionId: action.dimensionId });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.dimensions.deleteDimensionError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.deleteDimensionFailure());
           })
         )
       )

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
@@ -16,7 +16,7 @@ export interface NextTakeoff {
 })
 export class ActiveCanvasService {
   annotationMode = new BehaviorSubject(MODES.select);
-  activeToolName$ = new BehaviorSubject('');
+  activeTool$ = new BehaviorSubject<CanvasTool | undefined>(undefined);
 
   /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
   cancelRun$ = new Subject<boolean>();
@@ -129,8 +129,8 @@ export class ActiveCanvasService {
     this.annotationMode.next(mode);
   }
 
-  setActiveTool(toolName: string) {
-    this.activeToolName$.next(toolName);
+  setActiveTool(tool: CanvasTool) {
+    this.activeTool$.next(tool);
   }
 
   setPolarMode(state: boolean) {
