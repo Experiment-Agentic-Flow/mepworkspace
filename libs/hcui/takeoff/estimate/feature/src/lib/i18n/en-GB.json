@@ -183,9 +183,11 @@
     "size": "Size"
   },
   "unlinkAnnotation": {
-    "successUnlink": "Successfully unlinked item from annotation"
+    "successUnlink": "Successfully unlinked item from annotation",
+    "failedUnlink": "Failed to unlink item from annotation"
   },
   "linkAnnotation": {
-    "successLink": "Successfully linked item to annotation"
+    "successLink": "Successfully linked item to annotation",
+    "failedLink": "Failed to link item to annotation"
   }
 }

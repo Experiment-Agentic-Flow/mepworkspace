@@ -275,6 +275,64 @@ describe('HvacStandards Reducer', () => {
     expect(result.selectedPressureClassId).toEqual(selectedPressureClassId);
   });
 
+  it('should add pressureClass on createPressureClassSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      standards: defaultStandards,
+    };
+
+    const pressureClass: PressureClass = { name: 'pressureClass 3', pressureClassId: 'pressureClassId3', standardId: 'standardId1' };
+
+    const action = hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+
+    expect(standard1.pressureClasses.length).toEqual(2);
+    expect(standard2.pressureClasses.length).toEqual(1);
+    expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' });
+    expect(standard1.pressureClasses[1]).toEqual({ name: 'pressureClass 3', pressureClassId: 'pressureClassId3' });
+    expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
+  });
+
+  it('should delete pressureClass on deletePressureClassSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      standards: defaultStandards,
+    };
+
+    const pressureClassId = 'pressureClassId1';
+
+    const action = hvacStandardsActions.deletePressureClassSuccess({ pressureClassId });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+
+    expect(standard1.pressureClasses.length).toEqual(0);
+    expect(standard2.pressureClasses.length).toEqual(1);
+    expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
+  });
+
+  it('should edit pressureClass on editPressureClassSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      standards: defaultStandards,
+    };
+
+    const pressureClass: PressureClass = { name: 'pressureClass 1 edited', pressureClassId: 'pressureClassId1', standardId: 'standardId1' };
+
+    const action = hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+
+    expect(standard1.pressureClasses.length).toEqual(1);
+    expect(standard2.pressureClasses.length).toEqual(1);
+
+    expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1 edited', pressureClassId: 'pressureClassId1' });
+    expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
+  });
+
   it('should return the previous state', () => {
     const action = {} as any;
     const result = reducer(undefined, action);

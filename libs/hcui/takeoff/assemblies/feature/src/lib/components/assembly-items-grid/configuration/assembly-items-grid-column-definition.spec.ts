@@ -72,6 +72,7 @@ describe('AssemblyItemsGridDefinition', () => {
             {
               type: 'range',
               min: 0.0,
+              message: 'en.assembliesTakeoffFeature.assemblyItems.assemblyItemCountValidationRangeMessage',
             },
           ],
         },
@@ -212,6 +213,33 @@ describe('AssemblyItemsGridDefinition', () => {
 
       const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
       const result = gridConfigFactory.getBaseValues();
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should lookup the values for base column', () => {
+      const expectedResult = <any>[
+        {
+          baseKey: 'count',
+          baseTranslation: 'Count',
+        },
+        {
+          baseKey: 'length',
+          baseTranslation: 'Length',
+        },
+      ];
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = (text) => {
+        if (text === 'assembliesTakeoffFeature.assemblyItems.count') {
+          return <any>'Count';
+        }
+        if (text === 'assembliesTakeoffFeature.assemblyItems.length') {
+          return <any>'Length';
+        }
+      };
+
+      const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
+      const result = (gridConfigFactory.base.lookup.dataSource as Function)().store;
 
       expect(result).toEqual(expectedResult);
     });

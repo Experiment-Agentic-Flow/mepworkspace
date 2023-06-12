@@ -1,0 +1,32 @@
+{
+  "name": "shared-estimating-content-provider-workbench-assemblies-model",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/content-provider/workbench-assemblies/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/content-provider/workbench-assemblies/model/**/*.ts",
+          "libs/shared/estimating/content-provider/workbench-assemblies/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/content-provider/workbench-assemblies/model/src/test.ts",
+        "tsConfig": "libs/shared/estimating/content-provider/workbench-assemblies/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/content-provider/workbench-assemblies/model/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-content-provider-workbench-assemblies-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:estimating", "type:model"]
+}
