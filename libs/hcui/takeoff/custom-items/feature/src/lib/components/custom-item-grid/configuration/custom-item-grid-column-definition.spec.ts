@@ -232,39 +232,60 @@ describe('CustomItemGridColumnDefinition', () => {
             {
               data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'description', sizeString: '1x1' },
               value: ['1','1','']
-            }
-          ],
+            }],
+
         }
       },
     ];
 
     cases.forEach((testData) => {
     it('should return false if sizeOne is only empty value', () => {
+
       const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+      const customRules = definitions[testData.propertyName].validationRules.filter(
+      (rule) => rule.type === 'custom'
+      );
 
-        const ruleData = testData.expected.customValidationRuleData[0];
-        const result = definitions.validateSize(ruleData);
-        expect(result).toBeFalsy();
+      customRules.forEach((customRule) => {
+      const ruleData = testData.expected.customValidationRuleData[0];
+      const result=customRule.validationCallback(ruleData);
+
+      expect(result).toBeFalse();
     });
+  });
 
-    it('should return false if sizeTwo is only empty value', () => {
-      const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+  it('should return false if sizeTwo is only empty value', () => {
+    const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+    const customRules = definitions[testData.propertyName].validationRules.filter(
+      (rule) => rule.type === 'custom'
+    );
 
-        const ruleData = testData.expected.customValidationRuleData[1];
-        const result = definitions.validateSize(ruleData);
-        expect(result).toBeFalsy();
+    customRules.forEach((customRule) => {
+      const ruleData = testData.expected.customValidationRuleData[1];
+      const result=customRule.validationCallback(ruleData);
+
+      expect(result).toBeFalse();
     });
+  });
 
-    it('should return true if sizeThree is only empty value', () => {
-      const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+  it('should return true if sizeThree is only empty value', () => {
+    const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+    const customRules = definitions[testData.propertyName].validationRules.filter(
+      (rule) => rule.type === 'custom'
+    );
 
-        const ruleData = testData.expected.customValidationRuleData[2];
-        const result = definitions.validateSize(ruleData);
-        expect(result).toBeTruthy();
-    });
+    customRules.forEach((customRule) => {
+      const ruleData = testData.expected.customValidationRuleData[2];
+      const result=customRule.validationCallback(ruleData);
+
+      expect(result).toBeTrue();
 
   });
 });
+
+ });
+});
+
   describe('columns', () => {
     let columnDefinition: CustomItemGridColumnDefinition;
 
