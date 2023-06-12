@@ -32,7 +32,11 @@
           <h1>Drawings in selected folder</h1>
           <div id="drawingNameCheckboxField">
             <label>
-              <input type="checkbox" [checked]="allActiveFilesSelected$ | async" (change)="toggleActiveFilesSelection()" />
+              <input
+                type="checkbox"
+                [checked]="allActiveFilesSelected$ | async"
+                (change)="toggleActiveFilesSelection()"
+              />
               Drawing Name
             </label>
           </div>
@@ -46,7 +50,55 @@
         </div>
       </div>
     </div>
-    <div id="uploadContainer" *ngIf="activeTabId === uploadTabId">Content for upload drawings tab</div>
+    <div id="uploadContainer" *ngIf="activeTabId === uploadTabId">
+      <div class="upload-area" *ngIf="!uploadInProgress">
+        <span class="upload-instructions"
+          >Upload drawings to <b>{{ selectedEstimateName }}</b
+          >. You can Select more than one file at a time.</span
+        >
+        <div
+          id="dropzone-external"
+          class="flex-box"
+          [ngClass]="
+            isDropZoneActive ? ['dx-theme-accent-as-border-color', 'dropzone-active'] : ['dx-theme-border-color']
+          "
+        >
+          <div id="dropzone-image">TEST</div>
+          <div id="dropzone-text" class="flex-box" *ngIf="textVisible">
+            <span>Drag & Drop files here</span>
+            <span>…or <span class="browse-button">browse</span> to upload.</span>
+          </div>
+          <dx-progress-bar
+            #uploadProgress
+            [min]="0"
+            [max]="100"
+            width="30%"
+            [showStatus]="false"
+            [visible]="progressVisible"
+            [value]="progressValue"
+          ></dx-progress-bar>
+        </div>
+        <dx-file-uploader
+          #fileUploader
+          dialogTrigger="#dropzone-external"
+          dropZone="#dropzone-external"
+          multiple="true"
+          [allowedFileExtensions]="['.pdf', '.png', '.tif']"
+          [visible]="false"
+          [uploadChunk]="uploadChunk"
+          chunkSize="524288000"
+          maxFileSize="524288000"
+          (onUploaded)="onChunkUploaded($event)"
+          (onDropZoneEnter)="onDropZoneEnter($event)"
+          (onDropZoneLeave)="onDropZoneLeave($event)"
+          (onProgress)="onProgress($event)"
+          (onUploadStarted)="onUploadStarted($event)"
+        ></dx-file-uploader>
+      </div>
+      <div class="upload-status" *ngIf="uploadInProgress">
+        WE ARE UPLOADING STUFF!!!
+      </div>
+    </div>
   </div>
   <div class="add-drawings-modal-buttons">
     <span>{{ (selectedFileIds$ | async).length }} {{ t('newDrawingList.drawingsSelected') }}</span>
