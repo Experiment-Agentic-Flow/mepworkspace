@@ -41,8 +41,8 @@ import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
-import { BehaviorSubject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -77,6 +77,7 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
+import { DecorationSpecialTypes } from './models/decoration-special-types';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -127,6 +128,7 @@ export class CanvasManager {
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 0.65;
+  private unsubscribe$ = new Subject();
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -457,6 +459,11 @@ export class CanvasManager {
     this.canvasBackgroundManager.afterImageLoadedCallback$ = this.backgroundFilterFunc$;
 
     this.activeCanvasService.setInitializedCanvasManager();
+
+    ActiveCanvas.zoom$.pipe(takeUntil(this.unsubscribe$), debounceTime(200)).subscribe((zoom: number) => {
+      this.setFontSizeForLengthDecorations(zoom);
+    });
+
     return true;
   }
 
@@ -465,6 +472,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.unsubscribe$.next();
+
     ActiveCanvas.disposeFilterBackend();
 
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
@@ -483,6 +492,25 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas?.dispose();
 
     this.keyboardEventsHandler.unbindDocumentEvents();
+  }
+
+  private setFontSizeForLengthDecorations(zoom: number) {
+    const lengthDecorations = ActiveCanvas.canvas.getObjects().filter((o: any) => {
+      return o.specialType === DecorationSpecialTypes.lengthDecoration;
+    });
+
+    if (lengthDecorations.length < 1) {
+      return;
+    }
+
+    const defaultLengthDecorationFontSize = 16;
+    const fontSize = this.utilities.calculateFontSizeBasedOnCanvasZoom(zoom, defaultLengthDecorationFontSize);
+
+    lengthDecorations.forEach((a: fabric.Text) => {
+      a.fontSize = fontSize;
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   setDrawingId(id: string) {
@@ -1897,12 +1925,6 @@ export class CanvasManager {
     }
   }
 
-  selectObjectsByGroupId(groupId: string, isExternal: boolean) {
-    const group = this.utilities.selectObjectsByGroup(groupId);
-
-    this.selectObjects(group, isExternal);
-  }
-
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
     const group = Selector.getObjectsByTakeoffId(takeoffId);
 
@@ -1940,14 +1962,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  getObjectsByTakeoffId(takeoffId: string) {
-    return Selector.getObjectsByTakeoffId(takeoffId);
-  }
-
-  getAllCountedTakeoffByGroupType(type: any) {
-    return Selector.getAllCountedTakeoffByGroupTypes(type);
-  }
-
   async setOverlayImage(options: {
     overlayDrawingPath: string;
     overlayMatrix?: TransformMatrix;
@@ -1955,7 +1969,8 @@ export class CanvasManager {
     overlayColor?: string;
     activeColor?: string;
     overlayOpacity?: number;
-    activeOpacity?: number;  }) {
+    activeOpacity?: number;
+  }) {
     const overlayMatrix = options.invertOverlayMatrix
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
       : options.overlayMatrix;
@@ -2005,7 +2020,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  
   /* istanbul ignore next */
   drawQuickCountResults(results: { items: QuickcountResultItem[]; imageHeight: number }) {
     const items = results.items;
@@ -2338,7 +2352,9 @@ export class CanvasManager {
   }
 
   changeImageOpacity(isOverlayImage: boolean, opacity: number) {
-    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+    const image = (
+      isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage : ActiveCanvas.backgroundCanvas.backgroundImage
+    ) as fabric.Image;
     if (image) {
       image.opacity = opacity;
     }
@@ -2347,7 +2363,9 @@ export class CanvasManager {
   }
 
   changeImageColor(isOverlayImage: boolean, color: string) {
-    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+    const image = (
+      isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage : ActiveCanvas.backgroundCanvas.backgroundImage
+    ) as fabric.Image;
 
     if (image) {
       ActiveCanvas.applyColorToImage(image, color);

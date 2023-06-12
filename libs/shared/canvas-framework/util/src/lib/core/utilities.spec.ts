@@ -138,6 +138,47 @@ describe('Utilities', () => {
 
         expect(annotationsByGroup).toEqual([connectedLine]);
       });
+
+      describe('updateSelectedObjectDecorations()', () => {
+        it('should calculate font size when display the line length special decoration', () => {
+          const annotation = AnnotationsHelper.generateAnnotationObjects.lines(1, {
+            groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+            counted: true,
+          })[0];
+          const annotations = [annotation];
+          const getObjectGroupSpy = spyOn(Selector, 'getObjectGroup').and.callFake(() => annotations);
+          const calculateFontSizeBasedOnCanvasZoomSpy = spyOn(
+            utilities,
+            'calculateFontSizeBasedOnCanvasZoom'
+          ).and.returnValue(16);
+          const drawLengthTextSpy = spyOn(Decoration, 'drawLengthText').and.callFake((length: string, options) => {
+            return { text: length, ...options };
+          });
+
+          ActiveCanvas.zoom$ = of(2);
+
+          utilities.selectObjectsByGroup('group-Id');
+
+          expect(getObjectGroupSpy).toHaveBeenCalledOnceWith('group-id');
+          expect(calculateFontSizeBasedOnCanvasZoomSpy).toHaveBeenCalledOnceWith(2, 16);
+
+          expect(drawLengthTextSpy).toHaveBeenCalledTimes(1);
+          const optionsArgs = drawLengthTextSpy.calls.mostRecent().args[1];
+          expect(optionsArgs).toEqual({
+            groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+            fontSize: 16,
+          });
+          expect(decoration.attach).toHaveBeenCalledOnceWith(
+            annotation,
+            jasmine.objectContaining({
+              text: annotation.length + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+              groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+              fontSize: 16,
+            }),
+            false
+          );
+        });
+      });
     });
 
     describe('if annotationManager.showSegmentLength is false', function () {
@@ -1344,6 +1385,28 @@ describe('Utilities', () => {
       });
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('calculateFontSizeBasedOnCanvasZoom()', () => {
+    it('should return the maxFontSize parameter if zoom is too small', () => {
+      const maxFontSize = 16;
+      const result = utilities.calculateFontSizeBasedOnCanvasZoom(0.001, maxFontSize);
+
+      expect(result).toEqual(maxFontSize);
+    });
+
+    it('should return fontSize = 1 if zoom is too big', () => {
+      const result = utilities.calculateFontSizeBasedOnCanvasZoom(1000, 16);
+
+      expect(result).toEqual(1);
+    });
+
+    it('should calculate font size based on canvas zoom', () => {
+      const maxFontSize = 16;
+      const result = utilities.calculateFontSizeBasedOnCanvasZoom(10, maxFontSize);
+
+      expect(result).toEqual(1.6);
     });
   });
 });

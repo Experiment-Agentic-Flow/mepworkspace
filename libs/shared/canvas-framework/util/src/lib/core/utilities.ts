@@ -12,7 +12,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -641,9 +641,15 @@ export default class Utilities implements OnDestroy {
       const isDimensionLine = obj.groupType === 'dimensionLine';
       if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
         if (!obj.decorations) {
-          const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
-          const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType });
-          this.decoration.attach(obj, lengthTextObj, isDimensionLine);
+          ActiveCanvas.zoom$.pipe(take(1)).subscribe((zoom) => {
+            const defaultLengthDecorationFontSize = 16;
+            const fontSize = this.calculateFontSizeBasedOnCanvasZoom(zoom, defaultLengthDecorationFontSize);
+            const lengthText = !obj.isIsometric
+              ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation
+              : obj.isoText;
+            const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType, fontSize });
+            this.decoration.attach(obj, lengthTextObj, isDimensionLine);
+          });
         }
 
         showDecorations = true;
@@ -737,5 +743,19 @@ export default class Utilities implements OnDestroy {
     if (Array.isArray(obj.decorations)) {
       obj.decorations.forEach((obj) => this.moveToCanvas(obj, targetCanvas));
     }
+  }
+
+  calculateFontSizeBasedOnCanvasZoom(zoom: number, maxFontSize: number) {
+    let fontSize = maxFontSize / zoom;
+
+    if (fontSize > maxFontSize) {
+      return maxFontSize;
+    }
+
+    if (fontSize < 1) {
+      return 1;
+    }
+
+    return fontSize;
   }
 }
