@@ -69,7 +69,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
-  hideBottomPanel$ = new BehaviorSubject(false);
+  isBottomPanelOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
@@ -570,12 +570,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem);
 
       this.closeBottomPanel();
-      this.hideBottomPanel$.next(true);
+      this.isBottomPanelOpen$.next(true);
     } else {
       this.canvasManager.resetAllAnnotationsSelectionBehavior();
 
       this.openBottomPanel();
-      this.hideBottomPanel$.next(false);
+      this.isBottomPanelOpen$.next(false);
     }
   }
 
@@ -599,7 +599,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isAnnotationDetailsPanelOpen = true;
 
     this.openBottomPanel();
-    this.hideBottomPanel$.next(false);
+    this.isBottomPanelOpen$.next(false);
   }
 
   onTakeoffPanelOpenChange(isOpen) {
