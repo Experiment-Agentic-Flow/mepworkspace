@@ -1,4 +1,5 @@
 import { Phase, NumberOptions, SystemEarthing } from './common.models';
+import { Observable, throwError } from "rxjs";
 
 /**
  * Determines if the phase is of type three phase.
@@ -138,4 +139,15 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
  */
 export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number =>{
   return Number(value.toFixed(allowedDecimalPlaces));
+}
+
+/**
+ * Throws error of type Observable and triggers an Alarm, with the appropriate error/alarm message.
+ * @param errorMessage The error/alarm message
+ * @returns an Observable that emits no items to the Observer and immediately emits an error notification.
+ */
+export const throwErrorObservableWithAlertMessage = (errorMessage: string): Observable<never> =>{
+  console.log(errorMessage);
+  alert(errorMessage);
+  return throwError(() => new Error(errorMessage));
 }

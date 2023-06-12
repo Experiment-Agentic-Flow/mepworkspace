@@ -112,8 +112,8 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
-import { ToolsProvider } from '../../services/tools.provider';
-import { MainGraphicalTakeoffComponent, PatternSearchSource } from './main-graphical-takeoff.component';
+import { PatternSearchSource, ToolsProvider } from '../../services/tools.provider';
+import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -302,7 +302,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-    activeCanvasService.activeToolName$ = new BehaviorSubject('');
+    activeCanvasService.activeTool$ = new BehaviorSubject(undefined);
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
     activeCanvasService.takeoffEditingDisabled$ = of(false);
@@ -945,7 +945,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('activeCanvasService.activeTool$', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
-        activeCanvasService.activeToolName$.next('testTool');
+        activeCanvasService.activeTool$.next({ name: 'testTool'});
 
         expect(component.activeCanvasToolName).toEqual('testTool');
       });
@@ -954,7 +954,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeToolName$.next('testTool');
+        activeCanvasService.activeTool$.next({ name: 'testTool'});
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
@@ -965,7 +965,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeToolName$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
 
         expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
       });
@@ -975,7 +975,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
-        activeCanvasService.activeToolName$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -985,7 +985,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
-        activeCanvasService.activeToolName$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -995,7 +995,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeToolName$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -1004,7 +1004,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeToolName$.next('connectedLine');
+        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
 
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
@@ -1015,10 +1015,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       describe('Snackbar', () => {
         it('should show ONLY the primary search snackbar when a new search is initiated', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
-          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
 
-          activeCanvasService.activeToolName$.next('');
-          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+          activeCanvasService.activeTool$.next({ name: 'other-tool'});
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).not.toHaveBeenCalled();
@@ -1026,21 +1025,16 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         it('should hide the primary search snackbar when the search has finished', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
-
-          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
-
-          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
-          activeCanvasService.activeToolName$.next('');
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
+          activeCanvasService.activeTool$.next({ name: 'other-tool'});
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
         });
 
         it('should show ONLY the secondary search snackbar when a secondary search is initiated', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
-          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
-
-          activeCanvasService.activeToolName$.next('');
-          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+          activeCanvasService.activeTool$.next({ name: 'other-tool'});
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).not.toHaveBeenCalled();
@@ -1048,11 +1042,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         it('should hide the secondary search snackbar when the search has finished', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
-
-          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
-
-          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
-          activeCanvasService.activeToolName$.next('');
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
+          activeCanvasService.activeTool$.next({ name: 'other-tool'});
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
         });
@@ -1060,9 +1051,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       describe('Search Results Panel', () => {
         it('should hide the auto count search result if the active tool is AutoCount', (done) => {
-          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
           component.isAutoCountSearchResultVisibleSubject.next(true);
-          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount });
 
           component.isAutoCountSearchPatternVisible$.subscribe((value) => {
             expect(value).toEqual(false);
@@ -1071,9 +1061,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
 
         it('should hide the AutoCountPanel if the AutoCount tool is activated again', () => {
-          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
           component.isAutoCountPanelOpen = true;
-          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount });
 
           expect(component.isAutoCountPanelOpen).toEqual(false);
         });
@@ -1473,7 +1462,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       describe('patternSearchAreaCallBack', () => {
         it('should init autocount search popup for the active drawing', () => {
-          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
           component.activeDrawing = {
             pngPath: 'test-url',
             rotation: 90,
@@ -1498,12 +1486,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
 
         it('should display autocount search popup for the active drawing', (done) => {
-          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
           const area: PatternSearchArea = {
             patternHeight: 5,
             patternWidth: 6,
             patternX: 7,
             patternY: 8,
+            source: PatternSearchSource.AutoCount
           };
 
           component.onNotifyUser({

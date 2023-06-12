@@ -6,7 +6,7 @@ import {
   QUANTITY_TAKEOFF_FEATURE_KEY,
 } from './quantity-takeoff.reducer';
 import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
-import { getQuantityTakeoffState, getQuantityTakeoffIdState, getQuantityTakeoff } from './quantity-takeoff.selectors';
+import { getQuantityTakeoffState, getQuantityTakeoffIdState, getQuantityTakeoff, getPanelState } from './quantity-takeoff.selectors';
 import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
 
 describe('Takeoff Selectors', () => {
@@ -94,6 +94,15 @@ describe('Takeoff Selectors', () => {
 
       const result = getQuantityTakeoffIdState(storeState);
       expect(result).toEqual(featureState.id.value);
+    });
+  });
+
+  
+  describe('getPanelState', () => {
+    it('should return the panel state', () => {
+      featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      const result = getPanelState(storeState);
+      expect(result).toEqual(featureState.quantityTakeoffPanel.isQuantityTakeoffPanelOpen);
     });
   });
 });
