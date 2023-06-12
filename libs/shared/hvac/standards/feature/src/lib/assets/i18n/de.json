@@ -48,7 +48,6 @@
         "createPressure": "Add a Pressure",
         "editPressure": "Edit Pressure"
       },
-
       "rectangular": {
         "label": "Dimension",
         "description": "If dimension (dim) value is not shown in the table, then the next greater dimension value is applied."
@@ -68,7 +67,8 @@
   },
   "dimensions": {
     "loadDimensionsError": "Failed to load dimensions.",
-    "editDimensionError": "Failed to edit dimensions."
+    "editDimensionError": "Failed to edit dimension.",
+    "deleteDimensionError": "Failed to delete dimension."
   },
   "underConstruction" : {
     "title": "Site Under Construction",
