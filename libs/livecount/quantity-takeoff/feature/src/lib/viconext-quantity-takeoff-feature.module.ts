@@ -1,0 +1,80 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TakeoffManagerOverviewComponent } from './containers/takeoff-manager-overview/takeoff-manager-overview.component';
+import { TakeoffItemGridComponent } from './components/takeoff-item-grid/takeoff-item-grid.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Route, RouterModule } from '@angular/router';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { featureScopeName, featureScopeLoader } from './transloco.scope';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/templates/item-type-cell-template/item-type-cell-template.component';
+import { DxNumberBoxModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
+import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { DxDropDownBoxModule, DxListModule } from 'devextreme-angular';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AngularSplitModule } from 'angular-split';
+import { TakeoffContainerComponent } from './containers/takeoff-container/takeoff-container.component';
+import { CellValidationComponent } from './components/takeoff-item-grid/templates/cell-validation/cell-validation.component';
+import { AddTakeoffItemQuantitiesComponent } from './components/add-takeoff-item-quantities/add-takeoff-item-quantities.component';
+import { CellValidationEditTemplateComponent } from './components/takeoff-item-grid/templates/cell-validation-edit-template/cell-validation-edit-template.component';
+import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
+
+export const takeoffRoutes: Route[] = [
+  {
+    path: '',
+    component: TakeoffContainerComponent,
+  },
+];
+
+@NgModule({
+  imports: [
+    CommonModule,
+    RouterModule.forChild(takeoffRoutes),
+    TranslocoModule,
+    TranslocoLocaleModule.forRoot(),
+    DxTemplateModule,
+    DxSelectBoxModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    HcuiSharedLegacyUiModule,
+    DxDropDownBoxModule,
+    DxListModule,
+    DxNumberBoxModule,
+    NgSelectModule,
+    FormsModule,
+    ReactiveFormsModule,
+    AngularSplitModule,
+    DxNumberBoxModule,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedLegacyUiModule,
+    SharedAnnotationsFeatureModule
+  ],
+  declarations: [
+    TakeoffManagerOverviewComponent,
+    TakeoffItemGridComponent,
+    ItemTypeCellTemplateComponent,
+    TakeoffContainerComponent,
+    TakeoffPanelComponent,
+    AddTakeoffItemDetailsComponent,
+    AddTakeoffItemQuantitiesComponent,
+    CellValidationComponent,
+    CellValidationEditTemplateComponent
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
+  ],
+})
+export class ViconextQuantityTakeoffFeatureModule {}
