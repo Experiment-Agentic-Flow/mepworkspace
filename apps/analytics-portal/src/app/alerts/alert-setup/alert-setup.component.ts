@@ -670,15 +670,19 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   maxedCatalogKeys() {
     if (this.catalogsSelected === 'All') {
       this.maxCatalogKeysMessage = false;
+      // DEBUGGING:
       console.log('1');
     }
-    else if(this.catalogNumberSelect.length > this.maxCatalogKeys){
+    else if(this.alertForm.value.catalogNumbers.length > this.maxCatalogKeys){
       this.maxCatalogKeysMessage = true;
-
+      // DEBUGGING:
       console.log('2');
+      console.log(this.alertForm.value.catalogNumbers);
     }
     else {
       this.maxCatalogKeysMessage = false;
+      // DEBUGGING:
+      console.log(this.alertForm.value.catalogNumbers);
       console.log('3');
     }
   }
