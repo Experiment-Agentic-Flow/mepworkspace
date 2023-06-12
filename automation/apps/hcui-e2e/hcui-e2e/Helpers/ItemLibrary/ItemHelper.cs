@@ -1,20 +1,64 @@
 using hcui_e2e.Pages.ItemLibrary;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 
 namespace hcui_e2e.Helpers.ItemLibrary
 {
   public class ItemHelper
   {
     private ItemsPage _itemsPage;
- 
 
-    public ItemHelper(ItemsPage itemsPage)
+    private Spinners _spinner;
+
+    private WaitHelper _waitHelper;
+
+    public ItemHelper(ItemsPage itemsPage, Spinners spinners, WaitHelper waitHelper)
     {
       _itemsPage = itemsPage;
+      _spinner = spinners;
+      _waitHelper = waitHelper;
     }
 
     public void CreateItem(ItemLibrary item, bool quantityIs = false)
     {
       _itemsPage.DoubleClickItemListDisplayed();
+      CommonStepsToCreateItemList(item, quantityIs);
+    }
+
+    public void CreateSecondItem(ItemLibrary item, bool quantityIs = false)
+    {
+      _itemsPage.DoubleClickSecondItemListDisplayed();
+      CommonStepsToCreateItemList(item, quantityIs);
+    }
+
+    public void TakeoffItem(ItemLibrary item, string quantity)
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _itemsPage.ClickFirstDataRow();
+      _itemsPage.ClickTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      switch (item.QuantityIs)
+      {
+        case "Count Based":
+          _itemsPage.EnterDataInCountTextbox(quantity);
+          break;
+
+        case "Length Based":
+          _itemsPage.EnterDataInLengthTextbox(quantity);
+          break;
+
+        default:
+          _itemsPage.EnterDataInCountTextbox(quantity);
+          _itemsPage.EnterDataInLengthTextbox(quantity);
+          break;
+      }
+    }
+
+    private void CommonStepsToCreateItemList(ItemLibrary item, bool quantityIs = false)
+    {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("large");
       _itemsPage.ClickCreateItemButton();
       _itemsPage.EnterItemDescription(item.ItemDescription);
       _itemsPage.EnterCatalogueNumber(item.CatalogNumber);
@@ -28,7 +72,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemsPage.EnterMaterial(item.Material);
       _itemsPage.EnterItemType(item.ItemType);
       _itemsPage.EnterManufacturer(item.Manufacturer);
-     
+
       if (quantityIs == false)
       {
         _itemsPage.SelectCountQuantityIs(item.QuantityIs);
@@ -38,6 +82,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
         _itemsPage.SelectLengthQuantityIs(item.QuantityIs);
       }
       _itemsPage.ClickAddNewCustomItemButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }

@@ -4,7 +4,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ContentBrowserConfig, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
@@ -25,19 +25,26 @@ export class SelectorComponent implements OnInit {
     this.contentBrowserFacade.selectedFilterCategories$.subscribe((selectedFilterCategories) => {
       this.hasPreviousSelection = !this.hasPreviousSelection && selectedFilterCategories.length > 0;
     });
-    if (UserConfig.TrimbleIdForEdit) {
-      this.contentBrowserFacade.InitializeEditMode(UserConfig.TrimbleIdForEdit);
+    const trimbleIdForEdit =
+      UserConfig.getPortalConfig<ContentBrowserConfig>()?.trimbleIdForEdit ?? UserConfig.TrimbleIdForEdit;
+    if (trimbleIdForEdit) {
+      this.contentBrowserFacade.InitializeEditMode(trimbleIdForEdit);
       this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openedViaEditButton, {});
       return;
     }
-    if (UserConfig.PreselectedProductType) {
-      this.contentBrowserFacade.LoadPreselectedProductType(UserConfig.PreselectedProductType);
+    const preselectedProductType =
+      UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ?? UserConfig.PreselectedProductType;
+    if (preselectedProductType) {
+      this.contentBrowserFacade.LoadPreselectedProductType(preselectedProductType);
       this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openedViaSpecificCategoryButton, {});
       UserConfig.resetPreselectedProductType();
       return;
     }
-    if (UserConfig.PreselectedComponentGroup) {
-      this.contentBrowserFacade.LoadPreselectedComponentGroup(UserConfig.PreselectedComponentGroup);
+    const PreselectedComponentGroup =
+      UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedComponentGroup ??
+      UserConfig.PreselectedComponentGroup;
+    if (PreselectedComponentGroup) {
+      this.contentBrowserFacade.LoadPreselectedComponentGroup(PreselectedComponentGroup);
       this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.openedViaComponentGroupButton, {});
       UserConfig.resetPreselectedComponentGroup();
       return;

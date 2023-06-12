@@ -41,10 +41,18 @@ export class AddDrawingsComponent implements OnDestroy {
           parentId: fileOrFolder.pid === selectedProject.rootId ? undefined : fileOrFolder.pid,
           type: fileOrFolder.tp,
           selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
         };
       });
 
-      return this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
+      const filteredFoldersWithoutDrawings = this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
+
+      return filteredFoldersWithoutDrawings.sort((a, b) => {
+        return a.name.localeCompare(b.name, undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
+      });
     })
   );
 
@@ -78,7 +86,7 @@ export class AddDrawingsComponent implements OnDestroy {
     });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      this.stateService.getFilesAndFolders(selectedProject.id);
+      this.stateService.getFilesAndFolders();
     });
   }
 
@@ -107,7 +115,7 @@ export class AddDrawingsComponent implements OnDestroy {
     filteredFolderItems: DrawingFileOrFolder[],
     fileOrFolder: DrawingFileOrFolder
   ) {
-    if (!fileOrFolder.parentId || filteredFolderItems.some((item) => item.id === fileOrFolder.parentId)) {
+    if (!fileOrFolder?.parentId || filteredFolderItems.some((item) => item.id === fileOrFolder.parentId)) {
       return;
     }
 
@@ -137,6 +145,9 @@ export class AddDrawingsComponent implements OnDestroy {
   }
 
   onFolderSelectionChanged(folder: DrawingFileOrFolder) {
+    // When the folder selection is changed the active files should be the ones of the selection changed folder
+    this.activateFolder(folder.id);
+
     this.drawingsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
       const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
       filesOrFolders.forEach((fileOrFolder) => {
@@ -211,21 +222,11 @@ export class AddDrawingsComponent implements OnDestroy {
         filter((files) => files.length > 0)
       )
       .subscribe((selectedFiles) => {
-        const downloadAllFilesPromises: Promise<{ blob: Blob; fileName: string }>[] = [];
-
-        selectedFiles.forEach((file) => {
-          const downloadFilePromise = new Promise<{ blob: Blob; fileName: string }>((resolve, reject) => {
-            this.drawingsService
-              .downloadTrimbleConnectFile(file.id)
-              .then((blob) => {
-                resolve({ blob, fileName: file.name });
-              })
-              .catch((error) => {
-                reject(error);
-              });
+        const downloadAllFilesPromises = selectedFiles.map((file) => {
+          const downloadFilePromise = this.drawingsService.downloadTrimbleConnectFile(file.id).then((blob) => {
+            return { blob, fileName: file.name };
           });
-
-          downloadAllFilesPromises.push(downloadFilePromise);
+          return downloadFilePromise;
         });
 
         Promise.all(downloadAllFilesPromises)

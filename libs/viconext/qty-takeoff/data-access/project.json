@@ -1,0 +1,33 @@
+{
+  "name": "viconext-qty-takeoff-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/viconext/qty-takeoff/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/viconext/qty-takeoff/data-access/**/*.ts",
+          "libs/viconext/qty-takeoff/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/viconext/qty-takeoff/data-access/src/test.ts",
+        "tsConfig": "libs/viconext/qty-takeoff/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/viconext/qty-takeoff/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/viconext-qty-takeoff-data-access"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}

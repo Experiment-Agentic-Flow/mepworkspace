@@ -26,15 +26,6 @@ export class MenuDefinition {
       link: '',
       icon: 'settings.svg',
       items: [
-        // CONHI-30830 - Disable for now
-
-        // {
-        //   id: 'menuSchemaManagement',
-        //   text: this.translocoService.translate('leftNavigation.schemaManagement'),
-        //   link: '/contentTools/schemaManagement',
-        //   icon: '',
-        //   items: [],
-        // },
         {
           id: 'menuContentLifecycle',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),
@@ -66,7 +57,7 @@ export class MenuDefinition {
         {
           id: 'menuSearchEditComponent',
           text: this.translocoService.translate('leftNavigation.editComponent'),
-          link: '',
+          link: '/contentTools/editComponent',
           icon: '',
           items: [],
         },
@@ -76,7 +67,15 @@ export class MenuDefinition {
           link: '/contentTools/editClassification',
           icon: '',
           items: [],
-        }
+        },
+        // CONHI-30830 - Disable for now
+        // {
+        //   id: 'menuSchemaManagement',
+        //   text: this.translocoService.translate('leftNavigation.schemaManagement'),
+        //   link: '/contentTools/schemaManagement',
+        //   icon: '',
+        //   items: [],
+        // },
       ],
     };
   }
@@ -89,13 +88,6 @@ export class MenuDefinition {
       icon: 'requests.svg',
       items: [
         {
-          id: 'menuChangeSummary',
-          text: this.translocoService.translate('leftNavigation.changeSummary'),
-          link: '',
-          icon: '',
-          items: [],
-        },
-        {
           id: 'menuContentLifecycleRequest',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),
           link: '/contentEnhancementRequests/contentLifeCycleRequest',
@@ -105,40 +97,39 @@ export class MenuDefinition {
         {
           id: 'menuManufacturerRequest',
           text: this.translocoService.translate('leftNavigation.manufacturer'),
-          link: '',
+          link: '/contentEnhancementRequests/manufacturerRequest',
           icon: '',
           items: [],
         },
         {
           id: 'menuPropertyHeaderRequest',
           text: this.translocoService.translate('leftNavigation.propertyHeader'),
-          link: '',
+          link: '/contentEnhancementRequests/propertyHeaderRequest',
           icon: '',
           items: [],
         },
         {
           id: 'menuPropertyValueRequest',
           text: this.translocoService.translate('leftNavigation.propertyValue'),
-          link: '',
+          link: '/contentEnhancementRequests/propertyValueRequest',
           icon: '',
           items: [],
         },
         {
           id: 'menuEditComponentRequest',
           text: this.translocoService.translate('leftNavigation.editComponent'),
-          link: '',
+          link: '/contentEnhancementRequests/componentRequest',
           icon: '',
           items: [],
         },
         {
           id: 'menuEditClassificationRequest',
           text: this.translocoService.translate('leftNavigation.editClassification'),
-          link: '',
+          link: '/contentEnhancementRequests/classificationRequest',
           icon: '',
           items: [],
         },
-      ]
-    }
+      ],
+    };
   }
-
 }

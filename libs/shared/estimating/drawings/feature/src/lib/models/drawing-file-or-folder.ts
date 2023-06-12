@@ -4,10 +4,11 @@ export type DrawingFileOrFolder = {
   parentId: string;
   type: string;
   selected: boolean;
+  icon: string;
 };
 
 export const FILE_TYPE = 'FILE';
 
 export const FOLDER_TYPE = 'FOLDER';
 
-export const ACCEPTED_FILE_EXTENSIONS = ['pdf', 'png', 'svg'];
+export const ACCEPTED_FILE_EXTENSIONS = ['pdf', 'png', 'tiff', 'tif'];

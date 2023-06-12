@@ -1,0 +1,24 @@
+{
+  "ItemSearch": {
+    "DailyDefaultAll": {
+      "Monitor": "ItemSearchCount",
+      "Trigger": "Daily",
+      "FilterStates": "All",
+      "FilterCounties": "All",
+      "FilterCatalogs": "All",
+      "AlertName": "default",
+      "NotifEndDate": "default",
+      "NotifEmail": "default"
+    },
+    "WeeklyDefaultAll": {
+      "Monitor": "ItemSearchCount",
+      "Trigger": "Weekly",
+      "FilterStates": "All",
+      "FilterCounties": "All",
+      "FilterCatalogs": "All",
+      "AlertName": "default",
+      "NotifEndDate": "default",
+      "NotifEmail": "default"
+    }
+  }
+}

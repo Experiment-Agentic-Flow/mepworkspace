@@ -21,6 +21,7 @@ import * as LoginOrchestrationActions from '@hcworkspace/shared/application/logi
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -157,8 +158,9 @@ describe('LoginOrchestrationEffects', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const settings: ApplicationSettings = {} as ApplicationSettings;
 
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings() });
+    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['region']);

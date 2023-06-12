@@ -111,6 +111,7 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Priced Items",
       "labor": "Labor",
+      "laborUnfactored": "Labor data is unfactored",
       "total": "Total",
       "loading": "Loading...",
       "noData": "No data",
@@ -715,7 +716,8 @@
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
-    }
+    },
+    "assemblyLibraryUnavailable":"Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
@@ -1331,10 +1333,16 @@
       "measurementUnits": "Measurement Units",
       "contentLanguage": "Content language",
       "totalLaborHours": "Total Labor Hours",
+      "totalDirectLabourHours": "Total Direct Labor Hours",
       "projectTotal": "Project Total",
+      "calculatedCrewRate": "Direct Labor Rate (Calculated Crew Rate)",
+      "globalFinalMarkupsAndTotal": "Global Final Markups and Project Total",
+      "projectSubTotal": "Project Sub-Total",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
       "labor": "Labor",
+      "directLabour":"Direct Labor",
+      "indirectLabour": "Indirect Labor",
       "equipment": "Rental Equipment",
       "expenses": "General Expenses",
       "tax": "Tax",
@@ -1347,7 +1355,19 @@
       "exportDate": "Export date",
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read Excel template"
+      "readExcelTemplateError": "Failed to read Excel template",
+      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
+      "directLabourSubTotal": "Direct Labor Sub-Total",
+      "indirectLabourSubTotal": "Indirect Labor Sub-Total",
+      "labourSubTotal": "Labor Sub-Total",
+      "quantityAtRate": "({{quantity}} @ {{rate}})",
+      "hrs": "hrs", 
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      }
     },
     "drawings": {
       "drawingsSheet": "Drawings",

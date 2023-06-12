@@ -41,4 +41,48 @@
       }
     }
   }
+
+  ::ng-deep .nav {
+    background-color: transparent;
+  }
+  ::ng-deep .nav-link {
+    min-height: 48px;
+  }
+
+  ::ng-deep .nav-tabs {
+    .nav-item.show .nav-link,
+    .nav-link.active {
+      border-bottom-color: $col_blue_light;
+      border-bottom-width: 0.1875rem
+    };
+
+    .nav-link:hover {
+      color: $col_blue_light;
+      background-color: $col_blue_pale
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 3rem;
+      min-height: 3rem;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: $col_trimble_brand_neutral_gray;
+      padding: 0.625rem 2rem;
+      margin-bottom: -1px;
+      border: 1px solid transparent;
+      border-top-left-radius: 0.125rem;
+      border-top-right-radius: 0.125rem;
+      cursor: pointer;
+
+      &:focus,
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
 }

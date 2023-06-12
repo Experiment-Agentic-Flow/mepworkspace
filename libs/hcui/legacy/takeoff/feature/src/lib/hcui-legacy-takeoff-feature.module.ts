@@ -1,46 +1,45 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TakeoffComponent } from './containers/hctakeoff/takeoff.component';
+import { HttpClientModule } from '@angular/common/http';
+import { NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Route, RouterModule } from '@angular/router';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
+import { HcuiLegacyContentDataModule } from '@hcworkspace/hcui/legacy/content-data';
+import { HcuiLegacyLuckinsModule } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { SettingsService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
-  DxDataGridModule,
+  DxButtonModule,
   DxColorBoxModule,
+  DxDataGridModule,
+  DxDropDownBoxModule,
+  DxFormModule,
+  DxListModule,
+  DxNumberBoxModule,
+  DxPopupModule,
   DxSelectBoxModule,
   DxTextBoxModule,
-  DxDropDownBoxModule,
-  DxTreeViewModule,
   DxTooltipModule,
-  DxPopupModule,
-  DxButtonModule,
-  DxListModule,
-  DxFormModule,
-  DxNumberBoxModule,
+  DxTreeViewModule,
 } from 'devextreme-angular';
-import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
-import { Route, RouterModule } from '@angular/router';
-import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
-import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
-import { TranslocoModule } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
+import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
+import { ContentSearchDialogComponent } from './components/content-search-dialog/content-search-dialog.component';
 import { JobItemComponent } from './components/job-item/job-item.component';
 import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffInstructComponent } from './components/takeoff-instruct/takeoff-instruct.component';
-import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
-import { ContentSearchDialogComponent } from './components/content-search-dialog/content-search-dialog.component';
+import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeoff-ticksheet.component';
+import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
+import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
+import { TakeoffComponent } from './containers/hctakeoff/takeoff.component';
 
-import { HcuiLegacyLuckinsModule } from '@hcworkspace/hcui/legacy/luckinsmodule';
-import { HcuiLegacyContentDataModule } from '@hcworkspace/hcui/legacy/content-data';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthenticateGuard] }];
 
 export const ticksheetRoutes: Route[] = [
@@ -63,7 +62,6 @@ export const ticksheetRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     SharedLegacyUtilsCommonModule,
-    SharedCanvasFrameworkFeatureModule,
     DxListModule,
     DxFormModule,
     DxNumberBoxModule,

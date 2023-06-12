@@ -108,7 +108,6 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
       Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(expectedDimensionDrawData.DefaultTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
 
     }
@@ -153,7 +152,6 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       Assert.Equal(expectedCustomData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       Assert.Equal(expectedCustomData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
       Assert.Equal(expectedCustomData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedCustomData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(expectedDimensionDrawData.DefaultTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
 
     }

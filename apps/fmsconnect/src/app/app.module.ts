@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
-import { FmsConnectFeatureModule } from '@hcworkspace/fmsconnect/feature';
+import { FmsConnectFeatureModule, StateService as FmsShellStateServiceInterface } from '@hcworkspace/fmsconnect/feature';
 import { fmsConfig } from './module-configs/fms-env.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { StoreModule } from '@ngrx/store';
@@ -20,6 +20,7 @@ import { FmsconnectFacade } from '@hcworkspace/fmsconnect/data-access';
 import { TranslocoRootModule } from './transloco-root.module'
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoModule } from '@ngneat/transloco';
+import { FmsShellStateService } from './module-services/fms-shell-state.service'
 
 
 @NgModule({
@@ -53,6 +54,10 @@ import { TranslocoModule } from '@ngneat/transloco';
     },
     {
       provide: FmsconnectFacade
+    },
+    {
+      provide: FmsShellStateServiceInterface,
+      useExisting: FmsShellStateService
     }
   ],
   bootstrap: [AppComponent],

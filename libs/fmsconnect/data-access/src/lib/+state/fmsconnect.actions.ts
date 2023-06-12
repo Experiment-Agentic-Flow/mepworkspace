@@ -6,14 +6,8 @@ export const setExplorerConfig = createAction(
   props<{ explorerConfig: ExplorerConfig }>()
 );
 
-export const setTokenConfig = createAction(
-  '[Fmsconnect] Set Token Configuration', 
-  props<{ tokenConfig: TokenConfig }>()
-);
-
 const fmsconnectActions = union({
   setExplorerConfig,
-  setTokenConfig
 });
 
 export type FmsconnectActionsUnion = typeof fmsconnectActions;

@@ -7,17 +7,29 @@ namespace hcui_e2e.Helpers.ItemLibrary
 {
   public class ItemLibraryHelper
   {
+    private ItemHelper _itemHelper;
     private ItemLibraryPage _itemLibraryPage;
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
- 
-    public ItemLibraryHelper(ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
+
+    public ItemLibraryHelper(ItemHelper itemHelper, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
+      _itemHelper = itemHelper;
       _itemLibraryPage = itemLibraryPage;
       _projectsPage = projectsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
+    }
+
+    public void CancelAddNewItemList(string itemListName)
+    {
+      _itemLibraryPage.WaitForNoItemsCardToBeVisible();
+      _itemLibraryPage.ClickAddNewButton();
+      _itemLibraryPage.ClickAddNewItemList();
+      _itemLibraryPage.EnterItemListName(itemListName);
+      _itemLibraryPage.ClickCancelButton();
+      WaitForAllThreeSpinnersToBeInvisible();
     }
 
     public void CreateFolder(string folderName)
@@ -38,19 +50,40 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void CreateItemList(string itemListName)
     {
-      WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickMenuProjects();
-      _waitHelper.WaitUntilUrlContains("projects");
-      _projectsPage.WaitUntilCreateButtonVisible();
-      _itemLibraryPage.ClickMenuMyContent();
-      _waitHelper.WaitUntilUrlContains("mycontent");
-      WaitForAllThreeSpinnersToBeInvisible();
-      CommonStepsForAddNewItemList(itemListName);
+      FirstCommonStepsBeforeAddingAnItemList();
+      CommonStepsToCreateFirstItemList(itemListName);
     }
 
     public void CreateItemListFromFolder(string itemListName)
     {
-      CommonStepsForAddNewItemList(itemListName);
+      CommonStepsToCreateFirstItemList(itemListName);
+    }
+
+    public void CreateMultipleItemLists(string itemListName1, string itemListName2, ItemLibrary item1, ItemLibrary item2, bool firstItemquantityIs = false, bool secondItemquantityIs = false)
+    {
+      DeleteAllFolders();
+      DeleteAllItemLists();
+      CreateItemList(itemListName1);
+      _itemHelper.CreateItem(item1, firstItemquantityIs);
+      CreateSecondItemList(itemListName2);
+      _itemHelper.CreateSecondItem(item2, secondItemquantityIs);
+    }
+
+    public void CreateSecondItemList(string itemListName)
+    {
+      FirstCommonStepsBeforeAddingAnItemList();
+      CommonStepsToCreateSecondItemList(itemListName);
+    }
+
+    public void CreateSubfolder(string subfolderName)
+    {
+      WaitForAllThreeSpinnersToBeInvisible();
+      _itemLibraryPage.WaitForBreadcrumbToBeVisible();
+      _itemLibraryPage.ClickAddNewButton();
+      _itemLibraryPage.ClickAddNewFolder();
+      _itemLibraryPage.EnterFolderName(subfolderName);
+      _itemLibraryPage.ClickAddFolderButton();
+      _itemLibraryPage.WaitForFolderToBeVisible();
     }
 
     public void DeleteAllFolders()
@@ -126,16 +159,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddItemListButton();
     }
 
-    public void CancelAddNewItemList(string itemListName)
-    {
-      _itemLibraryPage.WaitForNoItemsCardToBeVisible();
-      _itemLibraryPage.ClickAddNewButton();
-      _itemLibraryPage.ClickAddNewItemList();
-      _itemLibraryPage.EnterItemListName(itemListName);
-      _itemLibraryPage.ClickCancelButton();
-      WaitForAllThreeSpinnersToBeInvisible();
-    }
-
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
       _spinner.WaitForBigOrangerSpinnerToBeInvisible();
@@ -143,15 +166,35 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    private void CommonStepsForAddNewItemList(string itemListName)
+    private void CommonStepsBeforeAddingAnItemList(string itemListName)
     {
-      _itemLibraryPage.WaitForNoItemsCardToBeVisible();
       _itemLibraryPage.ClickAddNewButton();
       _itemLibraryPage.ClickAddNewItemList();
       _itemLibraryPage.EnterItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
+    }
+
+    private void CommonStepsToCreateFirstItemList(string itemListName)
+    {
+      CommonStepsBeforeAddingAnItemList(itemListName);
       _itemLibraryPage.WaitForItemListToBeVisible();
+    }
+
+    private void CommonStepsToCreateSecondItemList(string itemListName)
+    {
+      CommonStepsBeforeAddingAnItemList(itemListName);
+      _itemLibraryPage.WaitForSecondItemListToBeVisible();
+    }
+
+    private void FirstCommonStepsBeforeAddingAnItemList()
+    {
+      WaitForAllThreeSpinnersToBeInvisible();
+      _itemLibraryPage.ClickMenuProjects();
+      _waitHelper.WaitUntilUrlContains("projects");
+      _projectsPage.WaitUntilCreateButtonVisible();
+      _itemLibraryPage.ClickMenuMyContent();
+      _waitHelper.WaitUntilUrlContains("mycontent");
+      WaitForAllThreeSpinnersToBeInvisible();
     }
   }
 }
-

@@ -24,6 +24,15 @@ describe('CustomItemsTakeoff Selectors', () => {
     });
   });
 
+  describe('getContentCatalog', () => {
+    it('should return the current content catalog', () => {
+      featureState.contentCatalog = 'catalog';
+      const result = CustomItemsTakeoffSelectors.getContentCatalog(storeState);
+
+      expect(result).toEqual('catalog');
+    });
+  });
+
   describe('contentSize', () => {
     it('should return the content size', () => {
       storeState.customItemsTakeoff.contentSize = '1x2x5';

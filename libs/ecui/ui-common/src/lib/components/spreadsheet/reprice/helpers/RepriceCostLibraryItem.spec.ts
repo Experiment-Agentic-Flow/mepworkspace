@@ -397,6 +397,7 @@ describe('RepriceCostLibraryItem', () => {
     }
     subject.createJsonPatch("unitCost",4, clItemUpdateCostType, "1");
     expect(subject.itemPatches.items.length).toBeGreaterThan(0);
+    expect(subject.itemRepriced).toBe(true);
   });
 
   it("should update even if there is no costcenter and costtype in CL Item",()=>{

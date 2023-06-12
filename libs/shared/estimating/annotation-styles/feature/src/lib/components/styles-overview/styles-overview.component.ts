@@ -154,8 +154,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTabChange(event) {
-    this.activeTab = event.detail;
+  onTabChange(tab) {
+    this.activeTab = tab.id;
     this.setupDataSource(this.activeTab);
   }
 

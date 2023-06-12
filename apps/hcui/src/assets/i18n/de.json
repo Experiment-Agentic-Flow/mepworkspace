@@ -111,6 +111,7 @@
       "priceUnit": "Preiseinheit",
       "pricedItems": "Artikel mit Preis",
       "labor": "Arbeit",
+      "laborUnfactored": "Labor data is unfactored",
       "total": "Total",
       "loading": "Laden...",
       "noData": "Keine Daten",
@@ -713,7 +714,8 @@
       "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
       "calibrateDrawing": "Zeichnung kalibrieren"
-    }
+    },
+    "assemblyLibraryUnavailable":"[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Gruppen definieren",
@@ -1329,10 +1331,16 @@
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
       "totalLaborHours": "Arbeitsstunden insgesamt",
+      "totalDirectLabourHours": "[Total Direct Labour Hours]",
       "projectTotal": "Projekt insgesamt",
+      "calculatedCrewRate": "Kosten für direkte Arbeit (berechnete Lohnkosten)",
+      "globalFinalMarkupsAndTotal": "Globale endgültige Zuschläge und Projekt-Gesamtbetrag",
+      "projectSubTotal": "Projekt Zwischensumme",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
       "labor": "Arbeit",
+      "directLabour":"Direct Labor",
+      "indirectLabour": "Indirect Labour",
       "equipment": "Mietausrüstung",
       "expenses": "Allgemeine Kosten",
       "tax": "MWST",
@@ -1345,7 +1353,19 @@
       "exportDate": "Exportdatum",
       "subContractors": "Subunternehmer",
       "estimateExportError": "Offerte konnte nicht exportiert werden",
-      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden"
+      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden",
+      "averageCrewRate": "[Direct Labor Rate (Average Crew Rate)]",
+      "directLabourSubTotal": "[Direct Labor Sub-Total]",
+      "indirectLabourSubTotal": "Indirect Labour Sub-Total",
+      "labourSubTotal": "[Labor Sub-Total]",
+      "quantityAtRate": "({{quantity}} @ {{rate}})",           
+      "hrs": "hrs", 
+      "rateTypeList": {
+        "hours": "Stunden",
+        "days": "Tage",
+        "weeks": "Wochen",
+        "months": "Monate"
+      }
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",

@@ -128,12 +128,11 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
         )
       )
       .subscribe(([addedItem, selectedEstimateId, contentProviders, selectedDrawing]) => {
-        const addedItemCasted = addedItem as any;
+        const addedItemArgs = addedItem.data[0] as any;
         const creationConfig: EstimateLineItemCreationConfig = {
-          itemId:
-            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data[0].sourceId : addedItem.data[0].id,
+          itemId: addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemArgs.sourceId : addedItemArgs.id,
           estimateId: selectedEstimateId,
-          contentProvider: this.getContentProvider(addedItem, contentProviders),
+          contentProvider: this.getContentProvider(addedItem.providerKey, addedItemArgs, contentProviders),
           drawingId: selectedDrawing?.id ?? selectedEstimateId,
           drawingName: selectedDrawing?.name,
         };
@@ -150,18 +149,20 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
             this.isSpinnerVisible = false;
           },
           () => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyAddItemFailure'));
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyAddItemFailure')
+            );
             this.isSpinnerVisible = false;
           }
         );
       });
   }
 
-  getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
-    if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
-      return contentProviders.find((provider) => provider.providerKey === addedItem.data.source);
+  getContentProvider(providerKey: string, data: any, contentProviders: ContentProvider[]): ContentProvider {
+    if (providerKey === this.FAVORITES_PROVIDER_KEY) {
+      return contentProviders.find((provider) => provider.providerKey === data.source);
     } else {
-      return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
+      return contentProviders.find((provider) => provider.providerKey === providerKey);
     }
   }
 

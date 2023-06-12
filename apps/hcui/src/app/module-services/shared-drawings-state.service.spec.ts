@@ -5,6 +5,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
@@ -15,6 +16,7 @@ import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedDrawingsStateService', () => {
+  let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
 
   const licenseFacadeStub = <any>{
@@ -42,6 +44,9 @@ describe('SharedDrawingsStateService', () => {
     });
     spyOnAllFunctions(projectsFacade);
 
+    exportService = MockService(ExportService);
+    spyOnAllFunctions(exportService);
+
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
@@ -51,6 +56,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: ExportService, useValue: exportService },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: ProjectsFacade, useValue: projectsFacade },
       ],

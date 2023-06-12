@@ -51,7 +51,7 @@ export class SupplyPhaseComponent implements OnInit {
       phaseValidationError += Phase[phaseOption.value!] + ", "
     });
 
-    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available phase Option)
+    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available phase option)
     phaseValidationError = phaseValidationError.slice(0,-2);
     phaseValidationError += ")."
 

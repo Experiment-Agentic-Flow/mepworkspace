@@ -13,10 +13,10 @@ module.exports = function (config) {
       check: {
         emitWarning: false,
         global: {
-          statements: 95,
+          statements: 100,
           branches: 100,
-          functions: 88,
-          lines: 95,
+          functions: 100,
+          lines: 100,
         },
       },
     },

@@ -1,11 +1,11 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CompareDrawingsComponent,
@@ -30,8 +30,9 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
-
+import { AnnotationObjectInfo, AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -80,6 +81,7 @@ describe('GraphicalTakeoffComponent', () => {
       featureLinkUnlinkAnnotation$: of(false),
       isLinkedSuccessfully$: of(false),
       selectedAnnotationGroup$: of(<any>{}),
+      linkErrorInformation$: of(),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -89,7 +91,10 @@ describe('GraphicalTakeoffComponent', () => {
       startDeleteTakeoff: () => {},
       createTakeoffHubConnection: () => {},
       disconnectTakeoffHub: () => {},
-      linkLineItemAnnotation() {}
+      linkLineItemAnnotation() {},
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      },
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -104,12 +109,24 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     const drawingSnackbarServiceStub = MockService(DrawingCanvasSnackbarService, {
-      toggleAnnotationLink: () => {}
+      toggleAnnotationLink: () => {},
     });
 
     const annotationQuantityProcessorStub = MockService(AnnotationQuantityProcessor, {
       getGroupQuantities() {
         return <Quantities>{};
+      },
+    });
+
+    const canvasManagerStub = MockService(CanvasManager, {
+      disableAllTakeoffSelection() {},
+      disableAnnotationGroupSelection() {},
+      resetAllAnnotationsSelectionBehavior() {},
+    });
+
+    const annotationObjectInfoStub = MockService(AnnotationObjectInfo, {
+      canGroupBeLinkedWithEstimating() {
+        return false;
       },
     });
 
@@ -124,6 +141,7 @@ describe('GraphicalTakeoffComponent', () => {
         MockComponent(SplitComponent),
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
+        MockComponent(SnackbarComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -134,7 +152,9 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: LocalStorageService, useValue: localStorageServiceStub },
         { provide: DrawingCanvasSnackbarService, useValue: drawingSnackbarServiceStub },
-        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessorStub }
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessorStub },
+        { provide: CanvasManager, useValue: canvasManagerStub },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfoStub },
       ],
     }).compileComponents();
   });
@@ -1976,21 +1996,27 @@ describe('GraphicalTakeoffComponent', () => {
     it('should show the spinner', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.isSpinnerVisible = false;
 
       component.onToggleSpinner(true);
+      fixture.detectChanges();
 
-      expect(component.isSpinnerVisible).toBe(true);
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
     });
 
     it('should hide the spinner', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
 
       component.onToggleSpinner(false);
+      fixture.detectChanges();
 
-      expect(component.isSpinnerVisible).toBe(false);
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
     });
   });
 
@@ -2154,7 +2180,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should call startDeleteTakeoff when isDeleteTakeoffSagaEnabled is true on onCanvasAnnotationsDeleted', () => {
+  it('should call startDeleteTakeoff and start the spinner when isDeleteTakeoffSagaEnabled is true on onCanvasAnnotationsDeleted', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDeleteTakeoffSagaEnabled$ = of(true);
     const expectedEstimateId = 'est_id1';
@@ -2163,6 +2189,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const component = fixture.componentInstance;
+    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
     fixture.detectChanges();
 
     const expectedItemId = 'eli_id1';
@@ -2179,6 +2206,7 @@ describe('GraphicalTakeoffComponent', () => {
       estimateId: expectedEstimateId,
       annotationGroupId: expectedAnnotationGroupIdToDelete,
     });
+    expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
   });
 
   it('should call createTakeoffHubConnection with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
@@ -2253,11 +2281,13 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('linkAnnotation', () => {
-    [
-      { isOpen: true, lineItemId: 'estimate-id' },
-      { isOpen: false, lineItemId: 'estimate-id' }
-    ].forEach((testCase) => {
+    [true, false].forEach((isOpen) => {
       it('should call toggleAnnotationLink with isOpen value on onLinkChange', () => {
+        const lineItem: EstimateLineItem = <any>{
+          estimateId: 'estimateId',
+          id: 'lineItemId',
+        };
+        const isAnnotationDetailsPanelVisible = false;
         const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
         spyOn(drawingSnackBarService, 'toggleAnnotationLink');
 
@@ -2265,9 +2295,9 @@ describe('GraphicalTakeoffComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        component.onLinkChange(testCase);
+        component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
 
-        expect(drawingSnackBarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(testCase.isOpen);
+        expect(drawingSnackBarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(isOpen);
       });
     });
 
@@ -2276,16 +2306,54 @@ describe('GraphicalTakeoffComponent', () => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
-
         const linkSnackBarDetailsMock = <any>{
           isOpen: isOpen,
-          lineItemId: "1235678"
+          lineItem: {
+            id: '1235678',
+          },
+          isAnnotationDetailsPanelVisible: false,
         };
 
         component.onLinkChange(linkSnackBarDetailsMock);
 
-        expect(component.selectedLineItemId).toEqual(linkSnackBarDetailsMock.lineItemId);
+        expect(component.selectedLineItemId).toEqual(linkSnackBarDetailsMock.lineItem.id);
       });
+    });
+
+    it('should call disableAllTakeoffSelection on onLinkChange if the snackbar is open', () => {
+      const lineItem: EstimateLineItem = <any>{
+        estimateId: 'estimateId',
+        id: 'lineItemId',
+      };
+      const isOpen = true;
+      const isAnnotationDetailsPanelVisible = false;
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, 'disableAllTakeoffSelection');
+      fixture.detectChanges();
+
+      component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
+
+      expect(component.disableAllTakeoffSelection).toHaveBeenCalledOnceWith(lineItem);
+    });
+
+    it('should call resetAllAnnotationsSelectionBehavior on onLinkChange if the snackbar is NOT open', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      spyOn(canvasManager, 'resetAllAnnotationsSelectionBehavior');
+
+      const lineItem: EstimateLineItem = <any>{
+        estimateId: 'estimateId',
+        id: 'lineItemId',
+      };
+      const isOpen = false;
+      const isAnnotationDetailsPanelVisible = false;
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
+
+      expect(canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -2318,9 +2386,7 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
 
       component.selectedLineItemId = 'estimateLineItemId';
-      component.isSpinnerVisible = false;
       fixture.detectChanges();
-
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       component.onAnnotationLinkBtnClicked();
@@ -2333,21 +2399,36 @@ describe('GraphicalTakeoffComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
     });
 
-    it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ are true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureLinkUnlinkAnnotation$ = of(true);
-      stateService.isLinkedSuccessfully$ = of(true);
+    [
+      {
+        isLinkedSuccessfully: true,
+        linkErrorInformation: undefined
+      },
+      {
+        isLinkedSuccessfully: false,
+        linkErrorInformation: { errorMessage: 'error'}
+      },
+      {
+        isLinkedSuccessfully: undefined,
+        linkErrorInformation: { errorMessage: 'error'}
+      }
+    ].forEach((testCase) => {
+      it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ or linkErrorInformation$', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureLinkUnlinkAnnotation$ = of(true);
+        stateService.isLinkedSuccessfully$ = of(testCase.isLinkedSuccessfully);
+        stateService.linkErrorInformation$ = of(testCase.linkErrorInformation);
 
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
-      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
-      fixture.detectChanges();
+        fixture.detectChanges();
 
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-      expect(spinner.mepSpinner).toEqual(false);
-      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+        const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+        expect(spinner.mepSpinner).toEqual(false);
+        expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+      });
     });
 
     it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
@@ -2363,7 +2444,6 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.selectedLineItemId = 'estimateLineItemId';
-
       const stateService = TestBed.inject(StateService);
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
@@ -2382,20 +2462,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onAnnotationLinkActivated', () => {
-    it('should call toggleAnnotationLink with true', () => {
-      const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
-      spyOn(drawingSnackBarService, 'toggleAnnotationLink');
-
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.onAnnotationLinkActivated();
-
-      expect(drawingSnackBarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(true);
-    });
-  });
-
   describe('onAnnotationLinkCancelled', () => {
     it('should call toggleAnnotationLink with false', () => {
       const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
@@ -2408,5 +2474,181 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(drawingSnackBarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
+
+    it('should make all annotations selectable', () => {
+      const canvasManage = TestBed.inject(CanvasManager);
+      const resetAllAnnotationsSelectionBehaviorSpy = spyOn(canvasManage, 'resetAllAnnotationsSelectionBehavior');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onAnnotationLinkCancelled();
+
+      expect(resetAllAnnotationsSelectionBehaviorSpy).toHaveBeenCalledTimes(1);
+    });
   });
-});
+
+  describe('disableAllTakeoffSelection', () => {
+    [
+      {
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'pointGroup' }] },
+        lineItem: { isAssembly: true, assemblyType: AssemblyType.Count },
+        canGroupBeLinkedWithEstimating: true,
+      },
+      {
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'pointGroup' }] },
+        lineItem: { measureType: ItemMeasureType.Count },
+        canGroupBeLinkedWithEstimating: true,
+      },
+      {
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
+        lineItem: { isAssembly: true, assemblyType: AssemblyType.Length },
+        canGroupBeLinkedWithEstimating: true,
+      },
+      {
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
+        lineItem: { isAssembly: true, assemblyType: AssemblyType.LengthAndCount },
+        canGroupBeLinkedWithEstimating: true,
+      },
+      {
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
+        lineItem: { measureType: ItemMeasureType.Length },
+        canGroupBeLinkedWithEstimating: true,
+      },
+      {
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
+        lineItem: { measureType: ItemMeasureType.Count },
+        canGroupBeLinkedWithEstimating: false,
+      },
+    ].forEach((testCase) => {
+      it('disable selection of an annotationGroup if canGroupBeLinkedWithEstimating returns false', () => {
+        const annotationGroups: AnnotationGroup[] = <any>[testCase.annotationGroup];
+        const stateService = TestBed.inject(StateService);
+        stateService.annotationGroups$ = of(annotationGroups);
+
+        const canvasManage = TestBed.inject(CanvasManager);
+        const disableAllTakeoffSelectionSpy = spyOn(canvasManage, 'disableAllTakeoffSelection');
+        const disableAnnotationGroupSelectionSpy = spyOn(canvasManage, 'disableAnnotationGroupSelection');
+
+        const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
+        const canGroupBeLinkedWithEstimatingSpy = spyOn(
+          annotationObjectInfo,
+          'canGroupBeLinkedWithEstimating'
+        ).and.returnValue(testCase.canGroupBeLinkedWithEstimating);
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.disableAllTakeoffSelection(<EstimateLineItem>testCase.lineItem);
+
+        expect(disableAllTakeoffSelectionSpy).toHaveBeenCalledTimes(1);
+        expect(canGroupBeLinkedWithEstimatingSpy).toHaveBeenCalledTimes(1);
+        expect(disableAnnotationGroupSelectionSpy).toHaveBeenCalledTimes(
+          testCase.canGroupBeLinkedWithEstimating ? 0 : 1
+        );
+      });
+    });
+  });
+
+  describe('mep-snackbar', () => {
+    it('should disable the link button if there is no annotation selected', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedAnnotationGroup$ = of(null);
+
+      const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
+      drawingSnackBarService.annotationLinkConfig = <any>{
+        id: SnackbarNames.AnnotationLink,
+      };
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.isDrawingCompareMode = false;
+      fixture.detectChanges();
+      const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
+
+      expect(mepSnackbar.isOkBtnDisabled).toEqual(true);
+    });
+
+    it('should enable the link button if there is an annotation selected', () => {
+      const annotationGroup: AnnotationGroup = <any>{ id: 'id1' };
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedAnnotationGroup$ = of(annotationGroup);
+
+      const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
+      drawingSnackBarService.annotationLinkConfig = <any>{
+        id: SnackbarNames.AnnotationLink,
+      };
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.isDrawingCompareMode = false;
+      fixture.detectChanges();
+      const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
+
+      expect(mepSnackbar.isOkBtnDisabled).toEqual(false);
+    });
+
+    it('should be visible if annotationLinkConfig is not null', () => {
+      const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
+      drawingSnackBarService.annotationLinkConfig = <any>{
+        id: SnackbarNames.AnnotationLink,
+      };
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.isDrawingCompareMode = false;
+      fixture.detectChanges();
+      const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
+
+      expect(mepSnackbar).not.toBeNull();
+    });
+
+    it('should not be visible if annotationLinkConfig is null', () => {
+      const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
+      drawingSnackBarService.annotationLinkConfig = null;
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.isDrawingCompareMode = false;
+      const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
+      fixture.detectChanges();
+
+      expect(mepSnackbar).toBeNull();
+    });
+  });
+
+  it('should stop the spinner when isDeleteTakeoffSagaEnabled$ and isDeleteTakeoffSuccessfully$ are true', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const stateService = TestBed.inject(StateService);
+    stateService.isDeleteTakeoffSagaEnabled$ = of(true);
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+
+    const component = fixture.componentInstance;
+    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+    fixture.detectChanges();
+
+    const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(spinner.mepSpinner).toEqual(false);
+    expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+  });
+
+  [
+    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: true },
+    { isDeleteTakeoffSagaEnabled: true, isDeleteTakeoffSuccessfully: false },
+    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: false },
+  ].forEach((item) => {
+    it('should not stop the spinner when isDeleteTakeoffSagaEnabled$ or isDeleteTakeoffSuccessfully$ are false', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDeleteTakeoffSagaEnabled$ = of(item.isDeleteTakeoffSagaEnabled);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(item.isDeleteTakeoffSuccessfully));
+
+      const component = fixture.componentInstance;
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+      fixture.detectChanges();
+
+      expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+    });
+  });
+})

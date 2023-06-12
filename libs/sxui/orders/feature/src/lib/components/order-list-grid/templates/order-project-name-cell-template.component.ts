@@ -8,9 +8,8 @@ import { Component } from '@angular/core';
       *dxTemplate="let cell of 'projectNameTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      class="text-wrap"
     >
-      <a routerLink="/projects/{{ cell.data.projectId }}">{{ cell.data.projectName }} </a>
+      <a class="text-wrap" routerLink="/projects/{{ cell.data.projectId }}">{{ cell.data.projectName }} </a>
 
       <div>
         <dx-tooltip
@@ -29,9 +28,10 @@ import { Component } from '@angular/core';
   styles: [
     `
       .text-wrap {
-        white-space: nowrap;
+        white-space: nowrap !important;
         overflow: hidden;
         text-overflow: ellipsis;
+        display: block;
       }
 
       .multiline {

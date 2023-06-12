@@ -1,5 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
@@ -506,6 +506,25 @@ describe('DrawingService', () => {
       subject.replaceDrawingOverlay(mockOverlay).subscribe((result) => (emittedResult = result));
 
       const expectedUrl = configStub.drawingsURI + '/overlay/replace';
+      const request = httpTestingController.expectOne(expectedUrl);
+
+      expect(request.request.method).toEqual('POST');
+      request.flush(mockOverlay);
+      expect(emittedResult).toBeTruthy();
+    });
+  });
+
+  describe('updateDrawingOverlay', () => {
+    it('should update drawing overlay', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let emittedResult = null;
+      const mockOverlay = <DrawingOverlay>{initialDrawingId: "1234"};
+      subject.updateDrawingOverlay(mockOverlay).subscribe((result) => (emittedResult = result));
+
+      const expectedUrl = configStub.drawingsURI + '/overlay/update';
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('POST');

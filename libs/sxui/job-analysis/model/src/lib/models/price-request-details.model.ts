@@ -14,7 +14,7 @@ export class PriceRequestDetails {
   parentResponseManufacturer!: string;
   resManufacturerCatalogCode!: string;
   description!: string;
-  price!: string;
+  price!: number;
   uom!: string;
   matchStatus!: string;
   parentMatchStatus!: string;
