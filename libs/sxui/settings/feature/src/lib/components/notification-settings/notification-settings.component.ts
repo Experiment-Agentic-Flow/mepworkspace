@@ -87,11 +87,12 @@ export class NotificationSettingsComponent implements OnDestroy {
   }
 
   updateProcessingOption(ProcessingOptionView, event) {
-    if (this.selectedProcessingOptions.length && event.value != null) {
+    if (this.selectedProcessingOptions?.length && event.value != null) {
       this.selectedProcessingOptions.forEach(((value) => {
         ProcessingOptionView.selectItem(value);
       }));
     } else {
+      this.selectedProcessingOptions = [];
       ProcessingOptionView.unselectAll();
     }
   }
@@ -101,11 +102,12 @@ export class NotificationSettingsComponent implements OnDestroy {
   }
 
   updateForceOption(forceOptionView, event) {
-    if (this.selectedForceOptions.length && event.value != null) {
+    if (this.selectedForceOptions?.length && event.value != null) {
       this.selectedForceOptions.forEach(((value) => {
         forceOptionView.selectItem(value);
       }));
     } else {
+      this.selectedForceOptions = [];
       forceOptionView.unselectAll();
     }
   }
