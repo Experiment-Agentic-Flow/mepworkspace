@@ -333,6 +333,21 @@ describe('HvacStandards Reducer', () => {
     expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
   });
 
+  it('should delete dimension on deleteDimensionSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      dimensions: defaultDimensions,
+    };
+
+    const dimensionId = 'dimensionId1';
+
+    const action = hvacStandardsActions.deleteDimensionSuccess({ dimensionId });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    expect(result.dimensions.find((m) => m.dimensionId == dimensionId)).toBeUndefined();
+    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+    expect(result.dimensions.length).toEqual(1);
+  });
+
   it('should return the previous state', () => {
     const action = {} as any;
     const result = reducer(undefined, action);

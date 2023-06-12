@@ -4,7 +4,7 @@ import { NotificationSettingsComponent } from './notification-settings.component
 import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
@@ -27,24 +27,28 @@ describe('NotificationSettingsComponent', () => {
   };
 
   const toastServiceStub = MockService(MepToastService, {
-    success: () => { },
-    error: () => { },
+    success: () => {},
+    error: () => {},
   });
 
   const mockData = {
     instance: {
-      selectItem() { },
-      unselectAll() { },
-      getSelectedNodeKeys() { return [1, 2] as Array<any> }
-    }
+      selectItem() {},
+      unselectAll() {},
+      getSelectedNodeKeys() {
+        return [1, 2] as Array<any>;
+      },
+    },
   } as any;
 
   const emptyMockData = {
     instance: {
-      selectItem() { },
-      unselectAll() { },
-      getSelectedNodeKeys() { return [] as Array<any> }
-    }
+      selectItem() {},
+      unselectAll() {},
+      getSelectedNodeKeys() {
+        return [] as Array<any>;
+      },
+    },
   } as any;
 
   const dialogServiceStub = MockService(MepDialogService, {
@@ -54,17 +58,14 @@ describe('NotificationSettingsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
-      declarations: [
-        NotificationSettingsComponent
-      ],
+      declarations: [NotificationSettingsComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-      ]
-    })
-      .compileComponents();
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(NotificationSettingsComponent);
     component = fixture.componentInstance;
@@ -77,7 +78,6 @@ describe('NotificationSettingsComponent', () => {
     fixture.detectChanges();
     return component;
   }
-
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -94,12 +94,11 @@ describe('NotificationSettingsComponent', () => {
   });
 
   describe('processingOptionsChange', () => {
-
     it(`should make processing options and force options empty`, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const event = { value: true }
+      const event = { value: true };
       spyOn(component, 'onUseParentValueChange').and.callThrough();
       const result = component.onUseParentValueChange(event);
       expect(component.isUseParentChecked).toBeTrue();
@@ -109,15 +108,16 @@ describe('NotificationSettingsComponent', () => {
   });
 
   describe('onUseParentValueChange', () => {
-
     it(`should bind values to processing options and force options dropdown`, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       let event = {
         component: {
-          getSelectedNodeKeys() { return [1, 2] as Array<any> }
-        }
+          getSelectedNodeKeys() {
+            return [1, 2] as Array<any>;
+          },
+        },
       } as any;
       const expectedValue = [1, 2];
       spyOn(component, 'onProcessingOptionValueChange').and.callThrough();
@@ -130,16 +130,18 @@ describe('NotificationSettingsComponent', () => {
   });
 
   describe('onProcessingOptionChange', () => {
-
     it(`should bind values to processing option dropdown `, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.ProcessingOptionView = mockData;
-      component.selectedProcessingOptions = [1, 2];
+      const event = {
+        value: [1, 2]
+      }
+      component.selectedProcessingOptions = event.value;;
       spyOn(component, 'onProcessingOptionChange').and.callThrough();
-      component.onProcessingOptionChange();
-      expect(component.selectedProcessingOptions).toEqual([1, 2]);
+      component.onProcessingOptionChange(event);
+      expect(component.selectedProcessingOptions.length).toEqual(2);
     });
 
     it(`should clear processing option dropdown`, () => {
@@ -148,23 +150,28 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.ProcessingOptionView = emptyMockData;
       component.selectedProcessingOptions = [];
+      const event = {
+        value: null
+      }
       spyOn(component, 'onProcessingOptionChange').and.callThrough();
-      component.onProcessingOptionChange();
-      expect(component.selectedProcessingOptions).toEqual([]);
+      component.onProcessingOptionChange(event);
+      expect(component.selectedProcessingOptions.length).toEqual(0);
     });
   });
 
   describe('onForceOptionsChange', () => {
-
     it(`should bind values to force option dropdown`, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.ForceOptionView = mockData;
-      component.selectedForceOptions = [1, 2]
+      const event = {
+        value: [1, 2]
+      }
+      component.selectedForceOptions = event.value;
       spyOn(component, 'onForceOptionChange').and.callThrough();
-      component.onForceOptionChange();
-      expect(component.selectedForceOptions).toEqual([1, 2]);
+      component.onForceOptionChange(event);
+      expect(component.selectedForceOptions.length).toEqual(2);
     });
 
     it(`should clear force option dropdown`, () => {
@@ -173,14 +180,16 @@ describe('NotificationSettingsComponent', () => {
       fixture.detectChanges();
       component.ForceOptionView = emptyMockData;
       component.selectedForceOptions = [];
+      const event = {
+        value: null
+      }
       spyOn(component, 'onForceOptionChange').and.callThrough();
-      component.onForceOptionChange();
-      expect(component.selectedForceOptions).toEqual([]);
+      component.onForceOptionChange(event);
+      expect(component.selectedForceOptions.length).toEqual(0);
     });
   });
 
   describe('onSaveBtnClick', () => {
-
     it(`should call onSaveSettings method`, () => {
       const fixture = TestBed.createComponent(NotificationSettingsComponent);
       const component = fixture.componentInstance;
@@ -212,10 +221,10 @@ describe('NotificationSettingsComponent', () => {
           afterClosed$: of(dialogReturnValue),
         });
         const onCancelBtnClickSpy = spyOn(component, 'onCancelBtnClick').and.callThrough();
-        const onConfirmResetSpy = spyOn(component, 'onConfirmReset')
+        const onConfirmResetSpy = spyOn(component, 'onConfirmReset');
         component.onCancelBtnClick();
         expect(onCancelBtnClickSpy).toHaveBeenCalled();
-        if(dialogReturnValue) {
+        if (dialogReturnValue) {
           expect(onConfirmResetSpy).toHaveBeenCalled();
         }
       });

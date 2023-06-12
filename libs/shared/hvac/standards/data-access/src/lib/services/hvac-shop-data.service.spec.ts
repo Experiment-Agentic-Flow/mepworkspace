@@ -270,6 +270,20 @@ describe('HvacShopDataService', () => {
     }));
   });
 
+  describe('deleteDimension', () => {
+    it('should delete a dimension', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const dimensionId = '0';
+      const emissions = [];
+      service.deleteDimension(dimensionId).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(dimensionId);
+    }));
+  });
+
   describe('getAllMetals', () => {
     it('should get all metals', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
