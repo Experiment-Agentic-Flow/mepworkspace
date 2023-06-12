@@ -1,5 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 
+::ng-deep #QuoteAndOrderDetailsWrapper{
+  padding: 16px;
+}
+
 ::ng-deep #QuoteAndOrderDetailsBreadcrumbs {
   height: 49px;
   padding: 12px 24px;
@@ -62,14 +66,14 @@
 
 :host ::ng-deep .drawer-open .dx-drawer-panel-content {
   width: 450px !important;
-  margin-left: 10px !important;
+  margin-left: 0px !important;
   margin-right: 10px;
   background-color: $col-white;
 }
 
 :host ::ng-deep .drawer-close .dx-drawer-panel-content {
   width: 210px !important;
-  margin-left: 10px !important;
+  margin-left: 0px !important;
   margin-right: 10px;
   background-color: $col-white;
 }
@@ -139,6 +143,7 @@
 }
 
 :host ::ng-deep #ordersAndQuoteDetailsListGrid {
+  padding: 16px;
   .dx-datagrid-text-content, .custom-column-header {
     font-family: $sans-serif;
     font-style: normal !important;
@@ -205,12 +210,14 @@
     }
   }
 
-  .dx-datagrid-total-footer {
-    border-bottom: none;
-  }
-
   .dx-datagrid-focus-overlay {
     border: none;
+  }
+
+  .dx-datagrid-header-panel{
+    border-left: 1px solid $col_gray_11;
+    border-right: 1px solid $col_gray_11;
+    border-top: 1px solid $col_gray_11;
   }
 }
 

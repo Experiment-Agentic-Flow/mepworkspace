@@ -1,6 +1,20 @@
 @import 'trimbleThemes/theme.scss';
+::ng-deep .alt-item-outer-wrapper{
+  padding: 16px;
+  background-color: #fff;
+  height: calc(100vh - 40px);
+  .content-search-view .side-panel{
+    border-left: 1px solid $col_gray_11;
+    border-bottom: 1px solid $col_gray_11;
+  }
+
+  .dx-datagrid-pager{
+    border: 1px solid $col_gray_11;
+  }
+}
+
 ::ng-deep .add-alternate-item-wrapper {
-  border-bottom: 1px solid #B7B9C3;
+  border: 1px solid $col_gray_11;
   .add-alternate-item-breadcrumb {
     height: 49px;
     padding: 12px 24px;
