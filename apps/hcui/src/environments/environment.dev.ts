@@ -101,6 +101,7 @@ export const environment: IEnvironment = {
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
+  estimateDataURIV2: 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate',
   estimateLineItemURI: 'https://dev-services.trimbleplatform.ninja/estimatelineitem',
   estimateLineItemURIV2: 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
