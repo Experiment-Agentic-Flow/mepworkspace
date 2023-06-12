@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/schema-management/model';
+import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 @Component({
   selector: 'mep-approval-status-cell-template',
   template: `
@@ -10,12 +10,14 @@ import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/sch
       class="approval-status"
     >
       <button
+        id="notApproveBtn"
         [ngClass]="cell.data.approvalStatus === approvalStatusEnum.NotApproved ? 'close-icon-reject' : 'close-icon'"
         (click)="approvalStatus(cell, approvalStatusEnum.NotApproved)"
       >
         <i class="modus-icons">close</i>
       </button>
       <button
+        id="approveBtn"
         [ngClass]="cell.data.approvalStatus === approvalStatusEnum.Approved ? 'check-icon-approve' : 'check-icon'"
         (click)="approvalStatus(cell, approvalStatusEnum.Approved)"
       >
@@ -27,14 +29,15 @@ import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/sch
 export class ApprovalStatusCellTemplateComponent {
   @Output() emitApprovalStatusValue: EventEmitter<any> = new EventEmitter();
   public approvalStatusEnum = ApprovalStatusEnum;
+
   constructor() {}
 
   public approvalStatus(cell, status: string): void {
     cell.data.approvalStatus === ApprovalStatusEnum.PendingApproval
-    ? (cell.data.approvalStatus = status)
-    :  cell.data.approvalStatus === ApprovalStatusEnum.Approved
-    ? (cell.data.approvalStatus = ApprovalStatusEnum.NotApproved)
-    : (cell.data.approvalStatus = ApprovalStatusEnum.Approved);
+      ? (cell.data.approvalStatus = status)
+      : cell.data.approvalStatus === ApprovalStatusEnum.Approved
+      ? (cell.data.approvalStatus = ApprovalStatusEnum.NotApproved)
+      : (cell.data.approvalStatus = ApprovalStatusEnum.Approved);
     this.emitApprovalStatusValue.emit();
   }
 }

@@ -180,6 +180,53 @@ describe('StandardsComponent', () => {
         expect(component.selectedStandardItem.name).toBe(testName);
         expect(expandItemSpy).toHaveBeenCalledWith(testId);
       }));
+
+      it(`should call setSelectedPressureClass if selectedPressureClassItem is truthy and selectedPressureClassItem does not match the standard's pressure class`, () => {
+        const setSpy = spyOn(component, 'setSelectedPressureClass');
+        const name = 'pressureClassName';
+        const pressureClassId = 'pressureClassId';
+        const pressureClass = { pressureClassId, name } as PressureClass;
+        const testValue = [{ standardId: 'testId', name: 'testName', pressureClasses: [pressureClass] }] as Standard[];
+        component.selectedStandardItem = null;
+        component.selectedPressureClassItem = { pressureClassId} as PressureClass;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+        spyOn(component, 'getSelectedStandard').and.returnValue(testValue[0]);
+
+        component.ngOnInit();
+
+        expect(setSpy).toHaveBeenCalledWith(pressureClassId, true);
+      });
+
+      it(`should not call setSelectedPressureClass if selectedPressureClassItem is truthy and selectedPressureClassItem matches the standard's pressure class`, () => {
+        const setSpy = spyOn(component, 'setSelectedPressureClass');
+        const name = 'pressureClassName';
+        const pressureClassId = 'pressureClassId';
+        const pressureClass = { pressureClassId, name } as PressureClass;
+        const testValue = [{ standardId: 'testId', name: 'testName', pressureClasses: [pressureClass] }] as Standard[];
+        component.selectedStandardItem = null;
+        component.selectedPressureClassItem = pressureClass;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+        spyOn(component, 'getSelectedStandard').and.returnValue(testValue[0]);
+
+        component.ngOnInit();
+
+        expect(setSpy).not.toHaveBeenCalled();
+      });
+
+      it(`should not call getSelectedStandard if selectedPressureClassItem is falsy`, () => {
+        const getSpy = spyOn(component, 'getSelectedStandard');
+        const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
+        component.selectedStandardItem = null;
+        component.selectedPressureClassItem = null;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+
+        component.ngOnInit();
+
+        expect(getSpy).not.toHaveBeenCalled();
+      });
     });
 
     describe('selectedPressureClassId$', () => {
@@ -196,7 +243,7 @@ describe('StandardsComponent', () => {
         component.ngOnInit();
 
         expect(spinnerSpy).toHaveBeenCalledWith(false);
-        expect(editSpy).toHaveBeenCalledWith(true);
+        expect(editSpy).toHaveBeenCalledWith(false);
         expect(selectedSpy).toHaveBeenCalledWith(true);
       });
 
@@ -224,14 +271,14 @@ describe('StandardsComponent', () => {
 
   describe('setToolbarItems', () => {
     describe('edit', () => {
-      it('should call openEditStandardDialog on item clicked', () => {
-        const openDialogSpy = spyOn(component, 'openEditStandardDialog');
+      it('should call editSelectedItem on item clicked', () => {
+        const editSpy = spyOn(component, 'editSelectedItem');
         component.setToolbarItems();
         fixture.detectChanges();
 
         component.toolbarItems.find((t) => t.template === 'editAction').itemClicked();
         expect(component.toolbarItems.length).toBe(4);
-        expect(openDialogSpy).toHaveBeenCalled();
+        expect(editSpy).toHaveBeenCalled();
       });
     });
 
@@ -327,6 +374,23 @@ describe('StandardsComponent', () => {
         const dialogParameterManagerSpy = spyOn(component.manageDialogHandler, 'createEditStandardDialog').and.returnValue(expectedParameters);
 
         component.openEditStandardDialog();
+
+        expect(showSpy).toHaveBeenCalledTimes(1);
+        expect(dialogParameterManagerSpy).toHaveBeenCalledTimes(1);
+        expect(component.isDialogVisible$.value).toBeTrue();
+      });
+    });
+
+    describe('openEditPressureClassDialog', () => {
+      it('should set the expected dialog parameters and show the dialog', () => {
+        const expectedParameters = {};
+
+        const showSpy = spyOn(component.dialog.instance, 'show');
+        const dialogParameterManagerSpy = spyOn(component.manageDialogHandler, 'createEditPressureDialog').and.returnValue(expectedParameters);
+        spyOn(component, 'getSelectedStandard').and.returnValue({ standardId: 'standardId' } as Standard);
+        component.selectedPressureClassItem = { pressureClassId: 'pressureClassId' } as PressureClass;
+
+        component.openEditPressureClassDialog();
 
         expect(showSpy).toHaveBeenCalledTimes(1);
         expect(dialogParameterManagerSpy).toHaveBeenCalledTimes(1);
@@ -581,7 +645,7 @@ describe('StandardsComponent', () => {
       expect(component.selectedPressureClassItem.pressureClassId).toBe(pressureClassId);
     });
 
-    it('should set selectedShape to rectangular when a pressureClass is selected', () => {
+    it('should set selectedShape to rectangular when a pressureClass is selected and override is false', () => {
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassItem = undefined;
       component.standardsDataSource = [
@@ -597,6 +661,24 @@ describe('StandardsComponent', () => {
       component.setSelectedPressureClass(pressureClassId);
 
       expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
+    });
+
+    it('should not set selectedShape to rectangular when a pressureClass is selected and override is true', () => {
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassItem = undefined;
+      component.standardsDataSource = [
+        {
+          standardId: 'standardId',
+          pressureClasses: [
+            { pressureClassId }
+          ]
+        }
+      ] as Standard[];
+      component.pressureClasses = { selectedShape: Shape.Round } as any;
+
+      component.setSelectedPressureClass(pressureClassId, true);
+
+      expect(component.pressureClasses.selectedShape).toBe(Shape.Round);
     });
 
     it('should set selectedPressureClassItem when selectedPressureClassItem.pressureClassId has a different value than the passed in pressureClassId', () => {
@@ -695,6 +777,30 @@ describe('StandardsComponent', () => {
       component.deleteSelectedItem();
 
       expect(component.deletePressureClass).toHaveBeenCalledWith(pressureClassId);
+    });
+  });
+
+  describe('editSelectedItem', () => {
+    it('should call editStandard if isPressureClassSelected$ is falsy', () => {
+      const standardId = 'standardId';
+      component.isPressureClassSelected$.next(false);
+      component.selectedStandardItem = { standardId: standardId } as Standard;
+      spyOn(component, 'openEditStandardDialog');
+
+      component.editSelectedItem();
+
+      expect(component.openEditStandardDialog).toHaveBeenCalled();
+    });
+
+    it('should call editPressureClass if isPressureClassSelected$ is truthy', () => {
+      const pressureClassId = 'pressureClassId';
+      component.isPressureClassSelected$.next(true);
+      component.selectedPressureClassItem = { pressureClassId: pressureClassId } as PressureClass;
+      spyOn(component, 'openEditPressureClassDialog');
+
+      component.editSelectedItem();
+
+      expect(component.openEditPressureClassDialog).toHaveBeenCalled();
     });
   });
 

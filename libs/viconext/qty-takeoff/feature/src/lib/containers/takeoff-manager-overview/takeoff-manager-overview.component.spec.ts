@@ -25,6 +25,7 @@ describe('TakeoffManagerOverviewComponent', () => {
     const takeoffFacade = MockService(QuantityTakeoffFacade, {
       quantityTakeoffFinished$: of(null),
       quantityTakeoffItem$: of(newItem),
+      quantityTakeoffPanelOpened$: of(true),
     });
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -84,26 +85,25 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should open slider panel on AddTakeoff Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
-
+    let panelStateSpy = spyOn(component , "quantityTakeoffPanelState");
     component.onAddTakeoffButtonClick();
-    expect(component.isAddTakeoffItemSliderOpened).toBeTruthy();
     expect(facadeSpy).toHaveBeenCalled();
+    expect(panelStateSpy).toHaveBeenCalled();
   });
 
   it('should add the new Item on TakeoffPanel Add Takeoff', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
     component.newlyAddedTakeoffItem = undefined;
-
     component.onTakeoffPanelAddTakeoff();
     expect(component.newlyAddedTakeoffItem).toBeDefined;
     expect(commitSpy).toHaveBeenCalled();
   });
 
   it('should set close panel variable on Takeoff Panel Close', () => {
-    component.isAddTakeoffItemSliderOpened = true;
-
+    let panelStateSpy = spyOn(component , "quantityTakeoffPanelState");
     component.onTakeoffPanelClose();
-    expect(component.isAddTakeoffItemSliderOpened).toBeFalsy();
+    expect(panelStateSpy).toHaveBeenCalled();
+
   });
 });
