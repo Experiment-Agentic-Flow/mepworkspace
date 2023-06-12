@@ -37,18 +37,6 @@ describe('MepToastService', () => {
     }
   ));
 
-  it('should assign specific message options properties when error is called with valid message array', inject(
-    [MepToastService],
-    (service: MepToastService) => {
-      const messageArray = ['a', 'b', 'c'];
-      service.error('message', 'id', 150, messageArray);
-
-      expect(service.messageOptions.message).toEqual('');
-      expect(service.messageOptions.messageArray).toEqual(messageArray);
-      expect(service.messageOptions['contentTemplate']).toBeTruthy();
-    }
-  ));
-
   it('should call success if a create toast of type success is called', inject(
     [MepToastService],
     (service: MepToastService) => {
@@ -150,6 +138,27 @@ describe('MepToastService', () => {
       const expected = '<span>Error Number 1</span><br><span>Error Number 2</span>';
 
       expect(result.innerHTML).toEqual(expected);
+    });
+  });
+
+  describe('multiline error messages', () => {
+    it('should use multiLineToastTemplate for a multi-line error message', () => {
+      const service = TestBed.inject(MepToastService);
+      const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
+      spyOn(service, 'multiLineToastTemplate').and.callThrough();
+
+      service.error('', 'toastError', 2000, multilineErrorMessage);
+
+      expect(service.multiLineToastTemplate).toHaveBeenCalled();
+    });
+
+    it('should clear the messageArray after use if a multi-line error message was used', () => {
+      const service = TestBed.inject(MepToastService);
+      const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
+
+      service.error('', 'toastError', 2000, multilineErrorMessage);
+
+      expect(service.messageOptions.messageArray).toBeNull();
     });
   });
 });
