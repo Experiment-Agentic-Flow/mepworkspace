@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import mockData from './../../../assets/json/mockdata.json';
-import { CorrespondenceContacts } from '@hcworkspace/sxui/settings/model';
+import { AbstractControl, Validators } from '@angular/forms';
 @Component({
   selector: 'mep-correspondence-contacts-template',
   template: `
@@ -9,34 +8,49 @@ import { CorrespondenceContacts } from '@hcworkspace/sxui/settings/model';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <div *transloco="let t; read: 'settings.settings'">
+      <ng-container  *transloco="let t; read: 'settings.settings'">
         <dx-tag-box
           [elementAttr]="{ id: 'contactEmailValueTagbox'}"
-          [showDropDownButton]="false"
-          width="250px"
-          [multiline]="true"
-          displayExpr="email"
-          [hideSelectedItems]="false"
-          [value]="seletedEmails"
-          [dataSource]="contactsList"
-          [searchEnabled]="true"
-          #usersList
-          valueExpr="id"
-          itemTemplate="contacts"
+          [dataSource]="cell.data.contactList"
+          [acceptCustomValue]="true"
+          [openOnFieldClick]="true"
+          customItemCreateEvent="Enter"
+          [value]="cell.column.selectedContacts"
           placeholder="{{ t('enterEmails') }}"
           [disabled]="!cell.data.typeValue"
+          (onSelectionChanged)="onSelectionChanged($event, cell)"
+          (onCustomItemCreating)="onCustomEmailCreating($event, cell)"
         >
-          <div *dxTemplate="let contact of 'contacts'">
-              <div class="contact-name">
-                <span id="selectedContactEmails">{{ contact.email }}</span>
-            </div>
-          </div>
         </dx-tag-box>
-      </div>
+      </ng-container>
     </div>
   `,
 })
 export class CorrespondenceContactsTemplateComponent {
-  contactsList: CorrespondenceContacts[] = mockData.contactsList;
-  seletedEmails:CorrespondenceContacts[];
+
+  onSelectionChanged(event: any, cell) {
+    if (event.removedItems.length) {
+      cell.data.selectedContacts = cell.data.selectedContacts.filter((item) => item != event.removedItems[0]);
+    }
+  }
+
+  onCustomEmailCreating(item, cell) {
+    const newContact = item.text;
+    const isValidEmail = this.validateEmails(item.text);
+    const isUniqueEmail = cell.data.contactList.some((contact) => contact === newContact);
+    if (!isUniqueEmail && isValidEmail) {
+      cell.data.contactList.unshift(newContact);
+      cell.data.selectedContacts.unshift(newContact);
+      item.customItem = newContact;
+    } else {
+      item.text = null;
+      item.customItem = null;
+    }
+  }
+
+  validateEmails(emails: string) {
+    return (emails.split(',')
+      .map(email => Validators.email(<AbstractControl>{ value: email }))
+      .find(_ => _ !== null) === undefined);
+  }
 }

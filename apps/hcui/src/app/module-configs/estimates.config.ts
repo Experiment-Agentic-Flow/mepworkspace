@@ -3,6 +3,7 @@ import { HcuiEstimatesConfig } from '@hcworkspace/hcui/estimates/data-access';
 
 export const estimatesConfig: HcuiEstimatesConfig = {
   estimateDataURI: environment.estimateDataURI,
+  estimateDataURIV2: environment.estimateDataURIV2,
   estimateURI: environment.estimateURI,
   drawingsURI: environment.drawingsURI,
   systemURI: environment.systemURI,
