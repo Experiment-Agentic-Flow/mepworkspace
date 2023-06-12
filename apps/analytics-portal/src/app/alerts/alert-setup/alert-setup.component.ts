@@ -990,6 +990,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   }
 
   removeCatalog() {
+    this.maxedCatalogKeys();
+
     if(this.largeSelectAll){
       // setting to empty strings allows "All Selected" card to show without any selection.
       this.alertForm.patchValue({
