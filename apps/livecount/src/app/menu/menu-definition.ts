@@ -32,7 +32,7 @@ export class MenuDefinition {
       id: 'menuModels',
       text: this.translocoService.translate('leftNavigation.models'),
       link: '/models',
-      icon: 'icon-drawings.svg',
+      icon: 'icon-models.svg',
       items: [],
     };
   }
