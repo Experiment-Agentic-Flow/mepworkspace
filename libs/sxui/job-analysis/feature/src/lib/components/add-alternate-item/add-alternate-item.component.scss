@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 ::ng-deep .alt-item-outer-wrapper{
   padding: 16px;
-  background-color: #fff;
+  background-color: $col-white;
   height: calc(100vh - 40px);
   .content-search-view .side-panel{
     border-left: 1px solid $col_gray_11;

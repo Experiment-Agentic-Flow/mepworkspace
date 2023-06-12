@@ -215,9 +215,8 @@
   }
 
   .dx-datagrid-header-panel{
-    border-left: 1px solid $col_gray_11;
-    border-right: 1px solid $col_gray_11;
-    border-top: 1px solid $col_gray_11;
+    border: 1px solid $col_gray_11;
+    border-bottom: 0;
   }
 }
 

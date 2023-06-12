@@ -49,9 +49,8 @@
   }
 
   .Items-count-container {
-    border-bottom: 1px solid $col_gray_11;
-    border-right: 1px solid $col_gray_11;
-    border-left: 1px solid $col_gray_11;
+    border: 1px solid $col_gray_11;
+    border-top: 0;
     padding: 10px 16px;
     background-color: $col-white;
 
@@ -100,9 +99,8 @@
 }
 
 :host ::ng-deep #gridContainer {
-  border-left: 1px solid $col_gray_11;
-  border-right: 1px solid $col_gray_11;
-  border-bottom: 1px solid $col_gray_11;
+  border: 1px solid $col_gray_11;
+  border-top: 0;
   .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
     border: none;
   }
