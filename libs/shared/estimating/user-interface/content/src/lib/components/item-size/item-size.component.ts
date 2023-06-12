@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input, SimpleChanges } from '@angular/core';
+import { Component, forwardRef, Input, OnChanges, SimpleChanges } from '@angular/core';
 import {
   AbstractControl,
   ControlValueAccessor,
@@ -25,7 +25,7 @@ import {
     },
   ],
 })
-export class ItemSizeComponent implements ControlValueAccessor, Validator {
+export class ItemSizeComponent implements ControlValueAccessor, Validator, OnChanges {
   @Input() sizes: string[] = [];
   @Input() isEditable = false;
   @Input() isRequired=false;
@@ -35,11 +35,11 @@ export class ItemSizeComponent implements ControlValueAccessor, Validator {
   selectedSize = null;
 
   constructor() { }
-  
+
   ngOnChanges(changes: SimpleChanges): void {
-    //Called before any other lifecycle hook. Use it to inject dependencies, but avoid any serious work here.
-    //Add '${implements OnChanges}' to the class.
-    this.onChange?.(this.selectedSize);
+    if (changes['isRequired']?.currentValue !== changes['isRequired']?.previousValue) {
+      this.onChange?.(this.selectedSize);
+    }
   }
 
   validate(control: AbstractControl<any, any>): ValidationErrors {
