@@ -11,5 +11,9 @@
   "itemSize": {
     "size": "Dimensions",
     "placeHolder": "Sélectionner la taille"
+  },
+  "itemType": {
+    "itemType": "Type d'article",
+    "placeholder": "Saisir le type d'article"
   }
 }

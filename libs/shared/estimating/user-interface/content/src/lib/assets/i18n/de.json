@@ -11,5 +11,9 @@
   "itemSize": {
     "size": "Abmessung",
     "placeHolder": "Abmessung auswählen"
+  },
+  "itemType": {
+    "itemType": "Artikeltyp",
+    "placeholder": "Artikeltyp eingeben"
   }
 }

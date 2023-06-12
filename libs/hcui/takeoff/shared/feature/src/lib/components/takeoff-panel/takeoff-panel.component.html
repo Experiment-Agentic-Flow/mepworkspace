@@ -33,11 +33,9 @@
         <div class="panel-bottom-spacing"></div>
         <div id="extendedDetailsSection" class="template-container" *ngIf="extendedDetailsTemplate">
           <div class="section-header">{{ t('details') }}</div>
-          <div class="form-group theme-form-grid-group">
             <ng-container
               *ngTemplateOutlet="extendedDetailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
             ></ng-container>
-          </div>
         </div>
         <div id="priceLaborSection" class="template-container" *ngIf="priceLaborDetailsTemplate">
           <div class="section-header">{{ t('pricingAndLabor') }}</div>
