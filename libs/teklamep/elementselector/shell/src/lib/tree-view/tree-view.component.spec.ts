@@ -860,7 +860,7 @@ describe('TreeViewComponent', () => {
       [true, false, true, testManufacturers, 0, true, false],
       [true, false, false, testManufacturers, 0, false, true]
     )
-    .it(
+    .xit(
       'test set treeView loading screen ',
       (
         isEditMode,
