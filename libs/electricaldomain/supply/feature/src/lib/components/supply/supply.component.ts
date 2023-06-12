@@ -59,8 +59,10 @@ export class SupplyComponent implements OnInit {
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   phaseFaultLevelsOptions: FaultLevelOptions | undefined;
   earthFaultLevelsOptions: FaultLevelOptions | undefined;
-  tnEarthingSettingsOptions: TnEarthingSettingsOptions | undefined;
-  systemEarthing = SystemEarthing;
+
+  // "mep-supply-tnsystem" is disabled for the moment, so members "tnEarthingSettingsOptions" and "systemEarthing" are commented.
+  // tnEarthingSettingsOptions: TnEarthingSettingsOptions | undefined;
+  // systemEarthing = SystemEarthing;
 
   // Proprieties used for Validation
   isValidPhase: boolean;
@@ -107,7 +109,9 @@ export class SupplyComponent implements OnInit {
     this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
     this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLevelsOpts => {this.phaseFaultLevelsOptions = phaseFaultLevelsOpts});
     this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLevelsOpts => {this.earthFaultLevelsOptions = earthFaultLevelsOpts});
-    this.supplyFacade.fetchedTnEarthingSettingOptions$.pipe().subscribe(tnEarthingSettingsOpt => {this.tnEarthingSettingsOptions = tnEarthingSettingsOpt});
+    
+    // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
+    // this.supplyFacade.fetchedTnEarthingSettingOptions$.pipe().subscribe(tnEarthingSettingsOpt => {this.tnEarthingSettingsOptions = tnEarthingSettingsOpt});
   }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
