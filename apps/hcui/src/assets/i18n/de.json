@@ -313,7 +313,7 @@
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "manageMyTrimbleAccount": "MyTrimble-Konto verwalten",
+    "manageMyTrimbleAccount": "Konto verwalten",
     "setMcaaToken": "MCAA-Token hinzufügen",
     "updateMcaaToken": "MCAA-Token aktualisieren",
     "tooltip": {
@@ -1358,8 +1358,8 @@
       "directLabourSubTotal": "[Direct Labor Sub-Total]",
       "indirectLabourSubTotal": "Indirect Labour Sub-Total",
       "labourSubTotal": "[Labor Sub-Total]",
-      "quantityAtRate": "({{quantity}} @ {{rate}})",           
-      "hrs": "hrs", 
+      "quantityAtRate": "({{quantity}} @ {{rate}})",
+      "hrs": "hrs",
       "rateTypeList": {
         "hours": "Stunden",
         "days": "Tage",
