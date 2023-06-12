@@ -5,6 +5,15 @@
   "sourceRoot": "libs/electricaldomain/cable/feature/src",
   "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/electricaldomain/cable/feature/**/*.ts",
+          "libs/electricaldomain/cable/feature/**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
