@@ -107,7 +107,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingToDelete = null;
   scales$: Observable<Scale[]>;
   layers: LayerNode[];
-  styleLevel: StyleLevel;
+  styleLevel: StyleLevel = StyleLevel.Job;
 
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
   drawingChanged = false;
@@ -663,24 +663,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.selectedEstimateName = selectedEstimate.name;
     });
 
-    this.stateService.isStylesIndustrySelectionEnabled$
-      .pipe(take(1))
-      .subscribe(
-        (isStylesIndustrySelectionEnabled) =>
-          (this.styleLevel = isStylesIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company)
-      );
-
-    combineLatest([
-      this.stateService.selectedEstimateId$,
-      this.stateService.isStylesIndustrySelectionEnabled$,
-      this.stylesFacade.jobStyles$,
-    ])
+    combineLatest([this.stateService.selectedEstimateId$, this.stylesFacade.jobStyles$])
       .pipe(
         take(1),
-        filter(
-          ([, isStylesIndustrySelectionEnabled, jobStyles]) =>
-            isStylesIndustrySelectionEnabled && jobStyles.length === 0
-        )
+        filter(([, jobStyles]) => jobStyles.length === 0)
       )
       .subscribe(([estimateId]) => {
         this.stylesFacade.loadJobStyles(estimateId);
@@ -1884,7 +1870,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onShown() {
     this.isAutoCountSearchPopupShown = true;
   }
-  
 }
 
 export enum PatternSearchSource {
