@@ -1927,6 +1927,12 @@ export class CanvasManager {
     }
   }
 
+   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
+    const group = this.utilities.selectObjectsByGroup(groupId);
+
+    this.selectObjects(group, isExternal);
+  }
+
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
     const group = Selector.getObjectsByTakeoffId(takeoffId);
 
