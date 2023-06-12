@@ -77,7 +77,7 @@ export class CustomItemGridColumnDefinition {
       validationRules: [
         createCustomRule({
           type: 'custom',
-          message:  this.translocoService.translate('itemDetails.sizeInvalidFormatError'),
+          message: this.translocoService.translate('itemDetails.sizeInvalidFormatError'),
           validationCallback: this.validateSize.bind(this),
           reevaluate: true,
         }),
@@ -157,15 +157,13 @@ export class CustomItemGridColumnDefinition {
       .toPromise();
   }
 
-  validateSize(event)
-  {
-
-    if((event.value[1] || event.value[2]) && !event.value[0]) {
-    return false;
+  private validateSize(event) {
+    if ((event.value[1] || event.value[2]) && !event.value[0]) {
+      return false;
     }
 
-    if(event.value[2] && !event.value[1]) {
-      return  false;
+    if (event.value[2] && !event.value[1]) {
+      return false;
     }
     return true;
   }

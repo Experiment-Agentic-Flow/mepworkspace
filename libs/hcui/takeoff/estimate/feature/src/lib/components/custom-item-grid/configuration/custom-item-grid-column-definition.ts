@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
 import { map, take } from 'rxjs/operators';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
-import {
-  SizeCellTemplateComponent,
-  SizeEditCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
+import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import {
   createColumnOptions,
   MEPColumnOptions,
@@ -19,11 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root',
 })
 export class CustomItemGridColumnDefinition {
-  constructor(
-    private translocoService: TranslocoService,
-    private estimateItemService: EstimateLineItemService,
-  ) {
-  }
+  constructor(private translocoService: TranslocoService, private estimateItemService: EstimateLineItemService) {}
 
   get catalogNumber(): MEPColumnOptions {
     return createColumnOptions({
@@ -81,7 +74,7 @@ export class CustomItemGridColumnDefinition {
       validationRules: [
         createCustomRule({
           type: 'custom',
-          message:  this.translocoService.translate('itemDetails.sizeInvalidFormatError'),
+          message: this.translocoService.translate('itemDetails.sizeInvalidFormatError'),
           validationCallback: this.validateSize.bind(this),
           reevaluate: true,
         }),
@@ -123,9 +116,9 @@ export class CustomItemGridColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: 'labor',
-      caption: `${this.translocoService.translate('estimateTakeoffFeature.grid.labor')} (${this.translocoService.translate(
-        'estimateTakeoffFeature.grid.hrs'
-      )})`,
+      caption: `${this.translocoService.translate(
+        'estimateTakeoffFeature.grid.labor'
+      )} (${this.translocoService.translate('estimateTakeoffFeature.grid.hrs')})`,
       cellTemplate: 'precisionThreeCell',
       validationRules: [
         createRangeRule({
@@ -160,16 +153,14 @@ export class CustomItemGridColumnDefinition {
       .pipe(map((result) => !result))
       .toPromise();
   }
-  
-  validateSize(event)
-  {
 
-    if((event.value[1] || event.value[2]) && !event.value[0]) {
-    return false;
+ private validateSize(event) {
+    if ((event.value[1] || event.value[2]) && !event.value[0]) {
+      return false;
     }
 
-    if(event.value[2] && !event.value[1]) {
-      return  false;
+    if (event.value[2] && !event.value[1]) {
+      return false;
     }
     return true;
   }
