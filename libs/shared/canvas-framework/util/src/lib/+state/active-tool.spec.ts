@@ -236,11 +236,11 @@ describe('ActiveTool', () => {
         takeoffId: 'tid1',
         takeoffItem: null,
       };
-      ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
+      ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool);
       ActiveTool.setTool(tool);
 
       expect(ActiveTool.tool).toEqual(tool);
-      expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(tool.name);
+      expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(tool);
     });
   });
 });

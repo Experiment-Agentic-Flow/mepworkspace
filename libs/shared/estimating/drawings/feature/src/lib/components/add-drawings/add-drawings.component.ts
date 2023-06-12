@@ -38,7 +38,14 @@ export class AddDrawingsComponent implements OnDestroy {
         };
       });
 
-      return this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
+      const filteredFoldersWithoutDrawings = this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
+
+      return filteredFoldersWithoutDrawings.sort((a, b) => {
+        return a.name.localeCompare(b.name, undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
+      });
     })
   );
 
@@ -131,6 +138,9 @@ export class AddDrawingsComponent implements OnDestroy {
   }
 
   onFolderSelectionChanged(folder: DrawingFileOrFolder) {
+    // When the folder selection is changed the active files should be the ones of the selection changed folder
+    this.activateFolder(folder.id);
+
     this.drawingsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
       const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
       filesOrFolders.forEach((fileOrFolder) => {
