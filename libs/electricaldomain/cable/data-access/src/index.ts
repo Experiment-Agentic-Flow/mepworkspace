@@ -4,3 +4,4 @@ export * from './lib/+state/cable.selectors';
 export * from './lib/+state/cable.reducer';
 export * from './lib/+state/cable.actions';
 export * from './lib/electricaldomain-cable-data-access.module';
+export * from './lib/config/cable.config';

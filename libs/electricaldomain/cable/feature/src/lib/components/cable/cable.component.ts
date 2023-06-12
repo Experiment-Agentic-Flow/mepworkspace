@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-cable',
+  selector: 'mep-cable',
   templateUrl: './cable.component.html',
   styleUrls: ['./cable.component.scss'],
 })
