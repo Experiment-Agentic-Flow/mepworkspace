@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { JobTransformationDerivedUomModel, JobTransformationDerivedValueModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-derived-uom-grid',
@@ -32,7 +33,7 @@ import { JobTransformationDerivedUomModel, JobTransformationDerivedValueModel } 
             {{cell.data.derivedUomName}} <br>
             <span class="imported-header-value">{{cell.data.derivedUomValue}}</span>
             <span class="imported-header-move">
-              <i id="moveUomItem{{cell.row.rowIndex}}" 
+              <i id="moveUomItem{{cell.data.id}}" 
                 class="modus-icons more-items-icon" 
                 aria-hidden="true"
                 (click)="onMoreItemsClick(cell)">
@@ -92,6 +93,7 @@ import { JobTransformationDerivedUomModel, JobTransformationDerivedValueModel } 
 export class DerivedUomGridComponent {
   @Input() derivedUom:JobTransformationDerivedUomModel[];
   @Input() derivedValue:JobTransformationDerivedValueModel[];
+  @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   readonly translationBaseSelector = 'jobManagement';
   public moveToItems = [];
   public popoverVisible: boolean = false;
@@ -115,13 +117,13 @@ export class DerivedUomGridComponent {
 
   public onMoreItemsClick(data){
     this.selectedRow = data;
-    this.popoverTarget = `#moveUomItem${data.rowIndex}`
+    this.popoverTarget = `#moveUomItem${this.selectedRow?.data?.id}`;
     this.popoverVisible = !this.popoverVisible;
   }
 
   public onMoveRequest() {
     this.popoverVisible = !this.popoverVisible;
-    this.moveToItems = JSON.parse(JSON.stringify(this.derivedValue));
+    this.moveToItems = this.derivedValue;
     this.moveRequestSelectedSource = this.selectedRow?.data?.derivedUomName;
     this.moveRequestPopupFlag = true;
   }
@@ -132,9 +134,11 @@ export class DerivedUomGridComponent {
 
   public onSubmitMoveRequest() {
     let idx = this.derivedValue.findIndex(r=>r.derivedValueName === this.selectedMoveTo);
-    const element = this.derivedUom.splice(this.selectedRow.rowIndex, 1)[0];
+    let idy = this.derivedUom.findIndex(r=>r.id === this.selectedRow?.data?.id);
+    const element = this.derivedUom.splice(idy, 1)[0];
     this.derivedUom.splice(idx, 0, element);
     this.moveRequestPopupFlag = false;
     this.selectedMoveTo = null;
+    this.dataGrid.instance.refresh();
   }
 }

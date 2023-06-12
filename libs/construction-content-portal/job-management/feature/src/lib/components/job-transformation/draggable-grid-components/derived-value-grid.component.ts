@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { JobTransformationDerivedValueModel, JobTransformationDerivedHeaderModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-derived-value-grid',
@@ -29,7 +30,7 @@ import { JobTransformationDerivedValueModel, JobTransformationDerivedHeaderModel
         {{cell.data.derivedValueName}} <br>
         <span class="imported-header-value">{{cell.data.derivedSampleValue}}</span>
         <span class="imported-header-move">
-          <i id="moveValueItem{{cell.row.rowIndex}}" 
+          <i id="moveValueItem{{cell.data.id}}" 
             class="modus-icons more-items-icon" 
             aria-hidden="true"
             (click)="onMoreItemsClick(cell)">
@@ -89,6 +90,7 @@ import { JobTransformationDerivedValueModel, JobTransformationDerivedHeaderModel
 export class DerivedValueGridComponent {
   @Input() derivedValue:JobTransformationDerivedValueModel[];
   @Input() derivedHeader:JobTransformationDerivedHeaderModel[];
+  @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   readonly translationBaseSelector = 'jobManagement';
   public moveToItems = [];
   public popoverVisible: boolean = false;
@@ -112,13 +114,13 @@ export class DerivedValueGridComponent {
 
   public onMoreItemsClick(data){
     this.selectedRow = data;
-    this.popoverTarget = `#moveValueItem${data.rowIndex}`
+    this.popoverTarget = `#moveValueItem${this.selectedRow?.data?.id}`;
     this.popoverVisible = !this.popoverVisible;
   }
 
   public onMoveRequest() {
     this.popoverVisible = !this.popoverVisible;
-    this.moveToItems = JSON.parse(JSON.stringify(this.derivedHeader));
+    this.moveToItems = this.derivedHeader;
     this.moveRequestSelectedSource = this.selectedRow?.data?.derivedValueName;
     this.moveRequestPopupFlag = true;
   }
@@ -129,9 +131,11 @@ export class DerivedValueGridComponent {
 
   public onSubmitMoveRequest() {
     let idx = this.derivedHeader.findIndex(r=>r.derivedHeaderName === this.selectedMoveTo);
-    const element = this.derivedValue.splice(this.selectedRow.rowIndex, 1)[0];
+    let idy = this.derivedValue.findIndex(r=>r.id === this.selectedRow?.data?.id);
+    const element = this.derivedValue.splice(idy, 1)[0];
     this.derivedValue.splice(idx, 0, element);
     this.moveRequestPopupFlag = false;
     this.selectedMoveTo = null;
+    this.dataGrid.instance.refresh();
   }
 }
