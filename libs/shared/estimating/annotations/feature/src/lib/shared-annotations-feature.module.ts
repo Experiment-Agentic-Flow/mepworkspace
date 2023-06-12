@@ -42,10 +42,8 @@ import { AnnotationStyleInputsComponent } from './components/annotation-style-in
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
-import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
@@ -88,10 +86,8 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
   ],
   declarations: [
     CanvasAlertComponent,
-    CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
-    DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
     AnnotationStyleComponent,
@@ -111,7 +107,6 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
   ],
   exports: [
     CanvasAlertComponent,
-    CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     AdderElevationPaneComponent,
     AnnotationDetailsComponent,
@@ -123,7 +118,6 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
     DebugToolsPanelComponent,
     AnnotationFlyoutComponent,
     QuantityPopupComponent,
-    DrawingViewToolbarComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,

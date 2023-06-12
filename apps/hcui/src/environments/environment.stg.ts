@@ -63,7 +63,6 @@ export const environment: IEnvironment = {
     debugTools: false,
     craftTableAssemblyTakeoff: false,
     measurementSummary: false,
-    renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
@@ -72,7 +71,7 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
-  autocountURI: 'https://stg-services.trimbleplatform.ninja/autocount',
+  patternURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
@@ -102,6 +101,7 @@ export const environment: IEnvironment = {
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
+  estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
   estimateLineItemURI: 'https://stg-services.trimbleplatform.ninja/estimatelineitem',
   estimateLineItemURIV2: 'https://stg-services.trimbleplatform.ninja/estimatelineitem/v2',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
@@ -149,8 +149,8 @@ export const environment: IEnvironment = {
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
     regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
       { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] }
     ],
   },

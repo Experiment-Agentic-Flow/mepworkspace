@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
-  get autocountURI() {
+  get patternURI() {
     return 'https://dev-services.trimbleplatform.ninja/autocount';
     // return "http://localhost:60088";
   },
@@ -42,6 +42,12 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
     // return 'http://localhost:50013/estimatedata/estimate';
   },
+
+  get estimateDataURIV2() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
+    //return 'http://localhost:50013/estimatedata/v2/estimate/';
+  },
+
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   get drawingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/drawings';
@@ -113,7 +119,6 @@ export const environment: IEnvironment = {
     subJobs: true,
     craftTableAssemblyTakeoff: false,
     measurementSummary: false,
-    renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,

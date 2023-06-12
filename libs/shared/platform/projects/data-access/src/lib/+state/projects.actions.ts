@@ -57,13 +57,13 @@ export const deleteProjectError = createAction('[Projects] Delete Project Error'
 
 export const selectProject = createAction('[Projects] Select Project', (projectId: string) => ({ projectId }));
 
-export const getFilesAndFolders = createAction('[Files And Folders] Get Files And Folders', (projectId: string) => ({
-  projectId,
-}));
+export const getFilesAndFolders = createAction('[Files And Folders] Get Files And Folders');
+
 export const getFilesAndFoldersSuccess = createAction(
   '[Files And Folders] Get Files And Folders Success',
   props<{ filesAndFolders: FSObject[] }>()
 );
+
 export const getFilesAndFoldersFailure = createAction(
   '[Files And Folders] Get Files And Folders Failure',
   props<{ error: any }>()

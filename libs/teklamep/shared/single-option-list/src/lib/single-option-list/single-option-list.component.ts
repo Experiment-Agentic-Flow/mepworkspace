@@ -2,25 +2,25 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, Input, Output, EventEmitter} from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { compareSplitWords } from '@hcworkspace/teklamep/shared/utils/helpers';
 
 export enum KEY {
   DOWN_ARROW = 'ArrowDown',
   UP_ARROW = 'ArrowUp',
   ENTER = 'Enter',
-  TAB = 'Tab'
+  TAB = 'Tab',
 }
 
 export enum SortingCriteria {
   Ascending = 'ascending',
-  Descending = 'descending'
+  Descending = 'descending',
 }
 
 @Component({
   selector: 'hcworkspace-single-option-list',
   templateUrl: './single-option-list.component.html',
-  styleUrls: ['./single-option-list.component.scss']
+  styleUrls: ['./single-option-list.component.scss'],
 })
 export class SingleOptionListComponent implements OnInit {
   @Input() label: string;
@@ -55,7 +55,7 @@ export class SingleOptionListComponent implements OnInit {
     return this._selectedIndex;
   }
 
-  constructor() {}
+  constructor(private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.sortAndRefreshSelectedIndex(this._objects);
@@ -91,6 +91,7 @@ export class SingleOptionListComponent implements OnInit {
       this.preselectedIndex = index;
       this.selectedIndexChange.emit(this.selectedIndex);
     }
+    this.cdr.detectChanges();
   }
 
   /**
@@ -143,7 +144,7 @@ export class SingleOptionListComponent implements OnInit {
     if (!data?.length || !this.sortingProperty) {
       return;
     }
-    
+
     if (this._objects) {
       const valueToSelect = this.getValueToSelect(data);
       this.onSelect(this.selectedIndex);
@@ -163,9 +164,9 @@ export class SingleOptionListComponent implements OnInit {
   private sortData(data: any[], byProperty: string, criteria: SortingCriteria) {
     const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
     data.sort((first: any, second: any) => {
-      const firstSplit = (String(first[byProperty]).toLowerCase()).split(this.whitespace); 
-      const secondSplit = (String(second[byProperty]).toLowerCase()).split(this.whitespace);
-      
+      const firstSplit = String(first[byProperty]).toLowerCase().split(this.whitespace);
+      const secondSplit = String(second[byProperty]).toLowerCase().split(this.whitespace);
+
       return compareSplitWords(firstSplit, secondSplit) * criteriaNumber;
     });
   }
@@ -185,7 +186,7 @@ export class SingleOptionListComponent implements OnInit {
     if (listElementChanged) {
       const arrayStr = this.stringifyData(data, this.properties);
       const objectsStr = this.stringifyData(this._objects, this.properties);
-      const difference = arrayStr.filter(x => !objectsStr.includes(x));
+      const difference = arrayStr.filter((x) => !objectsStr.includes(x));
       if (difference.length === 1) {
         valueToSelect = data[arrayStr.indexOf(difference[0])];
       }
@@ -206,9 +207,9 @@ export class SingleOptionListComponent implements OnInit {
     }
 
     const arrayStr = [];
-    data.forEach(element => {
+    data.forEach((element) => {
       let elementStr = '';
-      properties.forEach(property => {
+      properties.forEach((property) => {
         elementStr += element[property];
       });
       arrayStr.push(elementStr);

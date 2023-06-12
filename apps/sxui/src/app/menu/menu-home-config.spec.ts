@@ -28,6 +28,9 @@ describe('MenuHomeConfig', () => {
     priceFileProcessing() {
       return <any>{ id: 'menuPriceFileProcessing' };
     },
+    settings() {
+      return <any>{ id: 'menuSettings' };
+    },
   };
 
   const StateServiceStub: any = <any>{
@@ -110,7 +113,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuBottom.length).toEqual(1);
+    expect(emissions[0].menuBottom.length).toEqual(2);
     expect(emissions[0].menuBottom[0].id).toEqual('menuMyDistributors');
   });
 
@@ -232,5 +235,17 @@ describe('MenuHomeConfig', () => {
     subject.menuTopItems = mockData;
     const results = subject.menuDuplicateChecker(priceFileProcessingMockData);
     expect(results).toBeFalsy();
+  });
+
+  it('should get the home menu with settings', () => {
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuBottom.length).toEqual(2);
+    expect(emissions[0].menuBottom[1].id).toEqual('menuSettings');
   });
 });

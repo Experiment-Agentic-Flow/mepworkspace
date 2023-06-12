@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
-import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -34,6 +34,9 @@ import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -71,13 +74,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingCompareConfig: DrawingCompareConfig;
   private takeoffAddItemPanelApi;
   private splitSizeStorageKey: string;
-  isSpinnerVisible: boolean;
+  isSpinnerVisible = new BehaviorSubject<boolean>(false);
+  isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
   isAutoFittingsToggled: boolean;
+  isAnnotationDetailsPanelOpen = true;
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
@@ -97,7 +102,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private localStorageService: LocalStorageService,
     private drawingSnackbarService: DrawingCanvasSnackbarService,
-    private annotationQuantityProcessor: AnnotationQuantityProcessor
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private canvasManager: CanvasManager,
+    private annotationObjectInfo: AnnotationObjectInfo
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -240,19 +247,33 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
       });
 
-      combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$])
+      combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$, this.stateService.linkErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully]) =>
-            featureLinkUnlinkAnnotation && isLinkedSuccessfully)
+          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully, linkErrorInformation]) =>
+            featureLinkUnlinkAnnotation && (isLinkedSuccessfully || linkErrorInformation != null))
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
       });
 
-      this.stateService.selectedAnnotationGroup$?.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAnnotationGroup) => {
+    this.stateService.selectedAnnotationGroup$
+      ?.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedAnnotationGroup) => {
         this.selectedAnnotationGroup = selectedAnnotationGroup;
+      });
+
+    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([isDeleteTakeoffSagaEnabled, isDeleteTakeoffSuccessfully]) =>
+            isDeleteTakeoffSagaEnabled && isDeleteTakeoffSuccessfully
+        )
+      )
+      .subscribe(() => {
+        this.onToggleSpinner(false);
       });
   }
 
@@ -515,6 +536,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         annotationGroupId: annotationGroupIdToDelete,
         estimateId: this.selectedEstimateId,
       });
+      this.onToggleSpinner(true);
       return;
     }
 
@@ -534,9 +556,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onLinkChange(linkSnackBarDetails: { isOpen: boolean; lineItemId: string }) {
-    this.selectedLineItemId = linkSnackBarDetails.lineItemId;
+  onLinkChange(linkSnackBarDetails: {
+    isOpen: boolean;
+    lineItem: EstimateLineItem;
+    isAnnotationDetailsPanelVisible: boolean;
+  }) {
+    this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
     this.drawingSnackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
+    this.isAnnotationDetailsPanelOpen = linkSnackBarDetails.isAnnotationDetailsPanelVisible;
+    linkSnackBarDetails.isOpen
+      ? this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem)
+      : this.canvasManager.resetAllAnnotationsSelectionBehavior();
   }
 
   onAnnotationLinkBtnClicked() {
@@ -549,16 +579,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       annotationGroupId: this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: groupQuantities.countedCount,
-      length: groupQuantities.countedLength
+      length: groupQuantities.countedLength,
     });
   }
 
-  onAnnotationLinkActivated(): void {
-    this.drawingSnackbarService.toggleAnnotationLink(true);
-  }
-
   onAnnotationLinkCancelled(): void {
+    this.canvasManager.resetAllAnnotationsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
+    this.isAnnotationDetailsPanelOpen = true;
   }
 
   onTakeoffPanelOpenChange(isOpen) {
@@ -764,7 +792,34 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onToggleSpinner(value: boolean) {
-    this.isSpinnerVisible = value;
+    this.isSpinnerVisible.next(value);
+  }
+
+  disableAllTakeoffSelection(lineItem: EstimateLineItem) {
+    // this method disables the selection for linked annotations
+    this.canvasManager.disableAllTakeoffSelection();
+    // disable selection of an annotationGroup if is the wrong type
+    const lineItemType = this.getLineItemType(lineItem);
+    this.annotationGroups.forEach((annotationGroup) => {
+      if (!this.annotationObjectInfo.canGroupBeLinkedWithEstimating(annotationGroup, lineItemType)) {
+        this.canvasManager.disableAnnotationGroupSelection(annotationGroup.id);
+      }
+    });
+  }
+
+  private getLineItemType(lineItem: EstimateLineItem) {
+    if (
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
+      lineItem.measureType === ItemMeasureType.Count
+    ) {
+      return GROUP_TYPE.pointGroup;
+    } else if (
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
+      lineItem.measureType === ItemMeasureType.Length
+    ) {
+      return GROUP_TYPE.connectedLine;
+    }
   }
 
   ngOnDestroy(): void {

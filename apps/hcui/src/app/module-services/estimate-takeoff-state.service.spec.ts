@@ -98,6 +98,9 @@ describe('EstimateTakeoffStateService', () => {
     get currentAnnotation$() {
       return EMPTY;
     },
+    get selectedAnnotationGroup$() {
+      return EMPTY;
+    },
   };
   const contentViewTypeServiceStub = <any>{};
   const wbsFacadeStub = <any>{
@@ -122,13 +125,18 @@ describe('EstimateTakeoffStateService', () => {
     get isUnlinkedSuccessfully$() {
       return EMPTY;
     },
-    saveTakeoff() {},
-    unlinkLineItemAnnotation() {},
+    saveTakeoff() { },
+    unlinkLineItemAnnotation() { },
     get isDeleteTakeoffSuccessfully$() {
       return EMPTY;
     },
     startDeleteTakeoff() { },
     get isLinkedSuccessfully$() {
+      return EMPTY;
+    },
+    createTakeoffHubConnection() { },
+    disconnectTakeoffHub() { },
+    get unlinkErrorInformation$(){
       return EMPTY;
     }
   };
@@ -989,5 +997,56 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+  it('should set selectedAnnotationGroup$', () => {
+    const selectedAnnotationGroup: AnnotationGroup = <any>{
+      id: 'id',
+      annotations: [],
+    };
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOnProperty(annotationsFacade, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.selectedAnnotationGroup$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(selectedAnnotationGroup);
+  });
+
+  it('should call createTakeoffHubConnection on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
+    const estimateId = 'estId1';
+    const userId = 'uId1';
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.createTakeoffHubConnection(estimateId, userId);
+
+    expect(takeoffOrchestratorFacade.createTakeoffHubConnection).toHaveBeenCalledWith(estimateId, userId);
+  });
+
+  it('should call disconnectTakeoffHub on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
+    const estimateId = 'estId1';
+    const userId = 'uId1';
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.disconnectTakeoffHub(estimateId, userId);
+
+    expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
+  });
+
+  it('should set unlinkErrorInformation$', () => {
+    const unlinkErrorInformation = { errorMessage: 'My error' };
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOnProperty(takeoffOrchestratorFacade, 'unlinkErrorInformation$').and.returnValue(of(unlinkErrorInformation));
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.unlinkErrorInformation$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(unlinkErrorInformation);
   });
 });

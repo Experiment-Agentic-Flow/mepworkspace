@@ -5,6 +5,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -41,6 +42,7 @@ export class SharedDrawingsStateService extends StateService {
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
+    private exportService: ExportService,
     private projectsFacade: ProjectsFacade
   ) {
     super();
@@ -79,6 +81,10 @@ export class SharedDrawingsStateService extends StateService {
     this.mepAuthenticateFacade.clearSession();
   }
 
+  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
+    return this.exportService.exportDrawings(drawingIds, estimateName);
+  }
+
   saveEstimate(estimate: Estimate) {
     this.estimatesFacade.editEstimate(estimate);
   }
@@ -95,7 +101,7 @@ export class SharedDrawingsStateService extends StateService {
     this.projectsFacade.getProject(projectId);
   }
 
-  getFilesAndFolders(projectId: string) {
-    this.projectsFacade.getFilesAndFolders(projectId);
+  getFilesAndFolders() {
+    this.projectsFacade.getFilesAndFolders();
   }
 }

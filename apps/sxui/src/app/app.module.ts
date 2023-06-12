@@ -8,6 +8,7 @@ import {
   SxuiProcurementProjectsDataAccessModule,
   ProcurementProjectsService,
   DistributorIntegrationConfig,
+  ContractorIntegrationConfig
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   SxuiProcurementProjectsFeatureModule,
@@ -74,6 +75,7 @@ import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { bomConfig } from './module-configs/bom.config';
 import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
+import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -169,6 +171,10 @@ import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price
     {
       provide: DistributorIntegrationConfig,
       useValue: distributorIntegrationConfig,
+    },
+    {
+      provide: ContractorIntegrationConfig,
+      useValue: contractorIntegrationConfig,
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {

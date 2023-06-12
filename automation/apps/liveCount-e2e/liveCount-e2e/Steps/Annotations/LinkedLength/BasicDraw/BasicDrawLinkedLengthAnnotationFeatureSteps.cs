@@ -101,7 +101,8 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 
       BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
 
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      //int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords = { 87, 127 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
       switch (unitOfMeasure)

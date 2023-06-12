@@ -28,7 +28,12 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  Count,
+  QuickcountResultItem,
+  ResultsToDraw,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
@@ -108,9 +113,11 @@ export class CanvasManager {
         ? (image: fabric.Image) => {
             ActiveCanvas.removeImageColorFilters(image);
             ActiveCanvas.applyColorToImage(image, overlayColor);
+            ActiveCanvas.requestRenderAll();
           }
         : (image: fabric.Image) => {
             ActiveCanvas.removeImageColorFilters(image);
+            ActiveCanvas.requestRenderAll();
           };
     })
   );
@@ -120,6 +127,8 @@ export class CanvasManager {
   private nextView: { a: number; tx: number; ty: number };
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 0.65;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -151,7 +160,7 @@ export class CanvasManager {
   ) {
     fabricExtensionsService.initialize();
 
-    ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
+    ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool);
   }
 
   bindConnectedObjects(objs: any[] = null) {
@@ -377,6 +386,8 @@ export class CanvasManager {
     ActiveCanvas.canvas.stateful = false;
     ActiveRun.valid = options.runValid;
 
+    Config.MAX_ZOOM_LEVEL = options.maxZoomLevel || Config.MAX_ZOOM_LEVEL;
+
     //events
     this.objectEventsHandler.bindObjectEvents();
     this.keyboardEventsHandler.bindDocumentEvents();
@@ -599,13 +610,13 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean) {
+  async loadDrawing(drawing: Drawing) {
     if (!drawing) {
       return;
     }
 
     const backgroundSource = {
-      pdfPath: renderOnPdfCanvas ? drawing.pdfPath : undefined,
+      pdfPath: drawing.pdfPath,
       pngPath: drawing.pngPath,
       svgPath: drawing.imagePath,
       rotation: drawing.rotation || 0,
@@ -958,7 +969,7 @@ export class CanvasManager {
     }
 
     if (ActiveTool.tool.name !== '') {
-      if (ActiveTool.tool.name === TOOLS.autoCount) {
+      if (ActiveTool.tool.name === TOOLS.patternSearch) {
         this.utilities.hideAnnotations([
           AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
           AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
@@ -998,7 +1009,7 @@ export class CanvasManager {
     };
 
     let scale = viewport.height / (rectangle.height + rectangle.strokeWidth * 2);
-    if (scale > 5) scale = 5;
+    if (scale > Config.MAX_ZOOM_LEVEL) scale = Config.MAX_ZOOM_LEVEL;
     if (scale < 0.1) scale = 0.1;
 
     const centerMatchX = ((rectangle.aCoords.tl.x + rectangle.aCoords.br.x) * scale) / 2 - viewport.width / 2;
@@ -1016,7 +1027,7 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveTool.tool?.name !== TOOLS.autoCount && !this.activeCanvasService.hideAnnotations) {
+    if (ActiveTool.tool?.name !== TOOLS.patternSearch && !this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 
@@ -1673,6 +1684,24 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
+  disableAnnotationGroupSelection(annotationGroupId: string) {
+    this.clearSelection();
+    this.forEachObject((obj) => {
+      if (obj.groupId === annotationGroupId) {
+        obj.set({
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+        });
+      }
+    });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  resetAllAnnotationsSelectionBehavior() {
+    this.utilities.enableAll();
+  }
+
   resetTakeoffSelectionBehavior() {
     this.forEachObject((obj) => {
       if (this.annotationObjectInfo.isLinked(obj)) {
@@ -1706,7 +1735,7 @@ export class CanvasManager {
       zoom /= step;
     }
     zoom = Math.abs(zoom);
-    if (zoom > 5) zoom = 5;
+    if (zoom > Config.MAX_ZOOM_LEVEL) zoom = Config.MAX_ZOOM_LEVEL;
     if (zoom < 0.1) zoom = 0.1;
 
     const width = (ActiveCanvas.backgroundCanvas.width || 0) / 2;
@@ -1927,7 +1956,8 @@ export class CanvasManager {
     invertOverlayMatrix: boolean;
     overlayColor?: string;
     activeColor?: string;
-  }) {
+    overlayOpacity?: number;
+    activeOpacity?: number;  }) {
     const overlayMatrix = options.invertOverlayMatrix
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
       : options.overlayMatrix;
@@ -1938,7 +1968,7 @@ export class CanvasManager {
     await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
 
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    activeImage.opacity = 1;
+    activeImage.opacity = options.activeOpacity ?? this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
 
@@ -1946,14 +1976,14 @@ export class CanvasManager {
       overlayMatrix,
       0,
       options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-      0.65
+      options.overlayOpacity ?? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    ActiveCanvas.requestRenderAll();
+    
   }
 
-  async removeOverlayImage() {
+  removeOverlayImage() {
     if (ActiveCanvas.backgroundCanvas?.overlayImage) {
       ActiveCanvas.backgroundCanvas.overlayImage.dispose();
       ActiveCanvas.backgroundCanvas.overlayImage = null;
@@ -1975,6 +2005,51 @@ export class CanvasManager {
       }
     }
     ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  
+  /* istanbul ignore next */
+  drawQuickCountResults(results: { items: QuickcountResultItem[]; imageHeight: number }) {
+    const items = results.items;
+
+    const options: any = {};
+    options.groupId = ObjectUtils.generateGuid();
+    options.groupType = 'searchResults';
+    options.ordinal = 0;
+    options.customDescription = results.items[0].description;
+    options.version = ActiveCanvas.annotationVersion;
+    const resultsToSave = [];
+
+    for (let item of items) {
+      let x, y;
+      const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+      const canvasImageHeight = img.height * img.scaleY;
+
+      // canvas background image and the image used by quickcount use different DPI
+      // a factor is used to adjust the coordinates of quickcount result
+      const imageSizeRatio = canvasImageHeight / results.imageHeight;
+      x = ((item.boundbox[0] + item.boundbox[2]) / 2) * imageSizeRatio;
+      y = canvasImageHeight - ((item.boundbox[1] + item.boundbox[3]) / 2) * imageSizeRatio;
+
+      // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
+      const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
+
+      options.left = coords.x;
+      options.top = coords.y;
+      options.ordinal += 1;
+
+      // build a new shape and add to canvas for each object in results
+      const newShape = this.objectFactory.buildCircle(options, options.left, options.top) as any;
+      this.utilities.setObjectSpecialStyle(newShape);
+
+      //add them to an array and save it up
+      ActiveCanvas.canvas.add(newShape);
+      resultsToSave.push(newShape);
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
+
+    if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
   }
 
   drawSearchResults(results: ResultsToDraw) {
@@ -2255,38 +2330,31 @@ export class CanvasManager {
 
     return result;
   }
- 
+
   hideImage(isOverlayImage: boolean) {
-    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-   
-    //set which ever is the visible image to full opacity
-    if (isOverlayImage){
-      overlayImage.opacity = 0;
-      backgroundImage.opacity = backgroundImage.opacity === 0 ? 0 : 1;
+    this.changeImageOpacity(isOverlayImage, 0);
+  }
+
+  showImage(isOverlayImage: boolean, withOpacity: number) {
+    this.changeImageOpacity(isOverlayImage, withOpacity);
+  }
+
+  changeImageOpacity(isOverlayImage: boolean, opacity: number) {
+    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+    if (image) {
+      image.opacity = opacity;
     }
-    else{
-      overlayImage.opacity = overlayImage.opacity === 0 ? 0 : 1;
-      backgroundImage.opacity = 0;
-    }
-    
+
     ActiveCanvas.requestRenderAll();
   }
 
-  showImage(isOverlayImage: boolean) {
-    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    
-    //If only one image is visible, make the image full opacity
-    //Make sure that when both images are showing, the overlayed image is a little transparent
-    if (isOverlayImage){
-      overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
+  changeImageColor(isOverlayImage: boolean, color: string) {
+    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+
+    if (image) {
+      ActiveCanvas.applyColorToImage(image, color);
     }
-    else{
-      backgroundImage.opacity = 1;
-      overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
-    }
- 
+
     ActiveCanvas.requestRenderAll();
   }
 }

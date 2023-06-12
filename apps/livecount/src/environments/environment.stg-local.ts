@@ -13,7 +13,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  autocountURI: 'https://stg-services.trimbleplatform.ninja/autocount',
+  patternURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
@@ -23,6 +23,7 @@ export const environment: IEnvironment = {
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
+  estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
@@ -66,7 +67,6 @@ export const environment: IEnvironment = {
     subJobs: true,
     craftTableAssemblyTakeoff: false,
     measurementSummary: false,
-    renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
@@ -79,5 +79,5 @@ export const environment: IEnvironment = {
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
-  trimbleConnectEnvironment: 'stage',
+  trimbleConnectEnvironment: 'stage'
 };

@@ -7,12 +7,12 @@ import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { StateService } from 'libs/hcui/takeoff/graphical/application-services/state.service';
+import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -67,7 +67,7 @@ describe('GraphicalTakeoffEffects', () => {
       updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
     };
 
-    const toolsServiceStub = MockService(ToolsService);
+    const canvasCommandBuilder = MockService(CanvasCommandBuilder);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -77,7 +77,7 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: ToolsService, useFactory: () => toolsServiceStub },
+        { provide: CanvasCommandBuilder, useFactory: () => canvasCommandBuilder },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -1106,10 +1106,10 @@ describe('GraphicalTakeoffEffects', () => {
 
   describe('deleteTakeoffSuccess$', () => {
     it('should build a command and add it using the annotations facade', () => {
-      const toolsService = TestBed.inject(ToolsService);
+      const canvasCommandBuilder = TestBed.inject(CanvasCommandBuilder);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
 
-      spyOn(toolsService, 'buildHideTakeoffsOnCanvasCommand');
+      spyOn(canvasCommandBuilder, 'buildHideTakeoffsOnCanvasCommand');
       spyOn(annotationsFacade, 'setActiveCanvasCommand');
 
       actions$ = hot('a', {
@@ -1126,7 +1126,7 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(toolsService.buildHideTakeoffsOnCanvasCommand).toHaveBeenCalledWith(['123']);
+      expect(canvasCommandBuilder.buildHideTakeoffsOnCanvasCommand).toHaveBeenCalledWith(['123']);
       expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalled();
     });
   });

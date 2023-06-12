@@ -51,7 +51,7 @@ export class SupplyFrequencyComponent implements OnInit {
       frequencyValidationError += frequencyOption.value + " Hz, "
     });
 
-    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available frequency Option)
+    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available frequency option)
     frequencyValidationError = frequencyValidationError.slice(0,-2);
     frequencyValidationError += ")."
 

@@ -14,7 +14,7 @@ namespace hcui_e2e.Pages.CustomAssembly
 
     private By _byAddButton = By.Id("addButton");
     private By _byAddCustomItem = By.CssSelector("div[class='custom-items-search-panel'] div button[type='button']");
-    private By _byAddItemButton = By.CssSelector("mep-content-search[data-test='assembly-item-search-favorites'] button[id='add-search-item']");
+    private By _byAddItemButton = By.CssSelector(".aseembly-item-search-grid #add-search-item");
     private By _byAllContentSourcesDisplayed = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byClosePanel = By.CssSelector("mep-slider-panel[id='estimateTakeoffAssemblyItemSearch'] i[class='ticons ticons-content_close']");
     private By _byContentSearchInput = By.CssSelector("mep-content-search[data-test='assembly-item-search-library'] input[id='contentSearchInput']");

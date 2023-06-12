@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
+import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 
 @Component({
   selector: 'mep-saved-overlays',
@@ -7,8 +8,7 @@ import { SavedOverlaysService } from '../../services/saved-overlays.service';
   styleUrls: ['./saved-overlays.component.scss'],
 })
 export class SavedOverlaysComponent {
-  @Input() overlaysForDrawing: any[];
-
+  @Input() overlaysForDrawing: DrawingOverlay[];
   @Output() selectedItemChanged = new EventEmitter();
   @Output() compareDrawingClicked = new EventEmitter();
   @Output() deleteClicked = new EventEmitter();
@@ -21,24 +21,55 @@ export class SavedOverlaysComponent {
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
-  currentOverlay;
-  lastItemClicked;
-  
+  currentOverlayToggleComponent: { component?: {id: string}, option?: (key: string, value?: boolean) => boolean};
+  lastItemClicked : string;
+  currentToggledOnId : string;  
+
   constructor(private savedOverlaysService: SavedOverlaysService) {
+
+    // this gets invoked, at minimum, when the user clicks the Close Overlay button on the Alert that appears above the drawing window
     this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
-      this.currentOverlay.option('value',false);
+      if (this.getCurrentOverlayToggleState()) {
+        this.setCurrentOverlayToggleState(false);
+        this.showOverlayClicked.emit({ show: false, overlayId: this.currentToggledOnId });
+        this.currentToggledOnId = undefined;
+      }
     })
   }
 
-  useAsBackgroundClicked(e, itemId) {
-    this.toggleInProgress = false;
-    if (this.currentOverlay && this.currentOverlay !== e.component) {
-      this.currentOverlay.option('value', false);
-    }
-    this.currentOverlay = e.component;
+  // DevExtreme 'switch' does seem to initialize from a value property binding, but it does not seem to respond to 
+  // value property binding *changes*, so we talk to it directly.
+  setCurrentOverlayToggleState(state: boolean) {
+    if (this.currentOverlayToggleComponent?.option)
+      this.currentOverlayToggleComponent.option('value', state);
+  }
 
-    // Only emit when it's the actual item that was clicked, not when the toggle is changed programatically
-    if (itemId && itemId === this.lastItemClicked) {
+  // DevExtreme 'switch' does seem to initialize from a value property binding, but it does not seem to respond to 
+  // value property binding *changes*, so we talk to it directly.
+  getCurrentOverlayToggleState(): boolean {
+    let state = false;
+    if (this.currentOverlayToggleComponent?.option)
+      state = this.currentOverlayToggleComponent.option('value');
+
+    return state;
+  }
+
+  onToggleValueChanged(e, itemId) {
+    const valueWasChangedByUser = (itemId && itemId === this.lastItemClicked);
+    
+    this.toggleInProgress = false;
+    if (valueWasChangedByUser) {
+      if (this.currentOverlayToggleComponent && this.currentOverlayToggleComponent !== e.component) {
+        this.setCurrentOverlayToggleState(false);
+      }
+
+      this.currentOverlayToggleComponent = e.component;
+      if (this.getCurrentOverlayToggleState()) {
+        this.currentToggledOnId = itemId;
+      } else {
+        this.currentToggledOnId = undefined;
+      }
+      
       this.showOverlayClicked.emit({ show: e.value, overlayId: itemId });
     }
   }
@@ -81,7 +112,7 @@ export class SavedOverlaysComponent {
   deselectAll(){
     this.selectedKeys = [];
     this.selectedItem = null;
-    this.currentOverlay?.option('value', false);
-    this.currentOverlay = null;
+    this.setCurrentOverlayToggleState(false);
+    this.currentOverlayToggleComponent = null;
   }
 }

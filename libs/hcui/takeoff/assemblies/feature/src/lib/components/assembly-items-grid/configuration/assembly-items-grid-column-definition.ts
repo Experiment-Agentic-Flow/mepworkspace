@@ -4,7 +4,7 @@ import {
   AssemblyItemFrequencyCellTemplateComponent,
   AssemblyQuantityCellTemplateComponent,
 } from '@hcworkspace/takeoff/shared/ui';
-import { createColumnOptions, createRangeRule, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
@@ -74,6 +74,9 @@ export class AssemblyItemsGridDefinition {
     validationRules: [
       createRangeRule({
         min: 0.0,
+        message: this.translocoService.translate(
+          'assembliesTakeoffFeature.assemblyItems.assemblyItemCountValidationRangeMessage'
+        ),
       }),
     ],
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),

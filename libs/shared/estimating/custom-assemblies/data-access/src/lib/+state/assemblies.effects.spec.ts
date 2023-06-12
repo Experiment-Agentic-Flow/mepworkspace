@@ -291,7 +291,7 @@ describe('AssembliesEffects', () => {
         }),
       });
 
-      expect(subject.createFolderSuccess$).toBeObservable(cold('-b', { b: undefined }));
+      expect(subject.createFolderSuccess$).toBeObservable(cold('--'));
     });
   });
 

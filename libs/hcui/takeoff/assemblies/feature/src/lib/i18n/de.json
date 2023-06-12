@@ -1,6 +1,8 @@
 {
   "takeoffPanel": {
-    "takeoffAssembly": " Start-Baugruppe"
+    "takeoffAssembly": " Start-Baugruppe",
+    "priceColumnCaption": "Preis pro Einheit",
+    "laborColumnCaption": "Arbeitsleistung pro Einheit"
   },
   "assemblyItems": {
     "header": "Details",
@@ -17,6 +19,7 @@
     "quantity": "Menge",
     "count": "Anzahl",
     "length": "Länge",
-    "assemblyItemFrequencyValidationRangeMessage": "Der Wert muss eine Zahl grösser oder gleich 0 sein"
+    "assemblyItemFrequencyValidationRangeMessage": "Der Wert muss eine Zahl grösser oder gleich 0 sein",
+    "assemblyItemCountValidationRangeMessage": "Der Wert muss eine Zahl grösser oder gleich 0 sein"
   }
 }

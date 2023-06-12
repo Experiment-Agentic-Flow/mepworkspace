@@ -1,7 +1,30 @@
+import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import * as SxuiProjectsActions from './projects.actions';
-import { reducer } from './projects.reducer';
+import { SxuiProjectsState, reducer } from './projects.reducer';
+import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('Projects Reducer', () => {
+
+  const mockErpProjectsResponse = {
+    itemCount: 2,
+    items: [
+      {
+        id: 'erpProjectId-1',
+        name: 'erpProjectName-1',
+        erpJobCode: 'erpProjectCode-1'
+      },
+      {
+        id: 'erpProjectId-2',
+        name: 'erpProjectName-2',
+        erpJobCode: 'erpProjectCode-2'
+      }
+  ] as ErpProjectResponse[],
+    pageNumber: 1,
+    pageSize: 2,
+    totalItems: 2,
+    totalPages: 1
+  } as Paginated<ErpProjectResponse>
+
   describe('loadProjectMyDistributors ', () => {
     it('Should set myDistributors', () => {
       const initialState = {
@@ -124,6 +147,40 @@ describe('Projects Reducer', () => {
 
       expect(result.myDistributors.length).toEqual(distributorsResponse.length);
       expect(result.myDistributors[1]).toEqual({ name: distributorsResponse[1].name, relationshipId:distributorsResponse[1].relationshipId } as any);
+    });
+  });
+
+  describe('load erpProjects', () => {
+    it('should clear the erpProjects object on loadErpProjects action', () => {
+      const action = SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 1 });
+
+      const result = reducer(
+        <SxuiProjectsState>{
+          erpProjects: mockErpProjectsResponse,
+        },
+        action
+      );
+
+      expect(result.erpProjects).toEqual(undefined);
+    });
+
+    it('Should set erpProjects on loadErpProjectsSuccess acction', () => {
+      const initialState = {
+        erpProjects: undefined,
+      };
+
+      const action = SxuiProjectsActions.loadErpProjectsSuccess({ erpProjects: mockErpProjectsResponse });
+      const result = reducer(initialState as any, action);
+
+      expect(result.erpProjects.items.length).toEqual(2);
+      expect(result.erpProjects.itemCount).toEqual(2);
+      expect(result.erpProjects.pageNumber).toEqual(1);
+      expect(result.erpProjects.pageSize).toEqual(2);
+      expect(result.erpProjects.totalItems).toEqual(2);
+      expect(result.erpProjects.totalPages).toEqual(1);
+
+      expect(result.erpProjects).toEqual(mockErpProjectsResponse);
+      expect(result.erpProjects.items).toEqual(mockErpProjectsResponse.items);
     });
   });
 });

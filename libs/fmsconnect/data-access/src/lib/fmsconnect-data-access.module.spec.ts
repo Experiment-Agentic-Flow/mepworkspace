@@ -1,10 +1,10 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { FmsconnectDataAccessModule } from './fmsconnect-data-access.module';
 
 describe('FmsconnectDataAccessModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [FmsconnectDataAccessModule],
+      imports: [FmsconnectDataAccessModule.forRoot()],
     }).compileComponents();
   }));
 

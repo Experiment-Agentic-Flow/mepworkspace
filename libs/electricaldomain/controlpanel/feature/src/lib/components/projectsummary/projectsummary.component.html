@@ -1,0 +1,34 @@
+<h4>Project</h4>
+<p>Name : {{projectName}}</p>
+<p>Id : {{projectId}}</p>
+<button (click)="refresh()">Refresh</button>
+
+<h4>Components</h4>
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Id</th>
+        <th></th>
+        <th></th>
+    </tr>
+    <tr>
+        <td></td>
+        <td>
+            <select #addComponentType>
+                <option selected value="Supply">Supply</option>
+                <option selected value="Cable">Cable</option>
+            </select>    
+        </td>
+        <td></td>
+        <td></td>
+        <td><button (click)="add(addComponentType.value)">Add</button></td>
+    </tr>
+    <tr *ngFor="let component of components$ | async">
+        <td>{{component.Name}}</td>
+        <td>{{component.Discriminator}}</td>
+        <td>{{component.Id}}</td>
+        <td><button (click)="navigateTo(component)">Edit</button></td>
+        <td><button (click)="delete(component)">Delete</button></td>
+    </tr>
+</table>

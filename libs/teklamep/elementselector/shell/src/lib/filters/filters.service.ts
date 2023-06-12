@@ -6,8 +6,14 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 import * as util from '@hcworkspace/teklamep/elementselector/util';
-import { ContentService, FilterItem, Property, PropertyConstants, ViewBodyFilter } from '@hcworkspace/teklamep/shared/content-service';
-import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import {
+  ContentService,
+  FilterItem,
+  Property,
+  PropertyConstants,
+  ViewBodyFilter,
+} from '@hcworkspace/teklamep/shared/content-service';
+import { ElementSelectorConfig, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import {
   RoundShape,
   pipeCategories,
@@ -30,7 +36,9 @@ export class FiltersService {
   loadCategories(discipline: string, currentShape: FilterItem): Observable<any> {
     let categoriesMap: Map<string, Property[]>;
 
-    if (UserConfig.OpenMode === OpenMode.ForFlowpaths) {
+    if (
+      (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode) === OpenMode.ForFlowpaths
+    ) {
       if (discipline === Discipline.Piping) {
         categoriesMap = pipeCategories;
       } else {
@@ -57,7 +65,9 @@ export class FiltersService {
       shapesList = [RoundShape];
     } else {
       shapesList =
-        UserConfig.OpenMode === OpenMode.ForFlowpaths ? [RoundShape, RectangularShape] : [...shapesFittings.keys()];
+        (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode) === OpenMode.ForFlowpaths
+          ? [RoundShape, RectangularShape]
+          : [...shapesFittings.keys()];
     }
     return of(
       shapesList.map((value) => {
@@ -68,7 +78,7 @@ export class FiltersService {
       })
     );
   }
-  
+
   getAvailableDisciplines(): Observable<FilterItem[]> {
     return this.contentService.getProductClassifications(PropertyConstants.TradeDisciplines).pipe(
       map((result) =>

@@ -8,9 +8,12 @@ import * as CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class CustomItemsTakeoffFacade {
-  constructor(private store: Store<CustomItemsTakeoffPartialState>) {}
-
   contentSize$ = this.store.select(CustomItemsTakeoffSelectors.getContentSize);
+  contentCatalog$: Observable<string>;
+
+  constructor(private store: Store<CustomItemsTakeoffPartialState>) {
+    this.contentCatalog$ = this.store.select(CustomItemsTakeoffSelectors.getContentCatalog);
+  }
 
   isDisplayTakeoffCustomItemPanel$: Observable<boolean> = this.store.select(
     CustomItemsTakeoffSelectors.getIsDisplayTakeoffCustomItemPanel
@@ -23,7 +26,7 @@ export class CustomItemsTakeoffFacade {
     this.store.dispatch(CustomItemsTakeoffAction.contentSelected({ content }));
   }
 
-  createCustomItem(content: EstimateLineItem) {
-    this.store.dispatch(CustomItemsTakeoffAction.createCustomItem({ content }));
+  createCustomItem() {
+    this.store.dispatch(CustomItemsTakeoffAction.createCustomItem());
   }
 }

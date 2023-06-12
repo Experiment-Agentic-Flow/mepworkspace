@@ -1,6 +1,8 @@
 {
   "takeoffPanel": {
-    "takeoffAssembly": "Bibliothèque d'assemblages"
+    "takeoffAssembly": "Bibliothèque d'assemblages",
+    "priceColumnCaption": "Prix par unité",
+    "laborColumnCaption": "Main d'œuvre par unité"
   },
   "assemblyItems": {
     "header": "Détails",
@@ -17,6 +19,7 @@
     "quantity": "Quantité",
     "count": "Nombre",
     "length": "Longueur",
-    "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur ou égal à 0"
+    "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur ou égal à 0",
+    "assemblyItemCountValidationRangeMessage": "Cette valeur doit être un nombre supérieur ou égal à 0"
   }
 }

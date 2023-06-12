@@ -51,8 +51,8 @@ export class ProjectsFacade {
     this.store.dispatch(ProjectsActions.selectProject(projectId));
   }
 
-  getFilesAndFolders(projectId) {
-    this.store.dispatch(ProjectsActions.getFilesAndFolders(projectId));
+  getFilesAndFolders() {
+    this.store.dispatch(ProjectsActions.getFilesAndFolders());
   }
 
   clearSelectedProjectUsers() {

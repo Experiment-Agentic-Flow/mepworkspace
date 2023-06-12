@@ -121,6 +121,8 @@ describe('SyncOrderService', () => {
         const results = [];
 
         mockOrder.requiredByDate = requiredByDate;
+        mockOrder.contactEmails = ['contact-email-1'];
+        mockOrder.delivery = mockAddress;
         subject.syncOrder(mockOrder, mockOrderLineViews, mockSessionToken).subscribe((result) => results.push(result));
 
         const request = httpTestingController.expectOne('http://contractorintegrationuri/purchaseOrders');

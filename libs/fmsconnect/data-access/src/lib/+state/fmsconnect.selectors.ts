@@ -5,9 +5,8 @@ import { FmsconnectState, FMSCONNECT_FEATURE_KEY } from './fmsconnect.reducer';
 export const selectFmsconnectState = createFeatureSelector<FmsconnectState>(FMSCONNECT_FEATURE_KEY);
 
 const getExplorerConfig = createSelector(selectFmsconnectState, (state: FmsconnectState)=> state.explorerConfig);
-const getTokenConfig = createSelector(selectFmsconnectState, (state: FmsconnectState)=> state.tokenConfig);
+
 
 export const fmsconnectQuery = {
   getExplorerConfig,
-  getTokenConfig,
 };

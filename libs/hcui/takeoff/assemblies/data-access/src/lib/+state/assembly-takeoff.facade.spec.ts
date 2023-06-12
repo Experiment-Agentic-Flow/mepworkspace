@@ -73,11 +73,9 @@ describe('AssemblyTakeoffFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AssemblyTakeoffFacade);
-      subject.countChanged(42);
+      subject.countChanged(123);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyTakeoffAction.assemblyCountChanged({ count: 42 })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyCountChanged({ count: 123 }));
     });
   });
 
@@ -89,9 +87,7 @@ describe('AssemblyTakeoffFacade', () => {
       const subject = TestBed.inject(AssemblyTakeoffFacade);
       subject.lengthChanged(111);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyTakeoffAction.assemblyLengthChanged({ length: 111 })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyLengthChanged({ length: 111 }));
     });
   });
 });
