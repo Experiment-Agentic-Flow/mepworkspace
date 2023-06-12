@@ -142,10 +142,13 @@ describe('DerivedValueGridComponent', () => {
   });
 
   it('should submit the new popup request', () => {
+    component.dataGrid = <any>{
+      instance: {
+        refresh() {},
+      },
+    };
     spyOn(component, 'onSubmitMoveRequest').and.callThrough();
     component.onSubmitMoveRequest();
-    // component.moveRequestPopupFlag = false;
-    // component.selectedMoveTo =null;
     expect(component.onSubmitMoveRequest).toHaveBeenCalled();
     expect(component.selectedMoveTo).toBeNull();
     expect(component.moveRequestPopupFlag).toBeFalsy();

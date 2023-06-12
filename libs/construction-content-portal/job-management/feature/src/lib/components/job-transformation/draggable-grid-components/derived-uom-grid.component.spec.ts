@@ -147,6 +147,11 @@ describe('DerivedUomGridComponent', () => {
   });
 
   it('should submit the new popup request', () => {
+    component.dataGrid = <any>{
+      instance: {
+        refresh() {},
+      },
+    };
     spyOn(component, 'onSubmitMoveRequest').and.callThrough();
     component.onSubmitMoveRequest();
     expect(component.onSubmitMoveRequest).toHaveBeenCalled();
