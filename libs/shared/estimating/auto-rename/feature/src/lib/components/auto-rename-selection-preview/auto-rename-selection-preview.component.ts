@@ -11,7 +11,7 @@ export class AutoRenameSelectionPreviewComponent {
   @Input() tooltip: string;
   @Input() isSnapshotAreaSelected:boolean;
 
-  @Output() selectSnapshotArea = new EventEmitter();
+  @Output() snapshotAreaSelected  = new EventEmitter();
   
   constructor() {}
 
@@ -19,6 +19,6 @@ export class AutoRenameSelectionPreviewComponent {
 
   onSelectSnapshotBoxArea()
   {
-    this.selectSnapshotArea.emit();
+    this.snapshotAreaSelected .emit();
   }
 }
