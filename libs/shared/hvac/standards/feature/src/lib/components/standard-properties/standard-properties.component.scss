@@ -78,18 +78,11 @@
   width: 400px;
   height: 192px;
   background-color: $col_neutral_gray_light;
+  background-image: url('/assets/images/left-panel-plus.svg');
   border-radius: 32px;
 
   background-repeat: no-repeat;
   background-position: 50% 16%;
-}
-
-.select-pressure#propertiesCard {
-  background-image: url('/assets/images/left-panel.svg');
-}
-
-.add-pressure#propertiesCard {
-  background-image: url('/assets/images/left-panel-plus.svg');
 }
 
 #propertiesMessage {
