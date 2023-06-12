@@ -20,7 +20,9 @@ export const ngrxSignalr = {
 export class TakeoffOrchestratorFacade {
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
   isLinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
+  linkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getLinkErrorInformation);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
+  unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
 
   constructor(
     @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
@@ -44,7 +46,9 @@ export class TakeoffOrchestratorFacade {
     signalRHub.off('CreateLineItemsAnnotationCompleted');
     signalRHub.off('CreateLineItemsAnnotationError');
     signalRHub.off('UnlinkLineItemAnnotationCompleted');
+    signalRHub.off('UnlinkLineItemAnnotationError');
     signalRHub.off('LinkLineItemAnnotationCompleted');
+    signalRHub.off('LinkLineItemAnnotationError');
     signalRHub.off('DeleteTakeoffCompleted');
     signalRHub.off('DeleteTakeoffError');
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));

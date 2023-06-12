@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -162,7 +162,7 @@ describe('HvacShopDataService', () => {
       const dimensionId = '0';
       const dimension = 0;
       const gauge = 10;
-      const shape = Object.values(Shape)[Shape.Rectangular];
+      const shape = Shape.Rectangular;
       const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
       const request: UpdateDimensionRequest = { dimension, gauge };
       const expectedDimension: Dimension = { dimensionId, dimension, gauge, shape, pressureClassId }
@@ -174,7 +174,30 @@ describe('HvacShopDataService', () => {
       tick(1501);
 
       expect(emissions[0]).toEqual(expectedDimension);
-      expect(service.dimensions.find(m => m.dimensionId == dimensionId)).toEqual(expectedDimension);
+      expect(service.dimensions.find(m => m.dimensionId === dimensionId)).toEqual(expectedDimension);
+    }));
+  });
+
+  describe('createPressureClass', () => {
+    it('should create a new pressure class', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const pressureClassId = '0';
+      const standardId = 'zs16';
+      spyOn(service, 'getUuid').and.callFake(() => {
+        return pressureClassId;
+      });
+      const name = 'pressureClass';
+      const request: CreatePressureClassRequest = { standardId, name };
+      const expectedPressureClass: PressureClass = { standardId, pressureClassId, name };
+
+      const emissions = [];
+      service.createPressureClass(request).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(expectedPressureClass);
+      expect(service.pressureClasses.find(m => m.pressureClassId === pressureClassId)).toEqual(expectedPressureClass);
     }));
   });
 
@@ -210,6 +233,40 @@ describe('HvacShopDataService', () => {
       tick(1501);
 
       expect(emissions[0]).toEqual(standardId);
+    }));
+  });
+
+  describe('deletePressureClass', () => {
+    it('should delete a pressure class', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const pressureClassId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
+      const emissions = [];
+      service.deletePressureClass(pressureClassId).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(pressureClassId);
+    }));
+  });
+
+  describe('editPressureClass', () => {
+    it('should return an edited pressure class', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const name = 'New pressure class name';
+      const standardId = 'zs29';
+      const pressureClassId = '5dc38b4b-964b-4f3d-9ad3-7afb8ad3cd03';
+      const request: UpdatePressureClassRequest = { name };
+      const editedPressureClass = { name, pressureClassId, standardId };
+      const emissions = [];
+
+      service.editPressureClass(pressureClassId, request).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(editedPressureClass);
     }));
   });
 
@@ -275,7 +332,7 @@ describe('HvacShopDataService', () => {
       ];
       const getDimensionsSpy = spyOn(service, 'getMockDimensions').and.returnValue(testDimensions);
       const emissions = [];
-      service.getDimensions('pressureClassId1', Shape.Rectangular).subscribe((e) => emissions.push(e));
+      service.getDimensions('pressureClassId1').subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
@@ -372,11 +429,11 @@ describe('HvacShopDataService', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       spyOn(service, 'getUuid').and.returnValue('dimensionId');
       service.dimensions = service.createMockDimensions();
-      const dimensions = service.getMockDimensions('9d1b2222-79f3-42a9-ae2f-7b5ce0654705', Shape.Rectangular);
+      const dimensions = service.getMockDimensions('9d1b2222-79f3-42a9-ae2f-7b5ce0654705');
       expect(dimensions[0].dimensionId).toBe('dimensionId');
       expect(dimensions[0].dimension.toString()).toBe('8');
       expect(dimensions[0].gauge.toString()).toBe('16');
-      expect(dimensions.length).toBe(18);
+      expect(dimensions.length).toBe(54);
     });
   });
 

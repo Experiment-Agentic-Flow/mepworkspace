@@ -78,7 +78,7 @@ export class ContentBrowserShellComponent implements OnInit {
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
   isPrimaryButtonEnabled = false;
-  navbarDisabled = false;
+  navbarDisabled:boolean = false;
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
   alreadyClosed = false;
@@ -101,7 +101,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
-    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade));
+    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade,router, handlerService, this.initwhenLayoutIsChanging));
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
@@ -140,19 +140,37 @@ export class ContentBrowserShellComponent implements OnInit {
     ) {
       this.showSearchBar = true;
     }
-    if (
-      (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType &&
-        !UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode) ||
-      (UserConfig.PreselectedProductType && !UserConfig.IsEditMode)
+
+    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
+      UserConfig.PreselectedProductType
     ) {
       this.navbarDisabled = true;
     }
+
     if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode || UserConfig.IsEditMode) {
       this.primaryButtonTextName = 'edit';
+      this.navbarDisabled = true;
     }
 
     this.trimbleIdForEdit =
       UserConfig.getPortalConfig<ContentBrowserConfig>()?.trimbleIdForEdit ?? UserConfig.TrimbleIdForEdit;
+  }
+
+  /**
+   * Init navbar disbale value when layout is changed
+   */
+  private initwhenLayoutIsChanging() {
+
+    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
+      UserConfig.PreselectedProductType || UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode
+      || UserConfig.IsEditMode
+    ) {
+      this.navbarDisabled = true;
+      document.getElementById('navbar-sel')?.classList.add("disabled");
+    } else {
+      this.navbarDisabled = false;
+      document.getElementById('navbar-sel')?.classList.remove("disabled");
+    }
   }
 
   /**
@@ -180,8 +198,8 @@ export class ContentBrowserShellComponent implements OnInit {
 
       this.handlerService.handleError(error);
 
-      this.isPrimaryButtonEnabled = false;
-      this.navbarDisabled = true;
+       this.isPrimaryButtonEnabled = false;
+       this.navbarDisabled = true;
 
       if (!error.status) {
         return;
@@ -260,9 +278,9 @@ export class ContentBrowserShellComponent implements OnInit {
       this.selectedItem = selectedEntity;
       this.isPrimaryButtonEnabled =
         this.selectedItem &&
-        Object.keys(this.selectedItem).length !== 0 &&
-        !this.selectedItem.displayText &&
-        this.selectedItem.componentId !== this.trimbleIdForEdit
+          Object.keys(this.selectedItem).length !== 0 &&
+          !this.selectedItem.displayText &&
+          this.selectedItem.componentId !== this.trimbleIdForEdit
           ? true
           : false;
 

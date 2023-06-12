@@ -40,7 +40,9 @@ export const unlinkLineItemAnnotationSuccess = createAction(
   props<{ unlinkInformation: { success: boolean; estimateLineItemId: string } }>()
 );
 
-export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed');
+export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed', props<{
+  unlinkErrorInformation: { errorMessage?: string };
+}>());
 export const unlinkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Line Item Annotation Completed');
 
 export const startDeleteTakeoff = createAction(
@@ -64,23 +66,25 @@ export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete
 
 export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',
-  props<{
-    linkItem: {
-      annotationGroupId: string,
-      count: number,
-      estimateId: string,
-      estimateLineItemId: string,
-      length: number
-    }
-  }>()
+  props<{ linkItem: {
+    annotationGroupId: string,
+    count: number,
+    estimateId: string,
+    estimateLineItemId: string,
+    length: number } }>()
 );
 
 export const linkLineItemAnnotationSuccess = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation Success',
-  props<{ linkInformation: { success: boolean }; }>()
+  props<{ linkInformation: { success: boolean;  estimateLineItemId: string; annotationGroupId: string}; }>()
 );
 
-export const linkLineItemAnnotationFailed = createAction('[TakeoffOrchestrator] Link LineItem Annotation Failed');
+export const linkLineItemAnnotationFailed = createAction(
+  '[TakeoffOrchestrator] Link LineItem Annotation Failed',
+  props<{
+    linkErrorInformation: { errorMessage?: string };
+  }>()
+);
 export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
 
 const takeoffOrchestratorActions = union({

@@ -16,7 +16,7 @@ import {
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { CropImageService } from '../../application-services/crop-image.service';
+import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
 import { featureScopeName } from '../../transloco.scope';
 import { of } from 'rxjs';
@@ -26,7 +26,7 @@ describe('AutocountSearchPopupComponent', () => {
   let fixture: ComponentFixture<AutoCountSearchPopupComponent>;
 
   let autocountFacade: AutocountFacade;
-  let cropImageService: CropImageService;
+  let autocountImageService: AutocountImageService;
   const dataUrls = ['__test__'];
 
   beforeEach(async () => {
@@ -34,8 +34,8 @@ describe('AutocountSearchPopupComponent', () => {
     spyOnAllFunctions(autocountFacade);
     autocountFacade.isTranslationLoaded$ = of(false);
 
-    cropImageService = MockService(CropImageService);
-    spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(dataUrls));
+    autocountImageService = MockService(AutocountImageService);
+    spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(dataUrls));
 
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
@@ -64,8 +64,8 @@ describe('AutocountSearchPopupComponent', () => {
           useValue: autocountFacade,
         },
         {
-          provide: CropImageService,
-          useValue: cropImageService,
+          provide: AutocountImageService,
+          useValue: autocountImageService,
         },
       ],
     }).compileComponents();
@@ -124,7 +124,7 @@ describe('AutocountSearchPopupComponent', () => {
     it('should call getDataUrls', () => {
       component.init('', {} as PatternSearchArea, 0);
 
-      expect(cropImageService.getDataUrls).toHaveBeenCalled();
+      expect(autocountImageService.getCroppedImageDataURLs).toHaveBeenCalled();
     });
 
     it('should set image data url', async () => {

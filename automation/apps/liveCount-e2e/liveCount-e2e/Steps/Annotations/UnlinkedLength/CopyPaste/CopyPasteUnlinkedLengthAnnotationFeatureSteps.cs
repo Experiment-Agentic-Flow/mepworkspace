@@ -1,3 +1,4 @@
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -18,20 +19,25 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private WaitHelper _waitHelper;
 
     public CopyPasteUnlinkedLengthAnnotationFeatureSteps
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasDrawingDropdownPage canvasDrawingDropdownPage
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+      WaitHelper waitHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _waitHelper = waitHelper;
     }
 
     [When(@"the estimator copy and pastes the annotation on the same drawing by context menu")]
+    [When(@"the estimator copy and pastes the line highlighter annotation on same drawing")]
+    [When(@"the estimator copy and pastes the freehand highlighter annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheAnnotationOnTheSameDrawingByContextMenu()
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
@@ -40,12 +46,15 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     }
 
     [When(@"the estimator copy and pastes the unlinked length annotation on different drawing")]
+    [When(@"the estimator copy and pastes the line highlighter annotation on different drawing")]
+    [When(@"the estimator copy and pastes the freehand highlighter annotation on different drawing")]
     public void WhenTheEstimatorCopyAndPastesTheUnlinkedLengthAnnotationOnDifferentDrawing()
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasDrawingDropdownPage.WaitForInvisibilityOfExpandedCanvasScaleDropdown();
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
     }
 

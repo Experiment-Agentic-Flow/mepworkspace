@@ -9,11 +9,15 @@ import {
   AssembliesContentProvider,
   AssembliesContentProviderWithDrillDown,
   AssemblyFavoritesContentProvider,
-  AssemblyLibraryContentProvider,
+  WorkbenchAssembliesElectricalContentProvider,
+  WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
+  WorkbenchAssembliesMechanicalContentProvider,
+  WorkbenchAssembliesMechanicalContentProviderWithCategorySearch,
   BuildingDataContentProvider,
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
   DiscoveryNAElectricalContentProvider,
+  DiscoveryNAMechanicalContentProvider,
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
@@ -45,9 +49,11 @@ describe('ContentProviderFactory ', () => {
       featureCraftTableAssembly$: of(false),
       featureHvacIndustry$: of(false),
       featureTopazDiscoveryUK$: of(false),
+      featureDevTopazDiscoveryNAMech$: of(false),
       featureDevRefactorTakeoff$: of(false),
       featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
       license$: of(),
+      featureDevWorkbenchDrilldowns$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
@@ -57,13 +63,17 @@ describe('ContentProviderFactory ', () => {
     const buildingDataContentProvider = {};
     const itemLibraryContentProvider = {};
     const discoveryNAElectricalProvider = {};
+    const discoveryNAMechanicalProvider = {};
     const discoveryUKElectricalProvider = {};
     const discoveryUKMechanicalProvider = {};
     const hvacRectangularProvider = {};
     const hvacRoundProvider = {};
     const assembliesContentProvider = {};
     const assembliesContentProviderWithDrillDown = {};
-    const assemblyLibraryContentProvider = {};
+    const workbenchAssembliesElectricalContentProvider = {};
+    const workbenchAssembliesElectricalContentProviderWithCategorySearch = {};
+    const workbenchAssembliesMechanicalContentProvider = {};
+    const workbenchAssembliesMechanicalContentProviderWithCategorySearch = {};
     const estimateFacade = {
       selectedEstimate$: of(<any>{}),
     };
@@ -93,11 +103,27 @@ describe('ContentProviderFactory ', () => {
         { provide: FavoritesContentProvider, useFactory: () => favoritesContentProvider },
         { provide: AssemblyFavoritesContentProvider, useFactory: () => assemblyFavoritesContentProvider },
         { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryNAElectricalProvider },
+        { provide: DiscoveryNAMechanicalContentProvider, useFactory: () => discoveryNAMechanicalProvider },
         { provide: DiscoveryUKElectricalContentProvider, useFactory: () => discoveryUKElectricalProvider },
         { provide: DiscoveryUKMechanicalContentProvider, useFactory: () => discoveryUKMechanicalProvider },
         { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
         { provide: AssembliesContentProviderWithDrillDown, useFactory: () => assembliesContentProviderWithDrillDown },
-        { provide: AssemblyLibraryContentProvider, useFactory: () => assemblyLibraryContentProvider },
+        {
+          provide: WorkbenchAssembliesElectricalContentProvider,
+          useFactory: () => workbenchAssembliesElectricalContentProvider,
+        },
+        {
+          provide: WorkbenchAssembliesMechanicalContentProvider,
+          useFactory: () => workbenchAssembliesMechanicalContentProvider,
+        },
+        {
+          provide: WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
+          useFactory: () => workbenchAssembliesElectricalContentProviderWithCategorySearch,
+        },
+        {
+          provide: WorkbenchAssembliesMechanicalContentProviderWithCategorySearch,
+          useFactory: () => workbenchAssembliesMechanicalContentProviderWithCategorySearch,
+        },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
@@ -148,8 +174,8 @@ describe('ContentProviderFactory ', () => {
     it('should return both of the assemblies content providers if customer has Workbench access and NA Electrical', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const trimbleLicense = {
         features: [FEA_MEP_CRAFTTABLE],
@@ -171,14 +197,16 @@ describe('ContentProviderFactory ', () => {
       let assembliesProviders;
       subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
-      expect(assembliesProviders).toEqual([assembliesContentProvider, assemblyLibraryContentProvider]);
+      expect(assembliesProviders).toEqual([assembliesContentProvider, workbenchAssembliesElectricalContentProvider]);
     });
 
-    it('should return both of the assemblies content providers if customer has Workbench access and NA Electrical with drilldown', () => {
+    it('should return both of the assemblies content providers if customer has Workbench access with category search and NA Electrical with drilldown', () => {
       const assembliesContentProviderWithDrillDown = TestBed.inject(AssembliesContentProviderWithDrillDown);
       assembliesContentProviderWithDrillDown.providerKey = Catalog.Assemblies;
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProviderWithCategorySearch = TestBed.inject(
+        WorkbenchAssembliesElectricalContentProviderWithCategorySearch
+      );
+      workbenchAssembliesElectricalContentProviderWithCategorySearch.providerKey = Catalog.AssemblyLibrary;
 
       const trimbleLicense = {
         features: [FEA_MEP_CRAFTTABLE],
@@ -193,6 +221,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(true);
       licenseFacade.license$ = of(trimbleLicense);
       licenseFacade.featureFlagData$ = of({ TruEst_AssembliesDrilldowns: true } as FeatureToggleData);
+      licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
@@ -201,14 +230,17 @@ describe('ContentProviderFactory ', () => {
       let assembliesProviders;
       subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
-      expect(assembliesProviders).toEqual([assembliesContentProviderWithDrillDown, assemblyLibraryContentProvider]);
+      expect(assembliesProviders).toEqual([
+        assembliesContentProviderWithDrillDown,
+        workbenchAssembliesElectricalContentProviderWithCategorySearch,
+      ]);
     });
 
     it('should return none of the assemblies content providers if customer has Workbench access and NA Mechanical', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesMechanicalContentProvider = TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
+      workbenchAssembliesMechanicalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const trimbleLicense = {
         features: [FEA_MEP_CRAFTTABLE],
@@ -236,8 +268,8 @@ describe('ContentProviderFactory ', () => {
     it('should only return Trimble assemblies content provider if customer does not have access to Workbench and is NA Electrical', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const trimbleLicense = {
         features: ['FEA-MEP-CORE'],
@@ -269,8 +301,11 @@ describe('ContentProviderFactory ', () => {
       it('should return Workbench assemblies content provider if customer have access to Workbench and is UK region', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = Catalog.Assemblies;
-        const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-        assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+        const workbenchAssembliesProvider =
+          testCase.estimateIndustry === DiscriminatorIndustry.Electrical
+            ? TestBed.inject(WorkbenchAssembliesElectricalContentProvider)
+            : TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
+        workbenchAssembliesProvider.providerKey = Catalog.AssemblyLibrary;
 
         const trimbleLicense = {
           features: [FEA_MEP_CRAFTTABLE],
@@ -292,7 +327,45 @@ describe('ContentProviderFactory ', () => {
         let assembliesProviders;
         subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
-        expect(assembliesProviders).toEqual([assemblyLibraryContentProvider]);
+        expect(assembliesProviders).toEqual([workbenchAssembliesProvider]);
+      });
+    });
+
+    [
+      { estimateIndustry: DiscriminatorIndustry.Electrical },
+      { estimateIndustry: DiscriminatorIndustry.Mechanical },
+    ].forEach((testCase) => {
+      it('should return Workbench assemblies content provider with category search if customer have access to Workbench and is UK region', () => {
+        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+        assembliesContentProvider.providerKey = Catalog.Assemblies;
+        const workbenchAssembliesProviderWithCategory =
+          testCase.estimateIndustry === DiscriminatorIndustry.Electrical
+            ? TestBed.inject(WorkbenchAssembliesElectricalContentProviderWithCategorySearch)
+            : TestBed.inject(WorkbenchAssembliesMechanicalContentProviderWithCategorySearch);
+        workbenchAssembliesProviderWithCategory.providerKey = Catalog.AssemblyLibrary;
+
+        const trimbleLicense = {
+          features: [FEA_MEP_CRAFTTABLE],
+        } as TrimbleLicense;
+
+        const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+
+        applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
+        licenseFacade.featureCraftTableAssembly$ = of(true);
+        licenseFacade.license$ = of(trimbleLicense);
+        licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
+        estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
+        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+
+        const subject = TestBed.inject(ContentProviderFactory);
+
+        let assembliesProviders;
+        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+
+        expect(assembliesProviders).toEqual([workbenchAssembliesProviderWithCategory]);
       });
     });
 
@@ -303,8 +376,11 @@ describe('ContentProviderFactory ', () => {
       it('should return no assemblies content provider if customer does not have access to Workbench and is UK region', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = Catalog.Assemblies;
-        const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-        assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+        const workbenchAssembliesProvider =
+          testCase.estimateIndustry === DiscriminatorIndustry.Electrical
+            ? TestBed.inject(WorkbenchAssembliesElectricalContentProvider)
+            : TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
+        workbenchAssembliesProvider.providerKey = Catalog.AssemblyLibrary;
 
         const trimbleLicense = {
           features: ['FEA-MEP-CORE'],
@@ -366,13 +442,14 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('libraryTakeoffProviders', () => {
-    it('should return Building Data and Item Library providers if the Takeoff Refactor feature is enabled without country specific flags', () => {
+    it('should return Building Data and Item Library providers if the Takeoff Refactor feature is enabled without country specific flags and the NA Mech Discovery flag is disabled', () => {
       const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -380,6 +457,23 @@ describe('ContentProviderFactory ', () => {
       subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([buildingDataContentProvider, itemLibraryContentProvider]);
+    });
+
+    it('should return Discovery NA Mechanical provider and Item Library providers if the Takeoff Refactor feature is enabled without country specific flags and the NA Mech Discovery flag is enabled', () => {
+      const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
+      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevRefactorTakeoff$ = of(true);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([discoveryNAMechanicalProvider, itemLibraryContentProvider]);
     });
 
     it('should return Luckins IGH and Item Library providers if the Takeoff Refactor feature is enabled for Swiss customers', () => {
@@ -516,8 +610,10 @@ describe('ContentProviderFactory ', () => {
         const estimateFacade = TestBed.inject(EstimatesFacade);
         estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
 
-        const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-        assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+        const workbenchAssembliesElectricalContentProvider = TestBed.inject(
+          WorkbenchAssembliesElectricalContentProvider
+        );
+        workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
         const subject = TestBed.inject(ContentProviderFactory);
 
@@ -526,7 +622,7 @@ describe('ContentProviderFactory ', () => {
           // Assert
           expect(providers.length).toEqual(3);
           const assemblyLibrary = providers.find((item) => item.providerKey === Catalog.AssemblyLibrary);
-          expect(assemblyLibrary).toEqual(assemblyLibraryContentProvider);
+          expect(assemblyLibrary).toEqual(workbenchAssembliesElectricalContentProvider);
           done();
         });
       });
@@ -573,8 +669,8 @@ describe('ContentProviderFactory ', () => {
       const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
       discoveryNAElectricalProvider.providerKey = Catalog.TopazNaElectrical;
 
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
@@ -613,8 +709,8 @@ describe('ContentProviderFactory ', () => {
       const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
       discoveryNAElectricalProvider.providerKey = Catalog.TopazNaElectrical;
 
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const assembliesContentProviderWithDrillDown = TestBed.inject(AssembliesContentProviderWithDrillDown);
       assembliesContentProviderWithDrillDown.providerKey = Catalog.Assemblies;
@@ -653,8 +749,8 @@ describe('ContentProviderFactory ', () => {
       const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
       discoveryNAElectricalProvider.providerKey = Catalog.TopazNaElectrical;
 
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
@@ -669,16 +765,17 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([
         discoveryNAElectricalProvider,
         assembliesContentProvider,
-        assemblyLibraryContentProvider,
+        workbenchAssembliesElectricalContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
 
-    it('should return the Building Data provider and Item Library Provider when the license is non-eu and the estimate industry is Mechanical', () => {
+    it('should return the Building Data provider and Item Library Provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is disabled', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
 
       const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
       buildingDataContentProvider.providerKey = Catalog.BuildingData;
@@ -690,6 +787,23 @@ describe('ContentProviderFactory ', () => {
 
       // Assert
       expect(provider).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
+    });
+
+    it('should return Discovery NA Mechanical provider and Item Library provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+
+      const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
+      discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.contentProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
     });
   });
 
@@ -758,8 +872,8 @@ describe('ContentProviderFactory ', () => {
       const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
       discoveryNAElectricalProvider.providerKey = Catalog.TopazNaElectrical;
 
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
@@ -792,8 +906,8 @@ describe('ContentProviderFactory ', () => {
       const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
       discoveryNAElectricalProvider.providerKey = Catalog.TopazNaElectrical;
 
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
@@ -808,11 +922,12 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([discoveryNAElectricalProvider, mockItemLibraryContentProvider]);
     });
 
-    it('should return the Building Data provider and Item Library Provider when the license is non-eu and the estimate industry is Mechanical', () => {
+    it('should return the Building Data provider and Item Library Provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is disabled', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
 
       const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
       buildingDataContentProvider.providerKey = Catalog.BuildingData;
@@ -824,6 +939,23 @@ describe('ContentProviderFactory ', () => {
 
       // Assert
       expect(provider).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
+    });
+
+    it('should return Discovery NA Mechanical provider and Item Library Provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+
+      const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
+      discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryContentProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
     });
   });
 
@@ -930,8 +1062,8 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(true);
       licenseFacade.featureImproveFavorites$ = of(false);
 
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
@@ -952,7 +1084,7 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([
         discoveryNAElectricalProvider,
         discoveryAssembliesContentProvider,
-        assemblyLibraryContentProvider,
+        workbenchAssembliesElectricalContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
@@ -965,8 +1097,8 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
       licenseFacade.featureImproveFavorites$ = of(false);
 
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
+      const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
@@ -991,12 +1123,13 @@ describe('ContentProviderFactory ', () => {
       ]);
     });
 
-    it('should return the Building Data provider and Item Library Provider when the license is non-eu and the selected Favorite industry is Mechanical', () => {
+    it('should return the Building Data provider and Item Library Provider when the license is non-eu, the selected Favorite industry is Mechanical and the NA Mech Discovery flag is disabled', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureCraftTableAssembly$ = of(false);
       licenseFacade.featureImproveFavorites$ = of(false);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
@@ -1011,6 +1144,27 @@ describe('ContentProviderFactory ', () => {
 
       // Assert
       expect(provider).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
+    });
+
+    it('should return Discovery NA Mechanical provider and Item Library Provider when the license is non-eu, the selected Favorite industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureImproveFavorites$ = of(false);
+      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
+
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
+
+      const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
+      discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.favoriteItemsContentProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
     });
 
     describe('Assemblies Provider', () => {

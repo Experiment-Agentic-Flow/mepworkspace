@@ -178,6 +178,7 @@ describe('IdentityService', () => {
 
   it('should call incrementLoginCountAndDateForUser when calling setUser with an existing user', async () => {
     const spy = spyOn(service, 'incrementLoginCountAndDateForUser');
+    const spy2 = spyOn(service, 'licenseCheck').and.returnValue(true);
     const testExchangeModel = new AuthExchangeResponseModel();
     testExchangeModel.accessToken = 'testAccessToken';
 

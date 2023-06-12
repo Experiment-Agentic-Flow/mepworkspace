@@ -28,6 +28,7 @@ const routes: Routes = [
   {
     path: 'graphical-takeoff',
     loadChildren: () => import('@hcworkspace/viconext/qty-takeoff/feature').then(m => m.ViconextQtyTakeoffFeatureModule),
+   //  canActivate: [MepLoginAuthenticateGuard],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuTakeoff']
