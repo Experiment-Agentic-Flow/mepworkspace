@@ -3,16 +3,16 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/cable/data-access/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/electricaldomain/cable/data-access/src/test.ts",
         "tsConfig": "libs/electricaldomain/cable/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/cable/data-access/karma.conf.js",
-        "polyfills": ["zone.js", "zone.js/testing"]
-      }
+        "karmaConfig": "libs/electricaldomain/cable/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/electricaldomain-cable-data-access"]
     }
   },
   "tags": ["scope:electricaldomain", "type:data-access"]
