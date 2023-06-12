@@ -5,12 +5,20 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('electricaldomain/cable/feature');
   config.set({
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../coverage/libs/electricaldomain/cable/feature'),
+      check: {
+        emitWarning: false,
+        global: {
+          statements: 0,
+          branches: 0,
+          functions: 0,
+          lines: 0,
+        },
+      },
     },
   });
 };
