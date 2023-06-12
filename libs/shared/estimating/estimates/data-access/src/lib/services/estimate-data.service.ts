@@ -41,7 +41,7 @@ export class EstimateDataService {
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.httpClient.post<Estimate>(this.env.estimateDataURI, estimate, this.requestOptions);
+    return this.httpClient.post<Estimate>(this.env.estimateDataURIV2, estimate, this.requestOptions);
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
