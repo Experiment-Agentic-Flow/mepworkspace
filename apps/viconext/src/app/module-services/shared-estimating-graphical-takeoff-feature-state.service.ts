@@ -79,7 +79,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     //this.drawingsFacade.getDrawingOverlays('676f2833-434f-49f4-81d9-3537c34a69e5');
   };
   isCountedUpdated$ = of(false);
-  isStylesIndustrySelectionEnabled$ = of(true);
   isDrawingsLoaded$ = of(true);
   isDownloadDrawingOverlayInProgress$ = of(false);
   loadAllScales = () => this.loadAllScales();
