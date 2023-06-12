@@ -284,6 +284,24 @@ export class HvacStandardsEffects {
     )
   );
 
+  editPressureClass$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.editPressureClass),
+      switchMap((action) =>
+        this.hvacShopDataService.editPressureClass(action.payload.pressureClassId, action.payload.request).pipe(
+          map((pressureClass) => {
+            return hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.pressureClass.editPressureClassError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.editPressureClassFailure({ payload: innerError }));
+          })
+        )
+      )
+    )
+  );
+
   private createErrorMessage(key: string, error: any): { message: string; error: any } {
     const message = this.translocoService.translateObject(key);
     return { message, error };

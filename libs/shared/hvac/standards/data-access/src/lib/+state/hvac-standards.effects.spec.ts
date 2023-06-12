@@ -5,7 +5,7 @@ import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacStandardsEffects } from './hvac-standards.effects';
-import { CreatePressureClassRequest, CreateStandardRequest, Dimension, Gauge, Metal, PressureClass, Shape, Shop, Standard, UpdateDimensionRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreatePressureClassRequest, CreateStandardRequest, Dimension, Gauge, Metal, PressureClass, Shape, Shop, Standard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
@@ -38,6 +38,7 @@ describe('HvacStandardsEffects', () => {
       createPressureClass() { },
       deleteStandard() { },
       deletePressureClass() { },
+      editPressureClass() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: MepToastService = <any>{
@@ -644,6 +645,49 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.deletePressureClass$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.deletePressureClassFailure(),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('editPressureClass$', () => {
+    const pressureClassId = 'pressureClassId1';
+    const pressureClass: PressureClass = { pressureClassId: 'pressureClassId1', name: 'pressureClass1' };
+    const request: UpdatePressureClassRequest = { name: 'pressureClass2' };
+    it('should return editPressureClassSuccess with the edited pressureClass on success', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'editPressureClass').and.returnValue(of(pressureClass));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.editPressureClass$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return editPressureClassFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'editPressureClass').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.pressureClass.editPressureClassError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.editPressureClass$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.editPressureClassFailure({ payload: expectedError }),
         })
       );
 
