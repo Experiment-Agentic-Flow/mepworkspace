@@ -44,4 +44,64 @@
     gap: $spacing-02;
     margin-top: $spacing-03;
   }
+
+  #uploadContainer {
+    #dropzone-external {
+      height: 300px;
+      background-color: rgba(183, 183, 183, 0.1);
+      border-width: 2px;
+      border-style: dashed;
+      padding: 10px;
+    }
+
+    #dropzone-external > * {
+      pointer-events: none;
+    }
+
+    #dropzone-external.dropzone-active {
+      border-style: solid;
+    }
+
+    .upload-instructions {
+      font-size: 16px;
+    }
+
+    .widget-container {
+      span {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 16px;
+      }
+    }
+
+    #dropzone-image {
+      max-width: 100%;
+      max-height: 100%;
+      background-image: url('/assets/estimation/images/cloud-upload.svg');
+      background-size: cover;
+    }
+
+    #dropzone-text {
+      span {
+        font-size: 24px;
+        font-weight: 200;
+        opacity: 0.9;
+      }
+      .browse-button {
+        color: $col_blue;
+      }
+    }
+
+    #upload-progress {
+      display: flex;
+      margin-top: 10px;
+    }
+
+    .flex-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+  }
 }

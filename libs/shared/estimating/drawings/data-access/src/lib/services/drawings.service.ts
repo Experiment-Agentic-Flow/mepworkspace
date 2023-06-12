@@ -219,4 +219,14 @@ export class DrawingsService {
       )
       .toPromise();
   }
+
+  uploadTrimbleConnectFile(file: File, parentId: string) {
+    console.log('Uploading to TC.....');
+    
+    return new Promise<void>((resolve) => {
+      setTimeout(() => {
+        resolve();
+      }, 10000);
+    });
+  }
 }

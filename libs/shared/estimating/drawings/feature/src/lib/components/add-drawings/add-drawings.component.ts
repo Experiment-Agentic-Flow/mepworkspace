@@ -21,6 +21,12 @@ export class AddDrawingsComponent implements OnDestroy {
   selectedFileIds$ = new BehaviorSubject<string[]>([]);
   activeFolderId$ = new BehaviorSubject<string>('');
   FILE_TYPE = FILE_TYPE;
+  isDropZoneActive = false;
+  textVisible = true;
+  progressVisible = false;
+  progressValue = 0;
+  selectedProject = null;
+  uploadInProgress = false;
 
   drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -28,6 +34,7 @@ export class AddDrawingsComponent implements OnDestroy {
   ]).pipe(
     map(([filesAndFolders, selectedProject]) => {
       const drawingsFilesOrFolders: DrawingFileOrFolder[] = filesAndFolders.map((fileOrFolder) => {
+        this.selectedProject = selectedProject;
         return {
           id: fileOrFolder.id,
           name: fileOrFolder.nm,
@@ -231,5 +238,68 @@ export class AddDrawingsComponent implements OnDestroy {
             console.log(error);
           });
       });
+  }
+
+  onDropZoneEnter(e) {
+    if (e.dropZoneElement.id === 'dropzone-external') {
+      this.isDropZoneActive = true;
+    }
+  }
+
+  onDropZoneLeave(e) {
+    if (e.dropZoneElement.id === 'dropzone-external') {
+      this.isDropZoneActive = false;
+    }
+  }
+
+  uploadChunk = (file: File) => {
+    this.isDropZoneActive = false;
+    this.uploadInProgress = true;
+    const parentId = this.selectedProject.rootId;
+
+    // this.drawingsFacade
+    //   .uploadDrawings([{ blob: file, fileName: file.name }], this.selectedEstimateId)
+    //   .then((result) => {
+    //     this.drawingsService.uploadTrimbleConnectFile(file, parentId).then((result) => {
+    //       this.uploadInProgress = false;
+    //     });
+    //   })
+    //   .catch((err) => {
+    //     console.log('');
+    //   });
+
+    this.drawingsService
+      .uploadTrimbleConnectFile(file, parentId)
+      .then((result) => {
+        this.drawingsFacade
+          .uploadDrawings([{ blob: file, fileName: file.name, /* TODO: pass file id from Connect*/ }], this.selectedEstimateId)
+          .then((result) => {
+            this.uploadInProgress = false;
+          });
+      })
+      .catch((err) => {
+        console.log('Uh-oh!');
+      });
+  };
+
+  onChunkUploaded(e) {
+    this.resetDxFileUploaderIfAllLoaded(e.component);
+  }
+
+  private resetDxFileUploaderIfAllLoaded(dxFileUploaderComponent: {
+    _files: { _isLoaded: boolean }[];
+    reset: () => void;
+  }) {
+    if (dxFileUploaderComponent._files.every((file) => file._isLoaded)) {
+      dxFileUploaderComponent.reset();
+    }
+  }
+
+  onProgress(e) {
+    this.progressValue = (e.bytesLoaded / e.bytesTotal) * 100;
+  }
+
+  onUploadStarted() {
+    this.progressVisible = true;
   }
 }
