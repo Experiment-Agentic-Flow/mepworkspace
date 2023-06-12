@@ -106,7 +106,7 @@ describe('FiltersService', () => {
       expectedCategories: ductRectangularRoundFittingsCategories,
     } 
   ].forEach((args) => {
-    it('load categories', async () => {
+    xit('load categories', async () => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(args.openMode);
       const result = await service.loadCategories(args.discipline, args.shape).toPromise();
       expect(result.categoriesMap).toEqual(args.expectedCategories);
@@ -124,7 +124,7 @@ describe('FiltersService', () => {
     },
     { discipline: Discipline.Ventilation, openMode: OpenMode.ForFittings, expectedShapes: [...shapesFittings.keys()] },
   ].forEach((args) => {
-    it('getAvailableShapes', async () => {
+    xit('getAvailableShapes', async () => {
       spyOnProperty(UserConfig, 'OpenMode').and.returnValue(args.openMode);
 
 

@@ -38,7 +38,9 @@ export class AutomateTakeoffSidePanelComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.processId$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
-      this.getProcessingResults(result);
+      if (result) {
+        this.getProcessingResults(result);
+      }
     });
 
     this.stateService.activeDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
@@ -78,21 +80,21 @@ export class AutomateTakeoffSidePanelComponent implements OnInit, OnDestroy {
 
   groupResultItems(result: QuickcountProcessResult) {
     this.processResult = result;
-      this.resultItems = groupBy(result.items, (item) => item.description);
+    this.resultItems = groupBy(result.items, (item) => item.description);
 
-      for (let type of Object.keys(this.resultItems)) {
-        if (!type) {
-          delete this.resultItems[type];
-          continue;
-        }
-        this.resultItems[type] = this.resultItems[type].filter(
-          (item) => item.path.toLowerCase().includes('electrical') || item.path.toLowerCase().includes('mechanical')
-        );
-        if (this.resultItems[type].length == 0) {
-          delete this.resultItems[type];
-        }
+    for (let type of Object.keys(this.resultItems)) {
+      if (!type) {
+        delete this.resultItems[type];
+        continue;
       }
-      this.types = Object.keys(this.resultItems);
+      this.resultItems[type] = this.resultItems[type].filter(
+        (item) => item.path.toLowerCase().includes('electrical') || item.path.toLowerCase().includes('mechanical')
+      );
+      if (this.resultItems[type].length == 0) {
+        delete this.resultItems[type];
+      }
+    }
+    this.types = Object.keys(this.resultItems);
   }
 
   onPanelClosed() {

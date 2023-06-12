@@ -27,7 +27,7 @@
             [showClearButton]="true"
             [showCheckBoxesMode]="normal"
             [disabled]="checkDisabled()"
-            (onValueChanged)="onProcessingOptionChange()"
+            (onValueChanged)="onProcessingOptionChange($event)"
           >
           <dxo-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
           </dxo-drop-down-options>
@@ -63,7 +63,7 @@
             [showClearButton]="true"
             [showCheckBoxesMode]="normal"
             [disabled]="checkDisabled()"
-            (onValueChanged)="onForceOptionChange()"
+            (onValueChanged)="onForceOptionChange($event)"
           >
           <dxo-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
           </dxo-drop-down-options>
