@@ -82,12 +82,12 @@ export class NotificationSettingsComponent implements OnDestroy {
     this.selectedForceOptions = event.component.getSelectedNodeKeys();
   }
 
-  onProcessingOptionChange() {
-    this.updateProcessingOption(this.ProcessingOptionView.instance);
+  onProcessingOptionChange(event) {
+    this.updateProcessingOption(this.ProcessingOptionView.instance, event);
   }
 
-  updateProcessingOption(ProcessingOptionView) {
-    if (this.selectedProcessingOptions.length) {
+  updateProcessingOption(ProcessingOptionView, event) {
+    if (this.selectedProcessingOptions.length && event.value != null) {
       this.selectedProcessingOptions.forEach(((value) => {
         ProcessingOptionView.selectItem(value);
       }));
@@ -96,12 +96,12 @@ export class NotificationSettingsComponent implements OnDestroy {
     }
   }
 
-  onForceOptionChange() {
-    this.updateForceOption(this.ForceOptionView.instance);
+  onForceOptionChange(event) {
+    this.updateForceOption(this.ForceOptionView.instance, event);
   }
 
-  updateForceOption(forceOptionView) {
-    if (this.selectedForceOptions.length) {
+  updateForceOption(forceOptionView, event) {
+    if (this.selectedForceOptions.length && event.value != null) {
       this.selectedForceOptions.forEach(((value) => {
         forceOptionView.selectItem(value);
       }));
