@@ -1,4 +1,4 @@
-import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, UpdateDimensionRequest, Shape } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest, PressureClass, UpdatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(
@@ -122,7 +122,7 @@ export const setSelectedPressureClass = createAction(
 );
 export const loadDimensions = createAction(
   '[HvacStandards] Load Dimensions',
-  props<{ pressureClassId: string, shape: Shape }>()
+  props<{ pressureClassId: string}>()
 );
 export const loadDimensionsSuccess = createAction(
   '[HvacStandards] Load Dimensions Success',
@@ -141,5 +141,40 @@ export const editDimensionSuccess = createAction(
 );
 export const editDimensionFailure = createAction(
   '[HvacStandards] Edit Dimension Failure',
+  props<{ payload: any }>()
+);
+export const createPressureClass = createAction(
+  '[HvacStandards] Create Pressure',
+  props<{ request: CreatePressureClassRequest }>()
+);
+export const createPressureClassSuccess = createAction(
+  '[HvacStandards] Create Pressure Success',
+  props<{ payload: PressureClass }>()
+);
+export const createPressureClassFailure = createAction(
+  '[HvacStandards] Create Pressure Failure',
+  props<{ payload: any }>()
+);
+export const deletePressureClass = createAction(
+  '[HvacStandards] Delete Pressure Class',
+  props<{ pressureClassId: string }>()
+);
+export const deletePressureClassSuccess = createAction(
+  '[HvacStandards] Delete Pressure Class Success',
+  props<{ pressureClassId: string }>()
+);
+export const deletePressureClassFailure = createAction(
+  '[HvacStandards] Delete Pressure Class Failure'
+);
+export const editPressureClass = createAction(
+  '[HvacStandards] Edit Pressure Class',
+  props<{ payload: { pressureClassId: string, request: UpdatePressureClassRequest } }>()
+);
+export const editPressureClassSuccess = createAction(
+  '[HvacStandards] Edit Pressure Class Success',
+  props<{ payload: PressureClass }>()
+);
+export const editPressureClassFailure = createAction(
+  '[HvacStandards] Edit Pressure Class Failure',
   props<{ payload: any }>()
 );

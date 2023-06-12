@@ -17,7 +17,35 @@ namespace hcui_e2e.Helpers.SearchReplace
       _waitHelper = waitHelper;
     }
 
-    public void SearchForReplaceItemLibrary(string contentSource)
+    public void ChooseToReplaceWithItemLibrary(string contentSource)
+    {
+      FirstCommonStepsBeforeReplace(contentSource);
+      _searchAndReplacePage.ClickFirstItemListName();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.ClickFirstDataRow();
+      CommonStepsToReplace();
+    }
+
+    public void ChooseToReplaceWithSecondItemLibrary(string contentSource)
+    {
+      FirstCommonStepsBeforeReplace(contentSource);
+      _searchAndReplacePage.ClickSecondItemListName();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.ClickFirstDataRow();
+      CommonStepsToReplace();
+    }
+
+    public void ChooseToReplaceWithTradeService(string contentSource, string catalogNumber)
+    {
+      FirstCommonStepsBeforeReplace(contentSource);
+      _searchAndReplacePage.EnterDataInContentSourceSearchTextbox(catalogNumber);
+      _searchAndReplacePage.ClickSearchButton();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _searchAndReplacePage.ClickFirstDataRowTradeService();
+      CommonStepsToReplace();
+    }
+
+    public void FirstCommonStepsBeforeReplace(string contentSource)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _searchAndReplacePage.ClickLibraryLink();
@@ -26,9 +54,10 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.ClickContentSourcesDropdownArrow();
       _searchAndReplacePage.SelectContentSource(contentSource);
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
-      _searchAndReplacePage.ClickFirstItemListName();
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _searchAndReplacePage.ClickFirstDataRow();
+    }
+
+    public void CommonStepsToReplace()
+    {
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickReplaceItemButton();

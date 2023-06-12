@@ -5,7 +5,7 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Observable, of, ReplaySubject } from 'rxjs';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import { AssemblyTakeoffEffects } from './assembly-takeoff.effects';
@@ -32,7 +32,7 @@ describe('AssemblyTakeoffEffects', () => {
     assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, {
       assemblyCount$: of(0),
       assemblyLength$: of(0),
-      assemblyItems$: of([<any>{}])
+      assemblyItems$: of([<any>{}]),
     });
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
@@ -41,9 +41,9 @@ describe('AssemblyTakeoffEffects', () => {
           unitPrice: 1,
           totalPrice: 11,
           unitLabor: 2,
-          totalLabor: 22
+          totalLabor: 22,
         });
-      }
+      },
     });
 
     let initialState = {} as any;
@@ -134,6 +134,31 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits[0]).toEqual(AssemblyTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
     });
+
+    it('should dispatch a takeoff content loading failure action when failing to load content', () => {
+      const mockError = {
+        status: 0,
+        message: 'A error happened',
+      };
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: () => throwError(mockError),
+      };
+
+      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.contentProviders$ = of([expectedProvider] as any);
+
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      // Act
+      const emits = [];
+      effect.loadContent$.subscribe((action) => emits.push(action));
+
+      // Assert
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoadingFailure({ error: mockError }));
+    })
   });
 
   describe('takeoffDetails$', () => {
@@ -197,7 +222,7 @@ describe('AssemblyTakeoffEffects', () => {
           return of({} as AssemblyTakeoffState);
         }
       });
-      actions$ = of((AssemblyTakeoffAction.takeoffCommitted));
+      actions$ = of(AssemblyTakeoffAction.takeoffCommitted);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const emits = [];
@@ -216,7 +241,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       const scheduler = getTestScheduler();
       scheduler.run(() => {
-        const actions =  'a 200ms a b';
+        const actions = 'a 200ms a b';
         const expected = '100ms a - 200ms b';
 
         actions$ = hot(actions, {
@@ -224,27 +249,170 @@ describe('AssemblyTakeoffEffects', () => {
           b: AssemblyTakeoffAction.assemblyCountChanged({ count: 4 }),
         });
 
-        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(cold(expected, {
-          a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
-            price: 1, 
-            priceQuantity: 1, 
-            priceTotal: 11, 
-            labor: 2, 
-            laborQuantity: 1, 
-            laborTotal: 22 
-        }),
-          b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
-            price: 1, 
-            priceQuantity: 1, 
-            priceTotal: 11, 
-            labor: 2, 
-            laborQuantity: 1, 
-            laborTotal: 22 
-          }),
-        }));
+        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
+          cold(expected, {
+            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+              price: 1,
+              priceQuantity: 1,
+              priceTotal: 11,
+              labor: 2,
+              laborQuantity: 1,
+              laborTotal: 22,
+            }),
+            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+              price: 1,
+              priceQuantity: 1,
+              priceTotal: 11,
+              labor: 2,
+              laborQuantity: 1,
+              laborTotal: 22,
+            }),
+          })
+        );
       });
 
       expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+    });
+
+    it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's count is updated`, () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      assemblyTakeoffFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
+      assemblyTakeoffFacade.assemblyCount$ = of(5);
+      assemblyTakeoffFacade.assemblyLength$ = of(10.56);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const scheduler = getTestScheduler();
+      scheduler.run(() => {
+        const actions = 'a 200ms a b';
+        const expected = '100ms a - 200ms b';
+
+        actions$ = hot(actions, {
+          a: AssemblyTakeoffAction.assemblyItemHowManyChanged({ itemId: '1234', count: 5 }),
+          b: AssemblyTakeoffAction.assemblyItemHowManyChanged({ itemId: '1234', count: 3 }),
+        });
+
+        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
+          cold(expected, {
+            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+              price: 1,
+              priceQuantity: 1,
+              priceTotal: 11,
+              labor: 2,
+              laborQuantity: 1,
+              laborTotal: 22,
+            }),
+            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+              price: 1,
+              priceQuantity: 1,
+              priceTotal: 11,
+              labor: 2,
+              laborQuantity: 1,
+              laborTotal: 22,
+            }),
+          })
+        );
+      });
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56, 5, <any>[
+        { itemId: 5678 },
+      ]);
+    });
+
+    it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's frequency is updated`, () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      assemblyTakeoffFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
+      assemblyTakeoffFacade.assemblyCount$ = of(5);
+      assemblyTakeoffFacade.assemblyLength$ = of(10.56);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const scheduler = getTestScheduler();
+      scheduler.run(() => {
+        const actions = 'a 200ms a b';
+        const expected = '100ms a - 200ms b';
+
+        actions$ = hot(actions, {
+          a: AssemblyTakeoffAction.assemblyItemHowOftenChanged({ itemId: '1234', frequency: 5 }),
+          b: AssemblyTakeoffAction.assemblyItemHowOftenChanged({ itemId: '1234', frequency: 3 }),
+        });
+
+        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
+          cold(expected, {
+            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+              price: 1,
+              priceQuantity: 1,
+              priceTotal: 11,
+              labor: 2,
+              laborQuantity: 1,
+              laborTotal: 22,
+            }),
+            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+              price: 1,
+              priceQuantity: 1,
+              priceTotal: 11,
+              labor: 2,
+              laborQuantity: 1,
+              laborTotal: 22,
+            }),
+          })
+        );
+      });
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56, 5, <any>[
+        { itemId: 5678 },
+      ]);
+    });
+
+    it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's measureType is updated`, () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      assemblyTakeoffFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
+      assemblyTakeoffFacade.assemblyCount$ = of(5);
+      assemblyTakeoffFacade.assemblyLength$ = of(10.56);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const scheduler = getTestScheduler();
+      scheduler.run(() => {
+        const actions = 'a 200ms a b';
+        const expected = '100ms a - 200ms b';
+
+        actions$ = hot(actions, {
+          a: AssemblyTakeoffAction.assemblyItemMeasureTypeChanged({ itemId: '1234', measureType: ItemMeasureType.Count }),
+          b: AssemblyTakeoffAction.assemblyItemMeasureTypeChanged({ itemId: '1234', measureType: ItemMeasureType.Length }),
+        });
+
+        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
+          cold(expected, {
+            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+              price: 1,
+              priceQuantity: 1,
+              priceTotal: 11,
+              labor: 2,
+              laborQuantity: 1,
+              laborTotal: 22,
+            }),
+            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+              price: 1,
+              priceQuantity: 1,
+              priceTotal: 11,
+              labor: 2,
+              laborQuantity: 1,
+              laborTotal: 22,
+            }),
+          })
+        );
+      });
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56, 5, <any>[
+        { itemId: 5678 },
+      ]);
     });
   });
 });

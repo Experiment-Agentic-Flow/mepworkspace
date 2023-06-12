@@ -26,15 +26,6 @@ export class MenuDefinition {
       link: '',
       icon: 'settings.svg',
       items: [
-        // CONHI-30830 - Disable for now
-
-        // {
-        //   id: 'menuSchemaManagement',
-        //   text: this.translocoService.translate('leftNavigation.schemaManagement'),
-        //   link: '/contentTools/schemaManagement',
-        //   icon: '',
-        //   items: [],
-        // },
         {
           id: 'menuContentLifecycle',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),
@@ -66,7 +57,7 @@ export class MenuDefinition {
         {
           id: 'menuSearchEditComponent',
           text: this.translocoService.translate('leftNavigation.editComponent'),
-          link: '/contentTools/searchEditComponent',
+          link: '/contentTools/editComponent',
           icon: '',
           items: [],
         },
@@ -76,7 +67,15 @@ export class MenuDefinition {
           link: '/contentTools/editClassification',
           icon: '',
           items: [],
-        }
+        },
+        // CONHI-30830 - Disable for now
+        // {
+        //   id: 'menuSchemaManagement',
+        //   text: this.translocoService.translate('leftNavigation.schemaManagement'),
+        //   link: '/contentTools/schemaManagement',
+        //   icon: '',
+        //   items: [],
+        // },
       ],
     };
   }
@@ -119,19 +118,18 @@ export class MenuDefinition {
         {
           id: 'menuEditComponentRequest',
           text: this.translocoService.translate('leftNavigation.editComponent'),
-          link: '',
+          link: '/contentEnhancementRequests/componentRequest',
           icon: '',
           items: [],
         },
         {
           id: 'menuEditClassificationRequest',
           text: this.translocoService.translate('leftNavigation.editClassification'),
-          link: '',
+          link: '/contentEnhancementRequests/classificationRequest',
           icon: '',
           items: [],
         },
-      ]
-    }
+      ],
+    };
   }
-
 }

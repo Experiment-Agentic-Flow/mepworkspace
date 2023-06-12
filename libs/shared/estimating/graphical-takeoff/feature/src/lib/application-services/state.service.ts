@@ -38,6 +38,7 @@ export abstract class StateService {
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
+  abstract featureOverlaySettings$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
@@ -59,6 +60,7 @@ export abstract class StateService {
   abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
   abstract loadAllScales();
   abstract replaceDrawingOverlay(overlay: DrawingOverlay);
+  abstract updateDrawingOverlay(overlay: DrawingOverlay);
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean);
   abstract selectDrawing(drawingId: any): any;

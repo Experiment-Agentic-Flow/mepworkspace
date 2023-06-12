@@ -1,10 +1,13 @@
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
-import { QuantityTakeoffPartialState, QuantityTakeoffState, QUANTITY_TAKEOFF_FEATURE_KEY } from './quantity-takeoff.reducer';
+import {
+  QuantityTakeoffPartialState,
+  QuantityTakeoffState,
+  QUANTITY_TAKEOFF_FEATURE_KEY,
+} from './quantity-takeoff.reducer';
 import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
-import { getQuantityTakeoffState, getQuantityTakeoffIdState, getQuantityTakeoff } from './quantity-takeoff.selectors';
+import { getQuantityTakeoffState, getQuantityTakeoffIdState, getQuantityTakeoff, getPanelState } from './quantity-takeoff.selectors';
+import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
 
 describe('Takeoff Selectors', () => {
   let storeState: QuantityTakeoffPartialState;
@@ -14,7 +17,8 @@ describe('Takeoff Selectors', () => {
     featureState = cloneDeep({
       id: { value: null },
       quantityTakeoffItemDetails: { ...initialDetailState },
-      quantityTakeoffPanel: { ...initialPanelState }
+      quantityTakeoffPanel: { ...initialPanelState },
+      quantityTakeoffItemQuantities: { ...initialQuantitiesState },
     });
     storeState = {
       [QUANTITY_TAKEOFF_FEATURE_KEY]: featureState,
@@ -24,8 +28,19 @@ describe('Takeoff Selectors', () => {
   describe('getQuantityTakeoffState', () => {
     it('should return the takeoff feature state', () => {
       featureState.id.value = 'id';
-      featureState.quantityTakeoffItemDetails = { itemDescription: 'item 1', itemType: 'cable', isItemDescriptionUniqueError: false };
+      featureState.quantityTakeoffItemDetails = {
+        itemDescription: 'item 1',
+        itemType: 1,
+        isItemDescriptionUniqueError: false,
+      };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      featureState.quantityTakeoffItemQuantities = {
+        count: { value: 1 },
+        elementSurfaceArea: { value: 2 },
+        height: { value: 3 },
+        perimeter: { value: 4 },
+        width: { value: 5 },
+      };
 
       const result = getQuantityTakeoffState(storeState);
       expect(result).toEqual(featureState);
@@ -35,13 +50,27 @@ describe('Takeoff Selectors', () => {
   describe('getQuantityTakeoff', () => {
     it('should return the takeoff', () => {
       featureState.id.value = 'id';
-      featureState.quantityTakeoffItemDetails = { itemDescription: 'item 1', itemType: 'cable', isItemDescriptionUniqueError: false };
+      featureState.quantityTakeoffItemDetails = {
+        itemDescription: 'item 1',
+        itemType: 1,
+        isItemDescriptionUniqueError: false,
+      };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      featureState.quantityTakeoffItemQuantities = {
+        count: { value: 1 },
+        elementSurfaceArea: { value: 2 },
+        height: { value: 3 },
+        perimeter: { value: 4 },
+        width: { value: 5 },
+      };
 
       const result = getQuantityTakeoff(storeState);
       expect(result).toEqual({
         id: featureState.id.value,
-        ...featureState.quantityTakeoffItemDetails
+        itemDescription: featureState.quantityTakeoffItemDetails.itemDescription,
+        itemType: featureState.quantityTakeoffItemDetails.itemType,
+        ...featureState.quantityTakeoffItemQuantities,
+        estimateId: undefined
       });
     });
   });
@@ -49,11 +78,31 @@ describe('Takeoff Selectors', () => {
   describe('getQuantityTakeoffIdState', () => {
     it('should return the takeoff Id state', () => {
       featureState.id.value = 'id';
-      featureState.quantityTakeoffItemDetails = { itemDescription: 'item 1', itemType: 'cable', isItemDescriptionUniqueError: false };
+      featureState.quantityTakeoffItemDetails = {
+        itemDescription: 'item 1',
+        itemType: 1,
+        isItemDescriptionUniqueError: false,
+      };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      featureState.quantityTakeoffItemQuantities = {
+        count: { value: 1 },
+        elementSurfaceArea: { value: 2 },
+        height: { value: 3 },
+        perimeter: { value: 4 },
+        width: { value: 5 },
+      };
 
       const result = getQuantityTakeoffIdState(storeState);
       expect(result).toEqual(featureState.id.value);
+    });
+  });
+
+  
+  describe('getPanelState', () => {
+    it('should return the panel state', () => {
+      featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      const result = getPanelState(storeState);
+      expect(result).toEqual(featureState.quantityTakeoffPanel.isQuantityTakeoffPanelOpen);
     });
   });
 });

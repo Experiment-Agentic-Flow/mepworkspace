@@ -77,7 +77,8 @@ namespace analyticsPortal_e2e.Helper
         case "AlertsMFG":
           _uICommonPage.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
-          _alertsPage.WaitForGettingAlertsModalToOpen();
+          //_alertsPage.WaitForGettingAlertsModalToOpen();
+          _alertsPage.WaitForGettingAlertsModalToBeVisible();
           _alertsPage.WaitForGettingAlertsModalToClose();
           break;
         case "AlertsMFGbasic":

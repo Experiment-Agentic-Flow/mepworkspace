@@ -43,7 +43,6 @@ import {
 } from '@hcworkspace/takeoff/estimate/feature';
 import { customItemsConfig } from './module-configs/custom-items.config';
 import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
-import { EstimatesDataAccessStateService } from './module-services/estimates-data-access-state.service';
 
 import {
   CtuiContentProvidersFeatureModule,
@@ -61,7 +60,6 @@ import {
 } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/content-provider/luckins/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
-import { StateService as EstimatesDataAccessStateServiceInterface } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiItemManagerDataAccessModule,
   StateService as ItemManagerDataAccessStateServiceInterface,
@@ -155,10 +153,7 @@ import {
   SharedContentDistributorPricingFeatureModule,
   StateService as SharedContentPricingStateServiceInterface,
 } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import {
-  SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
-  StateService as SharedAssemblyLibrarySearchStateServiceInterface,
-} from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import {
@@ -239,6 +234,7 @@ import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -314,7 +310,6 @@ import { ApplicationSettingsDataAccessStateService } from './module-services/app
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
 import { AssembliesStateService } from './module-services/assemblies-state.service';
-import { AssemblyLibrarySearchStateService } from './module-services/assembly-library-search-state.service';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
@@ -522,7 +517,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     MenuConfigFactory,
     { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
-    { provide: SharedAssemblyLibrarySearchStateServiceInterface, useExisting: AssemblyLibrarySearchStateService },
     {
       provide: AssetManagerConfig,
       useFactory: () => new AssetManager(env.environment.assetsURI, env.environment.topazDiscoveryURI),
@@ -535,10 +529,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     {
       provide: TakeoffOrchestratorDataAccessStateServiceInterface,
       useExisting: TakeoffOrchestratorDataAccessStateService,
-    },
-    {
-      provide: EstimatesDataAccessStateServiceInterface,
-      useExisting: EstimatesDataAccessStateService,
     },
     {
       provide: TakeoffCustomItemsDataAccessStateServiceInterface,
@@ -658,6 +648,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiTakeoffCustomItemsDataAccessModule.forRoot(customItemsConfig),
     HcuiSharedUtilBreadcrumbsModule,
     HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig),
+    SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
   ],
   bootstrap: [AppComponent],
 })

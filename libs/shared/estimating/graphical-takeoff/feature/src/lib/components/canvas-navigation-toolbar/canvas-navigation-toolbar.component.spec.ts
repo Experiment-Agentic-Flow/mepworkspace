@@ -20,7 +20,7 @@ describe('CanvasNavigationToolbarComponent', () => {
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService, {
       annotationMode: new BehaviorSubject(MODES.select),
-      activeTool$: new BehaviorSubject(''),
+      activeTool$: new BehaviorSubject(undefined),
       polarMode$: EMPTY,
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,

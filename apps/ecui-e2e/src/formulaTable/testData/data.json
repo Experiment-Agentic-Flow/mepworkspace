@@ -1,7 +1,0 @@
-{
-  "editSystemFormulaTitle": "EDIT SYSTEM FORMULA",
-  "defaultFormulaName": "Formula",
-  "variableCardWatermarkTextWhenItIsEmpty": "Add Variables",
-  "duplicateFormulaNameErrorString": "Duplicate formula names are not permitted",
-  "editFormulaToggleCardHeaderNames": ["VARIABLES", "FORMULA"]
-}

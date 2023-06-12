@@ -2,12 +2,11 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { switchMap, take } from 'rxjs/operators';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
-import { QuantityTakeoffState } from './quantity-takeoff.reducer';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
+import { switchMap, take } from 'rxjs/operators';
 
 /**
  * Ngrx facade provides access to takeoff feature state
@@ -16,10 +15,16 @@ import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFacade {
   quantityTakeoffFinished$: Observable<void>;
+  quantityTakeoffStarted$: Observable<void>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
-
+  quantityTakeoffPanelOpened$:Observable<boolean>;
   constructor(private store: Store<any>, private actions$: Actions) {
     this.quantityTakeoffItem$ = this.store.select(QuantityTakeoffQuery.getQuantityTakeoff);
+    this.quantityTakeoffPanelOpened$ = this.store.select(QuantityTakeoffQuery.getPanelState);
+
+    this.quantityTakeoffStarted$ = this.actions$.pipe(
+      ofType(QuantityTakeoffAction.activateQuantityTakeoffPanel)
+    );
 
     this.quantityTakeoffFinished$ = this.actions$.pipe(
       ofType(QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled, QuantityTakeoffPanelAction.quantityTakeoffPanelClosed, QuantityTakeoffAction.quantityTakeoffCommitSuccess)
@@ -38,7 +43,7 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.activateQuantityTakeoffPanel());
   }
 
-  commitSuccess(){
-    this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess());
+  commitSuccess(value: QuantityTakeoffItem){
+    this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: value }));
   }
 }
