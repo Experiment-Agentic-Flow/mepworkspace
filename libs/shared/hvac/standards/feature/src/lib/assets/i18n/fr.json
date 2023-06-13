@@ -36,6 +36,16 @@
       "generalProperties": "General Properties",
       "general": {
         "standardMaterialLabel": "Standard Material"
+      },
+      "info": {
+        "select": {
+          "title": "Select a Pressure",
+          "body": "Otherwise, click on the + icon to add a pressure to your duct construction standard."
+        },
+        "add": {
+          "title": "You Don't Have a Pressure!",
+          "body": "Click on the + icon to add a pressure to your duct construction standard."
+        }
       }
     },
     "pressureClass": {
@@ -67,7 +77,8 @@
   },
   "dimensions": {
     "loadDimensionsError": "Failed to load dimensions.",
-    "editDimensionError": "Failed to edit dimensions."
+    "editDimensionError": "Failed to edit dimension.",
+    "deleteDimensionError": "Failed to delete dimension."
   },
   "underConstruction" : {
     "title": "Site Under Construction",

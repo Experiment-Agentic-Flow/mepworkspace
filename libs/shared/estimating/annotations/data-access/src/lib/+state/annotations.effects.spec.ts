@@ -23,7 +23,7 @@ import {
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';

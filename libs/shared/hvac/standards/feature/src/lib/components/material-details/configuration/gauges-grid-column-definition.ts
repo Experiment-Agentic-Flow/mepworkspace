@@ -14,7 +14,7 @@ export class GaugesGridColumnDefinition {
 
   get gauge() {
     return createColumnOptions({
-      alignment: 'right',
+      alignment: 'left',
       allowResizing: true,
       allowReordering: false,
       allowEditing: false,
@@ -26,7 +26,7 @@ export class GaugesGridColumnDefinition {
 
   get weight() {
     return createColumnOptions({
-      alignment: 'right',
+      alignment: 'left',
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
@@ -43,7 +43,7 @@ export class GaugesGridColumnDefinition {
 
   get flatSheetPrice() {
     return createColumnOptions({
-      alignment: 'right',
+      alignment: 'left',
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
