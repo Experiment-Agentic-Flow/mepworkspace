@@ -35,7 +35,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   readonly FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
-  itemsDataSource: DataSource;
   selectedLineItem$: Observable<EstimateLineItem>;
   numberOfLineItems$: Observable<number>;
   selectedReplacementItem: EstimateLineItem;
@@ -63,17 +62,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
-
-    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
-      this.filter = {
-        estimateId: selectedEstimateId,
-        catalog: Catalog.Custom,
-      };
-      const requestOptions: RequestOptions = {
-        filterOptions: this.filter,
-      };
-      this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(this.itemsDataSource, requestOptions);
-    });
   }
 
   ngOnInit() {
