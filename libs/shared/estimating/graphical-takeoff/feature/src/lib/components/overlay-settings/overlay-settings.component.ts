@@ -70,8 +70,6 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
       });      
   }
   
-
-
   ngOnChanges(changes: SimpleChanges) {
     this.loadEntries();
   }
