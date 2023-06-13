@@ -35,28 +35,45 @@ export class PricingResultsGridConfig {
   }
 
     onCellPrepared(e) {
-    let inputElement: any;
-    let columnName = e.column.dataField;
+    let element: any;
+      let columnName = e.column.dataField;
+      let cssClass = e.column.cssClass;
+      let caption = e.column.caption;
 
     switch(columnName) {
       case 'acceptedPrice':
-        inputElement = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
-        this.setInputId(inputElement, columnName);
+        element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
+        this.setColumnId(element, columnName);
         break;
 
       case 'budget':
-        inputElement = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
-        this.setInputId(inputElement, columnName);
+        element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
+        this.setColumnId(element, columnName);
+        break;
+      }
+
+      switch(cssClass) {
+      case 'distributorColumn read-only-cell':
+        element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
+        this.setColumnId(element, caption);
         break;
     }
   }
 
-  setInputId(inputElement: any, columnName: any) {
-    if(inputElement) {
-      inputElement.id = `${columnName.charAt(0) + columnName.slice(1)}`;
-      console.log(inputElement.id)
+  setColumnId(element: any, columnName: any) {
+    if(element) {
+      element.id = this.toCamelCase(columnName);
     }
   }
+
+  toCamelCase(str: string) {
+    const words = str.split(/[\s\-]+/);
+    const capitalizedWords = words.map((word: string, index: number) =>  {
+      return index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });       
+     return capitalizedWords.join("");
+  }
+
 
   private addDistributorsColumns(distributorsList: Distributor[], distributorColumnStartIndex: number) {
     distributorsList.sort((a, b) => a.name.localeCompare(b.name));
