@@ -66,11 +66,12 @@ namespace hcui_e2e.Pages.Estimates
 
     public void IsEstimatesPageVisible() => WaitHelper.WaitUntilElementIsClickable(_byCreateEstimateButton);
 
-    public void IsCreateEstimateButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
+    public void IsCreateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
 
-    public void IsDeleteEstimateButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byDeleteEstimate);
+    public void IsDeleteEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byDeleteEstimate);
 
-    public void IsEditEstimateButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditButton);
+    public void IsEditEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditButton);
+
     public bool IsNoEstimatesTextDisplayed() => ActionsHelper.IsElementDisplayed(_byNoEstimatesTextDisplayed);
 
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
