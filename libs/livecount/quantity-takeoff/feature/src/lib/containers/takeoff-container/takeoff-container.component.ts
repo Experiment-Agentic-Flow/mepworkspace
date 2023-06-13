@@ -19,7 +19,7 @@ export class TakeoffContainerComponent implements OnInit {
   defaultBottomPanelSplit = 30;
   bottomPanelSplitSize: number;
   canvasSplitSize: number;
-  splitSizeStorageKey = 'vicoNext_takeOffManager_splitSize';
+  splitSizeStorageKey = 'quantity_takeoff_manager_split_size';
   isSplitDisabled = false;
   isBottomPanelOpen = false;
   isNewTakeoffInProgress = false;
