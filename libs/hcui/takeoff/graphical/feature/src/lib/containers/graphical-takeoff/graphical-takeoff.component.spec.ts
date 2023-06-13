@@ -2410,6 +2410,25 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.openBottomPanel).toHaveBeenCalledTimes(1);
       expect(results[0]).toBe(false);
     });
+
+    [true, false].forEach((isOpen) => {
+      it('should set new value for isCanvasToolbarDisabled when onLinkChange is called', () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const linkSnackBarDetailsMock = <any>{
+          isOpen: isOpen,
+          lineItem: {
+            id: '1235678',
+          },
+          isAnnotationDetailsPanelVisible: false,
+        };
+
+        component.onLinkChange(linkSnackBarDetailsMock);
+
+        expect(component.isCanvasToolbarDisabled).toEqual(isOpen);
+      });
+    });
   });
 
   describe('selectedAnnotationGroup$ subscribe in ngOnInit', () => {
@@ -2541,6 +2560,17 @@ describe('GraphicalTakeoffComponent', () => {
       component.onAnnotationLinkCancelled();
 
       expect(resetAllAnnotationsSelectionBehaviorSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should enable the canvas toolbar when linking to annotation is canceled', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isCanvasToolbarDisabled = true;
+      fixture.detectChanges();
+
+      component.onAnnotationLinkCancelled();
+
+      expect(component.isCanvasToolbarDisabled).toBe(false);
     });
   });
 
