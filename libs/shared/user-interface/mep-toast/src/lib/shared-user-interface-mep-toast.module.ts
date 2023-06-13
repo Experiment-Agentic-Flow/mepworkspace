@@ -8,4 +8,4 @@ import { MepToastService } from './services/mep-toast.service';
   providers: [MepToastService],
   declarations: [],
 })
-export class SharedUserInterfaceMepToastUtilModule {}
+export class SharedUserInterfaceMepToastModule {}

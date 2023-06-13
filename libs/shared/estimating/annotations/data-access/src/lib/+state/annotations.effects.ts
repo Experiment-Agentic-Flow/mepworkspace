@@ -10,14 +10,24 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, switchMapTo, take, withLatestFrom } from 'rxjs/operators';
+import {
+  catchError,
+  concatMap,
+  filter,
+  map,
+  mergeMap,
+  switchMap,
+  switchMapTo,
+  take,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -490,7 +500,10 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationActions.updateAnnotationProperties),
       concatMap((action) => {
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateAnnotationProperties, action.payload);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(
+          COMMAND.updateAnnotationProperties,
+          action.payload
+        );
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -671,7 +684,10 @@ export class AnnotationsEffects {
           adderOrElevation: action.adderOrElevation,
           adderElevationValue: action.value,
         };
-        const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
+        const command = this.canvasCommandBuilder.buildSimpleCommand(
+          COMMAND.updateObjectAdderElevationValue,
+          commandArgs
+        );
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })

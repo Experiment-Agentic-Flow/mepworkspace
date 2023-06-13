@@ -6,7 +6,7 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddNewPropertyValueComponent } from './add-new-property-value.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 
 describe('AddNewPropertyValueComponent', () => {
@@ -22,10 +22,10 @@ describe('AddNewPropertyValueComponent', () => {
         propertyValueData: {
           id: 1,
           providedName: 'GTIN',
-          mappedTo: "",
-          mapStatus: ""
-        }
-      })
+          mappedTo: '',
+          mapStatus: '',
+        },
+      }),
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -50,14 +50,13 @@ describe('AddNewPropertyValueComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
-      declarations: [ AddNewPropertyValueComponent ],
+      declarations: [AddNewPropertyValueComponent],
       providers: [
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AddNewPropertyValueComponent);
     component = fixture.componentInstance;
@@ -77,18 +76,18 @@ describe('AddNewPropertyValueComponent', () => {
   describe('submit button behaviour', () => {
     const cases: any = [
       {
-        lookUpTable: "Group 1",
-        value: "Header",
-        expected: false
+        lookUpTable: 'Group 1',
+        value: 'Header',
+        expected: false,
       },
       {
-        lookUpTable: "",
-        value: "",
-        expected: true
-      }
-    ]
+        lookUpTable: '',
+        value: '',
+        expected: true,
+      },
+    ];
 
-    cases.forEach(data => {
+    cases.forEach((data) => {
       it('should disable/enable submit button', () => {
         component.lookUpTable = data.lookUpTable;
         component.value = data.value;
@@ -104,5 +103,4 @@ describe('AddNewPropertyValueComponent', () => {
     component.onSubmitNewPropertyValue();
     expect(component.onSubmitNewPropertyValue).toHaveBeenCalled();
   });
-
 });
