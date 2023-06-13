@@ -13,7 +13,6 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
@@ -23,6 +22,7 @@ import { MockService } from 'ng-mocks';
 import { from, NEVER, Observable, of } from 'rxjs';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;

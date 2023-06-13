@@ -11,7 +11,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective,
+  DxTemplateTestDoubleDirective
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';

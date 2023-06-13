@@ -168,6 +168,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawing = false;
+  isAutoRenameSelectDrawingsVisible = false;
   isAutoRenameDrawingEnabled: boolean;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
@@ -211,6 +212,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
+  @Input() isCanvasToolbarDisabled: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
 
   activeRun: any;
@@ -1472,6 +1474,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onDrawingAutoRenamePanelCancelled(): void {
     this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+  }
+
+  onDrawingAutoRenamePanelContinue(): void {
+    this.isAutoRenameSelectDrawingsVisible = true;
+  }
+
+  onDrawingAutoRenameCancelSelectionDialog(): void {
+    this.isAutoRenameSelectDrawingsVisible = false;
   }
 
   private toggleAutoCountPanel() {

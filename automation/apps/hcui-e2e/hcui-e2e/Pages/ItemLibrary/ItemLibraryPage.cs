@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace hcui_e2e.Pages.ItemLibrary
 {
@@ -43,7 +44,17 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void ClickAddFolderButton() => ActionsHelper.Click(_byAddFolderButton);
 
-    public void ClickAddItemListButton() => ActionsHelper.Click(_byAddItemListButton);
+    public void ClickAddItemListButton()
+    {
+      try
+      {
+        ActionsHelper.Click(_byAddItemListButton);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byAddItemListButton);
+      }
+    }
 
     public void ClickAddNewButton() => ActionsHelper.Click(_byAddNewButton);
 
@@ -114,6 +125,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     }
 
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
+
+    public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddNewButton);
 
     public void WaitForAddFolderButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAddFolderButton);
 

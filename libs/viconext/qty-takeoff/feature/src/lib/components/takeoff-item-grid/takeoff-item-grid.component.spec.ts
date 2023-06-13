@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SimpleChange } from '@angular/core';
 import { QuantityTakeoffManagerFacade, QuantityTakeoffService } from '@hcworkspace/viconext/qty-takeoff/data-access';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ColumnNames, TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
@@ -25,12 +25,12 @@ describe('TakeoffItemGridComponent', () => {
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: of(1),
     selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' }),
-    isTakeoffManagerLoaded$: of(),
+    isTakeoffManagerLoaded$: EMPTY,
     clearItemTypeSelection: () => {
       return of(undefined);
     },
     itemTypeUpdated: () => {
-      return of();
+      return EMPTY;
     },
     rowSelected: () => {
       return of(undefined);
