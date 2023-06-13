@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { QuantityTakeoffManagerFacade } from '@hcworkspace/viconext/quantity-takeoff/data-access';
-import { QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-item-type-cell-template',

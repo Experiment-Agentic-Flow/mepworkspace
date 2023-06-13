@@ -12,7 +12,7 @@ import {
   initialTakeoffManagerState,
   quantityTakeoffManagerReducer,
 } from './quantity-takeoff-manager.reducer';
-import { QuantityTakeoffItem, QuantityTakeoffItemDetails } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemDetails } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('Takeoff Labor Selectors', () => {
   let storeState: QuantityTakeoffPartialState;

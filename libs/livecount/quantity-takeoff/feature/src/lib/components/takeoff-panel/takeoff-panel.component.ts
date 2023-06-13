@@ -8,8 +8,8 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
-import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/quantity-takeoff/data-access';
-import { QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 

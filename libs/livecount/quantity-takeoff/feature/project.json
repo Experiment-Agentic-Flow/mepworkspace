@@ -1,5 +1,5 @@
 {
-  "name": "viconext-quantity-takeoff-feature",
+  "name": "livecount-quantity-takeoff-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/quantity-takeoff/feature/src",
@@ -19,7 +19,7 @@
         "karmaConfig": "libs/livecount/quantity-takeoff/feature/karma.conf.js",
         "styles": ["apps/viconext/src/styles.scss"]
       },
-      "outputs": ["{workspaceRoot}/testreports/viconext-quantity-takeoff-feature"]
+      "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-feature"]
     }
   },
   "generators": {

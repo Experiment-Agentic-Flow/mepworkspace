@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
 import * as quantityTakeoffItemDetailsAction from './quantity-takeoff-item-detail.actions';
 import * as quantityTakeoffItemDetailQuery from './quantity-takeoff-item-detail.selectors';
-import { QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Ngrx facade for the AddTakeoffItemDetailsComponent

@@ -5,12 +5,12 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig('viconext/quantity-takeoff/feature');
+  const baseConfig = getBaseKarmaConfig('livecount/quantity-takeoff/feature');
   config.set({
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/viconext/quantity-takeoff-feature/coverage'),
+      dir: join(__dirname, '../../../../testreports/livecount/quantity-takeoff-feature/coverage'),
       check: {
         emitWarning: false,
         global: {

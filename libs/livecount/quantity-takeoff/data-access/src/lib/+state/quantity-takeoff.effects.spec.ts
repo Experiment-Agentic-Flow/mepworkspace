@@ -7,7 +7,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Action, Store } from '@ngrx/store';
-import { QuantityTakeoffItem } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import * as quantityTakeoffQuery from './quantity-takeoff.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import { StateService } from '../application-services/state.service';

@@ -6,9 +6,9 @@ import {
   QuantityTakeoffService,
   RequestOptions,
   StateService,
-} from '@hcworkspace/viconext/quantity-takeoff/data-access';
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { QuantityTakeoffItem } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
 import { Subject } from 'rxjs';
 

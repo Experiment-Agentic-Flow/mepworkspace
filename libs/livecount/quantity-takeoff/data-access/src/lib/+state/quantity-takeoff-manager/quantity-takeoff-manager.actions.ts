@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const rowSelected = createAction('[Quantity Takeoff Manager] Selected Row', props<{ value: QuantityTakeoffItem }>());
 export const itemTypeUpdated = createAction('[Quantity Takeoff Manager] Item Type Updated', props<{ value: QuantityTakeoffItemType }>());

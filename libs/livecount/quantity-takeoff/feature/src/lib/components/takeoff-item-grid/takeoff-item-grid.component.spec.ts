@@ -6,7 +6,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SimpleChange } from '@angular/core';
-import { QuantityTakeoffManagerFacade, QuantityTakeoffService } from '@hcworkspace/viconext/quantity-takeoff/data-access';
+import { QuantityTakeoffManagerFacade, QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Observable, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -14,7 +14,7 @@ import { ColumnNames, TakeoffItemGridConfig } from './configuration/takeoff-item
 import { By } from '@angular/platform-browser';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;

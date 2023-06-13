@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffItemDetailAction from './quantity-takeoff-item-detail.actions';
-import { QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface QuantityTakeoffItemDetailsState {
   itemDescription: string;

@@ -8,7 +8,7 @@ import {
 import * as TakeoffItemDetailsQuery from './quantity-takeoff-item-detail.selectors';
 import cloneDeep from 'lodash/cloneDeep';
 import { QuantityTakeoffItemDetailsState, initialDetailState } from './quantity-takeoff-item-detail.reducer';
-import { QuantityTakeoffItemDetails } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItemDetails } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('Takeoff Labor Selectors', () => {
   let storeState: QuantityTakeoffPartialState;

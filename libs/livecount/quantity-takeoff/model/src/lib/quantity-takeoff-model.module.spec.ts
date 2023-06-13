@@ -1,14 +1,14 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { ViconextQuantityTakeoffModelModule } from './viconext-quantity-takeoff-model.module';
+import { QuantityTakeoffModelModule } from './quantity-takeoff-model.module';
 
 describe('HcuiTakeoffSharedModelModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ViconextQuantityTakeoffModelModule]
+      imports: [QuantityTakeoffModelModule]
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(ViconextQuantityTakeoffModelModule).toBeDefined();
+    expect(QuantityTakeoffModelModule).toBeDefined();
   });
 });

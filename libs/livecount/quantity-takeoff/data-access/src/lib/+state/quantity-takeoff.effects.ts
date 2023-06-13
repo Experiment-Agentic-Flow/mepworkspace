@@ -5,7 +5,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { QuantityTakeoffService } from "../services/quantity-takeoff.service";
 import { Store } from "@ngrx/store";
 import * as quantityTakeoffQuery from './quantity-takeoff.selectors';
-import { QuantityTakeoffItem } from "@hcworkspace/viconext/quantity-takeoff/model";
+import { QuantityTakeoffItem } from "@hcworkspace/livecount/quantity-takeoff/model";
 import { of } from 'rxjs';
 import { StateService } from "../application-services/state.service";
 

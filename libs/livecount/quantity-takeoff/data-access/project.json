@@ -1,5 +1,5 @@
 {
-  "name": "viconext-quantity-takeoff-data-access",
+  "name": "livecount-quantity-takeoff-data-access",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/quantity-takeoff/data-access/src",
@@ -21,7 +21,7 @@
         "tsConfig": "libs/livecount/quantity-takeoff/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/livecount/quantity-takeoff/data-access/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/viconext-quantity-takeoff-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-data-access"]
     }
   },
   "generators": {

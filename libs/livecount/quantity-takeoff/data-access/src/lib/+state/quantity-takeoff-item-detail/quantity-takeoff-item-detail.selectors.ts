@@ -1,7 +1,7 @@
 import { createSelector } from '@ngrx/store';
 import { QuantityTakeoffState, getQuantityTakeoffState } from '../quantity-takeoff.reducer';
 import { QuantityTakeoffItemDetailsState } from './quantity-takeoff-item-detail.reducer';
-import { QuantityTakeoffItemDetails } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItemDetails } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const getQuantityTakeoffItemDetialsState = createSelector(
   getQuantityTakeoffState,

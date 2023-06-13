@@ -19,6 +19,8 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_teleanu@trimble.com andrew_rutter@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com mark_nylander@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
+@@@BlackPanthers		   thyagarajan_nithyanandam@trimble.com gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com sivakumar_seenivasan@trimble.com 
+
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
 
@@ -128,3 +130,4 @@ libs/shared/data-sharing/                                           @@Analytics
 libs/shared/estimating/custom-assemblies/	                        @@Beethoven
 
 libs/teklamep/quickconnector/                                       @@Qbit
+libs/livecount/quantity-takeoff                                     @@BlackPanthers

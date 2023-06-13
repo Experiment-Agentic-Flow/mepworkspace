@@ -7,7 +7,7 @@ import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/tak
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { By } from '@angular/platform-browser';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { QuantityTakeoffFacade } from '@hcworkspace/viconext/quantity-takeoff/data-access';
+import { QuantityTakeoffFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { of } from 'rxjs';
 
 describe('TakeoffContainerComponent', () => {
