@@ -313,7 +313,7 @@
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "manageMyTrimbleAccount": "Konto verwalten",
+    "manageAccount": "Konto verwalten",
     "setMcaaToken": "MCAA-Token hinzufügen",
     "updateMcaaToken": "MCAA-Token aktualisieren",
     "tooltip": {
