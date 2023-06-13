@@ -141,10 +141,27 @@ describe('StandardPropertiesComponent', () => {
       expect(component.hasPressureClasses).toBeFalse();
     });
 
-    it('should throw a TypeError if standard is null', () => {
+    it('should return false if standard is null', () => {
       component.standard = null;
 
-      expect(() => component.hasPressureClasses).toThrowError(TypeError);
+      expect(component.hasPressureClasses).toBeFalse();
+    });
+  });
+
+  describe('hasStandard', () => {
+    it('should return true if standard is not null', () => {
+      component.standard = {
+        standardId: 'standardId',
+        pressureClasses: [{ pressureClassId: 'pressureClassId', name: 'pressureClass' }]
+      } as Standard;
+
+      expect(component.hasStandard).toBeTrue();
+    });
+
+    it('should return false if standard is null', () => {
+      component.standard = null;
+
+      expect(component.hasStandard).toBeFalse();
     });
   });
 });

@@ -30,7 +30,7 @@
   </div>
 
   <ng-template #propertiesInfo>
-    <div id="propertiesCardContainer">
+    <div id="propertiesCardContainer" *ngIf="hasStandard">
       <div id="propertiesCard" [ngClass]="hasPressureClasses ? 'select-pressure' : 'add-pressure'">
         <div id="propertiesMessage">
           <div id="propertiesTitle">{{ t(hasPressureClasses ? 'info.select.title' : 'info.add.title') }}</div>
