@@ -1,7 +1,7 @@
 import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade, setSelectedStandard } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardsComponent } from './standards.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -1065,6 +1065,94 @@ describe('StandardsComponent', () => {
 
       expect(document.querySelector).not.toHaveBeenCalled();
       expect(component.breadcrumbs.length).toEqual(4);
+    });
+  });
+
+  describe('getDeleteItemTooltip', () => {
+    let translocoService: TranslocoService;
+    beforeEach(() => {
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('deleteDisabledTooltip', () => {
+      spyOn(translocoService, 'translate');
+      component.isDeleteDisabled$.next(true);
+
+      component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
+    });
+
+    it('deletePressueTooltip', () => {
+      spyOn(translocoService, 'translate');
+      component.isPressureClassSelected$.next(true);
+      component.isDeleteDisabled$.next(false);
+
+      component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
+    });
+
+    it('deleteStandardTooltip', () => {
+      spyOn(translocoService, 'translate');
+      component.isPressureClassSelected$.next(false);
+      component.isDeleteDisabled$.next(false);
+
+      component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
+    });
+  });
+
+  describe('getDeleteItemTooltip', () => {
+    let translocoService: TranslocoService;
+    beforeEach(() => {
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('editDisabledTooltip', () => {
+      spyOn(translocoService, 'translate');
+      component.isEditDisabled$.next(true);
+
+      component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editDisabledTooltip');
+    });
+
+    it('editPressueTooltip', () => {
+      spyOn(translocoService, 'translate');
+      component.isPressureClassSelected$.next(true);
+      component.isEditDisabled$.next(false);
+
+      component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editPressureTooltip');
+    });
+
+    it('editStandardTooltip', () => {
+      spyOn(translocoService, 'translate');
+      component.isPressureClassSelected$.next(false);
+      component.isEditDisabled$.next(false);
+
+      component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editStandardTooltip');
+    });
+  });
+
+  describe('getAddItemTooltip', () => {
+    let translocoService: TranslocoService;
+    beforeEach(() => {
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('addTooltip', () => {
+      spyOn(translocoService, 'translate');   
+
+      component.ngOnInit();
+      component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.addTooltip');
     });
   });
 
