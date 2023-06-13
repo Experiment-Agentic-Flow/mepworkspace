@@ -5,6 +5,7 @@ import {
   AnnotationGroupProps,
   FreehandHighlighterAnnotation,
   LegacyAnnotation,
+  TakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import cloneDeep from 'lodash/cloneDeep';
@@ -170,9 +171,9 @@ export class AnnotationSerializer {
         selectable: !annotation.locked,
       } as UngroupedAnnotation<TAnnotation>;
 
-      // necessary for free hand highlighter
-      if ('highlighterPath' in annotation && annotation.highlighterPath) {
-        annotationClone.path = JSON.parse(annotation.highlighterPath);
+      const highlighterPath = (annotation as FreehandHighlighterAnnotation).highlighterPath;
+      if (highlighterPath) {
+        annotationClone.path = JSON.parse(highlighterPath);
       }
 
       return annotationClone;
@@ -202,7 +203,7 @@ export class AnnotationSerializer {
         id: objects[0].groupId,
         drawingId: activeDrawingId,
         estimateId,
-        estimateLineItemId: (objects[0] as CommonTakeoffAnnotationProps).takeoffId,
+        estimateLineItemId: (objects[0] as TakeoffAnnotation).takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId,
         totalIsoLength: partialGroup?.annotations[1]?.isIsometric
