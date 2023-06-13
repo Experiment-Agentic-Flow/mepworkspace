@@ -1075,7 +1075,7 @@ describe('StandardsComponent', () => {
     });
 
   describe('getDeleteItemTooltip', () => {
-    it('should set the delete tooltipText$ to deleteDisabledTooltip if the delete button is disable', () => {
+    it('should set the delete tooltipText$ to deleteDisabledTooltip if the delete button is disabled', () => {
       spyOn(translocoService, 'translate');
       component.isDeleteDisabled$.next(true);
 
@@ -1106,7 +1106,7 @@ describe('StandardsComponent', () => {
   });
 
   describe('getEditItemTooltip', () => {
-    it('should set the edit tooltipText$ to editDisabledTooltip if the edit button is disable', () => {
+    it('should set the edit tooltipText$ to editDisabledTooltip if the edit button is disabled', () => {
       spyOn(translocoService, 'translate');
       component.isEditDisabled$.next(true);
 
@@ -1147,6 +1147,7 @@ describe('StandardsComponent', () => {
     });
   });
 });
+
   describe('ngOnDestroy', () => {
     it('should call hvacStandardsFacade.setSelectedStandard with undefined', () => {
       const standardId = 'standardId';
