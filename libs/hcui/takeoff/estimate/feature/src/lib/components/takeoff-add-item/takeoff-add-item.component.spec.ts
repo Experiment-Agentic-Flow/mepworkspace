@@ -1,5 +1,5 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { Component, forwardRef } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, Output } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -28,8 +28,17 @@ import { TakeoffAddItemComponent } from './takeoff-add-item.component';
   template: ``,
   providers: [{ provide: ItemQuantityComponent, useExisting: forwardRef(() => MockItemQuantityComponent) }],
 })
-export class MockItemQuantityComponent extends MockComponent(ItemQuantityComponent) {
+export class MockItemQuantityComponent {
   setFocus = jasmine.createSpy('setFocus');
+  resetForm = jasmine.createSpy('quantityForm');
+  @Input() forceReadonly = false;
+  @Input() value: number;
+  @Input() measureType = null;
+  @Input() measureTypeTitle: string;
+  @Input() measureTypeDisabled = false;
+  @Input() alwaysShowClearButton = false;
+  @Input() allowZeroQuantity = true;
+  @Output() measureTypeChanged = new EventEmitter();
   get quantityForm() {
     return <any>{
       get() {
@@ -1364,7 +1373,7 @@ describe('TakeoffAddItemComponent', () => {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       annotations: [],
-      user: {}
+      user: {},
     } as AnnotationGroup;
 
     component.isDevAddTakeoffSagaEnabled = true;
