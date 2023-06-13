@@ -8,6 +8,7 @@ import { ItemCatalogNumberComponent } from './components/item-catalog-number/ite
 import { ItemDescriptionComponent } from './components/item-description/item-description.component';
 import { ItemSizeComponent } from './components/item-size/item-size.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @NgModule({
   imports: [
@@ -17,6 +18,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     NgSelectModule,
+    SharedLegacyUiModule,
   ],
   declarations: [ItemDescriptionComponent, ItemCatalogNumberComponent, ItemSizeComponent],
   providers: [
