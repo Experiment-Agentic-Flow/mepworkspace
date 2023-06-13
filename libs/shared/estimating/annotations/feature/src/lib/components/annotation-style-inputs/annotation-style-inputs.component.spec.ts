@@ -1,12 +1,12 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
+  CircleStyle,
   LineHighlighterAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
@@ -94,21 +94,21 @@ describe('AnnotationStyleInputsComponent', () => {
       createComponent();
 
       expect(component.allPointStyles).toEqual([
-        { label: 'en.stylesFeature.style.circle', pointStyle: CIRCLE_STYLES.circle, symbolPointId: null },
-        { label: 'en.stylesFeature.style.circleOutline', pointStyle: CIRCLE_STYLES.circleOutline, symbolPointId: null },
-        { label: 'en.stylesFeature.style.cross', pointStyle: CIRCLE_STYLES.cross, symbolPointId: null },
-        { label: 'en.stylesFeature.style.diagonalCross', pointStyle: CIRCLE_STYLES.crossDiagonal, symbolPointId: null },
-        { label: 'en.stylesFeature.style.square', pointStyle: CIRCLE_STYLES.square, symbolPointId: null },
-        { label: 'en.stylesFeature.style.squareOutline', pointStyle: CIRCLE_STYLES.squareOutline, symbolPointId: null },
-        { label: 'en.stylesFeature.style.triangle', pointStyle: CIRCLE_STYLES.triangle, symbolPointId: null },
+        { label: 'en.stylesFeature.style.circle', pointStyle: CircleStyle.circle, symbolPointId: null },
+        { label: 'en.stylesFeature.style.circleOutline', pointStyle: CircleStyle.circleOutline, symbolPointId: null },
+        { label: 'en.stylesFeature.style.cross', pointStyle: CircleStyle.cross, symbolPointId: null },
+        { label: 'en.stylesFeature.style.diagonalCross', pointStyle: CircleStyle.crossDiagonal, symbolPointId: null },
+        { label: 'en.stylesFeature.style.square', pointStyle: CircleStyle.square, symbolPointId: null },
+        { label: 'en.stylesFeature.style.squareOutline', pointStyle: CircleStyle.squareOutline, symbolPointId: null },
+        { label: 'en.stylesFeature.style.triangle', pointStyle: CircleStyle.triangle, symbolPointId: null },
         {
           label: 'en.stylesFeature.style.triangleOutline',
-          pointStyle: CIRCLE_STYLES.triangleOutline,
+          pointStyle: CircleStyle.triangleOutline,
           symbolPointId: null,
         },
         ...mockSymbolPoints.map((sb) => ({
           label: sb.name,
-          pointStyle: CIRCLE_STYLES.symbolPoint,
+          pointStyle: CircleStyle.symbolPoint,
           symbolPointId: sb.id,
         })),
       ]);
@@ -220,7 +220,7 @@ describe('AnnotationStyleInputsComponent', () => {
             radius: 5,
             opacity: 0.7,
             strokeWidth: 8,
-            circleStyle: CIRCLE_STYLES.crossDiagonal,
+            circleStyle: CircleStyle.crossDiagonal,
           },
         ],
       } as AnnotationGroup);
@@ -231,7 +231,7 @@ describe('AnnotationStyleInputsComponent', () => {
 
       expect(component.selectedPointStyle).toEqual({
         label: 'en.stylesFeature.style.diagonalCross',
-        pointStyle: CIRCLE_STYLES.crossDiagonal,
+        pointStyle: CircleStyle.crossDiagonal,
         symbolPointId: null,
       });
     });
@@ -245,7 +245,7 @@ describe('AnnotationStyleInputsComponent', () => {
             radius: 5,
             opacity: 0.7,
             strokeWidth: 8,
-            circleStyle: CIRCLE_STYLES.symbolPoint,
+            circleStyle: CircleStyle.symbolPoint,
             symbolPointId: 'symbolPoint_Id2',
           },
         ],
@@ -262,7 +262,7 @@ describe('AnnotationStyleInputsComponent', () => {
 
       expect(component.selectedPointStyle).toEqual({
         label: 'symbolPoint_name2',
-        pointStyle: CIRCLE_STYLES.symbolPoint,
+        pointStyle: CircleStyle.symbolPoint,
         symbolPointId: 'symbolPoint_Id2',
       });
     });
@@ -854,7 +854,7 @@ describe('AnnotationStyleInputsComponent', () => {
             radius: 5,
             opacity: 0.7,
             strokeWidth: 8,
-            circleStyle: CIRCLE_STYLES.symbolPoint,
+            circleStyle: CircleStyle.symbolPoint,
             symbolPointId: 'symbolPoint_Id2',
           },
         ],
@@ -884,7 +884,7 @@ describe('AnnotationStyleInputsComponent', () => {
             radius: 5,
             opacity: 0.7,
             strokeWidth: 8,
-            circleStyle: CIRCLE_STYLES.symbolPoint,
+            circleStyle: CircleStyle.symbolPoint,
           },
         ],
       } as AnnotationGroup);
@@ -894,13 +894,13 @@ describe('AnnotationStyleInputsComponent', () => {
       component.ngOnInit();
 
       component.onPointStyleChanged({
-        value: { label: 'symbolPoint_Name', pointStyle: CIRCLE_STYLES.symbolPoint, symbolPointId: 'symbolPoint_Id' },
+        value: { label: 'symbolPoint_Name', pointStyle: CircleStyle.symbolPoint, symbolPointId: 'symbolPoint_Id' },
       });
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'group_Id1',
         selectedAnnotationIds: ['id_1'],
-        circleStyle: CIRCLE_STYLES.symbolPoint,
+        circleStyle: CircleStyle.symbolPoint,
         symbolPointId: 'symbolPoint_Id',
       });
     });

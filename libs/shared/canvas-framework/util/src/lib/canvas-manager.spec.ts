@@ -10,13 +10,14 @@ import {
   MultiPageRunInfo,
   ToolStyle,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   Annotation,
   AnnotationGroupType,
   AnnotationType,
   CalibrationKnownLength,
+  CircleStyle,
   CrudOperation,
   ImageName,
   ManualAlignStep,
@@ -2871,7 +2872,7 @@ describe('CanvasManager', () => {
         groupId: 'test-group-id',
         groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
         type: CANVAS_OBJECT_TYPE.circle,
-        circleStyle: CIRCLE_STYLES.circle,
+        circleStyle: CircleStyle.circle,
         radius: 123,
         styleId: 'old-style-id',
         dirty: false,
@@ -2880,7 +2881,7 @@ describe('CanvasManager', () => {
 
       const properties = {
         groupId: 'test-group-id',
-        circleStyle: CIRCLE_STYLES.square,
+        circleStyle: CircleStyle.square,
         radius: 7,
         styleId: 'new-style-id',
       };
@@ -2890,7 +2891,7 @@ describe('CanvasManager', () => {
         groupId: 'test-group-id',
         groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
         type: CANVAS_OBJECT_TYPE.circle,
-        circleStyle: CIRCLE_STYLES.circle,
+        circleStyle: CircleStyle.circle,
         radius: 123,
         styleId: 'new-style-id',
         dirty: true,
