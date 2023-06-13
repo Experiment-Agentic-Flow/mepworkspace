@@ -1,7 +1,20 @@
 @import 'trimbleThemes/theme.scss';
 
+#categoryFilters {
+  height: 100%;
+  overflow: hidden;
+}
+
 :host ::ng-deep #categoryTreeList {
+  .dx-treelist-container {
+    background-color: transparent;
+  }
+
   .dx-treelist-rowsview {
+    .dx-scrollable-container {
+      padding: 8px;
+    }
+
     .dx-treelist-content {
       background-color: $col_neutral_gray_light;
     }
