@@ -1,0 +1,14 @@
+# This file is used by the build system to adjust output to support the specified browsers below.
+# For additional information regarding the format and rule options, please see:
+# https://github.com/browserslist/browserslist#queries
+
+# In HON-18364, we found that this file is not relevant for JS output, instead the target specified in tsconfig.json is.
+
+# For HON-21917 and HON-22134, we found that this file is relevant for CSS output. Specifically with these bugs,
+# specifying an older chrome version was required for the css output not to use "inset" which is only supported since
+# Chrome 87. See https://github.com/angular/angular-cli/issues/24275
+
+# Accubid Classic 15 uses Chromium 67
+# Accubid Enterprise 9 uses Chromium 73
+# Accubid Classic 16 uses Chromium 86
+chrome > 66

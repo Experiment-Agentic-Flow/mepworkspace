@@ -1,23 +1,41 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('AssemblyLibrarySearchAdapter', () => {
+  let rootFolderPath;
+  let categorySearchEnabled;
   beforeEach(() => {
+    rootFolderPath = 'Electrical';
+    categorySearchEnabled = true;
+    const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
+    const mepToastServiceStub = MockService(MepToastService);
+    const translocoServiceStub = MockService(TranslocoService);
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, HttpClientTestingModule],
+      imports: [HttpClientTestingModule],
       providers: [
-        AssemblyLibrarySearchAdapter,
-        { provide: AssemblyLibrarySearchService, useFactory: () => MockService(AssemblyLibrarySearchService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
         {
-          provide: TRANSLOCO_CONFIG,
-          useValue: { missingHandler: { logMissingKey: false } },
+          provide: AssemblyLibrarySearchAdapter,
+          useFactory: () =>
+            new AssemblyLibrarySearchAdapter(
+              assemblyLibrarySearchServiceStub,
+              mepToastServiceStub,
+              translocoServiceStub,
+              rootFolderPath,
+              categorySearchEnabled
+            ),
+        },
+        { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
+        {
+          provide: TranslocoService,
+          useFactory: () => translocoServiceStub,
         },
       ],
     });
@@ -28,7 +46,13 @@ describe('AssemblyLibrarySearchAdapter', () => {
     expect(subject).toBeDefined();
   });
 
+  it('should be configured as supporting category search', () => {
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+    expect(subject.filterCategoriesSupported).toEqual(true);
+  });
+
   it('should be configured as NOT supporting category search', () => {
+    categorySearchEnabled = false;
     const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
     expect(subject.filterCategoriesSupported).toEqual(false);
   });
@@ -45,6 +69,13 @@ describe('AssemblyLibrarySearchAdapter', () => {
     });
   });
 
+  describe('Results Filtering', () => {
+    it('should be configured to not support results filtering', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(false);
+    });
+  });
+
   describe('runPagedSearchQuery', () => {
     it('should execute a paged search using the specified search paramaters', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
@@ -52,17 +83,34 @@ describe('AssemblyLibrarySearchAdapter', () => {
       const searchTerm = 'kit';
       const pageNumber = 1;
       const pageSize = 50;
-
-      assemblySearchService.getAssembliesByKeywordSearch = jasmine
-        .createSpy('getAssembliesByKeywordSearch')
-        .and.returnValue(of({ items: [] } as any));
+      spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
         .runPagedSearchQuery({ pageNumber, pageSize, searchTerm })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageSize, searchTerm);
+      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(
+        rootFolderPath,
+        pageSize,
+        searchTerm
+      );
+    });
+
+    it('should execute a paged search using filtercategories', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
+      const pageNumber = 1;
+      const pageSize = 50;
+      spyOn(assemblySearchService, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize);
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
@@ -80,7 +128,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
       const emits = [];
       subject
-        .runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: '' })
+        .runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'search-term-1' })
         .subscribe((searchResults) => emits.push(searchResults));
 
       expect(emits[0]).toEqual({
@@ -95,7 +143,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
     it('should throw error and show the toast error message when an error occurs', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      const toastService = TestBed.inject(ToastService);
+      const toastService = TestBed.inject(MepToastService);
       const error = {
         status: 0,
         message: 'There is a network issue',
@@ -107,7 +155,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       const translateSpy = spyOn(translateService, 'translate');
 
       const emits = [];
-      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: '' }).subscribe(
+      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'search-term' }).subscribe(
         (_) => {},
         (error) => {
           emits.push(error);
@@ -120,10 +168,50 @@ describe('AssemblyLibrarySearchAdapter', () => {
     });
   });
 
-  describe('Results Filtering', () => {
-    it('should be configured to not support results filtering', () => {
+  describe('loadFilterCategories', () => {
+    it('should load filter categories', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      spyOn(assemblyLibrarySearchService, 'getRootFolders')
+        .withArgs(rootFolderPath)
+        .and.returnValue(of([{ id: 'id-1', name: 'Electrical', path: 'Electrical' }]));
+      spyOn(assemblyLibrarySearchService, 'getFoldersByParentId')
+        .withArgs('id-1')
+        .and.returnValue(of([{ id: 'category-1-id', name: 'category-1-name', path: 'category-1-path' }]));
+
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      expect(subject.resultsFilteringSupported).toEqual(false);
+      const emits = [];
+      subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
+
+      expect(emits[0][0]).toEqual(
+        jasmine.objectContaining({
+          filterHeading: 'category-1-name',
+          filterKey: 'category-1-id',
+          filterValue: 'category-1-path',
+          hasChildren: true,
+        })
+      );
+    });
+  });
+
+  describe('loadFilterSubCategories', () => {
+    it('should load sub filter categories', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      spyOn(assemblyLibrarySearchService, 'getFoldersByParentId')
+        .withArgs('category-1-id')
+        .and.returnValue(of([{ id: 'category-2-id', name: 'category-2-name', path: 'category-2-path' }]));
+
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      const emits = [];
+      subject.loadFilterSubCategories('category-1-id').subscribe((filterCategories) => emits.push(filterCategories));
+
+      expect(emits[0][0]).toEqual(
+        jasmine.objectContaining({
+          filterHeading: 'category-2-name',
+          filterKey: 'category-2-id',
+          filterValue: 'category-2-path',
+          hasChildren: true,
+        })
+      );
     });
   });
 });

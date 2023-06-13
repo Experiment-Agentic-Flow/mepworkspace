@@ -48,7 +48,6 @@ describe('Annotations Selectors', () => {
     it('getAnnotationsSaved should return annotationsSaved', () => {
       const annotationsDeleted: AnnotationsState['annotationsDeleted'] = {
         drawingId: 'test-drawingId',
-        drawingEmptied: true,
         correlationId: 'correlation-id',
       };
       storeState.annotations.annotationsDeleted = annotationsDeleted;
@@ -1111,7 +1110,7 @@ describe('Annotations Selectors', () => {
   });
 
   it('getIsAutoAlignComplete() should return getIsAutoAlignComplete value', () => {
-      const result = annotationsQuery.getIsAutoAlignComplete(storeState);
-      expect(result).toBe(false);
+    const result = annotationsQuery.getIsAutoAlignComplete(storeState);
+    expect(result).toBe(false);
   });
 });

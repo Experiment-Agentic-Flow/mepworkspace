@@ -187,6 +187,7 @@
     "failedUnlink": "Artikel konnte nicht mit Anmerkung verknüpft werden"
   },
   "linkAnnotation": {
-    "successLink": "Artikel erfolgreich mit Anmerkung verknüpft"
+    "successLink": "Artikel erfolgreich mit Anmerkung verknüpft",
+    "failedLink": "Artikel konnte nicht mit Anmerkung verknüpft werden"
   }
 }
