@@ -140,7 +140,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [Then(@"the Trade service item should be present in the Audit Trail")]
     public void ThenTheTradeServiceItemShouldBePresentInTheAuditTrail()
     {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _replaceWithcountTradeServiceItem, 0);
+      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countItem04, 0);
     }
 
     [Then(@"the Audit trail contains the length based Trade service item after replacement")]
