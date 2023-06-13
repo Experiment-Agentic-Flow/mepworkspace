@@ -68,6 +68,7 @@ export interface IFeatureToggle {
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
+  TruEst_OverlaySettings: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
 }
 
