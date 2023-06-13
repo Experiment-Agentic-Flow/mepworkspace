@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MapStatusEnum, NewPropertyValueDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -12,6 +12,8 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   styleUrls: ['./add-new-property-value.component.scss'],
 })
 export class AddNewPropertyValueComponent implements OnInit {
+
+  @Output() emitMappedTo: EventEmitter<any> = new EventEmitter();
   readonly translationBaseSelector = 'jobManagement';
   public lookUpTable: string;
   public value: string;
@@ -53,7 +55,7 @@ export class AddNewPropertyValueComponent implements OnInit {
       res.propertyValueData.mapStatus = MapStatusEnum.PendingApproval;
       res.flag = false;
     });
-
+    this.emitMappedTo.emit();
     const message: string = this.translocoService.translate('jobManagement.requestSubmitted');
     this.toastService.success(message, 'newPropertyAddedToastSuccess');
   }
