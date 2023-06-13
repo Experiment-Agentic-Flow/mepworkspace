@@ -10,5 +10,12 @@
     "edit": "Edit Selection",
     "continue": "Continue",
     "cancel": "Cancel"
+  },
+  "autoRenameSelectDrawings": {
+    "title": "Select Drawings for Auto Rename",
+    "instructionalTextDescription": "Choose the folders or drawings you wish to run Auto Rename on.",
+    "instructionalTextNote": "*Note - all selected drawings need to have the same location for drawing names & sheet numbers.",
+    "continue": "Continue",
+    "cancel": "Cancel"
   }
 }
