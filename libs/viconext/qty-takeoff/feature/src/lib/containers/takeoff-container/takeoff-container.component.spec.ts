@@ -25,6 +25,7 @@ describe('TakeoffContainerComponent', () => {
     quantityTakeoffFinished$: of(null),
     quantityTakeoffItem$: of(newItem),
     quantityTakeoffStarted$: of(null),
+    quantityTakeoffPanelOpened$: of(false),
     cancelQuantityTakeoff: ()=>{
       return of(null);
     }
@@ -70,13 +71,13 @@ describe('TakeoffContainerComponent', () => {
   });
 
   it('should collapse bottom panel on side panel open', () => {
-    component.onPanelStateChange(true);
+    component.onPanelOpenStateChange(true);
     expect(component.isSplitDisabled).toBeTrue();
     expect(component.isBottomPanelOpen).toBeFalse();
   });
 
   it('should expand bottom panel on side panel close', () => {
-    component.onPanelStateChange(false);
+    component.onPanelOpenStateChange(false);
     expect(component.isSplitDisabled).toBeFalse();
     expect(component.isBottomPanelOpen).toBeTrue();
   });

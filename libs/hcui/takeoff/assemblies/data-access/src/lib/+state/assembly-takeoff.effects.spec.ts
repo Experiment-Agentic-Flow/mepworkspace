@@ -5,7 +5,7 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Observable, of, ReplaySubject } from 'rxjs';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import { AssemblyTakeoffEffects } from './assembly-takeoff.effects';
@@ -134,6 +134,31 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits[0]).toEqual(AssemblyTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
     });
+
+    it('should dispatch a takeoff content loading failure action when failing to load content', () => {
+      const mockError = {
+        status: 0,
+        message: 'A error happened',
+      };
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: () => throwError(mockError),
+      };
+
+      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.contentProviders$ = of([expectedProvider] as any);
+
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      // Act
+      const emits = [];
+      effect.loadContent$.subscribe((action) => emits.push(action));
+
+      // Assert
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoadingFailure({ error: mockError }));
+    })
   });
 
   describe('takeoffDetails$', () => {
@@ -247,6 +272,52 @@ describe('AssemblyTakeoffEffects', () => {
       });
 
       expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+    });
+
+    it(`should call assemblyTakeoffService 
+    and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item is deleted`, () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      assemblyTakeoffFacade.assemblyItems$ = of(<any>[{itemId: 5678}])
+      assemblyTakeoffFacade.assemblyCount$ = of(5);
+      assemblyTakeoffFacade.assemblyLength$ = of(10.56);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const scheduler = getTestScheduler();
+      scheduler.run(() => {
+        const actions =  'a 200ms a b';
+        const expected = '100ms a - 200ms b';
+
+        actions$ = hot(actions, {
+          a: AssemblyTakeoffAction.assemblyItemDeleted({itemId: "1234"}),
+          b: AssemblyTakeoffAction.assemblyItemDeleted({itemId: "1234"}),
+        });
+
+        
+
+        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(cold(expected, {
+          a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            price: 1, 
+            priceQuantity: 1, 
+            priceTotal: 11, 
+            labor: 2, 
+            laborQuantity: 1, 
+            laborTotal: 22 
+        }),
+          b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            price: 1, 
+            priceQuantity: 1, 
+            priceTotal: 11, 
+            labor: 2, 
+            laborQuantity: 1, 
+            laborTotal: 22 
+          }),
+        }));
+      });
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56,5,<any>[{itemId: 5678}]);
     });
 
     it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's count is updated`, () => {

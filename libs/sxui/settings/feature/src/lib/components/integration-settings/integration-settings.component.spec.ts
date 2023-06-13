@@ -3,7 +3,7 @@ import { IntegrationSettingsComponent } from './integration-settings.component';
 import { FormBuilder } from '@angular/forms';
 import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MockService } from 'ng-mocks';
 
@@ -145,7 +145,6 @@ describe('IntegrationSettingsComponent', () => {
     return component;
   }
 
-
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -257,16 +256,15 @@ describe('IntegrationSettingsComponent', () => {
           afterClosed$: of(dialogReturnValue),
         });
         const onCancelIntergrationSettingsSpy = spyOn(component, 'onCancelIntergrationSettings').and.callThrough();
-        const onCancelFormSpy = spyOn(component, 'onCancelForm')
+        const onCancelFormSpy = spyOn(component, 'onCancelForm');
         component.onCancelIntergrationSettings();
         expect(onCancelIntergrationSettingsSpy).toHaveBeenCalled();
-        if(dialogReturnValue) {
+        if (dialogReturnValue) {
           expect(onCancelFormSpy).toHaveBeenCalled();
         }
       });
     });
   });
-  
 
   it('should show saved toast message', () => {
     const message = 'Settings have been saved successfully';

@@ -645,7 +645,7 @@ describe('StandardsComponent', () => {
       expect(component.selectedPressureClassItem.pressureClassId).toBe(pressureClassId);
     });
 
-    it('should set selectedShape to rectangular when a pressureClass is selected', () => {
+    it('should set selectedShape to rectangular when a pressureClass is selected and override is false', () => {
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassItem = undefined;
       component.standardsDataSource = [
@@ -661,6 +661,24 @@ describe('StandardsComponent', () => {
       component.setSelectedPressureClass(pressureClassId);
 
       expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
+    });
+
+    it('should not set selectedShape to rectangular when a pressureClass is selected and override is true', () => {
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassItem = undefined;
+      component.standardsDataSource = [
+        {
+          standardId: 'standardId',
+          pressureClasses: [
+            { pressureClassId }
+          ]
+        }
+      ] as Standard[];
+      component.pressureClasses = { selectedShape: Shape.Round } as any;
+
+      component.setSelectedPressureClass(pressureClassId, true);
+
+      expect(component.pressureClasses.selectedShape).toBe(Shape.Round);
     });
 
     it('should set selectedPressureClassItem when selectedPressureClassItem.pressureClassId has a different value than the passed in pressureClassId', () => {
