@@ -16,9 +16,9 @@ import { fetch } from '@nrwl/angular';
 import { Observable, of, Subject, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { TranslocoService } from '@ngneat/transloco';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {

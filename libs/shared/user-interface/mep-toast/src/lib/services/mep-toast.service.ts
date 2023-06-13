@@ -11,7 +11,7 @@ export class MepToastService {
     displayTime: 2000,
     wrapperAttr: { id: '' },
     messageArray: null,
-    width: 'auto'
+    width: 'auto',
   };
 
   constructor() {}
