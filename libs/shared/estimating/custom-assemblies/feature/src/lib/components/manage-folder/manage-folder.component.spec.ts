@@ -14,17 +14,17 @@ describe('ManageFolderComponent', () => {
   let component: ManageFolderComponent;
   let fixture: ComponentFixture<ManageFolderComponent>;
 
-  const assembliesFacadeStub = {
-    selectedFolder$: of({} as AssemblyFolder),
-    saveFolderStatus$: of(FolderStatusMode.Done),
-    error$: of({}),
-    resetError() {},
-    get isSpinnerVisible$() {
-      return of();
-    },
-  } as AssembliesFacade;
-
   beforeEach(async () => {
+    const assembliesFacadeStub = {
+      selectedFolder$: of({} as AssemblyFolder),
+      saveFolderStatus$: of(FolderStatusMode.Done),
+      error$: of({}),
+      resetError() {},
+      get isSpinnerVisible$() {
+        return of();
+      },
+    } as AssembliesFacade;
+
     await TestBed.configureTestingModule({
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
       providers: [
@@ -361,8 +361,5 @@ describe('ManageFolderComponent', () => {
     fixture.detectChanges();
     tick(500);
     expect(component.isDisabledSaveButton).toBeFalse();
-
   }));
-
-
 });
