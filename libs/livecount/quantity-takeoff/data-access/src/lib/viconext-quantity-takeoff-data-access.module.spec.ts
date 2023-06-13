@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { ViconextQuantityTakeoffDataAccessModule } from './viconext-Quantity-takeoff-data-access.module';
+import { ViconextQuantityTakeoffDataAccessModule } from './viconext-quantity-takeoff-data-access.module';
 
 describe('ViconextQuantityTakeoffDataAccessModule', () => {
   beforeEach(waitForAsync(() => {

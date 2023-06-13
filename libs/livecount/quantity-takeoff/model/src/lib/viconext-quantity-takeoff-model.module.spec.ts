@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { ViconextQuantityTakeoffModelModule } from './viconext-Quantity-takeoff-model.module';
+import { ViconextQuantityTakeoffModelModule } from './viconext-quantity-takeoff-model.module';
 
 describe('HcuiTakeoffSharedModelModule', () => {
   beforeEach(waitForAsync(() => {
