@@ -8,8 +8,6 @@ import { initialLaborState } from './takeoff-labor/takeoff-labor.reducer';
 import { initialPricingState } from './takeoff-pricing/takeoff-pricing.reducer';
 import { initialPanelState } from './takeoff-panel/takeoff-panel.reducer';
 import { initialMeasureState } from './takeoff-measure/takeoff-measure.reducer';
-import { initialSizeState } from './takeoff-size/takeoff-size.reducer';
-import { TakeoffSize } from '@hcworkspace/hcui/takeoff/shared/model';
 
 describe('SharedTakeoffReducer', () => {
   let state: SharedTakeoffState;
@@ -22,7 +20,6 @@ describe('SharedTakeoffReducer', () => {
       measure: { ...initialMeasureState },
       pricing: { ...initialPricingState },
       takeoffPanel: { ...initialPanelState },
-      size: { ...initialSizeState },
     });
   });
 
