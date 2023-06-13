@@ -1073,9 +1073,8 @@ describe('StandardsComponent', () => {
     beforeEach(() => {
       translocoService = TestBed.inject(TranslocoService);
     });
-  describe('getDeleteItemTooltip', () => {
-   
 
+  describe('getDeleteItemTooltip', () => {
     it('should set the delete tooltipText$ to deleteDisabledTooltip if the delete button is disable', () => {
       spyOn(translocoService, 'translate');
       component.isDeleteDisabled$.next(true);
@@ -1107,11 +1106,6 @@ describe('StandardsComponent', () => {
   });
 
   describe('getEditItemTooltip', () => {
-    let translocoService: TranslocoService;
-    beforeEach(() => {
-      translocoService = TestBed.inject(TranslocoService);
-    });
-
     it('should set the edit tooltipText$ to editDisabledTooltip if the edit button is disable', () => {
       spyOn(translocoService, 'translate');
       component.isEditDisabled$.next(true);
@@ -1143,11 +1137,6 @@ describe('StandardsComponent', () => {
   });
 
   describe('getAddItemTooltip', () => {
-    let translocoService: TranslocoService;
-    beforeEach(() => {
-      translocoService = TestBed.inject(TranslocoService);
-    });
-
     it('should set the add tooltipText$ to addTooltip', () => {
       spyOn(translocoService, 'translate');   
 
