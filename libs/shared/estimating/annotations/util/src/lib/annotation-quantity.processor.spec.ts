@@ -255,7 +255,7 @@ describe('AnnotationQuantityProcessor', () => {
       const groupCount = annotationQuantityProcessor.getQuantities([
         { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: -1, counted: true },
         { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 1, counted: true },
-        { groupType: AnnotationGroupType.countTakeoff, type: AnnotationType.circle, length: 10, counted: true },
+        { groupType: AnnotationGroupType.manualCountTakeoff, type: AnnotationType.circle, length: 10, counted: true },
         { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, length: 100, counted: false },
         { groupType: 'test' as AnnotationGroupType, type: AnnotationType.line, length: 1000, counted: null },
         { groupType: 'test' as AnnotationGroupType, type: AnnotationType.line, length: 10000 },
@@ -321,7 +321,7 @@ describe('AnnotationQuantityProcessor', () => {
 
     it('should not return area for point group', () => {
       const result = annotationQuantityProcessor.getQuantities([
-        { type: AnnotationType.circle, groupType: AnnotationGroupType.countTakeoff, area: 23 },
+        { type: AnnotationType.circle, groupType: AnnotationGroupType.manualCountTakeoff, area: 23 },
       ] as UngroupedAnnotation[]);
       expect(result.totalArea).toBe(0);
     });
