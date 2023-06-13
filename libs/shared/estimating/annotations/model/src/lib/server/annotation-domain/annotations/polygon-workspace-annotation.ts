@@ -1,5 +1,5 @@
-import { AnnotationGroupType } from '../types/annotation-group-type';
-import { AnnotationType } from '../types/annotation-type';
+import { AnnotationGroupType } from '../enums/annotation-group-type';
+import { AnnotationType } from '../enums/annotation-type';
 import { CommonWorkspaceAnnotationProps } from './common-annotation-props';
 
 export type PolygonWorkspaceAnnotation = CommonWorkspaceAnnotationProps & {

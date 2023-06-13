@@ -1,4 +1,4 @@
-import { AnnotationType } from '../types/annotation-type';
+import { AnnotationType } from '../enums/annotation-type';
 
 export type CommonAnnotationProps = {
   id: string;
