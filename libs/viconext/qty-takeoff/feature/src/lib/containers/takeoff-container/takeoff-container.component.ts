@@ -25,7 +25,7 @@ export class TakeoffContainerComponent implements OnInit {
   isNewTakeoffInProgress = false;
   unsubscribe$ = new Subject();
 
-  constructor(private localStorageService: LocalStorageService, private quantityTakeoffFacade: QuantityTakeoffFacade,) { }
+  constructor(private localStorageService: LocalStorageService, private quantityTakeoffFacade: QuantityTakeoffFacade) {}
 
   ngOnInit(): void {
     this.getLatestSplitSize();
@@ -37,6 +37,12 @@ export class TakeoffContainerComponent implements OnInit {
     this.quantityTakeoffFacade.quantityTakeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isNewTakeoffInProgress = false;
     });
+
+    this.quantityTakeoffFacade.quantityTakeoffPanelOpened$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isPanelOpen: boolean) => {
+        this.onPanelOpenStateChange(isPanelOpen);
+      });
   }
 
   onDragEnd(e: { sizes: number[] }) {
@@ -68,7 +74,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.isSplitDisabled = false;
   }
 
-  onPanelStateChange(isPanelOpen: boolean) {
+  onPanelOpenStateChange(isPanelOpen: boolean) {
     if (isPanelOpen) {
       this.isSplitDisabled = isPanelOpen;
       this.collapseBottomPanel();

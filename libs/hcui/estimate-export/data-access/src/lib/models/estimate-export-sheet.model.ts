@@ -53,6 +53,24 @@ export interface DrawingsSheetTemplate {
   uploadedDate: ColumnTemplate;
 }
 
+export interface BomSheetTemplateOld {
+  itemType: ColumnTemplate;
+  catalogNumber: ColumnTemplate;
+  itemDescription: ColumnTemplate;
+  size: ColumnTemplate;
+  manufacturer: ColumnTemplate;
+  vendor: ColumnTemplate;
+  quantity: ColumnTemplate;
+  price: ColumnTemplate;
+  discountMultiplier: ColumnTemplate;
+  netPrice: ColumnTemplate;
+  priceUnit: ColumnTemplate;
+  laborUnit: ColumnTemplate;
+  labor: ColumnTemplate;
+  totalPrice: ColumnTemplate;
+  totalLabor: ColumnTemplate;
+}
+
 export interface BomSheetTemplate {
   itemType: ColumnTemplate;
   catalogNumber: ColumnTemplate;
@@ -69,4 +87,5 @@ export interface BomSheetTemplate {
   labor: ColumnTemplate;
   totalPrice: ColumnTemplate;
   totalLabor: ColumnTemplate;
+  totalFactoredLabor: ColumnTemplate;
 }
