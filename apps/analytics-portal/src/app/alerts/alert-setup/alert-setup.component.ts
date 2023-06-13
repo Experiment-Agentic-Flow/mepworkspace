@@ -630,7 +630,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    if (vals.maxCatalogKeysMessage) {
+    if (this.maxCatalogKeysMessage) {
       return true;
     }
 
@@ -667,17 +667,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   maxedCatalogKeys() {
     if (this.catalogsSelected === 'All') {
       this.maxCatalogKeysMessage = false;
-      console.log('1');
     }
     else if(this.alertForm.value.catalogNumbers.length > this.maxCatalogKeys){
       this.maxCatalogKeysMessage = true;
-      console.log('2');
-      console.log(this.alertForm.value.catalogNumbers);
     }
     else {
       this.maxCatalogKeysMessage = false;
-      console.log(this.alertForm.value.catalogNumbers);
-      console.log('3');
     }
   }
 
