@@ -28,10 +28,8 @@ import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-
-
 
 @Component({
   selector: 'mep-slider-panel',
@@ -67,8 +65,14 @@ describe('TakeoffReplaceItemComponent', () => {
         },
       ]),
       contentProviders$: of([
-        <ContentProvider>{ providerKey: Catalog.BuildingData, contentSearchConfig: { providerKey: Catalog.BuildingData } },
-        <ContentProvider>{ providerKey: Catalog.ItemLibrary, contentSearchConfig: { providerKey: Catalog.ItemLibrary } },
+        <ContentProvider>{
+          providerKey: Catalog.BuildingData,
+          contentSearchConfig: { providerKey: Catalog.BuildingData },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.ItemLibrary,
+          contentSearchConfig: { providerKey: Catalog.ItemLibrary },
+        },
         <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
@@ -77,9 +81,9 @@ describe('TakeoffReplaceItemComponent', () => {
     });
 
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-      getDataSourceConfiguration() { },
-      addAssemblyItem() { },
-      replaceEstimateLineItem() { },
+      getDataSourceConfiguration() {},
+      addAssemblyItem() {},
+      replaceEstimateLineItem() {},
       getItemsCount() {
         return EMPTY;
       },
@@ -87,15 +91,15 @@ describe('TakeoffReplaceItemComponent', () => {
 
     const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any>{
       selectedLineItem$: EMPTY,
-      setSelectedLineItem() { },
-      clearSelectedLineItem() { },
-      replaceEstimateLineItem() { },
+      setSelectedLineItem() {},
+      clearSelectedLineItem() {},
+      replaceEstimateLineItem() {},
       isLineItemReplaced$: EMPTY,
       isLineItemError$: EMPTY,
     };
 
     const takeoffContentServiceStub: TakeoffContentService = <any>{
-      prepareContentForTakeoff() { },
+      prepareContentForTakeoff() {},
     };
 
     const mepToastServiceStub = MockService(MepToastService);
@@ -120,7 +124,7 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
-        { provide: MepToastService, useFactory: () => mepToastServiceStub }
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
       ],
     });
   });
@@ -517,8 +521,10 @@ describe('TakeoffReplaceItemComponent', () => {
 
       expect(contentService.prepareContentForTakeoff).not.toHaveBeenCalled();
       expect(toastServiceSpy).toHaveBeenCalled();
-      expect(transolocoServiceSpy).toHaveBeenCalledWith('estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError');
-    })
+      expect(transolocoServiceSpy).toHaveBeenCalledWith(
+        'estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError'
+      );
+    });
 
     it('should call prepareContentForTakeoff with the selected item id and provider key when a search result item is defined and the current provider key is not Favorites', () => {
       const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
