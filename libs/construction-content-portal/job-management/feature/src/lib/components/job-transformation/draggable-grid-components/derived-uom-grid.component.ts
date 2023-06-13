@@ -58,7 +58,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
         </div>
       </dx-data-grid>
       <dx-popup id="moverequestPopup" [position]="'top'" [width]="360" [height]="'auto'" [maxHeight]="600"
-        [dragEnabled]="false" [showTitle]="true" [title]="t('moveRequest')" [visible]="moveRequestPopupFlag"
+        [dragEnabled]="false" [showTitle]="true" [title]="t('moveDerivedUOM')" [visible]="moveRequestPopupFlag"
         (onHiding)="onMoveRequestDialogClose()">
         <dx-scroll-view class="scroll-view">
           <div class="move-request">
@@ -79,7 +79,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
                 </div>
                 <div>
                   <dx-button id="moveRequestSubmitBtn" class="submit-btn" stylingMode="contained" type="default"
-                    text="{{t('submit')}}" (click)="onSubmitMoveRequest()" [disabled]="!selectedMoveTo">
+                    text="{{t('move')}}" (click)="onSubmitMoveRequest()" [disabled]="!selectedMoveTo">
                   </dx-button>
                 </div>
               </div>
