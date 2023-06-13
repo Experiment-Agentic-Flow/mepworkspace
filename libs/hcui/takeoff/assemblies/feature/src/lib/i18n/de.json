@@ -23,5 +23,9 @@
     "assemblyItemCountValidationRangeMessage": "Der Wert muss eine Zahl grösser oder gleich 0 sein",
     "toDeleteAnItemSelectARowFirst": "To delete an item, select a row first",
     "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"
+  },
+  "assemblyItemSearch": {
+    "title": "Element zur Baugruppe hinzufügen",
+    "add": "Hinzufügen"
   }
 }

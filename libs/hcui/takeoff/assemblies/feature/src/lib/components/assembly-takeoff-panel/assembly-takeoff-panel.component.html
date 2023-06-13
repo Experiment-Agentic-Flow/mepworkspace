@@ -15,7 +15,9 @@
       >
         <ng-template #sectionContents>
           <div class="assembly-items-container">
-            <mep-assembly-items></mep-assembly-items>
+            <mep-assembly-items
+            (addItemClicked)="onAddAssemblyItemClicked()"
+            ></mep-assembly-items>
           </div>
         </ng-template>
       </mep-accordion>
@@ -27,3 +29,8 @@
     <mep-takeoff-labor [showLaborQuantity]="false" [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"></mep-takeoff-labor>
   </div>
 </mep-takeoff-panel>
+
+<mep-takeoff-assembly-item-search
+    *ngIf="isAssemblyItemSearchVisible"
+    (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+  ></mep-takeoff-assembly-item-search>
