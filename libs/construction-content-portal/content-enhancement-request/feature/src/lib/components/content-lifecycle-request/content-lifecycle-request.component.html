@@ -1,5 +1,7 @@
- <div class="content-life-cycle-grid" *transloco="let t; read: translationBaseSelector">
-   <dx-data-grid 
+ <div class="content-life-cycle-container" *transloco="let t; read: translationBaseSelector">
+  <div class="content-life-cycle-border">
+    <div class="content-life-cycle-grid">
+      <dx-data-grid 
      id="contentLifeCycleGrid" 
      [dataSource]="contentLifeCycleRequestData"
      [remoteOperations]="false"
@@ -127,5 +129,7 @@
           </button>
         </div>
      </div>
-   </dx-data-grid>
- </div>
+      </dx-data-grid>
+    </div> 
+  </div>
+</div> 

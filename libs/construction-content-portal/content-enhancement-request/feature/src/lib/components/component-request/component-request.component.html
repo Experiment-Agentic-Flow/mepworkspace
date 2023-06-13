@@ -1,5 +1,7 @@
-<div class="component-request" *transloco="let t; read: translationBaseSelector">
-  <dx-data-grid
+<div class="component-request-container" *transloco="let t; read: translationBaseSelector">
+  <div class="component-request-border">
+    <div class="component-request">
+      <dx-data-grid
     id="componentReqGrid"
     [dataSource]="componentRequestDataSource"
     [remoteOperations]="false"
@@ -99,6 +101,7 @@
       </div>
     </div>
 
-  </dx-data-grid>
+      </dx-data-grid>
+    </div>
+  </div>
 </div>
-
