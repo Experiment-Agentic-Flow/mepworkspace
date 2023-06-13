@@ -7,6 +7,7 @@ import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
 import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
+import { deleteDimension } from './../+state/hvac-standards.actions';
 
 @Injectable({ providedIn: 'root' })
 export class HvacShopDataService {
@@ -354,6 +355,21 @@ export class HvacShopDataService {
       concatMap(pressureClass => {
         this.debugLogger('PressureClass edited:', pressureClass);
         return of(pressureClass);
+      })
+    );
+  }
+
+  deleteDimension(dimensionId: string): Observable<string> {
+    this.debugLogger('deleteDimension start', arguments);
+    //return this.httpClient.delete<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`);
+
+    this.dimensions = this.dimensions.filter(dimension => dimension.dimensionId !== dimensionId);
+
+    return of(dimensionId).pipe(
+      delay(1500),
+      concatMap(dimension => {
+        this.debugLogger('Dimension deleted:', dimension);
+        return of(dimension);
       })
     );
   }

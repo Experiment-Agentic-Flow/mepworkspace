@@ -67,7 +67,8 @@
   },
   "dimensions": {
     "loadDimensionsError": "Failed to load dimensions.",
-    "editDimensionError": "Failed to edit dimensions."
+    "editDimensionError": "Failed to edit dimension.",
+    "deleteDimensionError": "Failed to delete dimension."
   },
   "underConstruction" : {
     "title": "Site Under Construction",

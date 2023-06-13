@@ -22,7 +22,7 @@ import {
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ActivatedRoute, Navigation, NavigationExtras, Router } from '@angular/router';
@@ -748,7 +748,7 @@ describe('OrdersComponent', () => {
         requiredByDate: new Date(2022, 1, 1),
         projectName: 'projectName',
         number: 'PO13',
-        status: { value: OrderStatusEnum.Draft }
+        status: { value: OrderStatusEnum.Draft },
       } as OrderResponse);
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com', name: 'name' });
@@ -826,7 +826,7 @@ describe('OrdersComponent', () => {
         expect(busySpinner.mepSpinner).toBeTruthy();
       });
 
-      describe('Confirm Unsaved Changes', () =>{
+      describe('Confirm Unsaved Changes', () => {
         var orderLinesSubject;
         var dialogFacade;
         var validOrderLines;
@@ -838,10 +838,8 @@ describe('OrdersComponent', () => {
           ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
           ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
           dialogFacade = TestBed.inject(MepDialogService);
-        })
+        });
         it('should not display unsaved changes modal if no unsaved changes', () => {
-
-
           var dialogSpy = spyOn(dialogFacade, 'customDialog');
 
           initComponent();
@@ -856,8 +854,7 @@ describe('OrdersComponent', () => {
         });
 
         it('should display unsaved changes modal if unsaved changes and send order on true', () => {
-
-          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(true)});
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
           initComponent();
 
@@ -872,8 +869,7 @@ describe('OrdersComponent', () => {
         });
 
         it('should display unsaved changes modal if unsaved changes and not send order on false', () => {
-
-          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(false)});
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
           initComponent();
 
@@ -952,37 +948,37 @@ describe('OrdersComponent', () => {
         });
 
         //describe('Refresh Status Button', () => {
-          //it('should not be visible when order is not digital and status is not submitted', () => {
-          //  const ordersFacade = TestBed.inject(OrdersFacade);
-          //  ordersFacade.order$ = of({
-          //    id: '1',
-          //    isDigital: false,
-          //    status: { value: OrderStatusEnum.Draft },
-          //  } as OrderResponse);
-          //  initComponent();
+        //it('should not be visible when order is not digital and status is not submitted', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({
+        //    id: '1',
+        //    isDigital: false,
+        //    status: { value: OrderStatusEnum.Draft },
+        //  } as OrderResponse);
+        //  initComponent();
 
-          //  let emit: boolean;
-          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-          //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        //  let emit: boolean;
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-          //  expect(emit).toBeTruthy();
-          //});
+        //  expect(emit).toBeTruthy();
+        //});
 
-          //it('should be visible when order is digital and status is submitted', () => {
-          //  const ordersFacade = TestBed.inject(OrdersFacade);
-          //  ordersFacade.order$ = of({
-          //    id: '1',
-          //    isDigital: true,
-          //    status: { value: OrderStatusEnum.Submitted },
-          //  } as OrderResponse);
-          //  initComponent();
+        //it('should be visible when order is digital and status is submitted', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({
+        //    id: '1',
+        //    isDigital: true,
+        //    status: { value: OrderStatusEnum.Submitted },
+        //  } as OrderResponse);
+        //  initComponent();
 
-          //  let emit: boolean;
-          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-          //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        //  let emit: boolean;
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-          //  expect(emit).toBeFalsy();
-          //});
+        //  expect(emit).toBeFalsy();
+        //});
         //});
 
         describe('Confirm Order Button', () => {
@@ -1117,9 +1113,7 @@ describe('OrdersComponent', () => {
             ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Draft } } as any);
             ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
             ordersFacade.orderLines$ = of({
-              items: [
-                { id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 },
-              ]
+              items: [{ id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 }],
             } as Paginated<OrderLineResponse>);
 
             initComponent();
@@ -1146,9 +1140,7 @@ describe('OrdersComponent', () => {
             ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Draft } } as any);
             ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
             ordersFacade.orderLines$ = of({
-              items: [
-                { id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 },
-              ]
+              items: [{ id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 }],
             } as Paginated<OrderLineResponse>);
 
             initComponent();
@@ -1209,56 +1201,56 @@ describe('OrdersComponent', () => {
         });
 
         //describe('Refresh Status', () => {
-          //it('should be visible if the order has submitted status', () => {
-          //  const ordersFacade = TestBed.inject(OrdersFacade);
-          //  ordersFacade.order$ = of({
-          //    id: '1',
-          //    isDigital: true,
-          //    status: { value: OrderStatusEnum.Submitted },
-          //  } as OrderResponse);
-          //  initComponent();
+        //it('should be visible if the order has submitted status', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({
+        //    id: '1',
+        //    isDigital: true,
+        //    status: { value: OrderStatusEnum.Submitted },
+        //  } as OrderResponse);
+        //  initComponent();
 
-          //  let emit: boolean;
-          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-          //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        //  let emit: boolean;
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-          //  expect(emit).toBeFalsy();
-          //});
+        //  expect(emit).toBeFalsy();
+        //});
 
-          //[
-          //  { orderStatus: OrderStatusEnum.Declined },
-          //  { orderStatus: OrderStatusEnum.Draft },
-          //  { orderStatus: OrderStatusEnum.Ordered },
-          //  { orderStatus: OrderStatusEnum.ChangesPending },
-          //].forEach(({ orderStatus }) => {
-            //it('should not be visible if the order has not submitted status', () => {
-            //  const ordersFacade = TestBed.inject(OrdersFacade);
-            //  ordersFacade.order$ = of({ id: '1', isDigital: true, status: { value: orderStatus } } as OrderResponse);
-            //  initComponent();
+        //[
+        //  { orderStatus: OrderStatusEnum.Declined },
+        //  { orderStatus: OrderStatusEnum.Draft },
+        //  { orderStatus: OrderStatusEnum.Ordered },
+        //  { orderStatus: OrderStatusEnum.ChangesPending },
+        //].forEach(({ orderStatus }) => {
+        //it('should not be visible if the order has not submitted status', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({ id: '1', isDigital: true, status: { value: orderStatus } } as OrderResponse);
+        //  initComponent();
 
-            //  let emit: boolean;
-            //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-            //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        //  let emit: boolean;
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-            //  expect(emit).toBeTruthy();
-            //});
-          //});
+        //  expect(emit).toBeTruthy();
+        //});
+        //});
 
-          //it('should dispatch refresh status action if you click refresh status icon', () => {
-          //  const ordersFacade = TestBed.inject(OrdersFacade);
-          //  ordersFacade.order$ = of({
-          //    id: '1',
-          //    isDigital: true,
-          //    status: { value: OrderStatusEnum.Submitted },
-          //  } as OrderResponse);
-          //  spyOn(ordersFacade, 'refreshStatus');
-          //  initComponent();
+        //it('should dispatch refresh status action if you click refresh status icon', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({
+        //    id: '1',
+        //    isDigital: true,
+        //    status: { value: OrderStatusEnum.Submitted },
+        //  } as OrderResponse);
+        //  spyOn(ordersFacade, 'refreshStatus');
+        //  initComponent();
 
-          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-          //  resetStatusButton.itemClicked({});
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.itemClicked({});
 
-          //  expect(ordersFacade.refreshStatus).toHaveBeenCalled();
-          //});
+        //  expect(ordersFacade.refreshStatus).toHaveBeenCalled();
+        //});
         //});
 
         describe('Cancel Order', () => {
@@ -1803,10 +1795,8 @@ describe('OrdersComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order);
         ordersFacade.orderLines$ = of({
-          items: [
-            { id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 },
-          ]
-       } as Paginated<OrderLineResponse>);
+          items: [{ id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
+        } as Paginated<OrderLineResponse>);
 
         const fixture = TestBed.createComponent(OrdersComponent);
         component = fixture.componentInstance;
@@ -1824,9 +1814,7 @@ describe('OrdersComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [
-          { id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 },
-        ]
+        items: [{ id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrdersComponent);
@@ -1844,9 +1832,7 @@ describe('OrdersComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [
-          { id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 },
-        ]
+        items: [{ id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 }],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrdersComponent);
