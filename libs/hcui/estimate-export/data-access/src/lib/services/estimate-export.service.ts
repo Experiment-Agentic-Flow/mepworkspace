@@ -79,7 +79,7 @@ export class EstimateExportService {
             .then(() => {
               new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutStateReloaded, estimate);
               new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
-              new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, estimate);
+              new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, closeoutStateReloaded, estimate);
               
               return workbook.xlsx.writeBuffer();
             })
