@@ -47,9 +47,12 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
     return ToolbarOptions;
   }
 
-  // this will throw a TypeError if standard is not defined, which prevents the wrong graphic from being displayed
+  get hasStandard() {
+    return !!this.standard;
+  }
+
   get hasPressureClasses() {
-    return this.standard.pressureClasses?.length > 0;
+    return this.standard?.pressureClasses?.length > 0;
   }
 
   ngOnDestroy(): void {
