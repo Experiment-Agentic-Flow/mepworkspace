@@ -11,15 +11,15 @@ import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
-  MepDialogService,
+  MepDialogService
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   addOrRemoveReadOnlyCSS,
   MEPColumnOptions,
   MEPGridComponent,
-  MEPToolbarOptions,
+  MEPToolbarOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import {
@@ -30,31 +30,8 @@ import {
   OrderStatusEnum,
   Paginated,
   ProgressStatusEnum,
-  ResolutionEnum,
+  ResolutionEnum
 } from '@hcworkspace/sxui/orders/model';
-import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
-import { OrderItemsComponent } from './order-items.component';
-import {
-  OrderStatusEnum,
-  ResolutionEnum,
-  OrderLineResponse,
-  Paginated,
-  OrderResponse,
-  CivicAddress,
-  ErpSync,
-  ProgressStatusEnum,
-} from '@hcworkspace/sxui/orders/model';
-import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import {
-  defaultDialogOptions,
-  MEPDialogOptions,
-  MepDialogService,
-} from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { StateService } from '../../application-services/state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { StateService } from '../../application-services/state.service';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
