@@ -13,8 +13,7 @@ import {
 import {
   ActiveCanvasService,
   CanvasManager,
-  SaveWorkspaceCallbackData,
-  TOOLS,
+  SaveWorkspaceCallbackData
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -80,7 +79,7 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
-import { ToolsProvider } from '../../services/tools.provider';
+import { PatternSearchSource, ToolsProvider } from '../../services/tools.provider';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -169,8 +168,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawing = false;
+  isAutoRenameSelectDrawingsVisible = false;
   isAutoRenameDrawingEnabled: boolean;
-  selectedTakeoffTool: CanvasCommand;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -213,6 +212,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
+  @Input() isCanvasToolbarDisabled: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
 
   activeRun: any;
@@ -554,8 +554,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setDefaultAddersValue();
       });
 
-    this.activeCanvasService.activeToolName$.pipe(takeUntil(this.unsubscribe)).subscribe((activeCanvasToolName) => {
-      this.activeCanvasToolName = activeCanvasToolName;
+    this.activeCanvasService.activeTool$.pipe(
+      filter((activeCanvasTool) => !!activeCanvasTool),
+      takeUntil(this.unsubscribe)).subscribe((activeCanvasTool) => {
+      this.activeCanvasToolName = activeCanvasTool.name;
       if (
         this.activeCanvasToolName == 'connectedLine' &&
         this.adderElevationMode === 'Elevation' &&
@@ -713,26 +715,26 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   handleAutoCountSearchInProgressChange() {
-    this.activeCanvasService.activeToolName$
+    this.activeCanvasService.activeTool$
       .pipe(
         pairwise(),
         filter(
-          ([previousCanvasToolName, activeCanvasToolName]) =>
-            (previousCanvasToolName === TOOLS.patternSearch || activeCanvasToolName === TOOLS.patternSearch) &&
-            this.selectedTakeoffTool.id === this.toolsProvider.autoCount.id
+          ([previousCanvasTool, activeCanvasTool]) =>
+            previousCanvasTool?.source === PatternSearchSource.AutoCount ||
+            activeCanvasTool.source === PatternSearchSource.AutoCount
         ),
-        map(([_, activeCanvasToolName]) => activeCanvasToolName === TOOLS.patternSearch),
+        map(([_, activeCanvasTool]) => activeCanvasTool.source === PatternSearchSource.AutoCount),
         takeUntil(this.unsubscribe)
       )
-      .subscribe((isPatternSearchActive) => {
-        if (isPatternSearchActive) {
+      .subscribe((isAutoCountPatternSearchActive) => {
+        if (isAutoCountPatternSearchActive) {
           this.isAutoCountPanelOpen = false;
         }
 
         if (this.activeCanvasService.isSecondarySearchAreaInProgress) {
-          this.snackbarService.toggleAutoCountDrawSecondary(isPatternSearchActive);
+          this.snackbarService.toggleAutoCountDrawSecondary(isAutoCountPatternSearchActive);
         } else {
-          this.snackbarService.toggleAutoCountDraw(isPatternSearchActive);
+          this.snackbarService.toggleAutoCountDraw(isAutoCountPatternSearchActive);
         }
       });
   }
@@ -844,8 +846,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
-    this.selectedTakeoffTool = command;
-
     if (command.callback) {
       command.callback();
       return;
@@ -1476,6 +1476,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
   }
 
+  onDrawingAutoRenamePanelContinue(): void {
+    this.isAutoRenameSelectDrawingsVisible = true;
+  }
+
+  onDrawingAutoRenameCancelSelectionDialog(): void {
+    this.isAutoRenameSelectDrawingsVisible = false;
+  }
+
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
@@ -1494,8 +1502,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     const autoCountSearchTool = this.toolsProvider.autoCountSearch;
-    autoCountSearchTool.tool.source = PatternSearchSource.AutoCount;
-
     if (secondarySearchArea) {
       autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
     }
@@ -1884,9 +1890,4 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onShown() {
     this.isAutoCountSearchPopupShown = true;
   }
-  
-}
-
-export enum PatternSearchSource {
-  AutoCount,
 }
