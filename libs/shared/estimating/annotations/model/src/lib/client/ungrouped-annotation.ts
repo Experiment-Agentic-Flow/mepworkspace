@@ -5,6 +5,4 @@ export type UngroupedAnnotation<TAnnotation extends Annotation = Annotation> = T
   AnnotationGroupProps & {
     userName?: string;
     path?: any[];
-    /** TODO: is this required and used with UngroupedAnnotation or is this just something set at runtime only for fabric objects? */
-    selectable: boolean;
   };
