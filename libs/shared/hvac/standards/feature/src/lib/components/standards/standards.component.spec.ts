@@ -1068,13 +1068,15 @@ describe('StandardsComponent', () => {
     });
   });
 
-  describe('getDeleteItemTooltip', () => {
+  describe('tooltips', () => {
     let translocoService: TranslocoService;
     beforeEach(() => {
       translocoService = TestBed.inject(TranslocoService);
     });
+  describe('getDeleteItemTooltip', () => {
+   
 
-    it('deleteDisabledTooltip', () => {
+    it('should set the delete tooltipText$ to deleteDisabledTooltip if the delete button is disable', () => {
       spyOn(translocoService, 'translate');
       component.isDeleteDisabled$.next(true);
 
@@ -1083,7 +1085,7 @@ describe('StandardsComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
     });
 
-    it('deletePressueTooltip', () => {
+    it('should set the delete tooltipText$ to deletePressureTooltip if a pressure is selected', () => {
       spyOn(translocoService, 'translate');
       component.isPressureClassSelected$.next(true);
       component.isDeleteDisabled$.next(false);
@@ -1093,7 +1095,7 @@ describe('StandardsComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
     });
 
-    it('deleteStandardTooltip', () => {
+    it('should set the delete tooltipText$ to deleteStandardTooltip if a standard is selected', () => {
       spyOn(translocoService, 'translate');
       component.isPressureClassSelected$.next(false);
       component.isDeleteDisabled$.next(false);
@@ -1104,13 +1106,13 @@ describe('StandardsComponent', () => {
     });
   });
 
-  describe('getDeleteItemTooltip', () => {
+  describe('getEditItemTooltip', () => {
     let translocoService: TranslocoService;
     beforeEach(() => {
       translocoService = TestBed.inject(TranslocoService);
     });
 
-    it('editDisabledTooltip', () => {
+    it('should set the edit tooltipText$ to editDisabledTooltip if the edit button is disable', () => {
       spyOn(translocoService, 'translate');
       component.isEditDisabled$.next(true);
 
@@ -1119,7 +1121,7 @@ describe('StandardsComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editDisabledTooltip');
     });
 
-    it('editPressueTooltip', () => {
+    it('should set the edit tooltipText$ to editPressureTooltip if a pressure is selected', () => {
       spyOn(translocoService, 'translate');
       component.isPressureClassSelected$.next(true);
       component.isEditDisabled$.next(false);
@@ -1129,7 +1131,7 @@ describe('StandardsComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editPressureTooltip');
     });
 
-    it('editStandardTooltip', () => {
+    it('should set the edit tooltipText$ to editStandardTooltip if a standard is selected', () => {
       spyOn(translocoService, 'translate');
       component.isPressureClassSelected$.next(false);
       component.isEditDisabled$.next(false);
@@ -1146,7 +1148,7 @@ describe('StandardsComponent', () => {
       translocoService = TestBed.inject(TranslocoService);
     });
 
-    it('addTooltip', () => {
+    it('should set the add tooltipText$ to addTooltip', () => {
       spyOn(translocoService, 'translate');   
 
       component.ngOnInit();
@@ -1155,7 +1157,7 @@ describe('StandardsComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.addTooltip');
     });
   });
-
+});
   describe('ngOnDestroy', () => {
     it('should call hvacStandardsFacade.setSelectedStandard with undefined', () => {
       const standardId = 'standardId';
