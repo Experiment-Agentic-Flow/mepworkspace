@@ -1,4 +1,4 @@
-import { AnnotationGroupType } from '../types/annotation-group-type';
+import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { CommonCircleAnnotationProps } from './common-annotation-props';
 
 export type CircleAnnotation = CommonCircleAnnotationProps & {

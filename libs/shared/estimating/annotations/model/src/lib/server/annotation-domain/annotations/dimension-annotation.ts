@@ -1,5 +1,5 @@
-import { AnnotationGroupType } from '../types/annotation-group-type';
-import { AnnotationType } from '../types/annotation-type';
+import { AnnotationGroupType } from '../enums/annotation-group-type';
+import { AnnotationType } from '../enums/annotation-type';
 import { CommonAnnotationProps, CommonLineAnnotationProps } from './common-annotation-props';
 
 type CommonDimensionAnnotationProps = CommonAnnotationProps & {

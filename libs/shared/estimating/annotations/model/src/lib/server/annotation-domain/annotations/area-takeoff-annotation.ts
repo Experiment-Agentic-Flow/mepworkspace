@@ -1,4 +1,4 @@
-import { AnnotationGroupType } from '../types/annotation-group-type';
+import { AnnotationGroupType } from '../enums/annotation-group-type';
 import {
   CommonCountableAnnotationProps,
   CommonPolygonAnnotationProps,

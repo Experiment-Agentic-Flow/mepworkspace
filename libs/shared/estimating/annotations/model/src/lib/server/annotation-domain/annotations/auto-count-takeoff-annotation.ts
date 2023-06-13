@@ -1,5 +1,5 @@
-import { AnnotationGroupType } from '../types/annotation-group-type';
-import { CircleStyle } from '../types/circle-style';
+import { AnnotationGroupType } from '../enums/annotation-group-type';
+import { CircleStyle } from '../enums/circle-style';
 import {
   CommonCircleAnnotationProps,
   CommonCountableAnnotationProps,
