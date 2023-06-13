@@ -1,7 +1,15 @@
 @import 'trimbleThemes/theme.scss';
 
+.job-rework-container {
+  padding: 16px 16px 0px 16px;
+}
+
+.job-rework-border {
+  border: 1px solid #ddd;
+}
+
 #jobConfigRework {
-  max-height: calc(100vh - 248px) !important;
+  max-height: calc(100vh - 266px) !important;
   min-width: 100%;
 }
 

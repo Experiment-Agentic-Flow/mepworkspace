@@ -1,7 +1,15 @@
 @import 'trimbleThemes/theme.scss';
 
+.job-review-container {
+  padding: 16px 16px 0px 16px;
+}
+
+.job-review-border {
+  border: 1px solid #ddd;
+}
+
 #jobReviewPublish {
-  max-height: calc(100vh - 144px) !important;
+  max-height: calc(100vh - 162px) !important;
   min-width: 100%;
 }
 
