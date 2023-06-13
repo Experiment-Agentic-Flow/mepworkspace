@@ -4,7 +4,10 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
-  LengthTakeoffAnnotation
+  LengthTakeoffAnnotation,
+  ManualCountTakeoffAnnotation,
+  MultiDrawingLink,
+  PENDING_MULTI_DRAWING_LINK_ID
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from './annotation.object.info';
 
@@ -27,7 +30,7 @@ describe('AnnotationObjectInfo', () => {
     [
       { expected: true, groupType: AnnotationGroupType.areaTakeoff },
       { expected: true, groupType: AnnotationGroupType.lengthTakeoff },
-      { expected: true, groupType: AnnotationGroupType.countTakeoff },
+      { expected: true, groupType: AnnotationGroupType.manualCountTakeoff },
       { expected: true, groupType: AnnotationGroupType.autoCountTakeoff },
 
       { expected: false, groupType: null },
@@ -61,7 +64,7 @@ describe('AnnotationObjectInfo', () => {
   describe('isCountable', () => {
     [
       { expected: true, groupType: AnnotationGroupType.lengthTakeoff },
-      { expected: true, groupType: AnnotationGroupType.countTakeoff },
+      { expected: true, groupType: AnnotationGroupType.manualCountTakeoff },
       { expected: true, groupType: AnnotationGroupType.autoCountTakeoff },
 
       { expected: false, groupType: null },
@@ -114,7 +117,7 @@ describe('AnnotationObjectInfo', () => {
 
   describe('canBeLinkedWithEstimating()', () => {
     let obj: Annotation;
-    let nextTakeoffToolName: string;
+    let nextTakeoffToolName: AnnotationGroupType;
     beforeEach(() => {
       obj = {
         groupType: AnnotationGroupType.lengthTakeoff,
@@ -136,7 +139,7 @@ describe('AnnotationObjectInfo', () => {
 
     describe('if object is unlinked', () => {
       it('should return false if object is different type than next takeoff', () => {
-        nextTakeoffToolName = AnnotationGroupType.countTakeoff;
+        nextTakeoffToolName = AnnotationGroupType.manualCountTakeoff;
         obj.groupType = AnnotationGroupType.lengthTakeoff;
 
         const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
@@ -154,8 +157,8 @@ describe('AnnotationObjectInfo', () => {
       });
 
       it('should return true if object is "pointGroup" and next takeoff is "Count"', () => {
-        nextTakeoffToolName = AnnotationGroupType.countTakeoff;
-        obj.groupType = AnnotationGroupType.countTakeoff;
+        nextTakeoffToolName = AnnotationGroupType.manualCountTakeoff;
+        obj.groupType = AnnotationGroupType.manualCountTakeoff;
 
         const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
 
@@ -163,7 +166,7 @@ describe('AnnotationObjectInfo', () => {
       });
 
       it('should return true if object is "searchResults" and next takeoff is "Count"', () => {
-        nextTakeoffToolName = AnnotationGroupType.countTakeoff;
+        nextTakeoffToolName = AnnotationGroupType.manualCountTakeoff;
         obj.groupType = AnnotationGroupType.autoCountTakeoff;
 
         const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
@@ -225,7 +228,7 @@ describe('AnnotationObjectInfo', () => {
       { expected: true, groupType: AnnotationGroupType.freehandHighlighter },
       { expected: true, groupType: AnnotationGroupType.lineHighlighter },
       { expected: true, groupType: AnnotationGroupType.linkedView },
-      { expected: true, groupType: AnnotationGroupType.countTakeoff },
+      { expected: true, groupType: AnnotationGroupType.manualCountTakeoff },
       { expected: true, groupType: AnnotationGroupType.polygonWorkspace },
       { expected: true, groupType: AnnotationGroupType.rectangle },
       { expected: true, groupType: AnnotationGroupType.rectangularWorkspace },
@@ -248,7 +251,7 @@ describe('AnnotationObjectInfo', () => {
 
   describe('supportAddToRun()', () => {
     [
-      { expected: true, groupType: AnnotationGroupType.countTakeoff },
+      { expected: true, groupType: AnnotationGroupType.manualCountTakeoff },
       { expected: true, groupType: AnnotationGroupType.lengthTakeoff },
       { expected: true, groupType: AnnotationGroupType.autoCountTakeoff },
 
@@ -312,7 +315,7 @@ describe('AnnotationObjectInfo', () => {
 
     [
       { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, isIsometric: true },
-      { groupType: AnnotationGroupType.countTakeoff, type: AnnotationType.line, isIsometric: false },
+      { groupType: AnnotationGroupType.manualCountTakeoff, type: AnnotationType.line, isIsometric: false },
       { groupType: null, type: AnnotationType.line, isIsometric: false },
       { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, isIsometric: false },
       { groupType: AnnotationGroupType.lengthTakeoff, type: null, isIsometric: false },
@@ -579,7 +582,7 @@ describe('AnnotationObjectInfo', () => {
       const result = annotationObjectInfo.supportMerge([
         { groupType: AnnotationGroupType.autoCountTakeoff },
         { groupType: AnnotationGroupType.lengthTakeoff },
-        { groupType: AnnotationGroupType.countTakeoff },
+        { groupType: AnnotationGroupType.manualCountTakeoff },
       ]);
       expect(result).toEqual(true);
     });
@@ -614,24 +617,80 @@ describe('AnnotationObjectInfo', () => {
       const newGroups = [
         {
           id: '1',
-          annotations: [{ id: '11', groupType: AnnotationGroupType.countTakeoff, left: 100, top: 100 }],
+          annotations: [{ id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 }],
         },
         {
           id: '2',
           annotations: [{ id: '11', groupType: AnnotationGroupType.areaTakeoff, left: 200, top: 200 }],
         },
       ] as AnnotationGroup[];
-      const expected = [{ id: '11', groupType: AnnotationGroupType.countTakeoff, left: 100, top: 100 }] as Annotation[];
+      const expected = [
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 },
+      ] as ManualCountTakeoffAnnotation[];
       expect(annotationObjectInfo.getCountableAnnotationsForGroups(newGroups)).toEqual(expected);
     });
   });
 
-  // TODO: tests getValidMultiDrawingLink
+  describe('getValidMultiDrawingLink', () => {
+    it('should return the link if it is valid', () => {
+      const multiDrawingLink = {
+        linkRevisionId: 'test-linkRevisionId',
+      } as MultiDrawingLink;
+      const group = {
+        multiPageId: 'test-multiPageId',
+        annotations: [
+          {
+            multiDrawingLink,
+          },
+        ],
+      } as AnnotationGroup;
+
+      const result = annotationObjectInfo.getValidMultiDrawingLink(group);
+
+      expect(result).toBe(multiDrawingLink);
+    });
+
+    it('should return undefined if the link is pending', () => {
+      const multiDrawingLink = {
+        linkRevisionId: PENDING_MULTI_DRAWING_LINK_ID,
+      } as MultiDrawingLink;
+      const group = {
+        multiPageId: 'test-multiPageId',
+        annotations: [
+          {
+            multiDrawingLink,
+          },
+        ],
+      } as AnnotationGroup;
+
+      const result = annotationObjectInfo.getValidMultiDrawingLink(group);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined if multi page id is not set', () => {
+      const multiDrawingLink = {
+        linkRevisionId: 'test-linkRevisionId',
+      } as MultiDrawingLink;
+      const group = {
+        // multiPageId is not set
+        annotations: [
+          {
+            multiDrawingLink,
+          },
+        ],
+      } as AnnotationGroup;
+
+      const result = annotationObjectInfo.getValidMultiDrawingLink(group);
+
+      expect(result).toBeUndefined();
+    });
+  });
 
   describe('supportIncludeInCount', () => {
     [
       { expected: true, groupType: AnnotationGroupType.lengthTakeoff },
-      { expected: true, groupType: AnnotationGroupType.countTakeoff },
+      { expected: true, groupType: AnnotationGroupType.manualCountTakeoff },
       { expected: true, groupType: AnnotationGroupType.autoCountTakeoff },
 
       { expected: false, groupType: null },
@@ -676,13 +735,15 @@ describe('AnnotationObjectInfo', () => {
   });
 
   describe('canGroupBeLinkedWithEstimating()', () => {
-    [true, false].forEach((testcase) => {
+    [true, false].forEach((expectedResult) => {
       it('should call canBeLinkedWithEstimating()', () => {
-        const groupType = 'connectedLine';
-        const annotationGroup: AnnotationGroup = <any>{ annotations: [{ groupType: groupType }] };
-        spyOn(annotationObjectInfo, 'canBeLinkedWithEstimating').and.returnValue(testcase);
+        const groupType = AnnotationGroupType.lengthTakeoff;
+        const annotationGroup = { annotations: [{ groupType }] } as AnnotationGroup;
+        spyOn(annotationObjectInfo, 'canBeLinkedWithEstimating').and.returnValue(expectedResult);
+
         const result = annotationObjectInfo.canGroupBeLinkedWithEstimating(annotationGroup, groupType);
-        expect(result).toBe(testcase);
+
+        expect(result).toBe(expectedResult);
         expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledOnceWith(
           annotationGroup.annotations[0],
           groupType

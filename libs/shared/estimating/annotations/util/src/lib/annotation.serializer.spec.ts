@@ -316,7 +316,7 @@ describe('AnnotationSerializer', () => {
   describe('getAnnotationObjectsAsAnnotationGroup', () => {
     it(`should use a new annotation group when group does not exist`, () => {
       const mockObject = {
-        groupType: AnnotationGroupType.countTakeoff,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         groupId: 'a1',
         id: 'foo42',
         takeoffId: 'takeoffId',
