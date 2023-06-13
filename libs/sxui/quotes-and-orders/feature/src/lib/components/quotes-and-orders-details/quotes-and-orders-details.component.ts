@@ -6,7 +6,7 @@ import DataSource from 'devextreme/data/data_source';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import mockData from '../../assets/json/mockdata.json';
 import { QuoteAndOrder, QuoteAndOrderDetails } from '@hcworkspace/sxui/quotes-and-orders/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { filter, take } from 'rxjs/operators';
 
@@ -30,7 +30,7 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
   tax: number = 0;
   subTotal: number = 0;
   orderTotal: number = 0;
-  
+
   ngOnInit(): void {}
 
   constructor(
@@ -124,7 +124,7 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
         take(1)
       )
       .subscribe(() => {
-        const updatedMockData = JSON.parse(JSON.stringify(mockData.orderDetailsTableUpdatedMockData))
+        const updatedMockData = JSON.parse(JSON.stringify(mockData.orderDetailsTableUpdatedMockData));
         this.assignDatasource(updatedMockData);
       });
   }

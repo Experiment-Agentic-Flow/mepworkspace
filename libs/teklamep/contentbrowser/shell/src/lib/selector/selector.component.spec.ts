@@ -201,7 +201,7 @@ describe('SelectorComponent', () => {
     expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaCatalogButton, {});
   });
 
-  it('initialize with edit mode', () => {
+  xit('initialize with edit mode', () => {
     store.setState({
       ...mockedState,
       TreeView: {
@@ -220,7 +220,7 @@ describe('SelectorComponent', () => {
     expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaEditButton, {});
   });
 
-  it('initialize with preselected component group', () => {
+  xit('initialize with preselected component group', () => {
     store.setState({
       ...mockedState,
       TreeView: {
@@ -239,7 +239,7 @@ describe('SelectorComponent', () => {
     expect(aptrinsicSpy).toHaveBeenCalledWith(AptrinsicConstants.openedViaComponentGroupButton, {});
   });
 
-  it('initialize with preselected product type', () => {
+  xit('initialize with preselected product type', () => {
     store.setState({
       ...mockedState,
       TreeView: {

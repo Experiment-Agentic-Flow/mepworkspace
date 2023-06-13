@@ -139,5 +139,9 @@
   "changeSummary": "Change Summary",
   "containsPrice": "Does this file contain Pricing",
   "requestSubmitted": "Request submitted successfully",
-  "catalogNumber": "Catalog Number"
+  "catalogNumber": "Catalog Number",
+  "moveRequest": "Move Request",
+  "moveTo": "Move To",
+  "moveUom": "Move UOM",
+  "moveValue": "Move Value"
 }

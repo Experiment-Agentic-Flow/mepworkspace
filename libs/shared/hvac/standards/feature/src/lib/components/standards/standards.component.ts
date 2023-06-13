@@ -325,13 +325,14 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   setSelectedPressureClass(pressureClassId, override = false) {
-    if (!override && this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
-      // Same item selected, nothing to do
-      return;
-    }
-
-    if (this.pressureClasses) {
-      this.pressureClasses.selectedShape = Shape.Rectangular;
+    if(!override) {
+      if (this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
+        // Same item selected, nothing to do
+        return;
+      }
+      if (this.pressureClasses) {
+        this.pressureClasses.selectedShape = Shape.Rectangular;
+      }
     }
 
     const pressureClassStandard = this.standardsDataSource.find(standard =>
