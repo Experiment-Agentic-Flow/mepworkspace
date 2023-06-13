@@ -9,7 +9,7 @@ import * as HcuiApplicationSettingsActions from './application-settings.actions'
 import { ApplicationSettingsEffects, ApplicationSettingsService, RegionalSettingsService, ApplicationSettingsFacade, StateService } from '@hcworkspace/shared/application-settings/data-access';
 
 @Injectable()
-export class HcuiApplicationSettingsEffects extends ApplicationSettingsEffects {
+export class HcuiApplicationSettingsEffects {
   updateWbsForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiApplicationSettingsActions.saveApplicationWbsForest),
@@ -26,7 +26,11 @@ export class HcuiApplicationSettingsEffects extends ApplicationSettingsEffects {
       })
     )
   );
-  
+
+  protected handleError(operation, error) {
+    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+  }
+
   constructor(
     protected actions$: Actions,
     protected applicationSettingsService: ApplicationSettingsService,
@@ -36,6 +40,6 @@ export class HcuiApplicationSettingsEffects extends ApplicationSettingsEffects {
     protected regionalSettingsService: RegionalSettingsService,
     protected logsFacade: LogsFacade
   ) {
-    super(actions$, applicationSettingsService, toastService, translocoService, applicationSettingsFacade, regionalSettingsService, logsFacade)
+
   }
 }
