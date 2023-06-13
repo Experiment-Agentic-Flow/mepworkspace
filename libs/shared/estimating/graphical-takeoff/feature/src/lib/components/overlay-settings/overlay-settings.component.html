@@ -12,7 +12,7 @@
       </div>
     </div>
 
-    <div class="row">
+    <div id="colorAndTransparencyContainer" *ngIf="showColorAndTransparency" class="row">
       <div class="col-md-8">
           <label class="theme-input-label">{{ t('transparency') }}</label>
         <input
@@ -38,9 +38,9 @@
           [disabled]="entry.isDisabled"
           [cpPosition]="'bottom-left'"
           [cpPresetColors]="presetColors"
-          [colorPicker]="entry.color"
-          [value]="entry.color"
-          [style.background]="entry.color"
+          [colorPicker]="entry.isDisabled ? disabledColor : entry.color"
+          [value]="entry.isDisabled ? disabledColor : entry.color"
+          [style.background]="entry.isDisabled ? disabledColor : entry.color"
           (colorPickerChange)="onColorPickerChanged($event, ix)"
         />
       </div>

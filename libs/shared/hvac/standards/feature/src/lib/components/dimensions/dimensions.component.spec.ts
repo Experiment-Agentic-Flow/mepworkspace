@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -29,6 +30,10 @@ describe('DimensionsComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
+        {
+          provide: MepDialogService,
+          useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
+        },
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [DimensionsComponent, MepSpinnerDirectiveStub],
@@ -81,6 +86,17 @@ describe('DimensionsComponent', () => {
 
         expect(component.gridOptions.onContentReady).not.toBeNull();
         expect(component.onContentReady).toHaveBeenCalledWith(null);
+      });
+
+      it('should define gridOptions.onSelectionChanged', () => {
+        component.gridOptions.onSelectionChanged = null;
+        spyOn(component, 'onSelectionChanged');
+
+        component.ngOnInit();
+        component.gridOptions.onSelectionChanged(null);
+
+        expect(component.gridOptions.onSelectionChanged).not.toBeNull();
+        expect(component.onSelectionChanged).toHaveBeenCalledWith(null);
       });
     });
 
@@ -138,6 +154,125 @@ describe('DimensionsComponent', () => {
     });
   });
 
+  describe('gridToolbar', () => {
+    it('should call deleteDimension if the delete button is clicked', () => {
+      const deleteSpy = spyOn(component, 'deleteDimension');
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.itemClicked({} as any);
+
+      expect(deleteSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('deleteDimension', () => {
+    describe('afterClosed$ is true', () => {
+      const dimensionId = 'dimensionId1';
+      const dimensions = [{ dimensionId }, { dimensionId: 'dimensionId2' }] as Dimension[];
+
+      beforeEach(() => {
+        const dialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+        spyOn(component, 'setSelectedDimensionId');
+
+        component.selectedDimensionId = dimensionId;
+        component.gridOptions.dataSource = dimensions;
+        component.dimensions = dimensions;
+      });
+
+      it('should call hvacFacade.deleteDimension with the dimensionId', () => {
+        component.deleteDimension();
+
+        expect(hvacFacade.deleteDimension).toHaveBeenCalledTimes(1);
+        expect(hvacFacade.deleteDimension).toHaveBeenCalledWith(dimensionId);
+      });
+
+      it('should call setSelectedDimensionId with null', () => {
+        component.deleteDimension();
+
+        expect(component.setSelectedDimensionId).toHaveBeenCalledTimes(1);
+        expect(component.setSelectedDimensionId).toHaveBeenCalledWith(null);
+      });
+
+      it(`should immediately remove the dimension from the grid's dataSource`, () => {
+        component.deleteDimension();
+
+        expect(component.gridOptions.dataSource).not.toContain(dimensionId);
+      });
+    });
+
+    describe('afterClosed$ is false', () => {
+      beforeEach(() => {
+        const dialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      });
+
+      it('should not call hvacFacade.deleteDimension if afterClosed$ is false', () => {
+        component.deleteDimension();
+
+        expect(hvacFacade.deleteDimension).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('setSelectedDimensionId', () => {
+    it('should set selectedDimensionId to the provided dimensionId', () => {
+      const dimensionId = 'dimensionId';
+      component.selectedDimensionId = null;
+
+      component.setSelectedDimensionId(dimensionId);
+
+      expect(component.selectedDimensionId).toEqual(dimensionId);
+    });
+
+    it('should set selectedDimensionId to null if no dimensionId is provided', () => {
+      component.selectedDimensionId = 'dimensionId';
+
+      component.setSelectedDimensionId(null);
+
+      expect(component.selectedDimensionId).toBeNull();
+    });
+
+    it('should set toolbarItemDisabled$ to false if a dimensionId is provided', () => {
+      const dimensionId = 'dimensionId';
+      component.toolbarItemDisabled$.next(true);
+
+      component.setSelectedDimensionId(dimensionId);
+
+      expect(component.toolbarItemDisabled$.value).toEqual(false);
+    });
+
+    it('should set toolbarItemDisabled$ to true if no dimensionId is provided', () => {
+      component.toolbarItemDisabled$.next(false);
+
+      component.setSelectedDimensionId(null);
+
+      expect(component.toolbarItemDisabled$.value).toEqual(true);
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it(`should call setSelectedDimensionId with the selected row's dimensionId`, () => {
+      const setSpy = spyOn(component, 'setSelectedDimensionId');
+      const dimensionId = 'dimensionId';
+      const dimension = { dimensionId, dimension: 1, gauge: null, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' };
+      const event = { selectedRowsData: [dimension] };
+
+      component.onSelectionChanged(event);
+
+      expect(setSpy).toHaveBeenCalledWith(dimensionId);
+    });
+
+    it('should call setSelectedDimensionId with null if no row is selected', () => {
+      const setSpy = spyOn(component, 'setSelectedDimensionId');
+      const event = { selectedRowsData: [] };
+
+      component.onSelectionChanged(event);
+
+      expect(setSpy).toHaveBeenCalledWith(null);
+    });
+  });
+
   describe('onFocusedCellChanged', () => {
     it('should set focusedCell to the newly focused cell', () => {
       component.focusedCell = null;
@@ -155,7 +290,7 @@ describe('DimensionsComponent', () => {
       component.isSpinnerVisible$.next(true);
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassId = pressureClassId;
-      component.gridOptions.dataSource = [{pressureClassId}] as any;
+      component.gridOptions.dataSource = [{ pressureClassId }] as any;
       const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
       const focusSpy = spyOn(component, 'setFocusedCell');
 
@@ -179,7 +314,7 @@ describe('DimensionsComponent', () => {
       component.isSpinnerVisible$.next(true);
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassId = 'invalidId';
-      component.gridOptions.dataSource = [{pressureClassId}] as any;
+      component.gridOptions.dataSource = [{ pressureClassId }] as any;
       const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
 
       component.onContentReady(null);
@@ -191,7 +326,7 @@ describe('DimensionsComponent', () => {
   describe('onSaved', () => {
     it('should not do anything if there are no changes', () => {
       component.dimensions = [];
-      component.dimensionsGrid = {dxGrid: { instance: { getCellElement() { } } } } as any;
+      component.dimensionsGrid = { dxGrid: { instance: { getCellElement() { } } } } as any;
       const event = null;
       const findSpy = spyOn(component.dimensions, 'find');
 
@@ -205,7 +340,7 @@ describe('DimensionsComponent', () => {
       const gauge = 16;
       const event = { changes: [{ data: { gauges: gauge, dimensionId } }] };
       component.dimensions = [{ dimensionId, gauge: '10' }] as any;
-      component.dimensionsGrid = {dxGrid: { instance: { getCellElement() { } } } } as any;
+      component.dimensionsGrid = { dxGrid: { instance: { getCellElement() { } } } } as any;
 
       component.onSaved(event);
 

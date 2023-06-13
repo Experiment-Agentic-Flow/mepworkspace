@@ -1,4 +1,8 @@
 @import 'trimbleThemes/theme.scss';
+.contractors-container{
+  padding: 16px;
+  background-color: $col_white;
+}
 
 #contractorsListContainer {
   box-sizing: border-box;
@@ -225,6 +229,7 @@
 :host ::ng-deep #manageContractorsHeaderPanel {
   padding: 24px 32px;
   background-color: #f1f1f6;
+  border: 1px solid $col_gray_11;
 
   .header {
     font-style: normal;
@@ -239,10 +244,15 @@
     margin-right: 8px;
   }
 
-  .dx-button.download-btn .dx-icon {
-    float: right;
-    margin-left: 10px;
-    margin-right: 0px;
+  .dx-button.download-btn {
+    .dx-button-content{
+      display: block;
+    }
+    .dx-icon {
+      float: right;
+      margin-left: 10px;
+      margin-right: 0px;
+    }
   }
 
   .dx-field input {
