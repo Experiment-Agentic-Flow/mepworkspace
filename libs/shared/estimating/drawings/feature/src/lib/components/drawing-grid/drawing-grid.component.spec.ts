@@ -18,7 +18,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -125,18 +125,19 @@ describe('DrawingGridComponent', () => {
     fixture = undefined;
 
     drawingsFacade = MockService(DrawingsFacade, {
-      activeSort$: of(),
-      allDrawings$: of(),
-      allScales$: of(),
+      activeSort$: EMPTY,
+      allDrawings$: EMPTY,
+      allScales$: EMPTY,
       busy$: of(false),
-      convertingDrawings$: of(),
+      convertingDrawings$: EMPTY,
     });
 
     stateService = MockService(StateService, {
-      userId$: of(),
-      selectedEstimate$: of(),
-      accessToken$: of(),
-      enableOrganizeDrawings$: of(),
+      userId$: EMPTY,
+      selectedEstimate$: EMPTY,
+      accessToken$: EMPTY,
+      enableOrganizeDrawings$: EMPTY,
+      enableTrimbleConnectProjects$: EMPTY,
       updateAnnotationsScale() {},
       updateEstimateItemsScale() {},
       clearSession() {},
@@ -1313,8 +1314,9 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Upload button', () => {
-      it('should always show the button with upload drawing label when organize drawings feature is disabled', () => {
+      it('should show the "upload drawing" button when organize drawings feature is disabled and connect projects feature is enabled', () => {
         stateService.enableOrganizeDrawings$ = of(false);
+        stateService.enableTrimbleConnectProjects$ = of(true);
 
         createComponent();
 
@@ -1326,8 +1328,23 @@ describe('DrawingGridComponent', () => {
         expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.uploadDrawing');
       });
 
-      it('should always show the button with add drawings label when organize drawings feature is enabled', () => {
+      it('should show the "upload drawing" button when organize drawings feature is enabled and  connect projects feature is disabled', () => {
         stateService.enableOrganizeDrawings$ = of(true);
+        stateService.enableTrimbleConnectProjects$ = of(false);
+
+        createComponent();
+
+        const uploadButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'new-drawing-list-upload-button'
+        );
+
+        expect(uploadButton).toBeDefined();
+        expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.uploadDrawing');
+      });
+
+      it('should show the "add drawings" button when organize drawings feature and connect projects feature are enabled', () => {
+        stateService.enableOrganizeDrawings$ = of(true);
+        stateService.enableTrimbleConnectProjects$ = of(true);
 
         createComponent();
 
@@ -1341,6 +1358,7 @@ describe('DrawingGridComponent', () => {
 
       it('should trigger the Add Drawings modal when click button', () => {
         stateService.enableOrganizeDrawings$ = of(true);
+        stateService.enableTrimbleConnectProjects$ = of(true);
 
         createComponent();
 
