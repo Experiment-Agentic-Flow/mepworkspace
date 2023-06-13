@@ -127,6 +127,15 @@ describe('DimensionsComponent', () => {
         expect(component.gridOptions.dataSource).not.toBeNull();
       });
 
+      it('should set toolbarItemDisabled$ to true', () => {
+        hvacFacade.dimensions$ = of(dimensions);
+        component.toolbarItemDisabled$.next(false);
+
+        component.ngOnInit();
+
+        expect(component.toolbarItemDisabled$.value).toBeTruthy();
+      });
+
       it(`should set the dimension's gauge to a default if one is not present`, () => {
         hvacFacade.dimensions$ = of(dimensions);
 

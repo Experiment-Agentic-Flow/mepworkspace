@@ -55,6 +55,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((dimensions) => {
         if (dimensions) {
+          this.toolbarItemDisabled$.next(true);
           this.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = this.gauges;
 
           // TODO - add validation so there cannot be duplicate dimensions
