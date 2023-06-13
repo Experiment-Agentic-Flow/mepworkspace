@@ -228,47 +228,47 @@ describe('TakeoffPanelComponent', () => {
   });
 
   describe('activeTakeoff$', () => {
-    it('should reset form when initially setting up the component', () => {
+    it('should mark form as untouched when initially setting up the component', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
       const activeTakeoffdSubject = new BehaviorSubject({ id: '123' } as ActiveTakeoff);
       takeoffPanelFacade.activeTakeoff$ = activeTakeoffdSubject.asObservable();
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffPanelForm, 'reset');
+      spyOn(component.takeoffPanelForm, 'markAsUntouched');
       fixture.detectChanges();
 
-      expect(component.takeoffPanelForm.reset).toHaveBeenCalledTimes(1);
+      expect(component.takeoffPanelForm.markAsUntouched).toHaveBeenCalledTimes(1);
     });
 
-    it('should reset form when active takeoff Id is changed', () => {
+    it('should mark form as untouched when active takeoff Id is changed', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
       const activeTakeoffdSubject = new BehaviorSubject({ id: '123' } as ActiveTakeoff);
       takeoffPanelFacade.activeTakeoff$ = activeTakeoffdSubject.asObservable();
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffPanelForm, 'reset');
+      spyOn(component.takeoffPanelForm, 'markAsUntouched');
       fixture.detectChanges();
 
       activeTakeoffdSubject.next({ id: '456' } as ActiveTakeoff);
 
-      expect(component.takeoffPanelForm.reset).toHaveBeenCalledTimes(2);
+      expect(component.takeoffPanelForm.markAsUntouched).toHaveBeenCalledTimes(2);
     });
 
-    it('should NOT reset form when active takeoff Id is identical', () => {
+    it('should NOT mark form as untouched when active takeoff Id is identical', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
       const activeTakeoffdSubject = new BehaviorSubject({ id: '123' } as ActiveTakeoff);
       takeoffPanelFacade.activeTakeoff$ = activeTakeoffdSubject.asObservable();
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffPanelForm, 'reset');
+      spyOn(component.takeoffPanelForm, 'markAsUntouched');
       fixture.detectChanges();
 
       activeTakeoffdSubject.next({ id: '123' } as ActiveTakeoff);
 
-      expect(component.takeoffPanelForm.reset).toHaveBeenCalledTimes(1);
+      expect(component.takeoffPanelForm.markAsUntouched).toHaveBeenCalledTimes(1);
     });
   });
 });
