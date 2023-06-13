@@ -23,6 +23,10 @@ import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
+import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({ template: '', selector: 'mep-content-search' })
@@ -43,6 +47,14 @@ describe('TakeoffReplaceItemComponent', () => {
         },
       ]),
       contentProviders$: of([
+        <ContentProvider>{
+          providerKey: Catalog.BuildingData,
+          contentSearchConfig: { providerKey: Catalog.BuildingData },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.ItemLibrary,
+          contentSearchConfig: { providerKey: Catalog.ItemLibrary },
+        },
         <ContentProvider>{
           providerKey: Catalog.BuildingData,
           contentSearchConfig: { providerKey: Catalog.BuildingData },

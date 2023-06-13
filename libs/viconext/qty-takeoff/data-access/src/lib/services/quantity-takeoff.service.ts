@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { QuantityTakeoffConfig } from '../config/quantity-takeoff.config';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { tap, take } from 'rxjs/operators';
@@ -69,9 +69,13 @@ export class QuantityTakeoffService {
   }
 
   addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<QuantityTakeoffItem> {
-    return this.httpClient.post<QuantityTakeoffItem>(`${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`, takeoffItem , {headers: this.getHeaders()});
+    return this.httpClient.post<QuantityTakeoffItem>(
+      `${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`,
+      takeoffItem,
+      { headers: this.getHeaders() }
+    );
   }
-  
+
   getItemTypes(): { id: string; name: QuantityTakeoffItemType }[] {
     let itemTypeValues = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     return itemTypeValues
@@ -91,12 +95,11 @@ export class QuantityTakeoffService {
     this.mepToastService.error(error.message);
   }
 
-  private getHeaders(): HttpHeaders{
+  private getHeaders(): HttpHeaders {
     let header: HttpHeaders;
     this.stateService.accessToken$
-          .pipe(take(1)).subscribe(
-            (token) => (header = new HttpHeaders({ Authorization: `Bearer ${token}` })),
-          );
+      .pipe(take(1))
+      .subscribe((token) => (header = new HttpHeaders({ Authorization: `Bearer ${token}` })));
 
     return header;
   }
