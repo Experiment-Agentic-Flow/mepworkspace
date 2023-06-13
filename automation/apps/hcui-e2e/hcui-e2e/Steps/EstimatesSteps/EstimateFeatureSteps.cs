@@ -66,10 +66,9 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimatesPage.IsEstimatesPageVisible();
       _estimatesPage.IsCreateEstimateButtonDisplayed();
       bool value = _estimatesPage.IsEstimateDisplayedInGrid(createEstimateName);
-      //_waitHelper.PowerNap("large");
-      _estimatesPage.IsCreateEstimateButtonIsVisible();
-      _estimatesPage.IsDeleteEstimateButtonIsVisible();
-      _estimatesPage.IsEditEstimateButtonIsVisible();
+      _estimatesPage.IsCreateEstimateButtonVisible();
+      _estimatesPage.IsDeleteEstimateButtonVisible();
+      _estimatesPage.IsEditEstimateButtonVisible();
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
@@ -136,10 +135,9 @@ namespace hcui_e2e.Steps.EstimatesSteps
     {
       _estimatesPage.IsEstimatesPageVisible();
       bool value = _estimatesPage.IsEstimateDisplayedInGrid(editEstimateName);
-      //_waitHelper.PowerNap("large");
-      _estimatesPage.IsCreateEstimateButtonIsVisible();
-      _estimatesPage.IsDeleteEstimateButtonIsVisible();
-      _estimatesPage.IsEditEstimateButtonIsVisible();
+      _estimatesPage.IsCreateEstimateButtonVisible();
+      _estimatesPage.IsDeleteEstimateButtonVisible();
+      _estimatesPage.IsEditEstimateButtonVisible();
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
@@ -157,9 +155,9 @@ namespace hcui_e2e.Steps.EstimatesSteps
     {
       _estimatesPage.IsEstimatesPageVisible();
       bool value = _estimatesPage.IsEstimateDisplayedInGrid(createEstimateName);
-      _estimatesPage.IsCreateEstimateButtonIsVisible();
-      _estimatesPage.IsDeleteEstimateButtonIsVisible();
-      _estimatesPage.IsEditEstimateButtonIsVisible();
+      _estimatesPage.IsCreateEstimateButtonVisible();
+      _estimatesPage.IsDeleteEstimateButtonVisible();
+      _estimatesPage.IsEditEstimateButtonVisible();
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }
