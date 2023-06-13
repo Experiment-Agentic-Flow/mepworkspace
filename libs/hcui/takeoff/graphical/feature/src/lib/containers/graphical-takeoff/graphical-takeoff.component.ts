@@ -85,6 +85,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   annotationGroups: AnnotationGroup[];
   isAutoFittingsToggled: boolean;
   isAnnotationDetailsPanelOpen = true;
+  isCanvasToolbarDisabled = false;
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
@@ -566,6 +567,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
     this.drawingSnackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
     this.isAnnotationDetailsPanelOpen = linkSnackBarDetails.isAnnotationDetailsPanelVisible;
+    this.isCanvasToolbarDisabled = linkSnackBarDetails.isOpen;
 
     if(linkSnackBarDetails.isOpen) {
       this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem);
@@ -598,6 +600,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasManager.resetAllAnnotationsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.isAnnotationDetailsPanelOpen = true;
+    this.isCanvasToolbarDisabled = false;
 
     this.openBottomPanel();
     this.isBottomPanelOpen$.next(false);

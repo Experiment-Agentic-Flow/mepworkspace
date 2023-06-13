@@ -1,4 +1,4 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import {
   CanvasCommand,
   CanvasTool,
@@ -39,7 +39,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
@@ -76,6 +76,7 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
+import { DecorationSpecialTypes } from './models/decoration-special-types';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -469,6 +470,24 @@ describe('CanvasManager', () => {
 
       expect(activeCanvasService.setInitializedCanvasManager).toHaveBeenCalled();
     });
+
+    it('should set font size for line length decoration annotations', fakeAsync(() => {
+      const zoomSubject = new BehaviorSubject(1);
+      const zoom$ = zoomSubject.asObservable();
+      ActiveCanvas.zoom$ = zoom$;
+
+      canvasManager.init(initOptions);
+
+      const annotations: fabric.Object[] = [{ specialType: DecorationSpecialTypes.lengthDecoration } as any as fabric.Object];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+
+      zoomSubject.next(2);
+
+      tick(201);
+
+      expect(utilities.setFontSizeForLengthDecorations).toHaveBeenCalledOnceWith(annotations, 2);
+    }));
   });
 
   describe('loadedDrawingId$', () => {
