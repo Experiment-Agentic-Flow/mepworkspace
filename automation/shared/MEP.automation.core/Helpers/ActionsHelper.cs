@@ -520,7 +520,8 @@ namespace MEP.automation.core.Helpers
       var fileName = $"{folder}{separator}{filename}";
       var absolutePath = Path.GetFullPath(fileName);
       var element = _waitHelper.WaitUntilElementExists(locator, maxWaitMs);
-      element.SendKeys("testdata/EasternOrder_SX2264.xlsx");
+      //element.SendKeys("testdata/EasternOrder_SX2264.xlsx");
+      element.SendKeys(absolutePath);
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
