@@ -1,4 +1,5 @@
-import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import * as stylesActions from './styles.actions';
 import { initialState, reducer, StylesState } from './styles.reducer';
 
@@ -9,7 +10,7 @@ describe('styles Reducer', () => {
     {
       id: 'some-id',
       name: 'some-name',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       linePattern: LinePatternType.Solid,
       pointSize: 3,
       strokeWidth: 3,
@@ -25,7 +26,7 @@ describe('styles Reducer', () => {
   const DEFAULT_COMPANY_STYLE_MOCK: Style = {
     id: 'default',
     name: 'Default',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     linePattern: LinePatternType.Solid,
     pointSize: 3,
     strokeWidth: 3,
@@ -41,7 +42,7 @@ describe('styles Reducer', () => {
   const COMPANY_STYLE_WITH_DEFAULT_NAME_MOCK: Style = {
     id: 'some-id',
     name: 'Default',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     linePattern: LinePatternType.Solid,
     pointSize: 3,
     strokeWidth: 3,
@@ -179,7 +180,7 @@ describe('styles Reducer', () => {
       id: 'some-id',
       jobId: 'job-id',
       name: 'some-name',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       linePattern: LinePatternType.Solid,
       pointSize: 3,
       strokeWidth: 3,
@@ -196,7 +197,7 @@ describe('styles Reducer', () => {
     id: 'default',
     jobId: 'default',
     name: 'Default',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     linePattern: LinePatternType.Solid,
     pointSize: 3,
     strokeWidth: 3,
@@ -213,7 +214,7 @@ describe('styles Reducer', () => {
     id: 'some-id',
     jobId: 'job-id',
     name: 'Default',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     linePattern: LinePatternType.Solid,
     pointSize: 3,
     strokeWidth: 3,
@@ -446,7 +447,7 @@ describe('styles Reducer', () => {
             id: 'some-id',
             jobId: null,
             name: 'Default',
-            pointStyle: CIRCLE_STYLES.circle,
+            pointStyle: CircleStyle.circle,
             linePattern: LinePatternType.Solid,
             pointSize: 3,
             strokeWidth: 3,
@@ -463,7 +464,7 @@ describe('styles Reducer', () => {
             id: 'some-id',
             jobId: null,
             name: 'Default',
-            pointStyle: CIRCLE_STYLES.circle,
+            pointStyle: CircleStyle.circle,
             linePattern: LinePatternType.Solid,
             pointSize: 3,
             strokeWidth: 3,
@@ -529,7 +530,7 @@ describe('styles Reducer', () => {
             id: 'some-id',
             jobId: 'job-id',
             name: 'Default',
-            pointStyle: CIRCLE_STYLES.circle,
+            pointStyle: CircleStyle.circle,
             linePattern: LinePatternType.Solid,
             pointSize: 3,
             strokeWidth: 3,
@@ -546,7 +547,7 @@ describe('styles Reducer', () => {
             id: 'some-id',
             jobId: 'job-id',
             name: 'Default',
-            pointStyle: CIRCLE_STYLES.circle,
+            pointStyle: CircleStyle.circle,
             linePattern: LinePatternType.Solid,
             pointSize: 3,
             strokeWidth: 3,
