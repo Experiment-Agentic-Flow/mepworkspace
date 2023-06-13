@@ -90,8 +90,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-  ##############################################
-
 Scenario: Replace Count based Trade Service item with Count based Trade Service item
   Given the estimator for <regionIndustry> has logged in
   When the estimator creates and commits a count based trade service item
