@@ -164,7 +164,6 @@ describe('DrawingCompareSidePanelComponent', () => {
       ]);
       expect(component.activeDrawing).toEqual(<any>{ id: '5678' });
       expect(component.savedOverlaysComponent.deselectAll).toHaveBeenCalled();
-      expect(component.setCurrentOverlay).toHaveBeenCalledWith(null);
     });
 
     
@@ -554,7 +553,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       const component = fixture.componentInstance;
       component.selectedItem = null;
 
-      component.onSelectedItemChanged({id: "12345"});
+      component.onSelectedItemChanged({id: "12345"} as DrawingOverlay);
 
       expect(component.selectedItem).toEqual(<any>{id: "12345"});
     });

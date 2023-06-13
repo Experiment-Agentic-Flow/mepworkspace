@@ -59,9 +59,11 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
-        this.setCurrentOverlay(null);
+    	  if ( ! this.currentOverlay)
+            this.savedOverlaysComponent?.deselectAll();
+
         this.activeDrawing = selectedDrawing;
-        this.savedOverlaysComponent?.deselectAll();
+        
         this.overlaysForDrawing = savedOverlays.filter(
           (overlay) =>
             overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
@@ -79,7 +81,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.compareDrawingClicked.emit();
   }
 
-  onSelectedItemChanged(item){
+  onSelectedItemChanged(item: DrawingOverlay){
     this.selectedItem = item;
   }
 

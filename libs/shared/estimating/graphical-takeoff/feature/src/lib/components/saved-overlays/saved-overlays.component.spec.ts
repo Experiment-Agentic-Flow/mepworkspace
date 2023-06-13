@@ -1,4 +1,4 @@
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -11,6 +11,7 @@ import { Subject } from 'rxjs';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-overlay-popup.component';
 import { SavedOverlaysComponent } from './saved-overlays.component';
+import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 
 describe('SavedOverlaysComponent', () => {
   let component: SavedOverlaysComponent;
@@ -51,26 +52,81 @@ describe('SavedOverlaysComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnChanges', () => {
+    it('should respond to ngOnChanges', () => {
+      const changes = { } as SimpleChanges;
+      const nameof = <T>(name: keyof T) => name as string;
+      const fieldName = nameof<SavedOverlaysComponent>("overlaysForDrawing");
+      const change1 = { } as SimpleChange;
+      spyOn(component, 'resetActiveOverlay');
+
+      component.ngOnChanges(changes);
+      expect(component.resetActiveOverlay).not.toHaveBeenCalled();
+
+      change1.firstChange = true; 
+      changes[fieldName] = change1;
+      component.ngOnChanges(changes);
+      expect(component.resetActiveOverlay).not.toHaveBeenCalled();
+
+      change1.firstChange = false; 
+      changes[fieldName] = change1;
+      change1.currentValue = [];
+      change1.previousValue = [];
+      component.ngOnChanges(changes);
+      expect(component.resetActiveOverlay).not.toHaveBeenCalled();
+
+      change1.firstChange = false; 
+      changes[fieldName] = change1;
+      change1.currentValue = undefined;
+      change1.previousValue = [];
+      component.ngOnChanges(changes);
+      expect(component.resetActiveOverlay).not.toHaveBeenCalled();
+      
+      change1.firstChange = false; 
+      changes[fieldName] = change1;
+      change1.currentValue = [];
+      change1.previousValue = undefined;
+      component.ngOnChanges(changes);
+      expect(component.resetActiveOverlay).not.toHaveBeenCalled();
+
+      component.setCurrentOverlayToggleState = (state: boolean) => {};
+      component.getCurrentOverlayToggleState = () => { return false };
+      change1.currentValue = [{id: "1"}];
+      change1.previousValue = [{id: "2"}];
+      component.ngOnChanges(changes);
+      expect(component.resetActiveOverlay).toHaveBeenCalled();
+
+    });
+  });
+
   describe('onSelectionChanged', () => {
     it('should not change the selected row when the toggle is changed and not emit selectedItemChanged', () => {
       component.toggleInProgress = true;
-      component.selectedItem = { name: 'Test 1', useAsBackground: false };
-      component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
+      component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
+      component.selectedKeys = [{ name: 'Test 2' } as DrawingOverlay];
       spyOn(component.selectedItemChanged,"emit");
 
-      component.onSelectionChanged({ name: 'Test 3', useAsBackground: false });
+      const event = {
+        addedItems: [{ name: 'Test 3' } as DrawingOverlay],
+        removedItems: [],
+      };      
+      component.onSelectionChanged(event);
 
-      expect(component.selectedKeys).toEqual([{ name: 'Test 1', useAsBackground: false }]);
+      expect(component.selectedKeys).toEqual([{ name: 'Test 1' } as DrawingOverlay]);
       expect(component.selectedItemChanged.emit).not.toHaveBeenCalled();
     });
 
     it('should not select the row when the toggle is changed on that row and not emit selectedItemChanged', () => {
       component.toggleInProgress = true;
       component.selectedItem = undefined;
-      component.selectedKeys = [{ name: 'Test 1', useAsBackground: false }];
+      component.selectedKeys = [{ name: 'Test 1' } as DrawingOverlay];
       spyOn(component.selectedItemChanged,"emit");
 
-      component.onSelectionChanged({ name: 'Test 3', useAsBackground: false });
+      const event = {
+        addedItems: [{ name: 'Test 3' } as DrawingOverlay],
+        removedItems: [],
+      };        
+      component.onSelectionChanged(event);
 
       expect(component.selectedKeys).toEqual([]);
       expect(component.selectedItemChanged.emit).not.toHaveBeenCalled();
@@ -78,24 +134,24 @@ describe('SavedOverlaysComponent', () => {
 
     it('should set the selected item to the row that was selected if clicked anywhere but the toggle button and emit selectedItemChanged', () => {
       component.toggleInProgress = false;
-      component.selectedItem = { name: 'Test 1', useAsBackground: false };
-      component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
+      component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
+      component.selectedKeys = [{ name: 'Test 2' } as DrawingOverlay];
       const event = {
-        addedItems: [{ name: 'Test 3', useAsBackground: false }],
+        addedItems: [{ name: 'Test 3' } as DrawingOverlay],
         removedItems: [],
       };
       spyOn(component.selectedItemChanged,"emit");
 
       component.onSelectionChanged(event);
 
-      expect(component.selectedKeys).toEqual([{ name: 'Test 3', useAsBackground: false }]);
-      expect(component.selectedItem).toEqual({ name: 'Test 3', useAsBackground: false });
-      expect(component.selectedItemChanged.emit).toHaveBeenCalledWith({ name: 'Test 3', useAsBackground: false });
+      expect(component.selectedKeys).toEqual([{ name: 'Test 3' } as DrawingOverlay]);
+      expect(component.selectedItem).toEqual({ name: 'Test 3' } as DrawingOverlay);
+      expect(component.selectedItemChanged.emit).toHaveBeenCalledWith({ name: 'Test 3' } as DrawingOverlay);
     });
 
     it('should set the selected item to nothing if the row is unselected in the list and emit selectedItemChanged', () => {
       component.toggleInProgress = false;
-      component.selectedItem = { name: 'Test 1', useAsBackground: false };
+      component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
       component.selectedKeys = [];
       const event = {
         addedItems: [],
@@ -112,20 +168,20 @@ describe('SavedOverlaysComponent', () => {
 
     it('should change the selected item if a different row is selected if clicked anywhere but the toggle button and emit selectedItemChanged', () => {
       component.toggleInProgress = false;
-      component.selectedItem = { name: 'Test 1', useAsBackground: false };
+      component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
       component.selectedKeys = [
-        { name: 'Test 1', useAsBackground: false },
-        { name: 'Test 3', useAsBackground: false },
+        { name: 'Test 1' } as DrawingOverlay,
+        { name: 'Test 3' } as DrawingOverlay,
       ];
       const event = {
-        addedItems: [{ name: 'Test 2', useAsBackground: false }],
-        removedItems: [{ name: 'Test 1', useAsBackground: false }],
+        addedItems: [{ name: 'Test 2' } as DrawingOverlay],
+        removedItems: [{ name: 'Test 1' } as DrawingOverlay],
       };
 
       component.onSelectionChanged(event);
 
-      expect(component.selectedItem).toEqual({ name: 'Test 2', useAsBackground: false });
-      expect(component.selectedKeys).toEqual([{ name: 'Test 2', useAsBackground: false }]);
+      expect(component.selectedItem).toEqual({ name: 'Test 2' } as DrawingOverlay);
+      expect(component.selectedKeys).toEqual([{ name: 'Test 2' } as DrawingOverlay]);
     });
   });
 
@@ -266,8 +322,8 @@ describe('SavedOverlaysComponent', () => {
 
   describe('deselectAll', () => {
     it('should reset the list so no item is toggled and the current overlay is hidden', () => {
-      component.selectedItem = { name: 'Test 1', useAsBackground: false };
-      component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
+      component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
+      component.selectedKeys = [{ name: 'Test 2' } as DrawingOverlay];
       let toggleValue = true;
       let toggleProperty = "";
       component.currentOverlayToggleComponent = {
