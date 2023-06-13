@@ -69,12 +69,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
+  isBottomPanelOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
   private takeoffAddItemPanelApi;
   private splitSizeStorageKey: string;
-  isSpinnerVisible: boolean;
+  isSpinnerVisible = new BehaviorSubject<boolean>(false);
+  isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   isAutomaticFittings: boolean;
@@ -82,6 +84,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   annotationGroups: AnnotationGroup[];
   isAutoFittingsToggled: boolean;
   isAnnotationDetailsPanelOpen = true;
+  isCanvasToolbarDisabled = false;
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
@@ -246,12 +249,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
       });
 
-    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$])
+      combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$, this.stateService.linkErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully]) => featureLinkUnlinkAnnotation && isLinkedSuccessfully
-        )
+          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully, linkErrorInformation]) =>
+            featureLinkUnlinkAnnotation && (isLinkedSuccessfully || linkErrorInformation != null))
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
@@ -563,9 +566,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
     this.drawingSnackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
     this.isAnnotationDetailsPanelOpen = linkSnackBarDetails.isAnnotationDetailsPanelVisible;
-    linkSnackBarDetails.isOpen
-      ? this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem)
-      : this.canvasManager.resetAllAnnotationsSelectionBehavior();
+    this.isCanvasToolbarDisabled = linkSnackBarDetails.isOpen;
+
+    if(linkSnackBarDetails.isOpen) {
+      this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem);
+
+      this.closeBottomPanel();
+      this.isBottomPanelOpen$.next(true);
+    } else {
+      this.canvasManager.resetAllAnnotationsSelectionBehavior();
+
+      this.openBottomPanel();
+      this.isBottomPanelOpen$.next(false);
+    }
   }
 
   onAnnotationLinkBtnClicked() {
@@ -586,6 +599,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasManager.resetAllAnnotationsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.isAnnotationDetailsPanelOpen = true;
+    this.isCanvasToolbarDisabled = false;
+
+    this.openBottomPanel();
+    this.isBottomPanelOpen$.next(false);
   }
 
   onTakeoffPanelOpenChange(isOpen) {
@@ -708,6 +725,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       case TakeoffBottomPanelType.CustomItem:
         this.activeToolbarItem = ToolbarOptions.CustomItem;
         break;
+      case TakeoffBottomPanelType.AuditTrail:
+        this.activeToolbarItem = ToolbarOptions.AuditTrail;
+        break;
     }
   }
 
@@ -791,7 +811,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onToggleSpinner(value: boolean) {
-    this.isSpinnerVisible = value;
+    this.isSpinnerVisible.next(value);
   }
 
   disableAllTakeoffSelection(lineItem: EstimateLineItem) {

@@ -6,6 +6,8 @@ import { DimensionsGridConfig } from './configuration/dimensions-grid-config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Dimension, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { DimensionsGridColumnDefinition } from './configuration/dimensions-grid-column-definition';
+import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-hvac-standards-dimensions',
@@ -17,21 +19,25 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   @ViewChild('mepGrid') dimensionsGrid: MEPGridComponent;
   @Input() shape: string;
   private readonly unsubscribe$ = new Subject();
+  toolbarItemDisabled$ = new BehaviorSubject(true);
   gridOptions: MEPGridOptions;
   isSpinnerVisible$ = new BehaviorSubject(false);
   selectedPressureClassId: string;
+  selectedDimensionId: string;
   dimensions: Dimension[];
   focusedCell: { row: number, column: number };
   gauges = Array(41).fill(0).map((_, i) => (i)); // used to get gauges for 0..40
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
-    private readonly gridConfig: DimensionsGridConfig
+    private readonly gridConfig: DimensionsGridConfig,
+    private readonly dialogService: MepDialogService
   ) {
   }
 
   ngOnInit(): void {
     this.selectedPressureClassId = null;
+    this.selectedDimensionId = null;
     this.setupGridOptions();
 
     this.hvacStandardsFacade.selectedPressureClassId$
@@ -81,6 +87,49 @@ export class DimensionsComponent implements OnInit, OnDestroy {
     this.gridOptions.onSaved = (event) => this.onSaved(event);
     this.gridOptions.onContentReady = (event) => this.onContentReady(event);
     this.gridOptions.onFocusedCellChanged = (event) => this.onFocusedCellChanged(event);
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.toolbarItemDisabled$,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteDimension();
+        },
+      },
+    ];
+  }
+
+  deleteDimension() {
+    const deleteDialog = this.dialogService.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.dimensionId !== this.selectedDimensionId);
+        this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
+        this.setSelectedDimensionId(null);
+      }
+    });
+  }
+
+  setSelectedDimensionId(dimensionId) {
+    if(!dimensionId) {
+      this.selectedDimensionId = null;
+      this.toolbarItemDisabled$.next(true);
+    }
+    else {
+      this.selectedDimensionId = dimensionId;
+      this.toolbarItemDisabled$.next(false);
+    }
+  }
+
+  onSelectionChanged(event): void {
+    if (event.selectedRowsData.length > 0) {
+      this.setSelectedDimensionId(event.selectedRowsData[0].dimensionId);
+    }
+    else {
+      this.setSelectedDimensionId(null);
+    }
   }
 
   onFocusedCellChanged(event): void {

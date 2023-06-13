@@ -53,6 +53,7 @@ export interface IEnvironment {
     drawingCompareFeaturePercent: number;
   };
   readonly estimateDataURI: string;
+  readonly estimateDataURIV2: string;
   readonly estimateLineItemURI: string;
   readonly estimateLineItemURIV2: string;
   readonly estimateURI: string;
@@ -170,6 +171,7 @@ export class IEnvironmentTest implements IEnvironment {
   drawingsURI = null;
   drawingCompareSettings = null;
   estimateDataURI = null;
+  estimateDataURIV2 = null;
   estimateLineItemURI = null;
   estimateLineItemURIV2 = null;
   estimateURI = null;

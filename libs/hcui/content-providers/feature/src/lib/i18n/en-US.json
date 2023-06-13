@@ -3,11 +3,6 @@
     "providerName": "Trimble Assemblies",
     "assemblyDescription": "Assembly Description"
   },
-  "assemblyLibrary": {
-    "providerName": "Assembly Library",
-    "assemblyDescription": "Assembly Description",
-    "folderPath": "Folder Path"
-  },
   "buildingData": {
     "catalogNumber": "Catalog Number",
     "providerName": "Trade Service",

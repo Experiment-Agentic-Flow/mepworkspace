@@ -17,7 +17,7 @@ import {
   DiscoverySearchFilter,
   ProductClassification,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 export class DiscoverySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
@@ -169,20 +169,22 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
       classificationToLoad = categoryKey;
     }
 
-    return this.discoverySearchService.componentClassifications(classificationToLoad, this.CLASSIFICATIONS_PAGE_SIZE, searchOptions).pipe(
-      map((response) => {
-        const subCategories = response.classifications.items.map((classificationValue) => {
-          return {
-            id: Guid.create().toString(),
-            filterHeading: classificationValue,
-            filterKey: response.classifyBy,
-            filterValue: [classificationValue],
-            hasChildren: response.classifyBy !== ProductClassification.productType,
-          } as SearchFilterCategory;
-        });
-        return subCategories;
-      })
-    );
+    return this.discoverySearchService
+      .componentClassifications(classificationToLoad, this.CLASSIFICATIONS_PAGE_SIZE, searchOptions)
+      .pipe(
+        map((response) => {
+          const subCategories = response.classifications.items.map((classificationValue) => {
+            return {
+              id: Guid.create().toString(),
+              filterHeading: classificationValue,
+              filterKey: response.classifyBy,
+              filterValue: [classificationValue],
+              hasChildren: response.classifyBy !== ProductClassification.productType,
+            } as SearchFilterCategory;
+          });
+          return subCategories;
+        })
+      );
   }
 
   private cleanupResultFilters(resultFilters) {

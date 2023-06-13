@@ -1,5 +1,4 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
@@ -12,40 +11,35 @@ import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
   DeleteDrawing,
-  DeleteDrawings,
-  EditDrawingName,
+  DeleteDrawingOverlay,
+  DeleteDrawings, EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
   EditDrawingStatus,
   EditMultipleDrawingsScale,
+  GetDrawingOverlays,
   GetDrawingsWithAnnotations,
   LoadDrawings,
   LoadDrawingScales,
   NextDrawing,
   PreviousDrawing,
-  SelectPreviouslySelectedDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
+  ReplaceDrawingOverlay,
   RequestUploadDrawingBatch,
   RestoreDrawing,
+  SaveAndSwapDrawingOverlay,
   SaveCalibratedDrawingScale,
   SaveDocumentToConvert,
+  SaveDrawingOverlay,
   SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
   SelectDrawingScale,
-  SetCalibratedDrawingScale,
   SelectNextSelectedDrawing,
-  SwapDrawings,
-  SortDrawings,
-  SetDrawingsListFilterText,
-  SaveDrawingOverlay,
-  GetDrawingOverlays,
-  DeleteDrawingOverlay,
-  SaveAndSwapDrawingOverlay,
-  ReplaceDrawingOverlay,
-  UpdateDrawingOverlay,
+  SelectPreviouslySelectedDrawing,
+  SetCalibratedDrawingScale, SetDrawingsListFilterText, SortDrawings, SwapDrawings, UpdateDrawingOverlay
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -262,7 +256,7 @@ describe('DrawingsFacade', () => {
       spyOn(trimbleConversionService, 'uploadFiles').and.returnValue(promise);
       const subject = TestBed.inject(DrawingsFacade);
 
-      const files = [{ name: 'file-name' }] as File[];
+      const files = [{ blob: {} as Blob, fileName: 'file-name.pdf' }];
       const result = subject.uploadDrawings(files, 'estimate-id');
 
       expect(result).toBe(promise);
