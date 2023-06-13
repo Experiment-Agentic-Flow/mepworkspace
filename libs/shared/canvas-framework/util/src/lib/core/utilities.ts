@@ -20,6 +20,7 @@ import ActiveTool from '../+state/active-tool';
 import { StateService } from '../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection, { ObjectConnection } from './connection';
@@ -641,15 +642,9 @@ export default class Utilities implements OnDestroy {
       const isDimensionLine = obj.groupType === 'dimensionLine';
       if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
         if (!obj.decorations) {
-          ActiveCanvas.zoom$.pipe(take(1)).subscribe((zoom) => {
-            const defaultLengthDecorationFontSize = 16;
-            const fontSize = this.calculateFontSizeBasedOnCanvasZoom(zoom, defaultLengthDecorationFontSize);
-            const lengthText = !obj.isIsometric
-              ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation
-              : obj.isoText;
-            const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType, fontSize });
-            this.decoration.attach(obj, lengthTextObj, isDimensionLine);
-          });
+          const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
+          const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType });
+          this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }
 
         showDecorations = true;
@@ -666,6 +661,11 @@ export default class Utilities implements OnDestroy {
     if (showDecorations) {
       obj.updateDecorations();
       obj.visibleDecorations = true;
+
+      ActiveCanvas.zoom$.pipe(take(1)).subscribe((zoom) => {
+        this.setFontSizeForLengthDecorations(obj.decorations, zoom);
+      });
+
       obj.showDecorations(true);
     }
   }
@@ -757,5 +757,26 @@ export default class Utilities implements OnDestroy {
     }
 
     return fontSize;
+  }
+
+  setFontSizeForLengthDecorations(annotations: fabric.Object[], zoom: number) {
+    if (!Array.isArray(annotations)) {
+      return;
+    }
+
+    const lengthDecorations = annotations.filter((o: any) => {
+      return o.specialType === DecorationSpecialTypes.lengthDecoration;
+    });
+
+    if (lengthDecorations.length < 1) {
+      return;
+    }
+
+    const defaultLengthDecorationFontSize = 16;
+    const fontSize = this.calculateFontSizeBasedOnCanvasZoom(zoom, defaultLengthDecorationFontSize);
+
+    lengthDecorations.forEach((a: fabric.Text) => {
+      a.fontSize = fontSize;
+    });
   }
 }

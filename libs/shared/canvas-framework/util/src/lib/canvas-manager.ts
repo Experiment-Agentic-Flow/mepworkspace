@@ -77,7 +77,6 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import { DecorationSpecialTypes } from './models/decoration-special-types';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -463,7 +462,9 @@ export class CanvasManager {
     this.activeCanvasService.setInitializedCanvasManager();
 
     ActiveCanvas.zoom$.pipe(takeUntil(this.unsubscribe$), debounceTime(200)).subscribe((zoom: number) => {
-      this.setFontSizeForLengthDecorations(zoom);
+      this.utilities.setFontSizeForLengthDecorations(ActiveCanvas.canvas.getObjects(), zoom);
+
+      ActiveCanvas.canvas.requestRenderAll();
     });
 
     return true;
@@ -494,25 +495,6 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas?.dispose();
 
     this.keyboardEventsHandler.unbindDocumentEvents();
-  }
-
-  private setFontSizeForLengthDecorations(zoom: number) {
-    const lengthDecorations = ActiveCanvas.canvas.getObjects().filter((o: any) => {
-      return o.specialType === DecorationSpecialTypes.lengthDecoration;
-    });
-
-    if (lengthDecorations.length < 1) {
-      return;
-    }
-
-    const defaultLengthDecorationFontSize = 16;
-    const fontSize = this.utilities.calculateFontSizeBasedOnCanvasZoom(zoom, defaultLengthDecorationFontSize);
-
-    lengthDecorations.forEach((a: fabric.Text) => {
-      a.fontSize = fontSize;
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
   }
 
   setDrawingId(id: string) {
@@ -1927,7 +1909,7 @@ export class CanvasManager {
     }
   }
 
-   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
+  selectObjectsByGroupId(groupId: string, isExternal: boolean) {
     const group = this.utilities.selectObjectsByGroup(groupId);
 
     this.selectObjects(group, isExternal);
@@ -2001,7 +1983,6 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    
   }
 
   removeOverlayImage() {

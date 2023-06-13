@@ -475,17 +475,15 @@ describe('CanvasManager', () => {
 
       canvasManager.init(initOptions);
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
-        {
-          specialType: DecorationSpecialTypes.lengthDecoration,
-        },
-      ]);
+      const annotations: fabric.Object[] = [{ specialType: DecorationSpecialTypes.lengthDecoration } as any as fabric.Object];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
 
       zoomSubject.next(2);
 
       tick(201);
 
-      expect(utilities.calculateFontSizeBasedOnCanvasZoom).toHaveBeenCalledOnceWith(2, 16);
+      expect(utilities.setFontSizeForLengthDecorations).toHaveBeenCalledOnceWith(annotations, 2);
     }));
   });
 
@@ -5285,7 +5283,7 @@ describe('CanvasManager', () => {
 
   describe('ActiveTool setToolCallback', () => {
     it('should update the active canvas service with the active tool', () => {
-      const activeTool = { name: 'test-tool'} as CanvasTool;
+      const activeTool = { name: 'test-tool' } as CanvasTool;
       ActiveTool.setToolCallback(activeTool);
 
       expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(activeTool);
