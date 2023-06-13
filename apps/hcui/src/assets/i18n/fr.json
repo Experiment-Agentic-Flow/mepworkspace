@@ -313,7 +313,7 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "manageMyTrimbleAccount": "Gérer mon compte",
+    "manageAccount": "Gérer mon compte",
     "setMcaaToken": "Ajouter le token MCAA",
     "updateMcaaToken": "Mettre à jour le token MCAA",
     "tooltip": {
