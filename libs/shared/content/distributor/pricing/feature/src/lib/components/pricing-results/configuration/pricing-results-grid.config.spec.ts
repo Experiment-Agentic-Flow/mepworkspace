@@ -4,6 +4,14 @@ import { PricingResultsGridConfig } from './pricing-results-grid.config';
 import { PricingResultsGridColumnDefinition } from './pricing-results-grid-column-definition';
 import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
 
+  function toCamelCase(str: string) {
+    const words = str.split(/[\s\-]+/);
+    const capitalizedWords = words.map((word: string, index: number) =>  {
+      return index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });       
+     return capitalizedWords.join("");
+}
+  
 describe('PricingResultsGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -91,5 +99,47 @@ describe('PricingResultsGridConfig', () => {
     ] as any);
 
     expect(config.options.columns[config.options.columns.length - 1].dataField).toEqual('budget');
+  });
+
+  describe('onCellPrepared', () => {
+     ['acceptedPrice', 'budget'].forEach((columnName) => {
+       it(`should set the id for column = ${columnName}`, () => {
+        const config = TestBed.inject(PricingResultsGridConfig);
+        const fakeElement = <any>{
+          column: { dataField: columnName },
+          cellElement: {
+            querySelector: () => {},
+            querySelectorAll: () => {}
+          }
+        };
+        const element = { id: '', name: 'test-input' };
+
+        fakeElement.cellElement.querySelector = () => element;
+        config.options.onCellPrepared(fakeElement);
+
+        let expectedResponse = toCamelCase(columnName);
+        expect(element.id).toEqual(expectedResponse);
+      });
+     });
+
+     ['distributorColumn read-only-cell'].forEach((columnName) => {
+       it(`should set the id for column = ${columnName}`, () => {
+        const config = TestBed.inject(PricingResultsGridConfig);
+        const fakeElement = <any>{
+          column: { cssClass: columnName, caption: columnName },
+          cellElement: {
+            querySelector: () => {},
+            querySelectorAll: () => {}
+          }
+        };
+        const element = { id: '', name: 'test-input' };
+
+        fakeElement.cellElement.querySelector = () => element;
+        config.options.onCellPrepared(fakeElement);
+
+        let expectedResponse = toCamelCase(columnName);
+        expect(element.id).toEqual(expectedResponse);
+      });
+     });
   });
 });

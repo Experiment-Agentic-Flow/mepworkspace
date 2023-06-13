@@ -52,7 +52,7 @@ export class PricingResultsGridConfig {
         break;
       }
 
-      switch(cssClass) {
+    switch(cssClass) {
       case 'distributorColumn read-only-cell':
         element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
         this.setColumnId(element, caption);
@@ -73,7 +73,6 @@ export class PricingResultsGridConfig {
     });       
      return capitalizedWords.join("");
   }
-
 
   private addDistributorsColumns(distributorsList: Distributor[], distributorColumnStartIndex: number) {
     distributorsList.sort((a, b) => a.name.localeCompare(b.name));
