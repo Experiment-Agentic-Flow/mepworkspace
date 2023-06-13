@@ -62,7 +62,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public noAds = false;
   public regionalSelectAll = true;
   public missingCountyMessage = false;
-  // TEST:
   public maxCatalogKeys = 30000;
   public maxCatalogKeysMessage = false;
 
@@ -631,7 +630,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    // TEST:
     if (vals.maxCatalogKeysMessage) {
       return true;
     }
@@ -660,7 +658,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   }
 
 
-// TEST:
 /**
  * check for catalog items > 30,000
  *
@@ -670,18 +667,15 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   maxedCatalogKeys() {
     if (this.catalogsSelected === 'All') {
       this.maxCatalogKeysMessage = false;
-      // DEBUGGING:
       console.log('1');
     }
     else if(this.alertForm.value.catalogNumbers.length > this.maxCatalogKeys){
       this.maxCatalogKeysMessage = true;
-      // DEBUGGING:
       console.log('2');
       console.log(this.alertForm.value.catalogNumbers);
     }
     else {
       this.maxCatalogKeysMessage = false;
-      // DEBUGGING:
       console.log(this.alertForm.value.catalogNumbers);
       console.log('3');
     }
