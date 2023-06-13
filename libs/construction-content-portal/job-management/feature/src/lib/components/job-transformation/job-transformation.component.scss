@@ -1,5 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
+.job-transformation-container {
+  padding: 16px;
+  background-color: $col-white;
+}
+
+.job-transformation-border {
+  border: 1px solid #ddd;
+}
 .row {
   margin-right: 0px !important;
 }
