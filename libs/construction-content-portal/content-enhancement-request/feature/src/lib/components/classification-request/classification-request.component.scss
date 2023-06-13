@@ -1,8 +1,17 @@
 @import 'trimbleThemes/theme.scss';
 
 .classification-request-grid {
-  max-height: calc(100vh - 152px) !important;
+  max-height: calc(100vh - 187px) !important;
   min-width: 100%;
+}
+
+.classification-request-container {
+  padding: 16px;
+  background-color: $col-white;
+}
+
+.classification-request-border {
+  border: 1px solid #ddd;
 }
 
 .row {
