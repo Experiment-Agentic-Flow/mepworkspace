@@ -22,7 +22,7 @@ import {
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('FavoritesTakeoffComponent', () => {
   beforeEach(async () => {
@@ -159,10 +159,12 @@ describe('FavoritesTakeoffComponent', () => {
 
           addItemSubject.next({
             providerKey: 'favorites',
-            data: [{
-              source: source,
-              sourceId: '123456',
-            }],
+            data: [
+              {
+                source: source,
+                sourceId: '123456',
+              },
+            ],
           });
           fixture.detectChanges();
 
@@ -248,10 +250,12 @@ describe('FavoritesTakeoffComponent', () => {
 
       addItemSubject.next({
         providerKey: 'favorites',
-        data: [{
-          source: Catalog.Luckins,
-          sourceId: '123456',
-        }],
+        data: [
+          {
+            source: Catalog.Luckins,
+            sourceId: '123456',
+          },
+        ],
       });
       fixture.detectChanges();
 
