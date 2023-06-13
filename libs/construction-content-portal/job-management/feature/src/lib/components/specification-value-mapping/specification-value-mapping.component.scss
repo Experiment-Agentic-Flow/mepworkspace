@@ -1,7 +1,8 @@
 @import 'trimbleThemes/theme.scss';
 
 .specification-mapper-container {
-  padding: 16px 16px 0px 16px;
+  padding: 16px;
+  background-color: $col-white;
 }
 
 .specification-mapper-border {
@@ -88,7 +89,7 @@
 
 #propertyValueMappingAccordion {
   overflow-y: scroll;
-  max-height: calc(100vh - 217px) !important;
+  max-height: calc(100vh - 233px) !important;
 }
 #specificationValueMappingGrid{
    max-height: calc(100vh - 300px) !important;

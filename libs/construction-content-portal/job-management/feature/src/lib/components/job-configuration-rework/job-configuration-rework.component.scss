@@ -1,7 +1,8 @@
 @import 'trimbleThemes/theme.scss';
 
 .job-rework-container {
-  padding: 16px 16px 0px 16px;
+  padding: 16px;
+  background-color: $col-white;
 }
 
 .job-rework-border {
@@ -9,7 +10,7 @@
 }
 
 #jobConfigRework {
-  max-height: calc(100vh - 266px) !important;
+  max-height: calc(100vh - 282px) !important;
   min-width: 100%;
 }
 
