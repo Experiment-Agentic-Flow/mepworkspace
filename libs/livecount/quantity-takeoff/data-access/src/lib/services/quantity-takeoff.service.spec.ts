@@ -13,7 +13,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import * as $ from 'jquery';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 
 describe('QuantityTakeoffService', () => {

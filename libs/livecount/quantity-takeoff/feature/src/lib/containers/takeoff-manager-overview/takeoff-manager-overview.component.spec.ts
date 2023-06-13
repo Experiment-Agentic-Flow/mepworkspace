@@ -6,9 +6,9 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
-} from '@hcworkspace/viconext/quantity-takeoff/data-access';
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '@hcworkspace/viconext/quantity-takeoff/data-access';
+import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;

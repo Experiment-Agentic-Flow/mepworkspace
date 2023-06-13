@@ -4,7 +4,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffService,
-} from '@hcworkspace/viconext/quantity-takeoff/data-access';
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { AddTakeoffItemDetailsComponent } from './add-takeoff-item-details.component';
 import { of } from 'rxjs';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';

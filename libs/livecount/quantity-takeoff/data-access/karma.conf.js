@@ -4,7 +4,7 @@
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('viconext/quantity-takeoff/data-access');
+  const baseConfig = getBaseKarmaConfig('livecount/quantity-takeoff/data-access');
   config.set({
     ...baseConfig,
     coverageReporter: {

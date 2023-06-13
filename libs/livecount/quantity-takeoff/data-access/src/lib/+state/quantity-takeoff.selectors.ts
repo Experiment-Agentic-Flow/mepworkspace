@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { QUANTITY_TAKEOFF_FEATURE_KEY, QuantityTakeoffState } from './quantity-takeoff.reducer';
-import { QuantityTakeoffItem } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const getQuantityTakeoffState = createFeatureSelector<QuantityTakeoffState>(QUANTITY_TAKEOFF_FEATURE_KEY);
 

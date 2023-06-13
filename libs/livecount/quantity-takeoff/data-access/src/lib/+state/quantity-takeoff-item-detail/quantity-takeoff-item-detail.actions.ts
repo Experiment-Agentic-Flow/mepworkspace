@@ -1,4 +1,4 @@
-import { QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { createAction, props } from '@ngrx/store';
 
 export const quantityTakeoffItemDescriptionUpdated = createAction('[Quantity Takeoff Item] Item Description Updated', props<{ value: string }>());

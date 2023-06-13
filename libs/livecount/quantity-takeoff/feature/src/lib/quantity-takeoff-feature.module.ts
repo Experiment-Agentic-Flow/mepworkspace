@@ -77,4 +77,4 @@ export const takeoffRoutes: Route[] = [
     },
   ],
 })
-export class ViconextQuantityTakeoffFeatureModule {}
+export class QuantityTakeoffFeatureModule {}

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, isNumber } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
-import { QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('TakeoffItemGridConfig', () => {
   beforeEach(() => {

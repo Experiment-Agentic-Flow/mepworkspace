@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
-import { QuantityTakeoffItem } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { switchMap, take } from 'rxjs/operators';
 
 /**

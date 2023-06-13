@@ -29,8 +29,8 @@ import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcwork
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { StateService as QuantityTakeoffFeatureStateServiceInterface, ViconextQuantityTakeoffFeatureModule } from '@hcworkspace/viconext/quantity-takeoff/feature';
-import { StateService as QuantityTakeoffDataAccessStateServiceInterface, ViconextQuantityTakeoffDataAccessModule } from '@hcworkspace/viconext/quantity-takeoff/data-access';
+import { StateService as QuantityTakeoffFeatureStateServiceInterface, QuantityTakeoffFeatureModule } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { StateService as QuantityTakeoffDataAccessStateServiceInterface, QuantityTakeoffDataAccessModule } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import {
@@ -138,8 +138,8 @@ import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config'
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
-    ViconextQuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
-    ViconextQuantityTakeoffFeatureModule,
+    QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
+    QuantityTakeoffFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     TranslocoRootModule,

@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffItemQuantitiesFacade,
-} from '@hcworkspace/viconext/quantity-takeoff/data-access';
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { DxNumberBoxModule } from 'devextreme-angular';
 
 describe('AddTakeoffItemQuantitiesComponent', () => {

@@ -3,11 +3,11 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { Subject } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { QuantityTakeoffItemType } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffService,
-} from '@hcworkspace/viconext/quantity-takeoff/data-access';
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({

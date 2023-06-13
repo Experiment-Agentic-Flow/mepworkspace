@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
-import { QuantityValue } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface QuantityTakeoffItemQuantitiesState {
     count: QuantityValue;

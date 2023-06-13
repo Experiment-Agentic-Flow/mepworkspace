@@ -3,7 +3,7 @@ import { ItemTypeCellTemplateComponent } from './item-type-cell-template.compone
 import { MockDirective, MockService } from 'ng-mocks';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { QuantityTakeoffManagerFacade } from '@hcworkspace/viconext/quantity-takeoff/data-access';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { of } from 'rxjs';
 
 describe('ItemTypeCellTemplateComponent', () => {

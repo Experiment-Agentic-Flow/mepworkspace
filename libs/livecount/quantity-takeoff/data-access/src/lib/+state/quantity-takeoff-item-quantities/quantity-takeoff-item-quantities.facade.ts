@@ -3,7 +3,7 @@ import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import * as quantityTakeoffItemQuantitiesQuery from './quantity-takeoff-item-quantities.selectors';
-import { QuantityValue } from '@hcworkspace/viconext/quantity-takeoff/model';
+import { QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Ngrx facade for the AddTakeoffItemDetailsComponent

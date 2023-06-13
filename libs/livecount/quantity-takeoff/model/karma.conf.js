@@ -5,7 +5,7 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('viconext/quantity-takeoff/model');
+  const baseConfig = getBaseKarmaConfig('livecount/quantity-takeoff/model');
   config.set({
     ...baseConfig,
     coverageReporter: {

@@ -19,10 +19,10 @@ import { EffectsModule } from '@ngrx/effects';
     EffectsModule.forFeature([QuantityTakeoffEffects]),
   ],
 })
-export class ViconextQuantityTakeoffDataAccessModule {
-  static forRoot(config: QuantityTakeoffConfig): ModuleWithProviders<ViconextQuantityTakeoffDataAccessModule> {
+export class QuantityTakeoffDataAccessModule {
+  static forRoot(config: QuantityTakeoffConfig): ModuleWithProviders<QuantityTakeoffDataAccessModule> {
     return {
-      ngModule: ViconextQuantityTakeoffDataAccessModule,
+      ngModule: QuantityTakeoffDataAccessModule,
       providers: [{ provide: QuantityTakeoffConfig, useValue: config }],
     };
   }
