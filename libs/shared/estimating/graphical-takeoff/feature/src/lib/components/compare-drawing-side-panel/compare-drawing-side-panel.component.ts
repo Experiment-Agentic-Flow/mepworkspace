@@ -36,7 +36,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   activeDrawingName: string;
   overlayDrawingName: string;
 
-
   isExportOverlayPopupOpen = false;
 
   constructor(
@@ -52,9 +51,8 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       .subscribe(allDrawings => this.allDrawings = allDrawings);
 
     this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
-
-    
   }
+
   ngOnInit(): void {
     this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
@@ -105,6 +103,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       this.setOverlayImageOnCanvas(drawingOverlay);
       this.overlaySettingsComponent?.resetSettings();
     }
+
     this.currentOverlay = drawingOverlay;
     this.currentOverlayChange.emit(drawingOverlay);
   }
