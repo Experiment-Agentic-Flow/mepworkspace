@@ -107,6 +107,7 @@ describe('CustomItemsTakeoffEffects', () => {
             itemId: '',
             measureType: ItemMeasureType.Count,
             manufacturer: '',
+            itemType: ''
           },
         })
       );
