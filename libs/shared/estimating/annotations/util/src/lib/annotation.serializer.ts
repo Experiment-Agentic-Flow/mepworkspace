@@ -168,7 +168,6 @@ export class AnnotationSerializer {
         workspaceId: group.workspaceId,
         userName: group.user?.name,
         ...annotation,
-        selectable: !annotation.locked,
       } as UngroupedAnnotation<TAnnotation>;
 
       const highlighterPath = (annotation as FreehandHighlighterAnnotation).highlighterPath;
