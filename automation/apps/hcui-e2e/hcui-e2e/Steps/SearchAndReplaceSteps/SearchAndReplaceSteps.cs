@@ -31,6 +31,8 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private CustomItemsData _countCustomItem04 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[11];
     private CustomItemsData _countItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[4];
     private CustomItemsData _countItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[6];
+    private CustomItemsData _countItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[9];
+    private CustomItemsData _countItem04 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[11];
     private CustomItemsData _countTradeServiceItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[0];
     private CustomItemsData _countTradeServiceItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[3];
     private CustomItemsData _countTradeServiceItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[5];
@@ -41,7 +43,8 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private CustomItemsData _lengthCustomItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[9];
     private CustomItemsData _lengthCustomItem04 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[10];
     private CustomItemsData _lengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[5];
-    private CustomItemsData _lengthItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
+    private CustomItemsData _lengthItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[12];
+    private CustomItemsData _lengthItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[10];
     private CustomItemsData _lengthTradeServiceItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[1];
     private CustomItemsData _lengthTradeServiceItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[2];
     private CustomItemsData _lengthTradeServiceItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[7];
@@ -55,7 +58,9 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private int itemToReplaceindex = 0;
     private int lineItemRowindex = 0;
     private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private ItemLibrary naElecItem02 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
     private ItemLibrary naElecLengthItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private ItemLibrary naElecLengthItem02 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[9];
     private Content naElecTradeServiceCountBasedItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private Content naElecTradeServiceLengthBasedItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
 
@@ -78,8 +83,8 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void GivenTheEstimatorCreatesFewCustomItems()
     {
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
     }
 
     [Then(@"after replacement the Trade Service item that is count based should be present in the Audit Trail")]
@@ -100,7 +105,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _auditTrailPage.ClickCustomItemsLink();
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customItemsList[6], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customItemsList[6], 1);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -136,6 +141,12 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthItem, 0);
     }
 
+    [Then(@"the count based item should be present in the Audit Trail")]
+    public void ThenTheCountBasedItemShouldBePresentInTheAuditTrail()
+    {
+      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countItem04, 0);
+    }
+
     [Then(@"the count based Trade Service item should be present in the Audit Trail")]
     public void ThenTheCountBasedTradeServiceItemShouldBePresentInTheAuditTrail()
     {
@@ -152,6 +163,12 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void ThenTheCustomItemThatIsCountBasedShouldBePresentInTheAuditTrail()
     {
       VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countCustomItem, 1);
+    }
+
+    [Then(@"the item should be present in the Audit Trail")]
+    public void ThenTheItemShouldBePresentInTheAuditTrail()
+    {
+      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countItem03, 0);
     }
 
     [Then(@"the length based Custom item should be present in the Audit Trail")]
@@ -182,6 +199,12 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void ThenTheLengthBasedItemLibraryItemShouldBePresentInTheAuditTrail()
     {
       VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthItem02, 0);
+    }
+
+    [Then(@"the length based item should be present in the Audit Trail")]
+    public void ThenTheLengthBasedItemShouldBePresentInTheAuditTrail()
+    {
+      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthItem03, 0);
     }
 
     [Then(@"the length based Trade Service item should be present in the Audit Trail")]
@@ -272,11 +295,25 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       ReplaceItemInTheAuditGrid(1, lineItemRowindex);
     }
 
+    [When(@"the estimator choose to replace the Item Library item with count based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithCountBasedItemLibraryItem()
+    {
+      SelectAnItemToReplace(itemToReplaceindex);
+      _searchReplaceHelper.ChooseToReplaceWithSecondItemLibrary(naElecItem02.Source);
+    }
+
     [When(@"the estimator choose to replace the Item Library item with count based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithCountBasedTradeServiceItem()
     {
       SelectAnItemToReplace(itemToReplaceindex);
       _searchReplaceHelper.ChooseToReplaceWithTradeService(_countTradeServiceItem.source, _countTradeServiceItem.catalogueNumber);
+    }
+
+    [When(@"the estimator choose to replace the Item Library item with length based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithLengthBasedItemLibraryItem()
+    {
+      SelectAnItemToReplace(itemToReplaceindex);
+      _searchReplaceHelper.ChooseToReplaceWithSecondItemLibrary(naElecLengthItem02.Source);
     }
 
     [When(@"the estimator choose to replace the Item Library item with length based Trade Service item")]
@@ -304,7 +341,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator search and selects a custom item to replace and click on Replace Item button")]
     public void WhenTheEstimatorSearchAndSelectsACustomItemToReplaceAndClickOnReplaceItemButton()
     {
-      _searchAndReplacePage.ClickOnLineItem(5);
+      _searchAndReplacePage.ClickOnLineItem(0);
       _searchAndReplacePage.ClickReplaceItemButton();
     }
 

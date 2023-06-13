@@ -79,7 +79,7 @@ export class EstimateExportService {
             .then(() => {
               new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutStateReloaded, estimate);
               new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
-              new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, estimate);
+              new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, closeoutStateReloaded, estimate);
               
               return workbook.xlsx.writeBuffer();
             })
@@ -159,9 +159,16 @@ export class EstimateExportService {
     return bomList;
   }
 
-  downloadEstimateReport(data: ArrayBuffer, type: string) {
+  downloadEstimateReport(data: ArrayBuffer, type: string, projectName: string, estimateName: string) {
     const blob = new Blob([data], { type: type });
-    const fileName = this.translocoService.translate('estimateExport.finalPricing.estimateExport');
+    var fileName;
+    if(this.improveFinalPricing){
+      fileName = projectName + ' - ' + estimateName;
+      fileName = fileName.replace(/([^a-z0-9\- _.])/gi, '_'); // Only allow characters valid across operating systems, replace illegal chars with _
+    }
+    else {
+      fileName = this.translocoService.translate('estimateExport.finalPricing.estimateExport');
+    }
     this.fileSaver.saveAs(blob, fileName);
   }
 

@@ -37,7 +37,6 @@ import {
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
-import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
@@ -64,7 +63,12 @@ import {
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { EstimateV2Guard, WbsNodesResolverService, estimateTakeoffRoutes, scopeName as estimateTakeoffScope } from '@hcworkspace/takeoff/estimate/feature';
+import {
+  EstimateV2Guard,
+  WbsNodesResolverService,
+  estimateTakeoffRoutes,
+  scopeName as estimateTakeoffScope,
+} from '@hcworkspace/takeoff/estimate/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
@@ -367,7 +371,7 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver, AssembliesResolver },
+    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver },
   },
   {
     path: 'graphical-takeoff',
@@ -395,7 +399,6 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
-      AssembliesResolver,
     },
   },
   {
@@ -403,7 +406,7 @@ const appRoutes: Routes = [
     loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
-      //the breadcrumbs are added on the child routes 
+      //the breadcrumbs are added on the child routes
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,

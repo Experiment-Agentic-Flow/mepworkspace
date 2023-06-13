@@ -38,6 +38,7 @@ export abstract class StateService {
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
+  abstract featureOverlaySettings$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;

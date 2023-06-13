@@ -47,9 +47,17 @@
       border-right: 1px solid $col_gray_11;
     }
   }
+
+  .dx-datagrid-header-panel{
+    border-left: 1px solid $col_gray_11;
+    border-right: 1px solid $col_gray_11;
+  }
 }
 
 :host ::ng-deep .price-request-outer-wrapper {
+  padding: 16px;
+  background-color: $col_white;
+  height: calc(100vh - 40px);
   .header {
     font-family: $sans-serif;
     font-style: normal;
@@ -69,6 +77,7 @@
   .header-row {
     padding: 24px 32px;
     background-color: #f1f1f6;
+    border: 1px solid $col_gray_11;;
   }
 
   .margin-right-24 {
