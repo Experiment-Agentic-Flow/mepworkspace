@@ -1,10 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 
 import { PriceRequestListGridComponent } from './price-request-list-grid.component';
 import { of } from 'rxjs';
+import { DxDataGridModule } from 'devextreme-angular';
 
 describe('PriceRequestListGridComponent', () => {
   let component: PriceRequestListGridComponent;
@@ -39,7 +40,7 @@ describe('PriceRequestListGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, DxDataGridModule],
       declarations: [PriceRequestListGridComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -101,5 +102,65 @@ describe('PriceRequestListGridComponent', () => {
         },
       });
     });
+  });
+
+  describe('onDateFilterPreparing', () => {
+    it('should set end date for data grid date filter',  fakeAsync(() => {
+      const fixture = TestBed.createComponent(PriceRequestListGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      tick(100);
+       const event = <any>{
+        dataField: 'requested',
+        parentType:'filterRow',
+        placeholder: "Start",
+        editorOptions: {
+          onInitialized:jasmine.createSpy('onInitialized'),
+          onValueChanged: jasmine.createSpy('onValueChanged')
+        }
+      };
+      component.endDate = { option: jasmine.createSpy('option') };
+      component.onDateFilterPreparing(event);
+
+      const initializeEvent = { component: new Date() };
+      event.editorOptions.onInitialized(initializeEvent);
+
+      const changeEvent = { value: new Date(), component: { option: ()=>{return new Date()} } }; 
+      event.editorOptions.onValueChanged(changeEvent);  
+
+      expect(event.editorOptions.onInitialized).toEqual(jasmine.any(Function));
+      expect(event.editorOptions.onValueChanged).toEqual(jasmine.any(Function));
+      expect(component.startDate).toEqual(changeEvent.component.option());
+
+    }));
+
+    it('should set end date for data grid date filter',  fakeAsync(() => {
+      const fixture = TestBed.createComponent(PriceRequestListGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      tick(100);
+       const event = <any>{
+        dataField: 'requested',
+        parentType:'filterRow',
+        placeholder: "End",
+        editorOptions: {
+          onInitialized:jasmine.createSpy('onInitialized'),
+          onValueChanged: jasmine.createSpy('onValueChanged')
+        }
+      };
+      component.startDate = { option: jasmine.createSpy('option') };
+      component.onDateFilterPreparing(event); 
+
+      const initializeEvent = { component: new Date() };
+      event.editorOptions.onInitialized(initializeEvent);
+
+      const changeEvent = { value: new Date(), component: { option: ()=>{return new Date()} } }; 
+      event.editorOptions.onValueChanged(changeEvent); 
+
+      expect(event.editorOptions.onInitialized).toEqual(jasmine.any(Function));
+      expect(event.editorOptions.onValueChanged).toEqual(jasmine.any(Function));
+      expect(component.endDate).toEqual(changeEvent.component.option());
+
+    }));
   });
 });
