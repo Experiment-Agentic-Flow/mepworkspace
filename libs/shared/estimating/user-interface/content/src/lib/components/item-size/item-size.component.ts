@@ -1,7 +1,12 @@
 import { Component, forwardRef, Input } from '@angular/core';
 import {
-    ControlValueAccessor, FormBuilder, FormGroup, NG_VALIDATORS, NG_VALUE_ACCESSOR,
-    ValidationErrors, Validator
+  ControlValueAccessor,
+  FormBuilder,
+  FormGroup,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  ValidationErrors,
+  Validator,
 } from '@angular/forms';
 
 @Component({
@@ -49,7 +54,7 @@ export class ItemSizeComponent implements ControlValueAccessor, Validator {
     return this.validationResult;
   }
 
-  writeValue(size: string): void {
+  writeValue(size: any): void {
     if (Array.isArray(size)) {
       this.sizeDimensions = size;
     } else {
