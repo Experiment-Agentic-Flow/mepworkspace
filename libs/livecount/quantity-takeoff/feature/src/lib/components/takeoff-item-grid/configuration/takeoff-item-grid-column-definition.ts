@@ -69,7 +69,6 @@ export class TakeoffItemGridColumnDefinition {
       allowEditing: true,
       allowSearch: true,
       allowFiltering: false,
-      allowResizing: true,
       width: 200,
       visible: false,
       customCellTemplate: {
