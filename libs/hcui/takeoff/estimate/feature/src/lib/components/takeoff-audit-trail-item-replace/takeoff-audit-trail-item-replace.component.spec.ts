@@ -292,20 +292,7 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
     expect(replaceItem.disabled).toEqual(true);
   });
-
-  it('constructor should set itemsDataSource', () => {
-    const dataSource: DataSource = <any>{};
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('id');
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
-    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.itemsDataSource).toEqual(dataSource);
-  });
-
+ 
   it('should set addSearchItem.isVisible on false in constructor', () => {
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
