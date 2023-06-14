@@ -56,6 +56,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       .subscribe((dimensions) => {
         if (dimensions) {
           this.toolbarItemDisabled$.next(true);
+          this.focusedCell = null;
           this.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = this.gauges;
 
           // TODO - add validation so there cannot be duplicate dimensions
@@ -68,6 +69,9 @@ export class DimensionsComponent implements OnInit, OnDestroy {
           }).sort((a, b) => a.dimension - b.dimension);
 
           this.gridOptions.dataSource = this.dimensions;
+          setTimeout(() => {
+            this.dimensionsGrid.dxGrid.instance.deselectAll();
+          });
         }
       });
   }
