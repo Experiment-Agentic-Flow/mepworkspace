@@ -243,26 +243,24 @@ describe('AnnotationSerializer', () => {
         userName: 'Zaphod',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
-        selectable: true,
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
         totalIsoLength: 100,
         description: 'test-description',
         customDescription: 'test-custom-description',
-      } as any);
+      } as UngroupedAnnotation);
 
       expect(result[1]).toEqual({
         id: '2',
         userName: 'Zaphod',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
-        selectable: true,
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
         totalIsoLength: 100,
         description: 'test-description',
         customDescription: 'test-custom-description',
-      } as any);
+      } as UngroupedAnnotation);
     });
 
     it('should set the path property for free hand highlighter annotation', () => {
@@ -274,21 +272,6 @@ describe('AnnotationSerializer', () => {
         ['M', 15.267, 45.785],
         ['L', 742.359, 754.324, 985.759],
       ]);
-    });
-
-    [
-      { locked: undefined, expected: true },
-      { locked: null, expected: true },
-      { locked: false, expected: true },
-      { locked: true, expected: false },
-    ].forEach((testCase) => {
-      it(`should set annotation.selected = ${testCase.expected} when annotation.locked = ${testCase.locked}`, () => {
-        const result = annotationSerializer.ungroup({
-          annotations: [{ id: '1', locked: testCase.locked }],
-        } as AnnotationGroup);
-
-        expect((result[0] as any).selectable).toEqual(testCase.expected);
-      });
     });
 
     it('should set userName', () => {
