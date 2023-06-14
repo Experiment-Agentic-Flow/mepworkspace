@@ -1,154 +1,159 @@
-import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EMPTY, of, Subject } from 'rxjs';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
 
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   addOrRemoveReadOnlyCSS,
   MEPColumnOptions,
   MEPGridComponent,
-  MEPToolbarOptions,
+  MEPToolbarOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
-import { OrderItemsComponent } from './order-items.component';
 import {
-  OrderStatusEnum,
-  ResolutionEnum,
-  OrderLineResponse,
-  Paginated,
-  OrderResponse,
   CivicAddress,
   ErpSync,
+  OrderLineResponse,
+  OrderResponse,
+  OrderStatusEnum,
+  Paginated,
   ProgressStatusEnum,
+  ResolutionEnum
 } from '@hcworkspace/sxui/orders/model';
-import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import {
-  defaultDialogOptions,
-  MEPDialogOptions,
-  MepDialogService,
-} from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { StateService } from '../../application-services/state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import { DxTooltipComponent } from 'devextreme-angular';
+import { StateService } from '../../application-services/state.service';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
+import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
+import { OrderItemsComponent } from './order-items.component';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
   let fixture: ComponentFixture<OrderItemsComponent>;
-
-  const mockAddress = {
-    address1: 'address-1',
-    address2: 'address-2',
-    stateProvince: 'state',
-    city: 'city',
-    postalCode: 'postalCode',
-    country: 'country',
-  } as CivicAddress;
-
-  const mockErp = {
-    status: { value: ProgressStatusEnum.Completed },
-    vendorCode: 'vendorCode',
-    glCode: 'glCode',
-    erpJobCode: 'erpJobCode',
-    syncDateTime: new Date('2023-03-20T06:29:18.247Z'),
-  } as ErpSync;
-
-  const mockOrder = {
-    accountNumber: 'account-no-1',
-    billing: mockAddress,
-    bomName: 'bom-name-1',
-    contactEmails: ['contact-email-1'],
-    erpSync: mockErp,
-    id: 'id-1',
-    internalNotes: 'internal-notes-1',
-    isDigital: true,
-    isEmailToSupplier: false,
-    projectName: 'project-name-1',
-    projectId: 'project-id-1',
-    number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Ordered },
-    supplierId: 'supplier-id',
-    supplierName: 'supplier-name-1',
-    totalCost: 1000,
-    totalQuantity: 10,
-    lastModified: new Date(),
-  } as OrderResponse;
-
-  const mockOrderLines = {
-    items: [
-      {
-        bomLineId: 'bom-line-id-1',
-        catalogNumber: 'catalog-number-1',
-        componentId: 'component-id-1',
-        currency: 'USD',
-        componentName: 'componentName-1',
-        id: 'id-1',
-        manufacturerName: 'manufacturer-1',
-        orderId: 'order-id-1',
-        quantity: 10,
-        size: 'size-1',
-        totalCost: 100,
-        unitPrice: 10,
-        uomQuantity: 1,
-        isDeleted: false,
-      },
-      {
-        bomLineId: 'bom-line-id-2',
-        catalogNumber: 'catalog-number-2',
-        componentId: 'component-id-2',
-        currency: 'USD',
-        componentName: 'compnentName-2',
-        id: 'id-2',
-        manufacturerName: 'manufacturer-name-2',
-        orderId: 'order-id-2',
-        quantity: 10,
-        size: 'size-2',
-        totalCost: 100,
-        unitPrice: 10,
-        uomQuantity: 1,
-        isDeleted: true,
-      },
-    ],
-    totalItems: 2,
-    totalPages: 1,
-    itemCount: 2,
-  } as Paginated<OrderLineResponse>;
-
-  const mockOrderLine = {
-    items: [
-      {
-        bomLineId: 'bom-line-id-1',
-        catalogNumber: 'catalog-number-1',
-        componentId: 'component-id-1',
-        currency: 'USD',
-        componentName: 'componentName-1',
-        id: 'id-1',
-        manufacturerName: 'manufacturer-1',
-        orderId: 'order-id-1',
-        quantity: 10,
-        size: 'size-1',
-        totalCost: 100,
-        unitPrice: 10,
-        uomQuantity: 1,
-        costCode: 'cost-code-test',
-        isDeleted: false,
-      },
-    ],
-    totalItems: 1,
-    totalPages: 1,
-    itemCount: 1,
-  } as Paginated<OrderLineResponse>;
+  let mockAddress: CivicAddress;
+  let mockErp: ErpSync;
+  let mockOrder: OrderResponse;
+  let mockOrderLines: Paginated<OrderLineResponse>;
+  let mockOrderLine: Paginated<OrderLineResponse>;
 
   beforeEach(waitForAsync(() => {
+    mockAddress = {
+      address1: 'address-1',
+      address2: 'address-2',
+      stateProvince: 'state',
+      city: 'city',
+      postalCode: 'postalCode',
+      country: 'country',
+    } as CivicAddress;
+
+    mockErp = {
+      status: { value: ProgressStatusEnum.Completed },
+      vendorCode: 'vendorCode',
+      glCode: 'glCode',
+      erpJobCode: 'erpJobCode',
+      syncDateTime: new Date('2023-03-20T06:29:18.247Z'),
+    } as ErpSync;
+
+    mockOrder = {
+      accountNumber: 'account-no-1',
+      billing: mockAddress,
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      erpSync: mockErp,
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: true,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      projectId: 'project-id-1',
+      number: 'purchase-order-no-1',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.Ordered },
+      supplierId: 'supplier-id',
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+      lastModified: new Date(),
+    } as OrderResponse;
+
+    mockOrderLines = {
+      items: [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          componentName: 'componentName-1',
+          id: 'id-1',
+          manufacturerName: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalCost: 100,
+          unitPrice: 10,
+          uomQuantity: 1,
+          isDeleted: false,
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          currency: 'USD',
+          componentName: 'compnentName-2',
+          id: 'id-2',
+          manufacturerName: 'manufacturer-name-2',
+          orderId: 'order-id-2',
+          quantity: 10,
+          size: 'size-2',
+          totalCost: 100,
+          unitPrice: 10,
+          uomQuantity: 1,
+          isDeleted: true,
+        },
+      ],
+      totalItems: 2,
+      totalPages: 1,
+      itemCount: 2,
+    } as Paginated<OrderLineResponse>;
+
+    mockOrderLine = {
+      items: [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          componentName: 'componentName-1',
+          id: 'id-1',
+          manufacturerName: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalCost: 100,
+          unitPrice: 10,
+          uomQuantity: 1,
+          costCode: 'cost-code-test',
+          isDeleted: false,
+        },
+      ],
+      totalItems: 1,
+      totalPages: 1,
+      itemCount: 1,
+    } as Paginated<OrderLineResponse>;
+
     const mockGridOptions = () => ({
       height: '500px',
       editing: {},

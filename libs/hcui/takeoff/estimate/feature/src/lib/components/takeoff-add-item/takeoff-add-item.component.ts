@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -23,7 +23,7 @@ import {
   templateUrl: './takeoff-add-item.component.html',
   styleUrls: ['./takeoff-add-item.component.scss'],
 })
-export class TakeoffAddItemComponent implements OnInit, OnDestroy {
+export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild(ItemQuantityComponent) itemQuantity: ItemQuantityComponent;
 
   @Input() alwaysShowClearButtonOnQuantity = false;
