@@ -40,10 +40,13 @@
       }
     }
   }
+  .main-content {
+    margin-bottom: 16px
+  }
   .left-content {
     margin-left: 1%;
     background-color: white;
-    height: calc(100vh - 131px) !important;
+    height: calc(100vh - 146px) !important;
     width: 40%;
     padding: 10px;
   }
@@ -52,7 +55,7 @@
   }
   .right-content {
     background-color: white;
-    height: calc(100vh - 131px) !important;
+    height: calc(100vh - 146px) !important;
     width: 55%;
   }
   .manufacture-editing-form-container {
