@@ -46,8 +46,8 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
       this.libraryContentSearchOptions.providers = providers;
     });
 
-    this.stateService.favoritesContentProviders$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
-      this.favoritesContentSearchOptions.providers =  providers.map((provider) => provider.contentSearchConfig);
+    this.stateService.favoritesContentSearchOptions$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
+      this.favoritesContentSearchOptions.providers = providers;
     });
    
   }
@@ -64,14 +64,6 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   clickOnOutsideOfSliderPanel(event: MouseEvent) {
     if (event.currentTarget === event.target) {
       this.onCloseAssemblyItemSearch();
-    }
-  }
-
-  getContentProvider(providerKey: string, data: any, contentProviders: ContentProvider[]): ContentProvider {
-    if (providerKey === this.FAVORITES_PROVIDER_KEY) {
-      return contentProviders.find((provider) => provider.providerKey === data.source);
-    } else {
-      return contentProviders.find((provider) => provider.providerKey === providerKey);
     }
   }
 
