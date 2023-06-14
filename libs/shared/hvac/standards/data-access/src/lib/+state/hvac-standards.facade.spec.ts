@@ -5,7 +5,7 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { CreateStandardRequest, Dimension, Gauge, Metal, PressureClass, Shape, Standard, UpdateDimensionRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, Dimension, Gauge, Metal, PressureClass, Shape, Standard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
@@ -188,7 +188,6 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createStandard({ createStandardRequest }));
   });
 
-
   it('should dispatch an action to delete the standard', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
@@ -314,5 +313,51 @@ describe('HvacStandardsFacade', () => {
     const emits = [];
     subject.standards$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(standards);
+  });
+
+  it('should dispatch an action to create the pressure class', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const standardId = 'standardId';
+    const request = { standardId, name: 'pressureClass' };
+
+    subject.createPressureClass(request);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createPressureClass({ request }));
+  });
+
+  it('should dispatch an action to delete the pressure class', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const pressureClassId = 'pressureClassId';
+
+    subject.deletePressureClass(pressureClassId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deletePressureClass({ pressureClassId }));
+  });
+
+  it('should dispatch an action to edit the pressure class', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const pressureClassId = 'pressureClassId';
+    const request: UpdatePressureClassRequest = { name: 'pressureClass' };
+
+    subject.editPressureClass(pressureClassId, request);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }));
+  });
+
+  it('should dispatch an action to delete the dimension', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const dimensionId = 'dimensionId';
+
+    subject.deleteDimension(dimensionId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deleteDimension({ dimensionId }));
   });
 });

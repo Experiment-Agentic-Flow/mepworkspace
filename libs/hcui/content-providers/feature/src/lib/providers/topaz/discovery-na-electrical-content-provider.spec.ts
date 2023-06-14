@@ -20,7 +20,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         return EMPTY;
       },
     });
-    const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => of()});
+    const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY});
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],

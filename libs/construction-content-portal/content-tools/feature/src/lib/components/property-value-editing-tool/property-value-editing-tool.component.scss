@@ -1,12 +1,21 @@
 @import 'trimbleThemes/theme.scss';
 
 #propertyValueToolContentGrid{
-  max-height: calc(80vh - 40px) !important;
+  max-height: calc(100vh - 198px) !important;
   min-width: 100%;
 }
 .row {
   margin-left: 0px !important;
   margin-right: 0px !important;
+}
+
+.property-value-container {
+  padding: 16px;
+  background-color: $col-white;
+}
+
+.property-value-border {
+  border: 1px solid #ddd;
 }
 
 .property-value-tool {
@@ -25,10 +34,13 @@
       color: $col_gray_13;
     }
   }
+  .main-content {
+    margin-bottom: 16px
+  }
   .left-content {
     margin-left: 1%;
     background-color: $col_white;
-    height: calc(100vh - 96px) !important;
+    height: calc(100vh - 146px) !important;
     width: 32%;
     padding: 10px;
   }
@@ -37,7 +49,7 @@
   }
   .right-content {
     background-color: $col_white;
-    height: calc(100vh - 96px) !important;
+    height: calc(100vh - 146px) !important;
     width: 63%;
     .value {
       padding: 10px;
@@ -69,7 +81,7 @@
       }
     }
   }
- 
+
   .dx-field-label {
     width: 100%;
   }
@@ -100,6 +112,10 @@
       height: 35px;
       width: 87px;
     }
+  }
+  .duplicateMessage {
+    color: red;
+    font-style: italic;
   }
 }
 

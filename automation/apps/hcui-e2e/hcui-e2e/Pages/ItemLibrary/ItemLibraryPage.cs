@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace hcui_e2e.Pages.ItemLibrary
 {
@@ -32,15 +33,28 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byMenuProjects = By.Id("menuProjects");
     private By _byNoItemsCard = By.Id("noItemsCard");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
+    private By _bySecondItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-2\"]");
     private By _byYesDeleteButton = By.CssSelector("[aria-label='Delete']");
 
     #endregion By locators
 
     #region methods
 
+    public string BreadcrumbFolderDisplayedValue() => ActionsHelper.ReturnText(_byBreadcrumbFolder);
+
     public void ClickAddFolderButton() => ActionsHelper.Click(_byAddFolderButton);
 
-    public void ClickAddItemListButton() => ActionsHelper.Click(_byAddItemListButton);
+    public void ClickAddItemListButton()
+    {
+      try
+      {
+        ActionsHelper.Click(_byAddItemListButton);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byAddItemListButton);
+      }
+    }
 
     public void ClickAddNewButton() => ActionsHelper.Click(_byAddNewButton);
 
@@ -96,8 +110,6 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.SendKeys(_byFolderTextbox, editedItemListName);
     }
 
-    public string BreadcrumbFolderDisplayedValue() => ActionsHelper.ReturnText(_byBreadcrumbFolder);
-
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
 
     public string ItemListDisplayedValue()
@@ -114,15 +126,19 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
 
+    public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddNewButton);
+
     public void WaitForAddFolderButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAddFolderButton);
 
     public void WaitForBreadcrumbToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byBreadcrumb);
 
     public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder, Times.FIVE_SECONDS);
 
+    public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
+
     public void WaitForNoItemsCardToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsCard, Times.FIVE_SECONDS);
 
-    public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
+    public void WaitForSecondItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySecondItemListNameDisplayed);
 
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
 

@@ -5,6 +5,15 @@
   margin-right: 0px !important;
 }
 
+.manufacturer-editing-container {
+  padding: 16px;
+  background-color: $col-white;
+}
+
+.manufacturer-editing-border {
+  border: 1px solid #ddd;
+}
+
 .manufacturer-editing-tool {
   height: 100%;
   width: 100%;
@@ -31,20 +40,23 @@
       }
     }
   }
+  .main-content {
+    margin-bottom: 16px
+  }
   .left-content {
     margin-left: 1%;
     background-color: white;
-    height: calc(100vh - 96px) !important;
-    width: 32%;
+    height: calc(100vh - 146px) !important;
+    width: 40%;
     padding: 10px;
   }
   .center-content {
-    width: 3%;
+    width: 1%;
   }
   .right-content {
     background-color: white;
-    height: calc(100vh - 96px) !important;
-    width: 63%;
+    height: calc(100vh - 146px) !important;
+    width: 55%;
   }
   .manufacture-editing-form-container {
     padding: 30px;
@@ -59,4 +71,11 @@
   font-weight: 600;
   font-size: 14px;
   line-height: 22px;
+}
+
+:host ::ng-deep .property-header-pendingapproval .colored-chip {
+  color: #e49325 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+  padding: 10px !important;
 }

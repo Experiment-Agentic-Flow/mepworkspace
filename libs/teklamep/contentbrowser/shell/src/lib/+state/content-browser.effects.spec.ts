@@ -11,8 +11,8 @@ import { ContentBrowserFacade } from './content-browser.facade';
 import { EntityState, TreeViewState } from './content-browser.reducer';
 import { ContentBrowserEffects } from './content-browser.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of } from 'rxjs';
-import { hot } from 'jasmine-marbles';
+import { Observable, of } from 'rxjs';
+import { cold, hot } from 'jasmine-marbles';
 import * as CBActions from './content-browser.actions';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
@@ -221,11 +221,7 @@ describe('Content Browser Effects', () => {
   });
 
   it('loadFilterCategories$ - throw error', () => {
-    actions$ = hot('-#', {
-      a: CBActions.updateSelectedFilters({
-        selection: null,
-      }),
-    });
+    actions$ = hot('-#', {}, testHelperUtil.error);
 
     expect(cbEffects.loadFilterCategories$).toBeObservable(
       hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
@@ -249,16 +245,16 @@ describe('Content Browser Effects', () => {
   });
 
   it('createView$ - throw error', () => {
-    actions$ = hot('-#', {
+    actions$ = hot('-a-|', {
       a: CBActions.createView({
         filters: null,
       }),
     });
 
-    spyOn((cbEffects as any).contentDataService, 'createView').and.throwError(testHelperUtil.error);
+    spyOn((cbEffects as any).contentDataService, 'createView').and.returnValue(cold('#', {}, testHelperUtil.error));
 
     expect(cbEffects.createView$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+      hot('-a-|', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
@@ -281,14 +277,14 @@ describe('Content Browser Effects', () => {
   });
 
   it('loadManufacturersAndCategories$ - throw error', () => {
-    actions$ = hot('-#', {
+    actions$ = hot('-a-|', {
       a: CBActions.loadManufacturersAndDisciplines(),
     });
 
-    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.throwError(testHelperUtil.error);
+    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.returnValue(cold('#', {}, testHelperUtil.error));
 
     expect(cbEffects.loadManufacturersAndCategories$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+      hot('-a-|', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
@@ -336,6 +332,35 @@ describe('Content Browser Effects', () => {
     );
   });
 
+  it('loadDataByLevel$ with headingList.length equal 2 - throw error', () => {
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testHelperUtil.testSearchFilterCategory,
+    };
+
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
+        filterCategories: [newTestSearchFilterCategory],
+      },
+    });
+
+    actions$ = hot('-a-|', {
+      a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
+    });
+
+    spyOn((cbEffects as any).contentDataService, 'getManufacturerOrDisciplineFilteredList').and.returnValue(
+      cold('#', {}, testHelperUtil.error)
+    );
+
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(['a', 'b']);
+
+    expect(cbEffects.loadDataByLevel$).toBeObservable(
+      hot('-a-|', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+    );
+  });
+
   it('loadDataByLevel$ with headingList.length equal 3', () => {
     const newTestSearchFilterCategory: SearchFilterCategory = {
       ...testHelperUtil.testSearchFilterCategory,
@@ -368,12 +393,34 @@ describe('Content Browser Effects', () => {
   });
 
   it('loadDataByLevel$ - throw error', () => {
-    actions$ = hot('-#', {
+    const newTestSearchFilterCategory: SearchFilterCategory = {
+      ...testHelperUtil.testSearchFilterCategory,
+    };
+
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
+        filterCategories: [newTestSearchFilterCategory],
+      },
+    });
+
+    actions$ = hot('-a-|', {
       a: CBActions.updateSelectedFilters({ selection: testHelperUtil.testSearchFilterCategory }),
     });
 
+    spyOn((cbEffects as any).contentDataService, 'getManufacturerOrDisciplineFilteredList').and.returnValue(
+      cold('#', {}, testHelperUtil.error)
+    );
+
+    spyOn((cbEffects as any).contentDataService, 'getComponentGroupFilteredList').and.returnValue(
+      cold('#', {}, testHelperUtil.error)
+    );
+    spyOn(StateUtil, 'findHeadingById').and.returnValue(['a', 'b', 'c']);
+
     expect(cbEffects.loadDataByLevel$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+      hot('-a-|', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
@@ -453,9 +500,22 @@ describe('Content Browser Effects', () => {
   });
 
   it('changeEditEntity$ - throw error', () => {
-    actions$ = hot('-#', {
+    actions$ = hot('-a-|', {
       a: CBActions.initializeEditMode({ trimbleId: testHelperUtil.newId }),
     });
+    spyOn((cbEffects as any).contentDataService, 'getComponentById').and.returnValue(
+      cold('#', {}, testHelperUtil.error)
+    );
+
+    expect(cbEffects.changeEditEntity$).toBeObservable(
+      hot('-a-|', {
+        a: CBActions.changeEditEntityFail({ errorObject: testHelperUtil.error, errorType: testHelperUtil.error }),
+      })
+    );
+  });
+
+  it('changeEditEntity$ - change edit entity fail', () => {
+    actions$ = hot('-#', {}, testHelperUtil.error);
 
     expect(cbEffects.changeEditEntity$).toBeObservable(
       hot('-(a|)', {
@@ -523,12 +583,13 @@ describe('Content Browser Effects', () => {
   });
 
   it('selectPropertiesFromEditEntity$ - throw error', () => {
-    actions$ = hot('-#', {
+    actions$ = hot('a', {
       a: CBActions.changeEditEntity({ editEntity: testHelperUtil.newValue }),
     });
+    spyOn((cbEffects as any).contentDataService, 'getProperty').and.throwError('error');
 
     expect(cbEffects.selectPropertiesFromEditEntity$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+      hot('(a|)', { a: fromSharedState.displayError({ newError: new Error('error') }) })
     );
   });
 
@@ -605,14 +666,17 @@ describe('Content Browser Effects', () => {
   });
 
   it('changePreselectedComponentGroup$ - throw error', () => {
-    actions$ = hot('-#', {
+    actions$ = hot('-a-|', {
       a: CBActions.loadPreselectedComponentGroupForDirectRouting({
         componentGroup: testHelperUtil.testComponentGroup,
       }),
     });
+    spyOn((cbEffects as any).contentDataService, 'getDisciplinesByComponentGroup').and.returnValue(
+      cold('#', {}, testHelperUtil.error)
+    );
 
     expect(cbEffects.changePreselectedComponentGroup$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+      hot('-a-|', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
@@ -642,14 +706,21 @@ describe('Content Browser Effects', () => {
   });
 
   it('changePreselectedProductType$ - throw error', () => {
-    actions$ = hot('-#', {
+    actions$ = hot('-a-|', {
       a: CBActions.loadPreselectedProductTypeForDirectRouting({
         productType: testHelperUtil.testProductType,
       }),
     });
 
+    spyOn((cbEffects as any).contentDataService, 'getDisciplinesByProductType').and.returnValue(
+      cold('#', {}, testHelperUtil.error)
+    );
+    spyOn((cbEffects as any).contentDataService, 'getComponentGroupsByProductType').and.returnValue(
+      cold('#', {}, testHelperUtil.error)
+    );
+
     expect(cbEffects.changePreselectedProductType$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+      hot('-a-|', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
@@ -750,20 +821,38 @@ describe('Content Browser Effects', () => {
   });
 
   it('loadBreadcrumbsDataForDirectRouting$ - throw error', () => {
-    actions$ = hot('-#', {
+    storeState.setState({
+      ...initialState,
+      TreeView: {
+        ...initialState.TreeView,
+        selectedFilterKeys: testHelperUtil.newArrayValue,
+        filterCategories: [],
+      },
+    });
+
+    actions$ = hot('-a-|', {
       a: CBActions.changeFilterPropertiesForDirectRouting({
         filters: {
-          manufacturers: [],
-          discipline: undefined,
-          componentGroup: undefined,
-          productType: undefined,
+          manufacturers: ['manufacturer', 'manufecturer_2'],
+          discipline: 'discipline',
+          componentGroup: 'manufacturer',
+          productType: testHelperUtil.testProductType,
           additionalFilters: [],
         },
       }),
     });
 
+    spyOn((cbEffects as any).contentDataService, 'getInitialData').and.returnValue(cold('#', {}, testHelperUtil.error));
+
+    spyOn((cbEffects as any).contentDataService, 'getManufacturerOrDisciplineFilteredList').and.returnValue(
+      cold('#', {}, testHelperUtil.error)
+    );
+    spyOn((cbEffects as any).contentDataService, 'getComponentGroupFilteredList').and.returnValue(
+      cold('#', {}, testHelperUtil.error)
+    );
+
     expect(cbEffects.loadBreadcrumbsDataForDirectRouting$).toBeObservable(
-      hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+      hot('-a-|', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
     );
   });
 
@@ -996,4 +1085,25 @@ describe('Content Browser Effects', () => {
       })
     );
   });
+
+  [
+    () => cbEffects.createView$,
+    () => cbEffects.loadManufacturersAndCategories$,
+    () => cbEffects.loadDataByLevel$,
+    () => cbEffects.changeEditEntityFail$,
+    () => cbEffects.initializeSelectionPageAfterNullEditEntity$,
+    () => cbEffects.changePreselectedComponentGroup$,
+    () => cbEffects.changePreselectedProductType$,
+    () => cbEffects.loadBreadcrumbsForDirectRouting$,
+    () => cbEffects.loadBreadcrumbsDataForDirectRouting$,
+    () => cbEffects.loadBreadcrumbsSelectedFiltersForDirectRouting$,
+  ].forEach((testCase) =>
+    it('throw general action error', () => {
+      actions$ = hot('-#', {}, testHelperUtil.error);
+
+      expect(testCase()).toBeObservable(
+        hot('-(a|)', { a: fromSharedState.displayError({ newError: testHelperUtil.error }) })
+      );
+    })
+  );
 });

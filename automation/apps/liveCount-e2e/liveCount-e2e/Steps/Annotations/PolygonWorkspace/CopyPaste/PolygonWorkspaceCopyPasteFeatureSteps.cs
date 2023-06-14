@@ -87,6 +87,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
     [When(@"the estimator copy and pastes the polygon annotation on same drawing")]
     [When(@"the estimator copy and pastes the unlinked area annotation on same drawing")]
     [When(@"the estimator copy and pastes the linked area annotation on same drawing")]
+    [When(@"the estimator copy and pastes the circle annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesThePolygonWorkspaceOnSameDrawing()
     {
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
@@ -171,6 +172,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
     [When(@"the estimator copy and pastes the polygon annotation on different drawing")]
     [When(@"the estimator copy and pastes the unlinked area annotation on different drawing")]
     [When(@"the estimator copy and pastes the linked area annotation on different drawing")]
+    [When(@"the estimator copy and pastes the circle annotation on different drawing")]
     public void WhenTheEstimatorCopyAndPastesThePolygonWorkspaceOnDifferentDrawing()
     {
       int[] xyCoords = {

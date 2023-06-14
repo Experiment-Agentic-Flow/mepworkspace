@@ -22,7 +22,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
@@ -49,9 +49,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     spyOnAllFunctions(canvasStyleMapper);
 
     drawingsFacade = MockService(DrawingsFacade, {
-      activeDrawingScale$: of(),
-      drawingsListFilterText$: of(),
-      selectedDrawing$: of(),
+      activeDrawingScale$: EMPTY,
+      drawingsListFilterText$: EMPTY,
+      selectedDrawing$: EMPTY,
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -66,7 +66,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     spyOnAllFunctions(stylesFacade);
 
     licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of(),
+      featureFlagData$: EMPTY,
     });
 
     sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
@@ -500,6 +500,19 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       })
     );
   });
+
+  describe('featureOverlaySettings$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_OverlaySettings: value } });
+        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+        expect(service.featureOverlaySettings$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
 
   describe('autoRenameDrawingEnabled$', () => {
     [true, false].forEach((value) =>

@@ -28,7 +28,6 @@ export class EditClassificationComponent implements OnInit {
   public popoverTarget: string;
   public selectedParentName: string;
   public approvalStatusEnum = ApprovalStatusEnum;
-
   constructor() {}
 
   ngOnInit(): void {

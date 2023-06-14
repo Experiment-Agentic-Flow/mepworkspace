@@ -24,7 +24,7 @@ export default class PatternSearchTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return super.isActive() && TOOLS.autoCount === ActiveTool.tool.name;
+    return super.isActive() && TOOLS.patternSearch === ActiveTool.tool.name;
   }
 
   protected getDefaultOptions() {
@@ -112,6 +112,7 @@ export default class PatternSearchTool extends AnnotationTool {
         patternY,
         points,
         secondarySearchArea: ActiveTool.tool.secondarySearchArea,
+        source: ActiveTool.tool.source
       });
 
       this.resetToolState();
@@ -134,6 +135,7 @@ export default class PatternSearchTool extends AnnotationTool {
   private isValidCoordinate(coordinate: number): boolean {
     return !isNaN(coordinate) && coordinate !== 0;
   }
+
   private calculatePatternArea(object: fabric.Rect) {
     const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
     const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / CanvasBackgroundManager.getDpi();

@@ -13,7 +13,7 @@
     "signOut": "Sign Out",
     "signOutConfirm": "Are you sure you want to sign out?",
     "signOutCancel": "Cancel",
-    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "manageAccount": "Manage Account",
     "tooltip": {
       "mainMenu": "Main menu",
       "home": "Home",
@@ -32,6 +32,7 @@
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "cancelButton": "Cancel",
   "createButton": "Create",
+  "addButton": "Add",
   "saveButton": "Save",
   "calendar": {
     "today": "Today"

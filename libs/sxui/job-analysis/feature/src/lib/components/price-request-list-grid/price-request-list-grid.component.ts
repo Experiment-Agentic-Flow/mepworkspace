@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { JobDetails } from '@hcworkspace/sxui/job-analysis/model';
 import ArrayStore from 'devextreme/data/array_store';
@@ -6,6 +6,7 @@ import DataSource from 'devextreme/data/data_source';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import mockData from './../../assets/json/mockdata.json';
 import { TranslocoService } from '@ngneat/transloco';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-price-request-list-grid',
@@ -15,7 +16,12 @@ import { TranslocoService } from '@ngneat/transloco';
 export class PriceRequestListGridComponent implements OnInit {
   priceRequestListDataSource: DataSource;
   priceRequestList: JobDetails[] = mockData.jobAnalysisMockData;
-  
+  requestedDateOption: string = "between";
+  startDate: any;
+  endDate: any;
+
+  @ViewChild('priceRequestDataGrid', { static: false }) dataGrid: DxDataGridComponent;
+
   constructor(
     private router: Router,
     private translocoService: TranslocoService
@@ -55,4 +61,35 @@ export class PriceRequestListGridComponent implements OnInit {
       },
     });
   }
+
+  onDateFilterPreparing(e) {
+    if (e.parentType === "filterRow" && e.dataField === "requested") {
+      if (e.placeholder === "Start") {
+        e.editorOptions.onInitialized = (args) => {
+          this.startDate = args.component;
+        }
+
+        const defaultHandler = e.editorOptions.onValueChanged;
+        e.editorOptions.onValueChanged = (args) => {
+          const min = args.component.option("value");
+          this.endDate.option("min", min);
+
+          defaultHandler(args);
+        }
+      } else if (e.placeholder === "End") {
+        e.editorOptions.onInitialized = (args) => {
+          this.endDate = args.component;
+        }
+
+        const defaultHandler = e.editorOptions.onValueChanged;
+        e.editorOptions.onValueChanged = (args) => {
+          const min = args.component.option("value");
+          this.startDate.option("max", min);
+
+          defaultHandler(args);
+        }
+      }
+    }
+  }
+
 }
