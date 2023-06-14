@@ -227,6 +227,10 @@
   @include fx-flex-width(30%);
 }
 
+.fx-flex-70 {
+  @include fx-flex-width(70%);
+}
+
 .margin-right-10 {
   margin-right: 10px;
 }
