@@ -1,3 +1,138 @@
-{ 
-         
+{
+  "processingOptionsData": [
+    {
+      "id": 1,
+      "name": "Local"
+    },
+    {
+      "id": 2,
+      "name": "Parent"
+    }
+  ],
+  "forceOptionsData": [
+    {
+      "id": 1,
+      "name": "Local"
+    },
+    {
+      "id": 2,
+      "name": "Parent"
+    }
+  ],
+  "sxVisibilityOptionsData": [
+    {
+      "id": 1,
+      "name": "Not Participating"
+    },
+    {
+      "id": 2,
+      "name": "Participating"
+    },
+    {
+      "id": 3,
+      "name": "Refused"
+    }
+  ],
+  "contactsList": [
+    {
+      "id": 1,
+      "email": "abc@xyz.com"
+    },
+    {
+      "id": 2,
+      "email": "xyz@gmail.com"
+    },
+    {
+      "id": 3,
+      "email": "dc@xyz.com"
+    },
+    {
+      "id": 4,
+      "email": "xyz@gmail.com"
+    }
+  ],
+  "frequencyMockData": [
+    {
+      "id": 1,
+      "frequency": "Intermediate"
+    },
+    {
+      "id": 2,
+      "frequency": "Daily"
+    },
+    {
+      "id": 3,
+      "frequency": "Weekly"
+    },
+    {
+      "id": 4,
+      "frequency": "Monthly"
+    }
+  ],
+  "xRefOptionsData": [
+    {
+      "id": 1,
+      "xRefMatchName": "Trade Service and Distributor XRefs"
+    },
+    {
+      "id": 2,
+      "xRefMatchName": "Distributor Only XRefs"
+    }
+  ],
+  "integrationStatusOptions": [
+    {
+      "id": 0,
+      "text": "Disabled"
+    },
+    {
+      "id": 1,
+      "text": "In Progress"
+    },
+    {
+      "id": 2,
+      "text": "Completed"
+    }
+  ],
+  "correspondenceTableData": [
+    {
+      "id": 1,
+      "type": "contractorRequestDistributorRelationship",
+      "typeValue": false,
+      "selectedFrequency": null,
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "selectedContacts": []
+    },
+    {
+      "id": 2,
+      "type": "contractorPriceRequest",
+      "typeValue": false,
+      "selectedFrequency": null,
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "selectedContacts": []
+    },
+    {
+      "id": 3,
+      "type": "distributorPriceUpdateReceived",
+      "typeValue": false,
+      "selectedFrequency": null,
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "selectedContacts": []
+    },
+    {
+      "id": 4,
+      "type": "manualReminder",
+      "typeValue": false,
+      "selectedFrequency": null,
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "selectedContacts":[]
+    },
+    {
+      "id": 5,
+      "type": "suspiciousPriceChanges",
+      "typeValue": false,
+      "selectedFrequency": null,
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "selectedContacts": []
+    }
+  ]
 }

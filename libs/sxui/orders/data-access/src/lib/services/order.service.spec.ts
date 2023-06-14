@@ -194,6 +194,9 @@ describe('OrderService', () => {
         const subject = TestBed.inject(OrderService);
 
         const results = [];
+        mockOrder2.requiredByDate = new Date();
+        mockOrder2.delivery = mockAddress;
+        mockOrder2.billing = mockAddress;
         mockOrder2.erpSync = {
           status: { value: event.status },
           syncDateTime: new Date()

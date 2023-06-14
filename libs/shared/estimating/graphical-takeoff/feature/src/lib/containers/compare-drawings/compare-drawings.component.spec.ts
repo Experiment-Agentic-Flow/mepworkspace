@@ -839,10 +839,12 @@ describe('CompareDrawingsComponent', () => {
           initialDrawingPath: 'http://test_original_imagePath',
           initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           initialDrawingColor: '#A10000',
+          initialDrawingTransparency: 0,
           revisedDrawingId: 'rev_5678',
           revisedDrawingPath: 'http://test_revised_imagePath',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
+          revisedDrawingTransparency: 35
         };
 
         expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
@@ -899,10 +901,12 @@ describe('CompareDrawingsComponent', () => {
               initialDrawingPath: 'http://test_original_imagePath',
               initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
               initialDrawingColor: '#A10000',
+              initialDrawingTransparency: 0,
               revisedDrawingId: 'rev_5678',
               revisedDrawingPath: 'http://test_revised_imagePath',
               revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
               revisedDrawingColor: '#012394',
+              revisedDrawingTransparency: 35
             };
 
             expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1015,10 +1019,12 @@ describe('CompareDrawingsComponent', () => {
             initialDrawingPath: 'http://test_original_pngPath',
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             initialDrawingColor: '#A10000',
+            initialDrawingTransparency: 0,
             revisedDrawingId: 'rev_5678',
             revisedDrawingPath: 'http://test_revised_pngPath',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
+            revisedDrawingTransparency: 35
           };
 
           expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
@@ -1298,10 +1304,12 @@ describe('CompareDrawingsComponent', () => {
           initialDrawingPath: 'Original_Test_Path',
           initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           initialDrawingColor: '#A10000',
+          initialDrawingTransparency: 0,
           revisedDrawingId: '5779877',
           revisedDrawingPath: 'Revised_Test_path',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
+          revisedDrawingTransparency: 35
         };
 
         expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
@@ -1350,10 +1358,12 @@ describe('CompareDrawingsComponent', () => {
             initialDrawingPath: 'Original_Test_Path',
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             initialDrawingColor: '#A10000',
+            initialDrawingTransparency: 0,
             revisedDrawingId: '5779877',
             revisedDrawingPath: 'Revised_Test_path',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
+            revisedDrawingTransparency: 35
           };
 
           expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1409,10 +1419,12 @@ describe('CompareDrawingsComponent', () => {
             initialDrawingPath: 'Original_Test_Path',
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             initialDrawingColor: '#A10000',
+            initialDrawingTransparency: 0,
             revisedDrawingId: '5779877',
             revisedDrawingPath: 'Revised_Test_path',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
+            revisedDrawingTransparency: 35
           };
 
           expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1465,10 +1477,12 @@ describe('CompareDrawingsComponent', () => {
           initialDrawingPath: 'PNG_Path_Original',
           initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           initialDrawingColor: '#A10000',
+          initialDrawingTransparency: 0,
           revisedDrawingId: '5779877',
           revisedDrawingPath: 'PNG_Path_Revised',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
+          revisedDrawingTransparency: 35
         };
 
         expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);

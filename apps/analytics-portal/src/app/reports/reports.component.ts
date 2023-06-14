@@ -111,6 +111,10 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
   }
 
+  public cap(str: string){
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
   @HostListener('window:resize', ['$event']) onResize() {
     clearTimeout(this.resizeTimer);
     this.resizeTimer = setTimeout(() => {
@@ -181,7 +185,7 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.reportTabs = [
       {
         title: 'Content Health', name:'contentHealth', disabled: null, report: null, element: null,
-        tooltip: 'Quality of your content data and its performance in searches', dormant: null
+        tooltip: 'Check the quality of your content data and its performance in searches', dormant: null
       }
     ];
     if(this.user.customerIsPremium){
@@ -189,19 +193,19 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
       [
         {
           title: 'Ads', name: 'ads', disabled: null, report: null, element: null,
-          tooltip: 'Search to Ads', dormant: null
+          tooltip: 'View the performance and engagement of your ads', dormant: null
         },
         {
           title: 'Item Search', name: 'itemSearch', disabled: null, report: null, element: null,
-          tooltip: 'Search for Trade Service Item Search', dormant: null
+          tooltip: 'See who and what type of content your customers are searching', dormant: null
         },
         {
           title: 'Downloads', name: 'downloads', disabled: null, report: null, element: null,
-          tooltip: 'Where your customers are downloading your items', dormant: null
+          tooltip: 'See who is downloading your content and where they are doing it from', dormant: null
         },
         {
           title: 'Estimates', name: 'estimates', disabled: null, report: null, element: null,
-          tooltip: 'Where your Customers are using your items prior to winning the job',
+          tooltip: 'See where and when your customers are using your content prior to winning their jobs',
           dormant: 'The next version of Construction Analytics is under development. ' +
            'The tool will show Contractor content usage through the Trimble ecosystem, including our Estimation products.  ' +
            'Please contact your account representative if you are interested in providing guidance on how this tool can ' +
@@ -209,15 +213,15 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
         },
         {
           title: 'Quotes', name: 'quotes', disabled: null, report: null, element: null,
-          tooltip: 'Where your Customers are quoting your content to your Distributors', dormant: null
+          tooltip: 'Understand who is quoting your content and what they are quoting', dormant: null
         },
         {
           title: 'Purchase Requests', name: 'purchaseRequests', disabled: null, report: null, element: null,
-          tooltip: 'What content your customers are requesting to purchase', dormant: null
+          tooltip: 'View what content your customers are requesting to purchase', dormant: null
         },
         {
           title: 'Models', name: 'models', disabled: null, report: null, element: null,
-          tooltip: 'Where your Customers are using your content when creating 3D models', dormant: null
+          tooltip: 'View what content your customers are using to create their 3D models and where they are doing it from', dormant: null
         }
       ]
       );

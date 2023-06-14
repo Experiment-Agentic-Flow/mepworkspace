@@ -111,6 +111,7 @@
       "priceUnit": "Prix à l'unité",
       "pricedItems": "Articles avec prix",
       "labor": "Main d'œuvre",
+      "laborUnfactored": "Labor data is unfactored",
       "total": "Total",
       "loading": "Chargement...",
       "noData": "Pas de données",
@@ -312,7 +313,7 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "manageMyTrimbleAccount": "Gérer mon compte Trimble",
+    "manageAccount": "Gérer mon compte",
     "setMcaaToken": "Ajouter le token MCAA",
     "updateMcaaToken": "Mettre à jour le token MCAA",
     "tooltip": {
@@ -715,7 +716,8 @@
       "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
       "calibrateDrawing": "Calibrer le dessin"
-    }
+    },
+    "assemblyLibraryUnavailable":"[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Définir les groupes",
@@ -1333,9 +1335,14 @@
       "totalLaborHours": "Total des heures de main d'œuvre",
       "totalDirectLabourHours": "[Total Direct Labour Hours]",
       "projectTotal": "Total de l'offre",
+      "calculatedCrewRate": "Coût de la main-d'œuvre directe (coût calculé pour l'équipe)",
+      "globalFinalMarkupsAndTotal": "Majorations finales globales et total du projet",
+      "projectSubTotal": "Sous-total du projet",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "material": "Matériel",
       "labor": "Main d'œuvre",
+      "directLabour":"Direct Labor",
+      "indirectLabour": "Indirect Labour",
       "equipment": "Matériel de location",
       "expenses": "Frais généraux",
       "tax": "TVA",
@@ -1351,8 +1358,10 @@
       "readExcelTemplateError": "Échec de lecture du template Excel",
       "averageCrewRate": "[Direct Labor Rate (Average Crew Rate)]",
       "directLabourSubTotal": "[Direct Labor Sub-Total]",
+      "indirectLabourSubTotal": "Indirect Labour Sub-Total",
       "labourSubTotal": "[Labor Sub-Total]",
       "quantityAtRate": "({{quantity}} @ {{rate}})",
+      "hrs": "hrs",
       "rateTypeList": {
         "hours": "Heures",
         "days": "Jours",

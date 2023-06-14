@@ -99,7 +99,53 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
     selectedShopId: updatedValue.selectedShopId,
-  }))
+  })),
+  on(hvacStandardsActions.createPressureClassSuccess, (state, action) => ({
+    ...state,
+    standards: state.standards.map((standard) => {
+      if (standard.standardId === action.payload.standardId) {
+        return {
+          ...standard,
+          pressureClasses: [...standard.pressureClasses, { name: action.payload.name, pressureClassId: action.payload.pressureClassId }],
+        };
+      }
+      return standard;
+    }),
+    selectedPressureClassId: action.payload.pressureClassId,
+    selectedStandardId: null
+  })),
+  on(hvacStandardsActions.deletePressureClassSuccess, (state, action) => ({
+    ...state,
+    standards: state.standards.map((standard) => {
+      if (standard.pressureClasses.some((pressureClass) => pressureClass.pressureClassId === action.pressureClassId)) {
+        return {
+          ...standard,
+          pressureClasses: [...standard.pressureClasses.filter((pressureClass) => pressureClass.pressureClassId !== action.pressureClassId)],
+        };
+      }
+      return standard;
+    }),
+  })),
+  on(hvacStandardsActions.editPressureClassSuccess, (state, action) => ({
+    ...state,
+    standards: state.standards.map((standard) => {
+      if (standard.pressureClasses.some((pressureClass) => pressureClass.pressureClassId === action.payload.pressureClassId)) {
+        return {
+          ...standard,
+          pressureClasses: [...standard.pressureClasses.filter((pressureClass) => pressureClass.pressureClassId !== action.payload.pressureClassId),
+          {
+            pressureClassId: action.payload.pressureClassId,
+            name: action.payload.name
+          }]
+        };
+      }
+      return standard;
+    }),
+  })),
+  on(hvacStandardsActions.deleteDimensionSuccess, (state, action) => ({
+    ...state,
+    dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.dimensionId)],
+  })),
 );
 
 export function reducer(state: HvacStandardsState | undefined, action: Action) {

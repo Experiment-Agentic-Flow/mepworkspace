@@ -11,10 +11,10 @@ using TechTalk.SpecFlow;
 namespace hcui_e2e.Helpers.Estimates
 {
   public class EstimateHelper
-  {    
+  {
     private EstimatePopUpPage _estimatePopUpPage;
-    private EstimatesPage _estimatesPage;    
-    private ScenarioContext _scenarioContext;    
+    private EstimatesPage _estimatesPage;
+    private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
 
     public CreateEstimateDataModel Estimate;
@@ -23,8 +23,8 @@ namespace hcui_e2e.Helpers.Estimates
 
     public EstimateHelper(EstimatePopUpPage estimatePopUpPage, EstimatesPage estimatesPage, ScenarioContext scenarioContext, WaitHelper waitHelper, Spinners spinner)
     {
-      _estimatePopUpPage = estimatePopUpPage;      
-      _estimatesPage = estimatesPage;      
+      _estimatePopUpPage = estimatePopUpPage;
+      _estimatesPage = estimatesPage;
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
 
@@ -67,9 +67,11 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectProject(projectName);
       _estimatePopUpPage.ClickCancelButton();
     }
-    #endregion
+
+    #endregion Cancel methods
 
     #region Create Methods
+
     public void CreateEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate,
       string contentLanguage, string laborUnits, string measurementUnits)
     {
@@ -99,7 +101,7 @@ namespace hcui_e2e.Helpers.Estimates
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    #endregion
+    #endregion Create Methods
 
     #region Other Methods
 
@@ -116,6 +118,8 @@ namespace hcui_e2e.Helpers.Estimates
     {
       _estimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
       _estimatesPage.DoubleClickFirstEstimateDisplayed();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void NavigateToEstimates()
@@ -123,12 +127,14 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatesPage.IsEstimatesMenuVisible();
       _waitHelper.PowerNap();
       _estimatesPage.ClickEstimatesLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _estimatesPage.IsEstimatesPageVisible();
     }
 
-    #endregion
+    #endregion Other Methods
 
     #region Private Methods
+
     private void CommonStepsToCreateOrEditAnEstimate(string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage,
       string laborUnits, string measurementUnits)
     {
@@ -150,6 +156,7 @@ namespace hcui_e2e.Helpers.Estimates
         _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
       }
     }
-    #endregion
+
+    #endregion Private Methods
   }
 }

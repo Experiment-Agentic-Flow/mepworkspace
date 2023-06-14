@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchFilterTreeComponent } from './search-filter-tree.component';
@@ -57,6 +57,7 @@ describe('SearchFilterTreeComponent', () => {
           getNodeByKey(key: any) {
             return { key, hasChildren: true };
           },
+          navigateToRow() {},
         },
       };
       component.filters = [
@@ -83,6 +84,7 @@ describe('SearchFilterTreeComponent', () => {
           getNodeByKey(key: any) {
             return { key, hasChildren: false };
           },
+          navigateToRow() {},
         },
       };
       component.filters = [
@@ -113,6 +115,7 @@ describe('SearchFilterTreeComponent', () => {
           getNodeByKey(key: any) {
             return { key: key, hasChildren: false };
           },
+          navigateToRow() {},
           collapseRow: () => {},
           expandRow: () => {},
         },
@@ -189,6 +192,7 @@ describe('SearchFilterTreeComponent', () => {
           getNodeByKey(key: any) {
             return { key: key, parent: { key: 'parent-filter-id' } };
           },
+          navigateToRow() {},
         },
       };
       component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-b'];
@@ -228,6 +232,7 @@ describe('SearchFilterTreeComponent', () => {
           getNodeByKey(key: any) {
             return { key: key, parent: { key: 'parent-filter-id' } };
           },
+          navigateToRow() {},
         },
       };
       component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-a1'];
@@ -277,6 +282,7 @@ describe('SearchFilterTreeComponent', () => {
               ],
             };
           },
+          navigateToRow() {},
         },
       };
       component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-a1'];
@@ -322,6 +328,7 @@ describe('SearchFilterTreeComponent', () => {
           getNodeByKey(key: any) {
             return { key: key, parent: { key: 'parent-filter-id' } };
           },
+          navigateToRow() {},
         },
       };
       component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a'];
@@ -350,6 +357,50 @@ describe('SearchFilterTreeComponent', () => {
       fixture.detectChanges();
 
       expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id', 'child-filter-id-b']);
+    });
+
+    describe('navigateToRow', () => {
+      it('should navigate to last expanded row', fakeAsync(() => {
+        fixture = TestBed.createComponent(SearchFilterTreeComponent);
+        component = fixture.componentInstance;
+        component.treeList = <any>{
+          instance: <any>{
+            getNodeByKey(key: any) {
+              return { key: key, parent: { key: 'parent-filter-id' } };
+            },
+            navigateToRow() {},
+          },
+        };
+        component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-a1'];
+        component.filters = [
+          {
+            filterKey: 'parent-filter-id',
+            filterHeading: 'parent-category-heading',
+            hasChildren: true,
+            children: [
+              {
+                filterKey: 'child-filter-id-a',
+                filterHeading: 'child-heading-a',
+                hasChildren: true,
+                children: [{ filterKey: 'child-filter-id-a1', filterHeading: 'child-heading-a1', hasChildren: true }],
+              },
+              {
+                filterKey: 'child-filter-id-b',
+                filterHeading: 'child-heading-b',
+                hasChildren: false,
+              },
+            ],
+          },
+        ];
+        component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+        
+        spyOn(component.treeList.instance, 'navigateToRow');
+
+        component.selectedFilterIds = ['parent-filter-id', 'child-filter-id-b'];
+        tick();
+
+        expect(component.treeList.instance.navigateToRow).toHaveBeenCalledWith('child-filter-id-b');
+      }));
     });
   });
 });

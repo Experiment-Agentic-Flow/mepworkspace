@@ -509,10 +509,8 @@ export class OrchestrationEffects {
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      map(() => {
-        //call linkAnnotationSuccess with empty annotation group object because the functionality is still in development
-        var annotationGroup: AnnotationGroup = <any>{};
-        return AnnotationsActions.linkAnnotationSuccess(annotationGroup);
+      map(([action, _]) => {
+        return AnnotationsActions.linkAnnotationSuccess(action.linkInformation.estimateLineItemId, action.linkInformation.annotationGroupId);
       })
     )
   );

@@ -1,0 +1,17 @@
+<div class="h-100">
+  <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
+    <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
+      <mep-main-graphical-takeoff [hasBottomPanel]="true" (canvasCallback)="onCanvasCallback($event)"> </mep-main-graphical-takeoff>
+    </as-split-area>
+    <as-split-area
+      id="takeoffBottomPanelSplit"
+      [size]="bottomPanelSplitSize"
+      [minSize]="defaultBottomPanelSplit"
+      [maxSize]="defaultCanvasSplit"
+    >
+    <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
+      <mep-takeoff-manager-overview></mep-takeoff-manager-overview>
+    </div>
+    </as-split-area>
+  </as-split>
+</div>

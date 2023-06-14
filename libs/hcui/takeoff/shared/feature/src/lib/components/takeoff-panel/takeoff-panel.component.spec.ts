@@ -3,24 +3,27 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
 
 describe('TakeoffPanelComponent', () => {
   const commitTakeoffSubject = new Subject<any>();
   const cancelTakeoffSubject = new Subject<any>();
+  const activeTakeoffSubject = new Subject<any>();
 
   beforeEach(waitForAsync(() => {
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
       isTakeoffPanelOpen$: of(true),
       commitTakeoff$: commitTakeoffSubject.asObservable(),
       cancelTakeoff$: cancelTakeoffSubject.asObservable(),
+      activeTakeoff$: activeTakeoffSubject.asObservable(),
     });
 
     TestBed.configureTestingModule({
@@ -233,6 +236,51 @@ describe('TakeoffPanelComponent', () => {
 
       expect(takeoffPanelFacade.takeoffPanelCommitted).toHaveBeenCalled();
       expect(component.takeoffPanelForm.markAllAsTouched).toHaveBeenCalled();
+    });
+  });
+
+  describe('activeTakeoff$', () => {
+    it('should mark form as untouched when initially setting up the component', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      const activeTakeoffdSubject = new BehaviorSubject({ id: '123' } as ActiveTakeoff);
+      takeoffPanelFacade.activeTakeoff$ = activeTakeoffdSubject.asObservable();
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.takeoffPanelForm, 'markAsUntouched');
+      fixture.detectChanges();
+
+      expect(component.takeoffPanelForm.markAsUntouched).toHaveBeenCalledTimes(1);
+    });
+
+    it('should mark form as untouched when active takeoff Id is changed', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      const activeTakeoffdSubject = new BehaviorSubject({ id: '123' } as ActiveTakeoff);
+      takeoffPanelFacade.activeTakeoff$ = activeTakeoffdSubject.asObservable();
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.takeoffPanelForm, 'markAsUntouched');
+      fixture.detectChanges();
+
+      activeTakeoffdSubject.next({ id: '456' } as ActiveTakeoff);
+
+      expect(component.takeoffPanelForm.markAsUntouched).toHaveBeenCalledTimes(2);
+    });
+
+    it('should NOT mark form as untouched when active takeoff Id is identical', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      const activeTakeoffdSubject = new BehaviorSubject({ id: '123' } as ActiveTakeoff);
+      takeoffPanelFacade.activeTakeoff$ = activeTakeoffdSubject.asObservable();
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.takeoffPanelForm, 'markAsUntouched');
+      fixture.detectChanges();
+
+      activeTakeoffdSubject.next({ id: '123' } as ActiveTakeoff);
+
+      expect(component.takeoffPanelForm.markAsUntouched).toHaveBeenCalledTimes(1);
     });
   });
 });

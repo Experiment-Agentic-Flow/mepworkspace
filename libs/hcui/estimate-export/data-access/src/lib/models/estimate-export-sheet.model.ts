@@ -11,6 +11,8 @@ export interface FinalPricingSheetTemplate {
   contentLanguage: RowTemplate;
   laborUnits: RowTemplate;
   measurementUnits: RowTemplate;
+  globalFinalMarkupsAndTotal: RowTemplate;
+  projectSubTotal: RowTemplate;
   totalLabourHours: RowTemplate;
   projectTotal: RowTemplate;
   finalTotalMarkup: RowTemplate;
@@ -24,11 +26,14 @@ export interface FinalPricingSheetTemplate {
   materialPricing_markup: RowTemplate;
   materialPricing_total: RowTemplate;
   labor: RowTemplate;
+  directLabour: RowTemplate;
   laborPricing_subtotal: RowTemplate;
   laborPricing_tax: RowTemplate;
   laborPricing_overhead: RowTemplate;
   laborPricing_markup: RowTemplate;
   laborPricing_total: RowTemplate;
+  indirectLabour: RowTemplate,
+  indirectLabourSubTotal: RowTemplate,
   equipment: RowTemplate;
   equipment_total: RowTemplate;
   equipment_subtotal: RowTemplate;
@@ -48,6 +53,24 @@ export interface DrawingsSheetTemplate {
   uploadedDate: ColumnTemplate;
 }
 
+export interface BomSheetTemplateOld {
+  itemType: ColumnTemplate;
+  catalogNumber: ColumnTemplate;
+  itemDescription: ColumnTemplate;
+  size: ColumnTemplate;
+  manufacturer: ColumnTemplate;
+  vendor: ColumnTemplate;
+  quantity: ColumnTemplate;
+  price: ColumnTemplate;
+  discountMultiplier: ColumnTemplate;
+  netPrice: ColumnTemplate;
+  priceUnit: ColumnTemplate;
+  laborUnit: ColumnTemplate;
+  labor: ColumnTemplate;
+  totalPrice: ColumnTemplate;
+  totalLabor: ColumnTemplate;
+}
+
 export interface BomSheetTemplate {
   itemType: ColumnTemplate;
   catalogNumber: ColumnTemplate;
@@ -64,4 +87,5 @@ export interface BomSheetTemplate {
   labor: ColumnTemplate;
   totalPrice: ColumnTemplate;
   totalLabor: ColumnTemplate;
+  totalFactoredLabor: ColumnTemplate;
 }

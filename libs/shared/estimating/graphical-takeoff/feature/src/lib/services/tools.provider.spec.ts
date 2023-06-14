@@ -8,7 +8,7 @@ import {
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
-import { ToolsProvider } from './tools.provider';
+import { PatternSearchSource, ToolsProvider } from './tools.provider';
 
 describe('ToolsProvider', () => {
   let toolsProvider: ToolsProvider;
@@ -33,6 +33,13 @@ describe('ToolsProvider', () => {
     });
 
     toolsProvider = TestBed.inject(ToolsProvider);
+  });
+
+  describe('AutoCount', () => {
+    it('should define the pattern search tool source as "AutoCount"', () => {
+      const tool = toolsProvider.autoCountSearch;
+      expect(tool.tool.source).toEqual(PatternSearchSource.AutoCount);
+    });
   });
 
   describe('rectangleWorkspace', () => {

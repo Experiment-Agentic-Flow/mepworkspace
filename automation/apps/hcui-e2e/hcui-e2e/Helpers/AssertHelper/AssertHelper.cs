@@ -22,6 +22,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         Assert.Equal(customItemData.sizes, _auditTrailPage.ReturnTextForSize(lineItemRowindex));
       }
+      Assert.Equal(customItemData.manufacturer, _auditTrailPage.ReturnTextForManufacturer(lineItemRowindex));
       Assert.Equal(customItemData.drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowindex));
       if (customItemData.measure == "C")
       {
