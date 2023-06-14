@@ -11,7 +11,7 @@
   @include background-color-hex-opacity($col_gray_8, 0.6);
 }
 
-:host ::ng-deep .assembly-item-search-container #estimateTakeoffAssemblyItemSearch {
+:host ::ng-deep .assembly-item-search-container #takeoffAssemblyItemSearch {
   .takeoff-toolbar-container .takeoff-dx-toolbar {
     padding-left: 0px;
   }

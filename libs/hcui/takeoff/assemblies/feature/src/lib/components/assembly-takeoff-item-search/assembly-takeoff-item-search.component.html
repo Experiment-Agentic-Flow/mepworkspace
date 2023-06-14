@@ -1,6 +1,6 @@
 <div class="assembly-item-search-container" (click)="clickOnOutsideOfSliderPanel($event)">
   <mep-slider-panel
-    id="estimateTakeoffAssemblyItemSearch"
+    id="takeoffAssemblyItemSearch"
     direction="bottom"
     [canTrapFocus]="true"
     [isOpen]="true"
@@ -30,14 +30,8 @@
         </div>
         <div class="aseembly-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
           <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="assemblyItemSearch"></ng-container>
-          <ng-container
-            *ngSwitchCase="toolbarOptions.Search"
-            [ngTemplateOutlet]="assemblyFavoriteItemSearch"
-          ></ng-container>
-          <ng-container
-            *ngSwitchCase="toolbarOptions.CustomItem"
-            [ngTemplateOutlet]="assemblyItemSearchCustomItems"
-          ></ng-container>
+          <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="assemblyFavoriteItemSearch"></ng-container>
+          <ng-container *ngSwitchCase="toolbarOptions.CustomItem" [ngTemplateOutlet]="assemblyItemSearchCustomItems"></ng-container>
         </div>
       </div>
     </ng-template>
