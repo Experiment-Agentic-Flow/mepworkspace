@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'orders'">
+<div *transloco="let t; read: 'mepCivicAddress'">
   <form [formGroup]="civicAddressForm" id="civicAddressForm" name="civicAddressForm">
     <div class="delivery-details-container">
       <div class="form-group fx-flex-50">
@@ -9,10 +9,10 @@
         </label>
 
         <dx-select-box
-          [disabled]="isOrderReadonly"
+          [disabled]="isReadonly"
           [elementAttr]="{id: 'dropDown'+ capitalizedId + 'Country'}"
           [inputAttr]="{id: 'input' + capitalizedId + 'Country'}"
-          [placeholder]="t('countryPlaceholder')"
+          [placeholder]="t('placeholder.country')"
           [dataSource] = "countries"
           [searchEnabled]="true"
           formControlName="country"
@@ -28,7 +28,7 @@
           class="theme-input-error-message"
           data-test-error="country"
           >
-          {{ t('orderItems.requiredWarning') }}
+          {{ t('warning.required') }}
         </label>
 
         <label
@@ -36,7 +36,7 @@
           class="theme-input-error-message"
           data-test-error="country"
           >
-          {{ t('countryWarning') }}
+          {{ t('warning.country') }}
         </label>
 
         <label
@@ -44,7 +44,7 @@
           class="theme-input-error-message"
           data-test-error="country"
           >
-            {{ t('orderItems.countryLenghtWarning') }}
+            {{ t('warning.countryLength') }}
           </label>
       </div>
 
@@ -61,11 +61,11 @@
           class="theme-input input-with-clear border-radius-2"
           name="address1"
           formControlName="address1"
-          [attr.disabled]="isOrderReadonly ? true : undefined"
-          [placeholder]="t('adr1Placeholder')"/>
+          [attr.disabled]="isReadonly ? true : undefined"
+          [placeholder]="t('placeholder.addressLine1')"/>
 
           <dx-tooltip *ngIf="isSyncSubmitted" [target]="address1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            {{ t('orderItems.requiredWarning') }}
+            {{ t('warning.required') }}
           </dx-tooltip>
 
           <label
@@ -73,7 +73,7 @@
             class="theme-input-error-message"
             data-test-error="address1"
             >
-              {{ t('orderItems.requiredWarning') }}
+              {{ t('warning.required') }}
           </label>
 
           <label
@@ -81,7 +81,7 @@
             class="theme-input-error-message"
             data-test-error="address1"
             >
-              {{ t('address1Warning') }}
+              {{ t('warning.addressLine1') }}
           </label>
 
           <label
@@ -89,7 +89,7 @@
             class="theme-input-error-message"
             data-test-error="address1"
           >
-            {{ t('orderItems.address1LenghtWarning') }}
+            {{ t('warning.addressLine1Length') }}
           </label>
       </div>
 
@@ -105,15 +105,15 @@
           class="theme-input input-with-clear border-radius-2"
           name="address2"
           formControlName="address2"
-          [attr.disabled]="isOrderReadonly ? true : undefined"
-          [placeholder]="t('adr2Placeholder')"/>
+          [attr.disabled]="isReadonly ? true : undefined"
+          [placeholder]="t('placeholder.addressLine2')"/>
 
           <label
             *ngIf="civicAddressForm.get('address2').errors?.maxlength"
             class="theme-input-error-message"
             data-test-error="address2"
           >
-            {{ t('orderItems.address2LenghtWarning') }}
+            {{ t('warning.addressLine2Length') }}
           </label>
       </div>
 
@@ -133,11 +133,11 @@
                   class="theme-input input-with-clear border-radius-2"
                   name="city"
                   formControlName="city"
-                  [attr.disabled]="isOrderReadonly ? true : undefined"
-                  [placeholder]="t('cityPlaceholder')"/>
+                  [attr.disabled]="isReadonly ? true : undefined"
+                  [placeholder]="t('placeholder.city')"/>
 
                 <dx-tooltip *ngIf="isSyncSubmitted" [target]="city" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                  {{ t('orderItems.requiredWarning') }}
+                  {{ t('warning.required') }}
                 </dx-tooltip>
 
                 <label
@@ -145,7 +145,7 @@
                   class="theme-input-error-message"
                   data-test-error="city"
                   >
-                    {{ t('orderItems.requiredWarning') }}
+                    {{ t('warning.required') }}
                 </label>
 
                 <label
@@ -153,7 +153,7 @@
                   class="theme-input-error-message"
                   data-test-error="city"
                   >
-                    {{ t('cityWarning') }}
+                    {{ t('warning.city') }}
                 </label>
 
                 <label
@@ -161,7 +161,7 @@
                   class="theme-input-error-message"
                   data-test-error="city"
                 >
-                  {{ t('orderItems.cityLenghtWarning') }}
+                  {{ t('warning.cityLength') }}
                 </label>
             </div>
           </div>
@@ -175,10 +175,10 @@
                 </label>
 
                 <dx-select-box
-                  [disabled]="isOrderReadonly"
+                  [disabled]="isReadonly"
                   [elementAttr]="{id: 'dropDown' + capitalizedId + 'State'}"
                   [inputAttr]="{id: 'input' + capitalizedId + 'State'}"
-                  [placeholder]="t('statePlaceholder')"
+                  [placeholder]="t('placeholder.stateProvince')"
                   [dataSource] = "states"
                   [title] = "tooltipText"
                   [searchEnabled]="true"
@@ -198,7 +198,7 @@
                   class="theme-input-error-message"
                   data-test-error="stateProvince"
                   >
-                    {{ t('orderItems.requiredWarning') }}
+                    {{ t('warning.required') }}
                 </label>
 
                 <label
@@ -206,7 +206,7 @@
                   class="theme-input-error-message"
                   data-test-error="stateProvince"
                   >
-                    {{ t('stateProvinceWarning') }}
+                    {{ t('warning.stateProvince') }}
                 </label>
             </div>
           </div>
@@ -225,11 +225,11 @@
                 class="theme-input input-with-clear border-radius-2 truncate"
                 name="postalCode"
                 formControlName="postalCode"
-                [attr.disabled]="isOrderReadonly ? true : undefined"
-                [placeholder]="t('postalCodePlaceholder')"/>
+                [attr.disabled]="isReadonly ? true : undefined"
+                [placeholder]="t('placeholder.postalCode')"/>
 
                 <dx-tooltip *ngIf="isSyncSubmitted" [target]="postalCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                  {{ t('orderItems.requiredWarning') }}
+                  {{ t('warning.required') }}
                 </dx-tooltip>
 
                 <label
@@ -237,7 +237,7 @@
                   class="theme-input-error-message"
                   data-test-error="shipping-address"
                   >
-                    {{ t('orderItems.requiredWarning') }}
+                    {{ t('warning.required') }}
                 </label>
 
                 <label
@@ -245,7 +245,7 @@
                   class="theme-input-error-message"
                   data-test-error="shipping-address"
                   >
-                    {{ t('postalCodeWarning') }}
+                    {{ t('warning.postalCode') }}
                 </label>
 
                 <label
@@ -253,7 +253,7 @@
                   class="theme-input-error-message"
                   data-test-error="postalCode"
                 >
-                  {{ t('orderItems.postalCodeLenghtWarning') }}
+                  {{ t('warning.postalCodeLength') }}
                 </label>
             </div>
           </div>
