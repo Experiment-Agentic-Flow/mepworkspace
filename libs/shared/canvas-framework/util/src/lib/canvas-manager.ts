@@ -41,8 +41,8 @@ import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
-import { BehaviorSubject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -129,6 +129,7 @@ export class CanvasManager {
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 0.65;
+  private unsubscribe$ = new Subject();
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -459,6 +460,13 @@ export class CanvasManager {
     this.canvasBackgroundManager.afterImageLoadedCallback$ = this.backgroundFilterFunc$;
 
     this.activeCanvasService.setInitializedCanvasManager();
+
+    ActiveCanvas.zoom$.pipe(takeUntil(this.unsubscribe$), debounceTime(200)).subscribe((zoom: number) => {
+      this.utilities.setFontSizeForLengthDecorations(ActiveCanvas.canvas.getObjects(), zoom);
+
+      ActiveCanvas.canvas.requestRenderAll();
+    });
+
     return true;
   }
 
@@ -467,6 +475,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.unsubscribe$.next();
+
     ActiveCanvas.disposeFilterBackend();
 
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
@@ -1942,14 +1952,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  getObjectsByTakeoffId(takeoffId: string) {
-    return Selector.getObjectsByTakeoffId(takeoffId);
-  }
-
-  getAllCountedTakeoffByGroupType(type: any) {
-    return Selector.getAllCountedTakeoffByGroupTypes(type);
-  }
-
   async setOverlayImage(options: {
     overlayDrawingPath: string;
     overlayMatrix?: TransformMatrix;
@@ -1957,7 +1959,8 @@ export class CanvasManager {
     overlayColor?: string;
     activeColor?: string;
     overlayOpacity?: number;
-    activeOpacity?: number;  }) {
+    activeOpacity?: number;
+  }) {
     const overlayMatrix = options.invertOverlayMatrix
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
       : options.overlayMatrix;
@@ -1980,7 +1983,6 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    
   }
 
   removeOverlayImage() {
@@ -2007,7 +2009,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  
   /* istanbul ignore next */
   drawQuickCountResults(results: { items: QuickcountResultItem[]; imageHeight: number }) {
     const items = results.items;
@@ -2340,7 +2341,9 @@ export class CanvasManager {
   }
 
   changeImageOpacity(isOverlayImage: boolean, opacity: number) {
-    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+    const image = (
+      isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage : ActiveCanvas.backgroundCanvas.backgroundImage
+    ) as fabric.Image;
     if (image) {
       image.opacity = opacity;
     }
@@ -2349,7 +2352,9 @@ export class CanvasManager {
   }
 
   changeImageColor(isOverlayImage: boolean, color: string) {
-    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+    const image = (
+      isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage : ActiveCanvas.backgroundCanvas.backgroundImage
+    ) as fabric.Image;
 
     if (image) {
       ActiveCanvas.applyColorToImage(image, color);

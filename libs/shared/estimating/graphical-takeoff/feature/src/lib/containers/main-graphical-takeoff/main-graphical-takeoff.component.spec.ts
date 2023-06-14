@@ -1071,7 +1071,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onAutoCountPanelCancelled();
           expect(component.isAutoCountPanelOpen).toBeFalsy();
         });
-
       });
 
       describe('activateAutoCountTool', () => {
@@ -1456,7 +1455,12 @@ describe('MainGraphicalTakeoffComponent', () => {
             patternX: matches[1].centerX,
             patternY: matches[1].centerY,
           };
-          expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith('_imagePath_', area, 90, searchResult);
+          expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith(
+            '_imagePath_',
+            area,
+            90,
+            searchResult
+          );
         });
       });
 
@@ -1619,6 +1623,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           expect(component.isReviewOnDrawing).toEqual(true);
         });
+
+        it('should disable toolbar when isCanvasToolbarDisabled is true', () => {
+          component.isCanvasToolbarDisabled = true;
+          fixture.detectChanges();
+
+          expect(component.mainToolbar.disabled).toBe(true);
+        });
       });
 
       describe('isAutoCountSearchPatternVisible$', () => {
@@ -1694,7 +1705,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(component.isAutoCountSearchPopupShown).toEqual(true);
         });
       });
-    })
+    });
 
     it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit', () => {
       stateService.currentDrawingScale$ = of(<any>{ id: 'test-scale-1' });
@@ -2217,6 +2228,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onToolSelected(dummyCanvasCommand);
 
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledTimes(1);
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
@@ -4457,8 +4469,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-
-
     describe('onAutomateTakeoffPanelCancelled', () => {
       it('should set isAutomateTakeoffPanelOpen to false on panel cancelled', () => {
         component.onAutomateTakeoffPanelCancelled();
@@ -5097,18 +5107,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       [
         { option: RenameMenuOptions.ManualRename, expected: true },
         { option: RenameMenuOptions.AutoRename, expected: false },
-        { option: null, expected: false }
+        { option: null, expected: false },
       ].forEach((testCase) => {
-          it('should ONLY set showManualRenameDrawing when the ManualRename option is selected', () => {
-            component.onSelectRenameMenuOption(testCase.option);
+        it('should ONLY set showManualRenameDrawing when the ManualRename option is selected', () => {
+          component.onSelectRenameMenuOption(testCase.option);
 
-            fixture.detectChanges();
+          fixture.detectChanges();
 
-            expect(component.showManualRenameDrawing).toBe(testCase.expected);
-          });
+          expect(component.showManualRenameDrawing).toBe(testCase.expected);
+        });
       });
-
-
     });
   });
 
@@ -5467,7 +5475,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('Auto Rename' ,() => {
+  describe('Auto Rename', () => {
     describe('isAutoRenameDrawingEnabled', () => {
       [true, false].forEach((value) => {
         it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
@@ -5489,7 +5497,30 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('AutoRenamePanel', () => {
       it('should toggle the rename drawing form on panel cancelled', () => {
         component.onDrawingAutoRenamePanelCancelled();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it('should show the auto rename snackbar on drawing name snapshot selection', () => {
+        component.onAutoRenameSelectDrawingNameSnapshot();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(true);
+      });
+
+      it('should hide the auto rename snackbar on drawing name snapshot cancellation', () => {
+        component.onAutoRenameSelectSnapshotCancelled();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
+      });
+    });
+
+    describe('AutoRenameSelectDrawingsDialog', () => {
+      it('should show the dialog when the continue button is pressed', () => {
+        component.onDrawingAutoRenamePanelContinue();
+        expect(component.isAutoRenameSelectDrawingsVisible).toBeTrue();
+      });
+
+      it('should close the dialog when the cancel button is pressed', () => {
+        component.onDrawingAutoRenameCancelSelectionDialog();
+        expect(component.isAutoRenameSelectDrawingsVisible).toBeFalse();
       });
     });
   });

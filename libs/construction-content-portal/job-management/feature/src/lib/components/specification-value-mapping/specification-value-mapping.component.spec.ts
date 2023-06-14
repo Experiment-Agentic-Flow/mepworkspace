@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { SpecificationValueMappingComponent } from './specification-value-mapping.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
@@ -74,7 +74,7 @@ describe('specificationValueMappingComponent', () => {
         },
       ],
     },
-  ]
+  ];
 
   const toastServiceStub = MockService(MepToastService, {
     success: () => {},
@@ -97,7 +97,6 @@ describe('specificationValueMappingComponent', () => {
   };
 
   beforeEach(waitForAsync(() => {
-
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -114,8 +113,7 @@ describe('specificationValueMappingComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(SpecificationValueMappingComponent);
     component = fixture.componentInstance;
@@ -145,7 +143,7 @@ describe('specificationValueMappingComponent', () => {
   });
 
   it('should assign the selected filtered value', () => {
-    let event = {itemData: "Mapped"}
+    let event = { itemData: 'Mapped' };
     spyOn(component, 'onItemClick').and.callThrough();
     component.onItemClick(event);
     expect(component.onItemClick).toHaveBeenCalled();
@@ -224,7 +222,7 @@ describe('specificationValueMappingComponent', () => {
         ],
       },
     ];
-    cases.forEach(data=>{
+    cases.forEach((data) => {
       it('should enable/disable complete button', () => {
         component.specificationPropertyMappingValues = data.propertyValueData;
         component.newSpecificationPropertyMappingArray = data.propertyValueData;
@@ -237,8 +235,8 @@ describe('specificationValueMappingComponent', () => {
   });
 
   describe('should change filtered text', () => {
-    const cases = [{itemData: "Mapped"},{itemData: "Not Mapped"}, {itemData: "Show All"}]
-    cases.forEach(data=>{
+    const cases = [{ itemData: 'Mapped' }, { itemData: 'Not Mapped' }, { itemData: 'Show All' }];
+    cases.forEach((data) => {
       it('should assign the selected text to filter', () => {
         fixture.detectChanges();
         spyOn(component, 'onItemClick').and.callThrough();
@@ -251,18 +249,18 @@ describe('specificationValueMappingComponent', () => {
   describe('submit button behaviour', () => {
     const cases: any = [
       {
-        uomValue: "Group 1",
-        uomDescription: "Header",
-        expected: false
+        uomValue: 'Group 1',
+        uomDescription: 'Header',
+        expected: false,
       },
       {
-        uomValue: "",
-        uomDescription: "",
-        expected: true
-      }
-    ]
+        uomValue: '',
+        uomDescription: '',
+        expected: true,
+      },
+    ];
 
-    cases.forEach(data => {
+    cases.forEach((data) => {
       it('should disable/enable submit button', () => {
         component.uomValue = data.uomValue;
         component.uomDescription = data.uomDescription;
@@ -295,7 +293,7 @@ describe('specificationValueMappingComponent', () => {
       specificationValue: 'Steel',
       specificationUOM: '',
       mapStatus: 'User Input',
-    }
+    };
     spyOn(component, 'onAddNewUOMDialogOpen').and.callThrough();
     component.onAddNewUOMDialogOpen(data);
     tick(500);
@@ -306,28 +304,28 @@ describe('specificationValueMappingComponent', () => {
   describe('should filter data based on filtered value', () => {
     const cases = [
       {
-        newValue: "Show All",
+        newValue: 'Show All',
         propertyValueData: specificationValueData,
       },
       {
-        newValue: "Mapped",
+        newValue: 'Mapped',
         propertyValueData: specificationValueData,
       },
       {
-        newValue: "Not Mapped",
+        newValue: 'Not Mapped',
         propertyValueData: specificationValueData,
       },
     ];
-    cases.forEach(data=>{
-      it('should return filtered data', ()=>{
+    cases.forEach((data) => {
+      it('should return filtered data', () => {
         component.newSpecificationPropertyMappingArray = data.propertyValueData;
         component.specificationPropertyMappingValues = data.propertyValueData;
         component.filteredValue = data.newValue;
         spyOn(component, 'filterPropertyMappingData').and.callThrough();
         component.filterPropertyMappingData();
         expect(component.filterPropertyMappingData).toHaveBeenCalled();
-      })
-    })
+      });
+    });
   });
 
   describe('canDeactivate Confirmation', () => {
@@ -366,5 +364,4 @@ describe('specificationValueMappingComponent', () => {
     component.onAddNewUOMDialogClose();
     expect(component.isUOMDialogVisible).toBeFalsy();
   });
-
 });

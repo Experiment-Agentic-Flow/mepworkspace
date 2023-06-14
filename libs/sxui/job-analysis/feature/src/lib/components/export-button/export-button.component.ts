@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ExportItem } from '@hcworkspace/sxui/job-analysis/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -12,10 +12,7 @@ export class ExportButtonComponent implements OnInit {
   private readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';
   exportItems: ExportItem[] = [];
 
-  constructor(
-    private toastService: MepToastService,
-    private translocoService: TranslocoService,
-  ) { }
+  constructor(private toastService: MepToastService, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.assignExportItems();
@@ -57,6 +54,6 @@ export class ExportButtonComponent implements OnInit {
     } else {
       message = this.getTranslatedValue(this.translationBaseSelector + '.itemsDownloaded');
     }
-    this.toastService.success(message,'jobAnalysisExportToastSuccess');
+    this.toastService.success(message, 'jobAnalysisExportToastSuccess');
   }
 }

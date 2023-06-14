@@ -11,7 +11,7 @@ import { RowTemplate } from '../models/row-template.model';
 import { Bom } from '../models/bom.model';
 import { saveAs } from 'file-saver';
 import {
-  BomSheetTemplate,
+  BomSheetTemplateOld,
   DrawingsSheetTemplate,
   FinalPricingSheetTemplate,
 } from './../models/estimate-export-sheet.model';
@@ -602,7 +602,7 @@ export class OldEstimateExportService {
   }
 
   getBomData(bomList: Bom[], estimate: Estimate) {
-    const data: BomSheetTemplate = {
+    const data: BomSheetTemplateOld = {
       itemType: {
         values: bomList.map((bomElement) => bomElement.itemType),
         translatedHeader: this.translocoService.translate('estimateExport.bom.itemType'),

@@ -11,14 +11,14 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective,
+  DxTemplateTestDoubleDirective
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -125,18 +125,18 @@ describe('DrawingGridComponent', () => {
     fixture = undefined;
 
     drawingsFacade = MockService(DrawingsFacade, {
-      activeSort$: of(),
-      allDrawings$: of(),
-      allScales$: of(),
+      activeSort$: EMPTY,
+      allDrawings$: EMPTY,
+      allScales$: EMPTY,
       busy$: of(false),
-      convertingDrawings$: of(),
+      convertingDrawings$: EMPTY,
     });
 
     stateService = MockService(StateService, {
-      userId$: of(),
-      selectedEstimate$: of(),
-      accessToken$: of(),
-      enableOrganizeDrawings$: of(),
+      userId$: EMPTY,
+      selectedEstimate$: EMPTY,
+      accessToken$: EMPTY,
+      enableOrganizeDrawings$: EMPTY,
       updateAnnotationsScale() {},
       updateEstimateItemsScale() {},
       clearSession() {},
