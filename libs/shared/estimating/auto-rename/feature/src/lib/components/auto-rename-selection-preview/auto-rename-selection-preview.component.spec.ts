@@ -21,4 +21,15 @@ describe('DrawingCompareSidePanelComponent', () => {
 
     expect(component).toBeTruthy();
   });
+
+  it('should emit snapshotAreaSelected when the snapshot area box is clicked', () => {
+    const fixture = TestBed.createComponent(AutoRenameSelectionPreviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.snapshotAreaSelected, 'emit');
+    component.onSelectSnapshotBoxArea();
+
+    expect(component.snapshotAreaSelected.emit).toHaveBeenCalled();
+  });
 });
