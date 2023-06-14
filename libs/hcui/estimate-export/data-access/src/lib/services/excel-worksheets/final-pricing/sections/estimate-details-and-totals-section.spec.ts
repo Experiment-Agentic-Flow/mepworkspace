@@ -23,7 +23,7 @@ describe('EstimateDetailsAndTotalsSection', () => {
       const estimateDetailsAndTotalsSection = TestBed.inject(EstimateDetailsAndTotalsSection);
       const closeOutState = <any>{
         labor: {
-          totalHours: 10,
+          directLaborTotalHours: 33
         },
         breakdown: {
           totalLaborHours: 15,
@@ -80,7 +80,7 @@ describe('EstimateDetailsAndTotalsSection', () => {
         },
         globalFinalMarkupsAndTotal: { translatedHeader: 'en.estimateExport.finalPricing.globalFinalMarkupsAndTotal' },
         projectSubTotal: { cellValue: '60.15', translatedHeader: 'en.estimateExport.finalPricing.projectSubTotal ($):' },
-        totalLabourHours: { cellValue: '20.000', translatedHeader: 'en.estimateExport.finalPricing.totalDirectLabourHours' },
+        totalLabourHours: { cellValue: '33.000', translatedHeader: 'en.estimateExport.finalPricing.totalDirectLabourHours' },
         projectTotal: { cellValue: '215.65', translatedHeader: 'en.estimateExport.finalPricing.projectTotal ($):' },
       });
     });
