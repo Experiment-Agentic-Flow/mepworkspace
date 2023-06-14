@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
@@ -517,11 +518,10 @@ namespace MEP.automation.core.Helpers
     public void UploadFile(By locator, string folder, string filename, double maxWaitMs = Times.MINUTE)
     {
       var separator = Path.DirectorySeparatorChar;
-      var fileName = $"{folder}{separator}{filename}";
-      var absolutePath = Path.GetFullPath(fileName);
       var element = _waitHelper.WaitUntilElementExists(locator, maxWaitMs);
-      //element.SendKeys("testdata/EasternOrder_SX2264.xlsx");
-      element.SendKeys(absolutePath);
+      var currentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+      var uploadPath = $"{currentPath}{separator}{folder}{separator}{filename}";
+      element.SendKeys(uploadPath);
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
