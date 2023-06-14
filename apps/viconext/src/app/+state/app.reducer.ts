@@ -6,7 +6,7 @@ import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { QUANTITY_TAKEOFF_FEATURE_KEY } from 'libs/viconext/qty-takeoff/data-access/src/lib/+state/quantity-takeoff.reducer';
+import { QUANTITY_TAKEOFF_FEATURE_KEY } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff.reducer';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
