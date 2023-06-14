@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { DimensionsComponent } from './dimensions.component';
@@ -113,10 +113,22 @@ describe('DimensionsComponent', () => {
     });
 
     describe('dimensions', () => {
+      let dimensionsGrid;
       const dimensions: Dimension[] = [
         { dimensionId: 'dimensionId1', dimension: 1, gauge: null, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
         { dimensionId: 'dimensionId2', dimension: 2, gauge: 55, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
       ];
+
+      beforeEach(() => {
+        dimensionsGrid = {
+          dxGrid: {
+            instance: {
+              deselectAll: () => { },
+            },
+          },
+        };
+        component.dimensionsGrid = dimensionsGrid;
+      });
 
       it(`should set the grid's dataSource`, () => {
         hvacFacade.dimensions$ = of(dimensions);
@@ -134,6 +146,15 @@ describe('DimensionsComponent', () => {
         component.ngOnInit();
 
         expect(component.toolbarItemDisabled$.value).toBeTruthy();
+      });
+
+      it('should set focusedCell to null', () => {
+        hvacFacade.dimensions$ = of(dimensions);
+        component.focusedCell = 'test' as any;
+
+        component.ngOnInit();
+
+        expect(component.focusedCell).toBeNull();
       });
 
       it(`should set the dimension's gauge to a default if one is not present`, () => {
@@ -160,6 +181,17 @@ describe('DimensionsComponent', () => {
 
         expect(component.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource).toEqual(component.gauges);
       });
+
+      it('should call deselectAll on dimensionsGrid.dxGrid.instance', fakeAsync(() => {
+        const deselectSpy = spyOn(component.dimensionsGrid.dxGrid.instance, 'deselectAll');
+        hvacFacade.dimensions$ = of(dimensions);
+        component.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = null;
+
+        component.ngOnInit();
+        tick();
+
+        expect(deselectSpy).toHaveBeenCalled();
+      }));
     });
   });
 
