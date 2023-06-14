@@ -24,7 +24,7 @@ import {
   SearchFilterTreeComponent,
 } from '@hcworkspace/shared/content-search/ui';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
 import { ContentSearchEventKeys } from '../models/events/content-search-event-keys';
@@ -117,7 +117,7 @@ describe('ContentSearchService', () => {
     const searchProviderFacadeStub = MockService(SearchProviderFacade, {
       searchProviders$: of([]),
       selectedSearchProviderId$: of(''),
-      selectedSearchProvider$: of(),
+      selectedSearchProvider$: EMPTY,
     });
     const componentRegistrationServiceStub = MockService(ComponentRegistrationService);
     const eventPublisherServiceStub = MockService(EventPublisherService);

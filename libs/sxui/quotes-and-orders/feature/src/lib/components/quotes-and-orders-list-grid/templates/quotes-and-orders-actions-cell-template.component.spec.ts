@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { QuotesAndOrdersActionsCellTemplateComponent } from './quotes-and-orders-actions-cell-template.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 
 describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
