@@ -134,7 +134,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.disabled = false;
     this.gridOptions.allowColumnResizing = true;
     this.gridOptions.sorting.mode = 'multiple';
