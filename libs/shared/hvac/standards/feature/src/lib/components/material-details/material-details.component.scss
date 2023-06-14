@@ -20,6 +20,10 @@
     & .dx-datagrid-text-content {
       background-color: $col_neutral_gray_light; // Without this there is a white edge around the text in the table header
     }
+    
+    .grid-column-header.dx-template-wrapper {
+      text-align: left !important;
+    }
   }
 
   .dx-datagrid .dx-datagrid-rowsview {
