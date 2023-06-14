@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import { getTakeoff } from '../shared-takeoff.selectors';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import { TakeoffPanelFacade } from './takeoff-panel.facade';
 import { getIsTakeoffPanelBusy, getIsTakeoffPanelOpen } from './takeoff-panel.selectors';
@@ -112,5 +114,17 @@ describe('SharedTakeoffPanelFacade', () => {
     subject.takeoffPanelDestroyed();
 
     expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.takeoffPanelDestroyed());
+  });
+
+  it('activeTakeoff$ should return the active takeoff', () => {
+    const mockActiveTakeoff = { id: '123' } as ActiveTakeoff;
+    const storeMock = TestBed.inject(MockStore);
+    storeMock.overrideSelector(getTakeoff, mockActiveTakeoff);
+
+    let activeTakeoff;
+    const subject = TestBed.inject(TakeoffPanelFacade);
+    subject.activeTakeoff$.subscribe((receivedActiveTakkeoff) => (activeTakeoff = receivedActiveTakkeoff));
+    expect(activeTakeoff).not.toBeNull();
+    expect(activeTakeoff.id).toEqual('123');
   });
 });
