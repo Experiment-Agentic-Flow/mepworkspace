@@ -48,6 +48,9 @@ export class DimensionsComponent implements OnInit, OnDestroy {
           this.isSpinnerVisible$.next(true);
           this.selectedPressureClassId = selectedPressureClassId;
           this.hvacStandardsFacade.loadDimensions(selectedPressureClassId);
+          setTimeout(() => {
+            this.dimensionsGrid.dxGrid.instance.deselectAll();
+          });
         }
       });
 
@@ -69,9 +72,6 @@ export class DimensionsComponent implements OnInit, OnDestroy {
           }).sort((a, b) => a.dimension - b.dimension);
 
           this.gridOptions.dataSource = this.dimensions;
-          setTimeout(() => {
-            this.dimensionsGrid.dxGrid.instance.deselectAll();
-          });
         }
       });
   }

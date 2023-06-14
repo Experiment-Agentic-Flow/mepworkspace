@@ -100,24 +100,8 @@ describe('DimensionsComponent', () => {
       });
     });
 
-    it('should call hvacFacade.loadDimensions with pressureClassId and shape', () => {
-      const pressureClassId = 'pressureClassId';
-      hvacFacade.selectedPressureClassId$ = of(pressureClassId);
-      hvacFacade.loadDimensions = (pressureClassId) => { };
-      spyOn(hvacFacade, 'loadDimensions');
-
-      component.ngOnInit();
-
-      expect(hvacFacade.loadDimensions).toHaveBeenCalledTimes(1);
-      expect(hvacFacade.loadDimensions).toHaveBeenCalledWith(pressureClassId);
-    });
-
-    describe('dimensions', () => {
+    describe('selectedPressureClassId', () => {
       let dimensionsGrid;
-      const dimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 1, gauge: null, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-        { dimensionId: 'dimensionId2', dimension: 2, gauge: 55, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-      ];
 
       beforeEach(() => {
         dimensionsGrid = {
@@ -129,6 +113,38 @@ describe('DimensionsComponent', () => {
         };
         component.dimensionsGrid = dimensionsGrid;
       });
+
+      it('should call hvacFacade.loadDimensions with pressureClassId and shape', () => {
+        const pressureClassId = 'pressureClassId';
+        hvacFacade.selectedPressureClassId$ = of(pressureClassId);
+        hvacFacade.loadDimensions = (pressureClassId) => { };
+        spyOn(hvacFacade, 'loadDimensions');
+
+        component.ngOnInit();
+
+        expect(hvacFacade.loadDimensions).toHaveBeenCalledTimes(1);
+        expect(hvacFacade.loadDimensions).toHaveBeenCalledWith(pressureClassId);
+      });
+
+      it('should call deselectAll on dimensionsGrid.dxGrid.instance', fakeAsync(() => {
+        const deselectSpy = spyOn(component.dimensionsGrid.dxGrid.instance, 'deselectAll');
+        const pressureClassId = 'pressureClassId';
+        hvacFacade.selectedPressureClassId$ = of(pressureClassId);
+        hvacFacade.loadDimensions = (pressureClassId) => { };
+        spyOn(hvacFacade, 'loadDimensions');
+
+        component.ngOnInit();
+        tick();
+
+        expect(deselectSpy).toHaveBeenCalled();
+      }));
+    });
+
+    describe('dimensions', () => {
+      const dimensions: Dimension[] = [
+        { dimensionId: 'dimensionId1', dimension: 1, gauge: null, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { dimensionId: 'dimensionId2', dimension: 2, gauge: 55, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+      ];
 
       it(`should set the grid's dataSource`, () => {
         hvacFacade.dimensions$ = of(dimensions);
@@ -181,17 +197,6 @@ describe('DimensionsComponent', () => {
 
         expect(component.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource).toEqual(component.gauges);
       });
-
-      it('should call deselectAll on dimensionsGrid.dxGrid.instance', fakeAsync(() => {
-        const deselectSpy = spyOn(component.dimensionsGrid.dxGrid.instance, 'deselectAll');
-        hvacFacade.dimensions$ = of(dimensions);
-        component.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = null;
-
-        component.ngOnInit();
-        tick();
-
-        expect(deselectSpy).toHaveBeenCalled();
-      }));
     });
   });
 
