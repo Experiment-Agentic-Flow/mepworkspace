@@ -37,7 +37,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
         propertyName: 'itemType',
         expected: {
           dataField: 'itemType',
-          minWidth: 200,
+          width: 200,
           customCellTemplate: {
             templateName: 'itemTypeLookupTemplate',
             component: ItemTypeCellTemplateComponent,
