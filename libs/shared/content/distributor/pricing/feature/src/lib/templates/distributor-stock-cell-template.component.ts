@@ -24,22 +24,20 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
     distributorId: string,
     distributors: {
       distributorId: string;
-      isPriceExists: boolean;
-      distributorTotalPrice: number;
       supplierQuantity: number;
 
     }[]
   ): string {
     const distributor = distributors.find((distributor) => distributor.distributorId === distributorId);
 
-    let value = distributor?.supplierQuantity;
+    let supplierQuantity = distributor?.supplierQuantity;
 
     switch(true) {
-      case null:
+      case supplierQuantity === null:
         return 'assets/shared/images/not-allowed.svg'
-      case value === 0:
+      case supplierQuantity === 0:
         return 'assets/shared/images/close.svg'
-      case value > 0:
+      case supplierQuantity > 0:
         return 'assets/shared/images/tick.svg'
     }
 
