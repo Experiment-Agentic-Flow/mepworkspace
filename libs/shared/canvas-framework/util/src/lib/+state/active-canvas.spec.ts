@@ -795,6 +795,7 @@ describe('Active Canvas', () => {
       // to the fabric package don't break how we make use of its internals
 
       const canvas = document.createElement('canvas');
+      canvas.height = canvas.width = 10; // explicit dimensions required to apply filters
 
       // #1 create an image with filters, then check that dispose was successful
       {
