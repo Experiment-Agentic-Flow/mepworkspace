@@ -1216,7 +1216,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           case PatternSearchSource.AutoCount:
             const url = this.activeDrawing?.pngPath;
             this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
-            console.log(event.data);
             this.isAutoCountSearchPatternVisibleSubject.next(true);
             break;
           case PatternSearchSource.AutoRenameDrawing:
