@@ -13,6 +13,7 @@ import { StateService } from '../application-services/state.service';
 
 export enum PatternSearchSource {
   AutoCount,
+  AutoRenameDrawing,
 }
 
 @Injectable({
@@ -466,6 +467,28 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       hotkey: KEY_BINDING_ACTION.search,
+    }
+  }
+
+  get autoRenameDrawing() : CanvasCommand {
+    return {
+      id: 'canvasToolAutoRenameDrawing',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      invisible: true,
+      name: this.translocoService.translate('takeoff.footer.autoRenameDrawing'),
+      tool: {
+        name: TOOLS.patternSearch,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+        secondarySearchArea: null,
+        source: PatternSearchSource.AutoRenameDrawing
+      },
+      enabled: true,
+      active: false,
     }
   }
 
