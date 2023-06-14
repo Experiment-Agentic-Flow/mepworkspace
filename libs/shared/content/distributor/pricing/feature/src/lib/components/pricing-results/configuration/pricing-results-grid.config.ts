@@ -8,6 +8,8 @@ import { PricingResultsGridDistributorColumnDefinition } from './pricing-results
 export class PricingResultsGridConfig {
   options: MEPGridOptions;
   private distributorColumnStartingIndex = 4;
+  private distributorIndex = 1;
+  private initialColumnNumber = 6;
   constructor(
     private columnDefinitions: PricingResultsGridColumnDefinition,
     private distributorsColumnDefinition: PricingResultsGridDistributorColumnDefinition
@@ -15,11 +17,16 @@ export class PricingResultsGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });
+    
     this.options.onCellPrepared = (e) => this.onCellPrepared(e);
   }
+  
 
   getGridOptions = (distributorsList: Distributor[]): MEPGridOptions => {
     this.addDistributorsColumns(distributorsList, this.distributorColumnStartingIndex);
+    // distributorIndex will start with - distributors length because randering is done twice 
+    // and its used for distributor total ids
+    this.distributorIndex = this.distributorIndex - (this.options.columns.length - this.initialColumnNumber);
     return this.options;
   };
 
@@ -34,13 +41,12 @@ export class PricingResultsGridConfig {
     ];
   }
 
-    onCellPrepared(e) {
+  onCellPrepared(e) {
     let element: any;
-      let columnName = e.column.dataField;
-      let cssClass = e.column.cssClass;
-      let caption = e.column.caption;
+    let columnName = e.column.dataField;
+    let cssClass = e.column.cssClass;
 
-    switch(columnName) {
+    switch (columnName) {
       case 'acceptedPrice':
         element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
         this.setColumnId(element, columnName);
@@ -55,23 +61,22 @@ export class PricingResultsGridConfig {
     switch(cssClass) {
       case 'distributorColumn read-only-cell':
         element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
-        this.setColumnId(element, caption);
+          this.setDistributorColumnId(element, `distributor${this.distributorIndex}`);
         break;
     }
   }
 
   setColumnId(element: any, columnName: any) {
-    if(element) {
-      element.id = this.toCamelCase(columnName);
+    if (element)  {
+      element.id = 'total' + columnName.charAt(0).toUpperCase() + columnName.slice(1);
     }
   }
 
-  toCamelCase(str: string) {
-    const words = str.split(/[\s\-]+/);
-    const capitalizedWords = words.map((word: string, index: number) =>  {
-      return index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-    });       
-     return capitalizedWords.join("");
+  setDistributorColumnId(element: any, columnName: any) {
+    if (element)  {
+      element.id = 'total' + columnName.charAt(0).toUpperCase() + columnName.slice(1);
+      this.distributorIndex = this.distributorIndex  +  1;
+    }
   }
 
   private addDistributorsColumns(distributorsList: Distributor[], distributorColumnStartIndex: number) {
