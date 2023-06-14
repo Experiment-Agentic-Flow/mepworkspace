@@ -95,4 +95,49 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       })
     )
   );
+
+  createBomDefinition$ = createEffect(() => 
+    this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinition),
+      switchMap((action) => {
+        return this.bomService.createBomDefinition(action.createBomDefinitionRequest).pipe(
+          map((bomDefinitionId) => {
+            return SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: bomDefinitionId});
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.createBomDefinitionFailed({errorMessage: error}))
+          })
+        )
+      })
+    )
+  );
+
+  getBomFileUploadUrl$ = createEffect(() => 
+    this.actions$.pipe(ofType(SxuiProjectsActions.getBomFileUploadUrl),
+      switchMap((action) => {
+        return this.bomService.getBomFileUploadUri(action.applicationName).pipe(
+          map((uploadResponse) => {
+            return SxuiProjectsActions.getBomFileUploadUrlSuccess({bomUploadResponse: uploadResponse})
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.getBomFileUploadUrlFailed({errorMessage: error}))
+          })
+        )
+      })
+    )
+  );
+
+  uploadBomFile$ = createEffect(() => 
+    this.actions$.pipe(ofType(SxuiProjectsActions.uploadBomFile),
+      switchMap((action) => {
+        return this.bomService.uploadBomFile(action.url, action.bomMetaData, action.fileName).pipe(
+          map((response) => {
+            return SxuiProjectsActions.uploadBomFileSuccess()
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.uploadBomFileFailed({errorMessage: error}))
+          })
+        )
+      })
+    )
+  );
 }
