@@ -1,5 +1,14 @@
 @import 'trimbleThemes/theme.scss';
 
+.price-mapper-container {
+  padding: 16px;
+  background-color: $col-white;
+}
+
+.price-mapper-border {
+  border: 1px solid #ddd;
+}
+
 .row {
   margin-left: 0px !important;
   margin-right: 0px !important;
@@ -76,4 +85,4 @@
   .dx-button-mode-outlined .dx-icon {
     color: $col_neutral_gray_6;
   }
-} 
+}

@@ -1,5 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
+.job-transformation-container {
+  padding: 16px;
+  background-color: $col-white;
+}
+
+.job-transformation-border {
+  border: 1px solid #ddd;
+}
 .row {
   margin-right: 0px !important;
 }
@@ -154,7 +162,7 @@
   &-move {
     position: absolute;
     margin-top: -10px;
-    right: 5px;
+    right: 20px;
   }
 }
 
@@ -266,6 +274,9 @@
     border-top: none !important;
   }
 
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
+    padding: 0 !important;
+  }
 }
 
 ::ng-deep .job-configuration-breadcrumbs {
