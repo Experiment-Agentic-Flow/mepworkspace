@@ -9,8 +9,8 @@
 
 
 .search-editing-form-container {
-  padding: 20px;
-  background: white;
+  padding: 7px;
+  background-color: $col-white;
 }
 
 .edit-form {
@@ -20,7 +20,7 @@
 .search-editing-tool-header {
   display: flex;
   margin: 10px 0px;
-  background: white;
+  background-color: $col-white;
   padding: 10px;
   justify-content: space-between;
 }
@@ -43,7 +43,7 @@
 }
 
 .tabs {
-  background: white;
+  background-color: $col-white;
   padding-top: 70px;
 }
 

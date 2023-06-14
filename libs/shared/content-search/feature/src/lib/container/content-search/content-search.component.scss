@@ -33,7 +33,7 @@
 
     .search-filter-panel {
       flex: 1;
-      overflow-y: auto;
+      overflow: hidden;
     }
   }
 
@@ -58,14 +58,6 @@
     .search-results-panel {
       flex: 1;
       overflow: hidden;
-    }
-  }
-}
-
-:host ::ng-deep .content-search-container .content-search-view .side-panel .search-filter-panel {
-  #filter-panel-view {
-    .panel-content {
-      padding: 8px;
     }
   }
 }

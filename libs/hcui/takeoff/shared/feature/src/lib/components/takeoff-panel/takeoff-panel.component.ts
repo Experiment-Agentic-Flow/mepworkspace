@@ -59,6 +59,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.handlePanelCancelled();
     });
+
+    this.takeoffPanelFacade.activeTakeoff$.pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.takeoffPanelForm.markAsUntouched();
+    });
   }
 
   onPanelCloseClicked() {

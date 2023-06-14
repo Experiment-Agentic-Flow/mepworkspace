@@ -60,10 +60,7 @@ test.describe('Content Browser batch change/preselection tests', () => {
       expect(await breadcrumbs.last().textContent()).toEqual(`${testCase.producttype}`);
       expect(await filters.count()).toBeGreaterThan(0);
       expect(await entityListEntries.count()).toBeGreaterThan(0);
-
-      testCase.editMode !== 'true'
-        ? await expect(breadcrumbNavbar).toHaveClass(ClassNames.disabledNavbarClass)
-        : await expect(breadcrumbNavbar).not.toHaveClass(ClassNames.disabledNavbarClass);
+       await expect(breadcrumbNavbar).toHaveClass(ClassNames.disabledNavbarClass);
     })
   );
   

@@ -25,4 +25,8 @@ export class AssemblyItemsFacade {
   measureTypeChanged(itemId: string, measureType: ItemMeasureType){
     this.store.dispatch(AssemblyTakeoffAction.assemblyItemMeasureTypeChanged({ itemId: itemId, measureType: measureType}))
   }
+
+  assemblyItemDeleted(itemId){
+    this.store.dispatch(AssemblyTakeoffAction.assemblyItemDeleted({itemId}));
+  }
 }
