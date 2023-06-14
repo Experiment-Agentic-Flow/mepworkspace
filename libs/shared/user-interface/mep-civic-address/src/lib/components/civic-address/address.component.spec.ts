@@ -6,11 +6,11 @@ import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy
 import { CivicAddress, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderCivicAddressComponent } from './order-civic-address.component';
+import { CivicAddressComponent } from './order-civic-address.component';
 
-describe('OrderCivicAddress', () => {
-  let component: OrderCivicAddressComponent;
-  let fixture: ComponentFixture<OrderCivicAddressComponent>
+describe('CivicAddress', () => {
+  let component: CivicAddressComponent;
+  let fixture: ComponentFixture<CivicAddressComponent>
   let countriesMock = Countries;
 
   const mockInvalidAddress = {
@@ -37,7 +37,7 @@ describe('OrderCivicAddress', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [OrderCivicAddressComponent],
+      declarations: [CivicAddressComponent],
       imports: [
         FormsModule,
         ReactiveFormsModule
@@ -47,7 +47,7 @@ describe('OrderCivicAddress', () => {
       ]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(OrderCivicAddressComponent);
+    fixture = TestBed.createComponent(CivicAddressComponent);
     component = fixture.componentInstance;
 
     component.sameAddressEvent = new EventEmitter<boolean>();
@@ -142,7 +142,7 @@ describe('OrderCivicAddress', () => {
     },
   ].forEach((data) =>
     it('orderDeliveryForm should be populated with correct data', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
       component.civicAddress = mockAddress;
       fixture.detectChanges();
@@ -211,7 +211,7 @@ describe('OrderCivicAddress', () => {
 
   it('should set the tooltipText to empty when no one state was selected', () => {
     const event = ({ selectedItem: "" });
-    const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+    const fixture = TestBed.createComponent(CivicAddressComponent);
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
@@ -222,7 +222,7 @@ describe('OrderCivicAddress', () => {
 
   it('should set the tooltipText to name of item selected by user from dropdown', () => {
     const event = ({ selectedItem: "test" });
-    const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+    const fixture = TestBed.createComponent(CivicAddressComponent);
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
@@ -232,7 +232,7 @@ describe('OrderCivicAddress', () => {
   });
 
   it('the civicAddress form should be populated with information', () => {
-    const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+    const fixture = TestBed.createComponent(CivicAddressComponent);
     const component = fixture.componentInstance;
     component.civicAddress = mockAddress;
 
@@ -253,7 +253,7 @@ describe('OrderCivicAddress', () => {
   });
 
   it('should called the addValidationRules function when submitSyncRequest was called', () => {
-    const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+    const fixture = TestBed.createComponent(CivicAddressComponent);
     const component = fixture.componentInstance;
     component.civicAddress = mockAddress;
 
@@ -273,7 +273,7 @@ describe('OrderCivicAddress', () => {
 
   describe('SetupRequiredField', () => {
     it('the setupRequiredField function should return true when syncOrder is enabled', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
       component.isSyncSubmitted = true;
@@ -285,7 +285,7 @@ describe('OrderCivicAddress', () => {
     });
 
     it('the setupRequiredField function should return true when order is digital', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
       component.isDigital = true;
@@ -297,7 +297,7 @@ describe('OrderCivicAddress', () => {
     });
 
     it('the setupRequiredField function should return true when isEmailToSupplier checkbox is check', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
       component.civicAddress = mockAddress;
@@ -462,7 +462,7 @@ describe('OrderCivicAddress', () => {
 
   describe('displayErrorMessage', () => {
     it('the displayErrorMessage function should return true when isSendSubmitted and isEmailToSupplierCheck are true', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
       component.isSendSubmitted = component.isEmailToSupplierCheck = true;
@@ -474,7 +474,7 @@ describe('OrderCivicAddress', () => {
     });
 
     it('the displayErrorMessage function should return true when isSendSubmitted and isDigital are true', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
       component.isSendSubmitted = component.isDigital = true;
@@ -486,7 +486,7 @@ describe('OrderCivicAddress', () => {
     });
 
     it('the displayErrorMessage function should return true when form is invalid', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
       component.isSyncSubmitted = false;
@@ -501,7 +501,7 @@ describe('OrderCivicAddress', () => {
 
   describe('loadInformations', () => {
     it('should populate the states property with the Canada states', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
@@ -515,7 +515,7 @@ describe('OrderCivicAddress', () => {
     });
 
     it('should populate the states property with the USA states', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
@@ -531,7 +531,7 @@ describe('OrderCivicAddress', () => {
 
   describe('capitalizeFirstLetter', () => {
     it('should convert first letter of string from lower to upper case', () => {
-      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();

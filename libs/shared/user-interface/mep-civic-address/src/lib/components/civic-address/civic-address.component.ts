@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 import { CivicAddress } from "@hcworkspace/sxui/orders/model";
@@ -6,26 +6,26 @@ import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 
 @Component({
-  selector: 'mep-sxui-order-civic-address',
-  templateUrl: './order-civic-address.component.html',
-  styleUrls: ['./order-civic-address.component.scss']
+  selector: 'mep-civic-address',
+  templateUrl: './civic-address.component.html',
+  styleUrls: ['./civic-address.component.scss']
 })
-export class OrderCivicAddressComponent implements OnInit, OnDestroy {
+export class CivicAddressComponent implements OnInit, OnDestroy {
 
   @Output() civicAddressChanged = new EventEmitter();
 
   @Input() id: string;
-  @Input() isOrderReadonly: boolean;
-  @Input() isOrderDraft: boolean;
+  @Input() isReadonly: boolean;
+  @Input() isDraft: boolean;
   @Input() isDigital: boolean;
 
   @Input() sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   @Input() emailToSupplierCheck: EventEmitter<any> = new EventEmitter<any>();
-  @Input() sendOrderEvent: EventEmitter<any> = new EventEmitter<any>();
-  @Input() saveCivicAddressEvent: EventEmitter<any> = new EventEmitter<any>();
-  @Input() syncOrderEvent: EventEmitter<any> = new EventEmitter<any>();
-  @Input() loadCivicAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
+  @Input() sendEvent: EventEmitter<any> = new EventEmitter<any>();
+  @Input() saveEvent: EventEmitter<any> = new EventEmitter<any>();
+  @Input() syncEvent: EventEmitter<any> = new EventEmitter<any>();
+  @Input() loadEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
 
   civicAddress: CivicAddress;
   civicAddressForm: FormGroup;
@@ -68,16 +68,16 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder) { }
 
   ngOnInit(): void {
-    this.setupOrderDeliveryForm();
+    this.setupForm();
     this.setupFormStatus();
 
     this.capitalizeFirstLetter();
 
     this.loadCiviAddressEvent();
-    this.submitSendOrderEvent();
+    this.submitSendEvent();
     this.emailToSupplierEvent();
-    this.submitSyncOrderEvent();
-    this.submitSaveCivicAddressEvent();
+    this.submitSyncEvent();
+    this.submitSaveEvent();
 
     this.formValueChanges();
   }
@@ -92,27 +92,27 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
     });
   }
 
-  submitSendOrderEvent() {
-    this.sendOrderEvent.subscribe((event) => {
+  submitSendEvent() {
+    this.sendEvent.subscribe((event) => {
       this.isSendSubmitted = event;
     });
   }
 
-  submitSyncOrderEvent() {
-    this.syncOrderEvent.subscribe((event) => {
+  submitSyncEvent() {
+    this.syncEvent.subscribe((event) => {
       this.isSyncSubmitted = event;
       this.addValidationRules();
     });
   }
 
-  submitSaveCivicAddressEvent() {
-    this.saveCivicAddressEvent.subscribe((event) => {
+  submitSaveEvent() {
+    this.saveEvent.subscribe((event) => {
       this.isFormInvalid = !(event);
     });
   }
 
   loadCiviAddressEvent() {
-    this.loadCivicAddressEvent.subscribe((civicAddress) => {
+    this.loadEvent.subscribe((civicAddress) => {
       this.civicAddress = civicAddress;
       this.loadInformations();
     });
@@ -147,7 +147,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
     this.postalCodeControl.updateValueAndValidity();
   }
 
-  private setupOrderDeliveryForm() {
+  private setupForm() {
     this.civicAddressForm = this.formBuilder.group({
       country: [null, [Validators.required, Validators.maxLength(128)]],
       address1: [null, [Validators.required, Validators.maxLength(55)]],
@@ -205,9 +205,12 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   }
 
   private addressIsEmpty(civicAddress: CivicAddress): boolean {
+    let isEmpty: boolean;
     if(civicAddress) {
-      return this.allPropertiesAreNullOrEmpty(civicAddress);
+      isEmpty = this.allPropertiesAreNullOrEmpty(civicAddress);
     }
+
+    return isEmpty;
   }
 
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
