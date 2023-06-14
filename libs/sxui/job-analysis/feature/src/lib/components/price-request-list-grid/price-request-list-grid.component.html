@@ -7,6 +7,7 @@
 
   <div id="jobAnalysisListGrid">
     <dx-data-grid
+      #priceRequestDataGrid
       id="jobAnalysisTableGrid"
       [dataSource]="priceRequestListDataSource"
       [remoteOperations]="false"
@@ -17,6 +18,7 @@
       [columnAutoWidth]="true"
       [showColumnLines]="true"
       [enabled]="false"
+      (onEditorPreparing)="onDateFilterPreparing($event)"
       (onRowDblClick)="onRowDoubleClick($event)"
     >
       <dxo-sorting mode="multiple"></dxo-sorting>
