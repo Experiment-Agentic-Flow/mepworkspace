@@ -31,6 +31,10 @@ describe('MenuJobsConfig', () => {
       return <Menu>{ id: 'menuDrawings', link: '/drawings' };
     },
 
+    models() {
+      return <Menu>{ id: 'menuModels', link: '/models' };
+    },
+
     graphicalTakeoff() {
       return <Menu>{ id: 'menuGraphicalTakeoff', link: '/graphical-takeoff' };
     },
@@ -150,5 +154,42 @@ describe('MenuJobsConfig', () => {
     expect(emissions.find((item) => item.isSeparator)).toBeFalsy();
     expect(emissions[0].menuTop[0].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[1].id).toEqual('menuGraphicalTakeoff');
+  });
+
+  it('should include Models when Livecount_Models Feature flag enabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of({ LiveCount_Models: true } as FeatureToggleData);
+    const subject = TestBed.inject(MenuJobsConfig);
+
+    const emissions = [];
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
+    expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
+    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[3].id).toEqual('menuModels');
+    expect(emissions[0].menuTop[4].id).toEqual('menuGraphicalTakeoff');
+  });
+  
+  it('should not include Models when Livecount_Models Feature flag disabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of({ LiveCount_Models: false } as FeatureToggleData);
+    const subject = TestBed.inject(MenuJobsConfig);
+
+    const emissions = [];
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
+    expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
+    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[3].id).toEqual('menuGraphicalTakeoff');
   });
 });

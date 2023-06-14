@@ -182,6 +182,7 @@
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
+      "@hcworkspace/livecount/models/feature": ["libs/livecount/models/feature/src/index.ts"],
       "@hcworkspace/livecount/projects/feature": ["libs/livecount/projects/feature/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
@@ -494,9 +495,9 @@
       "@hcworkspace/teklamep/shared/warning-message-box": ["libs/teklamep/shared/warning-message-box/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
-      "@hcworkspace/viconext/qty-takeoff/data-access": ["libs/viconext/qty-takeoff/data-access/src/index.ts"],
-      "@hcworkspace/viconext/qty-takeoff/feature": ["libs/viconext/qty-takeoff/feature/src/index.ts"],
-      "@hcworkspace/viconext/qty-takeoff/model": ["libs/viconext/qty-takeoff/model/src/index.ts"],
+      "@hcworkspace/livecount/quantity-takeoff/data-access": ["libs/livecount/quantity-takeoff/data-access/src/index.ts"],
+      "@hcworkspace/livecount/quantity-takeoff/feature": ["libs/livecount/quantity-takeoff/feature/src/index.ts"],
+      "@hcworkspace/livecount/quantity-takeoff/model": ["libs/livecount/quantity-takeoff/model/src/index.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"]
     }
