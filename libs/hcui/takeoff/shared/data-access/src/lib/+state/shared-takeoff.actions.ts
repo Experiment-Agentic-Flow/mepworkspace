@@ -76,3 +76,5 @@ export const takeoffPriceAndLaborCalculated = createAction(
   '[Shared Takeoff] Takeoff Price And Labor Calculated',
   props<{ price: number; priceQuantity: number; priceTotal: number, labor: number; laborQuantity: number; laborTotal: number }>()
 );
+
+export const takeoffCountAndLengthCleared = createAction('[Shared Takeoff] Count And Length Cleared');
