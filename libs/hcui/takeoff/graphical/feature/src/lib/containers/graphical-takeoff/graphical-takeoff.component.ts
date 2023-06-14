@@ -827,7 +827,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isSpinnerVisible.next(value);
   }
 
-  disableAllTakeoffSelection(lineItemType: string) {
+  disableAllTakeoffSelection(lineItemType: AnnotationGroupType) {
     // this method disables the selection for linked annotations
     this.canvasManager.disableAllTakeoffSelection();
     // disable selection of an annotationGroup if is the wrong type
