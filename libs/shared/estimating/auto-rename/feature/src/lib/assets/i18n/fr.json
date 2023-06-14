@@ -11,6 +11,12 @@
     "continue": "Continuer",
     "cancel": "Annuler"
   },
+  "selectSnapshot": {
+    "toast":{
+      "toastContent": "Surligner le nom du dessin que vous souhaitez renommer automatiquement",
+      "cancelButton": "Annuler"
+    }
+  },
   "autoRenameSelectDrawings": {
     "title": "Sélectionner les dessins à renommer automatiquement",
     "instructionalTextDescription": "Choisissez les dossiers ou dessins pour lesquels vous souhaitez exécuter la fonction Renommer automatiquement.",

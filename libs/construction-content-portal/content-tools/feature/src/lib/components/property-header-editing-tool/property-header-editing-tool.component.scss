@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #propertyHeaderToolContentGrid{
-  max-height: calc(100vh - 150px) !important;
+  max-height: calc(100vh - 198px) !important;
   min-width: 100%;
 }
 
@@ -35,10 +35,13 @@
       color: $col_gray_13;
     }
   }
+  .main-content {
+    margin-bottom: 16px
+  }
   .left-content {
     margin-left: 1%;
     background-color: $col_white;
-    height: calc(100vh - 131px) !important;
+    height: calc(100vh - 146px) !important;
     width: 32%;
     padding: 10px;
   }
@@ -47,7 +50,7 @@
   }
   .right-content {
     background-color: $col_white;
-    height: calc(100vh - 131px) !important;
+    height: calc(100vh - 146px) !important;
     width: 63%;
     .header {
       padding: 10px;

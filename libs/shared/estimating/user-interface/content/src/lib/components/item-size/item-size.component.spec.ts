@@ -227,29 +227,31 @@ describe('ItemSizeComponent', () => {
       expect(validators).toContain(fixture.componentInstance);
     });
 
-    it('should pass required validation when no sizes exists', () => {
+    it('should pass required validation when no sizes exists and isRequired is false', () => {
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
+      fixture.componentInstance.isRequired = false;
       fixture.detectChanges();
 
       const validationResult = fixture.componentInstance.validate(null);
       expect(validationResult).toBeNull();
     });
 
-    it('should pass required validation when only a single size exists', () => {
+    it('should pass required validation when only a single size exists and isRequired is false', () => {
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a'];
+      fixture.componentInstance.isRequired = false;
       fixture.detectChanges();
 
       const validationResult = fixture.componentInstance.validate(null);
       expect(validationResult).toBeNull();
     });
 
-    it('should pass required validation when multiple sizes exist and a size has been selected', () => {
+    it('should pass required validation when isRequired is true and a size has been selected', () => {
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
-      fixture.componentInstance.sizes = ['size-a', 'size-b'];
+      fixture.componentInstance.isRequired = true;
       fixture.detectChanges();
 
       fixture.componentInstance.onSizeSelectionChanged('size-a');
@@ -258,10 +260,10 @@ describe('ItemSizeComponent', () => {
       expect(validationResult).toBeNull();
     });
 
-    it('should fail required validation when multiple sizes exist and no size has been selected', () => {
+    it('should fail required validation when isRequired is true and no size has been selected', () => {
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
-      fixture.componentInstance.sizes = ['size-a', 'size-b'];
+      fixture.componentInstance.isRequired = true;
       fixture.detectChanges();
 
       const validationResult = fixture.componentInstance.validate(null);
@@ -291,6 +293,46 @@ describe('ItemSizeComponent', () => {
         .nativeElement as HTMLDivElement;
 
       expect(textElement.textContent.trim()).toEqual('--');
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should trigger on change when isRequired values are different', () => {
+      //Setup initial component configuration
+      const onChangeSpy = jasmine.createSpy('onChange');
+      const fixture = setupFixture();
+      const mockSelection = 'Mock Selected Size';
+      fixture.componentInstance.registerOnChange(onChangeSpy);
+      fixture.componentInstance.isRequired = false;
+      fixture.componentInstance.selectedSize = mockSelection;
+      fixture.componentInstance.ngOnChanges({ isRequired: { previousValue: false, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      //Changes for isRequired happen
+      fixture.componentInstance.isRequired = true;
+      fixture.componentInstance.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      //Check if changes have been called
+      expect(onChangeSpy).toHaveBeenCalledWith(mockSelection);
+    });
+
+    it('should trigger on change when isRequired values are different', () => {
+      //Setup initial component configuration
+      const onChangeSpy = jasmine.createSpy('onChange');
+      const fixture = setupFixture();
+      fixture.componentInstance.registerOnChange(onChangeSpy);
+      fixture.componentInstance.isRequired = false;
+      fixture.componentInstance.ngOnChanges({ isRequired: { previousValue: false, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      //Changes for isRequired happen
+      fixture.componentInstance.isRequired = false;
+      fixture.componentInstance.ngOnChanges({ isRequired: { previousValue: false, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      //Check if changes have been called
+      expect(onChangeSpy).not.toHaveBeenCalled();
     });
   });
 });
