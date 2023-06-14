@@ -21,6 +21,7 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  jobContentUrl: 'https://cloud.api.trimblecloud.com/estimation-mep/supplychain/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',

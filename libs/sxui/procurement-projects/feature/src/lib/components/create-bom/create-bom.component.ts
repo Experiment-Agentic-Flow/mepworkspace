@@ -36,13 +36,15 @@ export class CreateBomComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder, 
     private dialogRef: DialogRef, 
-    public signalRService: CreateBomSignalRReceiverService
+    public signalRService: CreateBomSignalRReceiverService,
+    private projectsFacade: SxuiProjectsFacade
     ) {
    }
 
   ngOnInit(): void {
     this.setupBomForm();
     this.signalRService.createBomRequest.next('7e8d1ffe-3e72-4ccc-8fd0-11edf6a3d0ee');
+
   }
 
   setupBomForm(){
@@ -54,6 +56,11 @@ export class CreateBomComponent implements OnInit {
       bomDescription:  [null, Validators.required]
     });
   }
+
+  submit(){
+    
+  }
+
 
   uploadFile(e): void{
     this.fileName = e.value[0].name

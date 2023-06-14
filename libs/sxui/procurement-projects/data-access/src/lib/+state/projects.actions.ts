@@ -1,4 +1,4 @@
-import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomMetaData, BomModel, CreateBomDefinitionRequest, ErpProjectResponse, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -50,4 +50,31 @@ export const loadErpProjectsSuccess = createAction(
 export const loadErpProjectsFailure = createAction('[Contrator Integration] Load Erp Projects Failure',
   props<{ errorMessage: any }>()
 );
+
+export const createBomDefinition = createAction('[Procurement Projects] Create Bom Definition', (createBomDefinitionRequest: CreateBomDefinitionRequest) => ({
+  createBomDefinitionRequest
+}));
+
+export const createBomDefinitionFailed = createAction('[Procurement Projects] Create Bom Definition Failed', props<{ errorMessage: any }>());
+
+export const createBomDefinitionSuccess = createAction('[Procurement Projects] Create Bom Definition Success', props<{ bomDefinitionId: any }>());
+
+export const getBomFileUploadUrl = createAction('[Procurement Projects] Get Bom File Upload', (applicationName: string) => ({
+  applicationName
+}));
+
+export const getBomFileUploadUrlFailed = createAction('[Procurement Projects] Get Bom File Upload Failed', props<{ errorMessage: any }>());
+
+export const getBomFileUploadUrlSuccess = createAction('[Procurement Projects] Get Bom File Upload Success', props<{ bomUploadResponse: UploadBomFileResponse }>());
+
+export const uploadBomFile = createAction('[Procurement Projects] Upload Bom File', (url: string, bomMetaData: BomMetaData, fileName: string) => ({
+  url,
+  bomMetaData,
+  fileName
+}));
+
+export const uploadBomFileFailed = createAction('[Procurement Projects] Upload Bom File Failed', props<{ errorMessage: any }>());
+
+export const uploadBomFileSuccess = createAction('[Procurement Projects] Upload Bom File Success');
+
 
