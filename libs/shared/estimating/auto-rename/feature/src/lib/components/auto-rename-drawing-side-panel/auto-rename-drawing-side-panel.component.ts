@@ -47,12 +47,13 @@ export class DrawingAutoRenameSidePanelComponent {
     this.cancelClicked.emit();
   }
 
-  private async cropSnapshotImage(url: string, area: any, rotation: number) {
-    const imageUrls = await this.autoRenameDrawingImageService.getCroppedImageDataURLs([area], url, 0, rotation);
-    this.drawingNameSnapshotImageURL = imageUrls[0];
+  private cropSnapshotImage(url: string, area: PatternSearchArea, rotation: number) {
+    this.autoRenameDrawingImageService.getCroppedImageDataURLs([area], url, 0, rotation).then((item) => {
+      this.drawingNameSnapshotImageURL = item[0];
+    });
   }
 
-  private cleanUpSnapshotImages(){
+  private cleanUpSnapshotImages() {
     this.drawingNameSnapshotImageURL = null;
   }
 }
