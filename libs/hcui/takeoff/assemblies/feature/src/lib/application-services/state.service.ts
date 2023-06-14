@@ -5,5 +5,5 @@ export abstract class TakeoffAssembliesFeatureStateServiceInterface {
   abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract currency$: Observable<string>;
   abstract librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-  abstract favoritesContentSearchOptions$: Observable<ContentSearchProviderConfig[]>;
+  abstract favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 }

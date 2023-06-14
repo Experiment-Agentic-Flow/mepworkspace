@@ -13,7 +13,7 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   currency$: Observable<string>;
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-  favoritesContentSearchOptions$: Observable<ContentSearchProviderConfig[]>;
+  favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
  
   constructor(
     private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory,
@@ -25,7 +25,7 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
     this.searchProviderConfigs$ = this.assembliesTakeoffSearchConfigFactory.getSearchConfigs();
     this.currency$ = this.estimateFacade.currency$;
     this.librarySearchProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
-    this.favoritesContentSearchOptions$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$
+    this.favoritesSearchProviderConfigs$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$
       .pipe(map(providers =>  providers.map((provider) => provider.contentSearchConfig)));
     
    

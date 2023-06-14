@@ -1,14 +1,10 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { takeUntil, takeWhile } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service'
-import cloneDeep from 'lodash/cloneDeep';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
@@ -32,6 +28,10 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   libraryContentSearchOptions = new ContentSearchOptions();
   favoritesContentSearchOptions = new ContentSearchOptions();
 
+  get toolbarOptions() {
+    return ToolbarOptions;
+  }
+
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
     private translocoService: TranslocoService,
@@ -46,11 +46,14 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
       this.libraryContentSearchOptions.providers = providers;
     });
 
-    this.stateService.favoritesContentSearchOptions$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
+    this.stateService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
    
   }
+
+  //To be completed in later story
+  addCustomItemToAssembly() { }
 
   onCloseAssemblyItemSearch() {
     this.closeAssemblyItemSearch.emit();
@@ -68,22 +71,21 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   }
 
   onLibraryContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.subscribe((e) => {     
+    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {     
+      console.log("Not implemented yet!");
     });
   }
 
   onFavoritesContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.subscribe((e) => {     
+    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {    
+      console.log("Not implemented yet!");
     });
-  }
-
-  get toolbarOptions() {
-    return ToolbarOptions;
   }
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
     this.selectedCustomItems = selectedItems;
   }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
