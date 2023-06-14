@@ -85,13 +85,13 @@ describe('StylesOverviewComponent', () => {
     const dialogServiceStub = MockService(MepDialogService);
 
     const stylesFacadeStub = MockService(StylesFacade, {
-      companyStyles$: of(),
+      companyStyles$: EMPTY,
       jobStyles$: of([]),
-      isStylesLoaded$: of(),
-      isPopupVisible$: of(),
+      isStylesLoaded$: EMPTY,
+      isPopupVisible$: EMPTY,
       toggleCreateStyleDialog() {},
-      isStyleSaving$: of(),
-      menuItemDisabled$: of(),
+      isStyleSaving$: EMPTY,
+      menuItemDisabled$: EMPTY,
       toggleCreateStyleForLayerDialog: () => {},
     });
 

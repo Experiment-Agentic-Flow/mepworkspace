@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/shared/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';

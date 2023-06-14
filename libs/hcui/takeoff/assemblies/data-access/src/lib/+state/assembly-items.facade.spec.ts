@@ -8,7 +8,7 @@ describe('AssemblyItemsFacade', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [AssemblyTakeoffFacade, provideMockStore({})],
+      providers: [AssemblyItemsFacade, provideMockStore({})],
     });
   });
 
@@ -17,8 +17,20 @@ describe('AssemblyItemsFacade', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(AssemblyTakeoffFacade);
+    const subject = TestBed.inject(AssemblyItemsFacade);
     expect(subject).toBeTruthy();
+  });
+
+  describe('sizeSelected', () => {
+    it('should dispatch the size selected action containing the selected size', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyItemsFacade);
+      subject.assemblyItemDeleted('123456');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyItemDeleted({ itemId: '123456' }));
+    });
   });
 
   describe('itemsCountChanged', () => {
