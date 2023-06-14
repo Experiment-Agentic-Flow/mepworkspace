@@ -1,5 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+//import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
+import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -16,6 +18,8 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
 import ArrayStore from 'devextreme/data/array_store';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+
+//import { AssemblyTakeoffEffects } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/+state/assembly-takeoff.effects';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -37,9 +41,11 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
+    private takeoffMeasureFacade: TakeoffMeasureFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    //private assemblyTakeoffEffects: AssemblyTakeoffEffects
   ) {}
 
   ngOnInit() {
@@ -135,6 +141,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   onSaving(e: any) {
     const change = e.changes[0];
+    console.log('on saving', change)
 
     if (change) {
       e.cancel = true;
@@ -143,7 +150,14 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       } else if (change.data.quantity) {
         this.assemblyItemsFacade.itemsCountChanged(change.key.itemId, change.data.quantity);
       } else if (change.data.measureType) {
+        console.log('assembly measure type', change.data.measureType)
         this.assemblyItemsFacade.measureTypeChanged(change.key.itemId, change.data.measureType);
+        this.takeoffMeasureFacade.takeoffCountCleared()
+        this.takeoffMeasureFacade.takeoffLengthCleared()
+        //AssemblyTakeoffAction.contentDetailsLoaded - trigger action in assemblydetail?
+        //this.takeoffMeasureFacade.measureTypeSelected(change.data.measureType)
+        //console.log('test', this.assemblyTakeoffEffects.assemblyDetails$)
+        //reset count and length here?
       }
     }
   }
