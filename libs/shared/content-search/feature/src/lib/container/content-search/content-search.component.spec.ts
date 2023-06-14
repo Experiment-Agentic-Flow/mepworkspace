@@ -43,7 +43,7 @@ describe('ContentSearchComponent', () => {
 
     const searchProviderFacadeStub = MockService(SearchProviderFacade, {
       selectedSearchProvider$: of(<any>{ searchAdapter: { filterCategoriesSupported: true } }),
-      searchProviders$: of(),
+      searchProviders$: EMPTY,
     });
 
     const searchFilterFacadeStub = MockService(SearchFilterFacade, {
@@ -206,9 +206,7 @@ describe('ContentSearchComponent', () => {
 
     it('should NOT display the filter panel when filter search is not supported', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>(
-        of({ searchAdapter: { filterCategoriesSupported: false } })
-      );
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -337,7 +335,9 @@ describe('ContentSearchComponent', () => {
       const actionPanelComponent = testFixture.debugElement
         .query(By.directive(ActionPanelComponent))
         .injector.get(ActionPanelComponent);
-      expect(actionPanelComponent.showSelectedSearchResultsCount).toEqual(configuredOptions.searchResults.enableMultiSelect);
+      expect(actionPanelComponent.showSelectedSearchResultsCount).toEqual(
+        configuredOptions.searchResults.enableMultiSelect
+      );
     });
   });
 
@@ -488,9 +488,7 @@ describe('ContentSearchComponent', () => {
   describe('Side Panel', () => {
     it('should hide side panel when result filter panel is open', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>(
-        of({ searchAdapter: { filterCategoriesSupported: true } })
-      );
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
       const resultFilterFacade = TestBed.inject(ResultFilterFacade);
       resultFilterFacade.isPanelOpen$ = of(true);
 
@@ -500,13 +498,11 @@ describe('ContentSearchComponent', () => {
 
       const sidePanel = testFixture.debugElement.query(By.css('.side-panel')).nativeElement as HTMLDivElement;
       expect(sidePanel.getAttribute('hidden')).not.toBeNull();
-    })
+    });
 
     it('should show side panel when result filter panel is not open', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>(
-        of({ searchAdapter: { filterCategoriesSupported: true } })
-      );
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
       const resultFilterFacade = TestBed.inject(ResultFilterFacade);
       resultFilterFacade.isPanelOpen$ = of(false);
 
@@ -516,6 +512,6 @@ describe('ContentSearchComponent', () => {
 
       const sidePanel = testFixture.debugElement.query(By.css('.side-panel')).nativeElement as HTMLDivElement;
       expect(sidePanel.getAttribute('hidden')).toBeNull();
-    })
-  })
+    });
+  });
 });

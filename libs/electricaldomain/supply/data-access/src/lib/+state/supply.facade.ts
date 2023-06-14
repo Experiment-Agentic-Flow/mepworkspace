@@ -26,6 +26,9 @@ export class SupplyFacade {
   fetchedPhaseFaultLevelsOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseFaultLevelsOptions));
   fetchedEarthFaultLevelsOptions$ = this.store.pipe(select(SupplySelectors.fetchedEarthFaultLevelsOptions));
 
+  // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
+  // fetchedTnEarthingSettingOptions$ = this.store.pipe(select(SupplySelectors.fetchedTnEarthingSettingOptions));
+
   constructor(private readonly store: Store) {
     this.init();
   }

@@ -10,5 +10,18 @@
     "edit": "Auswahl bearbeiten",
     "continue": "Fortsetzen",
     "cancel": "Abbrechen"
+  },
+  "selectSnapshot": {
+    "toast":{
+      "toastContent": "Markieren Sie den Zeichnungsnamen, den Sie für die automatische Umbenennung verwenden möchten",
+      "cancelButton": "Abbrechen"
+    }
+  },
+  "autoRenameSelectDrawings": {
+    "title": "Zeichnungen für die automatische Umbenennung auswählen",
+    "instructionalTextDescription": "Wählen Sie die Ordner oder Zeichnungen aus, für die Sie die automatische Umbenennung durchführen möchten.",
+    "instructionalTextNote": "*Hinweis - Alle ausgewählten Zeichnungen müssen die gleiche Position für Zeichnungsnamen und Blattnummern haben.",
+    "continue": "Fortfahren",
+    "cancel": "Abbrechen"
   }
 }

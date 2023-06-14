@@ -13,35 +13,34 @@ import { custom } from 'devextreme/ui/dialog';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import specificationValueMappingMock from '../../assets/json/specificationValueMappingMock.json';
 import mappedToMock from '../../assets/json/mappedToProperty.json';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-specification-value-mapping',
   templateUrl: './specification-value-mapping.component.html',
-  styleUrls: ['./specification-value-mapping.component.scss']
+  styleUrls: ['./specification-value-mapping.component.scss'],
 })
-
 export class SpecificationValueMappingComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement';
   public filterOptions = ['Show All', 'Mapped', 'Not Mapped'];
   public specificationPropertyMappingValues: SpecificationPropertyValueMappingAccordion[];
   public newSpecificationPropertyMappingArray: SpecificationPropertyValueMappingAccordion[];
-  public filteredValue: string = "Filter";
+  public filteredValue: string = FilterStatusEnum.ShowAll;
   public breadcrumbList: Breadcrumb[] = [];
   public disabledCompleteFlag: boolean = true;
   public mappedTo: MappedToModel[];
   public closeDropdown = null;
   public isUOMDialogVisible: boolean = false;
-  public uomDescription: string = "";
-  public uomValue: string = "";
+  public uomDescription: string = '';
+  public uomValue: string = '';
   public dialogFns: DialogFnsType = { alert, custom };
   public newSpecification: SpecificationPropertyValueMappingGrid;
 
   constructor(
-    private router: Router, 
+    private router: Router,
     private translocoService: TranslocoService,
     private toastService: MepToastService
-    ) { }
+  ) {}
 
   ngOnInit(): void {
     this.loadJobsData();
@@ -70,34 +69,35 @@ export class SpecificationValueMappingComponent implements OnInit {
 
   public updateMappedStatus(): void {
     this.disabledCompleteFlag = false;
-    this.specificationPropertyMappingValues.filter(val => {
+    this.specificationPropertyMappingValues.filter((val) => {
       val.mappedStatus = true;
-      val.specificationPropertyValueGridData.filter(row => {
+      val.specificationPropertyValueGridData.filter((row) => {
         if (!row.specificationValue || !row.specificationUOM) {
           val.mappedStatus = false;
-          return
+          return;
         }
-      })
+      });
       if (!val.mappedStatus) {
         this.disabledCompleteFlag = true;
-        return
+        return;
       }
     })
+    this.filterPropertyMappingData();
   }
 
   public filterPropertyMappingData(): void {
-    this.newSpecificationPropertyMappingArray = this.specificationPropertyMappingValues.filter(res => {
+    this.newSpecificationPropertyMappingArray = this.specificationPropertyMappingValues.filter((res) => {
       switch (this.filteredValue) {
         case FilterStatusEnum.ShowAll:
           return this.specificationPropertyMappingValues;
         case FilterStatusEnum.Mapped:
           if (res.mappedStatus) {
-            return res
+            return res;
           }
           break;
         case FilterStatusEnum.NotMapped:
           if (!res.mappedStatus) {
-            return res
+            return res;
           }
           break;
       }
@@ -105,8 +105,8 @@ export class SpecificationValueMappingComponent implements OnInit {
   }
 
   public resetNewUomValues() {
-    this.uomDescription = "";
-    this.uomValue = "";
+    this.uomDescription = '';
+    this.uomValue = '';
   }
 
   public onAddNewUOMDialogOpen(cell) {
@@ -116,20 +116,20 @@ export class SpecificationValueMappingComponent implements OnInit {
     // Manually closing ng-select dropdown on button click inside dropdown
     this.closeDropdown = false;
     setTimeout(() => {
-    // Resetting the 'isOpen' dropdown value
+      // Resetting the 'isOpen' dropdown value
       this.closeDropdown = null;
     }, 500);
   }
 
   public disabledSubmitButton() {
-    return (this.uomDescription && this.uomValue) ? false : true;
+    return this.uomDescription && this.uomValue ? false : true;
   }
 
   public onAddNewUOMDialogClose() {
     this.isUOMDialogVisible = false;
   }
 
-  public onSubmitNewPropertyValue(){
+  public onSubmitNewPropertyValue() {
     this.newSpecification.specificationUOM = this.uomValue;
     this.newSpecification.mapStatus = MapStatusEnum.PendingApproval;
     this.updateMappedStatus();
@@ -163,7 +163,7 @@ export class SpecificationValueMappingComponent implements OnInit {
             onClick: () => {
               return true;
             },
-          }
+          },
         ],
         showTitle: true,
       })
