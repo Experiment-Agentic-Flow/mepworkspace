@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input, SimpleChanges } from '@angular/core';
+import { Component, forwardRef, Input, OnChanges, SimpleChanges } from '@angular/core';
 import {
   AbstractControl,
   ControlValueAccessor,
@@ -25,18 +25,25 @@ import {
     },
   ],
 })
-export class ItemSizeComponent implements ControlValueAccessor, Validator {
+export class ItemSizeComponent implements ControlValueAccessor, Validator, OnChanges {
   @Input() sizes: string[] = [];
   @Input() isEditable = false;
+  @Input() isRequired=false;
 
   onTouched: any;
   onChange: any;
   selectedSize = null;
 
-  constructor() {}
+  constructor() { }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['isRequired']?.currentValue !== changes['isRequired']?.previousValue) {
+      this.onChange?.(this.selectedSize);
+    }
+  }
 
   validate(control: AbstractControl<any, any>): ValidationErrors {
-    const validationResult = this.sizes.length > 1 && !this.selectedSize ? { required: true } : null;
+    const validationResult = this.isRequired && !this.selectedSize ? { required: true } : null;
     return validationResult;
   }
 
