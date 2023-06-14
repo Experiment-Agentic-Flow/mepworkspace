@@ -36,7 +36,6 @@ describe('SharedTakeoffReducer', () => {
       length: null,
     };
     populatedState.pricing = { price: 1, priceQuantity: 100, priceTotal: 100 };
-    populatedState.size = { firstSize: '100 cm', secondSize: '20', thirdSize: '10 DIN' } as TakeoffSize;
 
     return populatedState;
   };
