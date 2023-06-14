@@ -1,5 +1,6 @@
 {
   "name": "electricaldomain-supply-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/supply/data-access/src",
   "prefix": "mep",
@@ -23,6 +24,10 @@
       "outputs": ["testreports/electricaldomain-supply-data-access"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:electricaldomain", "type:data-access"]
 }

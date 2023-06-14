@@ -4,7 +4,7 @@ import { PriceFileUploadComponent } from './price-file-upload.component';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { MockService } from 'ng-mocks';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('PriceFileUploadComponent', () => {
   let component: PriceFileUploadComponent;

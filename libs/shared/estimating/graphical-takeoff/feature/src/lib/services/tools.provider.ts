@@ -7,10 +7,13 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
-import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
+
+export enum PatternSearchSource {
+  AutoCount,
+}
 
 @Injectable({
   providedIn: 'root',
@@ -457,6 +460,7 @@ export class ToolsProvider {
         groupId: '',
         hoverCursor: 'default',
         secondarySearchArea: null,
+        source: PatternSearchSource.AutoCount
       },
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
@@ -884,3 +888,4 @@ export class ToolsProvider {
     return `/assets/estimation/images/${fileName}`;
   }
 }
+

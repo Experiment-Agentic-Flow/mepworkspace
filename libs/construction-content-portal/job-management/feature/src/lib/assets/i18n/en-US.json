@@ -139,5 +139,11 @@
   "changeSummary": "Change Summary",
   "containsPrice": "Does this file contain Pricing",
   "requestSubmitted": "Request submitted successfully",
-  "catalogNumber": "Catalog Number"
+  "catalogNumber": "Catalog Number",
+  "moveDerivedValue": "Move Derived Value",
+  "moveDerivedUOM": "Move Derived UOM",
+  "moveTo": "Move To",
+  "moveUom": "Move UOM",
+  "moveValue": "Move Value",
+  "move": "Move"
 }
