@@ -945,7 +945,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('activeCanvasService.activeTool$', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
-        activeCanvasService.activeTool$.next({ name: 'testTool'});
+        activeCanvasService.activeTool$.next({ name: 'testTool' });
 
         expect(component.activeCanvasToolName).toEqual('testTool');
       });
@@ -954,7 +954,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next({ name: 'testTool'});
+        activeCanvasService.activeTool$.next({ name: 'testTool' });
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
@@ -965,7 +965,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
       });
@@ -975,7 +975,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -985,7 +985,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -995,7 +995,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -1004,7 +1004,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
@@ -1016,8 +1016,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should show ONLY the primary search snackbar when a new search is initiated', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
 
-          activeCanvasService.activeTool$.next({ name: 'other-tool'});
-          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount });
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).not.toHaveBeenCalled();
@@ -1025,16 +1025,16 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         it('should hide the primary search snackbar when the search has finished', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
-          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
-          activeCanvasService.activeTool$.next({ name: 'other-tool'});
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount });
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
         });
 
         it('should show ONLY the secondary search snackbar when a secondary search is initiated', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
-          activeCanvasService.activeTool$.next({ name: 'other-tool'});
-          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount });
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).not.toHaveBeenCalled();
@@ -1042,8 +1042,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         it('should hide the secondary search snackbar when the search has finished', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
-          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
-          activeCanvasService.activeTool$.next({ name: 'other-tool'});
+          activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount });
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
         });
@@ -1495,7 +1495,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             patternWidth: 6,
             patternX: 7,
             patternY: 8,
-            source: PatternSearchSource.AutoCount
+            source: PatternSearchSource.AutoCount,
           };
 
           component.onNotifyUser({
