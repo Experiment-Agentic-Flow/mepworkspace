@@ -58,6 +58,8 @@ libs/sxui/                                                          @@Blaze
 libs/construction-content-portal/                                   @@Clams
 libs/electricaldomain/                                              @@Rocket
 
+libs/teklamep/				                                        @@TeklaMEP
+
 libs/hcui/	                                                        @@EstimationGroup
 libs/hcui/takeoff/automatic-fittings                                @@Quantum
 libs/hcui/closeout/	                                                @@EstimationGroup
@@ -124,4 +126,3 @@ libs/spdui/                                                         @@Atom
 libs/shared/legacy/	                                                @@EstimationGroup
 libs/shared/data-sharing/                                           @@Analytics
 libs/shared/estimating/custom-assemblies/	                        @@Beethoven
-libs/teklamep/				                                        @@TeklaMEP
