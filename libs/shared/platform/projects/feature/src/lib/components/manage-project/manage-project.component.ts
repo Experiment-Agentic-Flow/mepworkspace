@@ -38,6 +38,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   selectedProjectUsers: UserDetailsResponse[] = [];
   selectedProject: ProjectModel;
   currentUserId: string;
+  isPojectAddressVisible: boolean;
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -64,6 +65,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
       this.currentUserId = userId;
+    });
+
+    this.stateService.isPojectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+      this.isPojectAddressVisible = data;
     });
   }
 

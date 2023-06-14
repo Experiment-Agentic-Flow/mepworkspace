@@ -24,6 +24,7 @@ export class ProcurementProjectsStateService extends StateService {
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
   myDistributors$: Observable<Paginated<MyDistributor>>;
+  isPojectAddressVisible$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
   isCreateOrdersSuccess$: Observable<any>;
@@ -55,6 +56,7 @@ export class ProcurementProjectsStateService extends StateService {
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
     this.isCreateBomEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBOM));
     this.projectInfo$ = this.ordersFacade.projectInfo$;
+    this.isPojectAddressVisible$ = this.licenseFacade.featureFlagData$.pipe(map((_) => environment.features.isPojectAddressVisible));
   }
 
   loadOrderSummariesByProjectId(projectId: string) {
