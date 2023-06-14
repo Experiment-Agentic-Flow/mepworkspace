@@ -5,6 +5,15 @@
   margin-right: 0px !important;
 }
 
+.manufacturer-editing-container {
+  padding: 16px;
+  background-color: $col-white;
+}
+
+.manufacturer-editing-border {
+  border: 1px solid #ddd;
+}
+
 .manufacturer-editing-tool {
   height: 100%;
   width: 100%;
@@ -34,7 +43,7 @@
   .left-content {
     margin-left: 1%;
     background-color: white;
-    height: calc(100vh - 96px) !important;
+    height: calc(100vh - 131px) !important;
     width: 40%;
     padding: 10px;
   }
@@ -43,7 +52,7 @@
   }
   .right-content {
     background-color: white;
-    height: calc(100vh - 96px) !important;
+    height: calc(100vh - 131px) !important;
     width: 55%;
   }
   .manufacture-editing-form-container {

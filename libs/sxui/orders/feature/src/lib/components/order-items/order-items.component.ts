@@ -17,9 +17,16 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineResponse, OrderResponse, OrderStatusEnum, Paginated, ProgressStatusEnum, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import {
+  OrderLineResponse,
+  OrderResponse,
+  OrderStatusEnum,
+  Paginated,
+  ProgressStatusEnum,
+  ResolutionEnum,
+} from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
@@ -115,14 +122,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.setGridColumnCaption(order);
         this.mepGrid.dxGrid.instance.endUpdate();
 
-        if(order.erpSync.status !== undefined){
+        if (order.erpSync.status !== undefined) {
           this.initializeERPStatus(order);
         }
       });
   }
 
   ngOnChanges(): void {
-    if(this.order) {
+    if (this.order) {
       this.setupDatasource();
       this.setVisibilityOfSyncButton();
     }
@@ -149,14 +156,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
-    this.gridOptions.onCellClick = this.onCellClick.bind(this)
+    this.gridOptions.onCellClick = this.onCellClick.bind(this);
   }
 
   onCellPrepared(e) {
     let inputElement: any;
     let columnName = e.column.dataField;
 
-    switch(columnName) {
+    switch (columnName) {
       case 'costCode':
         inputElement = e.cellElement.querySelector('input');
         this.setInputId(inputElement, columnName);
@@ -170,7 +177,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setInputId(inputElement: any, columnName: any) {
-    if(inputElement) {
+    if (inputElement) {
       inputElement.id = `input${columnName.charAt(0).toUpperCase() + columnName.slice(1)}`;
     }
   }
@@ -179,25 +186,26 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     let results: OrderLineResponse[] = [];
 
     this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      if(result) {
+      if (result) {
         this.orderLines = cloneDeep(result.items?.filter((orderLine) => !orderLine.isDeleted));
 
-        for(let index = 2; index <= result?.totalPages; index++) {
-          this.orderSerice.getOrderLinesByOrderId(this.order?.id).pipe(
-            map(
-              (pageResult) =>
-                <Paginated<OrderLineResponse>> {
-                  ...pageResult,
-                  items: [...pageResult?.items].map(
-                    (orderLines) => <OrderLineResponse>{ ...orderLines }
-                  )
-                }
+        for (let index = 2; index <= result?.totalPages; index++) {
+          this.orderSerice
+            .getOrderLinesByOrderId(this.order?.id)
+            .pipe(
+              map(
+                (pageResult) =>
+                  <Paginated<OrderLineResponse>>{
+                    ...pageResult,
+                    items: [...pageResult?.items].map((orderLines) => <OrderLineResponse>{ ...orderLines }),
+                  }
               )
-            ).subscribe((response) => {
-            response.items.forEach((item) => {
-              results.push(item);
-            })
-          });
+            )
+            .subscribe((response) => {
+              response.items.forEach((item) => {
+                results.push(item);
+              });
+            });
 
           this.orderLines = results;
         }
@@ -311,7 +319,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     if (
       !!event.data &&
       this.order?.isDigital &&
-      (this.order?.status.value === OrderStatusEnum.ChangesPending || this.order.status.value === OrderStatusEnum.Resubmitted) &&
+      (this.order?.status.value === OrderStatusEnum.ChangesPending ||
+        this.order.status.value === OrderStatusEnum.Resubmitted) &&
       !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
     ) {
       Array.from(event.rowElement.children).forEach((cell: any) => {
@@ -334,8 +343,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           filter((order) => !!order),
           map(
             (order) =>
-              (order.isDigital && (order.status.value === OrderStatusEnum.Resubmitted ||
-              order.status.value === OrderStatusEnum.ChangesPending ||  order.status.value === OrderStatusEnum.Submitted))
+              order.isDigital &&
+              (order.status.value === OrderStatusEnum.Resubmitted ||
+                order.status.value === OrderStatusEnum.ChangesPending ||
+                order.status.value === OrderStatusEnum.Submitted)
           )
         ),
         disableItem$: this.selectedRows$.asObservable().pipe(map((selectedRows) => !(selectedRows.length > 0))),
@@ -355,7 +366,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ];
   }
 
-  initializeERPStatus(order: OrderResponse){
+  initializeERPStatus(order: OrderResponse) {
     switch (order.erpSync?.status?.value) {
       case ProgressStatusEnum.Completed:
         this.setupCompletedChip(order.erpSync.syncDateTime);
@@ -374,12 +385,19 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private deleteOrderLine(orderLineId: string) {
     let numberOfItems = this.orderLines.length;
 
-    const confirmationDialogTitle = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`);
-    const confirmationDialogMessage = numberOfItems > 1
+    const confirmationDialogTitle = this.translocoService.translate(
+      `${this.translationBaseSelector}.deleteConfirmation.title`
+    );
+    const confirmationDialogMessage =
+      numberOfItems > 1
         ? this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`)
         : this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`);
-    const confirmationDialogContinue = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.continue`);
-    const confirmationDialogCancel = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.cancel`);
+    const confirmationDialogContinue = this.translocoService.translate(
+      `${this.translationBaseSelector}.deleteConfirmation.continue`
+    );
+    const confirmationDialogCancel = this.translocoService.translate(
+      `${this.translationBaseSelector}.deleteConfirmation.cancel`
+    );
 
     const dialogOptions = createDialogOptions({
       title: confirmationDialogTitle,
@@ -449,8 +467,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private deleteOrderItem(orderLineId: string, numberOfItems: number) {
-
-    if(numberOfItems === 1) {
+    if (numberOfItems === 1) {
       this.clearOrderChanges.emit();
     }
 
@@ -459,7 +476,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.ordersFacade.isDeleteOrderLineSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.displaySuccessMessage();
 
-      if(numberOfItems === 1) {
+      if (numberOfItems === 1) {
         setTimeout(() => {
           this.deleteOrder(this.order.id);
         }, 600);
@@ -472,7 +489,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private displaySuccessMessage() {
-    this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`), null, 750);
+    this.toastService.success(
+      this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`),
+      null,
+      750
+    );
   }
 
   private displayErrorMessage() {
@@ -499,9 +520,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string;
 
-    const orderLinesCountWithWrongPrice = this.orderLines.filter(
-      (orderLine) => orderLine.totalCost === 0
-    ).length;
+    const orderLinesCountWithWrongPrice = this.orderLines.filter((orderLine) => orderLine.totalCost === 0).length;
     const orderLinesValidCostCode = this.orderLines.every((orderLine) => orderLine.costCode);
 
     if (orderLinesCountWithWrongPrice !== 0) {
@@ -530,9 +549,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setVisibilityOfSyncButton() {
     this.isSendToERPEnabled$ = combineLatest([
       this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(map((order) => {
-        return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
-      })),
+      this.ordersFacade.order$.pipe(
+        map((order) => {
+          return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
+        })
+      ),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced));
   }
 
@@ -547,7 +568,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         map(
           (order) =>
             order?.isDigital &&
-            (order.status.value === OrderStatusEnum.ChangesPending || this.order.status.value === OrderStatusEnum.Resubmitted)
+            (order.status.value === OrderStatusEnum.ChangesPending ||
+              this.order.status.value === OrderStatusEnum.Resubmitted)
         )
       ),
     ]).pipe(

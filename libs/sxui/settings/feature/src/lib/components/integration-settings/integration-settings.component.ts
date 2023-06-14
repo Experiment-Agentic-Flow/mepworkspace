@@ -3,7 +3,7 @@ import mockData from './../../assets/json/mockdata.json';
 import { TranslocoService } from '@ngneat/transloco';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { distinctUntilChanged, take } from 'rxjs/operators';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ConfirmationPopUp } from '@hcworkspace/sxui/settings/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
@@ -39,7 +39,7 @@ export class IntegrationSettingsComponent implements OnInit {
     private translocoService: TranslocoService,
     private dialogService: MepDialogService
   ) {
-    this.pricingIntegrationStatusText = this.getTranslatedValue(`${this.translationBaseSelector}.disabled`)
+    this.pricingIntegrationStatusText = this.getTranslatedValue(`${this.translationBaseSelector}.disabled`);
   }
 
   setupIntegrationSettingsForm() {

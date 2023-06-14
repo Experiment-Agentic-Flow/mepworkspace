@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyPropertyFilter } from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '../shared-content-provider-topaz-assemblies-data-access.module';
