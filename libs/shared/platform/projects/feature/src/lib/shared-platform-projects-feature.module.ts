@@ -15,6 +15,9 @@ import { ManageProjectComponent } from './components/manage-project/manage-proje
 import { ProjectsComponent } from './components/projects-grid/projects.component';
 import { SelectProjectComponent } from './components/select-project/select-project.component';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatIconModule } from '@angular/material/icon';
+import { MatExpansionModule } from '@angular/material/expansion';
 
 @NgModule({
   imports: [
@@ -31,7 +34,10 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
     ReactiveFormsModule,
     NgSelectModule,
     SharedLegacyUiModule,
-    SharedUserInterfaceMepDialogModule
+    SharedUserInterfaceMepDialogModule,
+    MatTabsModule,
+    MatIconModule,
+    MatExpansionModule
   ],
   declarations: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
   exports: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
