@@ -1,4 +1,6 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { AutoRenameDrawingImageService } from '../../application-services/auto-rename-drawing-image.service';
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 
 @Component({
   selector: 'mep-drawing-auto-rename-side-panel',
@@ -7,15 +9,21 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class DrawingAutoRenameSidePanelComponent {
   @Input() isOpen: boolean;
-  @Input() isDrawingNameSnapshotSelected:boolean;
+  @Input() isDrawingNameSnapshotSelected: boolean;
+  @Input() set drawingNameSnapshotUpdated(data: { url: string; area: PatternSearchArea; rotation: number }) {
+    if (!data) return;
+    this.cropSnapshotImage(data.url, data.area, data.rotation);
+  }
 
   @Output() drawingAutoRenamePanelCancelled = new EventEmitter();
-  @Output() drawingNameSnapshotAreaSelected  = new EventEmitter();
+  @Output() drawingNameSnapshotAreaSelected = new EventEmitter();
 
   @Output() continueClicked = new EventEmitter();
   @Output() cancelClicked = new EventEmitter();
 
-  constructor() {}
+  drawingNameSnapshotImageURL: string;
+
+  constructor(private autoRenameDrawingImageService: AutoRenameDrawingImageService) {}
 
   onContinueButtonClicked() {
     this.continueClicked.emit();
@@ -29,13 +37,22 @@ export class DrawingAutoRenameSidePanelComponent {
     this.closePanel();
   }
 
-  onSelectDrawingNameSnapshotArea()
-  {
+  onSelectDrawingNameSnapshotArea() {
     this.drawingNameSnapshotAreaSelected.emit();
   }
 
   private closePanel() {
+    this.cleanUpSnapshotImages();
     this.isOpen = false;
     this.cancelClicked.emit();
+  }
+
+  private async cropSnapshotImage(url: string, area: any, rotation: number) {
+    const imageUrls = await this.autoRenameDrawingImageService.getCroppedImageDataURLs([area], url, 0, rotation);
+    this.drawingNameSnapshotImageURL = imageUrls[0];
+  }
+
+  private cleanUpSnapshotImages(){
+    this.drawingNameSnapshotImageURL = null;
   }
 }

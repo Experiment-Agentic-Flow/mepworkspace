@@ -1,9 +1,5 @@
 @import 'trimbleThemes/theme.scss';
 
-.selection-box {
-  height: 200px;
-}
-
 .selection-container {
   display: flex;
   flex-direction: column;
@@ -28,6 +24,28 @@
   align-items: center;
 }
 
+.image-container-green-border {
+  text-align: center;
+  overflow: auto;
+  border: 2px solid $col_trimble_brand_neutral_green;
+  display: inline-block;
+  position: relative;
+}
+
+.image-content {
+  height: 200px;
+  width: 293px;
+}
+
+.image-content-clickable {
+  cursor: pointer;
+}
+
+.green-circle-check {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
 .edit-container {
   margin-left: auto;
   margin-right: 25px;

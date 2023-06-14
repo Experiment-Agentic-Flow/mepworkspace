@@ -13,7 +13,7 @@ import {
 import {
   ActiveCanvasService,
   CanvasManager,
-  SaveWorkspaceCallbackData
+  SaveWorkspaceCallbackData,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -169,6 +169,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showManualRenameDrawing = false;
   showAutoRenameDrawing = false;
   isDrawingNameSnapshotSelected = false;
+  drawingNameSnapshotUpdated: any;
   isAutoRenameSelectDrawingsVisible = false;
   isAutoRenameDrawingEnabled: boolean;
 
@@ -555,24 +556,27 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setDefaultAddersValue();
       });
 
-    this.activeCanvasService.activeTool$.pipe(
-      filter((activeCanvasTool) => !!activeCanvasTool),
-      takeUntil(this.unsubscribe)).subscribe((activeCanvasTool) => {
-      this.activeCanvasToolName = activeCanvasTool.name;
-      if (
-        this.activeCanvasToolName == 'connectedLine' &&
-        this.adderElevationMode === 'Elevation' &&
-        this.adderOrElevationValue !== null &&
-        this.adderOrElevationValue !== 0
-      ) {
-        this.adderElevationPane?.enableCommitButton();
-      }
+    this.activeCanvasService.activeTool$
+      .pipe(
+        filter((activeCanvasTool) => !!activeCanvasTool),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((activeCanvasTool) => {
+        this.activeCanvasToolName = activeCanvasTool.name;
+        if (
+          this.activeCanvasToolName == 'connectedLine' &&
+          this.adderElevationMode === 'Elevation' &&
+          this.adderOrElevationValue !== null &&
+          this.adderOrElevationValue !== 0
+        ) {
+          this.adderElevationPane?.enableCommitButton();
+        }
 
-      if (this.activeCanvasToolName !== 'connectedLine') {
-        this.toggleAdderElevationPane(false);
-        this.toggleAdderMode(false);
-      }
-    });
+        if (this.activeCanvasToolName !== 'connectedLine') {
+          this.toggleAdderElevationPane(false);
+          this.toggleAdderMode(false);
+        }
+      });
 
     this.handleAutoCountSearchInProgressChange();
     this.handleAutoCountDrawingReviewInProgressChange();
@@ -1208,10 +1212,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.annotationsFacade.clearSelectedAnnotations();
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
-        if (event.data.source === PatternSearchSource.AutoCount) {
-          const url = this.activeDrawing?.pngPath;
-          this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
-          this.isAutoCountSearchPatternVisibleSubject.next(true);
+        switch (event.data.source) {
+          case PatternSearchSource.AutoCount:
+            const url = this.activeDrawing?.pngPath;
+            this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
+            console.log(event.data);
+            this.isAutoCountSearchPatternVisibleSubject.next(true);
+            break;
+          case PatternSearchSource.AutoRenameDrawing:
+            this.drawingNameSnapshotUpdated = {
+              url: this.activeDrawing?.pngPath,
+              rotation: this.activeDrawing?.rotation,
+              area: event.data,
+            };
+            this.snackbarService.toggleAutoRenameSelectSnapshot(false);
+            break;
         }
         break;
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
@@ -1482,6 +1497,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onAutoRenameSelectDrawingNameSnapshot(): void {
     this.isDrawingNameSnapshotSelected = true;
     this.snackbarService.toggleAutoRenameSelectSnapshot(true);
+    this.activateAutoRenameDrawingTool();
   }
 
   onAutoRenameSelectSnapshotCancelled(): void {
@@ -1523,6 +1539,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
     }
     this.processCommand(autoCountSearchTool);
+  }
+
+  activateAutoRenameDrawingTool(): void {
+    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
+      this.removeReviewAnnotations(this.selectedSearchId);
+    }
+
+    const autoRenameDrawingTool = this.toolsProvider.autoRenameDrawing;
+    this.processCommand(autoRenameDrawingTool);
   }
 
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
