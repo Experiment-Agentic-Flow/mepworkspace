@@ -27,7 +27,7 @@ export class MenuJobsConfig {
       map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId]) => {
         const isProjectsFeatureEnabled = featureFlagData?.LC_TrimbleConnectProjects;
         const isOrganizeDrawingsFeatureEnabled = featureFlagData?.TruEst_LC_OrganizeDrawings;
-
+        const isModelsEnabled = featureFlagData?.LiveCount_Models;
         const menuTopItems: Menu[] = [];
         if (isStandaloneBrowserApp) {
           if (isProjectsFeatureEnabled) {
@@ -45,7 +45,11 @@ export class MenuJobsConfig {
           if (menuTopItems.length > 0) {
             menuTopItems.push(this.menuDefinition.separator());
           }
-          menuTopItems.push(this.menuDefinition.drawings(), this.menuDefinition.graphicalTakeoff());
+          menuTopItems.push(this.menuDefinition.drawings());
+          if(isModelsEnabled){
+            menuTopItems.push(this.menuDefinition.models());
+          }
+          menuTopItems.push(this.menuDefinition.graphicalTakeoff());
         }
 
         const menuBottomItems: Menu[] = [];
