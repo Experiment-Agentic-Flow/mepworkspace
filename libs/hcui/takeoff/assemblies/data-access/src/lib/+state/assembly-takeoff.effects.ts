@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
-//import * as TakeoffMeasureAction from '@hcworkspace/hcui/takeoff/shared/+state/takeoff-measure/takeoff-measure.actions';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { debounceTime, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
@@ -68,23 +67,8 @@ export class AssemblyTakeoffEffects {
 
   assemblyDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        AssemblyTakeoffAction.contentDetailsLoaded,
-        // AssemblyTakeoffAction.assemblyCountChanged,
-        // AssemblyTakeoffAction.assemblyLengthChanged,
-        // AssemblyTakeoffAction.assemblyItemHowManyChanged,
-        // AssemblyTakeoffAction.assemblyItemHowOftenChanged,
-        // AssemblyTakeoffAction.assemblyItemMeasureTypeChanged,
-        // AssemblyTakeoffAction.assemblyItemDeleted
-      ),
-      // withLatestFrom(
-      //   this.store.select(AssemblyTakeoffAction.assemblyCountChanged)
-      //   // this.assemblyTakeoffFacade.assemblyCount$,
-      //   // this.assemblyTakeoffFacade.assemblyLength$,
-      //   // this.assemblyTakeoffFacade.assemblyItems$
-      // ),
+      ofType(AssemblyTakeoffAction.contentDetailsLoaded),
       map((action) => {
-        console.log('assembly type', action.content.assemblyType)
         return AssemblyTakeoffAction.assemblyDetailsLoaded({
           details: {
             assemblyType: action.content.assemblyType,
@@ -143,6 +127,13 @@ export class AssemblyTakeoffEffects {
             )
           );
       })
+    )
+  );
+
+  assemblyItemMeasureTypeChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblyItemMeasureTypeChanged),
+      map((action) => { return SharedTakeoffActions.takeoffCountAndLengthCleared() })
     )
   );
 }

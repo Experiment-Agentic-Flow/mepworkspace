@@ -77,24 +77,19 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
       distinctUntilChanged(),
       takeUntil(this.unsubscribe$)
     );
-    //console.log(this.measureForm)
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.isCountDisabled && changes.isCountDisabled.currentValue) {
       this.measureForm.controls.count.disable(this.withoutEmit);
-      console.log('count disabled')
     } else {
       this.measureForm.controls.count.enable(this.withoutEmit);
-      console.log('count enabled')
     }
 
     if (changes.isLengthDisabled && changes.isLengthDisabled.currentValue) {
       this.measureForm.controls.length.disable(this.withoutEmit);
-      console.log('length disabled')
     } else {
       this.measureForm.controls.length.enable(this.withoutEmit);
-      console.log('length enabled')
     }
   }
 
@@ -104,12 +99,10 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   onMeasureTypeChange() {
-    console.log('onMeasureTypeChange')
     this.focusQuantityInput();
   }
 
   onCountCleared() {
-    console.log('count clear function')
     this.takeoffMeasureFacade.takeoffCountCleared();
     if (!this.isMeasureTypeVisible) {
       this.takeoffMeasureFacade.takeoffLengthCleared();
@@ -118,7 +111,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   onLengthCleared() {
-    console.log('length cleared function')
     this.takeoffMeasureFacade.takeoffLengthCleared();
     if (!this.isMeasureTypeVisible) {
       this.takeoffMeasureFacade.takeoffCountCleared();
@@ -127,7 +119,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   focusQuantityInput() {
-    console.log('focus')
     setTimeout(() => {
       if (!this.isMeasureTypeVisible) {
         this.lengthInput.instance?.focus();
@@ -173,7 +164,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((measure) => {
-        console.log('setValue')
         this.measureForm.controls.measureType.setValue(measure.measureType, this.withoutEmit);
         this.measureForm.controls.count.setValue(measure.count, this.withoutEmit);
         this.measureForm.controls.length.setValue(measure.length, this.withoutEmit);
@@ -181,7 +171,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   private updateStateOnFormEdits() {
-    console.log('update state')
     this.measureForm.controls.count.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
       this.takeoffMeasureFacade.countUpdated(count);
       this.countChanged.emit(count);
@@ -204,7 +193,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   private disableCountLengthOnMeasureTypeChange() {
-    console.log('disableCountLengthOnMeasureType')
     this.takeoffMeasureFacade.takeoffMeasure$
       .pipe(
         filter((takeoff) => !!takeoff && !!this.isMeasureTypeVisible),
@@ -213,7 +201,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((measureType) => {
-        console.log('checking measure type')
         if (measureType === ItemMeasureType.Count) {
           this.measureForm.controls.length.disable(this.withoutEmit);
           this.measureForm.controls.count.enable(this.withoutEmit);
