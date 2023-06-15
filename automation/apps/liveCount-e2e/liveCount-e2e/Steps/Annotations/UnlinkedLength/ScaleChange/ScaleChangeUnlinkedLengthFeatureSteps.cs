@@ -52,10 +52,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
     }
-
-    [Then(@"the estimator validates the unlinked three segment length updated quantities via canvas scale change for '([^']*)'")]
-    [Then(@"the estimator validates the linked three segment length updated quantities via canvas scale change for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheUnlinkedThreeSegmentLengthUpdatedQuantitiesViaCanvasScaleChangeFor(string unitOfMeasure)
+    [Then(@"the estimator validates the three segment length updated quantities via canvas scale change for '([^']*)'")]
+    public void ThenTheEstimatorValidatesTheThreeSegmentLengthUpdatedQuantitiesViaCanvasScaleChangeFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)
       {
@@ -96,9 +94,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
       _canvasSetupHelper.LaunchCanvasSetActualSize();
     }
 
-    [Then(@"the estimator validates the unlinked three segment length updated quantities via drawings page scale change for '([^']*)'")]
-    [Then(@"the estimator validates the linked three segment length updated quantities via drawings page scale change for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheUnlinkedThreeSegmentLengthUpdatedQuantitiesViaDrawingsPageScaleChangeFor(string unitOfMeasure)
+    [Then(@"the estimator validates the three segment length updated quantities via drawings page scale change for '([^']*)'")]
+    public void ThenTheEstimatorValidatesTheThreeSegmentLengthUpdatedQuantitiesViaDrawingsPageScaleChangeFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)
       {
@@ -127,9 +124,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
       _canvasScaleHelper.CalibrateDrawingScale(xyCoords, "100");
     }
 
-    [Then(@"the estimator validates the unlinked three segment length calibrated scale quantities via Annotation Properties Side Panel for '([^']*)'")]
-    [Then(@"the estimator validates the linked three segment length calibrated scale quantities via Annotation Properties Side Panel for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheUnlinkedThreeSegmentLengthCalibratedScaleQuantitiesViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the three segment length calibrated scale quantities via Annotation Properties Side Panel for '([^']*)'")]
+    public void ThenTheEstimatorValidatesTheThreeSegmentLengthCalibratedScaleQuantitiesViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)
       {

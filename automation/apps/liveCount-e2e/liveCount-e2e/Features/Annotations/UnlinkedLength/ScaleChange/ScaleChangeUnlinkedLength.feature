@@ -9,7 +9,7 @@ Scenario: Draw a unlinked length and modify canvas drawing scale
   When the estimator draws three segment unlinked length annotation on default layer with default style
   And the estimator updates drawing scale on the canvas for '<unitOfMeasure>'
   And the estimator selects the annotation
-  Then the estimator validates the unlinked three segment length updated quantities via canvas scale change for '<unitOfMeasure>' 
+  Then the estimator validates the three segment length updated quantities via canvas scale change for '<unitOfMeasure>' 
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -24,7 +24,7 @@ Scenario: Draw a unlinked length and modify canvas drawing scale
   When the estimator draws three segment unlinked length annotation on default layer with default style
   And the estimator modifies the drawing scale via the drawings page for '<unitOfMeasure>'
   And the estimator selects the annotation
-  Then the estimator validates the unlinked three segment length updated quantities via drawings page scale change for '<unitOfMeasure>'  
+  Then the estimator validates the three segment length updated quantities via drawings page scale change for '<unitOfMeasure>'  
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -39,7 +39,7 @@ Scenario: Draw a unlinked length and modify canvas drawing scale
   When the estimator draws three segment unlinked length annotation on default layer with default style
   And the estimator modifies the drawing scale via canvas scale calibration
   And the estimator selects the annotation
-  Then the estimator validates the unlinked three segment length calibrated scale quantities via Annotation Properties Side Panel for '<unitOfMeasure>' 
+  Then the estimator validates the three segment length calibrated scale quantities via Annotation Properties Side Panel for '<unitOfMeasure>' 
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
