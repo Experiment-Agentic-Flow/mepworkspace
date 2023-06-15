@@ -1628,11 +1628,13 @@ describe('ManageEstimateComponent', () => {
       });
 
       [
-        { laborUnits: LaborUnits.CHLabour, currency: Currency.CHF },
-        { laborUnits: LaborUnits.TrimbleLabor, currency: Currency.USD },
-        { laborUnits: LaborUnits.UKLabour, currency: Currency.GBP },
+        { region: 'CH', currency: Currency.CHF },
+        { region: 'CA', currency: Currency.USD },
+        { region: 'UK', currency: Currency.GBP },
       ].forEach((testData) => {
-        it(`should set currency based on ${testData.laborUnits}`, () => {
+        it(`should set currency based on ${testData.region}`, () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.companySettings$ = of(<any>{ region: testData.region, industry: 'Mechanical' });
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
 
@@ -1641,11 +1643,9 @@ describe('ManageEstimateComponent', () => {
           component.estimateForm.get('estimateName').setValue('test_estimate_name');
           component.estimateViewModel = new HcuiEstimateViewModel('testUser');
           component.currentStatus = { type: 'draft', name: 'Draft' };
-          component.currentLaborUnit = testData.laborUnits;
 
           component.mapFormFieldsToViewModel();
 
-          expect(component.estimateViewModel.laborUnits).toEqual(testData.laborUnits);
           expect(component.estimateViewModel.currency).toEqual(testData.currency);
         });
 
@@ -2784,44 +2784,44 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('onIndustryChanged', () => {
-      it(`should determine if the estimate is north America Mechanical, the current labor unit and call `, () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'setIsMechanicalNA').and.callFake(() => {
-          component.isMechanicalNA = true;
-        });
-        spyOn(component, 'setAllowedLaborUnits').and.callFake(() => {
-          component.allowedLaborUnits = [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor];
-        });
-        
-        fixture.detectChanges();
-
-        component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
-
-        expect(component.currentLaborUnit).toEqual(LaborUnits.MCAALabor);
-        expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
-        expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
+    it(`should determine if the estimate is north America Mechanical, the current labor unit and call `, () => {
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'setIsMechanicalNA').and.callFake(() => {
+        component.isMechanicalNA = true;
+      });
+      spyOn(component, 'setAllowedLaborUnits').and.callFake(() => {
+        component.allowedLaborUnits = [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor];
       });
 
-      it(`should default labor to the first value available if the new industry does not support the previously selected unit`, () => {
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'setIsMechanicalNA').and.callFake(() => {
-          component.isMechanicalNA = true;
-        });
-        spyOn(component, 'setAllowedLaborUnits').and.callFake(() => {
-          component.allowedLaborUnits = [LaborUnits.TrimbleLabor];
-        });
-        component.currentLaborUnit = LaborUnits.MCAALabor;
+      fixture.detectChanges();
 
-        fixture.detectChanges();
+      component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
 
-        component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
+      expect(component.currentLaborUnit).toEqual(LaborUnits.MCAALabor);
+      expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
+      expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
+    });
 
-        expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
-        expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
-        expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
+    it(`should default labor to the first value available if the new industry does not support the previously selected unit`, () => {
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'setIsMechanicalNA').and.callFake(() => {
+        component.isMechanicalNA = true;
       });
+      spyOn(component, 'setAllowedLaborUnits').and.callFake(() => {
+        component.allowedLaborUnits = [LaborUnits.TrimbleLabor];
+      });
+      component.currentLaborUnit = LaborUnits.MCAALabor;
+
+      fixture.detectChanges();
+
+      component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
+
+      expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
+      expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
+      expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
+    });
   });
 
   it('MCAA token validation should happen based on the type of application', () => {

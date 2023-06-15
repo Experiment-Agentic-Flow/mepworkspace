@@ -1,4 +1,5 @@
-import { LinePatternType, CIRCLE_STYLES, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as stylesActions from './styles.actions';
 
@@ -39,7 +40,7 @@ const DEFAULT_STYLE_NAME = 'Default';
 const defaultCompanyStyle: Style = {
   id: DEFAULT_STYLE_ID,
   name: DEFAULT_STYLE_NAME,
-  pointStyle: CIRCLE_STYLES.circle,
+  pointStyle: CircleStyle.circle,
   linePattern: LinePatternType.Solid,
   pointSize: 3,
   strokeWidth: 3,
@@ -56,9 +57,14 @@ const defaultJobStyle: Style = { ...defaultCompanyStyle, jobId: DEFAULT_STYLE_ID
 
 const stylesReducer = createReducer(
   initialState,
+  on(stylesActions.stylesEffectsInit, (state) => {
+    return { ...state, popupVisible: false };
+  }),
+
   on(stylesActions.loadCompanyStyles, stylesActions.loadJobStyles, (state) => {
     return { ...state, stylesLoaded: false };
   }),
+  
   on(stylesActions.loadCompanyStylesSuccess, (state, action) => {
     const styles = action.payload;
     const existingDefaultStyle = getExistingDefaultStyle(styles);

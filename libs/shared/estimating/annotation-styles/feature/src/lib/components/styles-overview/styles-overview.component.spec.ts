@@ -702,4 +702,16 @@ describe('StylesOverviewComponent', () => {
       expect(grid).toBeTruthy();
     });
   });
+
+  describe('ngOnDestroy', () => {
+    it('should destroy the component and cancel the "create style" popup',()=>{
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
+      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+
+      component.ngOnDestroy();
+
+      expect(component.alive).toEqual(false);
+      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+    })
+  });
 });

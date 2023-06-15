@@ -1,22 +1,22 @@
 import { Injectable } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
-  HubAction,
-  switchMapHubToAction,
-  SIGNALR_HUB_UNSTARTED,
-  SIGNALR_DISCONNECTED,
-  startSignalRHub,
   createReconnectEffect,
+  HubAction,
+  SIGNALR_DISCONNECTED,
+  SIGNALR_HUB_UNSTARTED,
+  startSignalRHub,
+  switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { map, switchMap, catchError, withLatestFrom } from 'rxjs/operators';
-import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -96,14 +96,16 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onUnlinkAnnotationError$ = hub
-          .on<{ errorMessage?: string }>('UnlinkLineItemAnnotationError')
-          .pipe(
-            map((unlinkErrorInformation) => {
-              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.failedUnlink'));
-              return TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: unlinkErrorInformation });
-            })
-          );
+        const onUnlinkAnnotationError$ = hub.on<{ errorMessage?: string }>('UnlinkLineItemAnnotationError').pipe(
+          map((unlinkErrorInformation) => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.failedUnlink')
+            );
+            return TakeoffOrchestratorActions.unlinkAnnotationFailed({
+              unlinkErrorInformation: unlinkErrorInformation,
+            });
+          })
+        );
 
         const onLinkAnnotationSuccess$ = hub.on<{ success: boolean;  estimateLineItemId: string; annotationGroupId: string }>('LinkLineItemAnnotationCompleted').pipe(
           map((linkResultInformation) => {
@@ -184,7 +186,9 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            return of(TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: { errorMessage: error } }));
+            return of(
+              TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: { errorMessage: error } })
+            );
           })
         )
       )
@@ -201,7 +205,7 @@ export class TakeoffOrchestratorEffects {
         if (annotationGroupId != null) {
           const annotationGroup = annotationGroups?.find((annotationGroup) => {
             return annotationGroup.id === annotationGroupId;
-          });
+          }) as AnnotationGroup<TakeoffAnnotation>;
 
           //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
           const takeoffIds = new Set(annotationGroup?.annotations?.map((annotation) => annotation.takeoffId));
