@@ -12,7 +12,7 @@ export {
   DeletePreventedCallbackData,
   SaveWorkspaceCallbackData
 } from './lib/core/callback-invoker';
-export { default as Connection, ObjectConnection, ObjectConnectionIds } from './lib/core/connection';
+export { default as Connection, ObjectConnection } from './lib/core/connection';
 export * from './lib/core/data-serializer';
 export { ObjectFactory } from './lib/core/object-factory';
 export { default as WorkspaceUtil } from './lib/core/utilities.workspace';
