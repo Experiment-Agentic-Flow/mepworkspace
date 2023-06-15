@@ -38,6 +38,7 @@
     "quantityAtRate": "({{quantity}} @ {{rate}})",
     "hrs": "hrs", 
     "rate": "rate", 
+    "quantity": "quantity",
     "rateTypeList": {
       "hours": "Hours",
       "days": "Days",

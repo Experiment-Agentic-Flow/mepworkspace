@@ -196,8 +196,8 @@ describe('LabourSection', () => {
           cellValue: '37.45',
           translatedHeader: 'en.estimateExport.finalPricing.calculatedCrewRate ($):',
           childRows: [
-            { cellValue: '100.00', translatedHeader: 'Journeyman' },
-            { cellValue: '200.00', translatedHeader: 'Apprentice' },
+            { cellValue: '100.00', translatedHeader: 'Journeyman en.estimateExport.finalPricing.rate (en.estimateExport.finalPricing.quantity = 1)' },
+            { cellValue: '200.00', translatedHeader: 'Apprentice en.estimateExport.finalPricing.rate (en.estimateExport.finalPricing.quantity = 1)' },
           ]
         },
         directLabourSubTotal: {
