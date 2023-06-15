@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { AutoRenameDrawingImageService } from '../../application-services/auto-rename-drawing-image.service';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 
@@ -10,10 +10,7 @@ import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/mode
 export class DrawingAutoRenameSidePanelComponent {
   @Input() isOpen: boolean;
   @Input() isDrawingNameSnapshotSelected: boolean;
-  @Input() set drawingNameSnapshotUpdated(data: { url: string; area: PatternSearchArea; rotation: number }) {
-    if (!data) return;
-    this.cropSnapshotImage(data.url, data.area, data.rotation);
-  }
+  @Input() drawingNameSnapshotData;
 
   @Output() drawingAutoRenamePanelCancelled = new EventEmitter();
   @Output() drawingNameSnapshotAreaSelected = new EventEmitter();
@@ -24,6 +21,12 @@ export class DrawingAutoRenameSidePanelComponent {
   drawingNameSnapshotImageURL: string;
 
   constructor(private autoRenameDrawingImageService: AutoRenameDrawingImageService) {}
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.drawingNameSnapshotData) {
+      this.cropSnapshotImage(changes.drawingNameSnapshotData.currentValue);
+    }
+  }
 
   onContinueButtonClicked() {
     this.continueClicked.emit();
@@ -47,13 +50,24 @@ export class DrawingAutoRenameSidePanelComponent {
     this.cancelClicked.emit();
   }
 
-  private cropSnapshotImage(url: string, area: PatternSearchArea, rotation: number) {
-    this.autoRenameDrawingImageService.getCroppedImageDataURLs([area], url, 0, rotation).then((item) => {
-      this.drawingNameSnapshotImageURL = item[0];
-    });
+  private async cropSnapshotImage(data: { url: string; area: PatternSearchArea; rotation: number }) {
+    if (!data) {
+      this.cleanUpSnapshotImages();
+    } else {
+      const dataUrls = await this.autoRenameDrawingImageService.getCroppedImageDataURLs(
+        [data.area],
+        data.url,
+        0,
+        data.rotation
+      );
+      if (dataUrls.length === 1) {
+        this.drawingNameSnapshotImageURL = dataUrls[0];
+      }
+    }
   }
 
   private cleanUpSnapshotImages() {
     this.drawingNameSnapshotImageURL = null;
+    this.isDrawingNameSnapshotSelected = false;
   }
 }
