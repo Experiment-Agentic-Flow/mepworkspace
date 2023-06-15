@@ -80,6 +80,10 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
 
     this.entries[0].transparency = this.activeDrawingTransparency ?? this.activeTransparencyDefault;
     this.entries[1].transparency =  this.overlayDrawingTransparency ?? this.overlayTransparencyDefault;
+
+    this.entries[0].isDisabled = false;
+    this.entries[1].isDisabled = false;
+
   }
 
   // if we prefer to deal with opacity in the canvas...
