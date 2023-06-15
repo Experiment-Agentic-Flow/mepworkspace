@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -23,7 +23,7 @@ export class AutocountRepeatSearchComponent {
   allWorkspaces: Annotation[];
 
   selectedSearches: Set<string>;
-  repeatTargets: { pngPath: string; svgPath?: string; workspace?: Annotation }[];
+  repeatTargets: { pngPath: string; svgPath?: string; workspace?: WorkspaceAnnotation }[];
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -89,7 +89,7 @@ export class AutocountRepeatSearchComponent {
     }
   }
 
-  onRepeatTargetItemClicked(drawing: Drawing, workspace?: Annotation) {
+  onRepeatTargetItemClicked(drawing: Drawing, workspace?: WorkspaceAnnotation) {
     const index = this.repeatTargets.findIndex((data) => {
       return (
         data.pngPath === drawing.pngPath && data.svgPath === drawing.imagePath && data.workspace?.id === workspace?.id

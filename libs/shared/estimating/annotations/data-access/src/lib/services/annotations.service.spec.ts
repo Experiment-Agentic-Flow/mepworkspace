@@ -175,14 +175,13 @@ describe('AnnotationsService', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/annotationservice';
       config.annotationsURI = uri;
-      const annotationGroup: AnnotationGroup = {
+      const annotationGroup = {
         id: '12345',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
-        annotations: <any>[{ id: 'test' }],
-      };
+        annotations: [{ id: 'test' }],
+      } as AnnotationGroup;
 
       const viewport = {
         a: 1.5,

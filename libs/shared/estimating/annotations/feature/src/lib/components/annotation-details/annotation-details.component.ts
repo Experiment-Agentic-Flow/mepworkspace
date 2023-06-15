@@ -4,6 +4,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import {
   Annotation,
   AnnotationGroup,
+  AnnotationGroupType,
   SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
@@ -86,17 +87,18 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroup) => {
       this.annotationGroupDetails = annotationGroup;
 
-      if (this.annotationGroupDetails?.annotations[0]) {
+      const firstAnnotation = this.annotationGroupDetails?.annotations[0];
+      if (firstAnnotation) {
         this.setCanDisplayAreaAndPerimeter();
 
-        this.groupId = this.annotationGroupDetails.annotations[0].groupId;
-        const detailScale: Scale = this.annotationGroupDetails.annotations[0].detailScale as any;
+        this.groupId = firstAnnotation.groupId;
+        const detailScale: Scale = 'detailScale' in firstAnnotation ? firstAnnotation.detailScale : undefined;
         this.detailScale.setValue(detailScale?.name);
-        this.label.setValue(this.annotationGroupDetails.annotations[0].label);
+        this.label.setValue('label' in firstAnnotation ? firstAnnotation.label : undefined);
         this.customDescription = this.annotationGroupDetails.customDescription || '';
-        if (this.annotationGroupDetails.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.stickyNote) {
-          this.previousNoteTextValue = this.annotationGroupDetails.annotations[0].text;
-          this.text.setValue(this.annotationGroupDetails.annotations[0].text);
+        if (firstAnnotation.groupType === AnnotationGroupType.stickyNote) {
+          this.previousNoteTextValue = firstAnnotation.text;
+          this.text.setValue(firstAnnotation.text);
         }
       }
     });

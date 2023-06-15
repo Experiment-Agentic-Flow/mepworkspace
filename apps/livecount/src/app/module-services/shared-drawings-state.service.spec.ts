@@ -239,6 +239,19 @@ describe('SharedDrawingsStateService', () => {
     );
   });
 
+  describe('enableTrimbleConnectProjects$', () => {
+    [true, false].forEach((featureFlagValue) =>
+      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = hot('a', { a: { LC_TrimbleConnectProjects: featureFlagValue } });
+
+        const subject = TestBed.inject(SharedDrawingsStateService);
+
+        expect(subject.enableTrimbleConnectProjects$).toBeObservable(hot('a', { a: featureFlagValue }));
+      })
+    );
+  });
+
   describe('getProject()', () => {
     it('should get and select the project', () => {
       const projectId = 'projectId';
