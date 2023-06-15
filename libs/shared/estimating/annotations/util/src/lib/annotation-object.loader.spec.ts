@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { StateService } from './application-services/state-service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import FabricCanvasMock from '../../test/helpers/mocks/fabric-canvas-mock.spec';
 import { AnnotationObjectLoader } from './annotation-object.loader';
 import { AnnotationSerializer } from './annotation.serializer';
+import { StateService } from './application-services/state-service';
 import { AnnotationObjectStyler } from './canvas/annotation.object.styler';
 import ObjectValidator from './object.validator';
 
@@ -74,16 +74,16 @@ describe('AnnotationReverter', () => {
 
   function buildDocs(length): (AnnotationGroup & { deserialized?: boolean; enlivened?: boolean })[] {
     const annotationDocuments = [
-      { type: 'circle', id: 0 },
-      { type: 'line', id: 1 },
-      { type: 'circle', id: 2 },
-      { type: 'line', id: 3 },
-      { type: 'circle', id: 4 },
-      { type: 'line', id: 5 },
+      { type: AnnotationType.circle, id: '0' },
+      { type: AnnotationType.line, id: '1' },
+      { type: AnnotationType.circle, id: '2' },
+      { type: AnnotationType.line, id: '3' },
+      { type: AnnotationType.circle, id: '4' },
+      { type: AnnotationType.line, id: '5' },
     ].map(
-      (x: any) =>
+      (annotation) =>
         ({
-          annotations: [x],
+          annotations: [annotation],
         } as AnnotationGroup)
     );
     if (length) {
