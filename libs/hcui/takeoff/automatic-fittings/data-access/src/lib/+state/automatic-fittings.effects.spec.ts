@@ -1,8 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsFacade, AnnotationsState } from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  Annotation,
+  AnnotationGroup,
+  LegacyAnnotation,
+  TakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
@@ -12,10 +17,10 @@ import { AutomaticFittingsSolverService } from '../services/automatic-fittings-s
 import { jsonNode90 } from '../services/nodesolver-template-nodes';
 import { NodeSolverService } from '../services/nodesolver.service';
 
+import { cold, hot } from 'jasmine-marbles';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import { AutomaticFittingsEffects } from './automatic-fittings.effects';
 import { AutomaticFittingsFacade } from './automatic-fittings.facade';
-import { cold, hot } from 'jasmine-marbles';
 
 describe('AutomaticFittingsEffects', () => {
   let actions$: Observable<any>;
@@ -38,7 +43,7 @@ describe('AutomaticFittingsEffects', () => {
     const stateServiceStub = <any>{
       featureDevNodeSolver$: of(),
       userId$: of(''),
-      userName$: of('')
+      userName$: of(''),
     };
 
     const automaticFittingsSolverServiceStub = MockService(AutomaticFittingsSolverService);
@@ -65,20 +70,23 @@ describe('AutomaticFittingsEffects', () => {
   });
 
   it('should return getAnnotationDetails action if connectorPoints are not empty', () => {
-    const connectorPoints = <Annotation[]>[
-      <Annotation>{ id: '123', type: 'circle' },
-      <Annotation>{ id: '456', type: 'circle' },
-    ];
+    const connectorPoints = [
+      { id: '123', type: 'circle' },
+      { id: '456', type: 'circle' },
+    ] as LegacyAnnotation[];
     const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
     spyOn(afSolverServiceStub, 'getConnectorPoints').and.returnValue(connectorPoints);
 
-    const currentAnnotation = <AnnotationGroup>{
+    const currentAnnotation = {
       id: '1',
-      annotations: [<Annotation>{ id: '123', type: 'circle' }, { id: '456', type: 'circle' }],
+      annotations: [
+        { id: '123', type: 'circle' },
+        { id: '456', type: 'circle' },
+      ],
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       estimateLineItemId: 'lineItemId',
-    };
+    } as AnnotationsState['currentAnnotation'];
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
     annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
 
@@ -102,13 +110,13 @@ describe('AutomaticFittingsEffects', () => {
     const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
     spyOn(afSolverServiceStub, 'getConnectorPoints').and.returnValue([]);
 
-    const currentAnnotation = <AnnotationGroup>{
+    const currentAnnotation = {
       id: '1',
-      annotations: [<Annotation>{ id: '123', type: 'line' }],
+      annotations: [{ id: '123', type: 'line' }],
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       estimateLineItemId: 'lineItemId',
-    };
+    } as AnnotationsState['currentAnnotation'];
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
     annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
 
@@ -142,20 +150,20 @@ describe('AutomaticFittingsEffects', () => {
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.featureDevNodeSolver$ = of(true);
 
-    const currentAnnotation = <AnnotationGroup>{
+    const currentAnnotation = {
       id: '1',
-      annotations: [<Annotation>{ id: '123', type: 'circle' }],
+      annotations: [{ id: '123', type: 'circle' }],
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       estimateLineItemId: 'lineItemId',
-    };
+    } as AnnotationsState['currentAnnotation'];
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
     annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
 
-    const connectorPoints = <Annotation[]>[
-      <Annotation>{ id: '123', type: 'circle' },
-      <Annotation>{ id: '456', type: 'circle' },
-    ];
+    const connectorPoints = [
+      { id: '123', type: 'circle' },
+      { id: '456', type: 'circle' },
+    ] as LegacyAnnotation[];
     actions$ = hot('a', {
       a: AutomaticFittingsActions.getAnnotationDetails({
         connectorPoints: connectorPoints,
@@ -189,20 +197,20 @@ describe('AutomaticFittingsEffects', () => {
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.featureDevNodeSolver$ = of(false);
 
-    const currentAnnotation = <AnnotationGroup>{
+    const currentAnnotation = {
       id: '1',
-      annotations: [<Annotation>{ id: '123', type: 'circle' }],
+      annotations: [{ id: '123', type: 'circle' }],
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       estimateLineItemId: 'lineItemId',
-    };
+    } as AnnotationsState['currentAnnotation'];
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
     annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
 
-    const connectorPoints = <Annotation[]>[
-      <Annotation>{ id: '123', type: 'circle' },
-      <Annotation>{ id: '456', type: 'circle' },
-    ];
+    const connectorPoints = [
+      { id: '123', type: 'circle' },
+      { id: '456', type: 'circle' },
+    ] as LegacyAnnotation[];
     actions$ = hot('a', {
       a: AutomaticFittingsActions.getAnnotationDetails({
         connectorPoints: connectorPoints,
@@ -234,20 +242,20 @@ describe('AutomaticFittingsEffects', () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.featureDevNodeSolver$ = testcase.featureDevNodeSolver;
 
-      const currentAnnotation = <AnnotationGroup>{
+      const currentAnnotation = {
         id: '1',
-        annotations: [<Annotation>{ id: '123', type: 'circle' }],
+        annotations: [{ id: '123', type: 'circle' }],
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: 'lineItemId',
-      };
+      } as AnnotationsState['currentAnnotation'];
       const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
       annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
 
-      const connectorPoints = <Annotation[]>[
-        <Annotation>{ id: '123', type: 'circle' },
-        <Annotation>{ id: '456', type: 'circle' },
-      ];
+      const connectorPoints = [
+        { id: '123', type: 'circle' },
+        { id: '456', type: 'circle' },
+      ] as LegacyAnnotation[];
       actions$ = hot('a', {
         a: AutomaticFittingsActions.getAnnotationDetails({
           connectorPoints: connectorPoints,
@@ -292,13 +300,13 @@ describe('AutomaticFittingsEffects', () => {
       };
       spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);
 
-      const currentAnnotation = <AnnotationGroup>{
+      const currentAnnotation = {
         id: '1',
-        annotations: [<Annotation>{ id: '123', type: 'circle' }],
+        annotations: [{ id: '123', type: 'circle' }],
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: 'lineItemId',
-      };
+      } as AnnotationsState['currentAnnotation'];
       const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
       annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
 
@@ -339,13 +347,13 @@ describe('AutomaticFittingsEffects', () => {
       const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
       spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);
 
-      const currentAnnotation = <AnnotationGroup>{
+      const currentAnnotation = {
         id: '1',
-        annotations: [<Annotation>{ id: '123', type: 'circle' }],
+        annotations: [{ id: '123', type: 'circle' }],
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: 'lineItemId',
-      };
+      } as AnnotationsState['currentAnnotation'];
       const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
       annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
 
@@ -370,7 +378,10 @@ describe('AutomaticFittingsEffects', () => {
 
     it('should show a toast error if NodeSolverService throwError', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+      const currentAnnotation = {
+        id: '1',
+        annotations: [{ id: '123', type: 'circle' }],
+      } as AnnotationsState['currentAnnotation'];
       annotationsFacade.currentAnnotation$ = of(currentAnnotation);
 
       const annotationDetailsList = [
@@ -415,14 +426,14 @@ describe('AutomaticFittingsEffects', () => {
 
   it('should update the current annotation with mapped takeoffId', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const annotation1 = <Annotation>{ id: '123', type: 'circle' };
-    const annotation2 = <Annotation>{ id: '124', type: 'circle' };
-    const userName='John Doe'
-    const userId='133'
-    const currentAnnotation = <AnnotationGroup>{
+    const annotation1 = { id: '123', type: 'circle' } as TakeoffAnnotation;
+    const annotation2 = { id: '124', type: 'circle' } as TakeoffAnnotation;
+    const userName = 'John Doe';
+    const userId = '133';
+    const currentAnnotation = {
       id: '1',
       annotations: [annotation1, annotation2],
-    };
+    } as AnnotationsState['currentAnnotation'];
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.userId$ = of(userId);
     stateServiceStub.userName$ = of(userName);
@@ -463,23 +474,23 @@ describe('AutomaticFittingsEffects', () => {
       user: {
         id: userId,
         name: userName,
-      }
+      },
     };
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(expectedAnnotation);
-    expect(annotation1).toEqual(<Annotation>{ id: '123', type: 'circle', takeoffId: automaticFittings[0].id });
-    expect(annotation2).toEqual(<Annotation>{ id: '124', type: 'circle', takeoffId: automaticFittings[1].id });
+    expect(annotation1).toEqual({ id: '123', type: 'circle', takeoffId: automaticFittings[0].id } as TakeoffAnnotation);
+    expect(annotation2).toEqual({ id: '124', type: 'circle', takeoffId: automaticFittings[1].id } as TakeoffAnnotation);
   });
 
   it('should update the current annotation with not mapped takeoffId', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const annotation1 = <Annotation>{ id: '123', type: 'circle' };
     const annotation2 = <Annotation>{ id: '124', type: 'circle' };
-    const userName='John Doe'
-    const userId='133'
-    const currentAnnotation = <AnnotationGroup>{
+    const userName = 'John Doe';
+    const userId = '133';
+    const currentAnnotation = {
       id: '1',
       annotations: [annotation1, annotation2],
-    };
+    } as AnnotationsState['currentAnnotation'];
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.userId$ = of(userId);
     stateServiceStub.userName$ = of(userName);
@@ -507,7 +518,7 @@ describe('AutomaticFittingsEffects', () => {
       user: {
         id: userId,
         name: userName,
-      }
+      },
     };
 
     expect(effects.updateAnnotationGroupAndCreateFittings$).toBeObservable(
@@ -518,7 +529,7 @@ describe('AutomaticFittingsEffects', () => {
         }),
       })
     );
-    
+
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(expectedAnnotation);
   });
 });

@@ -19,7 +19,6 @@ import { Observable, Subject, of } from 'rxjs';
 import { distinctUntilChanged, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-autocount-search-result',
@@ -57,7 +56,6 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     private searchResultService: SearchResultService,
     private stylesFacade: StylesFacade,
     private translocoService: TranslocoService,
-    private stateService: StateService
   ) {
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
@@ -168,7 +166,12 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       ] as PatternSearchArea[];
       const matchResultPadding = 50;
       this.autocountImageService
-        .getCroppedImageDataURLs(patternSearchAreaArray, this.searchResult.url, matchResultPadding, this.drawingRotation)
+        .getCroppedImageDataURLs(
+          patternSearchAreaArray,
+          this.searchResult.url,
+          matchResultPadding,
+          this.drawingRotation
+        )
         .then((item) => {
           match.imgDataURL = item[0];
         });
@@ -343,13 +346,6 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   private getActiveStyle(activeStyleId: string): Observable<Style> {
-    return this.stateService.isIndustrySelectionEnabled$.pipe(
-      take(1),
-      switchMap((isIndustrySelectionEnabled) => {
-        return isIndustrySelectionEnabled
-          ? this.stylesFacade.jobStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)))
-          : this.stylesFacade.companyStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)));
-      })
-    );
+    return this.stylesFacade.jobStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)));
   }
 }

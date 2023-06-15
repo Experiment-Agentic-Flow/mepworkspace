@@ -105,8 +105,7 @@ describe('LibraryTakeoffDetailComponent', () => {
       const fixture = setupFixture();
       const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
 
-      expect(sizeComponent.sizes).toEqual(availableSizes);
-      expect(sizeComponent.isEditable).toBeTrue();
+      expect(sizeComponent.availableSizes).toEqual(availableSizes);
     });
 
     it('should update state when a size selection is made', () => {
@@ -118,6 +117,28 @@ describe('LibraryTakeoffDetailComponent', () => {
       fixture.componentInstance.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: true });
 
       expect(sizeSelectedSpy).toHaveBeenCalledWith(selectedSize);
+    });
+
+    it('should set isRequired to true if there are multiple sizes', () => {
+      const availableSizes = ['size-a', 'size-b'];
+      const libraryFacade = TestBed.inject(LibraryTakeoffFacade);
+      libraryFacade.availableSizes$ = of([...availableSizes]);
+      const fixture = setupFixture();
+      const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
+
+      expect(sizeComponent.isRequired).toBeTrue();
+    });
+
+    [[], ['size-a']].forEach((testCase) => {
+      it('should set isRequired to false if there is one or no sizes', () => {
+        const availableSizes = testCase;
+        const libraryFacade = TestBed.inject(LibraryTakeoffFacade);
+        libraryFacade.availableSizes$ = of([...availableSizes]);
+        const fixture = setupFixture();
+        const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
+
+        expect(sizeComponent.isRequired).toBeFalsy();
+      });
     });
   });
 });

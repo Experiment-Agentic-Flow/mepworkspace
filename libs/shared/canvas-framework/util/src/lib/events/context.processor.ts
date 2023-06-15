@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
@@ -262,7 +263,10 @@ export class ContextProcessor {
     }
 
     const { estimatingGroupType: nextTakeoffToolName, selectedObject } = contextInfo;
-    return this.annotationObjectInfo.canBeLinkedWithEstimating(selectedObject, nextTakeoffToolName);
+    return this.annotationObjectInfo.canBeLinkedWithEstimating(
+      selectedObject,
+      nextTakeoffToolName as AnnotationGroupType
+    );
   }
 
   canCancelLinkToEstimating(contextInfo: ContextInfo) {

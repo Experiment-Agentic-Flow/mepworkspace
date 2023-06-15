@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  PolygonWorkspaceAnnotation,
+  RectangularWorkspaceAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { MockService } from 'ng-mocks';
@@ -14,7 +17,6 @@ import { CanvasBackgroundManager } from './canvas-background.manager';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
 import { PatternUtils } from './utilities.pattern';
-
 const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('PatternUtils', () => {
@@ -245,7 +247,7 @@ describe('PatternUtils', () => {
             left: 5,
             type: GROUP_TYPE.rectangleWorkspace,
             label: 'label1',
-          } as Annotation,
+          } as RectangularWorkspaceAnnotation,
         },
         {
           pngPath: 'pngPath2',
@@ -263,7 +265,7 @@ describe('PatternUtils', () => {
               { x: 10, y: 5 },
               { x: 10, y: 5 },
             ],
-          } as Annotation,
+          } as PolygonWorkspaceAnnotation,
         },
       ];
 
@@ -318,7 +320,7 @@ describe('PatternUtils', () => {
             left: 5,
             type: GROUP_TYPE.rectangleWorkspace,
             label: 'label1',
-          } as Annotation,
+          } as RectangularWorkspaceAnnotation,
         },
         {
           pngPath: 'pngPath2',
@@ -335,7 +337,7 @@ describe('PatternUtils', () => {
               { x: 10, y: 5 },
               { x: 10, y: 5 },
             ],
-          } as Annotation,
+          } as PolygonWorkspaceAnnotation,
         },
       ];
 

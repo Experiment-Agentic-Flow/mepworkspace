@@ -67,7 +67,7 @@ export class ApplicationSettingsEffects {
           map((settings) => {
             const applicationSettings = { ...action.applicationSettings };
             applicationSettings.regionSettings = settings;
-            return ApplicationActions.saveApplicationSettings({ applicationSettings: applicationSettings });
+            return ApplicationActions.saveApplicationSettings({ applicationSettings });
           }),
           catchError((error) => {
             this.handleError('Building the Application settings', error);
@@ -78,7 +78,7 @@ export class ApplicationSettingsEffects {
     )
   );
 
-  protected handleError(operation, error) {
+  private handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
   }
 
