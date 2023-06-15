@@ -48,6 +48,8 @@ import {
   MeasurementReportRequest,
   RenameMenuOptions,
   defaultKnownLength,
+  UngroupedAnnotation,
+  AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -2229,6 +2231,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onToolSelected(dummyCanvasCommand);
 
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledTimes(1);
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
@@ -3432,7 +3435,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -3449,7 +3452,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          groupType: AnnotationGroupType.manualCountTakeoff,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -3466,7 +3469,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -4033,7 +4036,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           { groupId: 'gid0', id: '1' },
           { groupId: 'gid1', id: '2' },
           { groupId: 'gid1', id: '3' },
-        ],
+        ] as UngroupedAnnotation[],
       });
     });
   });
@@ -5337,14 +5340,14 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('hasVisibleAnnotations', () => {
     [null, undefined, false].forEach((value) => {
       it(`should return true for ${value}`, () => {
-        const objects = [{ id: 1, hidden: value }];
+        const objects = [{ id: '1', hidden: value }] as UngroupedAnnotation[];
         component.activeAnnotations = { objects };
 
         expect(component.hasVisibleAnnotations).toEqual(true);
       });
 
       it(`should return false if annotation is hidden`, () => {
-        const objects = [{ id: 1, hidden: true }];
+        const objects = [{ id: '1', hidden: true }] as UngroupedAnnotation[];
         component.activeAnnotations = { objects };
 
         expect(component.hasVisibleAnnotations).toEqual(false);
@@ -5525,7 +5528,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('AutoRenamePanel', () => {
       it('should toggle the rename drawing form on panel cancelled', () => {
         component.onDrawingAutoRenamePanelCancelled();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it('should show the auto rename snackbar on drawing name snapshot selection', () => {
+        component.onAutoRenameSelectDrawingNameSnapshot();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(true);
+      });
+
+      it('should hide the auto rename snackbar on drawing name snapshot cancellation', () => {
+        component.onAutoRenameSelectSnapshotCancelled();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
       });
     });
 

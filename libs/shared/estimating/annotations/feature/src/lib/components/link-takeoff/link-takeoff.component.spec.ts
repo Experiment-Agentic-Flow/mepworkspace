@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -59,16 +59,17 @@ describe('LinkTakeoffComponent', () => {
 
   describe('canLinkSelectedAnnotationGroup$', () => {
     let nextTakeoff: NextTakeoff;
+    const validToolName = AnnotationGroupType.lengthTakeoff;
     beforeEach(() => {
       nextTakeoff = {
         takeoffId: 'test-takeoffId',
         isLinkToEstimatingStep: true,
-        command: { tool: { name: 'valid-tool' } },
+        command: { tool: { name: validToolName } },
       } as NextTakeoff;
       spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
 
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake((obj, toolName) => {
-        return obj?.id === 'valid-annotation-id' && toolName === 'valid-tool';
+        return obj?.id === 'valid-annotation-id' && toolName === validToolName;
       });
     });
 
@@ -100,7 +101,7 @@ describe('LinkTakeoffComponent', () => {
       (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(null);
 
       component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
-        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(undefined, 'valid-tool');
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(undefined, validToolName);
         expect(canLink).toBe(false);
         done();
       });
@@ -114,7 +115,7 @@ describe('LinkTakeoffComponent', () => {
       } as AnnotationGroup);
 
       component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
-        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(annotation, 'valid-tool');
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(annotation, validToolName);
         expect(canLink).toBe(false);
         done();
       });
