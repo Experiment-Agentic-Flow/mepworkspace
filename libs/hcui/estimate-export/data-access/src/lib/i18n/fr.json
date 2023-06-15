@@ -33,7 +33,7 @@
     "readExcelTemplateError": "Échec de lecture du template Excel",
     "averageCrewRate": "Coût de la main-d'œuvre directe (coût moyen de l'équipe)",
     "directLabourSubTotal": "Sous-total de la main-d'œuvre directe",
-    "indirectLabourSubTotal": "Indirect Labour Sub-Total",
+    "indirectLabourSubTotal": "Sous-total de la main-d'œuvre indirecte",
     "labourSubTotal": "Sous-total de la main-d'œuvre",
     "quantityAtRate": "({{quantity}} à {{rate}})",
     "hrs": "hrs", 

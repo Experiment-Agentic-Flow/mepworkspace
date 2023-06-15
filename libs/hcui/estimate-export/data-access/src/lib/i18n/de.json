@@ -33,7 +33,7 @@
     "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden",
     "averageCrewRate": "Kosten für direkte Arbeit (durchschnittliche Lohnkosten)",
     "directLabourSubTotal": "Direkte Arbeit Zwischensumme",
-    "indirectLabourSubTotal": "Indirect Labour Sub-Total",
+    "indirectLabourSubTotal": "Indirekte Arbeit Zwischensumme",
     "labourSubTotal": "Arbeit Zwischensumme",
     "quantityAtRate": "({{quantity}} @ {{rate}})",           
     "hrs": "Std", 
