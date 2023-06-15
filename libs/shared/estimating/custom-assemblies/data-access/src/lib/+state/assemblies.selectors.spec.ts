@@ -310,4 +310,20 @@ describe('Assemblies Selectors', () => {
       });
     });
   });
+
+  describe('getSelectedIndustry', () => {
+    it('should get the selected industry based on the selected root folder', () => {
+      const expectedIndustry = "Mechanical";
+      const mockSelectedFolderId = '1234';
+      const mockRootFolders = [
+        { id: '123', path: 'Folder1', folderName: 'Electrical' },
+        { id: '1234', path: 'Folder2', folderName: 'Mechanical' },
+      ] as AssemblyFolder[];
+      storeState.assemblies.selectedRootFolderId = mockSelectedFolderId;
+      storeState.assemblies.folders = mockRootFolders;
+
+      const result = assembliesQuery.getSelectedIndustry(storeState);
+      expect(result).toEqual(expectedIndustry);
+    });
+  });
 });

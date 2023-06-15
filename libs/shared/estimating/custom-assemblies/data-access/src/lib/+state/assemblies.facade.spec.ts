@@ -575,4 +575,20 @@ describe('AssembliesFacade', () => {
 
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.setIsSavingAssembly({ isSavingAssembly: true }));
   });
+
+  describe('selectedIndustry$', () => {
+    it('should return assemblies', () => {
+      const expectedSelectedIndustry= 'Mechanical';
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === assembliesQuery.getSelectedIndustry) {
+          return of(expectedSelectedIndustry);
+        }
+      });
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const emits = [];
+      subject.selectedIndustry$.subscribe((selectedIndustry) => emits.push(selectedIndustry));
+      expect(emits[0]).toEqual(expectedSelectedIndustry);
+    });
+  })
 });
