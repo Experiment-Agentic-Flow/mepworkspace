@@ -26,7 +26,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   selectedDimensionId: string;
   dimensions: Dimension[];
   focusedCell: { row: number, column: number };
-  gauges = Array(41).fill(0).map((_, i) => (i)); // used to get gauges for 0..40
+  gauges = [...Array(40).keys()].map((num) => num + 1); // used to get gauges for 1..40
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
