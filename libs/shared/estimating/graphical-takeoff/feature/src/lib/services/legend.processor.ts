@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, LegacyAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import {
@@ -67,7 +67,7 @@ export class LegendProcessor {
    * Generates a legend on the given canvas if active for the given drawing.
    * @returns legend canvas object
    */
-  async generateActiveLegendOnCanvas(drawing: Drawing, annotations: Annotation[], canvas: fabric.Canvas) {
+  async generateActiveLegendOnCanvas(drawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.Canvas) {
     if (!drawing?.id) {
       return;
     }
@@ -84,7 +84,7 @@ export class LegendProcessor {
   /**
    * Generates canvas legend from provided annotations
    */
-  private async generateLegend(drawing: Drawing, annotations: Annotation[], canvas: fabric.Canvas) {
+  private async generateLegend(drawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.Canvas) {
     if (!annotations || annotations.length <= 0) {
       return;
     }
@@ -115,10 +115,10 @@ export class LegendProcessor {
     //replace dedicated characters for when converting svg to fabric elements
     legendSvg = legendSvg.replace(/&/g, '&amp;');
 
-    return new Promise<fabric.Object & Annotation>((resolve) => {
+    return new Promise<fabric.Object & LegacyAnnotation>((resolve) => {
       fabric.loadSVGFromString(legendSvg, (results, renderOptions) => {
         this.shiftColumnsByMaxDescription(results);
-        const obj = fabric.util.groupSVGElements(results, renderOptions) as fabric.Group & Annotation;
+        const obj = fabric.util.groupSVGElements(results, renderOptions) as fabric.Group & LegacyAnnotation;
 
         this.setLegendProperties(obj);
         if (canvas) {
@@ -417,7 +417,7 @@ export class LegendProcessor {
   /**
    * Sets the legend as active or inactive.
    */
-  async toggleLegend(active: boolean, drawing: Drawing, annotations: Annotation[]) {
+  async toggleLegend(active: boolean, drawing: Drawing, annotations: UngroupedAnnotation[]) {
     if (!drawing?.id) {
       return;
     }
@@ -440,7 +440,7 @@ export class LegendProcessor {
   /**
    * Refreshes legend drawn on canvas.
    */
-  refreshLegend(activeDrawing: Drawing, annotations: Annotation[]) {
+  refreshLegend(activeDrawing: Drawing, annotations: UngroupedAnnotation[]) {
     const isActive = this.isLegendActive(activeDrawing);
     this.toggleLegend(isActive, activeDrawing, annotations);
   }
@@ -476,7 +476,7 @@ export class LegendProcessor {
   /**
    * Sets legend position and canvas relative properties.
    */
-  private setLegendProperties(legendObj: fabric.Group & Annotation) {
+  private setLegendProperties(legendObj: fabric.Group & LegacyAnnotation) {
     legendObj.id = LEGEND_CONSTANTS.ID;
     legendObj.groupId = LEGEND_CONSTANTS.GROUP_ID;
     legendObj.subTargetCheck = true;
@@ -517,7 +517,7 @@ export class LegendProcessor {
   /**
    * Sorts legend on canvas and saves sorting on drawing.
    */
-  public async sortLegend(columnHeaderId: string, drawing: Drawing, annotations: Annotation[]) {
+  public async sortLegend(columnHeaderId: string, drawing: Drawing, annotations: UngroupedAnnotation[]) {
     if (!drawing || !annotations) {
       return;
     }

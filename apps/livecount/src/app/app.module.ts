@@ -170,7 +170,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-
+import{LivecountModelsFeatureModule} from "@hcworkspace/livecount/models/feature"
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -239,6 +239,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     ]),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
+    LivecountModelsFeatureModule
   ],
   providers: [
     JobsGuard,

@@ -90,14 +90,41 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-  ##############################################
-
-  Scenario: Replace Count based  Trade Service item with Count based  Trade Service item
+Scenario: Replace Count based Trade Service item with Count based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a length based Item Library item
-  When the estimator takes off a count based Trade service item
-  And the estimator choose to replace the count based Trade service item with length based Item Library item
-  Then the length based Item Library item should replace the count based Trade service item in the Audit Trail
+  When the estimator creates and commits a count based trade service item
+  And the estimator choose to replace the Trade service item with count based Trade Service item
+  Then the Trade service item should be present in the Audit Trail
+
+  Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Length based Trade Service item with Count based Trade Service item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator creates and commits a length based trade service item
+  And the estimator choose to replace the Trade service item with count based Trade Service item
+  Then the Audit trail contains the length based Trade service item after replacement
+
+  Examples:
+  | regionIndustry |
+  | USElec         |
+
+ Scenario: Replace Length based Trade Service item with Length based Trade Service item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator creates and commits a length based trade service item
+  And the estimator choose to replace the Trade service item with length based Trade Service item
+  Then after replacement the Audit trail contains the length based Trade service item
+
+  Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Count based Trade Service item with Length based Trade Service item
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator creates and commits a count based trade service item
+  And the estimator choose to replace the Trade service item with length based Trade Service item
+  Then the Audit trail contains the count based Trade service item after replacement
 
   Examples:
   | regionIndustry |

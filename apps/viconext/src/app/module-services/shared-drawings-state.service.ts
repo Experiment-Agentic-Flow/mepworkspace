@@ -28,7 +28,9 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
   enableOrganizeDrawings$: Observable<boolean>;
+  enableTrimbleConnectProjects$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
+  filesAndFolders$ = this.projectsFacade.filesAndFolders$;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -55,6 +57,7 @@ export class SharedDrawingsStateService extends StateService {
     this.isMetric$ = of(false);
 
     this.enableOrganizeDrawings$ = of(false);
+    this.enableTrimbleConnectProjects$ = of(false);
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -92,5 +95,9 @@ export class SharedDrawingsStateService extends StateService {
 
   getProject(projectId: string) {
     this.projectsFacade.getProject(projectId);
+  }
+
+  getFilesAndFolders() {
+    this.projectsFacade.getFilesAndFolders();
   }
 }

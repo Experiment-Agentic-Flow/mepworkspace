@@ -5,7 +5,16 @@
     <img src="/assets/estimation/images/question-tooltip.svg" title="{{ tooltip }}" />
   </div>
   <div class="selection-content">
-    <img src="/assets/estimation/images/auto-rename-selection-box.svg" class="selection-box" />
+    <div (click)="onSelectSnapshotBoxArea()">
+      <img
+        [src]="
+        isSnapshotAreaSelected
+            ? '/assets/estimation/images/auto-rename-selection-box-active.svg'
+            : '/assets/estimation/images/auto-rename-selection-box.svg'
+        "
+        class="selection-box"
+      />
+    </div>
     <div class="edit-container">
       <button class="theme-button-outline" disabled="true">{{ t('edit') }}</button>
     </div>

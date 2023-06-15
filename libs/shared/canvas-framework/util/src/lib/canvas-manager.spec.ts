@@ -1,20 +1,23 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import {
+  CanvasCommand,
+  CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
-  CanvasCommand,
-  CanvasTool,
   COMMAND,
   ISO_METRIC_SCALE_ID,
   MultiPageRunInfo,
   ToolStyle,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   Annotation,
+  AnnotationGroupType,
+  AnnotationType,
   CalibrationKnownLength,
+  CircleStyle,
   CrudOperation,
   ImageName,
   ManualAlignStep,
@@ -36,7 +39,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
@@ -73,6 +76,7 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
+import { DecorationSpecialTypes } from './models/decoration-special-types';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -466,6 +470,24 @@ describe('CanvasManager', () => {
 
       expect(activeCanvasService.setInitializedCanvasManager).toHaveBeenCalled();
     });
+
+    it('should set font size for line length decoration annotations', fakeAsync(() => {
+      const zoomSubject = new BehaviorSubject(1);
+      const zoom$ = zoomSubject.asObservable();
+      ActiveCanvas.zoom$ = zoom$;
+
+      canvasManager.init(initOptions);
+
+      const annotations: fabric.Object[] = [{ specialType: DecorationSpecialTypes.lengthDecoration } as any as fabric.Object];
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+
+      zoomSubject.next(2);
+
+      tick(201);
+
+      expect(utilities.setFontSizeForLengthDecorations).toHaveBeenCalledOnceWith(annotations, 2);
+    }));
   });
 
   describe('loadedDrawingId$', () => {
@@ -1333,7 +1355,6 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
-        
       });
 
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
@@ -1394,7 +1415,7 @@ describe('CanvasManager', () => {
         activeColor: '#id8946',
         overlayColor: '#rd1234',
         activeOpacity: 0.88,
-        overlayOpacity: 0.77
+        overlayOpacity: 0.77,
       });
 
       expect(overlayImage.dispose).toHaveBeenCalledBefore(ActiveCanvas.setOverlayImageAsync);
@@ -1908,7 +1929,9 @@ describe('CanvasManager', () => {
   describe('toggleAutomateTakeoffPanel', () => {
     it('should invoke CallbackInvoker with toggleAutomateTakeoffPanel', () => {
       canvasManager.toggleAutomateTakeoffPanel();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback);
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(
+        CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback
+      );
     });
   });
 
@@ -2868,7 +2891,7 @@ describe('CanvasManager', () => {
         groupId: 'test-group-id',
         groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
         type: CANVAS_OBJECT_TYPE.circle,
-        circleStyle: CIRCLE_STYLES.circle,
+        circleStyle: CircleStyle.circle,
         radius: 123,
         styleId: 'old-style-id',
         dirty: false,
@@ -2877,7 +2900,7 @@ describe('CanvasManager', () => {
 
       const properties = {
         groupId: 'test-group-id',
-        circleStyle: CIRCLE_STYLES.square,
+        circleStyle: CircleStyle.square,
         radius: 7,
         styleId: 'new-style-id',
       };
@@ -2887,7 +2910,7 @@ describe('CanvasManager', () => {
         groupId: 'test-group-id',
         groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
         type: CANVAS_OBJECT_TYPE.circle,
-        circleStyle: CIRCLE_STYLES.circle,
+        circleStyle: CircleStyle.circle,
         radius: 123,
         styleId: 'new-style-id',
         dirty: true,
@@ -3102,7 +3125,7 @@ describe('CanvasManager', () => {
           opacity: 1,
           symbolPointId: 'id1',
         },
-        layerId: 'layerId'
+        layerId: 'layerId',
       };
     });
 
@@ -4158,7 +4181,6 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(revisedImg);
     }));
 
-
     it('should work with a missing revisedImageConfig.transformMatrix', fakeAsync(() => {
       const originalMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const transformMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
@@ -4174,12 +4196,7 @@ describe('CanvasManager', () => {
         originalMatrix,
         drawingsConfig.originalDrawing.rotation
       );
-      const revisedImageConfig = new RevisedImageConfig(
-        50,
-        100,
-        drawingsConfig.revisedDrawing.imagePath,
-        null
-      );
+      const revisedImageConfig = new RevisedImageConfig(50, 100, drawingsConfig.revisedDrawing.imagePath, null);
 
       const originalImg = {
         top: 75,
@@ -4217,8 +4234,8 @@ describe('CanvasManager', () => {
       flush();
 
       expect(applyTransformSpy).toHaveBeenCalledTimes(0);
-      }));
-    });
+    }));
+  });
 
   describe('setTextureSize()', () => {
     it('should set the provided fabric texture size', () => {
@@ -4670,20 +4687,20 @@ describe('CanvasManager', () => {
         objects: [
           {
             id: 'workspaceObjectId1',
-            groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
-            type: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+            groupType: AnnotationGroupType.rectangularWorkspace,
+            type: AnnotationType.rectangularWorkspace,
             sendToBack: jasmine.createSpy() as any,
           },
           {
             id: 'someObjectId',
-            groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
-            type: CANVAS_OBJECT_TYPE.line,
+            groupType: AnnotationGroupType.arrow,
+            type: AnnotationType.line,
             sendToBack: jasmine.createSpy() as any,
           },
           {
             id: 'workspaceObjectId2',
-            groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
-            type: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+            groupType: AnnotationGroupType.polygonWorkspace,
+            type: AnnotationType.polygonWorkspace,
             sendToBack: jasmine.createSpy() as any,
           },
         ] as (Annotation & fabric.Object)[],
@@ -5007,7 +5024,6 @@ describe('CanvasManager', () => {
 
   describe('resetAllAnnotationsSelectionBehavior', () => {
     it(`should call enableAll from Utilities`, () => {
-
       canvasManager.resetAllAnnotationsSelectionBehavior();
 
       expect(utilities.enableAll).toHaveBeenCalledTimes(1);
@@ -5023,7 +5039,7 @@ describe('CanvasManager', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        opacity: 0.5
+        opacity: 0.5,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -5034,18 +5050,17 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 0.65
+        opacity: 0.65,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.hideImage(true)
+      canvasManager.hideImage(true);
 
       expect(backgroundImage.opacity).toEqual(0.5);
       expect(overlayImage.opacity).toEqual(0);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    
     it('should set the Opacity on the background image to 0 when the active image is the one to be hidden', () => {
       const backgroundImage = {
         left: 150,
@@ -5054,7 +5069,7 @@ describe('CanvasManager', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        opacity: 0
+        opacity: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -5065,11 +5080,11 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 0.65
+        opacity: 0.65,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.hideImage(true)
+      canvasManager.hideImage(true);
 
       expect(backgroundImage.opacity).toEqual(0);
       expect(overlayImage.opacity).toEqual(0);
@@ -5084,7 +5099,7 @@ describe('CanvasManager', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        opacity: 1
+        opacity: 1,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -5095,14 +5110,14 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 0.65
+        opacity: 0.65,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.hideImage(false)
+      canvasManager.hideImage(false);
 
       expect(backgroundImage.opacity).toEqual(0);
-      expect(overlayImage.opacity).toEqual( 0.65);
+      expect(overlayImage.opacity).toEqual(0.65);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
@@ -5114,7 +5129,7 @@ describe('CanvasManager', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        opacity: 1
+        opacity: 1,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -5125,11 +5140,11 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 0
+        opacity: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.hideImage(false)
+      canvasManager.hideImage(false);
 
       expect(backgroundImage.opacity).toEqual(0);
       expect(overlayImage.opacity).toEqual(0);
@@ -5146,7 +5161,7 @@ describe('CanvasManager', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        opacity: 1
+        opacity: 1,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -5157,7 +5172,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 0
+        opacity: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -5176,7 +5191,7 @@ describe('CanvasManager', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        opacity: 0
+        opacity: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -5187,11 +5202,11 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 0
+        opacity: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.showImage(false, 0.88)
+      canvasManager.showImage(false, 0.88);
 
       expect(backgroundImage.opacity).toEqual(0.88);
       expect(overlayImage.opacity).toEqual(0);
@@ -5208,7 +5223,7 @@ describe('CanvasManager', () => {
         height: 2880,
         originX: 'center',
         originY: 'center',
-        opacity: 0
+        opacity: 0,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -5219,12 +5234,11 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 1
+        opacity: 1,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-
-      const newOpacity =  0.4567;
+      const newOpacity = 0.4567;
 
       canvasManager.changeImageOpacity(false, newOpacity);
       expect(backgroundImage.opacity).toEqual(newOpacity);
@@ -5242,7 +5256,7 @@ describe('CanvasManager', () => {
         originX: 'center',
         originY: 'center',
         opacity: 0,
-        filters: [] as unknown     
+        filters: [] as unknown,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -5252,23 +5266,30 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 1,     
-        filters: [] as unknown     
+        originY: 'center',
+        opacity: 1,
+        filters: [] as unknown,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      const newColor =  "#12345678";
+      const newColor = '#12345678';
 
       canvasManager.changeImageColor(false, newColor);
-      let filter = backgroundImage.filters[backgroundImage.filters.length-1];
-      if (filter)
-        expect(filter.color).toBe(newColor);
+      let filter = backgroundImage.filters[backgroundImage.filters.length - 1];
+      if (filter) expect(filter.color).toBe(newColor);
 
       canvasManager.changeImageColor(true, newColor);
-      filter = overlayImage.filters[overlayImage.filters.length-1];
-      if (filter)
-        expect(filter.color).toBe(newColor);
+      filter = overlayImage.filters[overlayImage.filters.length - 1];
+      if (filter) expect(filter.color).toBe(newColor);
     });
-  });  
+  });
+
+  describe('ActiveTool setToolCallback', () => {
+    it('should update the active canvas service with the active tool', () => {
+      const activeTool = { name: 'test-tool' } as CanvasTool;
+      ActiveTool.setToolCallback(activeTool);
+
+      expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(activeTool);
+    });
+  });
 });
