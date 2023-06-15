@@ -18,6 +18,8 @@
       (focus)="onItemTypeFocused()"
       (input)="onItemTypeChange($event.target.value)"
       mepClearButton
+      (clearButtonClicked)="onItemTypeChange('')"
+      trim="blur"
     />
     
   </div>
