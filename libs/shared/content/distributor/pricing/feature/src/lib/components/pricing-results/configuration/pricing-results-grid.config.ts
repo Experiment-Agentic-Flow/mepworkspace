@@ -8,8 +8,6 @@ import { PricingResultsGridDistributorColumnDefinition } from './pricing-results
 export class PricingResultsGridConfig {
   options: MEPGridOptions;
   private distributorColumnStartingIndex = 4;
-  private distributorIndex = 1;
-  private initialColumnNumber = 6;
   constructor(
     private columnDefinitions: PricingResultsGridColumnDefinition,
     private distributorsColumnDefinition: PricingResultsGridDistributorColumnDefinition
@@ -17,16 +15,13 @@ export class PricingResultsGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });
-    
+
     this.options.onCellPrepared = (e) => this.onCellPrepared(e);
   }
-  
+
 
   getGridOptions = (distributorsList: Distributor[]): MEPGridOptions => {
     this.addDistributorsColumns(distributorsList, this.distributorColumnStartingIndex);
-    // distributorIndex will start with - distributors length because randering is done twice 
-    // and its used for distributor total ids
-    this.distributorIndex = this.distributorIndex - (this.options.columns.length - this.initialColumnNumber);
     return this.options;
   };
 
@@ -61,7 +56,7 @@ export class PricingResultsGridConfig {
     switch(cssClass) {
       case 'distributorColumn read-only-cell':
         element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
-          this.setDistributorColumnId(element, `distributor${this.distributorIndex}`);
+          this.setColumnId(element, `distributor`);
         break;
     }
   }
@@ -69,13 +64,6 @@ export class PricingResultsGridConfig {
   setColumnId(element: any, columnName: any) {
     if (element)  {
       element.id = 'total' + columnName.charAt(0).toUpperCase() + columnName.slice(1);
-    }
-  }
-
-  setDistributorColumnId(element: any, columnName: any) {
-    if (element)  {
-      element.id = 'total' + columnName.charAt(0).toUpperCase() + columnName.slice(1);
-      this.distributorIndex = this.distributorIndex  +  1;
     }
   }
 
