@@ -11,6 +11,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     { _webDriverManager = WebDriverManager; }
 
     #region By Locators
+
     private By _byCalibrateDrawingScaleButton = By.Id("btnCalibrateDrawingButton"); 
     private By _byCanvasScaleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
     private By _byExpandedScaleListCanvas = By.CssSelector("[class=\"ng-option-label\"]");

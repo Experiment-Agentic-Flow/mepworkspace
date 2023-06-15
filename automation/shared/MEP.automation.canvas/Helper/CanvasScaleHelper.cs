@@ -22,8 +22,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _canvasScaleDropdownPage.ClickCanvasScaleDropdown();
       _canvasScaleDropdownPage.ClickCalibrateDrawingScaleButton();
-      _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
       _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCalibrateWorkspaceScaleModal();
+      _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
       _graphicalTakeoffWorkspacePage.SendKeysCalibrateWorkspaceDistanceInputField(distance);
       _graphicalTakeoffWorkspacePage.ClickSetCalibratedScaleButton();
