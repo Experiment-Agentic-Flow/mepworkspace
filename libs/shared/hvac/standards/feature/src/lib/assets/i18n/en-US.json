@@ -107,7 +107,8 @@
       },
       "gauge": {
         "label": "Gauge",
-        "placeholder": "Select a gauge"
+        "placeholder": "Select a gauge",
+        "notFound": "No data to display"
       }
     }
   },
