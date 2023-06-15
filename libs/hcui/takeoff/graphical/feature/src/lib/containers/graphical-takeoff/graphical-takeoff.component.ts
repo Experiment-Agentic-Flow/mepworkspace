@@ -1,11 +1,31 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  DrawingCompareConfig,
+  TakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
+} from '@hcworkspace/takeoff/estimate/feature';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import cloneDeep from 'lodash/cloneDeep';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import {
   distinctUntilChanged,
   filter,
@@ -16,27 +36,8 @@ import {
   takeUntil,
   withLatestFrom,
 } from 'rxjs/operators';
-import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import {
-  TakeoffAddItemComponentReadyEventArgs,
-  TakeoffAddItemMeasureTypeEventArgs,
-  TakeoffAddItemQuantityClearedEventArgs,
-  TakeoffCommittedEventArgs,
-} from '@hcworkspace/takeoff/estimate/feature';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -389,14 +390,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.isAutomaticFittings) {
       const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
         return annotationGroup.estimateLineItemId === estimateLineItemId;
-      });
+      }) as AnnotationGroup<TakeoffAnnotation>;
 
       //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
       if (annotationGroup != null) {
         const annotationsList = annotationGroup?.annotations;
 
         //get all the takeoff ids from an annotation, including fittings and line item ids
-        let takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
+        const takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))];
 
         this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, estimateLineItemId);
       } else if (estimateLineItemId) {
@@ -826,7 +827,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isSpinnerVisible.next(value);
   }
 
-  disableAllTakeoffSelection(lineItemType: string) {
+  disableAllTakeoffSelection(lineItemType: AnnotationGroupType) {
     // this method disables the selection for linked annotations
     this.canvasManager.disableAllTakeoffSelection();
     // disable selection of an annotationGroup if is the wrong type
@@ -842,13 +843,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
       lineItem.measureType === ItemMeasureType.Count
     ) {
-      return GROUP_TYPE.pointGroup;
+      return AnnotationGroupType.manualCountTakeoff;
     } else if (
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
       lineItem.measureType === ItemMeasureType.Length
     ) {
-      return GROUP_TYPE.connectedLine;
+      return AnnotationGroupType.lengthTakeoff;
     }
   }
 

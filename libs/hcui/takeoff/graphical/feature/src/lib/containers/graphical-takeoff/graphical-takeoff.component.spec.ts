@@ -6,12 +6,16 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation, AnnotationGroup, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupType,
+  SnackbarNames,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   Quantities,
-  AnnotationsConstants
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -37,7 +41,6 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -2347,18 +2350,24 @@ describe('GraphicalTakeoffComponent', () => {
     [
       {
         lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.Count },
-        lineItemType: GROUP_TYPE.pointGroup,
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
       },
-      { lineItem: <EstimateLineItem>{ measureType: ItemMeasureType.Count }, lineItemType: GROUP_TYPE.pointGroup },
+      {
+        lineItem: <EstimateLineItem>{ measureType: ItemMeasureType.Count },
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+      },
       {
         lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.Length },
-        lineItemType: GROUP_TYPE.connectedLine,
+        lineItemType: AnnotationGroupType.lengthTakeoff,
       },
       {
         lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.LengthAndCount },
-        lineItemType: GROUP_TYPE.connectedLine,
+        lineItemType: AnnotationGroupType.lengthTakeoff,
       },
-      { lineItem: <EstimateLineItem>{ measureType: ItemMeasureType.Length }, lineItemType: GROUP_TYPE.connectedLine },
+      {
+        lineItem: <EstimateLineItem>{ measureType: ItemMeasureType.Length },
+        lineItemType: AnnotationGroupType.lengthTakeoff,
+      },
     ].forEach((testCase) => {
       it('should call disableAllTakeoffSelection if the snackbar is open', () => {
         const isOpen = true;
@@ -2561,16 +2570,16 @@ describe('GraphicalTakeoffComponent', () => {
     [
       {
         isLinkedSuccessfully: true,
-        linkErrorInformation: undefined
+        linkErrorInformation: undefined,
       },
       {
         isLinkedSuccessfully: false,
-        linkErrorInformation: { errorMessage: 'error'}
+        linkErrorInformation: { errorMessage: 'error' },
       },
       {
         isLinkedSuccessfully: undefined,
-        linkErrorInformation: { errorMessage: 'error'}
-      }
+        linkErrorInformation: { errorMessage: 'error' },
+      },
     ].forEach((testCase) => {
       it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ or linkErrorInformation$', () => {
         const stateService = TestBed.inject(StateService);
@@ -2661,10 +2670,10 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('disableAllTakeoffSelection', () => {
     [
-      { lineItemType: GROUP_TYPE.pointGroup, canGroupBeLinkedWithEstimating: true },
-      { lineItemType: GROUP_TYPE.pointGroup, canGroupBeLinkedWithEstimating: false },
-      { lineItemType: GROUP_TYPE.connectedLine, canGroupBeLinkedWithEstimating: true },
-      { lineItemType: GROUP_TYPE.connectedLine, canGroupBeLinkedWithEstimating: false },
+      { lineItemType: AnnotationGroupType.manualCountTakeoff, canGroupBeLinkedWithEstimating: true },
+      { lineItemType: AnnotationGroupType.manualCountTakeoff, canGroupBeLinkedWithEstimating: false },
+      { lineItemType: AnnotationGroupType.lengthTakeoff, canGroupBeLinkedWithEstimating: true },
+      { lineItemType: AnnotationGroupType.lengthTakeoff, canGroupBeLinkedWithEstimating: false },
     ].forEach((testCase) => {
       it('disable selection of an annotationGroup if canGroupBeLinkedWithEstimating returns false', () => {
         const annotationGroups: AnnotationGroup[] = <any>[<AnnotationGroup>{ id: 'id1', annotations: [{ id: 'id2' }] }];
