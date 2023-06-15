@@ -311,8 +311,8 @@ describe('Assemblies Selectors', () => {
     });
   });
 
-  describe('getSelectedIndustry', () => {
-    it('should get the selected industry based on the selected root folder', () => {
+  describe('getSelectedRootFolderName', () => {
+    it('should get the selected root folder name based on the selected root folder', () => {
       const expectedIndustry = "Mechanical";
       const mockSelectedFolderId = '1234';
       const mockRootFolders = [
@@ -322,7 +322,7 @@ describe('Assemblies Selectors', () => {
       storeState.assemblies.selectedRootFolderId = mockSelectedFolderId;
       storeState.assemblies.folders = mockRootFolders;
 
-      const result = assembliesQuery.getSelectedIndustry(storeState);
+      const result = assembliesQuery.getSelectedRootFolderName(storeState);
       expect(result).toEqual(expectedIndustry);
     });
   });
