@@ -11,10 +11,8 @@ export class SavedOverlaysComponent implements OnChanges {
   @Input() overlaysForDrawing: DrawingOverlay[];
   @Output() selectedItemChanged = new EventEmitter<DrawingOverlay>();
   @Output() compareDrawingClicked = new EventEmitter();
-  @Output() deleteClicked = new EventEmitter();
   @Output() showOverlayClicked = new EventEmitter<{ show: boolean; overlayId: string }>();
-  @Output() exportOverlayClicked = new EventEmitter();
-
+  
   selectedItem: DrawingOverlay;
   selectedKeys: DrawingOverlay[] = [];
   toggleInProgress = false;
@@ -42,14 +40,21 @@ export class SavedOverlaysComponent implements OnChanges {
       const idsCurrent = currentValue ? currentValue.map(ol => ol.id).join(): "";
 
       if (idsPrevious != idsCurrent) {
-        // the list of overlays actually changed (it's not just that a copy of the array was sent, or some settings on the overlays changed)
-        this.resetActiveOverlay();  
+        if (this.currentToggledOnId && Array.isArray(currentValue) && currentValue.find(ol => ol.id === this.currentToggledOnId)) {
+          // the current turned on overlay is also in the new list of overlays
+        } else {
+            // the list of overlays actually changed (it's not just that a copy of the array was sent, or some settings on the overlays changed)
+          this.resetActiveOverlay();
+        }  
       }
     }
   }
 
   resetActiveOverlay() {
     if (this.getCurrentOverlayToggleState()) {
+      // make sure we know that this is not a user click
+      this.lastItemClicked = undefined;
+      
       this.setCurrentOverlayToggleState(false);
       this.showOverlayClicked.emit({ show: false, overlayId: this.currentToggledOnId });
       this.currentToggledOnId = undefined;

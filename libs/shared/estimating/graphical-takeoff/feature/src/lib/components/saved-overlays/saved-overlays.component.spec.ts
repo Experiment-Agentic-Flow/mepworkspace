@@ -336,6 +336,8 @@ describe('SavedOverlaysComponent', () => {
 
       component.deselectAll();
 
+      expect(component.lastItemClicked).toBeUndefined();
+      expect(component.currentToggledOnId).toBeUndefined();
       expect(component.selectedKeys).toEqual([]);
       expect(component.selectedItem).toBeNull();
       expect(toggleValue).toBeFalse();
