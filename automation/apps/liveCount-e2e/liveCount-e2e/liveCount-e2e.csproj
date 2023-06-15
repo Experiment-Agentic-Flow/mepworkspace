@@ -589,6 +589,7 @@
     <Folder Include="Features\Annotations\LineHighlighter\Delete\" />
     <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
+    <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\CopyPaste\" />
@@ -600,6 +601,7 @@
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
     <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />
+    <Folder Include="Steps\Annotations\LinkedLength\ScaleChange\" />
   </ItemGroup>
 
 </Project>
