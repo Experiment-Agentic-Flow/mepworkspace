@@ -168,6 +168,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawing = false;
+  isDrawingNameSnapshotSelected = false;
   isAutoRenameSelectDrawingsVisible = false;
   isAutoRenameDrawingEnabled: boolean;
 
@@ -212,6 +213,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
+  @Input() isCanvasToolbarDisabled: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
 
   activeRun: any;
@@ -862,6 +864,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (command.command === COMMAND.renameCurrentDrawing) {
       this.showManualRenameDrawing = false;
       this.showAutoRenameDrawing = false;
+      this.cancelAutoRenameSelectSnapshot();
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
@@ -1472,7 +1475,22 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawingAutoRenamePanelCancelled(): void {
+    this.cancelAutoRenameSelectSnapshot();
     this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+  }
+
+  onAutoRenameSelectDrawingNameSnapshot(): void {
+    this.isDrawingNameSnapshotSelected = true;
+    this.snackbarService.toggleAutoRenameSelectSnapshot(true);
+  }
+
+  onAutoRenameSelectSnapshotCancelled(): void {
+    this.cancelAutoRenameSelectSnapshot();
+  }
+
+  private cancelAutoRenameSelectSnapshot() {
+    this.isDrawingNameSnapshotSelected = false;
+    this.snackbarService.toggleAutoRenameSelectSnapshot(false);
   }
 
   onDrawingAutoRenamePanelContinue(): void {

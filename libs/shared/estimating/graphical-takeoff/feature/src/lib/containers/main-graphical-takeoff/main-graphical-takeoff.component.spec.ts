@@ -1019,7 +1019,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           activeCanvasService.activeTool$.next({ name: 'other-tool'});
           activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
-  
+
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).not.toHaveBeenCalled();
         });
@@ -1028,7 +1028,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
           activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
           activeCanvasService.activeTool$.next({ name: 'other-tool'});
-  
+
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
         });
 
@@ -1036,7 +1036,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
           activeCanvasService.activeTool$.next({ name: 'other-tool'});
           activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
-  
+
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).not.toHaveBeenCalled();
         });
@@ -1045,7 +1045,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
           activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount});
           activeCanvasService.activeTool$.next({ name: 'other-tool'});
-  
+
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
         });
       });
@@ -1054,7 +1054,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should hide the auto count search result if the active tool is AutoCount', (done) => {
           component.isAutoCountSearchResultVisibleSubject.next(true);
           activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount });
-  
+
           component.isAutoCountSearchPatternVisible$.subscribe((value) => {
             expect(value).toEqual(false);
             done();
@@ -1064,7 +1064,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should hide the AutoCountPanel if the AutoCount tool is activated again', () => {
           component.isAutoCountPanelOpen = true;
           activeCanvasService.activeTool$.next({ source: PatternSearchSource.AutoCount });
-  
+
           expect(component.isAutoCountPanelOpen).toEqual(false);
         });
 
@@ -1623,6 +1623,13 @@ describe('MainGraphicalTakeoffComponent', () => {
           fixture.detectChanges();
 
           expect(component.isReviewOnDrawing).toEqual(true);
+        });
+
+        it('should disable toolbar when isCanvasToolbarDisabled is true', () => {
+          component.isCanvasToolbarDisabled = true;
+          fixture.detectChanges();
+
+          expect(component.mainToolbar.disabled).toBe(true);
         });
       });
 
@@ -2222,6 +2229,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onToolSelected(dummyCanvasCommand);
 
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledTimes(1);
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
@@ -5518,7 +5526,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('AutoRenamePanel', () => {
       it('should toggle the rename drawing form on panel cancelled', () => {
         component.onDrawingAutoRenamePanelCancelled();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it('should show the auto rename snackbar on drawing name snapshot selection', () => {
+        component.onAutoRenameSelectDrawingNameSnapshot();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(true);
+      });
+
+      it('should hide the auto rename snackbar on drawing name snapshot cancellation', () => {
+        component.onAutoRenameSelectSnapshotCancelled();
+        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
       });
     });
 

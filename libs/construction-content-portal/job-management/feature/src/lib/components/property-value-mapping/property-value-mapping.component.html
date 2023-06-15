@@ -88,7 +88,7 @@
     (onHiding)="onAddNewPropertyValueDialogClose()"
   >
   <dx-scroll-view class="scroll-view">
-    <mep-add-new-property-value *ngIf="newPropertyMap.flag"></mep-add-new-property-value>
+    <mep-add-new-property-value (emitMappedTo)="receiveMappedToColumn()" *ngIf="newPropertyMap.flag"></mep-add-new-property-value>
   </dx-scroll-view>
   </dx-popup>
 </div>

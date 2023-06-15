@@ -17,6 +17,7 @@ import { using } from 'jasmine-test-cases';
 import { Component, Input, Directive } from '@angular/core';
 import { skip, take } from 'rxjs/operators';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { FavoriteListModalComponent } from '../../components/favorite-list-modal/favorite-list-modal.component';
 
 @Component({ selector: 'mep-no-items', template: '' })
 class NoItemsStub {
@@ -112,6 +113,7 @@ describe('FavoriteListsComponent', () => {
         FavoriteListsComponent,
         ItemManagerModalComponent,
         MockComponent(MEPGridComponent),
+        MockComponent(FavoriteListModalComponent),
         UniqueItemNameStubDirective,
         NoItemsStub,
         MepSpinnerDirectiveStub,

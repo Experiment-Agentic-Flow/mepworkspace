@@ -1,34 +1,18 @@
-import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService, MockModule } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
-import { DrawingCompareSidePanelComponent } from './compare-drawing-side-panel.component';
 import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-overlay-popup.component';
 import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
-
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
+import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
+import { DrawingCompareSidePanelComponent } from './compare-drawing-side-panel.component';
 
 describe('DrawingCompareSidePanelComponent', () => {
   let stateService: StateService;
@@ -54,7 +38,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       declarations: [
         DrawingCompareSidePanelComponent,
         MockComponent(MepInfographicComponent),
-        SliderPanelMockComponent,
+        SliderPanelTestDoubleComponent,
         MockComponent(SavedOverlaysComponent),
         MockComponent(ExportOverlayPopupComponent),
         MockComponent(OverlaySettingsComponent)

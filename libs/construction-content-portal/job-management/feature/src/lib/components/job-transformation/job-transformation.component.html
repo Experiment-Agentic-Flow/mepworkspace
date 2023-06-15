@@ -1,5 +1,6 @@
-<div *transloco="let t; read: translationBaseSelector">
-  <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
+<div class="job-transformation-container" *transloco="let t; read: translationBaseSelector">
+  <div class="job-transformation-border">
+      <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
     <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
   <div class="job-transformation">
@@ -48,5 +49,6 @@
         </div>
       </div>
     </div>
+  </div>
   </div>
 </div>
