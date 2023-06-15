@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { DimensionsComponent } from './dimensions.component';
@@ -101,8 +101,8 @@ describe('DimensionsComponent', () => {
     });
 
     describe('selectedPressureClassId', () => {
-      let dimensionsGrid;
       const pressureClassId = 'pressureClassId';
+      let dimensionsGrid;
 
       beforeEach(() => {
         dimensionsGrid = {
@@ -113,7 +113,6 @@ describe('DimensionsComponent', () => {
           },
         };
         component.dimensionsGrid = dimensionsGrid;
-        component.dimensionPanel = null;
 
         hvacFacade.selectedPressureClassId$ = of(pressureClassId);
         hvacFacade.loadDimensions = (pressureClassId) => { };
@@ -126,6 +125,33 @@ describe('DimensionsComponent', () => {
         expect(hvacFacade.loadDimensions).toHaveBeenCalledTimes(1);
         expect(hvacFacade.loadDimensions).toHaveBeenCalledWith(pressureClassId);
       });
+
+      it('should call deselectAll on dimensionsGrid.dxGrid.instance', fakeAsync(() => {
+        const deselectSpy = spyOn(component.dimensionsGrid.dxGrid.instance, 'deselectAll');
+
+        component.ngOnInit();
+        tick();
+
+        expect(deselectSpy).toHaveBeenCalled();
+      }));
+
+      it('should set toolbarItemDisabled$ to true', fakeAsync(() => {
+        component.toolbarItemDisabled$.next(false);
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.toolbarItemDisabled$.value).toBeTruthy();
+      }));
+
+      it('should set focusedCell to null', fakeAsync(() => {
+        component.focusedCell = 'test' as any;
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.focusedCell).toBeNull();
+      }));
 
       it('should call dimensionPanel.closePanel if dimensionPanel is defined', () => {
         component.dimensionPanel = { closePanel() { } } as any;

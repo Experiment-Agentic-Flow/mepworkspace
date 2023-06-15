@@ -10,6 +10,11 @@
   },
   "itemSize": {
     "size": "Abmessung",
-    "placeHolder": "Abmessung auswählen"
+    "placeHolder": "Abmessung auswählen",
+    "sizePlaceholder": "Abmessung eingeben",
+    "sizeOneLabel" :"Erste Abmessung",
+    "sizeTwoLabel": "Zweite Abmessung",
+    "sizeThreeLabel": "Dritte Abmessung",
+    "sizeInvalidFormatError": "Ungültiges Format, vorherige Grössenwerte erforderlich"
   }
 }

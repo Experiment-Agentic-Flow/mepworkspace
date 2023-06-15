@@ -58,6 +58,11 @@ export class DimensionsComponent implements OnInit, OnDestroy {
           if(this.dimensionPanel) {
             this.dimensionPanel.closePanel();
           }
+          setTimeout(() => {
+            this.dimensionsGrid.dxGrid.instance.deselectAll();
+            this.toolbarItemDisabled$.next(true);
+            this.focusedCell = null;
+          });
         }
       });
 
