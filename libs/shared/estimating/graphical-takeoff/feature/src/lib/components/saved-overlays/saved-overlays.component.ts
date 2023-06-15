@@ -40,12 +40,7 @@ export class SavedOverlaysComponent implements OnChanges {
       const idsCurrent = currentValue ? currentValue.map(ol => ol.id).join(): "";
 
       if (idsPrevious != idsCurrent) {
-        if (this.currentToggledOnId && Array.isArray(currentValue) && currentValue.find(ol => ol.id === this.currentToggledOnId)) {
-          // the current turned on overlay is also in the new list of overlays
-        } else {
-            // the list of overlays actually changed (it's not just that a copy of the array was sent, or some settings on the overlays changed)
-          this.resetActiveOverlay();
-        }  
+        this.resetActiveOverlay();
       }
     }
   }
