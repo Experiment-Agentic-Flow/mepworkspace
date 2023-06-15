@@ -23,7 +23,9 @@ export class EstimateDetailsAndTotalsSection {
       finalPricingState.generalExpensePricing.total +
       finalPricingState.subContractorsPricing.total;
     const totalDirectLaborHours =
-      closeoutState.labor.directLaborTotalHours;
+      closeoutState.labor.directLaborTotalHours + 
+      closeoutState.breakdown.totalLaborHours - 
+      closeoutState.breakdown.unfactoredLaborHours;
     const language = this.translocoService.getActiveLang(); 
     const data: FinalPricingSheetTemplate = {
       estimateExport: {
