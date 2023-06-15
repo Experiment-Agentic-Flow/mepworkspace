@@ -101,6 +101,7 @@ describe('DimensionsComponent', () => {
     });
 
     describe('selectedPressureClassId', () => {
+      const pressureClassId = 'pressureClassId';
       let dimensionsGrid;
 
       beforeEach(() => {
@@ -112,14 +113,13 @@ describe('DimensionsComponent', () => {
           },
         };
         component.dimensionsGrid = dimensionsGrid;
-      });
 
-      it('should call hvacFacade.loadDimensions with pressureClassId and shape', () => {
-        const pressureClassId = 'pressureClassId';
         hvacFacade.selectedPressureClassId$ = of(pressureClassId);
         hvacFacade.loadDimensions = (pressureClassId) => { };
         spyOn(hvacFacade, 'loadDimensions');
+      });
 
+      it('should call hvacFacade.loadDimensions with pressureClassId and shape', () => {
         component.ngOnInit();
 
         expect(hvacFacade.loadDimensions).toHaveBeenCalledTimes(1);
@@ -128,15 +128,29 @@ describe('DimensionsComponent', () => {
 
       it('should call deselectAll on dimensionsGrid.dxGrid.instance', fakeAsync(() => {
         const deselectSpy = spyOn(component.dimensionsGrid.dxGrid.instance, 'deselectAll');
-        const pressureClassId = 'pressureClassId';
-        hvacFacade.selectedPressureClassId$ = of(pressureClassId);
-        hvacFacade.loadDimensions = (pressureClassId) => { };
-        spyOn(hvacFacade, 'loadDimensions');
 
         component.ngOnInit();
         tick();
 
         expect(deselectSpy).toHaveBeenCalled();
+      }));
+
+      it('should set toolbarItemDisabled$ to true', fakeAsync(() => {
+        component.toolbarItemDisabled$.next(false);
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.toolbarItemDisabled$.value).toBeTruthy();
+      }));
+
+      it('should set focusedCell to null', fakeAsync(() => {
+        component.focusedCell = 'test' as any;
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.focusedCell).toBeNull();
       }));
     });
 
@@ -153,24 +167,6 @@ describe('DimensionsComponent', () => {
         component.ngOnInit();
 
         expect(component.gridOptions.dataSource).not.toBeNull();
-      });
-
-      it('should set toolbarItemDisabled$ to true', () => {
-        hvacFacade.dimensions$ = of(dimensions);
-        component.toolbarItemDisabled$.next(false);
-
-        component.ngOnInit();
-
-        expect(component.toolbarItemDisabled$.value).toBeTruthy();
-      });
-
-      it('should set focusedCell to null', () => {
-        hvacFacade.dimensions$ = of(dimensions);
-        component.focusedCell = 'test' as any;
-
-        component.ngOnInit();
-
-        expect(component.focusedCell).toBeNull();
       });
 
       it(`should set the dimension's gauge to a default if one is not present`, () => {
