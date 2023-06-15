@@ -50,6 +50,8 @@ export class DimensionsComponent implements OnInit, OnDestroy {
           this.hvacStandardsFacade.loadDimensions(selectedPressureClassId);
           setTimeout(() => {
             this.dimensionsGrid.dxGrid.instance.deselectAll();
+            this.toolbarItemDisabled$.next(true);
+            this.focusedCell = null;
           });
         }
       });
@@ -58,8 +60,6 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((dimensions) => {
         if (dimensions) {
-          this.toolbarItemDisabled$.next(true);
-          this.focusedCell = null;
           this.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = this.gauges;
 
           // TODO - add validation so there cannot be duplicate dimensions
