@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-auto-rename-selection-preview',
@@ -9,8 +9,16 @@ export class AutoRenameSelectionPreviewComponent {
   @Input() title: string;
   @Input() description: string;
   @Input() tooltip: string;
+  @Input() isSnapshotAreaSelected:boolean;
 
+  @Output() snapshotAreaSelected  = new EventEmitter();
+  
   constructor() {}
 
   ngOnInit(): void {}
+
+  onSelectSnapshotBoxArea()
+  {
+    this.snapshotAreaSelected .emit();
+  }
 }

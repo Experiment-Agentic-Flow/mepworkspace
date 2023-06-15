@@ -140,8 +140,10 @@
   "containsPrice": "Does this file contain Pricing",
   "requestSubmitted": "Request submitted successfully",
   "catalogNumber": "Catalog Number",
-  "moveRequest": "Move Request",
+  "moveDerivedValue": "Move Derived Value",
+  "moveDerivedUOM": "Move Derived UOM",
   "moveTo": "Move To",
   "moveUom": "Move UOM",
-  "moveValue": "Move Value"
+  "moveValue": "Move Value",
+  "move": "Move"
 }

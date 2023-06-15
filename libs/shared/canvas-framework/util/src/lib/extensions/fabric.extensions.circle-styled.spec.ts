@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../..';
@@ -26,7 +26,7 @@ function buildCircle(propertiesExtension) {
       strokeWidth: validWidth,
       stroke: validColorStroke,
       left: validLeftOffset,
-      top: validTopOffset
+      top: validTopOffset,
     },
     propertiesExtension
   );
@@ -95,8 +95,8 @@ describe('FabricExtensionsCircleStyled', () => {
         expect(pointStyleRenderer.render).toHaveBeenCalled();
       })
     );
-    it('should render symbol point if circleStyle is CIRCLE_STYLES.symbolPoint', function () {
-      const properties = { circleStyle: CIRCLE_STYLES.symbolPoint, symbolPointId: 'test-symbolPointId' };
+    it('should render symbol point if circleStyle is CircleStyle.symbolPoint', function () {
+      const properties = { circleStyle: CircleStyle.symbolPoint, symbolPointId: 'test-symbolPointId' };
       const fabricCircle = buildCircle(properties);
       fabricCircle._requestRerender = jasmine.createSpy('_requestRerender');
 
@@ -119,21 +119,21 @@ describe('FabricExtensionsCircleStyled', () => {
   });
 
   describe('toSVG', () => {
-    it('should return the svg of the circle style',() => {
+    it('should return the svg of the circle style', () => {
       const pointStyleRenderer = TestBed.inject(PointStyleRenderer) as PointStyleRenderer;
       spyOn(pointStyleRenderer, 'toSVG');
 
-      const properties = { circleStyle: CIRCLE_STYLES.symbolPoint, symbolPointId: 'test-symbolPointId' };
+      const properties = { circleStyle: CircleStyle.symbolPoint, symbolPointId: 'test-symbolPointId' };
       const fabricCircle = buildCircle(properties);
       fabricCircle.toSVG();
       expect(pointStyleRenderer.toSVG).toHaveBeenCalledWith({
         ...properties,
         size: validRadius * 2,
         fill: validColorFill,
-        stroke: {width: validWidth, color: validColorStroke},
+        stroke: { width: validWidth, color: validColorStroke },
         left: validLeftOffset,
-        top: validTopOffset
+        top: validTopOffset,
       });
-    })
+    });
   });
 });

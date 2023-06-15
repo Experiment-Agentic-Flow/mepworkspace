@@ -119,6 +119,17 @@ const routes: Routes = [
     },
   },
   {
+    path: ROUTE_PATHS.MODELS,
+    loadChildren: () =>
+      import('@hcworkspace/livecount/models/feature').then((m) => m.LivecountModelsFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard],
+    data: {
+      jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      menuType: menuType.jobs,
+      menuItemIds: ['menuModels'],
+    },
+  },
+  {
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
