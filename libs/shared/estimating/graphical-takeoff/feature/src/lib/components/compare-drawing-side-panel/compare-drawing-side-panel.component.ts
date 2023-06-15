@@ -169,15 +169,15 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     let invertOverlayMatrix = false;
     this.activeDrawingName = this.activeDrawing.name;
 
+    this.overlayDrawingColor = drawingOverlay.revisedDrawingColor;
+    this.overlayDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
+    this.activeDrawingColor = drawingOverlay.initialDrawingColor;
+    this.activeDrawingTransparency = drawingOverlay.initialDrawingTransparency;
+
     if (drawingOverlay.revisedDrawingId === this.activeDrawing.id) {
       // revised is active => overlay is the initial
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.initialDrawingId);
-      
-      this.overlayDrawingColor = drawingOverlay.initialDrawingColor;
-      this.overlayDrawingTransparency = drawingOverlay.initialDrawingTransparency;
-      this.activeDrawingColor = drawingOverlay.revisedDrawingColor;
-      this.activeDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
 
       if (this.activeDrawing.transformMatrix) {
         overlayMatrix = drawingOverlay.initialDrawingMatrix;
@@ -192,11 +192,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       overlayDrawingPath = drawingOverlay.revisedDrawingPath;
       overlayMatrix = drawingOverlay.revisedDrawingMatrix;
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.revisedDrawingId);
-      
-      this.overlayDrawingColor = drawingOverlay.revisedDrawingColor;
-      this.overlayDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
-      this.activeDrawingColor = drawingOverlay.initialDrawingColor;
-      this.activeDrawingTransparency = drawingOverlay.initialDrawingTransparency;
     }
 
     let overlayOpacity: number;
