@@ -29,7 +29,7 @@ export class AssembliesContentProviderFactory {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureTopazDiscoveryUK$,
       this.appSettingsFacade.selectedIndustries$,
-      this.assembliesFacade.selectedIndustry$
+      this.assembliesFacade.selectedRootFolderName$
     ]).pipe(
       take(1),
       map(([isUKLicense, isTopazDiscoveryUKEnabled, industries, selectedIndustry]: [boolean, boolean, DiscriminatorIndustry[], DiscriminatorIndustry]) => {
@@ -39,12 +39,12 @@ export class AssembliesContentProviderFactory {
             if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical) && selectedIndustry === DiscriminatorIndustry.Electrical) {
               contentProviders.push(this.discoveryUKElectricalProvider);
             }
-            if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical && selectedIndustry === DiscriminatorIndustry.Mechanical)) {
+            if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical) && selectedIndustry === DiscriminatorIndustry.Mechanical) {
               contentProviders.push(this.discoveryUKMechanicalProvider);
             }
           }
         } else {
-          if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical) && selectedIndustry === DiscriminatorIndustry.Electrical){
+          if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical) && selectedIndustry === DiscriminatorIndustry.Electrical) {
             contentProviders.push(this.discoveryNAElectricalProvider);
           }
         }

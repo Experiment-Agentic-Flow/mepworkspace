@@ -30,7 +30,7 @@ export class ContentProviderFactory {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureTopazDiscoveryUK$,
       this.appSettingsFacade.selectedIndustries$,
-      this.assembliesFacade.selectedIndustry$
+      this.assembliesFacade.selectedRootFolderName$
     ]).pipe(
       take(1),
       map(([isUKLicense, isTopazDiscoveryUKEnabled, industries, selectedIndustry]: [boolean, boolean, DiscriminatorIndustry[], DiscriminatorIndustry]) => {
