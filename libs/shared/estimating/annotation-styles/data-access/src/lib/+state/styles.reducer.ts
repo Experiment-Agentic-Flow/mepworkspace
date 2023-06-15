@@ -56,9 +56,14 @@ const defaultJobStyle: Style = { ...defaultCompanyStyle, jobId: DEFAULT_STYLE_ID
 
 const stylesReducer = createReducer(
   initialState,
+  on(stylesActions.stylesEffectsInit, (state) => {
+    return { ...state, popupVisible: false };
+  }),
+
   on(stylesActions.loadCompanyStyles, stylesActions.loadJobStyles, (state) => {
     return { ...state, stylesLoaded: false };
   }),
+  
   on(stylesActions.loadCompanyStylesSuccess, (state, action) => {
     const styles = action.payload;
     const existingDefaultStyle = getExistingDefaultStyle(styles);
