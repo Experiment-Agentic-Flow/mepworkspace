@@ -225,7 +225,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-       // this.isSpinnerVisible$.next(true);
         // reset the state of the pressure class to be deleted in case of failure
         this.mepTree.treeView.instance.unselectItem(pressureClassId);
 
@@ -246,7 +245,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   editSelectedItem() {
     if (this.isPressureClassSelected$.value) {
-      //this.isSpinnerVisible$.next(true);
       this.openEditPressureClassDialog();
     }
     else {
