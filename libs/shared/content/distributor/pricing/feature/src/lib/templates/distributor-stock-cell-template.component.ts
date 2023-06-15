@@ -8,7 +8,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       [style.backgroundColor]="'white'"
-      class="distributor-cell"
+      class="distributor-stock-cell"
 
     >
       <img id="distributorStock" [src]="getDistributorStockImage(cell.column.dataField, cell.data.distributors)"/>
