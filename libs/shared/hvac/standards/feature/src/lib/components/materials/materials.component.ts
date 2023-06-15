@@ -44,7 +44,6 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedMaterial(undefined);
     this.isSpinnerVisible = true;
-
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
       this.hvacStandardsFacade.loadMetals(shopId);
     });
