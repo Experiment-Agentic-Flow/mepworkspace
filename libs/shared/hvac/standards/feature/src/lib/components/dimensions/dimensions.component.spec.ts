@@ -113,6 +113,7 @@ describe('DimensionsComponent', () => {
           },
         };
         component.dimensionsGrid = dimensionsGrid;
+        component.dimensionPanel = null;
 
         hvacFacade.selectedPressureClassId$ = of(pressureClassId);
         hvacFacade.loadDimensions = (pressureClassId) => { };
