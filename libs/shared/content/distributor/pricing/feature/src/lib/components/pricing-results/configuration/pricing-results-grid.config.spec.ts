@@ -4,14 +4,6 @@ import { PricingResultsGridConfig } from './pricing-results-grid.config';
 import { PricingResultsGridColumnDefinition } from './pricing-results-grid-column-definition';
 import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
 
-  function toCamelCase(str: string) {
-    const words = str.split(/[\s\-]+/);
-    const capitalizedWords = words.map((word: string, index: number) =>  {
-      return index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-    });       
-     return capitalizedWords.join("");
-}
-  
 describe('PricingResultsGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -117,13 +109,13 @@ describe('PricingResultsGridConfig', () => {
         fakeElement.cellElement.querySelector = () => element;
         config.options.onCellPrepared(fakeElement);
 
-        let expectedResponse = toCamelCase(columnName);
+        let expectedResponse = "total" + columnName.charAt(0).toUpperCase() + columnName.slice(1);
         expect(element.id).toEqual(expectedResponse);
       });
      });
 
      ['distributorColumn read-only-cell'].forEach((columnName) => {
-       it(`should set the id for column = ${columnName}`, () => {
+       it(`should set the id for column = totalDstributor`, () => {
         const config = TestBed.inject(PricingResultsGridConfig);
         const fakeElement = <any>{
           column: { cssClass: columnName, caption: columnName },
@@ -137,7 +129,7 @@ describe('PricingResultsGridConfig', () => {
         fakeElement.cellElement.querySelector = () => element;
         config.options.onCellPrepared(fakeElement);
 
-        let expectedResponse = toCamelCase(columnName);
+        let expectedResponse = "totalDistributor";
         expect(element.id).toEqual(expectedResponse);
       });
      });
