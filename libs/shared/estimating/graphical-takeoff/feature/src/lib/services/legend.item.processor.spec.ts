@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ManualCountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import AnnotationsHelper from 'libs/shared/canvas-framework/util/test/annotations/annotations-helper.spec';
 import { MockService } from 'ng-mocks';
 import { LegendItemProcessor } from './legend.item.processor';
@@ -236,7 +236,7 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(5, {
           groupType: 'pointGroup',
           counted: true,
-        }) as Annotation[];
+        }) as UngroupedAnnotation<ManualCountTakeoffAnnotation>[];
         annotations[0].baseFill = 'red';
         annotations[1].baseFill = 'blue';
         annotations[2].baseFill = 'pink';
@@ -251,7 +251,7 @@ describe('LegendItemProcessor', () => {
     });
 
     describe('description', () => {
-      let annotations: Annotation[];
+      let annotations: UngroupedAnnotation[];
       beforeEach(() => {
         annotations = AnnotationsHelper.generateAnnotationObjects.circles(5, {
           groupType: 'pointGroup',

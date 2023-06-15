@@ -1,23 +1,23 @@
 import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
-  CIRCLE_STYLES,
   IndustryType,
   LinePatternType,
   Style,
   StyleLevel,
 } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { EMPTY, of } from 'rxjs';
-import { NewStyleComponent } from './new-style.component';
 import { StateService } from '../../application-services/state.service';
-import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { NewStyleComponent } from './new-style.component';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -94,7 +94,7 @@ describe('NewStyleComponent', () => {
     highlighterColor: '#002D5B',
     fillColor: '#002D5B',
     linePattern: LinePatternType.Solid,
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
@@ -116,7 +116,7 @@ describe('NewStyleComponent', () => {
     strokeWidth: 2,
     highlighterWidth: 20,
     linePattern: LinePatternType.Solid,
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     transparency: 0,
@@ -137,7 +137,7 @@ describe('NewStyleComponent', () => {
     highlighterColor: '#002D5B',
     fillColor: '#002D5B',
     linePattern: LinePatternType.Solid,
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
@@ -161,7 +161,7 @@ describe('NewStyleComponent', () => {
     highlighterColor: '#002D5B',
     fillColor: '#002D5B',
     linePattern: LinePatternType.Solid,
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
@@ -185,7 +185,7 @@ describe('NewStyleComponent', () => {
     fillColor: '#002D5B',
     linePattern: LinePatternType.Solid,
     symbolPointId: 'symbol-point-id',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
@@ -207,7 +207,7 @@ describe('NewStyleComponent', () => {
     highlighterWidth: 20,
     linePattern: LinePatternType.Solid,
     symbolPointId: 'symbol-point-id',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     transparency: 0,

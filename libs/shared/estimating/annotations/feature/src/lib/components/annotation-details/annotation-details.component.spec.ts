@@ -1,7 +1,13 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  NoteAnnotation,
+  SCALE_TO_BE_CALIBRATED_ID,
+  WorkspaceAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -214,9 +220,10 @@ describe('AnnotationDetailsComponent', () => {
 
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
       expect(component.annotationGroupDetails).toEqual(data);
-      const detailScale: Scale = data.annotations[0].detailScale as any;
+      const workspace = data.annotations[0] as WorkspaceAnnotation;
+      const detailScale = workspace.detailScale;
       expect(component.detailScale.value).toEqual(detailScale.name);
-      expect(component.label.value).toBe(data.annotations[0].label);
+      expect(component.label.value).toBe(workspace.label);
     });
   });
 
@@ -231,8 +238,9 @@ describe('AnnotationDetailsComponent', () => {
     createComponent();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
-      expect(component.detailScale.value).toEqual(data.annotations[0].detailScale);
-      expect(component.label.value).toEqual(data.annotations[0].label);
+      const workspace = data.annotations[0] as WorkspaceAnnotation;
+      expect(component.detailScale.value).toEqual(workspace.detailScale);
+      expect(component.label.value).toEqual(workspace.label);
     });
   });
 
@@ -250,7 +258,7 @@ describe('AnnotationDetailsComponent', () => {
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
       user: { id: 'id', name: 'test' },
-      annotations: [{ customDescription: 'inputTestAnnotation' }],
+      annotations: [{}],
       customDescription: 'inputTestAnnotationGroup',
     } as AnnotationGroup);
 
@@ -266,7 +274,7 @@ describe('AnnotationDetailsComponent', () => {
     annotationsFacade.selectedAnnotationGroup$ = of({
       id: '123',
       user: { id: 'id', name: 'test' },
-      annotations: [{ customDescription: null }],
+      annotations: [{}],
       customDescription: null,
     } as AnnotationGroup);
 
@@ -289,7 +297,8 @@ describe('AnnotationDetailsComponent', () => {
     createComponent();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
-      expect(component.text.value).toBe(data.annotations[0].text);
+      const note = data.annotations[0] as NoteAnnotation;
+      expect(component.text.value).toBe(note.text);
     });
   });
 
@@ -334,7 +343,7 @@ describe('AnnotationDetailsComponent', () => {
 
   it('annotationType$ should return type of the annotation', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationGroupType$ = of('rectangleWorkspace');
+    annotationsFacade.annotationGroupType$ = of(AnnotationGroupType.rectangularWorkspace);
 
     createComponent();
 
@@ -545,7 +554,7 @@ describe('AnnotationDetailsComponent', () => {
   describe('canApplyCustomDescription', () => {
     [true, false].forEach((isTakeoff) => {
       it(`should ${isTakeoff ? 'allow' : 'NOT allow'} description section in side panel`, (done) => {
-        (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(isTakeoff);
+        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(isTakeoff);
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
           annotations: [{}],
