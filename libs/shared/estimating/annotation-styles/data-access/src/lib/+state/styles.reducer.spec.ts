@@ -375,6 +375,15 @@ describe('styles Reducer', () => {
     },
   ];
 
+  describe('stylesEffectsInit',()=>{
+    it('should set popupVisible to false',()=>{
+      const action = stylesActions.stylesEffectsInit();
+      const result = reducer({ ...initialState, popupVisible: true }, action);
+
+      expect(result.popupVisible).toEqual(false);
+    })
+  })
+
   describe('loadCompanyStyles', () => {
     it('should unset stylesLoaded flag indicating progress', () => {
       const action = stylesActions.loadCompanyStyles();

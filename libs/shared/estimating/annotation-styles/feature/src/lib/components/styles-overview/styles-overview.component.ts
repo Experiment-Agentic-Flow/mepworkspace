@@ -266,5 +266,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+    this.stylesFacade.toggleCreateStyleDialog(false);
   }
 }
