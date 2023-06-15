@@ -22,6 +22,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
           dataField: 'itemDescription',
           alignment: 'left',
           allowEditing: true,
+          width: 200,
           validationRules: [{ type: 'required', message: 'caption' }],
           asyncValidationFunctions: [''],
           asyncValidationRuleData: [
