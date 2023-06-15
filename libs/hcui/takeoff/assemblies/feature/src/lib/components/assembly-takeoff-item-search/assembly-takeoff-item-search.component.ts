@@ -53,7 +53,9 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   }
 
   //To be completed in later story
-  addCustomItemToAssembly() { }
+  addCustomItemToAssembly() { 
+    console.log("Not implemented yet!");
+  }
 
   onCloseAssemblyItemSearch() {
     this.closeAssemblyItemSearch.emit();
