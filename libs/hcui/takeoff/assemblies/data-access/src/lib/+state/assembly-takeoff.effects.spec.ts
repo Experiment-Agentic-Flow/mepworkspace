@@ -461,4 +461,32 @@ describe('AssemblyTakeoffEffects', () => {
       ]);
     });
   });
+
+  describe('assemblyItemMeasureTypeChanged$', () => {
+    it('should dispatch SharedTakeoffActions.takeoffCountAndLengthCleared when an assembly item measureType is updated', () => {
+      const contentDetails = {
+        assemblyType: AssemblyType.LengthAndCount,
+      };
+      actions$ = of(AssemblyTakeoffAction.assemblyItemMeasureTypeChanged);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.assemblyItemMeasureTypeChanged$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffCountAndLengthCleared());
+    });
+
+    it('should dispatch SharedTakeoffActions.takeoffCountAndLengthCleared when an assembly item is deleted', () => {
+      const contentDetails = {
+        assemblyType: AssemblyType.LengthAndCount,
+      };
+      actions$ = of(AssemblyTakeoffAction.assemblyItemDeleted);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.assemblyItemMeasureTypeChanged$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffCountAndLengthCleared());
+    });
+  });
 });

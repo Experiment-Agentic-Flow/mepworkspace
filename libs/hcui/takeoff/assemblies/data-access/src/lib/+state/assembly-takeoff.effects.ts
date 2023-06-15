@@ -132,7 +132,10 @@ export class AssemblyTakeoffEffects {
 
   assemblyItemMeasureTypeChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.assemblyItemMeasureTypeChanged),
+      ofType(
+        AssemblyTakeoffAction.assemblyItemMeasureTypeChanged,
+        AssemblyTakeoffAction.assemblyItemDeleted
+      ),
       map((action) => { return SharedTakeoffActions.takeoffCountAndLengthCleared() })
     )
   );

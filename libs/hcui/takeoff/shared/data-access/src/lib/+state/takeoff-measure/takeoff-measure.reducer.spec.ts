@@ -120,4 +120,15 @@ describe('TakeoffMeasureReducer', () => {
       expect(result.measureType).toEqual(ItemMeasureType.Length);
     });
   });
+
+  describe('takeoffCountAndLengthCleared', () => {
+    it('should clear the count and length values', () => {
+      state.count = 100;
+      state.length = 200;
+      const result = takeoffMeasureReducer(state, SharedTakeoffAction.takeoffCountAndLengthCleared());
+
+      expect(result.count).toBeNull();
+      expect(result.length).toBeNull();
+    });
+  });
 });
