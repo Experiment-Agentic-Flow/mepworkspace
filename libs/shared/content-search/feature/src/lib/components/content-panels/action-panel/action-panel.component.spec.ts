@@ -1,15 +1,16 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
-import { ActionPanelComponent } from './action-panel.component';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   ResultFilterCategory,
   ResultFilterFacade,
   SearchFacade,
-  SearchProviderFacade,
+  SearchProviderFacade
 } from '@hcworkspace/shared/content-search/data-access';
-import { By } from '@angular/platform-browser';
-import { of, EMPTY } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { ActionPanelComponent } from './action-panel.component';
 
 describe('ActionPanelComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -30,7 +31,7 @@ describe('ActionPanelComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ActionPanelComponent],
+      declarations: [ActionPanelComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SearchFacade, useValue: searchFacadeStub },

@@ -95,7 +95,7 @@ describe('GraphicalTakeoffToolbar', () => {
 
     activeCanvasService = MockService(ActiveCanvasService, {
       annotationMode: new BehaviorSubject(MODES.select),
-      activeToolName$: new BehaviorSubject(''),
+      activeTool$: new BehaviorSubject(undefined),
       polarMode$: EMPTY,
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
@@ -127,131 +127,143 @@ describe('GraphicalTakeoffToolbar', () => {
     expect(graphicalTakeoffToolbar).toBeTruthy();
   });
 
-  it('should set tool state value depending on active annotation tool (drawLine)', () => {
-    const annotationTool = takeoffTools.concat(nonTakeoffTools).find((tool) => tool.command === COMMAND.drawAnnotation);
+  describe('active tool state', () => {
+    it('should reset state when the tool is udefined', () => {
+      const annotationTool = takeoffTools.concat(nonTakeoffTools).find((tool) => tool.command === COMMAND.drawAnnotation);
+      annotationTool.state = true;
 
-    expect(annotationTool.state).toBeFalsy();
+      activeCanvasService.activeTool$.next(undefined);
 
-    activeCanvasService.activeToolName$.next('drawLine');
-    expect(annotationTool.state).toBeTruthy();
+      expect(annotationTool.state).toBeFalse();
+    });
 
-    activeCanvasService.activeToolName$.next('otherTool');
-    expect(annotationTool.state).toBeFalsy();
-  });
+    it('should set tool state value depending on active annotation tool (drawLine)', () => {
+      const annotationTool = takeoffTools.concat(nonTakeoffTools).find((tool) => tool.command === COMMAND.drawAnnotation);
+  
+      expect(annotationTool.state).toBeFalsy();
+  
+      activeCanvasService.activeTool$.next({ name: 'drawLine'});
+      expect(annotationTool.state).toBeTruthy();
+  
+      activeCanvasService.activeTool$.next({ name: 'otherTool' });
+      expect(annotationTool.state).toBeFalsy();
+    });
+  
+    it('should change the state for polarTool', () => {
+      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+      const polarTool = modeTools.find((tool) => tool.command === COMMAND.togglePolar);
+  
+      const polarSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.polarMode$ = polarSubject.asObservable();
+  
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
+        activeCanvasService,
+        toolsService,
+        false,
+        stateService.featureSaveOverlays$
+      );
+      expect(polarTool.state).toEqual(false);
+  
+      polarSubject.next(true);
+      expect(polarTool.state).toEqual(true);
+    });
 
-  it('should change the state for polarTool', () => {
-    class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-    const polarTool = modeTools.find((tool) => tool.command === COMMAND.togglePolar);
+    it('should change the state for drawingCompare tool when the TruEst_LC_SaveOverlays FF is enabled', () => {
+      stateService.featureSaveOverlays$ = of(true);
+      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+      const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
+  
+      const drawingCompareSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
+  
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
+        activeCanvasService,
+        toolsService,
+        false,
+        stateService.featureSaveOverlays$
+      );
+      expect(drawingCompareTool.state).toEqual(false);
+  
+      drawingCompareSubject.next(true);
+      expect(drawingCompareTool.state).toEqual(true);
+    });
+  
+    it('should NOT change the state for drawingCompare tool when the TruEst_LC_SaveOverlays FF is not enabled', () => {
+      stateService.featureSaveOverlays$ = of(false);
+      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+      const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
+  
+      const drawingCompareSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
+  
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
+        activeCanvasService,
+        toolsService,
+        false,
+        stateService.featureSaveOverlays$
+      );
+      expect(drawingCompareTool.state).toEqual(false);
+  
+      drawingCompareSubject.next(true);
+      expect(drawingCompareTool.state).toEqual(false);
+    });
+  
+    it('should change the state for crosshairTool', () => {
+      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+      const crosshairTool = modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
+  
+      const crosshairSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.isCrossHairEnabled$ = crosshairSubject.asObservable();
+  
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
+        activeCanvasService,
+        toolsService,
+        false,
+        stateService.featureSaveOverlays$
+      );
+      expect(crosshairTool.state).toEqual(false);
+  
+      crosshairSubject.next(true);
+      expect(crosshairTool.state).toEqual(true);
+    });
+  
+    it('should change the state for toggleAnnotationsTool', () => {
+      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+      const toggleAnnotationsTool = modeTools.find((tool) => tool.command === COMMAND.toggleAnnotations);
+  
+      const toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.toggleAnnotations$ = toggleAnnotationsSubject.asObservable();
+  
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
+        activeCanvasService,
+        toolsService,
+        false,
+        stateService.featureSaveOverlays$
+      );
+      expect(toggleAnnotationsTool.state).toEqual(false);
+  
+      toggleAnnotationsSubject.next(true);
+      expect(toggleAnnotationsTool.state).toEqual(true);
+    });
+  
+    it('should change the state for pointTextTool', () => {
+      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+      const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
+  
+      const pointTextSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.pointText$ = pointTextSubject.asObservable();
+  
+      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
+        activeCanvasService,
+        toolsService,
+        false,
+        stateService.featureSaveOverlays$
+      );
+      expect(pointTextTool.state).toEqual(false);
+  
+      pointTextSubject.next(true);
+      expect(pointTextTool.state).toEqual(true);
+    });
 
-    const polarSubject = new BehaviorSubject<boolean>(false);
-    activeCanvasService.polarMode$ = polarSubject.asObservable();
-
-    graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-      activeCanvasService,
-      toolsService,
-      false,
-      stateService.featureSaveOverlays$
-    );
-    expect(polarTool.state).toEqual(false);
-
-    polarSubject.next(true);
-    expect(polarTool.state).toEqual(true);
-  });
-
-  it('should change the state for drawingCompare tool when the TruEst_LC_SaveOverlays FF is enabled', () => {
-    stateService.featureSaveOverlays$ = of(true);
-    class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-    const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
-
-    const drawingCompareSubject = new BehaviorSubject<boolean>(false);
-    activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
-
-    graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-      activeCanvasService,
-      toolsService,
-      false,
-      stateService.featureSaveOverlays$
-    );
-    expect(drawingCompareTool.state).toEqual(false);
-
-    drawingCompareSubject.next(true);
-    expect(drawingCompareTool.state).toEqual(true);
-  });
-
-  it('should NOT change the state for drawingCompare tool when the TruEst_LC_SaveOverlays FF is not enabled', () => {
-    stateService.featureSaveOverlays$ = of(false);
-    class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-    const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
-
-    const drawingCompareSubject = new BehaviorSubject<boolean>(false);
-    activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
-
-    graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-      activeCanvasService,
-      toolsService,
-      false,
-      stateService.featureSaveOverlays$
-    );
-    expect(drawingCompareTool.state).toEqual(false);
-
-    drawingCompareSubject.next(true);
-    expect(drawingCompareTool.state).toEqual(false);
-  });
-
-  it('should change the state for crosshairTool', () => {
-    class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-    const crosshairTool = modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
-
-    const crosshairSubject = new BehaviorSubject<boolean>(false);
-    activeCanvasService.isCrossHairEnabled$ = crosshairSubject.asObservable();
-
-    graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-      activeCanvasService,
-      toolsService,
-      false,
-      stateService.featureSaveOverlays$
-    );
-    expect(crosshairTool.state).toEqual(false);
-
-    crosshairSubject.next(true);
-    expect(crosshairTool.state).toEqual(true);
-  });
-
-  it('should change the state for toggleAnnotationsTool', () => {
-    class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-    const toggleAnnotationsTool = modeTools.find((tool) => tool.command === COMMAND.toggleAnnotations);
-
-    const toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
-    activeCanvasService.toggleAnnotations$ = toggleAnnotationsSubject.asObservable();
-
-    graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-      activeCanvasService,
-      toolsService,
-      false,
-      stateService.featureSaveOverlays$
-    );
-    expect(toggleAnnotationsTool.state).toEqual(false);
-
-    toggleAnnotationsSubject.next(true);
-    expect(toggleAnnotationsTool.state).toEqual(true);
-  });
-
-  it('should change the state for pointTextTool', () => {
-    class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-    const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
-
-    const pointTextSubject = new BehaviorSubject<boolean>(false);
-    activeCanvasService.pointText$ = pointTextSubject.asObservable();
-
-    graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(
-      activeCanvasService,
-      toolsService,
-      false,
-      stateService.featureSaveOverlays$
-    );
-    expect(pointTextTool.state).toEqual(false);
-
-    pointTextSubject.next(true);
-    expect(pointTextTool.state).toEqual(true);
   });
 });

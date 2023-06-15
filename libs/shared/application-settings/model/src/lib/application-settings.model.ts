@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from "./discriminator.model";
+import { DiscriminatorIndustry } from './discriminator.model';
 
 export class ApplicationSettings {
   region: Region;
