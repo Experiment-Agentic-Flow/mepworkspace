@@ -1,3 +1,4 @@
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -105,7 +106,7 @@ export default class CircleTool extends AnnotationTool {
       groupType: 'circle',
       detailScaleMultiplier: 0,
       workspaceId: '',
-      circleStyle: Constants.CIRCLE_STYLES.circle,
+      circleStyle: CircleStyle.circle,
     };
   }
 }

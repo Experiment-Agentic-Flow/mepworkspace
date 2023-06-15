@@ -14,6 +14,5 @@ export const getTakeoff = createSelector(getSharedTakeoffState, (state: SharedTa
     ...measureDetail,
     labor: state.labor,
     pricing: state.pricing,
-    size: state.size,
   } as ActiveTakeoff;
 });

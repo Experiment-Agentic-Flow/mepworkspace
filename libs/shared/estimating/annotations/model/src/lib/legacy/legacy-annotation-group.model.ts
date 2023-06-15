@@ -1,15 +1,17 @@
-import { Annotation } from './annotation.model';
+import { AnnotationGroupUser } from '../server/annotation-domain/annotation-group';
+import { LegacyAnnotation } from './legacy-annotation.model';
 
-export interface AnnotationGroup {
+/** @deprecated use AnnotationGroup instead */
+export interface LegacyAnnotationGroup {
   id: string;
   drawingId: string;
   estimateId: string;
   estimateLineItemId: string;
-  annotations: Annotation[];
+  annotations: LegacyAnnotation[];
   measureType?: string;
   detailScaleMultiplier?: number;
   workspaceId?: string;
-  user?: AnnotationUser;
+  user?: AnnotationGroupUser;
   multiPageId?: string;
   subJobId?: string;
   totalIsoLength?: number;
@@ -17,13 +19,8 @@ export interface AnnotationGroup {
   customDescription?: string;
 }
 
-export interface AnnotationUser {
-  id: string;
-  name: string;
-}
-
 export interface AnnotationGroupSaveObject {
-  annotationGroup: AnnotationGroup;
+  annotationGroup: LegacyAnnotationGroup;
   crudOperation: CrudOperation;
   actionType: ActionType;
 }
