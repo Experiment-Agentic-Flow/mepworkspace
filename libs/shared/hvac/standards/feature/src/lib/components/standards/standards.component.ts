@@ -225,6 +225,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
+       // this.isSpinnerVisible$.next(true);
         // reset the state of the pressure class to be deleted in case of failure
         this.mepTree.treeView.instance.unselectItem(pressureClassId);
 
@@ -240,11 +241,12 @@ export class StandardsComponent implements OnInit, OnDestroy {
         })];
         this.onBreadcrumbSelected(1);
       }
-    });
+    });  
   }
 
   editSelectedItem() {
     if (this.isPressureClassSelected$.value) {
+      //this.isSpinnerVisible$.next(true);
       this.openEditPressureClassDialog();
     }
     else {
@@ -414,6 +416,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.hvacStandardsFacade.setSelectedStandard(null);
         this.mepTree.treeView.instance.unselectAll();
         this.isPressureClassSelected$.next(false);
+        this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
         this.selectedPressureClassItem = null;
         this.selectedStandardItem = null;
         this.breadcrumbs = this.defaultBreadcrumbs;
