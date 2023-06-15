@@ -2,12 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Action } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
+import { ReplaySubject, of } from 'rxjs';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffEffects } from './custom-items-takeoff.effects';
+import { CustomItemsTakeoffState } from './custom-items-takeoff.reducer';
+import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
 
 describe('CustomItemsTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -15,8 +18,15 @@ describe('CustomItemsTakeoffEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
+    let initialState = {
+      contentCatalog: '',
+      contentSize: '',
+      isDisplayTakeoffCustomItemPanel: false,
+      isDisplayCreateCustomItemPanel: false,
+    } as CustomItemsTakeoffState;
+
     TestBed.configureTestingModule({
-      providers: [CustomItemsTakeoffEffects, provideMockActions(() => actions$), provideMockStore({})],
+      providers: [CustomItemsTakeoffEffects, provideMockActions(() => actions$), provideMockStore({ initialState })],
     });
   });
 
@@ -151,6 +161,28 @@ describe('CustomItemsTakeoffEffects', () => {
           labor: 1.123,
           laborQuantity: 100,
         })
+      );
+    });
+  });
+
+  describe('generateLineItem$', () => {
+    it('should dispatch the takeoff orchestrator generateLineItem action', () => {
+      const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
+          return of({ contentCatalog: 'cat 123', contentSize: '' } as CustomItemsTakeoffState);
+        }
+      });
+      actions$.next(CustomItemsTakeoffAction.takeoffCommitted);
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        jasmine.objectContaining(
+          TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: { catalogNumber: 'cat 123', sizeString: '' } })
+        )
       );
     });
   });
