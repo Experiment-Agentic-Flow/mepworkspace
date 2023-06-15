@@ -6,7 +6,12 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation, AnnotationGroup, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupType,
+  SnackbarNames,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
@@ -2302,9 +2307,9 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('linkAnnotation', () => {
+  describe('onLinkChange()', () => {
     [true, false].forEach((isOpen) => {
-      it('should call toggleAnnotationLink with isOpen value on onLinkChange', () => {
+      it('should call toggleAnnotationLink with isOpen value', () => {
         const lineItem: EstimateLineItem = <any>{
           estimateId: 'estimateId',
           id: 'lineItemId',
@@ -2324,7 +2329,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     [true, false].forEach((isOpen) => {
-      it('should set new value for linkSelectedLineItemId$ when onLinkChange is called', () => {
+      it('should set a new value for selectedLineItemId', () => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -2342,24 +2347,101 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should call disableAllTakeoffSelection on onLinkChange if the snackbar is open', () => {
-      const lineItem: EstimateLineItem = <any>{
-        estimateId: 'estimateId',
-        id: 'lineItemId',
+    [
+      {
+        lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.Count },
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+      },
+      {
+        lineItem: <EstimateLineItem>{ measureType: ItemMeasureType.Count },
+        lineItemType: AnnotationGroupType.manualCountTakeoff,
+      },
+      {
+        lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.Length },
+        lineItemType: AnnotationGroupType.lengthTakeoff,
+      },
+      {
+        lineItem: <EstimateLineItem>{ isAssembly: true, assemblyType: AssemblyType.LengthAndCount },
+        lineItemType: AnnotationGroupType.lengthTakeoff,
+      },
+      {
+        lineItem: <EstimateLineItem>{ measureType: ItemMeasureType.Length },
+        lineItemType: AnnotationGroupType.lengthTakeoff,
+      },
+    ].forEach((testCase) => {
+      it('should call disableAllTakeoffSelection if the snackbar is open', () => {
+        const isOpen = true;
+        const isAnnotationDetailsPanelVisible = false;
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        spyOn(component, 'disableAllTakeoffSelection');
+        fixture.detectChanges();
+
+        const lineItem = testCase.lineItem;
+        component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
+
+        expect(component.disableAllTakeoffSelection).toHaveBeenCalledOnceWith(testCase.lineItemType);
+      });
+    });
+
+    [
+      { selectedAnnotationGroup: null, canGroupBeLinkedWithEstimating: false },
+      { selectedAnnotationGroup: null, canGroupBeLinkedWithEstimating: true },
+      { selectedAnnotationGroup: { id: 'id1', annotations: [{ id: 'id2' }] }, canGroupBeLinkedWithEstimating: false },
+    ].forEach((testCase) => {
+      it('should NOT call selectObjectsByGroupId if the snackbar is open, theere is no annotation selected or the selected annotation group does not have the same type as the selected line item', () => {
+        const lineItem: EstimateLineItem = <any>{ id: 'id', measureType: ItemMeasureType.Count };
+
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedAnnotationGroup$ = of(<AnnotationGroup>testCase.selectedAnnotationGroup);
+
+        const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
+        spyOn(annotationObjectInfo, 'canGroupBeLinkedWithEstimating').and.returnValue(
+          testCase.canGroupBeLinkedWithEstimating
+        );
+
+        const canvasManager = TestBed.inject(CanvasManager);
+        spyOn(canvasManager, 'selectObjectsByGroupId');
+
+        const isOpen = true;
+        const isAnnotationDetailsPanelVisible = false;
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
+
+        expect(canvasManager.selectObjectsByGroupId).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should call selectObjectsByGroupId if the snackbar is open and the selected annotation group has the same type as the selected line item', () => {
+      const lineItem: EstimateLineItem = <any>{ id: 'id', measureType: ItemMeasureType.Count };
+      const selectedAnnotationGroup = <AnnotationGroup>{
+        id: 'id1',
+        annotations: [{ id: 'id2', groupType: 'pointGroup' }],
       };
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
+
+      const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
+      spyOn(annotationObjectInfo, 'canGroupBeLinkedWithEstimating').and.returnValue(true);
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      spyOn(canvasManager, 'selectObjectsByGroupId');
+
       const isOpen = true;
       const isAnnotationDetailsPanelVisible = false;
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      spyOn(component, 'disableAllTakeoffSelection');
       fixture.detectChanges();
 
       component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
 
-      expect(component.disableAllTakeoffSelection).toHaveBeenCalledOnceWith(lineItem);
+      expect(canvasManager.selectObjectsByGroupId).toHaveBeenCalledOnceWith(selectedAnnotationGroup.id, false);
     });
 
-    it('should call resetAllAnnotationsSelectionBehavior on onLinkChange if the snackbar is NOT open', () => {
+    it('should call resetAllAnnotationsSelectionBehavior if the snackbar is NOT open', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(canvasManager, 'resetAllAnnotationsSelectionBehavior');
 
@@ -2488,16 +2570,16 @@ describe('GraphicalTakeoffComponent', () => {
     [
       {
         isLinkedSuccessfully: true,
-        linkErrorInformation: undefined
+        linkErrorInformation: undefined,
       },
       {
         isLinkedSuccessfully: false,
-        linkErrorInformation: { errorMessage: 'error'}
+        linkErrorInformation: { errorMessage: 'error' },
       },
       {
         isLinkedSuccessfully: undefined,
-        linkErrorInformation: { errorMessage: 'error'}
-      }
+        linkErrorInformation: { errorMessage: 'error' },
+      },
     ].forEach((testCase) => {
       it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ or linkErrorInformation$', () => {
         const stateService = TestBed.inject(StateService);
@@ -2588,39 +2670,13 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('disableAllTakeoffSelection', () => {
     [
-      {
-        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'pointGroup' }] },
-        lineItem: { isAssembly: true, assemblyType: AssemblyType.Count },
-        canGroupBeLinkedWithEstimating: true,
-      },
-      {
-        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'pointGroup' }] },
-        lineItem: { measureType: ItemMeasureType.Count },
-        canGroupBeLinkedWithEstimating: true,
-      },
-      {
-        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
-        lineItem: { isAssembly: true, assemblyType: AssemblyType.Length },
-        canGroupBeLinkedWithEstimating: true,
-      },
-      {
-        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
-        lineItem: { isAssembly: true, assemblyType: AssemblyType.LengthAndCount },
-        canGroupBeLinkedWithEstimating: true,
-      },
-      {
-        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
-        lineItem: { measureType: ItemMeasureType.Length },
-        canGroupBeLinkedWithEstimating: true,
-      },
-      {
-        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
-        lineItem: { measureType: ItemMeasureType.Count },
-        canGroupBeLinkedWithEstimating: false,
-      },
+      { lineItemType: AnnotationGroupType.manualCountTakeoff, canGroupBeLinkedWithEstimating: true },
+      { lineItemType: AnnotationGroupType.manualCountTakeoff, canGroupBeLinkedWithEstimating: false },
+      { lineItemType: AnnotationGroupType.lengthTakeoff, canGroupBeLinkedWithEstimating: true },
+      { lineItemType: AnnotationGroupType.lengthTakeoff, canGroupBeLinkedWithEstimating: false },
     ].forEach((testCase) => {
       it('disable selection of an annotationGroup if canGroupBeLinkedWithEstimating returns false', () => {
-        const annotationGroups: AnnotationGroup[] = <any>[testCase.annotationGroup];
+        const annotationGroups: AnnotationGroup[] = <any>[<AnnotationGroup>{ id: 'id1', annotations: [{ id: 'id2' }] }];
         const stateService = TestBed.inject(StateService);
         stateService.annotationGroups$ = of(annotationGroups);
 
@@ -2638,10 +2694,10 @@ describe('GraphicalTakeoffComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        component.disableAllTakeoffSelection(<EstimateLineItem>testCase.lineItem);
+        component.disableAllTakeoffSelection(testCase.lineItemType);
 
         expect(disableAllTakeoffSelectionSpy).toHaveBeenCalledTimes(1);
-        expect(canGroupBeLinkedWithEstimatingSpy).toHaveBeenCalledTimes(1);
+        expect(canGroupBeLinkedWithEstimatingSpy).toHaveBeenCalledOnceWith(annotationGroups[0], testCase.lineItemType);
         expect(disableAnnotationGroupSelectionSpy).toHaveBeenCalledTimes(
           testCase.canGroupBeLinkedWithEstimating ? 0 : 1
         );

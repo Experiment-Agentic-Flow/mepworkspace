@@ -1,4 +1,5 @@
-import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { initialState, StylesPartialState } from './styles.reducer';
 import { stylesQuery } from './styles.selectors';
 
@@ -27,7 +28,7 @@ describe('Styles Selectors', () => {
     {
       id: '1',
       name: 'test',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       strokeWidth: 12,
       highlighterWidth: 23,
       linePattern: LinePatternType.Dashed,
@@ -43,7 +44,7 @@ describe('Styles Selectors', () => {
     {
       id: '0',
       name: '',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       strokeWidth: 12,
       highlighterWidth: 23,
       linePattern: LinePatternType.Dashed,
@@ -59,7 +60,7 @@ describe('Styles Selectors', () => {
     {
       id: '2',
       name: '',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       strokeWidth: 12,
       highlighterWidth: 23,
       linePattern: LinePatternType.Dashed,
@@ -97,7 +98,7 @@ describe('Styles Selectors', () => {
       id: '1',
       jobId: 'job-id',
       name: 'test',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       strokeWidth: 12,
       highlighterWidth: 23,
       linePattern: LinePatternType.Dashed,
@@ -114,7 +115,7 @@ describe('Styles Selectors', () => {
       id: '0',
       jobId: 'job-id',
       name: '',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       strokeWidth: 12,
       highlighterWidth: 23,
       linePattern: LinePatternType.Dashed,
@@ -131,7 +132,7 @@ describe('Styles Selectors', () => {
       id: '2',
       jobId: 'job-id',
       name: '',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       strokeWidth: 12,
       highlighterWidth: 23,
       linePattern: LinePatternType.Dashed,

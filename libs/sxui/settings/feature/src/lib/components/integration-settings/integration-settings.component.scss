@@ -187,17 +187,8 @@
     }
   }
 
-  #integrationStatusTitle {
-    font-size: $font-size-12;
-    font-weight: 800;
-    color: $col_gray_13;
-    font-family: $sans-serif;
-    margin: 20px 0px;
-  }
-  #pricingIntegrationStatusTitle,
-  #ordersIntegrationStatusTitle {
+  .status-wrapper{
     margin-top: 10px;
-    margin-bottom: 0.5rem;
   }
 }
 
@@ -206,29 +197,6 @@
   background-color: #6a6e79;
   border: none;
   margin-right: 8px;
-}
-
-::ng-deep .disable-confirmation-wrapper {
-  .dx-popup-title {
-    border-bottom: none;
-  }
-
-  .dx-popup-title.dx-toolbar .dx-toolbar-label {
-    font-size: $font-size-16;
-    font-weight: 600;
-    color: #252a2e;
-    font-family: $sans-serif;
-  }
-
-  .dx-popup-bottom.dx-toolbar {
-    margin-top: 25px;
-  }
-
-  .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content,
-  .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader .dx-overlay-content,
-  .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-shader .dx-overlay-content {
-    margin-top: 50px !important;
-  }
 }
 
 :host ::ng-deep .status-chip-wrapper {
@@ -253,6 +221,14 @@
 
 .fx-flex-50 {
   @include fx-flex-width(50%);
+}
+
+.fx-flex-30 {
+  @include fx-flex-width(30%);
+}
+
+.fx-flex-70 {
+  @include fx-flex-width(70%);
 }
 
 .margin-right-10 {
