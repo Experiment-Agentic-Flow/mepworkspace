@@ -18,7 +18,7 @@ export const hcuiInitialState: HcuiApplicationSettingsState = {
 };
 
 const applicationSettingsReducer = createReducer(
-  initialState,
+  hcuiInitialState,
   on(ApplicationSettingsActions.saveApplicationWbsForest, (state) => ({
     ...state,
     loaded: false,
