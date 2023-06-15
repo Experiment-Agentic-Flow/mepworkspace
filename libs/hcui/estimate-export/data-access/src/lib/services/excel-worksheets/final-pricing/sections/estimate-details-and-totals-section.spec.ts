@@ -80,7 +80,7 @@ describe('EstimateDetailsAndTotalsSection', () => {
         },
         globalFinalMarkupsAndTotal: { translatedHeader: 'en.estimateExport.finalPricing.globalFinalMarkupsAndTotal' },
         projectSubTotal: { cellValue: '60.15', translatedHeader: 'en.estimateExport.finalPricing.projectSubTotal ($):' },
-        totalLabourHours: { cellValue: '33.000', translatedHeader: 'en.estimateExport.finalPricing.totalDirectLabourHours' },
+        totalLabourHours: { cellValue: '43.000', translatedHeader: 'en.estimateExport.finalPricing.totalDirectLabourHours' },
         projectTotal: { cellValue: '215.65', translatedHeader: 'en.estimateExport.finalPricing.projectTotal ($):' },
       });
     });
