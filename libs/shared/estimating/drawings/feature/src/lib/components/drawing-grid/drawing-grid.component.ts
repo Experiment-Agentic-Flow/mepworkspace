@@ -57,6 +57,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   enableOrganizeDrawings: boolean;
+  enableTrimbleConnectProjects: boolean;
   isAddDrawingsModalVisible = false;
 
   constructor(
@@ -72,7 +73,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.stateService.enableOrganizeDrawings$.subscribe((enableState) => {
       this.enableOrganizeDrawings = enableState;
     });
+
+    this.stateService.enableTrimbleConnectProjects$.subscribe((enableState) => {
+      this.enableTrimbleConnectProjects = enableState;
+    });
+
     this.configureGridOptions();
+
     this.stateService.userId$
       .pipe(
         take(1),
@@ -562,9 +569,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   private getDrawingUploadToolbarItem(): MEPToolbarItem {
-    return this.enableOrganizeDrawings
-      ? // id and on click properties need to be reset when 'Add Drawing' button behavior is added
-        {
+    return this.enableTrimbleConnectProjects && this.enableOrganizeDrawings
+      ? {
           ...defaultCreateToolbarItem,
           id: 'add-drawings-button',
           text: this.translocoService.translate('drawingsFeature.newDrawingList.addDrawings'),

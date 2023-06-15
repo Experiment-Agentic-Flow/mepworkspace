@@ -6,6 +6,7 @@ import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StylesEffects } from './styles.effects';
 import * as StylesActions from './styles.actions';
+import { StylesActionTypes } from './styles.actions';
 import { StylesService } from '../services/styles.service';
 import { StylesFacade } from './styles.facade';
 import { MockService } from 'ng-mocks';
@@ -59,6 +60,14 @@ describe('StylesEffects', () => {
   it('should be created', () => {
     effects = TestBed.inject(StylesEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should return an action of stylesEffectsInit type', () => {
+      const result = effects.ngrxOnInitEffects();
+
+      expect(result.type).toEqual(StylesActionTypes.stylesEffectsInit);
+    });
   });
 
   describe('loadCompanyStyles$', () => {

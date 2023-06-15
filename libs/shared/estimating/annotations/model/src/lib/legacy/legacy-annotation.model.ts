@@ -1,7 +1,8 @@
-import { ObjectConnectionIds } from '@hcworkspace/shared/canvas-framework/util';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { MultiDrawingLink, ObjectConnectionIds } from '../server/annotation-domain/annotations/common-annotation-props';
+import { LinkedView } from '../server/annotation-domain/annotations/linked-view-annotation';
 
-export interface Annotation {
+/** @deprecated use Annotation or UngroupedAnnotation instead */
+export interface LegacyAnnotation {
   id: string;
   adder?: number;
   angle?: number;
@@ -91,38 +92,13 @@ export interface Annotation {
   layerId?: string;
   pointText?: string;
   multiDrawingLink?: MultiDrawingLink;
-  linkedView?: LinkedView;
+  linkedView?: LinkedView & {
+    linkedViewPartnerDrawingName?: string;
+  };
   multiPageId?: string;
   subJobId?: string;
   objects?: any;
   points?: { x: number; y: number }[];
-}
-
-export interface MultiDrawingLink {
-  linkRevisionId: string;
-  linkDrawingName: string;
-  linkGroupId: string;
-  linkPointId: string;
-  thisRevisionId: string;
-  thisDrawingName: string;
-  allCounts: DrawingCount[];
-}
-
-export interface DrawingCount {
-  revisionId: string;
-  linkPointId: string;
-  groupId: string;
-  drawingName: string;
-  length: number;
-  count: number;
-  segment: number;
-}
-
-export interface LinkedView {
-  linkedViewPartnerGroupId: string;
-  viewport: TransformMatrix;
-  linkedViewPartnerDrawingName?: string;
-  linkedViewPartnerDrawingId: string;
 }
 
 export interface AnnotationPropertiesToUpdate {
