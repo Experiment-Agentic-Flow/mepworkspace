@@ -3,9 +3,9 @@ import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/featu
 import {
   CanvasCommand,
   COMMAND,
+  ToolStyle,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  ToolStyle,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -20,11 +20,12 @@ import {
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
@@ -38,7 +39,6 @@ import { MeasurementReportService } from '../services/measurement-report.service
 import * as AnnotationsActions from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
-import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -189,7 +189,6 @@ describe('AnnotationEffects', () => {
           drawingId: 'drawingId',
           estimateId: 'estimateId',
           estimateLineItemId: 'line-item-id',
-          measureType: 'count',
           annotations: [
             <any>{
               id: 'id',
@@ -1270,7 +1269,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: [<any>{ id: 'test' }],
       };
 
@@ -1298,7 +1296,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: [<any>{ id: 'test' }],
       };
 
@@ -1331,7 +1328,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: [<any>{ id: 'test' }],
         user: {
           id: 'def43',
@@ -1443,7 +1439,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: <any>[{ id: 'test' }],
       };
 
@@ -1471,7 +1466,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: [<any>{ id: 'test' }],
       };
 
@@ -1504,7 +1498,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: [<any>{ id: 'test' }],
         user: {
           id: 'def43',
@@ -1553,7 +1546,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: <any>[{ id: 'test' }],
       };
 
@@ -1589,7 +1581,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: [<any>{ id: 'test' }],
       };
 
@@ -1634,7 +1625,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: [<any>{ id: 'test' }],
       };
 
@@ -1671,7 +1661,6 @@ describe('AnnotationEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: <any>[{ id: 'test' }],
       };
 
