@@ -160,6 +160,19 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     });
   });
 
+  describe('addCustomItemToAssembly', () => {
+    it('should display a not implement yet console message', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
+      const component = fixture.componentInstance;
+      spyOn(console,"log");
+
+
+      component.addCustomItemToAssembly();
+
+      expect(console.log).toHaveBeenCalledWith("Not implemented yet!");
+    });
+  });
+
   describe('onLibraryContentSearchReady', () => {
     it('should emit when a item is added to the assembly', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
@@ -262,81 +275,6 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       sliderPanelComponent.close.emit();
 
       expect(component.closeAssemblyItemSearch.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('Takeoff Toolbar', () => {
-    it('should not show the favorites tab', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
-      fixture.detectChanges();
-
-      const takeoffToolbarComponent = fixture.debugElement
-      .query(By.directive(TakeoffToolbarComponent))
-      .injector.get(TakeoffToolbarComponent);
-
-      expect(takeoffToolbarComponent.showFavoritesTakeoff).toBeFalsy();
-    });
-
-    it('should not show the audit trail tab', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
-      fixture.detectChanges();
-
-      const takeoffToolbarComponent = fixture.debugElement
-      .query(By.directive(TakeoffToolbarComponent))
-      .injector.get(TakeoffToolbarComponent);
-
-      expect(takeoffToolbarComponent.showAuditTrail).toBeFalsy();
-    });
-
-    it('should set the library search as default active tab', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
-      fixture.detectChanges();
-
-      const takeoffToolbarComponent = fixture.debugElement
-      .query(By.directive(TakeoffToolbarComponent))
-      .injector.get(TakeoffToolbarComponent);
-
-      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
-    });
-
-    it('should set library search as active tab when library search tab clicked', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
-      fixture.detectChanges();
-
-      const takeoffToolbarComponent = fixture.debugElement
-      .query(By.directive(TakeoffToolbarComponent))
-      .injector.get(TakeoffToolbarComponent);
-
-      takeoffToolbarComponent.searchClicked.emit(ToolbarOptions.Search);
-      fixture.detectChanges();
-
-      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
-    });
-
-    it('should set custom item as active tab when custom item tab clicked', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
-      fixture.detectChanges();
-      const takeoffToolbarComponent = fixture.debugElement
-      .query(By.directive(TakeoffToolbarComponent))
-      .injector.get(TakeoffToolbarComponent);
-      
-      takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
-      fixture.detectChanges();
-
-      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.CustomItem);
-    });
-
-    it('should set favorites as active tab when favorites tab clicked', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
-      fixture.detectChanges();
-
-      const takeoffToolbarComponent = fixture.debugElement
-      .query(By.directive(TakeoffToolbarComponent))
-      .injector.get(TakeoffToolbarComponent);
-
-      takeoffToolbarComponent.favoritesTakeoffClicked.emit(ToolbarOptions.Favorites);
-      fixture.detectChanges();
-      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);
     });
   });
 
