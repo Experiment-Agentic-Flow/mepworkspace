@@ -1,43 +1,16 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
 import { AssemblyTakeoffItemSearchComponent } from './assembly-takeoff-item-search.component';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
-import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { of, EMPTY, Subject, throwError } from 'rxjs';
-import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-  FilterOptions,
-  RequestOptions,
-} from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
-import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { Guid } from 'guid-typescript';
+import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -57,7 +30,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         AssemblyTakeoffItemSearchComponent,
-        SliderPanelMockComponent,
+        SliderPanelTestDoubleComponent,
         MockComponent(TakeoffToolbarComponent),
         MockComponent(ContentSearchComponent),
         MockComponent(CustomItemGridComponent),
@@ -120,6 +93,52 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       component.onCloseAssemblyItemSearch();
 
       expect(component.closeAssemblyItemSearch.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Takeoff Toolbar', () => {
+    let takeoffToolbarComponent: TakeoffToolbarComponent;
+    let fixture: ComponentFixture<AssemblyTakeoffItemSearchComponent>;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
+      fixture.detectChanges();
+      takeoffToolbarComponent = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+    });
+
+    it('should not show the favorites tab', () => {
+      expect(takeoffToolbarComponent.showFavoritesTakeoff).toBeFalsy();
+    });
+
+    it('should not show the audit trail tab', () => {
+      expect(takeoffToolbarComponent.showAuditTrail).toBeFalsy();
+    });
+
+    it('should set the library search as default active tab', () => {
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
+    });
+
+    it('should set library search as active tab when library search tab clicked', () => {
+      takeoffToolbarComponent.searchClicked.emit(ToolbarOptions.Search);
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
+    });
+
+    it('should set custom item as active tab when custom item tab clicked', () => {
+      takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.CustomItem);
+    });
+
+    it('should set favorites as active tab when favorites tab clicked', () => {
+      takeoffToolbarComponent.favoritesTakeoffClicked.emit(ToolbarOptions.Favorites);
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);
     });
   });
 
