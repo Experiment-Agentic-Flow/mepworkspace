@@ -29,8 +29,7 @@
     "@nrwl/angular:application": {
       "style": "scss",
       "linter": "none",
-      "unitTestRunner": "karma",
-      "e2eTestRunner": "protractor"
+      "unitTestRunner": "karma"
     },
     "@nrwl/angular:library": {
       "linter": "none",
