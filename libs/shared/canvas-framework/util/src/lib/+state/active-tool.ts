@@ -1,5 +1,5 @@
 import { CanvasTool, ToolStyle } from '@hcworkspace/shared/canvas-framework/model';
-import Constants from '../config/constants';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 
 export default class ActiveTool {
   private static canvasTool: CanvasTool = {
@@ -42,7 +42,7 @@ export default class ActiveTool {
     detailScale: null,
     linePattern: { name: 'Solid', strokeDashArray: null },
     styleId: 'default',
-    circleStyle: Constants.CIRCLE_STYLES.circle,
+    circleStyle: CircleStyle.circle as string,
     symbolPointId: null,
     layerId: 'default',
     pointText: null,

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CANVAS_CALLBACK_NAME, CanvasTool } from '@hcworkspace/shared/canvas-framework/model';
+import { ActionType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectStyler,
   AnnotationReverter,
@@ -14,7 +14,7 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import CallbackInvoker from './callback-invoker';
-import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
+import Connection, { ObjectConnection } from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
@@ -118,7 +118,7 @@ describe('AnnotationDeleteProcessor', () => {
     });
     it('should not delete the sticky note if the active object is in editing text mode', () => {
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
-        { groupType: 'stickyNote', isEditing: true }
+        { groupType: 'stickyNote', isEditing: true },
       ]);
       annotationDeleteProcessor.deleteActiveObjects();
 
