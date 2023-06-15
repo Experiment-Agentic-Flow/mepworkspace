@@ -1,7 +1,7 @@
 import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade, setSelectedStandard } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardsComponent } from './standards.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -645,7 +645,7 @@ describe('StandardsComponent', () => {
       expect(component.selectedPressureClassItem.pressureClassId).toBe(pressureClassId);
     });
 
-    it('should set selectedShape to rectangular when a pressureClass is selected', () => {
+    it('should set selectedShape to rectangular when a pressureClass is selected and override is false', () => {
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassItem = undefined;
       component.standardsDataSource = [
@@ -661,6 +661,24 @@ describe('StandardsComponent', () => {
       component.setSelectedPressureClass(pressureClassId);
 
       expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
+    });
+
+    it('should not set selectedShape to rectangular when a pressureClass is selected and override is true', () => {
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassItem = undefined;
+      component.standardsDataSource = [
+        {
+          standardId: 'standardId',
+          pressureClasses: [
+            { pressureClassId }
+          ]
+        }
+      ] as Standard[];
+      component.pressureClasses = { selectedShape: Shape.Round } as any;
+
+      component.setSelectedPressureClass(pressureClassId, true);
+
+      expect(component.pressureClasses.selectedShape).toBe(Shape.Round);
     });
 
     it('should set selectedPressureClassItem when selectedPressureClassItem.pressureClassId has a different value than the passed in pressureClassId', () => {
@@ -1049,6 +1067,86 @@ describe('StandardsComponent', () => {
       expect(component.breadcrumbs.length).toEqual(4);
     });
   });
+
+  describe('tooltips', () => {
+    let translocoService: TranslocoService;
+    beforeEach(() => {
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+  describe('getDeleteItemTooltip', () => {
+    it('should set the delete tooltipText$ to deleteDisabledTooltip if the delete button is disabled', () => {
+      spyOn(translocoService, 'translate');
+      component.isDeleteDisabled$.next(true);
+
+      component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
+    });
+
+    it('should set the delete tooltipText$ to deletePressureTooltip if a pressure is selected', () => {
+      spyOn(translocoService, 'translate');
+      component.isPressureClassSelected$.next(true);
+      component.isDeleteDisabled$.next(false);
+
+      component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
+    });
+
+    it('should set the delete tooltipText$ to deleteStandardTooltip if a standard is selected', () => {
+      spyOn(translocoService, 'translate');
+      component.isPressureClassSelected$.next(false);
+      component.isDeleteDisabled$.next(false);
+
+      component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
+    });
+  });
+
+  describe('getEditItemTooltip', () => {
+    it('should set the edit tooltipText$ to editDisabledTooltip if the edit button is disabled', () => {
+      spyOn(translocoService, 'translate');
+      component.isEditDisabled$.next(true);
+
+      component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editDisabledTooltip');
+    });
+
+    it('should set the edit tooltipText$ to editPressureTooltip if a pressure is selected', () => {
+      spyOn(translocoService, 'translate');
+      component.isPressureClassSelected$.next(true);
+      component.isEditDisabled$.next(false);
+
+      component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editPressureTooltip');
+    });
+
+    it('should set the edit tooltipText$ to editStandardTooltip if a standard is selected', () => {
+      spyOn(translocoService, 'translate');
+      component.isPressureClassSelected$.next(false);
+      component.isEditDisabled$.next(false);
+
+      component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editStandardTooltip');
+    });
+  });
+
+  describe('getAddItemTooltip', () => {
+    it('should set the add tooltipText$ to addTooltip', () => {
+      spyOn(translocoService, 'translate');   
+
+      component.ngOnInit();
+      component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.addTooltip');
+    });
+  });
+});
 
   describe('ngOnDestroy', () => {
     it('should call hvacStandardsFacade.setSelectedStandard with undefined', () => {

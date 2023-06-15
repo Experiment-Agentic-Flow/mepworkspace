@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { PriceFileProcessingActionsCellTemplateComponent } from './price-file-processing-actions-cell-template.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 
 describe('PriceFileProcessingActionsCellTemplateComponent', () => {
@@ -25,8 +25,8 @@ describe('PriceFileProcessingActionsCellTemplateComponent', () => {
   };
 
   const toastServiceStub = MockService(MepToastService, {
-    success: () => { },
-    error: () => { },
+    success: () => {},
+    error: () => {},
   });
 
   beforeEach(async () => {
@@ -49,12 +49,12 @@ describe('PriceFileProcessingActionsCellTemplateComponent', () => {
   const columnMockData = [
     {
       value: 0,
-      isNotification: true
+      isNotification: true,
     },
     {
       value: 0,
-      isNotification: false
-    }
+      isNotification: false,
+    },
   ];
   describe('onNotificationClick', () => {
     columnMockData.forEach((testData) => {

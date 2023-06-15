@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { combineLatest, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
@@ -63,13 +63,13 @@ describe('ActiveCanvasService', () => {
   });
 
   describe('setActiveTool()', () => {
-    ['', '__TEST__'].forEach((value) => {
+    [{ name: ''} as CanvasTool, { name: '__TEST__'}].forEach((value) => {
       it(`should set the active tool to ${value}`, () => {
-        spyOn(activeCanvasService.activeToolName$, 'next');
+        spyOn(activeCanvasService.activeTool$, 'next');
 
         activeCanvasService.setActiveTool(value);
 
-        expect(activeCanvasService.activeToolName$.next).toHaveBeenCalledWith(value);
+        expect(activeCanvasService.activeTool$.next).toHaveBeenCalledWith(value);
       });
     });
   });

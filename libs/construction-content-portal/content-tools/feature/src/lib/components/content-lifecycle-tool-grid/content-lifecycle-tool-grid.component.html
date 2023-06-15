@@ -1,5 +1,7 @@
-<div class="content-lifecycle-tool" *transloco="let t; read: translationBaseSelector">
-  <div class="row content-lifecycle-tool-header">
+<div class="content-lifecycle-tool-container" *transloco="let t; read: translationBaseSelector">
+  <div class="content-lifecycle-tool-border">
+    <div class="content-lifecycle-tool">
+      <div class="row content-lifecycle-tool-header">
     <div class="col-xl-8 content-lifecycle-tool-header-text">
       {{t('contentLifeycleTool')}}
     </div>
@@ -21,9 +23,9 @@
       >
     </dx-button>
     </div>
-  </div>
-
-  <dx-tree-list
+      </div>
+    
+      <dx-tree-list
     id="contentLifeCycleGrid"
     [dataSource]="contentLifecycleDataSource"
     itemsExpr="childItems"
@@ -121,5 +123,7 @@
 
     </div>
 
-  </dx-tree-list>
+      </dx-tree-list>
+    </div>
+  </div>
 </div>

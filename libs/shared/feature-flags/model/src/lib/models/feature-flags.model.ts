@@ -149,6 +149,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
+  LiveCount_Models:boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -229,4 +230,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ImproveFinalPricing: false,
   TruEst_OverlaySettings: false,
   TruEst_DEV_WorkbenchDrilldowns: false,
+  LiveCount_Models:false
 };

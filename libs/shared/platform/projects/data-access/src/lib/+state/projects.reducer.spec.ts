@@ -87,6 +87,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(
         {
           ...initialState,
+          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
           filesAndFolders: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
             { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -233,6 +234,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(
         {
           ...initialState,
+          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
           filesAndFolders: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
             { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -294,6 +296,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(
         {
           ...initialState,
+          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
           filesAndFolders: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
             { id: 'file1-id', nm: 'file1', tp: 'FILE' },
