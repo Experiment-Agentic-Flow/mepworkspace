@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { LegacyAnnotation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { Vector } from '@hcworkspace/takeoff/graphical/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Vector } from '@hcworkspace/takeoff/graphical/model';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
   constructor(private translocoService: TranslocoService) {}
 
-  getAnnotationDetails(connectorPoint: Annotation, annotationGroup: AnnotationGroup) {
-    const annotationLines: Annotation[] = [];
+  getAnnotationDetails(connectorPoint: LegacyAnnotation, annotationGroup: LegacyAnnotationGroup) {
+    const annotationLines: LegacyAnnotation[] = [];
     let jsonNode = null;
     let bendAngle = null;
     connectorPoint.connectionIds.forEach((connectionId) => {
@@ -103,7 +103,7 @@ export class AutomaticFittingsSolverService {
     };
   }
 
-  getConnectorPoints(annotationGroup: AnnotationGroup): Annotation[] {
+  getConnectorPoints(annotationGroup: LegacyAnnotationGroup): LegacyAnnotation[] {
     if (annotationGroup?.annotations == null || annotationGroup.annotations.length === 0) {
       return [];
     }

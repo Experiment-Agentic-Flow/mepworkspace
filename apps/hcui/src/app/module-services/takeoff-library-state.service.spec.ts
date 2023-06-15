@@ -3,13 +3,13 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 import { TakeoffLibraryStateService } from './takeoff-library-state.service';
 
 describe('TakeoffLibraryStateService', () => {
   beforeEach(() => {
-    const configFactory = MockService(LibraryTakeoffSearchConfigFactory, { getSearchConfigs: () => of() });
+    const configFactory = MockService(LibraryTakeoffSearchConfigFactory, { getSearchConfigs: () => EMPTY });
     const estimatesFacade = MockService(EstimatesFacade,{
       currency$: of(Currency.GBP)
     });

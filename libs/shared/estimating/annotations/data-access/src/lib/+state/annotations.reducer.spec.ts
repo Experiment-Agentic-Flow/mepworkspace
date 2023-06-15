@@ -4,9 +4,12 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationWith,
   CrudOperation,
   DescriptionByTakeoffIds,
+  LegacyAnnotationGroup,
   MeasurementReportRequest,
+  TakeoffAnnotation,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
@@ -31,7 +34,7 @@ describe('Annotations Reducer', () => {
 
   describe('createAnnotationGroup', () => {
     it('should create a new annotation group in the state', () => {
-      const mockNewAnnotationGroup: AnnotationGroup = {
+      const mockNewAnnotationGroup: AnnotationsState['currentAnnotation'] = {
         id: '111',
         annotations: [],
         drawingId: '222',
@@ -52,7 +55,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should set a newly created id if the action group does not have one set', () => {
-      const mockNewAnnotationGroup: AnnotationGroup = {
+      const mockNewAnnotationGroup: AnnotationsState['currentAnnotation'] = {
         id: '',
         annotations: [],
         drawingId: '222',
@@ -190,7 +193,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
-          measureType: 'count',
         },
       ];
 
@@ -209,7 +211,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: '999',
-        measureType: 'count',
       };
 
       const action = annotationsActions.saveAnnotationGroupSuccess(groupToSave);
@@ -225,7 +226,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: '999',
-        measureType: 'count',
       };
 
       const action = annotationsActions.saveAnnotationGroupSuccess(groupToSave);
@@ -323,7 +323,7 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
-      expect(result.annotationGroups).toEqual(expected);
+      expect(result.annotationGroups).toEqual(expected as AnnotationGroup[]);
     });
 
     it('should update annotationsSaved', () => {
@@ -377,7 +377,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            measureType: 'count',
           },
           {
             id: '156',
@@ -385,11 +384,10 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            measureType: 'count',
           },
         ],
         isAnnotationGroupDeleted: false,
-      };
+      } as AnnotationsState;
 
       const action = annotationsActions.deleteAnnotationGroupByEstimateLineItemIdSuccess('123456');
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -401,7 +399,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
-          measureType: 'count',
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -466,7 +463,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            measureType: 'count',
           },
           {
             id: '156',
@@ -474,11 +470,10 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            measureType: 'count',
           },
         ],
         isAnnotationGroupDeleted: false,
-      };
+      } as AnnotationsState;
 
       const action = annotationsActions.deleteAnnotationGroupByIdSuccess('111');
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -490,7 +485,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '123456',
-          measureType: 'count',
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -508,7 +502,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            measureType: 'count',
           },
           {
             id: '156',
@@ -516,7 +509,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            measureType: 'count',
           },
         ],
         isAnnotationGroupDeleted: false,
@@ -533,7 +525,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '123456',
-          measureType: 'count',
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -552,7 +543,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup);
@@ -575,7 +565,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const state = <any>{
@@ -674,7 +663,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -704,7 +692,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const state = {
@@ -723,9 +710,10 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
-      expect(found.annotations[2].multiDrawingLink.allCounts.length).toEqual(2);
-      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(
-        mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
+      const contPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(contPoint.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(contPoint.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
       );
     });
 
@@ -752,7 +740,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: 'estimateLineId',
-        measureType: null,
       };
 
       const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -776,7 +763,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: 'estimateLineId',
-        measureType: null,
       };
 
       const state = <any>{
@@ -795,7 +781,8 @@ describe('Annotations Reducer', () => {
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
       expect(found.estimateLineItemId).toEqual('estimateLineId');
-      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(undefined);
+      const contPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(contPoint.multiDrawingLink.allCounts).toEqual(undefined);
     });
 
     it('should update estimate line item and takeoff for groups in the same multipage ', () => {
@@ -823,7 +810,6 @@ describe('Annotations Reducer', () => {
         ],
         drawingId: '222',
         estimateId: '333',
-        measureType: null,
       };
 
       const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -853,7 +839,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const state = <any>{
@@ -868,7 +853,7 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       const found = result.annotationGroups.find((a) => a.id === 'g2');
       expect(found.estimateLineItemId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
-      found.annotations.forEach((annotation) => {
+      found.annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
       });
     });
@@ -1153,12 +1138,12 @@ describe('Annotations Reducer', () => {
         annotationsActions.saveAnnotationGroupsSuccess([
           {
             actionType: ActionType.linkedViewDelete,
-            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
+            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as LegacyAnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
             actionType: ActionType.linkedViewDelete,
-            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
+            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as LegacyAnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
         ])
@@ -1184,12 +1169,12 @@ describe('Annotations Reducer', () => {
         annotationsActions.saveAnnotationGroupsSuccess([
           {
             actionType: ActionType.linkedViewDelete,
-            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
+            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as LegacyAnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
             actionType: ActionType.linkedViewDelete,
-            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
+            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as LegacyAnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
         ])
@@ -1680,9 +1665,9 @@ describe('Annotations Reducer', () => {
 
   describe('updateAnnotationGroupSuccess', () => {
     it('should replace an existing annotation group in annotationGroups', () => {
-      const mockNewAnnotationGroup: AnnotationGroup = {
+      const mockNewAnnotationGroup = {
         id: 'g1',
-        annotations: <any>[
+        annotations: [
           { id: 'a1', type: 'line', groupType: 'arrow', groupId: 'g1' },
           { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1', height: 4242 },
           { id: 'a3', type: 'circle', groupType: 'arrow', groupId: 'g1' },
@@ -1690,8 +1675,7 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
-      };
+      } as AnnotationGroup;
 
       const state = <any>{
         ...initialState,
@@ -1753,7 +1737,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -1783,7 +1766,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const state = <any>{
@@ -1801,9 +1783,10 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
-      expect(found.annotations[2].multiDrawingLink.allCounts.length).toEqual(2);
-      expect(found.annotations[2].multiDrawingLink.allCounts).toEqual(
-        mockNewAnnotationGroup2.annotations[0].multiDrawingLink.allCounts
+      const contPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(contPoint.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(contPoint.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
       );
     });
 
@@ -1832,7 +1815,6 @@ describe('Annotations Reducer', () => {
         ],
         drawingId: '222',
         estimateId: '333',
-        measureType: null,
       };
 
       const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -1862,7 +1844,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const state = <any>{
@@ -1876,7 +1857,7 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       const found = result.annotationGroups.find((a) => a.id === 'g2');
       expect(found.estimateLineItemId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
-      found.annotations.forEach((annotation) => {
+      found.annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
       });
     });
@@ -1890,7 +1871,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const mockedLinkedViewPartner: AnnotationGroup = {
@@ -1909,7 +1889,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const state = <any>{
@@ -1952,7 +1931,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const mockedLinkedViewPartner: AnnotationGroup = {
@@ -1971,7 +1949,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        measureType: null,
       };
 
       const state = <any>{
@@ -2401,7 +2378,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
-      result.annotationGroups[1].annotations.forEach((annotation) => {
+      result.annotationGroups[1].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
@@ -2425,11 +2402,11 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
-      result.annotationGroups[1].annotations.forEach((annotation) => {
+      result.annotationGroups[1].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
       expect(result.annotationGroups[2].estimateLineItemId).toEqual(null);
-      result.annotationGroups[2].annotations.forEach((annotation) => {
+      result.annotationGroups[2].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
     });
@@ -2449,11 +2426,11 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
-      result.annotationGroups[1].annotations.forEach((annotation) => {
+      result.annotationGroups[1].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
       expect(result.annotationGroups[2].estimateLineItemId).toEqual(null);
-      result.annotationGroups[2].annotations.forEach((annotation) => {
+      result.annotationGroups[2].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
     });
@@ -2557,7 +2534,6 @@ describe('Annotations Reducer', () => {
       drawingId: '222',
       estimateId: '333',
       estimateLineItemId: '999',
-      measureType: 'count',
     };
     const currentState = {
       annotationGroups: [
@@ -2646,7 +2622,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            measureType: 'count',
           },
           {
             id: deletedAnnotationGroupId,
@@ -2654,11 +2629,10 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            measureType: 'count',
           },
         ],
         selectedAnnotationGroupId: deletedAnnotationGroupId,
-      };
+      } as AnnotationsState;
 
       const action = annotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId);
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -2670,7 +2644,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
-          measureType: 'count',
         },
       ]);
       expect(result.selectedAnnotationGroupId).toEqual(null);
@@ -2727,7 +2700,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
-      result.annotationGroups[1].annotations.forEach((annotation) => {
+      result.annotationGroups[1].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
@@ -2751,11 +2724,11 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
-      result.annotationGroups[1].annotations.forEach((annotation) => {
+      result.annotationGroups[1].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
       expect(result.annotationGroups[2].estimateLineItemId).toEqual(null);
-      result.annotationGroups[2].annotations.forEach((annotation) => {
+      result.annotationGroups[2].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
     });
@@ -2775,11 +2748,11 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
-      result.annotationGroups[1].annotations.forEach((annotation) => {
+      result.annotationGroups[1].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
       expect(result.annotationGroups[2].estimateLineItemId).toEqual(null);
-      result.annotationGroups[2].annotations.forEach((annotation) => {
+      result.annotationGroups[2].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
     });
@@ -2791,48 +2764,40 @@ describe('Annotations Reducer', () => {
         annotationGroups: [
           {
             id: '111',
-            annotations: [
-              { takeoffId: undefined },
-              { takeoffId: '999' },
-            ],
+            annotations: [{ takeoffId: undefined }, { takeoffId: '999' }],
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: 'count',
           },
           {
             id: '222',
-            annotations: [
-              { takeoffId: '123456' },
-              { takeoffId: '999' },
-            ],
+            annotations: [{ takeoffId: '123456' }, { takeoffId: '999' }],
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            measureType: 'count',
           },
-        ]
+        ],
       } as AnnotationsState;
 
       const linkedAnnotationGroup = {
         id: '111',
         estimateLineItemId: '999',
-        annotations: [
-          { takeoffId: '999' },
-          { takeoffId: '999' },
-        ],
+        annotations: [{ takeoffId: '999' }, { takeoffId: '999' }],
       };
 
-      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup.estimateLineItemId, linkedAnnotationGroup.id);
+      const action = annotationsActions.linkAnnotationSuccess(
+        linkedAnnotationGroup.estimateLineItemId,
+        linkedAnnotationGroup.id
+      );
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.annotationGroups[0].estimateLineItemId).toEqual(linkedAnnotationGroup.estimateLineItemId);
-      result.annotationGroups[0].annotations.forEach((annotation) => {
+      result.annotationGroups[0].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
       });
       expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
-      expect(result.annotationGroups[1].annotations[0].takeoffId).toEqual('123456');
-      expect(result.annotationGroups[1].annotations[1].takeoffId).toEqual('999');
+      expect((result.annotationGroups[1].annotations[0] as TakeoffAnnotation).takeoffId).toEqual('123456');
+      expect((result.annotationGroups[1].annotations[1] as TakeoffAnnotation).takeoffId).toEqual('999');
     });
   });
 

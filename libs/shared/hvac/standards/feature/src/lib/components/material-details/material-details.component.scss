@@ -20,6 +20,11 @@
     & .dx-datagrid-text-content {
       background-color: $col_neutral_gray_light; // Without this there is a white edge around the text in the table header
     }
+
+    // we have to use !important here because devExtreme is writing 'text-align: right' directly into the HTML style
+    & .dx-template-wrapper {
+      text-align: left !important;
+    }
   }
 
   .dx-datagrid .dx-datagrid-rowsview {

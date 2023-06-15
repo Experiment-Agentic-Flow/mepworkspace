@@ -19,7 +19,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     NgSelectModule,
-    SharedLegacyUiModule
+    SharedLegacyUiModule,
   ],
   declarations: [ItemDescriptionComponent, ItemCatalogNumberComponent, ItemSizeComponent,ItemTypeComponent ],
   providers: [
