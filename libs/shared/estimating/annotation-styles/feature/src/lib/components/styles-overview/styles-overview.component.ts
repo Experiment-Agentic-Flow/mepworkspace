@@ -7,7 +7,6 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
@@ -24,7 +23,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
-  isIndustrySelectionEnabled$: Observable<boolean>;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
@@ -36,14 +34,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   activeTab: StyleLevel;
   tabs: any[];
 
-  private isIndustrySelectionEnabled: boolean;
-
   constructor(
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
     private dialogService: MepDialogService,
-    private stateService: StateService
   ) {
     this.stylesFacade.clearSelectedStyle();
     this.stylesFacade.toggleCreateStyleDialog(false);
@@ -55,16 +50,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
-    this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
-
-    this.isIndustrySelectionEnabled$
-      .pipe(take(1))
-      .subscribe((isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled));
 
     this.stylesFacade.jobStyles$
       .pipe(take(1))
       .subscribe((styles) =>
-        this.setupStyleTabs(styles.length > 0 && this.isIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company)
+        this.setupStyleTabs(styles.length > 0 ? StyleLevel.Job : StyleLevel.Company)
       );
 
     this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
@@ -92,7 +82,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       width: 240,
       placeholder: this.translocoService.translate('stylesFeature.stylesList.search'),
     };
-    this.removeIndustriesGridColumn();
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
@@ -187,9 +176,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   deleteStyle() {
-    const deleteCompanyStyleDescription = this.isIndustrySelectionEnabled
-      ? `${scopeName}.style.deleteCompanyStyleDescription`
-      : `${scopeName}.style.deleteGeneralStyleDescription`;
+    const deleteCompanyStyleDescription = `${scopeName}.style.deleteCompanyStyleDescription`;
     const deleteJobStyleDescription = `${scopeName}.style.deleteJobStyleDescription`;
     const deleteStyleDescription =
       this.activeTab === StyleLevel.Job ? deleteJobStyleDescription : deleteCompanyStyleDescription;
@@ -209,16 +196,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid?.instance?.deselectAll();
       }
     });
-  }
-
-  private removeIndustriesGridColumn() {
-    this.stateService.isIndustrySelectionEnabled$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((isIndustrySelectionEnabled) => {
-        if (!isIndustrySelectionEnabled) {
-          this.gridOptions.columns = this.gridOptions.columns.filter((column) => column.dataField !== 'industries');
-        }
-      });
   }
 
   private setupStyleTabs(styleLevel: StyleLevel) {
