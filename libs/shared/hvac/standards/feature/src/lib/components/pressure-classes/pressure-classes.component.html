@@ -5,6 +5,7 @@
   <ng-select
     [clearable]="false"
     [searchable]="false"
+    [disabled]="isSelectShapeDisabled"
     bindLabel="name"
     bindValue="shape"
     name="selectShape"
@@ -22,10 +23,14 @@
     id="dimensionsRectangular"
     [shape]="shapes[0]"
     *ngIf="selectedShape === shapes[0]"
+    (openPanelEvent)="onPanelOpened()"
+    (closePanelEvent)="onPanelClosed()"
   ></mep-hvac-standards-dimensions>
   <mep-hvac-standards-dimensions
     id="dimensionsRound"
     [shape]="shapes[1]"
     *ngIf="selectedShape === shapes[1]"
+    (openPanelEvent)="onPanelOpened()"
+    (closePanelEvent)="onPanelClosed()"
   ></mep-hvac-standards-dimensions>
 </div>
