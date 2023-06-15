@@ -60,6 +60,8 @@ describe('TakeoffContainerComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.bottomPanelSplitSize).toBe(50);
+    expect(component.defaultBottomPanelSplit).toBe(10);
+    expect(component.defaultCanvasSplit).toBe(100);
   });
 
   it('should store the size of the bottom panel in local storage when dragging the slider', () => {
