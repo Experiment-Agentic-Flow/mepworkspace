@@ -43,7 +43,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private CustomItemsData _lengthCustomItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[9];
     private CustomItemsData _lengthCustomItem04 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[10];
     private CustomItemsData _lengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[5];
-    private CustomItemsData _lengthItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[12];
+    private CustomItemsData _lengthItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[14];
     private CustomItemsData _lengthItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[10];
     private CustomItemsData _lengthTradeServiceItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[1];
     private CustomItemsData _lengthTradeServiceItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[2];
