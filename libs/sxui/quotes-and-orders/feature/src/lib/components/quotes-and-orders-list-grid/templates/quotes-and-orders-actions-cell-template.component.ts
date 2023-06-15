@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ActionItem } from '@hcworkspace/sxui/quotes-and-orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -28,7 +28,9 @@ import { TranslocoService } from '@ngneat/transloco';
             <div class="item-icon">
               <img id="quotesAndOrdersActionItemIcon" [src]="item.icon" [attr.data-test-field]="'actionItemIcon'" />
             </div>
-            <div id="quotesAndOrdersActionItemName" class="item-name" [attr.data-test-field]="'actionItemName'" >{{ item.name }}</div>
+            <div id="quotesAndOrdersActionItemName" class="item-name" [attr.data-test-field]="'actionItemName'">
+              {{ item.name }}
+            </div>
           </div>
         </div>
       </dx-drop-down-button>

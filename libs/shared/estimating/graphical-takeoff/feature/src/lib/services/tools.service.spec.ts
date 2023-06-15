@@ -1,11 +1,9 @@
 import { inject, TestBed } from '@angular/core/testing';
-import {
-  CANVAS_OBJECT_GROUP_TYPE
-} from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
 import { ToolsService } from './tools.service';
@@ -23,11 +21,11 @@ describe('ToolsService', () => {
       enableAutoCountTool$: of(true),
       enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
-      canvasSettings$: of(),
+      canvasSettings$: EMPTY,
       enableLegend$: of(false),
-      enableDebugTool$: of(),
-      selectedDrawing$: of(),
-      featureMeasurementSummary$: of(),
+      enableDebugTool$: EMPTY,
+      selectedDrawing$: EMPTY,
+      featureMeasurementSummary$: EMPTY,
     });
 
     translocoService = {
@@ -135,7 +133,7 @@ describe('ToolsService', () => {
         toolsProvider.pointGroup,
         toolsProvider.connectedLine,
         toolsProvider.autoCount,
-        toolsProvider.automateTakeoff
+        toolsProvider.automateTakeoff,
       ]);
     });
 
@@ -391,11 +389,10 @@ describe('ToolsService', () => {
   });
 
   describe('getDrawingTools()', () => {
-    it('should include drawing compare tool', () => {      
+    it('should include drawing compare tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.drawingCompare);
     });
-
 
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();

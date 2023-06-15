@@ -31,6 +31,10 @@ describe('MenuJobsConfig', () => {
       return <Menu>{ id: 'menuDrawings', link: '/drawings' };
     },
 
+    models() {
+      return <Menu>{ id: 'menuModels', link: '/models' };
+    },
+
     graphicalTakeoff() {
       return <Menu>{ id: 'menuGraphicalTakeoff', link: '/graphical-takeoff' };
     },
@@ -90,16 +94,17 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuJobs');
-    expect(emissions[0].menuTop[3].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[4].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
+    expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[6].id).toEqual('menuGraphicalTakeoff');
   });
 
-  it('should include Document Manager, Drawings and GraphicalTakeoff when is not standalone browser app (has id token) and organize drawings are enabled', () => {
+  it('should include Document Manager, Drawings and GraphicalTakeoff when is not standalone browser app (has id token) and projects are enabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.hasIdToken$ = of(false);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ TruEst_LC_OrganizeDrawings: true } as FeatureToggleData);
+    licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
     const subject = TestBed.inject(MenuJobsConfig);
 
     const emissions = [];
@@ -113,7 +118,6 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[3].id).toEqual('menuGraphicalTakeoff');
   });
-
   it('should include Job, Drawings and GraphicalTakeoff when is standalone browser app (has id token) and projects are not enabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.hasIdToken$ = of(true);
@@ -150,5 +154,42 @@ describe('MenuJobsConfig', () => {
     expect(emissions.find((item) => item.isSeparator)).toBeFalsy();
     expect(emissions[0].menuTop[0].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[1].id).toEqual('menuGraphicalTakeoff');
+  });
+
+  it('should include Models when Livecount_Models Feature flag enabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of({ LiveCount_Models: true } as FeatureToggleData);
+    const subject = TestBed.inject(MenuJobsConfig);
+
+    const emissions = [];
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
+    expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
+    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[3].id).toEqual('menuModels');
+    expect(emissions[0].menuTop[4].id).toEqual('menuGraphicalTakeoff');
+  });
+  
+  it('should not include Models when Livecount_Models Feature flag disabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of({ LiveCount_Models: false } as FeatureToggleData);
+    const subject = TestBed.inject(MenuJobsConfig);
+
+    const emissions = [];
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
+    expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
+    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[3].id).toEqual('menuGraphicalTakeoff');
   });
 });

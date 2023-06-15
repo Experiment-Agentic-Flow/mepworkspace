@@ -86,13 +86,13 @@ describe('StylesOverviewComponent', () => {
     const dialogServiceStub = MockService(MepDialogService);
 
     const stylesFacadeStub = MockService(StylesFacade, {
-      companyStyles$: of(),
+      companyStyles$: EMPTY,
       jobStyles$: of([]),
-      isStylesLoaded$: of(),
-      isPopupVisible$: of(),
+      isStylesLoaded$: EMPTY,
+      isPopupVisible$: EMPTY,
       toggleCreateStyleDialog() {},
-      isStyleSaving$: of(),
-      menuItemDisabled$: of(),
+      isStyleSaving$: EMPTY,
+      menuItemDisabled$: EMPTY,
       toggleCreateStyleForLayerDialog: () => {},
     });
 
@@ -701,5 +701,17 @@ describe('StylesOverviewComponent', () => {
       const grid = fixture.debugElement.query(By.css(`#jobStylesGrid`)).injector.get(MEPGridComponent);
       expect(grid).toBeTruthy();
     });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should destroy the component and cancel the "create style" popup',()=>{
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
+      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+
+      component.ngOnDestroy();
+
+      expect(component.alive).toEqual(false);
+      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+    })
   });
 });
