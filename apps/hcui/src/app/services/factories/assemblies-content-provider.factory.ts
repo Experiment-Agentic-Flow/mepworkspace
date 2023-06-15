@@ -9,6 +9,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -21,27 +22,31 @@ export class AssembliesContentProviderFactory {
     private appSettingsFacade: ApplicationSettingsFacade,
     private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
     private discoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
-    private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider
+    private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider,
+    private assembliesFacade: AssembliesFacade
   ) {
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureTopazDiscoveryUK$,
       this.appSettingsFacade.selectedIndustries$,
+      this.assembliesFacade.selectedIndustry$
     ]).pipe(
       take(1),
-      map(([isUKLicense, isTopazDiscoveryUKEnabled, industries]: [boolean, boolean, DiscriminatorIndustry[]]) => {
+      map(([isUKLicense, isTopazDiscoveryUKEnabled, industries, selectedIndustry]: [boolean, boolean, DiscriminatorIndustry[], DiscriminatorIndustry]) => {
         const contentProviders: ContentProvider[] = [];
         if (isUKLicense) {
           if (isTopazDiscoveryUKEnabled) {
-            if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical)) {
+            if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical) && selectedIndustry === DiscriminatorIndustry.Electrical) {
               contentProviders.push(this.discoveryUKElectricalProvider);
             }
-            if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical)) {
+            if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical && selectedIndustry === DiscriminatorIndustry.Mechanical)) {
               contentProviders.push(this.discoveryUKMechanicalProvider);
             }
           }
         } else {
-          contentProviders.push(this.discoveryNAElectricalProvider);
+          if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical) && selectedIndustry === DiscriminatorIndustry.Electrical){
+            contentProviders.push(this.discoveryNAElectricalProvider);
+          }
         }
 
         return contentProviders;

@@ -40,6 +40,7 @@ export class AssembliesFacade {
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
     assembliesQuery.getSplitterConfigurationForAssemblyBuilder
   );
+  selectedIndustry$ = this.store.select(assembliesQuery.getSelectedIndustry);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
