@@ -7,12 +7,13 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 import { ManageProjectComponent } from './manage-project.component';
+import { MatTabsModule } from '@angular/material/tabs';
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -31,7 +32,7 @@ describe('ManageProjectComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, MockModule(MatTabsModule),],
       declarations: [ManageProjectComponent, MockDirective(SpinnerDirective), MockComponent(EmailInputComponent)],
       providers: [
         {

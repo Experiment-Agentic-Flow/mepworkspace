@@ -205,7 +205,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   }
 
   private addressIsEmpty(civicAddress: CivicAddress): boolean {
-    let isEmpty: boolean;
+    let isEmpty = true;
     if(civicAddress) {
       isEmpty = this.allPropertiesAreNullOrEmpty(civicAddress);
     }
