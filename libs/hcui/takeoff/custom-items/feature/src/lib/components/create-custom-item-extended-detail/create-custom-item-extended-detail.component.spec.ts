@@ -139,8 +139,9 @@ describe('CreateCustomItemExtendedDetailComponent', () => {
     const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
     const takeoffSubject = new Subject<any>();
     sharedTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+    initComponent();
+    
     fixture.destroy();
-
     expect(takeoffSubject.observers.length).toEqual(0);
   });
 });
