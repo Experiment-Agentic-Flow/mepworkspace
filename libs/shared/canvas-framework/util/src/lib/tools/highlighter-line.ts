@@ -1,3 +1,4 @@
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -178,7 +179,7 @@ export default class HighlighterLineTool extends AnnotationTool {
       lockScalingX: false,
       lockScalingY: false,
       ordinal: 0,
-      circleStyle: Constants.CIRCLE_STYLES.circle,
+      circleStyle: CircleStyle.circle,
       strokeDashArray: null,
       detailScaleMultiplier: null,
     };
