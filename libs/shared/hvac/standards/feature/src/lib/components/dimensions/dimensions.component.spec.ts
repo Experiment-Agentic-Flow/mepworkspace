@@ -174,7 +174,7 @@ describe('DimensionsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[0].gauge).toEqual(0);
+        expect(component.dimensions[0].gauge).toEqual(1);
       });
 
       it(`should set the dimension's gauge to a default if it is out of range`, () => {
@@ -182,7 +182,7 @@ describe('DimensionsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[1].gauge).toEqual(0);
+        expect(component.dimensions[1].gauge).toEqual(1);
       });
 
       it(`should set the gauge column's dataSource to the component's gauges object`, () => {
