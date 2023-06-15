@@ -13,7 +13,7 @@
     "signOut": "Se déconnecter",
     "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
     "signOutCancel": "Annuler",
-    "manageMyTrimbleAccount": "[Manage MyTrimble Account]",
+    "manageAccount": "[Manage Account]",
     "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",

@@ -58,6 +58,46 @@ describe('IntegrationSettingsComponent', () => {
       },
       expected: {
         pricingIntegrationStatusText: 'settings.settings.inProgress',
+        stockQuantityIntegrationStatusText: 'settings.settings.inProgress',
+        quotesIntegrationStatusText: 'settings.settings.inProgress',
+        ordersIntegrationStatusText: 'settings.settings.disabled',
+        isProcurementFieldsDisabled: false,
+      },
+    },
+    {
+      sxIndustries: {
+        electrical: false,
+        plumbing: false,
+        hvac: true,
+      },
+      directPricing: {
+        value: true,
+        previousValue: false,
+      },
+      pricingStockQuantity: {
+        directConnectPricing: true,
+        stockQuantity: true,
+        erpSystemUrl: null,
+        username: null,
+        password: null,
+        accountNumber: null,
+      },
+      procurement: {
+        quotes: false,
+        orders: true,
+        isaQualifiers: null,
+        gsApplicationCode: null,
+        interchangedQualifier: null,
+        interchangeId: null,
+        username: null,
+        password: null,
+        accountNumber: null,
+      },
+      expected: {
+        pricingIntegrationStatusText: 'settings.settings.inProgress',
+        stockQuantityIntegrationStatusText: 'settings.settings.inProgress',
+        quotesIntegrationStatusText: 'settings.settings.disabled',
+        ordersIntegrationStatusText: 'settings.settings.inProgress',
         isProcurementFieldsDisabled: false,
       },
     },
@@ -92,6 +132,9 @@ describe('IntegrationSettingsComponent', () => {
       },
       expected: {
         pricingIntegrationStatusText: 'settings.settings.disabled',
+        stockQuantityIntegrationStatusText: 'settings.settings.disabled',
+        quotesIntegrationStatusText: 'settings.settings.disabled',
+        ordersIntegrationStatusText: 'settings.settings.disabled',
         isProcurementFieldsDisabled: true,
       },
     },
@@ -161,6 +204,9 @@ describe('IntegrationSettingsComponent', () => {
         component.procurementControl.setValue(testData.procurement);
         expect(setupIntegrationSettingsFormSpy).toHaveBeenCalled();
         expect(component.pricingIntegrationStatusText).toEqual(testData.expected.pricingIntegrationStatusText);
+        expect(component.stockQuantityIntegrationStatusText).toEqual(testData.expected.stockQuantityIntegrationStatusText);
+        expect(component.quotesIntegrationStatusText).toEqual(testData.expected.quotesIntegrationStatusText);
+        expect(component.ordersIntegrationStatusText).toEqual(testData.expected.ordersIntegrationStatusText);
         expect(component.isProcurementFieldsDisabled).toEqual(testData.expected.isProcurementFieldsDisabled);
       });
     });
@@ -187,19 +233,15 @@ describe('IntegrationSettingsComponent', () => {
     expect(onOrderingCancelSpy).toHaveBeenCalled();
   });
 
-  it('should call onStockQuantityToggleChanged method', () => {
-    createComponent();
-    const onStockQuantityToggleChangedSpy = spyOn(component, 'onStockQuantityToggleChanged').and.callThrough();
-    component.onStockQuantityToggleChanged(eventMockData1);
-    expect(onStockQuantityToggleChangedSpy).toHaveBeenCalled();
-  });
-
-  it('should call onQuotesToggleChanged method', () => {
-    createComponent();
-    const onQuotesToggleChangedSpy = spyOn(component, 'onQuotesToggleChanged').and.callThrough();
-    component.onQuotesToggleChanged(eventMockData1);
-    expect(onQuotesToggleChangedSpy).toHaveBeenCalled();
-  });
+  [eventMockData1, eventMockData2].forEach((testData) => {
+    it('should call onStockQuantityToggleChanged method', () => {
+      createComponent();
+      const onStockQuantityToggleChangedSpy = spyOn(component, 'onStockQuantityToggleChanged').and.callThrough();
+      component.isDirectConnectPricingEnabled = true;
+      component.onStockQuantityToggleChanged(testData);
+      expect(onStockQuantityToggleChangedSpy).toHaveBeenCalled();
+    });
+  })
 
   it('should call onOrderingDisable method', () => {
     createComponent();
@@ -207,6 +249,43 @@ describe('IntegrationSettingsComponent', () => {
     component.onOrderingDisable();
     expect(onOrderingDisableSpy).toHaveBeenCalled();
   });
+
+  it('should call onQuotesCancel method', () => {
+    createComponent();
+    const onQuotesCancelSpy = spyOn(component, 'onQuotesCancel').and.callThrough();
+    component.onQuotesCancel();
+    expect(onQuotesCancelSpy).toHaveBeenCalled();
+  });
+
+  it('should call onQuotesDisable method', () => {
+    createComponent();
+    const onQuotesDisableSpy = spyOn(component, 'onQuotesDisable').and.callThrough();
+    component.onQuotesDisable();
+    expect(onQuotesDisableSpy).toHaveBeenCalled();
+  });
+
+  it('should call onStockQuantityCancel method', () => {
+    createComponent();
+    const onStockQuantityCancelSpy = spyOn(component, 'onStockQuantityCancel').and.callThrough();
+    component.onStockQuantityCancel();
+    expect(onStockQuantityCancelSpy).toHaveBeenCalled();
+  });
+
+  it('should call onStockQuantityDisable method', () => {
+    createComponent();
+    const onStockQuantityDisableSpy = spyOn(component, 'onStockQuantityDisable').and.callThrough();
+    component.onStockQuantityDisable();
+    expect(onStockQuantityDisableSpy).toHaveBeenCalled();
+  });
+
+  [eventMockData1, eventMockData2].forEach((testData) => {
+    it('should call onQuotesToggleChanged method', () => {
+      createComponent();
+      const onQuotesToggleChangedSpy = spyOn(component, 'onQuotesToggleChanged').and.callThrough();
+      component.onQuotesToggleChanged(testData);
+      expect(onQuotesToggleChangedSpy).toHaveBeenCalled();
+    })
+  })
 
   describe('onDirectPricingToggleChanged', () => {
     it(`should call the method onDirectPricingToggleChanged `, () => {
@@ -285,4 +364,26 @@ describe('IntegrationSettingsComponent', () => {
     expect(onCancelFormSpy).toHaveBeenCalled();
     discardPeriodicTasks();
   }));
+
+  describe('onCheckParentForSxItemMatchChange', () => {
+   [true, false].forEach((flag) => {
+     it(`should set/remove required validator to xRefMatch dropdown based on flag`, () => {
+        createComponent();
+        const xRefMatchControl = component.xRefMatchControl;
+        spyOn(component, 'onCheckParentForSxItemMatchChange').and.callThrough();
+        component.onCheckParentForSxItemMatchChange(flag);
+        if(flag) {
+          expect(xRefMatchControl.hasError('required')).toBeFalsy();
+        } else {
+          expect(xRefMatchControl.hasError('required')).toBeTruthy();
+        }
+      });
+   }) 
+  });
+
+  it('should get checkParentForSxItemMatchControl', () => {
+    createComponent();
+    const checkParentForSxItemMatchControl = component.checkParentForSxItemMatchControl;
+    expect(checkParentForSxItemMatchControl.value).toBeFalsy();
+  });
 });

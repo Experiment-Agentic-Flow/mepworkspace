@@ -20,6 +20,7 @@ export abstract class StateService {
   abstract isMetric$: Observable<boolean>;
   abstract setProjectOnEstimateRoute: string;
   abstract enableOrganizeDrawings$: Observable<boolean>;
+  abstract enableTrimbleConnectProjects$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract filesAndFolders$: Observable<FSObject[]>;
 

@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { Metal, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { skip, takeUntil } from 'rxjs/operators';
+import { Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
   selector: 'hvac-standards-general-properties',
@@ -11,9 +11,8 @@ import { Metal, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac
 })
 export class GeneralPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
-  isSpinnerVisible = false;
+  isSpinnerVisible$ = new BehaviorSubject(false);
   standards: Standard[] = null;
-  selectedMetal: string = null;
   selectedStandardId: string = null;
 
   constructor(
@@ -25,7 +24,7 @@ export class GeneralPropertiesComponent implements OnInit, OnDestroy {
       .subscribe((selectedStandardId) => {
         this.selectedStandardId = selectedStandardId;
         if (selectedStandardId) {
-          this.isSpinnerVisible = true;
+          this.isSpinnerVisible$.next(true);
         }
       });
 
@@ -34,7 +33,7 @@ export class GeneralPropertiesComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), skip(1))
         .subscribe((standards) => {
         if (standards) {
-          this.isSpinnerVisible = false;
+          this.isSpinnerVisible$.next(false);
 
           if (standards?.length > 0 && this.standards !== standards) {
             this.standards = standards;

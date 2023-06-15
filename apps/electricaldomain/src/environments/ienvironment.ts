@@ -3,4 +3,5 @@ export interface IEnvironment {
   readonly supplyLogic_URI: string;
   readonly viewProject_URI: string;
   readonly createEvent_URI: string;
+  readonly cableLogic_URI: string;
 };

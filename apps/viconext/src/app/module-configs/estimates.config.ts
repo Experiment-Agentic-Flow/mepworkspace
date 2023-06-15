@@ -9,4 +9,5 @@ export const estimatesConfig: HcuiEstimatesConfig = {
   takeoffV2_URI: 'environment.takeoffV2_URI',
   applicationId: environment.applicationId,
   licenseFeatures: [],
+  estimateDataURIV2: ''
 };

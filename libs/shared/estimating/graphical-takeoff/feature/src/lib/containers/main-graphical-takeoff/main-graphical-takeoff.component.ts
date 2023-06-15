@@ -1,11 +1,10 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
   CanvasCallback,
   CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  COMMAND,
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
@@ -28,17 +27,19 @@ import {
 import {
   Annotation,
   AnnotationGroup,
-  AnnotationUser,
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
+  defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
   RenameMenuOptions,
-  defaultKnownLength,
+  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationSerializer,
   AnnotationsConstants,
+  AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
@@ -53,10 +54,10 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
+  getDefaultScale,
   NOT_SET_SCALE_ID,
   Scale,
   ScaleType,
-  getDefaultScale,
 } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -68,7 +69,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
@@ -115,7 +116,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
-  activeAnnotations: { objects: any[] } = null;
+  activeAnnotations: { objects: UngroupedAnnotation[] } = null;
   filteredAnnotationGroups: AnnotationGroup[];
   tabs = [
     {
@@ -168,6 +169,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
   showAutoRenameDrawing = false;
+  isDrawingNameSnapshotSelected = false;
   isAutoRenameSelectDrawingsVisible = false;
   isAutoRenameDrawingEnabled: boolean;
 
@@ -212,6 +214,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
+  @Input() isCanvasToolbarDisabled: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
 
   activeRun: any;
@@ -220,7 +223,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public takeoffIdsToDelete: string[] = [];
   public annotationGroupIdToDelete: string = null;
   public annotationGroups: AnnotationGroup[];
-  public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -862,6 +864,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (command.command === COMMAND.renameCurrentDrawing) {
       this.showManualRenameDrawing = false;
       this.showAutoRenameDrawing = false;
+      this.cancelAutoRenameSelectSnapshot();
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
@@ -1279,11 +1282,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId
     ) {
       switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
-        case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
+        case AnnotationGroupType.manualCountTakeoff: {
           this.processCommand(this.toolsProvider.pointGroup);
           break;
         }
-        case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
+        case AnnotationGroupType.lengthTakeoff: {
           this.processCommand(this.toolsProvider.connectedLine);
           break;
         }
@@ -1472,7 +1475,22 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawingAutoRenamePanelCancelled(): void {
+    this.cancelAutoRenameSelectSnapshot();
     this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+  }
+
+  onAutoRenameSelectDrawingNameSnapshot(): void {
+    this.isDrawingNameSnapshotSelected = true;
+    this.snackbarService.toggleAutoRenameSelectSnapshot(true);
+  }
+
+  onAutoRenameSelectSnapshotCancelled(): void {
+    this.cancelAutoRenameSelectSnapshot();
+  }
+
+  private cancelAutoRenameSelectSnapshot() {
+    this.isDrawingNameSnapshotSelected = false;
+    this.snackbarService.toggleAutoRenameSelectSnapshot(false);
   }
 
   onDrawingAutoRenamePanelContinue(): void {
@@ -1738,7 +1756,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommand(command);
   }
 
-  private updateCounted(countableAnnotations: Annotation[]) {
+  private updateCounted(countableAnnotations: CountTakeoffAnnotation[]) {
     if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
       return;
     }
