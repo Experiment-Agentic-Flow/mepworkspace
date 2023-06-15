@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-custom-items-takeoff-panel',
@@ -19,6 +19,6 @@ export class CustomItemsTakeoffPanelComponent implements OnInit {
   }
 
   onTakeoffCommitted() {
-    this.customItemsFacade.takeoffComitted();
+    this.customItemsFacade.takeoffCommitted();
   }
 }

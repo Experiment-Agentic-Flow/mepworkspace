@@ -30,7 +30,7 @@ export class CustomItemsTakeoffFacade {
     this.store.dispatch(CustomItemsTakeoffAction.createCustomItem());
   }
 
-  takeoffComitted() {
+  takeoffCommitted() {
     this.store.dispatch(CustomItemsTakeoffAction.takeoffCommitted());
   }
 }

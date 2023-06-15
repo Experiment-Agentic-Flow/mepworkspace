@@ -75,4 +75,16 @@ describe('CustomItemsTakeoffFacade', () => {
     expect(emits[0]).toEqual(expected);
     expect(getContentSizeSpy).toHaveBeenCalled();
   });
+
+  describe('takeoffCommitted', () => {
+    it('should dispatch takeoffCommitted action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(CustomItemsTakeoffFacade);
+      subject.takeoffCommitted();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.takeoffCommitted());
+    });
+  });
 });

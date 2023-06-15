@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
@@ -9,7 +11,6 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
-import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
@@ -19,6 +20,8 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   });
 
   beforeEach(waitForAsync(() => {
+    const customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade, { takeoffCommitted() {} });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -26,11 +29,12 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(TakeoffPanelComponent),
         MockComponent(CustomItemsTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
-        MockComponent(TakeoffAutoFittingsToggleComponent)
+        MockComponent(TakeoffAutoFittingsToggleComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: () => stateServiceStub },
+        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
   }));
@@ -103,6 +107,20 @@ describe('CustomItemsTakeoffPanelComponent', () => {
 
       let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
       expect(toggle).toBeNull();
+    });
+  });
+
+  describe('onTakeoffCommitted()', () => {
+    it('should call takeoffCommitted()', () => {
+      const fixture = TestBed.createComponent(CustomItemsTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const facade = TestBed.inject(CustomItemsTakeoffFacade);
+      const takeoffCommittedSpy = spyOn(facade, 'takeoffCommitted');
+      component.onTakeoffCommitted();
+
+      expect(takeoffCommittedSpy).toHaveBeenCalled();
     });
   });
 });
