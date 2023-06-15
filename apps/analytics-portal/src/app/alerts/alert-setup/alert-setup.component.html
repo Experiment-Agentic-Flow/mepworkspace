@@ -209,6 +209,11 @@
                       <p></p>
                     </div>
                       <label for="catalog-number" id="alertSetupLabelCatalogs"> Product Category(ies) and Catalog Number(s)</label>
+                      <div *ngIf="maxCatalogKeysMessage">
+                      <label class="text-danger">
+                        Please limit your selection to 30,000 catalog numbers, select all, or create multiple alerts.
+                      </label>
+                    </div>
                       <div>
                         <ng-select
                             id="alertSetupInputCatalogs"
@@ -227,6 +232,7 @@
                             (scroll)="onScroll($event)"
                             (scrollToEnd)="onScrollToEnd()"
                             (clear)="clearAllCatalogs()"
+                            (add)="maxedCatalogKeys()"
                             (remove)="removeCatalog()">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!largeSelectAll">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10; let i = index">

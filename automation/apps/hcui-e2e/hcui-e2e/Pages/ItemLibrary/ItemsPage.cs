@@ -108,7 +108,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void EnterMaterial(string Material)
     {
       ActionsHelper.Click(_byMaterial);
-      ActionsHelper.SendKeys(_byMaterial, Material + Keys.Enter); ;
+      ActionsHelper.SendKeys(_byMaterial, Material + Keys.Enter);
     }
 
     public void EnterPrice(string Price)
