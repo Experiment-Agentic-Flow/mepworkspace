@@ -308,7 +308,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
-    this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
+    this.estimateViewModel.currency = this.getCurrencyBasedOnRegion();
     this.estimateViewModel.status = this.currentStatus.type as EstimateStatus;
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
@@ -371,16 +371,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  getCurrencyBasedOnLabor(labor: LaborUnits) {
-    switch (labor) {
-      case LaborUnits.UKLabour:
+  getCurrencyBasedOnRegion(): Currency {
+    switch (this.region) {
+      case 'UK':
         return Currency.GBP;
-      case LaborUnits.CHLabour:
+      case 'CH':
         return Currency.CHF;
       default:
         return Currency.USD;
     }
   }
+
   trimString(input: string): string {
     return input ? input.trim() : '';
   }
@@ -483,12 +484,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   onIndustryChanged(e) {
     this.setIsMechanicalNA(e.type);
 
-    if(this.isMechanicalNA) {
+    if (this.isMechanicalNA) {
       this.currentLaborUnit = LaborUnits.MCAALabor;
     }
     this.setAllowedLaborUnits(true);
 
-    if(!this.allowedLaborUnits.includes(this.currentLaborUnit)) {
+    if (!this.allowedLaborUnits.includes(this.currentLaborUnit)) {
       this.currentLaborUnit = this.allowedLaborUnits[0];
     }
   }
