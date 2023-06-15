@@ -49,7 +49,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   isTooltipVisible = false;
   isReplaceAllEnabled = false;
-  filter: FilterOptions;
+  estimateId = "";
 
   constructor(
     private stateService: StateService,
@@ -62,6 +62,11 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
+
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
+      this.estimateId = selectedEstimateId
+    });
+
   }
 
   ngOnInit() {
@@ -86,7 +91,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     });
 
     this.numberOfLineItems$ = this.estimateItemService
-      .getItemsCount(this.filter.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
+      .getItemsCount(this.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
       .pipe(
         map((numberOfLineItems) => numberOfLineItems - 1),
         filter((numberOfLineItems) => numberOfLineItems > 0)
@@ -165,7 +170,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   onReplaceItemClicked() {
     const isReplaceAllEnabled = this.isReplaceOnCustomItem ? true : this.isReplaceAllEnabled;
     this.estimateTakeoffFacade.replaceEstimateLineItem(
-      this.filter.estimateId,
+      this.estimateId,
       this.itemToReplace,
       this.selectedReplacementItem,
       isReplaceAllEnabled
