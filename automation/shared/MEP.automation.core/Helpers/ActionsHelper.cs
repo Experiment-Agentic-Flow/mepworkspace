@@ -322,6 +322,24 @@ namespace MEP.automation.core.Helpers
       _actions.MoveToElement(elementName).Perform();
     }
 
+    public void MoveToElementByIndex(By locator, int index,  double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      var element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      _actions.Reset();
+      IWebElement elementByIndex = element.ElementAt(index);
+      _actions.MoveToElement(elementByIndex).Perform();
+    }
+
+    public void MoveToLastElement(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      var elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      _actions.Reset();
+      IWebElement lastElement = elements.Last();
+      _actions.MoveToElement(lastElement).Perform();
+    }
+
     public string ReturnAttributeValue(By locator, string attributeName, int? index = null, double maxWaitMs = Times.MINUTE)
     {
       IWebElement element;
