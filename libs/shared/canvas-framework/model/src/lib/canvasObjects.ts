@@ -75,6 +75,11 @@ export interface CanvasObject {
   subJobId?: string;
 }
 
+/**
+ * @deprecated Use `AnnotationType` from `shared/estimating/annotations/model` instead.
+ * Some non-annotations types (such as "group") will be defined in a separate enum of CanvasObjectType that extends
+ * AnnotationType as part of HON-20854.
+ */
 export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
   circle = 'circle',
@@ -90,6 +95,11 @@ export enum CANVAS_OBJECT_TYPE {
   triangle = 'triangle',
 }
 
+/**
+ * @deprecated Use `AnnotationGroupType` from `shared/estimating/annotations/model` instead.
+ * Some non-annotations group types (such as "pointGroupDrawingCompare") will be defined in a separate enum of
+ * CanvasObjectType that extends AnnotationType as part of HON-20854.
+ */
 export enum CANVAS_OBJECT_GROUP_TYPE {
   connectedLine = 'connectedLine',
   pointGroup = 'pointGroup',

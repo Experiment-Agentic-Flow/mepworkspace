@@ -78,6 +78,18 @@ describe('TakeoffPanelComponent', () => {
     });
   });
 
+  describe('extendedDetailsTemplate', () => {
+    it('should return the extended details template', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'extendedDetails' }];
+
+      const template = component.extendedDetailsTemplate;
+
+      expect(template).toEqual(<any>{ templateName: 'extendedDetails' });
+    });
+  });
+
   describe('WBS', () => {
     let fixture;
     const setupFixture = () => {

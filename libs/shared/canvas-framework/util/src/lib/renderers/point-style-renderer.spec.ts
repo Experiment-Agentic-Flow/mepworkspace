@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasRenderer } from './canvas-renderer';
 import { libs, PointStyleRenderer } from './point-style-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
@@ -103,7 +103,7 @@ describe('Point Style Renderer', () => {
     it('should call symbolPointRenderer render method for type symbolPoint', () => {
       spyOn(symbolPointRender, 'render');
       mockStyle = {
-        circleStyle: CIRCLE_STYLES.symbolPoint,
+        circleStyle: CircleStyle.symbolPoint,
         size: 10,
         fill: 'fill',
         stroke: 'stroke',
@@ -116,7 +116,7 @@ describe('Point Style Renderer', () => {
     it('should call renderTransparentCircle and renderCircleOutline on the canvas renderer for type circleOutLine', () => {
       spyOn(canvasRenderer, 'renderTransparentCircle');
       spyOn(canvasRenderer, 'renderCircleOutline');
-      mockStyle = { circleStyle: CIRCLE_STYLES.circleOutline, size: 10, fill: 'fill', stroke: 'stroke' };
+      mockStyle = { circleStyle: CircleStyle.circleOutline, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderTransparentCircle).toHaveBeenCalledWith(mockStyle.size / 2);
@@ -125,7 +125,7 @@ describe('Point Style Renderer', () => {
 
     it('should call renderCross on the canvas renderer for type cross', () => {
       spyOn(canvasRenderer, 'renderCross');
-      mockStyle = { circleStyle: CIRCLE_STYLES.cross, size: 10, fill: 'fill', stroke: 'stroke' };
+      mockStyle = { circleStyle: CircleStyle.cross, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderCross).toHaveBeenCalledWith(
@@ -138,7 +138,7 @@ describe('Point Style Renderer', () => {
 
     it('should call renderCrossDiagonal on the canvas renderer for type crossDiagonal', () => {
       spyOn(canvasRenderer, 'renderCrossDiagonal');
-      mockStyle = { circleStyle: CIRCLE_STYLES.crossDiagonal, size: 10, fill: 'fill', stroke: 'stroke' };
+      mockStyle = { circleStyle: CircleStyle.crossDiagonal, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderCrossDiagonal).toHaveBeenCalledWith(
@@ -151,7 +151,7 @@ describe('Point Style Renderer', () => {
 
     it('should call renderSquare on the canvas renderer for type square', () => {
       spyOn(canvasRenderer, 'renderSquare');
-      mockStyle = { circleStyle: CIRCLE_STYLES.square, size: 10, fill: 'fill', stroke: 'stroke' };
+      mockStyle = { circleStyle: CircleStyle.square, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderSquare).toHaveBeenCalledWith(mockStyle.size, mockStyle.fill, mockStyle.stroke);
@@ -160,7 +160,7 @@ describe('Point Style Renderer', () => {
     it('should call renderTransparentSquare and renderSquareOutline on the canvas renderer for type squareOutline', () => {
       spyOn(canvasRenderer, 'renderTransparentSquare');
       spyOn(canvasRenderer, 'renderSquareOutline');
-      mockStyle = { circleStyle: CIRCLE_STYLES.squareOutline, size: 10, fill: 'fill', stroke: 'stroke' };
+      mockStyle = { circleStyle: CircleStyle.squareOutline, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderTransparentSquare).toHaveBeenCalledWith(mockStyle.size);
@@ -169,7 +169,7 @@ describe('Point Style Renderer', () => {
 
     it('should call renderTriangle on the canvas renderer for type triangle', () => {
       spyOn(canvasRenderer, 'renderTriangle');
-      mockStyle = { circleStyle: CIRCLE_STYLES.triangle, size: 10, fill: 'fill', stroke: 'stroke' };
+      mockStyle = { circleStyle: CircleStyle.triangle, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderTriangle).toHaveBeenCalledWith(mockStyle.size, mockStyle.fill, mockStyle.stroke);
@@ -178,7 +178,7 @@ describe('Point Style Renderer', () => {
     it('should call renderTransparentTriangle and renderTriangleOutline on the canvas renderer for type triangleOutline', () => {
       spyOn(canvasRenderer, 'renderTransparentTriangle');
       spyOn(canvasRenderer, 'renderTriangleOutline');
-      mockStyle = { circleStyle: CIRCLE_STYLES.triangleOutline, size: 10, fill: 'fill', stroke: 'stroke' };
+      mockStyle = { circleStyle: CircleStyle.triangleOutline, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderTransparentTriangle).toHaveBeenCalledWith(mockStyle.size);
@@ -187,7 +187,7 @@ describe('Point Style Renderer', () => {
 
     it('should call renderCircle on the canvas renderer for type circle', () => {
       spyOn(canvasRenderer, 'renderCircle');
-      mockStyle = { circleStyle: CIRCLE_STYLES.circle, size: 10, fill: 'fill', stroke: 'stroke' };
+      mockStyle = { circleStyle: CircleStyle.circle, size: 10, fill: 'fill', stroke: 'stroke' };
 
       pointStyleRenderer.render(mockCanvas, mockStyle);
       expect(canvasRenderer.renderCircle).toHaveBeenCalledWith(mockStyle.size / 2, mockStyle.fill, mockStyle.stroke);
@@ -205,7 +205,7 @@ describe('Point Style Renderer', () => {
   describe('toSVG', () => {
     it('should return symbolPointRenderer svg result if symbol point', () => {
       const mockRenderStyle = {
-        circleStyle: CIRCLE_STYLES.symbolPoint,
+        circleStyle: CircleStyle.symbolPoint,
         symbolPointId: 'symbolPointId-1',
         size: 1,
         fill: 'test-fill',
@@ -254,7 +254,7 @@ describe('Point Style Renderer', () => {
       spyOn(console, 'error');
 
       const mockRenderStyle = {
-        circleStyle: CIRCLE_STYLES.symbolPoint,
+        circleStyle: CircleStyle.symbolPoint,
         symbolPointId: 'test-symbol-point-id',
         size: validRadius * 2,
         fill: '',
@@ -273,7 +273,7 @@ describe('Point Style Renderer', () => {
       spyOn(canvasRenderer, 'renderTransparentCircle');
       spyOn(canvasRenderer, 'renderCircleOutline');
       const mockRenderStyle = <any>{
-        circleStyle: CIRCLE_STYLES.circleOutline,
+        circleStyle: CircleStyle.circleOutline,
         size: validRadius * 2,
         fill: '',
         stroke: validStroke,
@@ -289,7 +289,7 @@ describe('Point Style Renderer', () => {
     it('cross - should render on fake ctx and return a serialized SVG string', () => {
       spyOn(canvasRenderer, 'renderCross');
       const mockRenderStyle = <any>{
-        circleStyle: CIRCLE_STYLES.cross,
+        circleStyle: CircleStyle.cross,
         size: validRadius * 2,
         fill: '',
         stroke: validStroke,
@@ -304,7 +304,7 @@ describe('Point Style Renderer', () => {
     it('crossDiagonal - should render on fake ctx and return a serialized SVG string', () => {
       spyOn(canvasRenderer, 'renderCrossDiagonal');
       const mockRenderStyle = <any>{
-        circleStyle: CIRCLE_STYLES.crossDiagonal,
+        circleStyle: CircleStyle.crossDiagonal,
         size: validRadius * 2,
         fill: '',
         stroke: validStroke,
@@ -319,7 +319,7 @@ describe('Point Style Renderer', () => {
     it('square - should render on fake ctx and return a serialized SVG string', () => {
       spyOn(canvasRenderer, 'renderSquare');
       const mockRenderStyle = <any>{
-        circleStyle: CIRCLE_STYLES.square,
+        circleStyle: CircleStyle.square,
         size: validRadius * 2,
         fill: '',
         stroke: validStroke,
@@ -335,7 +335,7 @@ describe('Point Style Renderer', () => {
       spyOn(canvasRenderer, 'renderTransparentSquare');
       spyOn(canvasRenderer, 'renderSquareOutline');
       const mockRenderStyle = <any>{
-        circleStyle: CIRCLE_STYLES.squareOutline,
+        circleStyle: CircleStyle.squareOutline,
         size: validRadius * 2,
         fill: '',
         stroke: validStroke,
@@ -351,7 +351,7 @@ describe('Point Style Renderer', () => {
     it('triangle - should render on fake ctx and return a serialized SVG string', () => {
       spyOn(canvasRenderer, 'renderTriangle');
       const mockRenderStyle = <any>{
-        circleStyle: CIRCLE_STYLES.triangle,
+        circleStyle: CircleStyle.triangle,
         size: validRadius * 2,
         fill: '',
         stroke: validStroke,
@@ -367,7 +367,7 @@ describe('Point Style Renderer', () => {
       spyOn(canvasRenderer, 'renderTransparentTriangle');
       spyOn(canvasRenderer, 'renderTriangleOutline');
       const mockRenderStyle = <any>{
-        circleStyle: CIRCLE_STYLES.triangleOutline,
+        circleStyle: CircleStyle.triangleOutline,
         size: validRadius * 2,
         fill: '',
         stroke: validStroke,
@@ -383,7 +383,7 @@ describe('Point Style Renderer', () => {
     it('circle - should render on fake ctx and return a serialized SVG string', () => {
       spyOn(canvasRenderer, 'renderCircle');
       const mockRenderStyle = <any>{
-        circleStyle: CIRCLE_STYLES.circle,
+        circleStyle: CircleStyle.circle,
         size: validRadius * 2,
         fill: '',
         stroke: validStroke,
