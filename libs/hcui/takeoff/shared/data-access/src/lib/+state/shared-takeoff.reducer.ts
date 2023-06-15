@@ -1,4 +1,4 @@
-import { TakeoffDetail, TakeoffSize } from '@hcworkspace/hcui/takeoff/shared/model';
+import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Action, ActionReducer, combineReducers, createFeatureSelector, createReducer, INIT, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import * as SharedTakeoffAction from './shared-takeoff.actions';
@@ -8,7 +8,6 @@ import { takeoffMeasureReducer, TakeoffMeasureState } from './takeoff-measure/ta
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import { takeoffPanelReducer, TakeoffPanelState } from './takeoff-panel/takeoff-panel.reducer';
 import { takeoffPricingReducer, TakeoffPricingState } from './takeoff-pricing/takeoff-pricing.reducer';
-import { takeoffSizeReducer } from './takeoff-size/takeoff-size.reducer';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
 export const getSharedTakeoffState = createFeatureSelector<SharedTakeoffState>(SHARED_TAKEOFF_FEATURE_KEY);
@@ -36,7 +35,6 @@ export interface SharedTakeoffState {
   measure: TakeoffMeasureState;
   pricing: TakeoffPricingState;
   takeoffPanel: TakeoffPanelState;
-  size: TakeoffSize;
 }
 
 export const sharedTakeoffReducer = combineReducers<SharedTakeoffState>({
@@ -46,7 +44,6 @@ export const sharedTakeoffReducer = combineReducers<SharedTakeoffState>({
   measure: takeoffMeasureReducer,
   pricing: takeoffPricingReducer,
   takeoffPanel: takeoffPanelReducer,
-  size: takeoffSizeReducer,
 });
 
 const clearStateActionTypes = [

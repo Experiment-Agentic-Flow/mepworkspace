@@ -1,8 +1,9 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 @Component({
   selector: 'mep-create-custom-item-extended-detail',
@@ -14,12 +15,12 @@ export class CreateCustomItemExtendedDetailComponent implements OnInit, OnDestro
   private unsubscribe$ = new Subject<void>();
   readonly withoutEmit = { emitEvent: false };
 
-  constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor(private sharedTakeoffFacade: SharedTakeoffFacade, private customItemsTakeoffFacade: CustomItemsTakeoffFacade) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
     this.updateFormOnTakeoffChange();
-    this.updateTakeoffOnFormEdit();
+    this.updateTakeoffOnFormChange();
   }
 
   private updateFormOnTakeoffChange() {
@@ -35,11 +36,16 @@ export class CreateCustomItemExtendedDetailComponent implements OnInit, OnDestro
 
   private setupTakeoffForm() {
     this.takeoffForm.addControl('itemType', new FormControl('', []));
+    this.takeoffForm.addControl('sizeDimensions', new FormControl<string[]>([], []));
   }
 
-  private updateTakeoffOnFormEdit() {
+  private updateTakeoffOnFormChange() {
     this.takeoffForm.controls.itemType.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
       this.sharedTakeoffFacade.updateTakeoffItemType(itemType);
+    });
+
+    this.takeoffForm.controls.sizeDimensions.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((sizeDimensions) => {
+      this.customItemsTakeoffFacade.updateSizeDimensions(sizeDimensions);
     });
   }
 

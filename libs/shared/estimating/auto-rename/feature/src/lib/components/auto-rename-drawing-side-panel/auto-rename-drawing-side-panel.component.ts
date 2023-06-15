@@ -7,22 +7,35 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class DrawingAutoRenameSidePanelComponent {
   @Input() isOpen: boolean;
+  @Input() isDrawingNameSnapshotSelected:boolean;
 
   @Output() drawingAutoRenamePanelCancelled = new EventEmitter();
+  @Output() drawingNameSnapshotAreaSelected  = new EventEmitter();
+
+  @Output() continueClicked = new EventEmitter();
+  @Output() cancelClicked = new EventEmitter();
 
   constructor() {}
+
+  onContinueButtonClicked() {
+    this.continueClicked.emit();
+  }
 
   onPanelClosedClicked() {
     this.closePanel();
   }
 
-  onCancelButtonClicked(){
+  onCancelButtonClicked() {
     this.closePanel();
   }
 
-  private closePanel()
+  onSelectDrawingNameSnapshotArea()
   {
+    this.drawingNameSnapshotAreaSelected.emit();
+  }
+
+  private closePanel() {
     this.isOpen = false;
-    this.drawingAutoRenamePanelCancelled.emit();
+    this.cancelClicked.emit();
   }
 }
