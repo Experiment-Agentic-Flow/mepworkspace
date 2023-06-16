@@ -86,7 +86,7 @@ import {
   StateService as UtilsCommonStateServiceInterface,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
-import { ProjectsConfig, ProjectsService, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { projectsConfig } from './module-configs/projects.config';
 
 
