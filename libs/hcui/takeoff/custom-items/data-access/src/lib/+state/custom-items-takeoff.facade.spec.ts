@@ -15,7 +15,7 @@ describe('CustomItemsTakeoffFacade', () => {
     contentSize: undefined,
     isDisplayTakeoffCustomItemPanel: false,
     isDisplayCreateCustomItemPanel: false,
-    sizeDimensions:[]
+    sizeDimensions: [],
   };
   let store: MockStore<CustomItemsTakeoffPartialState>;
 
@@ -81,10 +81,10 @@ describe('CustomItemsTakeoffFacade', () => {
     const storeMock = TestBed.inject(MockStore);
     const dispatchSpy = spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(CustomItemsTakeoffFacade);
-    const sizeDimensions : string[]= ['12\'','2','dim']
+    const sizeDimensions: string[] = ["12'", '2', 'dim'];
     subject.updateSizeDimensions(sizeDimensions);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.updateSizeDimensions({sizeDimensions}));
+    expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.updateSizeDimensions({ sizeDimensions }));
   });
 
   describe('takeoffCommitted', () => {
