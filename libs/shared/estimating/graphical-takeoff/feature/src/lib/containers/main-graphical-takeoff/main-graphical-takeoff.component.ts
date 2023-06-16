@@ -171,7 +171,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDrawingNameSnapshotSelected = false;
   drawingNameSnapshotData: any;
   isAutoRenameSelectDrawingsVisible = false;
-  isAutoRenameDrawingEnabled: boolean;
+  isAutoRenameDrawingEnabled = false;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -581,7 +581,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.handleAutoCountSearchInProgressChange();
     this.handleAutoCountDrawingReviewInProgressChange();
-    this.handleAutoRenamePatternSearchProgressChange();
+    this.handleAutoRenamePatternSearchStarted();
+    this.handleAutoRenamePatternSearchEnd();
 
     combineLatest([this.isAutoCountSearchPatternVisible$, this.isAutoCountSearchResultVisible$])
       .pipe(takeUntil(this.unsubscribe), skip(1))
@@ -721,22 +722,27 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return [...onlyInOld, ...onlyInNew];
   }
 
-
-  handleAutoRenamePatternSearchProgressChange() {
+  handleAutoRenamePatternSearchStarted() {
     this.activeCanvasService.activeTool$
-      .pipe(filter((activeCanvasTool) => activeCanvasTool?.source === this.toolsProvider.autoRenameDrawing.id))
+      .pipe(
+        filter((activeCanvasTool) => activeCanvasTool?.source === this.toolsProvider.autoRenameDrawing.id),
+        takeUntil(this.unsubscribe)
+      )
       .subscribe(() => {
         this.snackbarService.toggleAutoRenameSelectSnapshot(true);
       });
+  }
 
+  handleAutoRenamePatternSearchEnd() {
     this.activeCanvasService.activeTool$
       .pipe(
         pairwise(),
         filter(
           ([previousCanvasTool, activeCanvasTool]) =>
-            previousCanvasTool?.source ===  this.toolsProvider.autoRenameDrawing.id &&
+            previousCanvasTool?.source === this.toolsProvider.autoRenameDrawing.id &&
             activeCanvasTool.source !== this.toolsProvider.autoRenameDrawing.id
-        )
+        ),
+        takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
         this.snackbarService.toggleAutoRenameSelectSnapshot(false);
@@ -858,10 +864,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
   get showRenameMenu() {
-    return this.isRenameDrawingActive && this.isAutoRenameDrawingEnabled && !this.showManualRenameDrawing && !this.showAutoRenameDrawingPanel;
+    const result = 
+      this.isRenameDrawingActive &&
+      this.isAutoRenameDrawingEnabled &&
+      !this.showManualRenameDrawing &&
+      !this.showAutoRenameDrawingPanel;
+    return result;
   }
   get showManualRename() {
-    return this.showManualRenameDrawing || !this.isAutoRenameDrawingEnabled;
+    return this.isRenameDrawingActive && (this.showManualRenameDrawing || !this.isAutoRenameDrawingEnabled);
   }
 
   //canvas toolbar code
@@ -882,6 +893,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (command.command === COMMAND.openStyleSelector) {
       this.openStyleSelector();
+      return;
     }
 
     if (command.command === COMMAND.openLayerSelector) {
@@ -905,7 +917,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (command.command === COMMAND.measurementSummary) {
       const measurementReportRequestObject: MeasurementReportRequest = this.buildMeasurementReportRequestObject();
-
       this.annotationsFacade.getMeasurementReportData(measurementReportRequestObject, this.selectedEstimateName);
       return;
     }
@@ -1238,7 +1249,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
         switch (event.data.source) {
-          case this.toolsProvider.autoCount.id:
+          case this.toolsProvider.autoCountSearch.id:
             const url = this.activeDrawing?.pngPath;
             this.autoCountSearchPopupComponent.init(url, event.data, this.activeDrawing?.rotation);
             this.isAutoCountSearchPatternVisibleSubject.next(true);
@@ -1519,7 +1530,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAutoRenameSelectDrawingNameSnapshot(): void {
     this.isDrawingNameSnapshotSelected = true;
-    this.snackbarService.toggleAutoRenameSelectSnapshot(true);
     this.activateAutoRenameDrawingTool();
   }
 
@@ -1530,7 +1540,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private cancelAutoRenameSelectSnapshot() {
     this.drawingNameSnapshotData = null;
     this.isDrawingNameSnapshotSelected = false;
-    this.snackbarService.toggleAutoRenameSelectSnapshot(false);
     this.resetActiveTool();
   }
 
@@ -1567,10 +1576,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   activateAutoRenameDrawingTool(): void {
-    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
-      this.removeReviewAnnotations(this.selectedSearchId);
-    }
-
     const autoRenameDrawingTool = this.toolsProvider.autoRenameDrawing;
     this.processCommand(autoRenameDrawingTool);
   }
