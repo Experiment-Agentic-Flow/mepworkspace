@@ -105,8 +105,7 @@ describe('LibraryTakeoffDetailComponent', () => {
       const fixture = setupFixture();
       const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
 
-      expect(sizeComponent.sizes).toEqual(availableSizes);
-      expect(sizeComponent.isEditable).toBeTrue();
+      expect(sizeComponent.availableSizes).toEqual(availableSizes);
     });
 
     it('should update state when a size selection is made', () => {

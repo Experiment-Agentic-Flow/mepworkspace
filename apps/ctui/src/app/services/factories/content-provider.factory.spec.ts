@@ -3,22 +3,21 @@ import {
   DiscoveryNAElectricalContentProvider,
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider,
-  DiscoveryNAMechanicalContentProvider
 } from '@hcworkspace/ctui/content-providers/feature';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
-import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('ContentProviderFactory', () => {
   let licenseFacade;
   let applicationSettingsFacade: ApplicationSettingsFacade;
+  let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
     const discoveryNAElectricalContentProviderStub = {};
-    const discoveryNAMechanicalContentProviderStub = {};
     const discoveryUKElectricalContentProviderStub = {};
     const discoveryUKMechanicalContentProviderStub = {};
 
@@ -31,15 +30,19 @@ describe('ContentProviderFactory', () => {
       selectedIndustries$: of({}),
     } as ApplicationSettingsFacade;
 
+    assembliesFacade = {
+      selectedRootFolderName$: of(),
+    } as AssembliesFacade;
+
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactory,
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: DiscoveryNAElectricalContentProvider, useValue: discoveryNAElectricalContentProviderStub },
-        { provide: DiscoveryNAMechanicalContentProvider, useValue: discoveryNAMechanicalContentProviderStub },
         { provide: DiscoveryUKElectricalContentProvider, useValue: discoveryUKElectricalContentProviderStub },
         { provide: DiscoveryUKMechanicalContentProvider, useValue: discoveryUKMechanicalContentProviderStub },
+        { provide: AssembliesFacade, useFactory: () => assembliesFacade }
       ],
     });
   });
@@ -49,7 +52,7 @@ describe('ContentProviderFactory', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should return the UK Discovery Electrical provider for UK license and Electrical industry when selected industries contain Electrical', () => {
+  it('should return the UK Discovery Electrical provider when UK license, selected industries contains Electrical and selected root folder name is Electrical', (done) => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
@@ -57,100 +60,112 @@ describe('ContentProviderFactory', () => {
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
+    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
     let provider;
-    subject.contentProviders$.subscribe((p) => (provider = p));
+    subject.contentProviders$.subscribe((p) => {
+      provider = p;
+      done();
+    });
 
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
   });
 
-  it('should return the UK Discovery Mechanical provider for UK license and Mechanical industry when selected industries contain Mechanical', () => {
+  it('should not return the UK Discovery Electrical provider when UK license, selected industries contains Electrical and selected root folder name is not Electrical', (done) => {
+    licenseFacade.isUkLicenseFlag$ = of(true);
+    licenseFacade.featureTopazDiscoveryUK$ = of(true);
+
+    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
+    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
+
+    const subject = TestBed.inject(ContentProviderFactory);
+
+    let provider;
+    subject.contentProviders$.subscribe((p) => {
+      provider = p;
+      done();
+    });
+
+    expect(provider).toEqual([]);
+  });
+
+  it('should return the UK Discovery Mechanical provider when UK license, selected industries contains Mechanical and selected root folder name is Mechanical', (done) => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
+
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
+    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
     let provider;
-    subject.contentProviders$.subscribe((p) => (provider = p));
+    subject.contentProviders$.subscribe((p) => {
+      provider = p;
+      done();
+    });
 
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
   });
 
-  it('should return the UK Discovery Mechanical and UK Discovery Electrical provider for UK license and both Electrical and Mechanical selected industries', () => {
-    const expectedDiscoveryElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
-    expectedDiscoveryElectricalContentProvider.providerKey = Catalog.TopazUK;
-    const expectedDiscoveryMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
-    expectedDiscoveryMechanicalContentProvider.providerKey = Catalog.TopazUK;
-
+  it('should not return the UK Discovery Mechanical provider when UK license, selected industries contains Mechanical and selected root folder name is not Mechanical', (done) => {
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
-    applicationSettingsFacade.selectedIndustries$ = of([
-      DiscriminatorIndustry.Electrical,
-      DiscriminatorIndustry.Mechanical,
-    ]);
+
+    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
+    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
     let provider;
-    subject.contentProviders$.subscribe((p) => (provider = p));
+    subject.contentProviders$.subscribe((p) => {
+      provider = p;
+      done();
+    });
 
-    expect(provider).toEqual([expectedDiscoveryElectricalContentProvider, expectedDiscoveryMechanicalContentProvider]);
+    expect(provider).toEqual([]);
   });
 
-  it('should return the NA Discovery Electrical provider when license is not UK and Electrical industry when selected industries contain Electrical', () => {
+  it('should return the NA Discovery Electrical provider when license is not UK and Electrical industry is selected and root folder industry is Electrical', (done) => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
 
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.featureTopazDiscoveryUK$ = of(false);
+
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
+    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
+
     const subject = TestBed.inject(ContentProviderFactory);
 
     let provider;
-    subject.contentProviders$.subscribe((p) => (provider = p));
+    subject.contentProviders$.subscribe((p) => {
+      provider = p;
+      done();
+    });
 
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
   });
 
-  it('should return the NA Discovery Mechanical provider when license is not UK and Mechanical industry when selected industries contain Mechanical', () => {
-    const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
-    expectedDiscoveryContentProvider.providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
-
+  it('should not return the NA Discovery Electrical provider when license is not UK and Electrical industry is selected and root folder industry is not Electrical', (done) => {
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.featureTopazDiscoveryUK$ = of(false);
-    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
-    const subject = TestBed.inject(ContentProviderFactory);
 
-    let provider;
-    subject.contentProviders$.subscribe((p) => (provider = p));
-
-    expect(provider).toEqual([expectedDiscoveryContentProvider]);
-  });
-
-  it('should return the NA Discovery Mechanical and NA Discovery Electrical provider for not UK license and both Electrical and Mechanical selected industries', () => {
-    const expectedDiscoveryElectricalContentProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
-    expectedDiscoveryElectricalContentProvider.providerKey = Catalog.TopazNaElectrical;
-    const expectedDiscoveryMechanicalContentProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
-    expectedDiscoveryMechanicalContentProvider.providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
-
-    licenseFacade.isUkLicenseFlag$ = of(false);
-    licenseFacade.featureTopazDiscoveryUK$ = of(false);
-    applicationSettingsFacade.selectedIndustries$ = of([
-      DiscriminatorIndustry.Electrical,
-      DiscriminatorIndustry.Mechanical,
-    ]);
+    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
+    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
     let provider;
-    subject.contentProviders$.subscribe((p) => (provider = p));
+    subject.contentProviders$.subscribe((p) => {
+      provider = p;
+      done();
+    });
 
-    expect(provider).toEqual([expectedDiscoveryElectricalContentProvider, expectedDiscoveryMechanicalContentProvider]);
+    expect(provider).toEqual([]);
   });
 });

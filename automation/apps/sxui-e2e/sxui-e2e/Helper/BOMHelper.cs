@@ -32,7 +32,7 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickCostCodeDropDown();
       _bOMListPage.ClickCostCodeValue();
       _bOMListPage.EnterBOMDescription(orderFields.BOMDescription);
-      _bOMListPage.UploadFile(orderFields.FileName);
+      _bOMListPage.UploadFile(orderFields.Folder, orderFields.FileName);
     }
   }
 }

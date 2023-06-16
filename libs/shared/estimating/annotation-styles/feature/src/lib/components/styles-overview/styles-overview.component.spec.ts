@@ -79,7 +79,6 @@ describe('StylesOverviewComponent', () => {
     };
 
     const stateServiceStub = MockService(StateService, {
-      isIndustrySelectionEnabled$: EMPTY,
       estimateId$: of('estimateId'),
     });
 
@@ -168,28 +167,6 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
-  it('should remove industry column from grid options when industry selection feature is not enabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(false);
-
-    const fixture = TestBed.createComponent(StylesOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.gridOptions.columns).toEqual([{ dataField: 'name' }]);
-  });
-
-  it('should not remove industry column from grid options when industry selection feature is enabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(true);
-
-    const fixture = TestBed.createComponent(StylesOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.gridOptions.columns).toEqual([{ dataField: 'name' }, { dataField: 'industries' }]);
-  });
-
   it('should setup observables streams on ngOnInit()', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.isStylesLoaded$ = of(false);
@@ -219,7 +196,6 @@ describe('StylesOverviewComponent', () => {
 
   it('should assign job styles data to gridOptions dataSource when on Job Tab', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.isIndustrySelectionEnabled$ = of(true);
     stateService.estimateId$ = of('estimate-id');
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
@@ -484,37 +460,22 @@ describe('StylesOverviewComponent', () => {
       stylesFacadeStub.setSelectedStyle = jasmine.createSpy('setSelectedStyle');
     });
 
-    [
-      {
-        isIndustrySelectionEnabled: true,
-        deleteCompanyDescription: 'en.stylesFeature.style.deleteCompanyStyleDescription',
-      },
-      {
-        isIndustrySelectionEnabled: false,
-        deleteCompanyDescription: 'en.stylesFeature.style.deleteGeneralStyleDescription',
-      },
-    ].forEach((testCase) => {
-      it(`should present user with delete company style confirmation message when a company style is deleted
-      and industry selection feature is ${testCase.isIndustrySelectionEnabled ? 'enabled' : 'disabled'} `, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(testCase.isIndustrySelectionEnabled);
-        const stylesFacade = TestBed.inject(StylesFacade);
-        stylesFacade.jobStyles$ = of([]);
+    it('should present user with delete company style confirmation message when a company style is deleted', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
 
-        const fixture = TestBed.createComponent(StylesOverviewComponent);
-        const component = fixture.componentInstance;
-        const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
-          afterClosed$: of(true),
-        });
-        component.activeTab = StyleLevel.Company;
-        fixture.detectChanges();
-
-        component.deleteStyle();
-
-        expect(deleteConfirmationSpy).toHaveBeenCalledWith(
-          jasmine.objectContaining({ message: testCase.deleteCompanyDescription })
-        );
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const deleteConfirmationSpy = spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
       });
+      component.activeTab = StyleLevel.Company;
+      const expectedMessage = 'en.stylesFeature.style.deleteCompanyStyleDescription';
+      fixture.detectChanges();
+
+      component.deleteStyle();
+
+      expect(deleteConfirmationSpy).toHaveBeenCalledWith(jasmine.objectContaining({ message: expectedMessage }));
     });
 
     it('should present user with delete job style confirmation message when job style is deleted', () => {
@@ -622,9 +583,7 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('Styles tabs', () => {
-    it('should show company and job tabs when industry selection feature is enabled and job context is present', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+    it('should show company and job tabs and job context is present', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
 
@@ -637,44 +596,21 @@ describe('StylesOverviewComponent', () => {
       expect(component.tabs[1].id).toEqual(StyleLevel.Company);
     });
 
-    [
-      { isIndustrySelectionEnabled: true, jobStyles: [] },
-      { isIndustrySelectionEnabled: false, jobStyles: JOB_STYLES_MOCK },
-      { isIndustrySelectionEnabled: false, jobStyles: [] },
-    ].forEach((testCase) => {
-      it(`should show company tab only when industry selection feature is ${
-        testCase.isIndustrySelectionEnabled ? 'enabled' : 'disabled'
-      } and job context is ${testCase.jobStyles.length > 0 ? 'present' : 'not present'}`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(testCase.isIndustrySelectionEnabled);
-        const stylesFacade = TestBed.inject(StylesFacade);
-        stylesFacade.jobStyles$ = of(<any>testCase.jobStyles);
+    it('should show company tab only job context is not present', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
 
-        const fixture = TestBed.createComponent(StylesOverviewComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-        expect(component.tabs.length).toEqual(1);
-        expect(component.tabs[0].id).toEqual(StyleLevel.Company);
-      });
+      expect(component.tabs.length).toEqual(1);
+      expect(component.tabs[0].id).toEqual(StyleLevel.Company);
     });
   });
 
   describe('Styles Grid', () => {
-    it('should show the general styles grid when industry selection feature is disabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(false);
-
-      const fixture = TestBed.createComponent(StylesOverviewComponent);
-      fixture.detectChanges();
-
-      const grid = fixture.debugElement.query(By.css(`#stylesGrid`))?.injector.get(MEPGridComponent);
-      expect(grid).toBeTruthy();
-    });
-
-    it('should show the company styles grid when industry selection feature is enabled and current tab is company', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+    it('should show the company styles grid when current tab is company', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of([]);
 
@@ -687,9 +623,7 @@ describe('StylesOverviewComponent', () => {
       expect(grid).toBeTruthy();
     });
 
-    it('should show the job styles grid when industry selection feature is enabled, job context is present, and current tab is job', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+    it('should show the job styles grid when job context is present, and current tab is job', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
 
@@ -701,5 +635,17 @@ describe('StylesOverviewComponent', () => {
       const grid = fixture.debugElement.query(By.css(`#jobStylesGrid`)).injector.get(MEPGridComponent);
       expect(grid).toBeTruthy();
     });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should destroy the component and cancel the "create style" popup',()=>{
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
+      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+
+      component.ngOnDestroy();
+
+      expect(component.alive).toEqual(false);
+      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+    })
   });
 });
