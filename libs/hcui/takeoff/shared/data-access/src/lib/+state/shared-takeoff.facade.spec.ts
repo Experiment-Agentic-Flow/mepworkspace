@@ -172,4 +172,17 @@ describe('SharedTakeoffFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffDescription({description}));
     });
   });
+
+  describe('updateTakeoffItemType', () => {
+    it('should dispatch an action to update item type', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const itemType ="itemType"
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.updateTakeoffItemType(itemType);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffItemType({itemType}));
+    });
+  });
 });

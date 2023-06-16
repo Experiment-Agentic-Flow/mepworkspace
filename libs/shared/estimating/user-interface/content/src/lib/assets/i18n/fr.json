@@ -16,5 +16,9 @@
     "sizeTwoLabel": "Deuxième dimenstion",
     "sizeThreeLabel": "Troisième dimension",
     "sizeInvalidFormatError": "Format non valide, valeurs de taille précédentes requises"
+  },
+  "itemType": {
+    "itemType": "Type d'article",
+    "placeholder": "Saisir le type d'article"
   }
 }
