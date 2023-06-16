@@ -154,6 +154,16 @@ namespace MEP.automation.drawingUpload.Helper
       }
       return AllAssignedScales;
     }
+
+    public void ClickScaleDropdownUpdateScale(int index, string drawingScale)
+    {
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickAssignedDrawingScale();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
+    }
   }
 }
 
