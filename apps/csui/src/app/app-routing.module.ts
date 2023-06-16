@@ -15,6 +15,7 @@ import { MaterialsComponent, ProjectsComponent, ShellComponent, UnderConstructio
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ProjectsResolverService } from '@hcworkspace/shared/hvac/standards/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -72,6 +73,7 @@ const routes: Routes = [
     path: 'projects',
     component: ProjectsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    resolve: { data: ProjectsResolverService },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -84,6 +86,7 @@ const routes: Routes = [
       menuItemIds: ['menuProjects'],
     },
   },
+
   {
     path: 'underconstruction',
     component: UnderConstructionComponent,
