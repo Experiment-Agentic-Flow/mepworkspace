@@ -478,6 +478,7 @@ describe('CanvasManager', () => {
       const annotations: fabric.Object[] = [{ specialType: DecorationSpecialTypes.lengthDecoration } as any as fabric.Object];
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+      (ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue([]);
 
       zoomSubject.next(2);
 
