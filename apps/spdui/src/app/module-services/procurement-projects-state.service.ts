@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/spdui/projects/feature';
 import { Observable, of } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -17,7 +16,6 @@ export class ProcurementProjectsStateService extends StateService {
   isPojectAddressVisible$: Observable<boolean>;
 
   constructor(
-    private licenseFacade: LicenseFacade,
     private readonly mepAuthenticateFacade: MepAuthenticateFacade,
   ) {
     super();
