@@ -51,7 +51,7 @@ namespace MEP.automation.drawingUpload.Pages
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
     #region Methods
-
+    public void ClickAssignedDrawingScale() => ActionsHelper.Click(_byAssignedDrawingScale);
     public void ClickDownloadDrawingsButton() => ActionsHelper.Click(_byDownloadDrawingsButton);
     public void ClickDrawingNameByIndex(int index) => ActionsHelper.Click(_byDrawingName, index: index);
     public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(_byScaleDropdown, index: index);

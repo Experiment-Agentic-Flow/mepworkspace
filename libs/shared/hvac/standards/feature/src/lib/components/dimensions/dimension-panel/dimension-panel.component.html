@@ -1,0 +1,77 @@
+<mep-slider-panel
+  *transloco="let p; read: 'hvacStandards.dimensions.panel'"
+  id="dimensionsPanel"
+  direction="right"
+  [canTrapFocus]="false"
+  [isOpen]="isDimensionsPanelVisible"
+  [grayBackground]="false"
+  [isHeaderHidden]="false"
+  [isFooterHidden]="false"
+  [panelWidth]="382"
+  [panelHeight]="'calc(100% - 40px)'"
+  [panelTopPosition]="'40px'"
+  [closePanelTitle]="'close' | transloco"
+  [showCloseBtn]="true"
+  (close)="this.closePanel()"
+>
+  <ng-template #headerTitleTemplate>
+    <h2 class="title">{{ p('title.' + shape.toLowerCase()) }}</h2>
+  </ng-template>
+  <ng-template #panelContent>
+    <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="dimensionForm">
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label for="dimensionInput" class="theme-input-label theme-input-required-asterisk">{{
+            p('dimension.label.' + shape.toLowerCase())
+          }}</label>
+          <input
+            tabindex="1"
+            min="1"
+            max="1000"
+            type="number"
+            id="dimensionInput"
+            class="theme-input"
+            formControlName="dimension"
+            [placeholder]="p('dimension.placeholder.' + shape.toLowerCase())"
+            (keypress)="onDimensionKeypress($event)"
+            (input)="onDimensionChanged()"
+          />
+        </div>
+
+        <div class="form-group col-md-6">
+          <label for="selectGauge" class="theme-input-label theme-input-required-asterisk">{{
+            p('gauge.label')
+          }}</label>
+          <ng-select
+            tabindex="2"
+            [clearable]="false"
+            [searchable]="true"
+            [items]="gaugeList"
+            [notFoundText]="p('gauge.notFound')"
+            formControlName="gauge"
+            name="selectGauge"
+            id="selectGauge"
+            placeholder="{{ p('gauge.placeholder') }}"
+            (change)="checkEnableAddDimension()"
+          >
+          </ng-select>
+        </div>
+      </div>
+    </form>
+  </ng-template>
+  <ng-template #panelFooter>
+    <button id="panelCancelButton" type="button" class="btn btn-secondary" (click)="cancelForm()" tabindex="4">
+      {{ 'cancelButton' | transloco }}
+    </button>
+    <button
+      id="panelSubmitButton"
+      type="button"
+      class="btn btn-primary"
+      [disabled]="isAddDimensionDisabled"
+      (click)="onFormSubmit()"
+      tabindex="3"
+    >
+      {{ 'addButton' | transloco }}
+    </button>
+  </ng-template>
+</mep-slider-panel>

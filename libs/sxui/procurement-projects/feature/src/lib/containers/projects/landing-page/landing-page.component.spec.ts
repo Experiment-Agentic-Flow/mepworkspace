@@ -8,7 +8,6 @@ import { EMPTY, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
 import { CardComponent } from '../../../components/card/card.component';
-import { ManageProcurementProjectAddressComponent } from '../../../components/manage-procurement-project-address/manage-procurement-project-address.component';
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
 import { LandingPageComponent } from './landing-page.component';
@@ -109,7 +108,6 @@ describe('LandingPageComponent', () => {
           LandingPageComponent,
           MockComponent(ProjectDetailsComponent),
           MockComponent(CardComponent),
-          MockComponent(ManageProcurementProjectAddressComponent),
           MockComponent(ManageProcurementProjectComponent),
         ],
         providers: [

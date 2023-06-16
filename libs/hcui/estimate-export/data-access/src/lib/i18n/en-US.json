@@ -37,6 +37,7 @@
     "labourSubTotal": "Labor Sub-Total",
     "generalExpenseHeader": "{{description}} (quantity = {{quantity}})",
     "hrs": "hrs", 
+    "rate": "rate", 
     "rateTypeList": {
       "hours": "Hours",
       "days": "Days",
