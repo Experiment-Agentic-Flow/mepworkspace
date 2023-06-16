@@ -67,7 +67,7 @@ describe('EquipmentSection', () => {
           childRows: [
             {
               cellValue: '225.00',
-              translatedHeader: 'Forklift (1 X 3 en.estimateExport.finalPricing.rateTypeList.hours @ 75.00)',
+              translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
             },
           ],
           deleteRow: false,
@@ -146,15 +146,15 @@ describe('EquipmentSection', () => {
       expect(equipmentData.equipment.childRows).toEqual(<any>[
         {
           cellValue: '250.00',
-          translatedHeader: 'Forklift (1 X 1 en.estimateExport.finalPricing.rateTypeList.weeks @ 250.00)',
+          translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
         },
         {
           cellValue: '840.00',
-          translatedHeader: 'Portaloo (1 X 7 en.estimateExport.finalPricing.rateTypeList.days @ 120.00)',
+          translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
         },
         {
           cellValue: '375.00',
-          translatedHeader: 'Fence (5 X 1 en.estimateExport.finalPricing.rateTypeList.months @ 75.00)',
+          translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
         },
       ]);
     });
