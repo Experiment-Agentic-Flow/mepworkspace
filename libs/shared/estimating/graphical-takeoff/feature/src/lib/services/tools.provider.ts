@@ -475,7 +475,6 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       invisible: true,
-      name: this.translocoService.translate('takeoff.footer.autoRenameDrawing'),
       tool: {
         name: TOOLS.patternSearch,
         isAddition: false,
