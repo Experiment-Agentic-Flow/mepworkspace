@@ -1,3 +1,4 @@
+using Dynamitey;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
@@ -21,15 +22,16 @@ namespace analyticsPortal_e2e.Pages
 
     private By _byMenuButton = By.CssSelector("#headerButtonMenu > a");
     private By _byMenuBtnDiv = By.CssSelector("#headerButtonMenu");
-    private By _byHomeButton = By.Id("navIconHome");                          // .CssSelector("#mainSidebar a[href='/home'] > span > i");
-    private By _byReportsButton = By.Id("navIconReports");                   // .CssSelector("li > a[href = '/reports'] > span > i");
+    private By _byHomeButton = By.Id("navLinkHome");                     
+    private By _byReportsButton = By.Id("navLinkReports");            
     private By _byContactsButton = By.CssSelector("li > a[href = '/contacts'] > span > i");
-    private By _byAlertsButton = By.Id("navIconAlerts");                     // .CssSelector("li > a[href = '/alerts'] > span");
-    private By _byHelpButton = By.Id("navIconHelp");                         // .CssSelector("li > a[href = '/help'] > span");
-    private By _byProfileButton = By.CssSelector("#profileButton > a");
-    private By _byProfileEmailAddress = By.CssSelector("div.modal-body > div > div.body-text:nth-child(1)");
+    private By _byAlertsButton = By.Id("navLinkAlerts");
+    private By _byForecastButton = By.Id("navLinkForecast");
+    private By _byHelpButton = By.Id("navLinkHelp");                        
+    private By _byProfileButton = By.CssSelector("#headerButtonProfile > a");
+    private By _byProfileEmailAddress = By.CssSelector("div.modal-body > div.body-text:nth-child(2)");
     private By _byProfileCancelButton = By.CssSelector("button.btn.btn-outline-dark");
-    private By _byLogoutButton = By.CssSelector("#headerButtonLogout > a");       //  ("#logoutButton > a");
+    private By _byLogoutButton = By.CssSelector("#headerButtonLogout > a");       
 
     #endregion
 
@@ -39,11 +41,13 @@ namespace analyticsPortal_e2e.Pages
     public void ClickReportsButton() => ActionsHelper.Click(_byReportsButton);
     public void ClickContactsButton() => ActionsHelper.Click(_byContactsButton);
     public void ClickAlertsButton() => ActionsHelper.Click(_byAlertsButton);
+    public void ClickForecastButton() => ActionsHelper.Click(_byForecastButton);
     public void ClickHelpButton() => ActionsHelper.Click(_byHelpButton);
     public void ClickLogoutButton() => ActionsHelper.Click(_byLogoutButton);
     public void ClickMyProfile() => ActionsHelper.Click(_byProfileButton);
     public string GetMyProfileEmailAddress() => ActionsHelper.ReturnText(_byProfileEmailAddress);
     public void ClickMyProfileCancelButton() => ActionsHelper.Click(_byProfileCancelButton);
+    public string GetCurrentUrl() => ActionsHelper.GetUrl();
 
     public void MenuBtnClickableWait()
     {
@@ -52,9 +56,9 @@ namespace analyticsPortal_e2e.Pages
       wait.Until(ExpectedConditions.ElementToBeClickable(_byMenuButton));
     }
 
-    public void NavigationButtonsClickableWait(string locator)
+    public void NavigationButtonsClickableWait(string locatorId)
     {
-      By _byElement = By.Id(locator);
+      By _byElement = By.Id(locatorId);
       var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(60));
       wait.Until(ExpectedConditions.ElementToBeClickable(_byElement));
     }

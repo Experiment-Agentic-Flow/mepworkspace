@@ -85,3 +85,44 @@ Scenario: Replace Count based Custom item with Length based Trade Service item
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario: Replace Count based Custom item with Count based Custom item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates two count based custom items
+  When the estimator choose to replace the Custom item with another Custom item
+  Then the count based Custom item should replace with the count based Custom item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Length based Custom item with Count based Custom item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates two custom items
+  When the estimator choose to replace the Custom item with another Custom item
+  Then the length based Custom item should replace with the count based Custom item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Length based Custom item with Length based Custom item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates two length based custom items
+  When the estimator choose to replace the Custom item with another Custom item
+  Then the length based Custom item should replace with the length based Custom item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Count based Custom item with Length based Custom item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a count based custom item and length based custom item
+  When the estimator choose to replace the Custom item with another Custom item
+  Then the count based Custom item should replace with the length based Custom item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+  

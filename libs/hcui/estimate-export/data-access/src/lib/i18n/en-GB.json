@@ -9,7 +9,7 @@
     "contentLanguage": "Content language",
     "totalLaborHours": "Total Labour Hours",
     "totalDirectLabourHours": "Total Direct Labour Hours",
-    "projectTotal": "Estimate Total",
+    "projectTotal": "Project Total",
     "calculatedCrewRate": "Direct Labour Rate (Calculated Crew Rate)",
     "globalFinalMarkupsAndTotal": "Global Final Markups and Project Total",
     "projectSubTotal": "Project Sub-Total",
@@ -37,6 +37,7 @@
     "labourSubTotal": "Labour Sub-Total",
     "generalExpenseHeader": "{{description}} (quantity = {{quantity}})",
     "hrs": "hrs",
+    "rate": "rate", 
     "rateTypeList": {
       "hours": "Hours",
       "days": "Days",

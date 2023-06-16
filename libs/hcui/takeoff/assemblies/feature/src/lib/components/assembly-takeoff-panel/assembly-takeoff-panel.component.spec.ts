@@ -52,4 +52,28 @@ describe('AssemblyTakeoffPanelComponent', () => {
     component.onTakeoffCommitted();
     expect(assemblyFacade.takeoffCommitted).toHaveBeenCalled();
   });
+
+  describe('onAddAssemblyItemClicked', () => {
+    it('should set isAssemblyItemSearchVisible to true', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchVisible = false;
+
+      component.onAddAssemblyItemClicked();
+
+      expect(component.isAssemblyItemSearchVisible).toEqual(true);
+    });
+  });
+
+  describe('onAssemblyItemSearchClosed', () => {
+    it('should set isAssemblyItemSearchVisible to false', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchVisible = true;
+
+      component.onAssemblyItemSearchClosed();
+
+      expect(component.isAssemblyItemSearchVisible).toEqual(false);
+    });
+  });
 });
