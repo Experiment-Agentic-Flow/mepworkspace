@@ -15,8 +15,8 @@ export class TakeoffContainerComponent implements OnInit {
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
 
-  defaultCanvasSplit = 70;
-  defaultBottomPanelSplit = 30;
+  defaultCanvasSplit = 100;
+  defaultBottomPanelSplit = 10;
   bottomPanelSplitSize: number;
   canvasSplitSize: number;
   splitSizeStorageKey = 'quantity_takeoff_manager_split_size';
