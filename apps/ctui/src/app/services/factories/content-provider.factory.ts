@@ -35,28 +35,42 @@ export class ContentProviderFactory {
       this.assembliesFacade.selectedRootFolderName$
     ]).pipe(
       take(1),
-      map(([isUKLicense, isTopazDiscoveryUKEnabled, industries, selectedIndustry]: [boolean, boolean, DiscriminatorIndustry[], DiscriminatorIndustry]) => {
+      map(([isUKLicense, isTopazDiscoveryUKEnabled, industries, selectedRootFolderName]: [boolean, boolean, DiscriminatorIndustry[], DiscriminatorIndustry]) => {
         const contentProviders: ContentProvider[] = [];
         if (isUKLicense) {
-          if (isTopazDiscoveryUKEnabled) {
-            if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical) && selectedIndustry === DiscriminatorIndustry.Electrical) {
-              contentProviders.push(this.discoveryUKElectricalProvider);
-            }
-            if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical) && selectedIndustry === DiscriminatorIndustry.Mechanical) {
-              contentProviders.push(this.discoveryUKMechanicalProvider);
+          if (!isTopazDiscoveryUKEnabled) {
+            return contentProviders;
+          }
+          else {
+            switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
+              case DiscriminatorIndustry.Electrical: {
+                contentProviders.push(this.discoveryUKElectricalProvider);
+                break;
+              }
+              case DiscriminatorIndustry.Mechanical: {
+                contentProviders.push(this.discoveryUKMechanicalProvider);
+                break;
+              }
             }
           }
         } else {
-          if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical) && selectedIndustry === DiscriminatorIndustry.Electrical) {
-            contentProviders.push(this.discoveryNAElectricalProvider);
-          }
-          if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical) && selectedIndustry === DiscriminatorIndustry.Mechanical) {
-            contentProviders.push(this.discoveryNAMechanicalProvider);
+          switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
+            case DiscriminatorIndustry.Electrical: {
+              contentProviders.push(this.discoveryNAElectricalProvider);
+              break;
+            }
+            case DiscriminatorIndustry.Mechanical: {
+              contentProviders.push(this.discoveryNAMechanicalProvider);
+              break;
+            }
           }
         }
-
         return contentProviders;
       })
     );
+  }
+
+  private provideSelectedIndustry(selectedIndustrie: DiscriminatorIndustry[], selectedRootFolderName:DiscriminatorIndustry ) {
+    return selectedIndustrie.some((industry) => industry === selectedRootFolderName) ? selectedRootFolderName : null;
   }
 }
