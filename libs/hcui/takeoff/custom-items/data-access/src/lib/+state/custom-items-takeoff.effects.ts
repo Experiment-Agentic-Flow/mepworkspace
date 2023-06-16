@@ -95,7 +95,6 @@ export class CustomItemsTakeoffEffects {
       withLatestFrom(this.store.select(CustomItemsTakeoffQuery.getCustomItemsTakeoffState)),
       map(([_, state]) => {
         const line: Partial<EstimateLineItem> = {
-          catalogNumber: state.contentCatalog,
           sizeString: state.contentSize,
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });

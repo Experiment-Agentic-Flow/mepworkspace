@@ -9,7 +9,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject, of } from 'rxjs';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffEffects } from './custom-items-takeoff.effects';
-import { CustomItemsTakeoffState } from './custom-items-takeoff.reducer';
+import { CustomItemsTakeoffState, initialState } from './custom-items-takeoff.reducer';
 import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
 
 describe('CustomItemsTakeoffEffects', () => {
@@ -17,13 +17,6 @@ describe('CustomItemsTakeoffEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-
-    let initialState = {
-      contentCatalog: '',
-      contentSize: '',
-      isDisplayTakeoffCustomItemPanel: false,
-      isDisplayCreateCustomItemPanel: false,
-    } as CustomItemsTakeoffState;
 
     TestBed.configureTestingModule({
       providers: [CustomItemsTakeoffEffects, provideMockActions(() => actions$), provideMockStore({ initialState })],
@@ -170,7 +163,7 @@ describe('CustomItemsTakeoffEffects', () => {
       const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
-          return of({ contentCatalog: 'cat 123', contentSize: '' } as CustomItemsTakeoffState);
+          return of({ contentSize: '123DIM' } as CustomItemsTakeoffState);
         }
       });
       actions$.next(CustomItemsTakeoffAction.takeoffCommitted);
@@ -181,7 +174,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         jasmine.objectContaining(
-          TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: { catalogNumber: 'cat 123', sizeString: '' } })
+          TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: { sizeString: '123DIM' } })
         )
       );
     });
