@@ -6,8 +6,8 @@ import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/conten
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import {
-  TopazComponentProvider,
   TOPAZ_COMPONENT_PROVIDER_KEY,
+  TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

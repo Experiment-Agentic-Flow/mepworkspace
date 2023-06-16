@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
 import {
   DiscoveryNAElectricalContentProvider,
+  DiscoveryNAMechanicalContentProvider,
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { combineLatest, Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Observable, combineLatest } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -21,6 +22,7 @@ export class AssembliesContentProviderFactory {
     private licenseFacade: LicenseFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
+    private discoveryNAMechanicalProvider: DiscoveryNAMechanicalContentProvider,
     private discoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
     private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider,
     private assembliesFacade: AssembliesFacade
@@ -46,6 +48,9 @@ export class AssembliesContentProviderFactory {
         } else {
           if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical) && selectedIndustry === DiscriminatorIndustry.Electrical) {
             contentProviders.push(this.discoveryNAElectricalProvider);
+          }
+          if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical) && selectedIndustry === DiscriminatorIndustry.Mechanical) {
+            contentProviders.push(this.discoveryNAMechanicalProvider);
           }
         }
 
