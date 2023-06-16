@@ -15,6 +15,7 @@ describe('CustomItemsTakeoffFacade', () => {
     contentSize: undefined,
     isDisplayTakeoffCustomItemPanel: false,
     isDisplayCreateCustomItemPanel: false,
+    sizeDimensions:[]
   };
   let store: MockStore<CustomItemsTakeoffPartialState>;
 
@@ -74,5 +75,15 @@ describe('CustomItemsTakeoffFacade', () => {
 
     expect(emits[0]).toEqual(expected);
     expect(getContentSizeSpy).toHaveBeenCalled();
+  });
+
+  it('should dispatch the updateSizeDimensions action', () => {
+    const storeMock = TestBed.inject(MockStore);
+    const dispatchSpy = spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(CustomItemsTakeoffFacade);
+    const sizeDimensions : string[]= ['12\'','2','dim']
+    subject.updateSizeDimensions(sizeDimensions);
+
+    expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.updateSizeDimensions({sizeDimensions}));
   });
 });

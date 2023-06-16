@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { DimensionsComponent } from './dimensions.component';
@@ -100,16 +100,58 @@ describe('DimensionsComponent', () => {
       });
     });
 
-    it('should call hvacFacade.loadDimensions with pressureClassId and shape', () => {
+    describe('selectedPressureClassId', () => {
       const pressureClassId = 'pressureClassId';
-      hvacFacade.selectedPressureClassId$ = of(pressureClassId);
-      hvacFacade.loadDimensions = (pressureClassId) => { };
-      spyOn(hvacFacade, 'loadDimensions');
+      let dimensionsGrid;
 
-      component.ngOnInit();
+      beforeEach(() => {
+        dimensionsGrid = {
+          dxGrid: {
+            instance: {
+              deselectAll: () => { },
+            },
+          },
+        };
+        component.dimensionsGrid = dimensionsGrid;
 
-      expect(hvacFacade.loadDimensions).toHaveBeenCalledTimes(1);
-      expect(hvacFacade.loadDimensions).toHaveBeenCalledWith(pressureClassId);
+        hvacFacade.selectedPressureClassId$ = of(pressureClassId);
+        hvacFacade.loadDimensions = (pressureClassId) => { };
+        spyOn(hvacFacade, 'loadDimensions');
+      });
+
+      it('should call hvacFacade.loadDimensions with pressureClassId and shape', () => {
+        component.ngOnInit();
+
+        expect(hvacFacade.loadDimensions).toHaveBeenCalledTimes(1);
+        expect(hvacFacade.loadDimensions).toHaveBeenCalledWith(pressureClassId);
+      });
+
+      it('should call deselectAll on dimensionsGrid.dxGrid.instance', fakeAsync(() => {
+        const deselectSpy = spyOn(component.dimensionsGrid.dxGrid.instance, 'deselectAll');
+
+        component.ngOnInit();
+        tick();
+
+        expect(deselectSpy).toHaveBeenCalled();
+      }));
+
+      it('should set toolbarItemDisabled$ to true', fakeAsync(() => {
+        component.toolbarItemDisabled$.next(false);
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.toolbarItemDisabled$.value).toBeTruthy();
+      }));
+
+      it('should set focusedCell to null', fakeAsync(() => {
+        component.focusedCell = 'test' as any;
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.focusedCell).toBeNull();
+      }));
     });
 
     describe('dimensions', () => {
