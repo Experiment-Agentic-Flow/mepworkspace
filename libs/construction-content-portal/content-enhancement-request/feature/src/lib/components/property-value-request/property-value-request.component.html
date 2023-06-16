@@ -1,5 +1,7 @@
-<div class="manufacture-grid" *transloco="let t; read: translationBaseSelector">
-    <dx-data-grid 
+<div class="property-value-request-container" *transloco="let t; read: translationBaseSelector">
+  <div class="property-value-request-border">
+    <div class="property-value-request-grid">
+      <dx-data-grid 
       id="propertyValueRequest" 
       [dataSource]="propertyValueRequestData" 
       [remoteOperations]="false"
@@ -91,5 +93,7 @@
         </div>
       </div>
 
-    </dx-data-grid>
-</div>
+      </dx-data-grid>
+    </div>
+  </div>
+</div>  

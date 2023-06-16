@@ -1,5 +1,6 @@
 {
   "name": "electricaldomain-controlpanel-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/controlpanel/feature/src",
   "prefix": "mep",
@@ -23,6 +24,10 @@
       "outputs": ["testreports/electricaldomain-controlpanel-feature"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:electricaldomain", "type:feature"]
 }

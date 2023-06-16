@@ -22,7 +22,15 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   @Input() set selectedFilterIds(value: string[]) {
     this.expandedNodeKeys = value;
     this.removeLeafNode(value);
+
+    if(!!this.lastSelectedKey) {
+      setTimeout(() => {
+        this.treeList.instance?.navigateToRow(this.lastSelectedKey)
+      })
+    }
   }
+
+  private lastSelectedKey: string;
 
   @Output() selectionChanged = new EventEmitter<string[]>();
   @Output() itemExpanded = new EventEmitter<string>();
@@ -48,9 +56,12 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
       this.expandedNodeKeys.push(currentNode.key);
     }
     this.selectionChanged.emit([...this.expandedNodeKeys]);
+
+    this.lastSelectedKey = e.key;
   }
 
   onCellClick(e: Node) {
+    this.lastSelectedKey = undefined;
     const currentNode = this.treeList.instance.getNodeByKey(e.key);
     this.expandedNodeKeys.includes(currentNode.key)
       ? this.treeList.instance.collapseRow(currentNode.key)

@@ -1,12 +1,13 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
 import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
+import { deleteDimension } from './../+state/hvac-standards.actions';
 
 @Injectable({ providedIn: 'root' })
 export class HvacShopDataService {
@@ -354,6 +355,41 @@ export class HvacShopDataService {
       concatMap(pressureClass => {
         this.debugLogger('PressureClass edited:', pressureClass);
         return of(pressureClass);
+      })
+    );
+  }
+
+  deleteDimension(dimensionId: string): Observable<string> {
+    this.debugLogger('deleteDimension start', arguments);
+    //return this.httpClient.delete<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`);
+
+    this.dimensions = this.dimensions.filter(dimension => dimension.dimensionId !== dimensionId);
+
+    return of(dimensionId).pipe(
+      delay(1500),
+      concatMap(dimension => {
+        this.debugLogger('Dimension deleted:', dimension);
+        return of(dimension);
+      })
+    );
+  }
+
+  createDimension(request: CreateDimensionRequest): Observable<Dimension> {
+    this.debugLogger('addDimension start', arguments);
+    //return this.httpClient.post<Dimension>(`${this.config.hvacShopDataURI}/dimensions`, request);
+
+    const newDimension = {
+      ...request,
+      dimensionId: this.getUuid(),
+    } as Dimension;
+
+    this.dimensions.push(newDimension);
+
+    return of(newDimension).pipe(
+      delay(1500),
+      concatMap(dimension => {
+        this.debugLogger('Dimension added:', dimension);
+        return of(dimension);
       })
     );
   }

@@ -139,5 +139,13 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       assemblyItems: items,
     };
+  }),
+  on(AssemblyTakeoffAction.assemblyItemDeleted, (state, action) => {
+    const assemblyItems = state.assemblyItems.filter((assemblyItem) => assemblyItem.itemId !== action.itemId);
+
+    return {
+      ...state,
+      assemblyItems: [...assemblyItems]
+    }
   })
 );

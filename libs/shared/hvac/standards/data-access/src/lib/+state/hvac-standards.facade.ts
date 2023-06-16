@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { HvacStandardsPartialState } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { CreatePressureClassRequest, CreateStandardRequest, Gauge, Shape, UpdateDimensionRequest, UpdateMetalRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, CreatePressureClassRequest, CreateStandardRequest, Gauge, Shape, UpdateDimensionRequest, UpdateMetalRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacStandardsFacade {
@@ -66,6 +66,10 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.editDimension({ payload: { dimensionId, request } }));
   }
 
+  deleteDimension(dimensionId: string) {
+    this.store.dispatch(hvacStandardsActions.deleteDimension({ dimensionId }));
+  }
+
   setSelectedPressureClass(pressureClassId: string) {
     this.store.dispatch(hvacStandardsActions.setSelectedPressureClass({ pressureClassId }));
   }
@@ -84,5 +88,9 @@ export class HvacStandardsFacade {
 
   editPressureClass(pressureClassId: string, request: UpdatePressureClassRequest) {
     this.store.dispatch(hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }));
+  }
+
+  createDimension(request: CreateDimensionRequest) {
+    this.store.dispatch(hvacStandardsActions.createDimension({ request }));
   }
 }
