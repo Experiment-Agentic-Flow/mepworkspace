@@ -75,7 +75,7 @@ describe('Service: TakeoffOrchestrator', () => {
       url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
-    expect(hub.off).toHaveBeenCalledTimes(7);
+    expect(hub.off).toHaveBeenCalledTimes(8);
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationError');
     expect(hub.off).toHaveBeenCalledWith('UnlinkLineItemAnnotationCompleted');
@@ -83,6 +83,7 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffCompleted');
     expect(hub.off).toHaveBeenCalledWith('LinkLineItemAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('LinkLineItemAnnotationError');
+    expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffError');
   });
 
   it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
@@ -200,5 +201,25 @@ describe('Service: TakeoffOrchestrator', () => {
     const emits = [];
     subject.linkErrorInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual({ linkErrorInformation: linkErrorInformation });
+  });
+
+  it('deleteErrorInformation$ should return an error message if the delete failed', () => {
+    const storeMock = TestBed.inject(Store);
+    const deleteErrorInformation = {
+      errorMessage: 'error message'
+    };
+
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === TakeoffOrchestratorSelectors.getDeleteErrorInformation) {
+        return of({ deleteErrorInformation: deleteErrorInformation });
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+    const emits = [];
+    subject.deleteErrorInformation$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 });

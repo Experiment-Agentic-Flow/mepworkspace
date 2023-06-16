@@ -1,3 +1,4 @@
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
@@ -16,7 +17,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedLegacyUiModule,
     HcuiEstimatesFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot()
+    TranslocoLocaleModule.forRoot(),
+    BrowserAnimationsModule
   ],
   declarations: [ProjectsComponent],
   providers: [

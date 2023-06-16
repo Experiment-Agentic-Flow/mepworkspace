@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { takeUntil } from 'rxjs/operators';
@@ -6,8 +6,9 @@ import { DimensionsGridConfig } from './configuration/dimensions-grid-config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Dimension, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { DimensionsGridColumnDefinition } from './configuration/dimensions-grid-column-definition';
-import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MEPToolbarItem, defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { DimensionPanelComponent } from './dimension-panel/dimension-panel.component';
 
 @Component({
   selector: 'mep-hvac-standards-dimensions',
@@ -17,7 +18,13 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 })
 export class DimensionsComponent implements OnInit, OnDestroy {
   @ViewChild('mepGrid') dimensionsGrid: MEPGridComponent;
+  @ViewChild('dimensionPanel') dimensionPanel: DimensionPanelComponent;
+
   @Input() shape: string;
+
+  @Output() openPanelEvent = new EventEmitter();
+  @Output() closePanelEvent = new EventEmitter();
+
   private readonly unsubscribe$ = new Subject();
   toolbarItemDisabled$ = new BehaviorSubject(true);
   gridOptions: MEPGridOptions;
@@ -48,6 +55,9 @@ export class DimensionsComponent implements OnInit, OnDestroy {
           this.isSpinnerVisible$.next(true);
           this.selectedPressureClassId = selectedPressureClassId;
           this.hvacStandardsFacade.loadDimensions(selectedPressureClassId);
+          if(this.dimensionPanel) {
+            this.dimensionPanel.closePanel();
+          }
           setTimeout(() => {
             this.dimensionsGrid.dxGrid.instance.deselectAll();
             this.toolbarItemDisabled$.next(true);
@@ -102,6 +112,13 @@ export class DimensionsComponent implements OnInit, OnDestroy {
           this.deleteDimension();
         },
       },
+      {
+        location: 'after',
+        ...defaultAddToolbarItem,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.dimensionPanel.openPanel();
+        },
+      }
     ];
   }
 
@@ -175,6 +192,18 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       this.setFocusedCell();
       this.isSpinnerVisible$.next(false);
     }
+  }
+
+  onPanelOpened(): void {
+    this.openPanelEvent.emit();
+  }
+
+  onPanelClosed(): void {
+    this.closePanelEvent.emit();
+  }
+
+  onDimensionCreated(): void {
+    this.isSpinnerVisible$.next(true);
   }
 
   ngOnDestroy(): void {
