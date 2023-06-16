@@ -33,6 +33,8 @@ import { DimensionCellTemplateComponent } from './components/dimensions/template
 import { CreatePopoverMenuComponent } from './components/standards/create-popover-menu/create-popover-menu.component';
 import { DimensionsComponent } from './components/dimensions/dimensions.component';
 import { ProjectsComponent } from './components/projects/projects.component';
+import { ProjectsResolverService } from './services/projects-resolver.service';
+
 
 @NgModule({
   imports: [

@@ -8,3 +8,5 @@ export * from './lib/components/standard-properties/standard-properties.componen
 export * from './lib/components/pressure-classes/pressure-classes.component';
 export * from './lib/components/dimensions/dimensions.component';
 export * from './lib/shared-hvac-standards-feature.module';
+export * from './lib/services/manage-procurement-project.service';
+export * from './lib/services/projects-resolver.service';
