@@ -29,6 +29,17 @@
 
   & .dx-treeview-node-container {
 
+     width: 100%;
+
+     & .dx-state-selected > .dx-treeview-item span {
+      color: $col_trimble_blue;
+      font-weight: 600;
+    }
+  
+    & .dx-treeview-node > .dx-treeview-item {
+      background-color: transparent!important;
+    }
+  
     & .dx-treeview-node .dx-treeview-item {
       padding-left: 28px;
 
@@ -68,15 +79,6 @@
 
 :host ::ng-deep .mep-tree-container .dx-treeview-node-container {
   width: 100%;
-
-  & .dx-state-selected > .dx-treeview-item span {
-    color: $col_trimble_blue;
-    font-weight: 600;
-  }
-
-  & .dx-treeview-node > .dx-treeview-item {
-    background-color: transparent!important;
-  }
 
   & .dx-treeview-node { 
     padding-left: 0px;
