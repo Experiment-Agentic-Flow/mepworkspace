@@ -329,6 +329,24 @@ export class HvacStandardsEffects {
     )
   );
 
+  createDimension$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.createDimension),
+      switchMap((action) =>
+        this.hvacShopDataService.createDimension(action.request).pipe(
+          map((dimension) => {
+            return hvacStandardsActions.createDimensionSuccess({ payload: dimension });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.dimensions.createDimensionError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.createDimensionFailure({ payload: innerError }));
+          })
+        )
+      )
+    )
+  );
+
   private createErrorMessage(key: string, error: any): { message: string; error: any } {
     const message = this.translocoService.translateObject(key);
     return { message, error };

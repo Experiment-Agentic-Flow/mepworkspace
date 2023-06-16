@@ -15,7 +15,6 @@ export class SharedAutocountFeatureStateService extends StateService {
   activeDrawing$: Observable<Drawing>;
   allDrawings$: Observable<Drawing[]>;
   allWorkspacesByEstimateId$: Observable<Annotation[]>;
-  isIndustrySelectionEnabled$: Observable<boolean>;
 
   constructor(
     private annotationsService: AnnotationsService,
@@ -25,7 +24,6 @@ export class SharedAutocountFeatureStateService extends StateService {
     this.activeDrawing$ = of(this.loadDrawing());
     this.allDrawings$ = of(this.loadDrawings());
     this.selectedEstimateId$ = of("676f2833-434f-49f4-81d9-3537c34a69e5");
-    this.isIndustrySelectionEnabled$ = of(false);
   }
 
   getWorkspacesByEstimateId(estimateId: string) {
