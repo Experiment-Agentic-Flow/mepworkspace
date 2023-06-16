@@ -48,6 +48,8 @@ import {
   MeasurementReportRequest,
   RenameMenuOptions,
   defaultKnownLength,
+  UngroupedAnnotation,
+  AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -251,7 +253,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       setSelectedSearchId: jasmine.createSpy('setSelectedSearchId') as any,
       updateSelectedMatches: jasmine.createSpy('updateSelectedMatches') as any,
       updateCounts: jasmine.createSpy('updateCounts') as any,
-      isStylesIndustrySelectionEnabled$: EMPTY,
       isCountedUpdated$: EMPTY,
       activeDrawingSearches$: of([]),
       selectedEstimate$: EMPTY,
@@ -948,7 +949,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('activeCanvasService.activeTool$', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
-        activeCanvasService.activeTool$.next({ name: 'testTool'});
+        activeCanvasService.activeTool$.next({ name: 'testTool' });
 
         expect(component.activeCanvasToolName).toEqual('testTool');
       });
@@ -957,7 +958,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next({ name: 'testTool'});
+        activeCanvasService.activeTool$.next({ name: 'testTool' });
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
@@ -968,7 +969,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
       });
@@ -978,7 +979,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -988,7 +989,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -998,7 +999,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -1007,7 +1008,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next({ name: 'connectedLine'});
+        activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
@@ -3433,7 +3434,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -3450,7 +3451,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          groupType: AnnotationGroupType.manualCountTakeoff,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -3467,7 +3468,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -3853,13 +3854,12 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('load job styles in ngOnInit', () => {
-    it('should load job styles when they are not loaded and styles industry selection feature is enabled', () => {
+    it('should load job styles when they are not loaded', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of([]);
       const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
 
       const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(true);
       stateService.selectedEstimateId$ = of('estimate-id');
 
       component.ngOnInit();
@@ -3873,21 +3873,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
 
       const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(true);
-      stateService.selectedEstimateId$ = of('estimate-id');
-
-      component.ngOnInit();
-
-      expect(loadJobStylesSpy).not.toHaveBeenCalled();
-    });
-
-    it('should not load job styles when styles industry selection feature is not enabled', () => {
-      const stylesFacade = TestBed.inject(StylesFacade);
-      stylesFacade.jobStyles$ = of([]);
-      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
-
-      const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(false);
       stateService.selectedEstimateId$ = of('estimate-id');
 
       component.ngOnInit();
@@ -3897,19 +3882,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('styleLevel setup in ngOnInit', () => {
-    it('should set style level as company when style industry selection flag is disabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(false);
-
-      component.ngOnInit();
-
-      expect(component.styleLevel).toEqual(StyleLevel.Company);
-    });
-
-    it('should set style level as job when style industry selection flag is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isStylesIndustrySelectionEnabled$ = of(true);
-
+    it('should set style level as job', () => {
       component.ngOnInit();
 
       expect(component.styleLevel).toEqual(StyleLevel.Job);
@@ -4034,7 +4007,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           { groupId: 'gid0', id: '1' },
           { groupId: 'gid1', id: '2' },
           { groupId: 'gid1', id: '3' },
-        ],
+        ] as UngroupedAnnotation[],
       });
     });
   });
@@ -5093,8 +5066,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('Rename Toolbar Item', () => {
     it('should show rename menu when the rename toolbar item is selected and auto-rename is enabled', () => {
         component.isAutoRenameDrawingEnabled = true;
-        component.onToolSelected({ 
-          command: COMMAND.renameCurrentDrawing, 
+        component.onToolSelected({
+          command: COMMAND.renameCurrentDrawing,
           state: false } as CanvasCommand
         );
         expect(component.showRenameMenu).toBeTrue();
@@ -5102,9 +5075,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should hide the rename menu when the rename toolbar item is de-selected and auto-rename is enabled', () => {
         component.isAutoRenameDrawingEnabled = true;
-        component.onToolSelected({ 
-          command: COMMAND.renameCurrentDrawing, 
-          state: true // state when deselected 
+        component.onToolSelected({
+          command: COMMAND.renameCurrentDrawing,
+          state: true // state when deselected
         } as CanvasCommand);
 
         expect(component.showRenameMenu).toBeFalse();
@@ -5334,14 +5307,14 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('hasVisibleAnnotations', () => {
     [null, undefined, false].forEach((value) => {
       it(`should return true for ${value}`, () => {
-        const objects = [{ id: 1, hidden: value }];
+        const objects = [{ id: '1', hidden: value }] as UngroupedAnnotation[];
         component.activeAnnotations = { objects };
 
         expect(component.hasVisibleAnnotations).toEqual(true);
       });
 
       it(`should return false if annotation is hidden`, () => {
-        const objects = [{ id: 1, hidden: true }];
+        const objects = [{ id: '1', hidden: true }] as UngroupedAnnotation[];
         component.activeAnnotations = { objects };
 
         expect(component.hasVisibleAnnotations).toEqual(false);
@@ -5510,15 +5483,15 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
     });
-    
+
     describe('AutoRenamePanel', () => {
-      
+
 
       it('should show the auto rename panel when the auto-rename menu option is selected', () => {
         component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
-  
+
         fixture.detectChanges();
-  
+
         expect(component.showAutoRenameDrawingPanel).toBeTrue();
       });
 
@@ -5564,7 +5537,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should provide drawing snapshot data to the panel when pattern search for auto rename completes', () => {
-        const patternArgs = { 
+        const patternArgs = {
           patternWidth: 100,
           patternHeight: 200,
           patternX: 123,
@@ -5572,9 +5545,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         }
         component.activeDrawing = { pngPath: 'png-path', rotation: 180 } as any;
 
-        component.onNotifyUser({ 
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack, 
-          data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id } 
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id }
         } as any);
         expect(component.drawingNameSnapshotData).toEqual(jasmine.objectContaining({
           url: 'png-path',
@@ -5584,9 +5557,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should NOT provide drawing snapshot data to the panel when pattern search for another tools completes', () => {
-        component.onNotifyUser({ 
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack, 
-          data: { source: toolsProvider.autoCountSearch.id } 
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+          data: { source: toolsProvider.autoCountSearch.id }
         } as any);
         expect(component.drawingNameSnapshotData).toBeUndefined();
       });

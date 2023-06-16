@@ -13,7 +13,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
@@ -36,8 +36,7 @@ export class NotificationsHandler {
     private router: Router,
     private stylesFacade: StylesFacade,
     private toolsProvider: ToolsProvider,
-    private detachedWindowService: DetachedWindowService,
-    private licenseFacade: LicenseFacade
+    private detachedWindowService: DetachedWindowService
   ) {}
 
   handle(message: ReceivedNotificationMessage) {
@@ -367,17 +366,10 @@ export class NotificationsHandler {
   }
 
   private trySetStyleOnLayerByName(layer: LayerNode) {
-    combineLatest([
-      this.licenseFacade.featureDevDiffLevelsStyles$,
-      this.stylesFacade.companyStyles$,
-      this.stylesFacade.jobStyles$,
-    ])
+    this.stylesFacade.jobStyles$
       .pipe(
         take(1),
-        map(([featureDevDiffLevelsStyles, companyStyles, jobStyles]) => {
-          const styles = featureDevDiffLevelsStyles ? jobStyles : companyStyles;
-          return styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase());
-        })
+        map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase()))
       )
       .subscribe((style) => {
         if (style) {

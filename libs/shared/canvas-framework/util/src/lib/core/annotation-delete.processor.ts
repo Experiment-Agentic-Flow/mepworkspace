@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import groupBy from 'lodash/groupBy';
 import pull from 'lodash/pull';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CallbackInvoker from './callback-invoker';
-import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
+import Connection, { ObjectConnection } from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
@@ -30,7 +30,11 @@ export class AnnotationDeleteProcessor {
     if (objects.length < 1) {
       return;
     }
-    if ((objects[0] as any).groupType === GROUP_TYPE.stickyNote && objects.length == 1 && (objects[0] as any).isEditing === true) {
+    if (
+      (objects[0] as any).groupType === GROUP_TYPE.stickyNote &&
+      objects.length == 1 &&
+      (objects[0] as any).isEditing === true
+    ) {
       return;
     }
     const circleOfPolygon = objects.find(this.isCircleOfPolygon);

@@ -1,12 +1,12 @@
 <div class="property-value-container" *transloco="let t; read: translationBaseSelector">
   <div class="property-value-border">
-    <div class="property-value-tool">  
+    <div class="property-value-tool">
       <div class="row property-value-tool-value">
     <div class="col-xl-12 property-value-tool-value-text">{{t('propertyValueEditingTool')}}
     </div>
       </div>
-    
-      <div class="row">
+
+      <div class="row main-content">
     <div class="left-content">
       <dx-list
         id="propertyValueToolContentList"
@@ -84,7 +84,7 @@
 
     </div>
       </div>
-    
+
       <dx-popup
   id="addNewValuePopup"
   [position]="'top'"

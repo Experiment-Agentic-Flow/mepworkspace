@@ -1,23 +1,23 @@
 import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
-  CIRCLE_STYLES,
   IndustryType,
   LinePatternType,
   Style,
   StyleLevel,
 } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { EMPTY, of } from 'rxjs';
-import { NewStyleComponent } from './new-style.component';
 import { StateService } from '../../application-services/state.service';
-import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { NewStyleComponent } from './new-style.component';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -94,7 +94,7 @@ describe('NewStyleComponent', () => {
     highlighterColor: '#002D5B',
     fillColor: '#002D5B',
     linePattern: LinePatternType.Solid,
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
@@ -116,7 +116,7 @@ describe('NewStyleComponent', () => {
     strokeWidth: 2,
     highlighterWidth: 20,
     linePattern: LinePatternType.Solid,
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     transparency: 0,
@@ -137,7 +137,7 @@ describe('NewStyleComponent', () => {
     highlighterColor: '#002D5B',
     fillColor: '#002D5B',
     linePattern: LinePatternType.Solid,
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
@@ -161,7 +161,7 @@ describe('NewStyleComponent', () => {
     highlighterColor: '#002D5B',
     fillColor: '#002D5B',
     linePattern: LinePatternType.Solid,
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
@@ -185,7 +185,7 @@ describe('NewStyleComponent', () => {
     fillColor: '#002D5B',
     linePattern: LinePatternType.Solid,
     symbolPointId: 'symbol-point-id',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
@@ -207,7 +207,7 @@ describe('NewStyleComponent', () => {
     highlighterWidth: 20,
     linePattern: LinePatternType.Solid,
     symbolPointId: 'symbol-point-id',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
     transparency: 0,
@@ -223,7 +223,6 @@ describe('NewStyleComponent', () => {
   };
 
   const stateServiceStub = MockService(StateService, {
-    isIndustrySelectionEnabled$: EMPTY,
     estimateId$: EMPTY,
   });
 
@@ -386,19 +385,12 @@ describe('NewStyleComponent', () => {
     );
 
     [
-      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: true },
-      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
-      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
-      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
-      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
-      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: false },
-      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
-      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Company, isDuplicateStyle: false, result: true },
+      { level: StyleLevel.Company, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Job, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isDuplicateStyle: true, result: false },
     ].forEach((testData) =>
       it('shouldShowWarning() should decide if the warning is shown when editing a style', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(testData.isIndustrySelectionEnabled);
-
         initComponent();
 
         component.style = NEW_JOB_STYLE_MOCK;
@@ -596,22 +588,10 @@ describe('NewStyleComponent', () => {
   });
 
   describe('Industry selection', () => {
-    it('style form should have the industry selection control present when this feature is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
-
+    it('style form should have the industry selection control present', () => {
       initComponent();
 
       expect(fixture.debugElement.query(By.css('#industry-selector'))).toBeTruthy();
-    });
-
-    it('style form should not have the industry selection control present when this feature is not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(false);
-
-      initComponent();
-
-      expect(fixture.debugElement.query(By.css('#industry-selector'))).toBeFalsy();
     });
 
     it('industry selection control should have valid data source items', () => {
@@ -633,9 +613,7 @@ describe('NewStyleComponent', () => {
     });
 
     [null, []].forEach((emptyIndustry) =>
-      it('industries validator should return required warning when industries are empty and industry selection feature is enabled', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(true);
+      it('industries validator should return required warning when industries are empty', () => {
         const control = <any>{ value: emptyIndustry };
         initComponent();
 
@@ -645,9 +623,7 @@ describe('NewStyleComponent', () => {
       })
     );
 
-    it('industries validator should return no warning when industries are not empty and industry selection feature is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+    it('industries validator should return no warning when industries are not empty', () => {
       const control = <any>{ value: ['Electrical', 'Mechanical'] };
       initComponent();
 
@@ -655,18 +631,5 @@ describe('NewStyleComponent', () => {
 
       expect(warning).toEqual(null);
     });
-
-    [null, [], ['Electrical']].forEach((industries) =>
-      it('industries validator should return no warning when industry selection feature is not enabled', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(false);
-        const control = <any>{ value: industries };
-        initComponent();
-
-        const warning = component.industriesValidator(control);
-
-        expect(warning).toEqual(null);
-      })
-    );
   });
 });
