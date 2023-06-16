@@ -17,8 +17,8 @@ export class PricingResultsGridConfig {
     });
   }
 
-  getGridOptions = (distributorsList: Distributor[]): MEPGridOptions => {
-    this.addDistributorsColumns(distributorsList, this.distributorColumnStartingIndex);
+  getGridOptions = (distributorsList: Distributor[], isDistributorStockVisible: boolean): MEPGridOptions => {
+    this.addDistributorsColumns(distributorsList, this.distributorColumnStartingIndex, isDistributorStockVisible);
     return this.options;
   };
 
@@ -33,17 +33,21 @@ export class PricingResultsGridConfig {
     ];
   }
 
-  private addDistributorsColumns(distributorsList: Distributor[], distributorColumnStartIndex: number) {
+  private addDistributorsColumns(distributorsList: Distributor[], distributorColumnStartIndex: number, isDistributorStockVisible: boolean) {
     distributorsList.sort((a, b) => a.name.localeCompare(b.name));
 
     let columnIndex = distributorColumnStartIndex;
     distributorsList.forEach((distributor) => {
       this.options.columns.splice(columnIndex, 0, this.distributorsColumnDefinition.distributor(distributor));
 
-      let stockColumnIndex = columnIndex + 1;
-      this.options.columns.splice(stockColumnIndex, 0, this.distributorsColumnDefinition.distributorStock(distributor));
+      if(isDistributorStockVisible){
+        let stockColumnIndex = columnIndex + 1;
+        this.options.columns.splice(stockColumnIndex, 0, this.distributorsColumnDefinition.distributorStock(distributor));
 
-      columnIndex = stockColumnIndex + 1;
+        columnIndex = stockColumnIndex + 1;
+      } else {
+        columnIndex += 1;
+      }
     });
   }
 }
