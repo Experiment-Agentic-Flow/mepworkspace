@@ -21,7 +21,7 @@ export class ApplicationSettingsFacade {
 
   buildApplicationSettingsByRegion(applicationSettings: ApplicationSettings) {
     this.store.dispatch(
-      ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: applicationSettings })
+      ApplicationSettingsActions.buildApplicationSettings({ applicationSettings })
     );
   }
 

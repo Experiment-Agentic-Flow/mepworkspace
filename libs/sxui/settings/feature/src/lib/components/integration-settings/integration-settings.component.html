@@ -60,11 +60,12 @@
             name="checkParentForSxItemMatch"
             formControlName="checkParentForSxItemMatch"
             text="{{ t('checkParentForSxItemMatch') }}"
+            (onValueChanged)="onCheckParentForSxItemMatchChange($event.value)"
           ></dx-check-box>
         </div>
         <div class="xRef-match">
           <label id="xRefMatchTitle"
-            >{{ t('xRefMatch') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
+            >{{ t('xRefMatch')}}<span class="dx-field-item-required-mark" *ngIf="!checkParentForSxItemMatchControl.value">&nbsp;*</span></label
           >
           <div>
             <dx-select-box
@@ -74,6 +75,7 @@
               [dataSource]="xRefOptionsData"
               displayExpr="xRefMatchName"
               valueExpr="id"
+              [disabled]="checkParentForSxItemMatchControl.value"
             >
             </dx-select-box>
           </div>
@@ -147,28 +149,45 @@
       <div id="pricingTestAccountForTrimbleTitle" class="text-account-caption">
         {{ t('testAccountForTrimbleSetUpInTheDistributor') }}
       </div>
-      <div class="account-number-container">
-        <label id="pricingAccountNumberTitle" for="accountNumberValue">{{ t('accountNumber') }}</label>
-        <input
-          id="pricingAccountNumberValue"
-          type="text"
-          placeholder="Enter"
-          name="accountNumber"
-          formControlName="accountNumber"
-          [attr.disabled]="!directConnectPricingControl.value ? true : undefiend"
-          class="theme-input"
-        />
+      <div class="fx-layout-row">
+        <div class="fx-flex-50">
+          <div class="account-number-container">
+            <label id="pricingAccountNumberTitle" for="accountNumberValue">{{ t('accountNumber') }}</label>
+            <input
+              id="pricingAccountNumberValue"
+              type="text"
+              placeholder="Enter"
+              name="accountNumber"
+              formControlName="accountNumber"
+              [attr.disabled]="!directConnectPricingControl.value ? true : undefiend"
+              class="theme-input"
+            />
+          </div>
+        </div>
       </div>
-      <div id="pricingIntegrationStatusTitle">
-        {{ t('integrationStatus') }}
-      </div>
-      <div class="Pricing-Integration-Status status-chip-wrapper">
-        <mep-chip
-          id="pricingIntegrationStatus"
-          [text]="pricingIntegrationStatusText"
-          [ngClass]="getStatusColorClass(pricingIntegrationStatusText)"
-          [showClearButton]="false"
-        ></mep-chip>
+      <div class="fx-layout-row status-wrapper">
+        <div class="fx-flex-30 margin-right-10">
+          <label id="pricingIntegrationStatusTitle">{{ t('pricingStatus') }}</label>
+          <div class="status-chip-wrapper">
+            <mep-chip
+              id="pricingIntegrationStatus"
+              [text]="pricingIntegrationStatusText"
+              [ngClass]="getStatusColorClass(pricingIntegrationStatusText)"
+              [showClearButton]="false"
+            ></mep-chip>
+          </div> 
+        </div>
+        <div class="fx-flex-70">
+          <label id="stockQuantityIntegrationStatusTitle">{{ t('stockQuantityStatus') }}</label>
+          <div class="status-chip-wrapper">
+            <mep-chip
+              id="stockQuantityIntegrationStatus"
+              [text]="stockQuantityIntegrationStatusText"
+              [ngClass]="getStatusColorClass(stockQuantityIntegrationStatusText)"
+              [showClearButton]="false"
+            ></mep-chip>
+          </div>
+        </div>
       </div>
     </div>
     <div id="ordersContainer" class="fx-flex-50" formGroupName="procurement">
@@ -293,31 +312,48 @@
       <div id="ordersTestAccountForTrimbleTitle" class="text-account-caption">
         {{ t('testAccountForTrimbleSetUpInTheDistributor') }}
       </div>
-      <div class="account-number-container">
-        <label id="ordersAccountNumberTitle"
-          >{{ t('accountNumber')
-          }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
-        >
-        <input
-          id="ordersAccountNumberValue"
-          type="text"
-          placeholder="Enter"
-          name="accountNumber"
-          formControlName="accountNumber"
-          [attr.disabled]="!isProcurementFieldsDisabled ? undefiend : true"
-          class="theme-input"
-        />
+      <div class="fx-layout-row">
+        <div class="fx-flex-50">
+          <div class="account-number-container">
+            <label id="ordersAccountNumberTitle"
+              >{{ t('accountNumber')
+              }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
+            >
+            <input
+              id="ordersAccountNumberValue"
+              type="text"
+              placeholder="Enter"
+              name="accountNumber"
+              formControlName="accountNumber"
+              [attr.disabled]="!isProcurementFieldsDisabled ? undefiend : true"
+              class="theme-input"
+            />
+          </div>
+        </div>
       </div>
-      <div id="ordersIntegrationStatusTitle">
-        {{ t('integrationStatus') }}
-      </div>
-      <div class="status-chip-wrapper">
-        <mep-chip
-          id="ordersIntegrationStatus"
-          [text]="pricingIntegrationStatusText"
-          [ngClass]="getStatusColorClass(pricingIntegrationStatusText)"
-          [showClearButton]="false"
-        ></mep-chip>
+      <div class="fx-layout-row status-wrapper">
+        <div class="fx-flex-30 margin-right-10">
+          <label id="quotesIntegrationStatusTitle">{{ t('quotesStatus') }}</label>
+          <div class="status-chip-wrapper">
+            <mep-chip
+              id="quotesIntegrationStatus"
+              [text]="quotesIntegrationStatusText"
+              [ngClass]="getStatusColorClass(quotesIntegrationStatusText)"
+              [showClearButton]="false"
+            ></mep-chip>
+          </div>
+        </div>
+        <div class="fx-flex-30">
+          <label id="ordersIntegrationStatusTitle">{{ t('ordersStatus') }}</label>
+          <div class="status-chip-wrapper">
+            <mep-chip
+              id="ordersIntegrationStatus"
+              [text]="ordersIntegrationStatusText"
+              [ngClass]="getStatusColorClass(ordersIntegrationStatusText)"
+              [showClearButton]="false"
+            ></mep-chip>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -348,10 +384,26 @@
   ></mep-settings-confirmation-popup>
 
   <mep-settings-confirmation-popup
-    id="disableOrderingingPopup"
+    id="disableOrderingPopup"
     [popUpData]="confirmationPopUpData"
     (cancel)="onOrderingCancel()"
     (confirm)="onOrderingDisable()"
     *ngIf="isDisableOrderingPopUpVisible"
+  ></mep-settings-confirmation-popup>
+
+  <mep-settings-confirmation-popup
+    id="disableStockQuantityPopup"
+    [popUpData]="confirmationPopUpData"
+    (cancel)="onStockQuantityCancel()"
+    (confirm)="onStockQuantityDisable()"
+    *ngIf="isDisableStockQuantityPopUpVisible"
+  ></mep-settings-confirmation-popup>
+
+  <mep-settings-confirmation-popup
+    id="disableQuotesPopup"
+    [popUpData]="confirmationPopUpData"
+    (cancel)="onQuotesCancel()"
+    (confirm)="onQuotesDisable()"
+    *ngIf="isDisableQuotesPopUpVisible"
   ></mep-settings-confirmation-popup>
 </div>

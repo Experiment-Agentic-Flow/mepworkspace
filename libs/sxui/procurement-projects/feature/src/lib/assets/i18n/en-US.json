@@ -95,5 +95,11 @@
     "createBom": "Create BOM",
     "cancel": "Cancel"
   },
-  "myOrders": "My Orders"
+  "myOrders": "My Orders",
+  "placeholder": {
+    "estimator": "Enter name of estimator",
+    "projectManager": "Enter name of project manager",
+    "internalProjectId": "Enter internal poject id",
+    "accountProjectId": "Enter account project id"
+  }
 }

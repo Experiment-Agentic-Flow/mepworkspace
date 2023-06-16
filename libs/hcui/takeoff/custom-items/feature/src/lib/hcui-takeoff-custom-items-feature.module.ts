@@ -3,11 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffCustomItemsDataAccessModule } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import {
-  HcuiTakeoffSharedFeatureModule,
-  TakeoffLaborComponent,
-  TakeoffPricingComponent,
-} from '@hcworkspace/hcui/takeoff/shared/feature';
+import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -22,6 +18,7 @@ import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { CreateCustomItemExtendedDetailComponent } from './components/create-custom-item-extended-detail/create-custom-item-extended-detail.component';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
@@ -53,6 +50,7 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     CreateCustomItemPanelComponent,
     CreateCustomItemDetailComponent,
     CustomItemsTakeoffDetailComponent,
+    CreateCustomItemExtendedDetailComponent,
   ],
   providers: [
     CustomItemGridConfigFactory,

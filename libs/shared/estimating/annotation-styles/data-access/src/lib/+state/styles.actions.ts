@@ -2,6 +2,8 @@ import { createAction, props } from '@ngrx/store';
 import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 export enum StylesActionTypes {
+  stylesEffectsInit = '[Styles] Init',
+
   loadCompanyStyles = '[Styles] Load Company Styles',
   loadCompanyStylesSuccess = '[Styles] Load Company Styles Success',
   loadCompanyStylesError = '[Styles] Load Company Styles Failure',
@@ -57,6 +59,8 @@ export enum StylesActionTypes {
   deleteJobStyleSuccess = '[Style] Delete Job Style Success',
   deleteJobStyleError = '[Style] Delete Job Style Failure',
 }
+
+export const stylesEffectsInit = createAction(StylesActionTypes.stylesEffectsInit);
 
 export const loadCompanyStyles = createAction(StylesActionTypes.loadCompanyStyles);
 

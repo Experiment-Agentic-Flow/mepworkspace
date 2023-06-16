@@ -54,7 +54,8 @@ namespace sxui_e2e.Pages
     public void EnterBOMDescription(string description) => ActionsHelper.SendKeys(_byBOMDescription, description);
 
     public void EnterBOMName(string BOM) => ActionsHelper.SendKeys(_byBOMName, BOM);
-    public void UploadFile(string fileName) => ActionsHelper.UploadFile(_byDropZone, fileName);
+
+    public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_byDropZone, folder, fileName);
 
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
 
