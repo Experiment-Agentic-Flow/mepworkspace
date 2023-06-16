@@ -26,7 +26,7 @@ export class EquipmentSection {
         const quantityUnit = this.getRentalRateType(rentalEquipment.rateType);
            
         const childRow = {
-          cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.initialTotal, 'decimal', undefined, {
+          cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.adjustedTotal, 'decimal', undefined, {
             minimumFractionDigits: 2,
           }),
           translatedHeader: this.formatEquipmentHeader(rentalEquipment.equipment, quantityText, quantityUnit)  

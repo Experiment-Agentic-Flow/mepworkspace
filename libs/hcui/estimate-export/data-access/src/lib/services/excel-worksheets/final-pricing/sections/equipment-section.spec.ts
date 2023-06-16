@@ -44,8 +44,8 @@ describe('EquipmentSection', () => {
         },
         finalPricing: <any>{
           rentalEquipmentPricing: <any>{
-            subtotal: 225,
-            total: 247.5,
+            subtotal: 247.5,
+            total: 272.25,
             adjustment: 0.1,
           },
         },
@@ -66,19 +66,19 @@ describe('EquipmentSection', () => {
           translatedHeader: 'en.estimateExport.finalPricing.equipment',
           childRows: [
             {
-              cellValue: '225.00',
+              cellValue: '247.50',
               translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
             },
           ],
           deleteRow: false,
         },
         equipment_total: <any>{
-          cellValue: '247.50',
+          cellValue: '272.25',
           translatedHeader: 'en.estimateExport.finalPricing.total ($):',
           deleteRow: false,
         },
         equipment_subtotal: {
-          cellValue: '225.00',
+          cellValue: '247.50',
           translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):',
           deleteRow: false,
         },
