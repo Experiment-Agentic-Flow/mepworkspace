@@ -5,8 +5,8 @@ import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/top
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import {
-  TopazComponentProvider,
   TOPAZ_COMPONENT_PROVIDER_KEY,
+  TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { map } from 'rxjs/operators';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
