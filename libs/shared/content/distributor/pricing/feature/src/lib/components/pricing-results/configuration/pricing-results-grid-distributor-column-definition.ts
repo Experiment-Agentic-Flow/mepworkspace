@@ -25,7 +25,7 @@ export class PricingResultsGridDistributorColumnDefinition {
   distributorStock(distributor: Distributor): MEPColumnOptions {
     return createColumnOptions({
       alignment: 'right',
-      dataField: distributor.distributorId,
+      dataField: distributor.distributorId + ' stock',
       caption: distributor.name + ' Stock',
       cssClass: 'distributorColumn',
       customCellTemplate: {

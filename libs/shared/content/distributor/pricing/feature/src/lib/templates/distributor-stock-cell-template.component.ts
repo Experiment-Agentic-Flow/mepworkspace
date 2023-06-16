@@ -6,7 +6,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
     <div
       *dxTemplate="let cell of 'distributorStockTemplate'"
       [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
+      [attr.data-test-field]="cell.column.caption"
       [style.backgroundColor]="'white'"
       class="distributor-stock-cell"
 
@@ -28,7 +28,8 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
 
     }[]
   ): string {
-    const distributor = distributors.find((distributor) => distributor.distributorId === distributorId);
+    const id = distributorId.split(' ')[0]
+    const distributor = distributors.find((distributor) => distributor.distributorId === id);
 
     let supplierQuantity = distributor?.supplierQuantity;
 
