@@ -41,16 +41,14 @@ export class ContentProviderFactory {
           if (!isTopazDiscoveryUKEnabled) {
             return contentProviders;
           }
-          else {
-            switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
-              case DiscriminatorIndustry.Electrical: {
-                contentProviders.push(this.discoveryUKElectricalProvider);
-                break;
-              }
-              case DiscriminatorIndustry.Mechanical: {
-                contentProviders.push(this.discoveryUKMechanicalProvider);
-                break;
-              }
+          switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
+            case DiscriminatorIndustry.Electrical: {
+              contentProviders.push(this.discoveryUKElectricalProvider);
+              break;
+            }
+            case DiscriminatorIndustry.Mechanical: {
+              contentProviders.push(this.discoveryUKMechanicalProvider);
+              break;
             }
           }
         } else {
@@ -70,7 +68,7 @@ export class ContentProviderFactory {
     );
   }
 
-  private provideSelectedIndustry(selectedIndustrie: DiscriminatorIndustry[], selectedRootFolderName:DiscriminatorIndustry ) {
-    return selectedIndustrie.some((industry) => industry === selectedRootFolderName) ? selectedRootFolderName : null;
+  private provideSelectedIndustry(selectedIndustries: DiscriminatorIndustry[], selectedRootFolderName: DiscriminatorIndustry): DiscriminatorIndustry {
+    return selectedIndustries.some((industry) => industry === selectedRootFolderName) ? selectedRootFolderName : null;
   }
 }
