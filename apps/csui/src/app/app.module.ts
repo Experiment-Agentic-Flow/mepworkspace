@@ -86,7 +86,7 @@ import {
   StateService as UtilsCommonStateServiceInterface,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
-import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProjectsService, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { projectsConfig } from './module-configs/projects.config';
 
 
@@ -130,6 +130,7 @@ import { projectsConfig } from './module-configs/projects.config';
     BrowserModule,
     CommonModule,
     HttpClientModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedHvacStandardsFeatureModule,
     SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig),
     AppRoutingModule,
