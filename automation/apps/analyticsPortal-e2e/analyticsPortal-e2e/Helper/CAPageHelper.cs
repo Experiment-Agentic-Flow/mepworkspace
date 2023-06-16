@@ -11,7 +11,7 @@ using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
 {
-  class ModusPageHelper
+  class CAPageHelper
   {
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
@@ -19,7 +19,7 @@ namespace analyticsPortal_e2e.Helper
     private readonly DataHelper _dataHelper;
     private readonly TidPage _tidPage;
 
-    public ModusPageHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
+    public CAPageHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);

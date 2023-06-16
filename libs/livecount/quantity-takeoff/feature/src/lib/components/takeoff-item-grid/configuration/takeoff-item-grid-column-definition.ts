@@ -16,9 +16,9 @@ export class TakeoffItemGridColumnDefinition {
     allowEditing: true,
     allowSorting: true,
     cssClass: 'item-description-class',
-    minWidth: 200,
-    width: '30%',
+    width: 200,
     allowFixing: true,
+    allowResizing: true,
     fixed: true,
     validationRules: [
       createRequiredRule({
@@ -39,9 +39,9 @@ export class TakeoffItemGridColumnDefinition {
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.itemType'),
     allowSorting: true,
     cssClass: 'item-type-class',
-    minWidth: 200,
-    width: '30%',
+    width: 200,
     allowFixing: true,
+    allowResizing: true,
     fixed: true,
     customCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
@@ -69,8 +69,7 @@ export class TakeoffItemGridColumnDefinition {
       allowEditing: true,
       allowSearch: true,
       allowFiltering: false,
-      minWidth: 200,
-      width: '30%',
+      width: 200,
       visible: false,
       customCellTemplate: {
         templateName: 'cellValidationTemplate',

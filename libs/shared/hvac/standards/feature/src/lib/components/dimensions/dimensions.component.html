@@ -21,4 +21,11 @@
       #mepGrid
     ></mep-grid>
   </div>
+
+  <mep-hvac-dimension-panel
+    #dimensionPanel
+    [shape]="shape"
+    (openPanelEvent)="onPanelOpened()"
+    (closePanelEvent)="onPanelClosed()"
+    (createDimensionEvent)="onDimensionCreated()"></mep-hvac-dimension-panel>
 </div>
