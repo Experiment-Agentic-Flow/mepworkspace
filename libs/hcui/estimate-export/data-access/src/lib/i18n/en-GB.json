@@ -35,7 +35,7 @@
     "directLabourSubTotal": "Direct Labour Sub-Total",
     "indirectLabourSubTotal": "Indirect Labour Sub-Total",
     "labourSubTotal": "Labour Sub-Total",
-    "quantityAtRate": "({{quantity}} @ {{rate}})",
+    "generalExpenseHeader": "{{description}} (quantity = {{quantity}})",
     "hrs": "hrs",
     "rate": "rate", 
     "rateTypeList": {

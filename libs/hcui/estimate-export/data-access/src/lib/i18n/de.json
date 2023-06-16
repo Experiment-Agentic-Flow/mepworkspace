@@ -35,7 +35,7 @@
     "directLabourSubTotal": "Direkte Arbeit Zwischensumme",
     "indirectLabourSubTotal": "Indirekte Arbeit Zwischensumme",
     "labourSubTotal": "Arbeit Zwischensumme",
-    "quantityAtRate": "({{quantity}} @ {{rate}})",           
+    "generalExpenseHeader": "{{description}} (Menge = {{quantity}})",     
     "hrs": "Std", 
     "rate": "Preis", 
     "rateTypeList": {
