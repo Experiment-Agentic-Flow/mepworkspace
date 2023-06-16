@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -24,6 +24,8 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 })
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
+  @Output() addItemClicked = new EventEmitter<void>();
 
   gridOptions: MEPGridOptions;
   tooltipText$: Observable<string>;
@@ -97,7 +99,9 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       {
         ...defaultAddToolbarItem,
         tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.addAssemblyItem'),
-        disableItem$: this.sharedTakeoffFacade.measureReadOnly$,
+        itemClicked: () => {
+          this.addItemClicked.emit();
+        },
       },
     ];
   }

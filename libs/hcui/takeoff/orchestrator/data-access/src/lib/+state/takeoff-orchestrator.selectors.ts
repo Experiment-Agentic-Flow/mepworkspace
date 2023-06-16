@@ -28,10 +28,16 @@ export const getDeleteTakeoffSuccessResult = createSelector(
   (state: TakeoffOrchestratorState) => state.deleteTakeoffInformation?.success
 );
 
+export const getDeleteErrorInformation = createSelector(
+  getTakeoffOrchestratorState,
+  (state: TakeoffOrchestratorState) => state.deleteErrorInformation
+);
+
 export const takeoffOrchestratorQuery = {
   getUnlinkSuccessResult,
   getUnlinkErrorInformation,
   getLinkSuccessResult,
   getDeleteTakeoffSuccessResult,
-  getLinkErrorInformation
+  getLinkErrorInformation,
+  getDeleteErrorInformation
 };

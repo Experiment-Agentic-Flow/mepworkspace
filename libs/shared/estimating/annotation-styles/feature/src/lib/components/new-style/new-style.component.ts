@@ -54,7 +54,6 @@ export class NewStyleComponent implements OnInit {
   linePatterns: LinePattern[];
 
   pointStyles$: Observable<any>;
-  isIndustrySelectionEnabled$: Observable<boolean>;
   allPointStyles: any;
   industriesDataSource: any;
 
@@ -102,7 +101,6 @@ export class NewStyleComponent implements OnInit {
   ];
   private layerIdForNewStyle: string;
   private layerNameForNewStyle: string = '';
-  private isIndustrySelectionEnabled: boolean;
   private estimateId: string;
 
   constructor(
@@ -138,11 +136,6 @@ export class NewStyleComponent implements OnInit {
     this.stylesFacade.layerNameForNewStyle$.subscribe((layerName) => {
       this.layerNameForNewStyle = layerName;
     });
-
-    this.isIndustrySelectionEnabled$ = this.stateService.isIndustrySelectionEnabled$;
-    this.isIndustrySelectionEnabled$.subscribe(
-      (isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled)
-    );
 
     this.stateService.estimateId$.subscribe((estimateId) => (this.estimateId = estimateId));
 
@@ -218,7 +211,7 @@ export class NewStyleComponent implements OnInit {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
 
-    if (isEmpty && this.isIndustrySelectionEnabled) {
+    if (isEmpty) {
       return { required: true };
     }
 
@@ -291,7 +284,7 @@ export class NewStyleComponent implements OnInit {
   }
 
   get shouldShowWarning() {
-    return this.isEditStyleMode && this.isIndustrySelectionEnabled && this.styleLevel === StyleLevel.Company;
+    return this.isEditStyleMode && this.styleLevel === StyleLevel.Company;
   }
 
   get isCreateStyleMode() {

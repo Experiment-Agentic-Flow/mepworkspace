@@ -48,7 +48,6 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$: Observable<boolean>;
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$: Observable<string>;
-  isIndustrySelectionEnabled$: Observable<boolean>;
   selectDrawing(drawingId: any) {
     throw new Error('Method not implemented.');
   }
@@ -67,7 +66,7 @@ export class SharedAnnotationStateService extends StateService {
   updateCounts(drawingUrl: string, counts: Count[]) {
     throw new Error('Method not implemented.');
   }
- 
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
@@ -120,9 +119,6 @@ export class SharedAnnotationStateService extends StateService {
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );
-    this.isIndustrySelectionEnabled$ = of(false);
-
-    //end of constructor
   }
 
   public setScaleOnDrawing(scale, activeDrawing): void {
@@ -242,7 +238,7 @@ export class SharedAnnotationStateService extends StateService {
        {"id":"971f57b8-7d96-46d5-aa2d-180783ea436e","identifier":null,"drawingId":null,"name":"1\"=60'","screenLength":1.0,"screenUoM":{"id":"5786b056abcf3357ba547080","name":"Inches","abbreviation":"In","isMetric":false},"drawingLength":60.0,"drawingUoM":{"id":"57868145abcf3357ba547073","name":"Feet","abbreviation":"ft","isMetric":false},"scaleType":1},
        {"id":"9ff89cb1-2b80-4695-93d2-4b717a65b5c8","identifier":null,"drawingId":null,"name":"1\"=80'","screenLength":1.0,"screenUoM":{"id":"5786b056abcf3357ba547080","name":"Inches","abbreviation":"In","isMetric":false},"drawingLength":80.0,"drawingUoM":{"id":"57868145abcf3357ba547073","name":"Feet","abbreviation":"ft","isMetric":false},"scaleType":1}]
     return scales;
-      } 
+      }
       private loadDrawing(): Drawing{
         let drawing:Drawing =  {
           "id": "5802c243-ecc3-4706-a0a0-74c26289364d",
