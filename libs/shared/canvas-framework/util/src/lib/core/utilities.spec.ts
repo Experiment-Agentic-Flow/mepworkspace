@@ -10,7 +10,7 @@ import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/mo
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -47,7 +47,9 @@ describe('Utilities', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    decoration = MockService(Decoration);
+    decoration = MockService(Decoration, {
+      buildLengthDecoration$: EMPTY,
+    });
     spyOnAllFunctions(decoration);
 
     stateService = MockService(StateService);
@@ -138,37 +140,6 @@ describe('Utilities', () => {
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
 
         expect(annotationsByGroup).toEqual([connectedLine]);
-      });
-
-      describe('updateSelectedObjectDecorations()', () => {
-        it('should set font size on line length special decoration when display it', () => {
-          const annotation = AnnotationsHelper.generateAnnotationObjects.lines(1, {
-            groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-            counted: true,
-          })[0];
-          const annotations = [annotation];
-          const getObjectGroupSpy = spyOn(Selector, 'getObjectGroup').and.callFake(() => annotations);
-          const setFontSizeForLengthDecorationsSpy = spyOn(utilities, 'setFontSizeForLengthDecorations');
-
-          ActiveCanvas.zoom$ = of(2);
-
-          utilities.selectObjectsByGroup('group-Id');
-
-          expect(getObjectGroupSpy).toHaveBeenCalledOnceWith('group-id');
-          expect(decoration.attach).toHaveBeenCalledOnceWith(
-            annotation,
-            jasmine.objectContaining({
-              text: annotation.length + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-              groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-              fontSize: 16,
-            }),
-            false
-          );
-
-          expect(annotation.decorations).toBeTruthy();
-          expect(setFontSizeForLengthDecorationsSpy).toHaveBeenCalledOnceWith(annotation.decorations, 2);
-          expect(annotation.decorations[0].fontSize).toEqual(16);
-        });
       });
     });
 
@@ -1443,6 +1414,24 @@ describe('Utilities', () => {
       annotations.forEach((a: fabric.Text) => {
         expect(a.fontSize).toEqual(16);
       });
+    });
+
+    it('should set fontSize on length decoration when emit decoration.buildLengthDecoration$', () => {
+      const buildLengthDecorationSubject = new Subject<fabric.Text>();
+      decoration.buildLengthDecoration$ = buildLengthDecorationSubject.asObservable();
+
+      ActiveCanvas.zoom$ = of(4);
+
+      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, stateService);
+      const setFontSizeForLengthDecorationsSpy = spyOn(utilities, 'setFontSizeForLengthDecorations');
+
+      const lengthDecoration: fabric.Text = {
+        specialType: DecorationSpecialTypes.lengthDecoration,
+      } as any as fabric.Text;
+
+      buildLengthDecorationSubject.next(lengthDecoration);
+
+      expect(setFontSizeForLengthDecorationsSpy).toHaveBeenCalledOnceWith([lengthDecoration], 4);
     });
   });
 });

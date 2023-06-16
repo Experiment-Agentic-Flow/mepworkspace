@@ -12,7 +12,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -49,6 +49,13 @@ export default class Utilities implements OnDestroy {
           }
         : null;
     });
+
+    // avoid circular dependency between utilities and decoration
+    this.decoration.buildLengthDecoration$
+      .pipe(withLatestFrom(ActiveCanvas.zoom$), takeUntil(this.unsubscribe$))
+      .subscribe(([lengthDecoration, zoom]) => {
+        this.setFontSizeForLengthDecorations([lengthDecoration], zoom);
+      });
   }
 
   ngOnDestroy(): void {
@@ -378,22 +385,6 @@ export default class Utilities implements OnDestroy {
     );
   }
 
-  static isObjectTakeoffType(object: any) {
-    switch (object.groupType) {
-      case 'connectedLine':
-      case 'pointGroup':
-      case 'searchResults':
-        return true;
-      case 'arrow':
-      case 'rectangle':
-      case 'circle':
-      case 'connectedPolygon':
-        return false;
-      default:
-        return false;
-    }
-  }
-
   static recalculateLineFromPoint(p, annotationObjectInfo: AnnotationObjectInfo) {
     const connection1 = p.connections.find((c) => c.attach === 'end');
     const connection2 = p.connections.find((c) => c.attach === 'start');
@@ -661,11 +652,6 @@ export default class Utilities implements OnDestroy {
     if (showDecorations) {
       obj.updateDecorations();
       obj.visibleDecorations = true;
-
-      ActiveCanvas.zoom$.pipe(take(1)).subscribe((zoom) => {
-        this.setFontSizeForLengthDecorations(obj.decorations, zoom);
-      });
-
       obj.showDecorations(true);
     }
   }
@@ -676,22 +662,23 @@ export default class Utilities implements OnDestroy {
    */
   deselectObjectsByGroup(groupId: string) {
     if (groupId) {
-      var group = Selector.getObjectGroup(groupId.toLowerCase());
       ActiveCanvas.activeSelectionGroupId = '';
-      for (var item in group) {
-        if (group.hasOwnProperty(item)) {
-          if (group[item].decorations) {
-            group[item].showDecorations(false);
-          }
-          if ((group[item].counted && group[item].takeoffId) || !Utilities.isObjectTakeoffType(group[item])) {
-            group[item].set('shadow', null);
+
+      const group = Selector.getObjectGroup(groupId.toLowerCase());
+      group.forEach((annotation) => {
+        if (annotation.decorations) {
+          annotation.showDecorations(false);
+
+          if ((annotation.counted && annotation.takeoffId) || !this.annotationObjectInfo.isTakeoffType(annotation)) {
+            annotation.set('shadow', null);
           } else if (Config.renderShadows) {
-            group[item].set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
+            annotation.set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
           } else {
-            group[item].set('shadow', null);
+            annotation.set('shadow', null);
           }
         }
-      }
+      });
+      
       return group;
     }
   }
@@ -764,8 +751,8 @@ export default class Utilities implements OnDestroy {
       return;
     }
 
-    const lengthDecorations = annotations.filter((o: any) => {
-      return o.specialType === DecorationSpecialTypes.lengthDecoration;
+    const lengthDecorations = annotations.filter((fabricAnn: any) => {
+      return fabricAnn?.specialType === DecorationSpecialTypes.lengthDecoration;
     });
 
     if (lengthDecorations.length < 1) {

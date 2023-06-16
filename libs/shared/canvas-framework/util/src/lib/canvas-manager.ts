@@ -462,7 +462,11 @@ export class CanvasManager {
     this.activeCanvasService.setInitializedCanvasManager();
 
     ActiveCanvas.zoom$.pipe(takeUntil(this.unsubscribe$), debounceTime(200)).subscribe((zoom: number) => {
-      this.utilities.setFontSizeForLengthDecorations(ActiveCanvas.canvas.getObjects(), zoom);
+      this.utilities.setFontSizeForLengthDecorations(
+        // concat with annotations for foregroundCanvas for the case when the user is currently drawing annotations
+        ActiveCanvas.canvas.getObjects().concat(ActiveCanvas.foregroundCanvas.getObjects()),
+        zoom
+      );
 
       ActiveCanvas.canvas.requestRenderAll();
     });
