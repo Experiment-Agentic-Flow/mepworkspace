@@ -202,9 +202,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
+    } else{
+       this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended);
     }
-
-    this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended);
   }
 
   getSelectedNodeKeys() {
