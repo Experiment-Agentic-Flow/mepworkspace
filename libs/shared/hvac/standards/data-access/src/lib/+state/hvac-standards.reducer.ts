@@ -146,6 +146,10 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.dimensionId)],
   })),
+  on(hvacStandardsActions.createDimensionSuccess, (state, action) => ({
+    ...state,
+    dimensions: [...state.dimensions, action.payload],
+  })),
 );
 
 export function reducer(state: HvacStandardsState | undefined, action: Action) {
