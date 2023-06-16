@@ -35,6 +35,7 @@
     "directLabourSubTotal": "Direkte Arbeit Zwischensumme",
     "indirectLabourSubTotal": "Indirekte Arbeit Zwischensumme",
     "labourSubTotal": "Arbeit Zwischensumme",
+    "rentalEquipmentHeader": "{{description}} ({{quantity}} {{quantityUnit}})",          
     "quantityAtRate": "({{quantity}} @ {{rate}})",           
     "hrs": "Std", 
     "rate": "Preis", 
