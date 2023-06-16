@@ -15,7 +15,7 @@ namespace analyticsPortal_e2e.Steps
   {
     private readonly ITestOutputHelper _output;
     private WebDriverManager _webDriverManager;
-    private readonly ModusNavHelper _modusNavHelper;
+    private readonly CANavHelper _modusNavHelper;
     private readonly DataHelper _dataHelper;
     string testRole;
     List<bool> reportLoaded;
@@ -25,7 +25,7 @@ namespace analyticsPortal_e2e.Steps
     {
       _webDriverManager = webDriverManager;
       _dataHelper = new DataHelper(output);
-      _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
+      _modusNavHelper = new CANavHelper(_webDriverManager, output);
       _output = output;
       testRole = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       reportLoaded = new List<bool>();

@@ -13,21 +13,9 @@ export class SharedLayerStateService extends StateService {
   selectedAnnotationLayerId$ = this.annotationsFacade.selectedAnnotationLayerId$;
   selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
 
-  constructor(
-    private stylesFacade: StylesFacade,
-    private annotationsFacade: AnnotationsFacade,
-    private licenseFacade: LicenseFacade
-  ) {
+  constructor(private stylesFacade: StylesFacade, private annotationsFacade: AnnotationsFacade) {
     super();
 
-    this.styles$ = combineLatest([
-      this.licenseFacade.featureDevDiffLevelsStyles$,
-      this.stylesFacade.companyStyles$,
-      this.stylesFacade.jobStyles$,
-    ]).pipe(
-      map(([isIndustrySelectionEnabled, companyStyles, jobStyles]) => {
-        return isIndustrySelectionEnabled ? jobStyles : companyStyles;
-      })
-    );
+    this.styles$ = this.stylesFacade.jobStyles$;
   }
 }

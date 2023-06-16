@@ -32,6 +32,8 @@ import { PressureClassesComponent } from './components/pressure-classes/pressure
 import { DimensionCellTemplateComponent } from './components/dimensions/templates/dimension-cell-template.component';
 import { CreatePopoverMenuComponent } from './components/standards/create-popover-menu/create-popover-menu.component';
 import { DimensionsComponent } from './components/dimensions/dimensions.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { DimensionPanelComponent } from './components/dimensions/dimension-panel/dimension-panel.component';
 
 @NgModule({
   imports: [
@@ -57,7 +59,8 @@ import { DimensionsComponent } from './components/dimensions/dimensions.componen
     SharedUserInterfaceMepTreeModule,
     SharedHvacSettingsFeatureModule,
     SharedHvacStandardsModelModule,
-    SharedUserInterfaceMepDialogModule
+    SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSliderPanelModule,
   ],
   declarations: [
     ShellComponent,
@@ -73,6 +76,7 @@ import { DimensionsComponent } from './components/dimensions/dimensions.componen
     GeneralPropertiesComponent,
     PressureClassesComponent,
     DimensionsComponent,
+    DimensionPanelComponent,
     CreatePopoverMenuComponent,
   ],
   providers: [

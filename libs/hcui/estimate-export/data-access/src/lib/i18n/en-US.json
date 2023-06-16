@@ -37,6 +37,7 @@
     "labourSubTotal": "Labor Sub-Total",
     "quantityAtRate": "({{quantity}} @ {{rate}})",
     "hrs": "hrs", 
+    "rate": "rate", 
     "rateTypeList": {
       "hours": "Hours",
       "days": "Days",
