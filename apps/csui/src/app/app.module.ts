@@ -72,6 +72,9 @@ import { SharedHvacStandardsDataAccessModule } from '@hcworkspace/shared/hvac/st
 import {
   StateService as SharedHvacStandardsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/standards/feature';
+import { 
+  StateService as SharedProjectsStateServiceInterfact } from '@hcworkspace/shared/platform/projects/feature'
+import { ProjectsStateService } from './module-services/project-state.service'
 import {
   StateService as SharedHvacSettingsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/hvac-settings/feature';
@@ -120,6 +123,7 @@ import { projectsConfig } from './module-configs/projects.config';
     },
     { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
+    { provide: SharedProjectsStateServiceInterfact, useExisting: ProjectsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   ],
   imports: [
