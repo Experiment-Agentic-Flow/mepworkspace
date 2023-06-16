@@ -11,7 +11,7 @@ import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/applicatio
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { HVAC_STANDARDS_FEATURE_KEY } from '@hcworkspace/shared/hvac/standards/data-access';
-import { PROJECTS_FEATURE_KEY } from '@hcworkspace/spdui/projects/data-access';
+import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
 
 
 export interface AppState {

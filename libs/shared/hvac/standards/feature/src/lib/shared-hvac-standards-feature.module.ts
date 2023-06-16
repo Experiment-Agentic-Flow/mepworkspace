@@ -33,6 +33,8 @@ import { DimensionCellTemplateComponent } from './components/dimensions/template
 import { CreatePopoverMenuComponent } from './components/standards/create-popover-menu/create-popover-menu.component';
 import { DimensionsComponent } from './components/dimensions/dimensions.component';
 import { ProjectsComponent } from './components/projects/projects.component';
+import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
+import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 
 @NgModule({
   imports: [
@@ -53,6 +55,8 @@ import { ProjectsComponent } from './components/projects/projects.component';
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
+    SharedPlatformProjectsModelModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule,

@@ -73,6 +73,7 @@ import {
   StateService as SharedHvacStandardsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/standards/feature';
 import { 
+  SharedPlatformProjectsFeatureModule,
   StateService as SharedProjectsStateServiceInterfact } from '@hcworkspace/shared/platform/projects/feature'
 import { ProjectsStateService } from './module-services/project-state.service'
 import {
@@ -88,6 +89,8 @@ import {
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ProjectsConfig, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { projectsConfig } from './module-configs/projects.config';
+import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
+
 
 
 
@@ -165,6 +168,8 @@ import { projectsConfig } from './module-configs/projects.config';
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedLegacyUtilsCommonModule,
+    SharedPlatformProjectsModelModule,
+    SharedPlatformProjectsFeatureModule
   ],
 
   bootstrap: [AppComponent],
