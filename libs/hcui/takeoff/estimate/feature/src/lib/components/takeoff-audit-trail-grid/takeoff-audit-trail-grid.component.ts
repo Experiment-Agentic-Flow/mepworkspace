@@ -381,12 +381,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
+    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([isDeleteTakeoffSagaEnabled, isDeleteTakeoffSuccessfully]) =>
-            isDeleteTakeoffSagaEnabled && isDeleteTakeoffSuccessfully
+          ([isDeleteTakeoffSagaEnabled, isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
+            isDeleteTakeoffSagaEnabled && (isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null)
         )
       )
       .subscribe(() => {

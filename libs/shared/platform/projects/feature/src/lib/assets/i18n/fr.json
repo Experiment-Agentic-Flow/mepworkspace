@@ -33,5 +33,10 @@
   "projectPlaceholder": "Sélectionner un projet",
   "createNewProject": "Créer un nouveau projet",
   "send": "Envoyer",
-  "projectOwnership": "Propriété du projet"
+  "projectOwnership": "Propriété du projet",
+  "tab": {
+    "projectDetails": "Project Details",
+    "projectAddress": "Project Address",
+    "projectTeam": "Project Team"
+  }
 }

@@ -209,6 +209,19 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(takeoffToolbarComponent.showFavoritesTakeoff).toEqual(true);
     });
 
+    describe('constructor', () => {
+      it('should set the estimate Id', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimateId$ = of('1234');
+        const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+    
+        expect(component.estimateId).toEqual('1234');
+      });
+    });
+
     it('should not show the audit trail tab', () => {
       expect(takeoffToolbarComponent.showAuditTrail).toEqual(false);
     });
@@ -292,20 +305,7 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
     expect(replaceItem.disabled).toEqual(true);
   });
-
-  it('constructor should set itemsDataSource', () => {
-    const dataSource: DataSource = <any>{};
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('id');
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
-    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.itemsDataSource).toEqual(dataSource);
-  });
-
+ 
   it('should set addSearchItem.isVisible on false in constructor', () => {
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
