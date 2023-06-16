@@ -6,6 +6,7 @@ import * as hvacStandardsActions from './hvac-standards.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacStandardsEffects } from './hvac-standards.effects';
 import {
+  CreateDimensionRequest,
   CreatePressureClassRequest,
   CreateStandardRequest,
   Dimension,
@@ -53,6 +54,7 @@ describe('HvacStandardsEffects', () => {
       deletePressureClass() { },
       editPressureClass() { },
       deleteDimension() { },
+      createDimension() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: MepToastService = <any>{
@@ -783,6 +785,61 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.deleteDimension$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.deleteDimensionFailure(),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('createDimension$', () => {
+    const dimension: Dimension = {
+      dimensionId: 'dimensionId1',
+      dimension: 1,
+      gauge: 1,
+      shape: 'Rectangular'
+    };
+    const request: CreateDimensionRequest = {
+      dimension: 1,
+      gauge: 1,
+      shape: 'Rectangular',
+      pressureClassId: 'pressureClassId1'
+    };
+    it('should return createDimensionSuccess with the created dimension on success', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.createDimension({ request }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'createDimension').and.returnValue(of(dimension));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.createDimension$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.createDimensionSuccess({ payload: dimension }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return createDimensionFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.createDimension({ request }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'createDimension').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = {
+        message: 'en.en.hvacStandards.dimensions.createDimensionError',
+        error: 'error!',
+      };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.createDimension$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.createDimensionFailure({ payload: expectedError }),
         })
       );
 
