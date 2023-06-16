@@ -39,7 +39,7 @@
     "hrs": "Std", 
     "rate": "Preis", 
     "quantity": "Menge",
-    "quantityEqualsCrewItemQuantity": "{{crewItemDescription}} preis (menge = {{crewItemQuantity}})", 
+    "quantityEqualsCrewItemQuantity": "{{crewItemDescription}} Preis (Menge = {{crewItemQuantity}})", 
     "rateTypeList": {
       "hours": "Stunden",
       "days": "Tage",
