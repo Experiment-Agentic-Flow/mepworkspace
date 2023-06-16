@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ACCEPTED_FILE_EXTENSIONS, DrawingFileOrFolder, FILE_TYPE } from '../../models/drawing-file-or-folder';
@@ -217,7 +217,7 @@ export class AddDrawingsComponent implements OnDestroy {
       .subscribe((selectedFiles) => {
         const downloadAllFilesPromises = selectedFiles.map((file) => {
           const downloadFilePromise = this.drawingsService.downloadTrimbleConnectFile(file.id).then((blob) => {
-            return { blob, fileName: file.name };
+            return { blob, fileName: file.name, connectFileId: file.id };
           });
           return downloadFilePromise;
         });

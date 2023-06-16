@@ -622,9 +622,9 @@ describe('AddDrawingsComponent', () => {
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
         [
-          { blob: {} as Blob, fileName: 'file_name_1.pdf' },
-          { blob: {} as Blob, fileName: 'file_name_2.pdf' },
-          { blob: {} as Blob, fileName: 'file_name_3.pdf' },
+          { blob: {} as Blob, fileName: 'file_name_1.pdf', connectFileId: 'file_Id_1' },
+          { blob: {} as Blob, fileName: 'file_name_2.pdf', connectFileId: 'file_Id_2' },
+          { blob: {} as Blob, fileName: 'file_name_3.pdf', connectFileId: 'file_Id_3' },
         ],
         'selected_estimate_Id'
       );

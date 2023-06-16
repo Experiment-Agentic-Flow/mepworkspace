@@ -8,15 +8,15 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -533,7 +533,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   uploadChunk = (file: File) => {
-    return this.drawingsFacade.uploadDrawings([{ blob: file, fileName: file.name }], this.selectedEstimateId);
+    return this.drawingsFacade.uploadDrawings(
+      [{ blob: file, fileName: file.name, connectFileId: null }],
+      this.selectedEstimateId
+    );
   };
 
   onChunkUploaded(e) {

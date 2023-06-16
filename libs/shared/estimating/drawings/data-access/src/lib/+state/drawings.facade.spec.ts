@@ -12,7 +12,8 @@ import {
   ClearSelectedDrawingIds,
   DeleteDrawing,
   DeleteDrawingOverlay,
-  DeleteDrawings, EditDrawingName,
+  DeleteDrawings,
+  EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
@@ -39,7 +40,11 @@ import {
   SelectDrawingScale,
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
-  SetCalibratedDrawingScale, SetDrawingsListFilterText, SortDrawings, SwapDrawings, UpdateDrawingOverlay
+  SetCalibratedDrawingScale,
+  SetDrawingsListFilterText,
+  SortDrawings,
+  SwapDrawings,
+  UpdateDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -256,7 +261,7 @@ describe('DrawingsFacade', () => {
       spyOn(trimbleConversionService, 'uploadFiles').and.returnValue(promise);
       const subject = TestBed.inject(DrawingsFacade);
 
-      const files = [{ blob: {} as Blob, fileName: 'file-name.pdf' }];
+      const files = [{ blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' }];
       const result = subject.uploadDrawings(files, 'estimate-id');
 
       expect(result).toBe(promise);
@@ -268,8 +273,13 @@ describe('DrawingsFacade', () => {
       spyOn(subject, 'saveDocumentToConvert');
       spyOn(trimbleConversionService, 'uploadFiles').and.callFake((_files, callback) => {
         expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
-        callback('file-name', 'drawing-id');
-        expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', 'estimate-id', 'drawing-id');
+        callback('file-name', 'drawing-id', 'connect-file-id');
+        expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
+          'file-name',
+          'estimate-id',
+          'drawing-id',
+          'connect-file-id'
+        );
         return Promise.resolve();
       });
       subject.uploadDrawings([], 'estimate-id');
@@ -282,10 +292,10 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.saveDocumentToConvert('file-name', 'estimate-id', 'drawing-id');
+      subject.saveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id')
+        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id')
       );
     });
   });
@@ -689,21 +699,21 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('updateDrawingOverlay', ()=>{
-    it('should dispatch a UpdateDrawingOverlay action',()=>{
+  describe('updateDrawingOverlay', () => {
+    it('should dispatch a UpdateDrawingOverlay action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
-      const mockOverlay = { name: "Test "} as DrawingOverlay;
+      const mockOverlay = { name: 'Test ' } as DrawingOverlay;
 
       subject.updateDrawingOverlay(mockOverlay);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new UpdateDrawingOverlay({ name: "Test "} as DrawingOverlay));
-    })
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new UpdateDrawingOverlay({ name: 'Test ' } as DrawingOverlay));
+    });
   });
 
-  describe('getDrawingOverlays', ()=>{
-    it('should dispatch GetDrawingOverlays action',()=>{
+  describe('getDrawingOverlays', () => {
+    it('should dispatch GetDrawingOverlays action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
