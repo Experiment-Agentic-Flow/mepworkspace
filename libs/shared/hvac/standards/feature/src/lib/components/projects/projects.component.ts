@@ -42,6 +42,11 @@ export class ProjectsComponent implements OnInit {
 
   ngOnInit(): void {
     console.log("onInit projects");
+
+    // this.projectsFacade.allUserProjects$.subscribe((projects) => {
+    //   console.log(projects);
+    // });
+    
     // this.projectsGrid.toolbarItemDisabled$
     //   .pipe(combineLatest(this.projectsFacade.selectedProjectId$, this.projectsFacade.allUserProjects$))
     //   .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
