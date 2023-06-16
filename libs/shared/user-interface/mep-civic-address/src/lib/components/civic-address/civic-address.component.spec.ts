@@ -6,7 +6,7 @@ import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy
 import { CivicAddress, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CivicAddressComponent } from './order-civic-address.component';
+import { CivicAddressComponent } from './civic-address.component';
 
 describe('CivicAddress', () => {
   let component: CivicAddressComponent;
@@ -258,7 +258,7 @@ describe('CivicAddress', () => {
     component.civicAddress = mockAddress;
 
     type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.syncOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.syncEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(true);
         return { unsubscribe: () => {} } as Subscription;
       });
@@ -266,7 +266,7 @@ describe('CivicAddress', () => {
     fixture.detectChanges();
     const result = spyOn(component, 'addValidationRules').and.callThrough();
 
-    component.submitSyncOrderEvent();
+    component.submitSyncEvent();
 
     expect(result).toHaveBeenCalled();
   });
@@ -354,41 +354,41 @@ describe('CivicAddress', () => {
     });
   });
 
-  describe('SendOrder Event', () => {
-    it('should set isSendSubmitted to true when sendOrderEvent is true', () => {
+  describe('Send Event', () => {
+    it('should set isSendSubmitted to true when sendEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.sendOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.sendEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(true);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
 
-      component.sendOrderEvent.subscribe(value => { result = value });
-      component.submitSendOrderEvent();
+      component.sendEvent.subscribe(value => { result = value });
+      component.submitSendEvent();
 
       expect(result).toBe(true);
-      component.sendOrderEvent.subscribe(value => {
+      component.sendEvent.subscribe(value => {
         expect(value).toEqual(true);
       });
 
       expect(component.isSendSubmitted).toBe(true);
     });
 
-    it('should set isSendSubmitted to false when sendOrderEvent is false', () => {
+    it('should set isSendSubmitted to false when sendEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.sendOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.sendEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(false);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
 
-      component.sendOrderEvent.subscribe(value => { result = value });
-      component.submitSendOrderEvent();
+      component.sendEvent.subscribe(value => { result = value });
+      component.submitSendEvent();
 
       expect(result).toBe(false);
-      component.sendOrderEvent.subscribe(value => {
+      component.sendEvent.subscribe(value => {
         expect(value).toEqual(false);
       });
 
@@ -396,21 +396,21 @@ describe('CivicAddress', () => {
     });
   });
 
-  describe('SaveCivicAddress Event', () => {
+  describe('Save Event', () => {
     it('should set isFormInvalid to false when saveCivicAddressEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.saveCivicAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.saveEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(true);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
 
-      component.saveCivicAddressEvent.subscribe(value => { result = value });
-      component.submitSaveCivicAddressEvent();
+      component.saveEvent.subscribe(value => { result = value });
+      component.submitSaveEvent();
 
       expect(result).toBe(true);
-      component.saveCivicAddressEvent.subscribe(value => {
+      component.saveEvent.subscribe(value => {
         expect(value).toEqual(true);
       });
 
@@ -419,18 +419,18 @@ describe('CivicAddress', () => {
 
     it('should set isFormInvalid to true when saveCivicAddressEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.saveCivicAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.saveEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(false);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
 
-      component.saveCivicAddressEvent.subscribe(value => { result = value });
-      component.submitSaveCivicAddressEvent();
+      component.saveEvent.subscribe(value => { result = value });
+      component.submitSaveEvent();
 
       expect(result).toBe(false);
-      component.saveCivicAddressEvent.subscribe(value => {
+      component.saveEvent.subscribe(value => {
         expect(value).toEqual(false);
       });
 
@@ -438,21 +438,21 @@ describe('CivicAddress', () => {
     });
   });
 
-  describe('LoadCiviAddress Event', () => {
+  describe('Load Event', () => {
     it('should set civicAddress with the submitted address by event', () => {
       type EventEmitterSubscription = (value: CivicAddress) => void;
-      spyOn(component.loadCivicAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.loadEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(mockAddress);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: CivicAddress;
 
-      component.loadCivicAddressEvent.subscribe(value => { result = value });
+      component.loadEvent.subscribe(value => { result = value });
       component.loadCiviAddressEvent();
 
       expect(result).toBe(mockAddress);
-      component.loadCivicAddressEvent.subscribe(value => {
+      component.loadEvent.subscribe(value => {
         expect(value).toEqual(mockAddress);
       });
 
@@ -460,7 +460,7 @@ describe('CivicAddress', () => {
     });
   });
 
-  describe('displayErrorMessage', () => {
+  describe('Display Error Message', () => {
     it('the displayErrorMessage function should return true when isSendSubmitted and isEmailToSupplierCheck are true', () => {
       const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
@@ -484,22 +484,39 @@ describe('CivicAddress', () => {
 
       expect(result).toEqual(true);
     });
+  });
 
-    it('the displayErrorMessage function should return true when form is invalid', () => {
+  describe('Display Sync Message', () => {
+    it('the displaySyncError function should return true when isSendSubmitted and isRequired are true', () => {
       const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
-      component.isSyncSubmitted = false;
+      component.isSyncSubmitted = component.isRequired = true;
+      fixture.detectChanges();
+
+      const result = component.displaySyncError();
+
+      expect(result).toEqual(true);
+    });
+
+    it('the displaySyncError function should return true when isRequired is false and form is not empty', () => {
+      const fixture = TestBed.createComponent(CivicAddressComponent);
+      const component = fixture.componentInstance;
+
+      component.isRequired = false;
+      component.isSyncSubmitted = true;
+      component.civicAddress = mockInvalidAddress;
+
       fixture.detectChanges();
       component['addressIsEmpty'](mockInvalidAddress);
 
-      const result = component.displayErrorMessage();
+      const result = component.displaySyncError();
 
       expect(result).toEqual(true);
     });
   });
 
-  describe('loadInformations', () => {
+  describe('Load Informations', () => {
     it('should populate the states property with the Canada states', () => {
       const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;

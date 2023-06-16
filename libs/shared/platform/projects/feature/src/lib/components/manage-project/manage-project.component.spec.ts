@@ -8,7 +8,7 @@ import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/sha
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
@@ -66,6 +66,7 @@ describe('ManageProjectComponent', () => {
           useFactory: () =>
             MockService(StateService, {
               userId$: of('userId'),
+              isPojectAddressVisible$: EMPTY
             }),
         },
       ],
@@ -114,6 +115,19 @@ describe('ManageProjectComponent', () => {
 
       expect(component.selectedProject).toEqual(project);
     });
+
+    [true, false].forEach((value) => {
+    it('should set the isProjectAddressVisible from state', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isPojectAddressVisible$ = of(value);
+
+        const fixture = TestBed.createComponent(ManageProjectComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isPojectAddressVisible).toEqual(value);
+      });
+    })
 
     it('should set the selected project and set edit values if it is not a new project', () => {
       const project = <any>{

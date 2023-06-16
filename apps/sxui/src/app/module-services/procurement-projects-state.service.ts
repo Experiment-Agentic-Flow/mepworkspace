@@ -10,7 +10,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CreateOrdersRequest, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -56,7 +56,7 @@ export class ProcurementProjectsStateService extends StateService {
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
     this.isCreateBomEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBOM));
     this.projectInfo$ = this.ordersFacade.projectInfo$;
-    this.isPojectAddressVisible$ = this.licenseFacade.featureFlagData$.pipe(map((_) => environment.features.isPojectAddressVisible));
+    this.isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
   }
 
   loadOrderSummariesByProjectId(projectId: string) {

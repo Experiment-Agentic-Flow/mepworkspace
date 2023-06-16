@@ -3,6 +3,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { StateService } from '@hcworkspace/shared/platform/projects/feature';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ import { environment } from '../../environments/environment';
 export class ProjectsSharedFeatureStateService extends StateService {
   license$ = this.licenseFacade.license$;
   userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
-  isPojectAddressVisible$ = this.licenseFacade.featureFlagData$.pipe(map((_) => environment.features.isPojectAddressVisible));
+  isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
