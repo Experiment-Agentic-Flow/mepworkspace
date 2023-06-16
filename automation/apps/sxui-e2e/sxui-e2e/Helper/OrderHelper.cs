@@ -225,6 +225,7 @@ namespace sxui_e2e.Helper
     public void SaveAndGoToOrders()
     {
       _orderDetailPage.ClickSaveButton();
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       GoToOrders();
     }

@@ -223,7 +223,6 @@ describe('NewStyleComponent', () => {
   };
 
   const stateServiceStub = MockService(StateService, {
-    isIndustrySelectionEnabled$: EMPTY,
     estimateId$: EMPTY,
   });
 
@@ -386,19 +385,12 @@ describe('NewStyleComponent', () => {
     );
 
     [
-      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: true },
-      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
-      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
-      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
-      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
-      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: false },
-      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
-      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Company, isDuplicateStyle: false, result: true },
+      { level: StyleLevel.Company, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Job, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isDuplicateStyle: true, result: false },
     ].forEach((testData) =>
       it('shouldShowWarning() should decide if the warning is shown when editing a style', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(testData.isIndustrySelectionEnabled);
-
         initComponent();
 
         component.style = NEW_JOB_STYLE_MOCK;
@@ -596,22 +588,10 @@ describe('NewStyleComponent', () => {
   });
 
   describe('Industry selection', () => {
-    it('style form should have the industry selection control present when this feature is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
-
+    it('style form should have the industry selection control present', () => {
       initComponent();
 
       expect(fixture.debugElement.query(By.css('#industry-selector'))).toBeTruthy();
-    });
-
-    it('style form should not have the industry selection control present when this feature is not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(false);
-
-      initComponent();
-
-      expect(fixture.debugElement.query(By.css('#industry-selector'))).toBeFalsy();
     });
 
     it('industry selection control should have valid data source items', () => {
@@ -633,9 +613,7 @@ describe('NewStyleComponent', () => {
     });
 
     [null, []].forEach((emptyIndustry) =>
-      it('industries validator should return required warning when industries are empty and industry selection feature is enabled', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(true);
+      it('industries validator should return required warning when industries are empty', () => {
         const control = <any>{ value: emptyIndustry };
         initComponent();
 
@@ -645,9 +623,7 @@ describe('NewStyleComponent', () => {
       })
     );
 
-    it('industries validator should return no warning when industries are not empty and industry selection feature is enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isIndustrySelectionEnabled$ = of(true);
+    it('industries validator should return no warning when industries are not empty', () => {
       const control = <any>{ value: ['Electrical', 'Mechanical'] };
       initComponent();
 
@@ -655,18 +631,5 @@ describe('NewStyleComponent', () => {
 
       expect(warning).toEqual(null);
     });
-
-    [null, [], ['Electrical']].forEach((industries) =>
-      it('industries validator should return no warning when industry selection feature is not enabled', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isIndustrySelectionEnabled$ = of(false);
-        const control = <any>{ value: industries };
-        initComponent();
-
-        const warning = component.industriesValidator(control);
-
-        expect(warning).toEqual(null);
-      })
-    );
   });
 });

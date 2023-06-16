@@ -240,7 +240,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         })];
         this.onBreadcrumbSelected(1);
       }
-    });
+    });  
   }
 
   editSelectedItem() {
@@ -414,6 +414,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.hvacStandardsFacade.setSelectedStandard(null);
         this.mepTree.treeView.instance.unselectAll();
         this.isPressureClassSelected$.next(false);
+        this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
         this.selectedPressureClassItem = null;
         this.selectedStandardItem = null;
         this.breadcrumbs = this.defaultBreadcrumbs;

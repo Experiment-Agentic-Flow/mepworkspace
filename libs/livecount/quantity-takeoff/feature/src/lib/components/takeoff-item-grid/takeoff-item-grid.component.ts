@@ -136,9 +136,13 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.disabled = false;
-    this.gridOptions.allowColumnResizing = false;
+    this.gridOptions.allowColumnResizing = true;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = true;
+    this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.columnAutoWidth = true;
+    this.gridOptions.columnResizingMode = 'widget';
+    this.gridOptions.columnMinWidth = 16;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
       readOnlyCellLookupData: this.readOnlyCellLookupData,

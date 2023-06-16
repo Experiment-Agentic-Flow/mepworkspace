@@ -22,6 +22,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
           dataField: 'itemDescription',
           alignment: 'left',
           allowEditing: true,
+          width: 200,
           validationRules: [{ type: 'required', message: 'caption' }],
           asyncValidationFunctions: [''],
           asyncValidationRuleData: [
@@ -37,7 +38,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
         propertyName: 'itemType',
         expected: {
           dataField: 'itemType',
-          minWidth: 200,
+          width: 200,
           customCellTemplate: {
             templateName: 'itemTypeLookupTemplate',
             component: ItemTypeCellTemplateComponent,
