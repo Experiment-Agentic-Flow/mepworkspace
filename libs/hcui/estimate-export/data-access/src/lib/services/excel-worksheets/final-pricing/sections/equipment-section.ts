@@ -10,6 +10,10 @@ import { Injectable } from '@angular/core';
 export class EquipmentSection {
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
+  formatEquipmentHeader(description: string, quantityText: string, quantityUnit: string): string {
+    const params = { description: description, quantity: quantityText, quantityUnit: quantityUnit  }; 
+    return this.translocoService.translate('estimateExport.finalPricing.rentalEquipmentHeader', params);               
+  }
   
   getData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
@@ -20,13 +24,12 @@ export class EquipmentSection {
         const quantity = rentalEquipment.quantity * rentalEquipment.rentalLength;
         const quantityText = this.translocoLocaleService.localizeNumber(quantity, 'decimal');
         const quantityUnit = this.getRentalRateType(rentalEquipment.rateType);
-        const params = { description: rentalEquipment.equipment, quantity: quantityText, quantityUnit: quantityUnit  }; 
-        const rentalEquipmentHeader = this.translocoService.translate('estimateExport.finalPricing.rentalEquipmentHeader', params);               
+           
         const childRow = {
           cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.initialTotal, 'decimal', undefined, {
             minimumFractionDigits: 2,
           }),
-          translatedHeader: rentalEquipmentHeader
+          translatedHeader: this.formatEquipmentHeader(rentalEquipment.equipment, quantityText, quantityUnit)  
         };
         childRows.push(childRow);
       }

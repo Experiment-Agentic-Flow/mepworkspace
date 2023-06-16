@@ -141,22 +141,18 @@ describe('EquipmentSection', () => {
         dueDate: new Date(),
       };
 
+      spyOn(equipmentSection, 'formatEquipmentHeader').and.callThrough();
+
       const equipmentData = equipmentSection.getData(closeOutState, estimate);
 
-      expect(equipmentData.equipment.childRows).toEqual(<any>[
-        {
-          cellValue: '250.00',
-          translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
-        },
-        {
-          cellValue: '840.00',
-          translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
-        },
-        {
-          cellValue: '375.00',
-          translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
-        },
-      ]);
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Forklift', '1', 'en.estimateExport.finalPricing.rateTypeList.weeks');
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Portaloo', '7', 'en.estimateExport.finalPricing.rateTypeList.days');
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Fence', '5', 'en.estimateExport.finalPricing.rateTypeList.months');
+
+      expect(equipmentData.equipment.childRows.length).toEqual(3);
+      expect(equipmentData.equipment.childRows[0].cellValue).toEqual('250.00');
+      expect(equipmentData.equipment.childRows[1].cellValue).toEqual('840.00');
+      expect(equipmentData.equipment.childRows[2].cellValue).toEqual('375.00');
     });
 
     it('should mark the equipment section for removal if no rental data is added', () => {
