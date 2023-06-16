@@ -7,7 +7,7 @@ import {
     defaultCreateToolbarItem,
     defaultSelectToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
@@ -55,9 +55,9 @@ export class ProjectsComponent implements OnInit {
     //     }
     //   });
 
-    this.projectsGrid.setToolbarOrder = () => {
-      this.setToolbarOrder();
-    };
+    // this.projectsGrid.setToolbarOrder = () => {
+    //   this.setToolbarOrder();
+    // };
     this.setupBreadcrumbs();
   }
 
