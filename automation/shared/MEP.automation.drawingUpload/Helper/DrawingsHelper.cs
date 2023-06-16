@@ -157,7 +157,7 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void ClickScaleDropdownUpdateScale(int index, string drawingScale)
     {
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("medium");
       _drawingsPage.ClickAssignedDrawingScale();
       _waitHelper.PowerNap();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
