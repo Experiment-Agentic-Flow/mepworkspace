@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
-
 @Injectable({ providedIn: 'root' })
 export class ProjectsStateService extends StateService {
 
