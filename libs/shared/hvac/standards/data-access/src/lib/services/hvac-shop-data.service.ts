@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
@@ -369,6 +369,26 @@ export class HvacShopDataService {
       delay(1500),
       concatMap(dimension => {
         this.debugLogger('Dimension deleted:', dimension);
+        return of(dimension);
+      })
+    );
+  }
+
+  createDimension(request: CreateDimensionRequest): Observable<Dimension> {
+    this.debugLogger('addDimension start', arguments);
+    //return this.httpClient.post<Dimension>(`${this.config.hvacShopDataURI}/dimensions`, request);
+
+    const newDimension = {
+      ...request,
+      dimensionId: this.getUuid(),
+    } as Dimension;
+
+    this.dimensions.push(newDimension);
+
+    return of(newDimension).pipe(
+      delay(1500),
+      concatMap(dimension => {
+        this.debugLogger('Dimension added:', dimension);
         return of(dimension);
       })
     );

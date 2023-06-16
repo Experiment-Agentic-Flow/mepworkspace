@@ -113,6 +113,7 @@ describe('DimensionsComponent', () => {
           },
         };
         component.dimensionsGrid = dimensionsGrid;
+        component.dimensionPanel = null;
 
         hvacFacade.selectedPressureClassId$ = of(pressureClassId);
         hvacFacade.loadDimensions = (pressureClassId) => { };
@@ -152,6 +153,16 @@ describe('DimensionsComponent', () => {
 
         expect(component.focusedCell).toBeNull();
       }));
+
+      it('should call dimensionPanel.closePanel if dimensionPanel is defined', () => {
+        component.dimensionPanel = { closePanel() { } } as any;
+
+        spyOn(component.dimensionPanel, 'closePanel');
+
+        component.ngOnInit();
+
+        expect(component.dimensionPanel.closePanel).toHaveBeenCalledTimes(1);
+      });
     });
 
     describe('dimensions', () => {
@@ -204,6 +215,16 @@ describe('DimensionsComponent', () => {
       item.itemClicked({} as any);
 
       expect(deleteSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call dimensionPanel.openPanel if the add button is clicked', () => {
+      component.dimensionPanel = { openPanel() { } } as any;
+      const openSpy = spyOn(component.dimensionPanel, 'openPanel');
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'addAction');
+      item.itemClicked({} as any);
+
+      expect(openSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -421,6 +442,36 @@ describe('DimensionsComponent', () => {
       component.setFocusedCell();
 
       expect(component.dimensionsGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onPanelOpened', () => {
+    it('should emit openPanelEvent', () => {
+      const emitSpy = spyOn(component.openPanelEvent, 'emit');
+
+      component.onPanelOpened();
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onPanelClosed', () => {
+    it('should emit closePanelEvent', () => {
+      const emitSpy = spyOn(component.closePanelEvent, 'emit');
+
+      component.onPanelClosed();
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onDimensionCreated', () => {
+    it('should set isSpinnerVisible$ to true', () => {
+      component.isSpinnerVisible$.next(false);
+
+      component.onDimensionCreated();
+
+      expect(component.isSpinnerVisible$.value).toEqual(true);
     });
   });
 
