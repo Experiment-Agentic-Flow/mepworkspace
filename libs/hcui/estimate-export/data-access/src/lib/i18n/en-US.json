@@ -38,6 +38,8 @@
     "generalExpenseHeader": "{{description}} (quantity = {{quantity}})",
     "hrs": "hrs", 
     "rate": "rate", 
+    "quantity": "quantity",
+    "quantityEqualsCrewItemQuantity": "{{crewItemDescription}} rate (quantity = {{crewItemQuantity}})", 
     "rateTypeList": {
       "hours": "Hours",
       "days": "Days",
