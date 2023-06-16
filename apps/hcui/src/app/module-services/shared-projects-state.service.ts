@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/shared/platform/projects/feature';
 
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -19,6 +19,6 @@ export class ProjectsSharedFeatureStateService extends StateService {
 
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
-    this.isPojectAddressVisible$ = this.licenseFacade.featureFlagData$.pipe(map((data) => environment.features.isPojectAddressVisible));
+    this.isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
   }
 }

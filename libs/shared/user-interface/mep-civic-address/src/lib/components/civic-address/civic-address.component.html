@@ -24,7 +24,7 @@
         </dx-select-box>
 
         <label
-          *ngIf="civicAddressForm.get('country').errors?.required && isSyncSubmitted"
+          *ngIf="civicAddressForm.get('country').errors?.required && displaySyncError()"
           class="theme-input-error-message"
           data-test-error="country"
           >
@@ -69,7 +69,7 @@
           </dx-tooltip>
 
           <label
-            *ngIf="civicAddressForm.get('address1').errors?.required && isSyncSubmitted"
+            *ngIf="civicAddressForm.get('address1').errors?.required && displaySyncError()"
             class="theme-input-error-message"
             data-test-error="address1"
             >
@@ -138,7 +138,7 @@
           </dx-tooltip>
 
           <label
-            *ngIf="civicAddressForm.get('city').errors?.required && isSyncSubmitted"
+            *ngIf="civicAddressForm.get('city').errors?.required && displaySyncError()"
             class="theme-input-error-message"
             data-test-error="city"
             >
@@ -192,7 +192,7 @@
               </dx-select-box>
 
               <label
-                *ngIf="civicAddressForm.get('stateProvince').errors?.required && isSyncSubmitted"
+                *ngIf="civicAddressForm.get('stateProvince').errors?.required && displaySyncError()"
                 class="theme-input-error-message"
                 data-test-error="stateProvince"
                 >
@@ -231,7 +231,7 @@
               </dx-tooltip>
 
               <label
-                *ngIf="civicAddressForm.get('postalCode').errors?.required && isSyncSubmitted"
+                *ngIf="civicAddressForm.get('postalCode').errors?.required && displaySyncError()"
                 class="theme-input-error-message"
                 data-test-error="shipping-address"
                 >

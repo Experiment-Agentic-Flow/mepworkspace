@@ -18,6 +18,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   @Input() isReadonly: boolean;
   @Input() isDraft: boolean;
   @Input() isDigital: boolean;
+  @Input() isRequired: boolean;
 
   @Input() sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
@@ -95,6 +96,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   submitSendEvent() {
     this.sendEvent.subscribe((event) => {
       this.isSendSubmitted = event;
+      this.isRequired = true;
     });
   }
 
@@ -135,7 +137,15 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   }
 
   displayErrorMessage() {
-    return this.isSendSubmitted && (this.isEmailToSupplierCheck || this.isDigital) || !(this.addressIsEmpty(this.civicAddress)) && !this.isSyncSubmitted;
+    return this.isSendSubmitted && (this.isEmailToSupplierCheck || this.isDigital);
+  }
+
+  displaySyncError() {
+    if(this.isRequired) {
+      return this.isSyncSubmitted;
+    } else {
+      return !(this.addressIsEmpty(this.civicAddress)) && this.isSyncSubmitted;
+    }
   }
 
   addValidationRules() {

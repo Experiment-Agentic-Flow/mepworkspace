@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/spdui/projects/feature';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -24,6 +23,6 @@ export class ProcurementProjectsStateService extends StateService {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
-    this.isPojectAddressVisible$ = this.licenseFacade.featureFlagData$.pipe(map((_) => environment.features.isPojectAddressVisible));
+    this.isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
   }
 }
