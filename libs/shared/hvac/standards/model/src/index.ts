@@ -8,6 +8,7 @@ export * from './lib/models/dimension.model';
 export * from './lib/models/create-shop-request.model';
 export * from './lib/models/create-standard-request.model';
 export * from './lib/models/create-pressure-class-request.model';
+export * from './lib/models/create-dimension-request.model';
 export * from './lib/models/update-metal-request.model';
 export * from './lib/models/update-standard-request.model';
 export * from './lib/models/update-dimension-request.model';
