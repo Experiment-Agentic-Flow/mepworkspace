@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { map, take } from 'rxjs/operators';
 
 @Component({
@@ -18,7 +19,7 @@ export class LinkTakeoffComponent {
       try {
         return this.annotationObjectInfo.canBeLinkedWithEstimating(
           group?.annotations[0],
-          this.activeCanvasService.nextTakeoff?.command.tool.name
+          this.activeCanvasService.nextTakeoff?.command.tool.name as AnnotationGroupType
         );
       } catch {
         return false;

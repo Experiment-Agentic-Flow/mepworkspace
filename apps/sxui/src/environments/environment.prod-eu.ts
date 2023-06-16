@@ -46,6 +46,7 @@ export const environment: IEnvironment = {
   requestSupplierToName: 'Tod Moore',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    isPojectAddressVisible: true
   }
 };
