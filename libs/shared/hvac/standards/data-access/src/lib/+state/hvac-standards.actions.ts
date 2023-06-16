@@ -1,4 +1,4 @@
-import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest, PressureClass, UpdatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest, PressureClass, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(
@@ -176,5 +176,28 @@ export const editPressureClassSuccess = createAction(
 );
 export const editPressureClassFailure = createAction(
   '[HvacStandards] Edit Pressure Class Failure',
+  props<{ payload: any }>()
+);
+export const deleteDimension = createAction(
+  '[HvacStandards] Delete Dimension',
+  props<{ dimensionId: string }>()
+);
+export const deleteDimensionSuccess = createAction(
+  '[HvacStandards] Delete Dimension Success',
+  props<{ dimensionId: string }>()
+);
+export const deleteDimensionFailure = createAction(
+  '[HvacStandards] Delete Dimension Failure'
+);
+export const createDimension = createAction(
+  '[HvacStandards] Create Dimension',
+  props<{ request: CreateDimensionRequest }>()
+);
+export const createDimensionSuccess = createAction(
+  '[HvacStandards] Create Dimension Success',
+  props<{ payload: Dimension }>()
+);
+export const createDimensionFailure = createAction(
+  '[HvacStandards] Create Dimension Failure',
   props<{ payload: any }>()
 );

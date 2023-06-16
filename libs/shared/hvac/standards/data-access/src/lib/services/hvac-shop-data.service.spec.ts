@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -267,6 +267,46 @@ describe('HvacShopDataService', () => {
       tick(1501);
 
       expect(emissions[0]).toEqual(editedPressureClass);
+    }));
+  });
+
+  describe('deleteDimension', () => {
+    it('should delete a dimension', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const dimensionId = '0';
+      const emissions = [];
+      service.deleteDimension(dimensionId).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(dimensionId);
+    }));
+  });
+
+  describe('createDimension', () => {
+    it('should create a new dimension', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const dimensionId = '0';
+      const shape = Shape.Rectangular;
+      const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
+      const gauge = 16;
+      const dimension = 12;
+      spyOn(service, 'getUuid').and.callFake(() => {
+        return dimensionId;
+      });
+      const request: CreateDimensionRequest = { shape, pressureClassId, gauge, dimension };
+
+      const expectedDimension: Dimension = { shape, pressureClassId, gauge, dimension, dimensionId };
+
+      const emissions = [];
+      service.createDimension(request).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(expectedDimension);
+      expect(service.dimensions.find(m => m.dimensionId === dimensionId)).toEqual(expectedDimension);
     }));
   });
 

@@ -27,7 +27,15 @@ export class MenuDefinition {
       items: [],
     };
   }
-
+  models(): Menu {
+    return {
+      id: 'menuModels',
+      text: this.translocoService.translate('leftNavigation.models'),
+      link: '/models',
+      icon: 'icon-models.svg',
+      items: [],
+    };
+  }
   graphicalTakeoff(): Menu {
     return {
       id: 'menuGraphicalTakeoff',

@@ -11,7 +11,7 @@ import {
   AssemblyPropertyFilter,
   AssemblySearchFilter,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('AssemblySearchAdapter', () => {
   let contentFilters: AssemblyPropertyFilter[];

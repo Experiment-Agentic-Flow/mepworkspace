@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { QuickcountProcessRequest } from '@hcworkspace/shared/estimating/autocount/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -16,7 +16,7 @@ export class QuickcountEffects {
     private toastService: MepToastService,
     private translocoService: TranslocoService
   ) {}
-  
+
   loadProcessResult$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuickcountActions.loadProcessResult),

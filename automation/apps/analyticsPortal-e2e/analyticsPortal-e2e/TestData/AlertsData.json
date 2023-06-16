@@ -10,12 +10,12 @@
       "NotifEndDate": "default",
       "NotifEmail": "default"
     },
-    "WeeklyDefaultAll": {
+    "WeeklyOneCatalogItem": {
       "Monitor": "ItemSearchCount",
       "Trigger": "Weekly",
       "FilterStates": "All",
       "FilterCounties": "All",
-      "FilterCatalogs": "All",
+      "FilterCatalogs": "oneItem",
       "AlertName": "default",
       "NotifEndDate": "default",
       "NotifEmail": "default"

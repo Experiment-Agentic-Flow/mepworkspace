@@ -2,6 +2,7 @@ using hcui_e2e.Pages.ItemLibrary;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
+using Xunit.Sdk;
 
 namespace hcui_e2e.Helpers.ItemLibrary
 {
@@ -57,6 +58,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
     public void CreateItemListFromFolder(string itemListName)
     {
       CommonStepsToCreateFirstItemList(itemListName);
+      _itemLibraryPage.WaitForItemListToBeVisible();
     }
 
     public void CreateMultipleItemLists(string itemListName1, string itemListName2, ItemLibrary item1, ItemLibrary item2, bool firstItemquantityIs = false, bool secondItemquantityIs = false)
@@ -168,6 +170,9 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     private void CommonStepsBeforeAddingAnItemList(string itemListName)
     {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _itemLibraryPage.WaitForAddNewButtonToBeVisible();
+      _waitHelper.PowerNap("large");
       _itemLibraryPage.ClickAddNewButton();
       _itemLibraryPage.ClickAddNewItemList();
       _itemLibraryPage.EnterItemListName(itemListName);
@@ -177,6 +182,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
     private void CommonStepsToCreateFirstItemList(string itemListName)
     {
       CommonStepsBeforeAddingAnItemList(itemListName);
+      _waitHelper.PowerNap("large");
       _itemLibraryPage.WaitForItemListToBeVisible();
     }
 

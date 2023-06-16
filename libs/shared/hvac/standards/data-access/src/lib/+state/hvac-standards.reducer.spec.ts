@@ -333,6 +333,42 @@ describe('HvacStandards Reducer', () => {
     expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
   });
 
+  it('should delete dimension on deleteDimensionSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      dimensions: defaultDimensions,
+    };
+
+    const dimensionId = 'dimensionId1';
+
+    const action = hvacStandardsActions.deleteDimensionSuccess({ dimensionId });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    expect(result.dimensions.find((m) => m.dimensionId == dimensionId)).toBeUndefined();
+    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+    expect(result.dimensions.length).toEqual(1);
+  });
+
+  it('should add dimension on createDimensionSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      dimensions: defaultDimensions,
+    };
+
+    const dimension: Dimension = {
+      dimension: 14,
+      dimensionId: 'dimensionId3',
+      pressureClassId: 'pressureClassId1',
+      gauge: 1,
+      shape: 'Rectangular'
+    };
+
+    const action = hvacStandardsActions.createDimensionSuccess({ payload: dimension });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId3')).toEqual(dimension);
+    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+    expect(result.dimensions.length).toEqual(3);
+  });
+
   it('should return the previous state', () => {
     const action = {} as any;
     const result = reducer(undefined, action);
