@@ -10,7 +10,7 @@ import {
   UploadRequest,
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { Observable, forkJoin } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
@@ -18,6 +18,7 @@ export interface UploadDocument {
   documentId: string;
   estimateId: string;
   scaleId: string;
+  connectFileId: string;
 }
 
 @Injectable({
@@ -30,12 +31,13 @@ export class DrawingsService {
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
   }
 
-  saveDocumentToConvert(documentId: string, estimateId: string) {
+  saveDocumentToConvert(documentId: string, estimateId: string, connectFileId: string) {
     return this.httpClient.put<UploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, {
       documentId,
       estimateId,
       scaleId: NOT_SET_SCALE_ID,
-    });
+      connectFileId,
+    } as UploadDocument);
   }
 
   deleteDrawing(drawingId: string) {

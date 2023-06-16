@@ -283,7 +283,7 @@ describe('DrawingService', () => {
   describe('saveDocumentToConvert', () => {
     it('should PUT document to convert', (done) => {
       const subject = TestBed.inject(DrawingsService);
-      subject.saveDocumentToConvert('test-documentId', 'test-estimateId').subscribe((result) => {
+      subject.saveDocumentToConvert('test-documentId', 'test-estimateId', 'connect-file-id').subscribe((result) => {
         expect(result).toEqual({ documentId: 'uploaded-test-documentId' } as UploadDocument);
         done();
       });
@@ -297,6 +297,7 @@ describe('DrawingService', () => {
         documentId: 'test-documentId',
         estimateId: 'test-estimateId',
         scaleId: NOT_SET_SCALE_ID,
+        connectFileId: 'connect-file-id',
       });
       req.flush({ documentId: 'uploaded-test-documentId' } as UploadDocument);
     });
@@ -521,7 +522,7 @@ describe('DrawingService', () => {
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
       let emittedResult = null;
-      const mockOverlay = <DrawingOverlay>{initialDrawingId: "1234"};
+      const mockOverlay = <DrawingOverlay>{ initialDrawingId: '1234' };
       subject.updateDrawingOverlay(mockOverlay).subscribe((result) => (emittedResult = result));
 
       const expectedUrl = configStub.drawingsURI + '/overlay/update';

@@ -174,7 +174,12 @@ export class BeginConversionError implements Action {
 
 export class SaveDocumentToConvert implements Action {
   readonly type = DrawingsActionTypes.SaveDocumentToConvert;
-  constructor(public fileName: string, public estimateId: string, public drawingId: string) {}
+  constructor(
+    public fileName: string,
+    public estimateId: string,
+    public drawingId: string,
+    public connectFileId: string
+  ) {}
 }
 
 export class SaveDocumentToConvertError implements Action {

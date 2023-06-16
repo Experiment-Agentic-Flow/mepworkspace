@@ -11,7 +11,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective
+  DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -1274,7 +1274,10 @@ describe('DrawingGridComponent', () => {
       // calling with a different "this" because that's how dx-file-uploader calls it
       await component.uploadChunk.call({}, file);
 
-      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith([{ blob: file, fileName: file.name }], 'estimate-id');
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: file.name, connectFileId: null }],
+        'estimate-id'
+      );
     });
   });
 

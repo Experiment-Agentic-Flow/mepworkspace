@@ -5,7 +5,7 @@ import {
   DrawingOverlay,
   Legend,
   StatusType,
-  UploadRequest
+  UploadRequest,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
@@ -16,14 +16,18 @@ import {
   ClearSelectedDrawingIds,
   DeleteDrawing,
   DeleteDrawingOverlay,
-  DeleteDrawings, EditDrawingName,
+  DeleteDrawings,
+  EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
   EditDrawingStatus,
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
-  GetDrawingsWithAnnotations, LoadDrawings, LoadDrawingScales, NextDrawing,
+  GetDrawingsWithAnnotations,
+  LoadDrawings,
+  LoadDrawingScales,
+  NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
@@ -43,7 +47,8 @@ import {
   SetCalibratedDrawingScale,
   SetDrawingsListFilterText,
   SortDrawings,
-  SwapDrawings, UpdateDrawingOverlay
+  SwapDrawings,
+  UpdateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -114,9 +119,9 @@ export class DrawingsFacade {
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
-  uploadDrawings(files: { blob: Blob; fileName: string }[], estimateId: string) {
-    return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {
-      this.saveDocumentToConvert(fileName, estimateId, drawingId);
+  uploadDrawings(files: { blob: Blob; fileName: string; connectFileId: string }[], estimateId: string) {
+    return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId, connectFileId) => {
+      this.saveDocumentToConvert(fileName, estimateId, drawingId, connectFileId);
     });
   }
 
@@ -133,8 +138,8 @@ export class DrawingsFacade {
   }
 
   /** Begin conversion via Trimble.Conversion */
-  saveDocumentToConvert(fileName: string, estimateId: string, drawingId: string) {
-    this.store.dispatch(new SaveDocumentToConvert(fileName, estimateId, drawingId));
+  saveDocumentToConvert(fileName: string, estimateId: string, drawingId: string, connectFileId: string) {
+    this.store.dispatch(new SaveDocumentToConvert(fileName, estimateId, drawingId, connectFileId));
   }
 
   selectDrawing(drawingId: string) {
@@ -260,7 +265,7 @@ export class DrawingsFacade {
   replaceDrawingOverlay(overlay: DrawingOverlay) {
     this.store.dispatch(new ReplaceDrawingOverlay(overlay));
   }
-  
+
   updateDrawingOverlay(overlay: DrawingOverlay) {
     this.store.dispatch(new UpdateDrawingOverlay(overlay));
   }
