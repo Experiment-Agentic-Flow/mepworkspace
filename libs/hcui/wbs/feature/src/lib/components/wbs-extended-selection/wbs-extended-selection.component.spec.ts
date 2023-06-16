@@ -1049,7 +1049,7 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.itemSelected.emit).toHaveBeenCalledTimes(0);
     });
 
-    it('should call setSelectedNodesExtended() if isSimpleMode is false', () => {
+    it('should NOT call setSelectedNodesExtended() if isSimpleMode is true?', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const setSelectedNodesExtendedSpy = spyOn(wbsFacade, 'setSelectedNodesExtended');
       component.isSimpleMode = false;
@@ -1057,6 +1057,16 @@ describe('WbsExtendedSelectionComponent', () => {
       component.onValueChanged({});
 
       expect(setSelectedNodesExtendedSpy).toHaveBeenCalled();
+    });
+
+    it('should call setSelectedNodesExtended() if isSimpleMode is false', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const setSelectedNodesExtendedSpy = spyOn(wbsFacade, 'setSelectedNodesExtended');
+      component.isSimpleMode = true;
+
+      component.onValueChanged({});
+
+      expect(setSelectedNodesExtendedSpy).toHaveBeenCalledTimes(0);
     });
   });
 
