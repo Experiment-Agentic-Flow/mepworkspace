@@ -1038,6 +1038,8 @@ describe('StandardsComponent', () => {
       expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith(null);
       expect(component.mepTree.treeView.instance.unselectAll).toHaveBeenCalled();
       expect(component.isPressureClassSelected$.value).toBeFalse()
+      expect(component.isEditDisabled$.value).toBeTrue()
+      expect(component.isDeleteDisabled$.value).toBeTrue()
       expect(component.selectedPressureClassItem).toBeNull();
       expect(component.selectedStandardItem).toBeNull();
       expect(component.breadcrumbs.length).toEqual(2);
