@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angu
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 import { CivicAddress } from "@hcworkspace/sxui/orders/model";
+import { TranslocoService } from "@ngneat/transloco";
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 
@@ -38,6 +39,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   isSyncSubmitted = false;
   isSendSubmitted = false;
   isFormInvalid = false;
+  translationBaseSelector = "mepCivicAddress";
 
   private unsubscribe$ = new Subject();
 
@@ -66,7 +68,8 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private formBuilder: FormBuilder) { }
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     this.setupForm();
@@ -203,7 +206,17 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
     },{ emitEvent: false });
 
     if(this.countries) {
-      this.states = this.countryControl.value === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
+      switch (this.countryControl.value) {
+        case this.countries[0]:
+          this.states = ProvincesOfCA.map(x => x.name);
+          break;
+        case this.countries[1]:
+          this.states = StatesOfUS.map(x => x.name);
+          break;
+        default:
+          this.states = [ this.translocoService.translate(`${this.translationBaseSelector}.warning.noData`) ];
+          break;
+      }
     }
   }
 
