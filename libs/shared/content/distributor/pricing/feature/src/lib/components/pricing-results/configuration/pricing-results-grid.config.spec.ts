@@ -92,4 +92,46 @@ describe('PricingResultsGridConfig', () => {
 
     expect(config.options.columns[config.options.columns.length - 1].dataField).toEqual('budget');
   });
+
+  describe('onCellPrepared', () => {
+     ['acceptedPrice', 'budget'].forEach((columnName) => {
+       it(`should set the id for column = ${columnName}`, () => {
+        const config = TestBed.inject(PricingResultsGridConfig);
+        const fakeElement = <any>{
+          column: { dataField: columnName },
+          cellElement: {
+            querySelector: () => {},
+            querySelectorAll: () => {}
+          }
+        };
+        const element = { id: '', name: 'test-input' };
+
+        fakeElement.cellElement.querySelector = () => element;
+        config.options.onCellPrepared(fakeElement);
+
+        let expectedResponse = "total" + columnName.charAt(0).toUpperCase() + columnName.slice(1);
+        expect(element.id).toEqual(expectedResponse);
+      });
+     });
+
+     ['distributorColumn read-only-cell'].forEach((columnName) => {
+       it(`should set the id for column = totalDstributor`, () => {
+        const config = TestBed.inject(PricingResultsGridConfig);
+        const fakeElement = <any>{
+          column: { cssClass: columnName, caption: columnName },
+          cellElement: {
+            querySelector: () => {},
+            querySelectorAll: () => {}
+          }
+        };
+        const element = { id: '', name: 'test-input' };
+
+        fakeElement.cellElement.querySelector = () => element;
+        config.options.onCellPrepared(fakeElement);
+
+        let expectedResponse = "totalDistributor";
+        expect(element.id).toEqual(expectedResponse);
+      });
+     });
+  });
 });
