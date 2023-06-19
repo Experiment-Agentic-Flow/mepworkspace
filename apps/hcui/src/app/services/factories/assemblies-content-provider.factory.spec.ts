@@ -210,4 +210,22 @@ describe('AssembliesContentProviderFactory', () => {
 
     expect(provider).toEqual([]);
   });
+
+  it('should return no provider if Uk license is true but featureTopazDiscoveryUK is false', (done) => {
+    licenseFacade.isUkLicenseFlag$ = of(true);
+    licenseFacade.featureTopazDiscoveryUK$ = of(false);
+
+    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
+    assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
+
+    const subject = TestBed.inject(AssembliesContentProviderFactory);
+
+    let provider;
+    subject.contentProviders$.subscribe((p) => {
+      provider = p;
+      done();
+    });
+
+    expect(provider).toEqual([]);
+  });
 });
