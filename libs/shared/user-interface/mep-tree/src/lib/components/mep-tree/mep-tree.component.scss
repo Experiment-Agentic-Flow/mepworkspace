@@ -47,11 +47,11 @@
     & .dx-treeview-node-container-opened {
       margin-left: 2px;
       // the svg files should be added in apps/assets folder
-      list-style-image: url('/assets/images/tree/node.svg');
+      list-style-image: url('/assets/shared/images/node.svg');
 
       & li:last-child {
         // the svg files should be added in apps/assets folder
-        list-style-image: url('/assets/images/tree/last-node.svg');
+        list-style-image: url('/assets/shared/images/last-node.svg');
 
         & .dx-item-content {
           padding-top: 10px;
