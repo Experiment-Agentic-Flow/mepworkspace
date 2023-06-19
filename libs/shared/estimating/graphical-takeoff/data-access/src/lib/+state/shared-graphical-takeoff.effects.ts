@@ -45,8 +45,8 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(StylesActions.loadJobStylesSuccess),
       filter((action) => action.payload.length == 0),
-      map(() => {
-        return SharedGraphicalTakeoffActions.migrateCompanyStyles();
+      map((action) => {
+        return SharedGraphicalTakeoffActions.migrateCompanyStyles({jobId: action.jobId, industry: action.industry});
       })
     )
   );
@@ -54,11 +54,10 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   copyCompanyStylesToJob$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedGraphicalTakeoffActions.migrateCompanyStyles),
-      withLatestFrom(this.estimatesFacade.selectedEstimate$),
-      map(([_, selectedEstimate]) => {
+      map((action) => {
         return StylesActions.copyCompanyStylesToJob({
-          jobId: selectedEstimate.id,
-          industry: <any>selectedEstimate.industry,
+          jobId: action.jobId,
+          industry: <any>action.industry,
         });
       })
     )
