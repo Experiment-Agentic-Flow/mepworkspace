@@ -68,6 +68,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
+    isPojectAddressVisible: false
   },
   logRocketKey: 'nrtgow/estimationmeplocal',
   termsCommonTag: 'MEP-COMMON',

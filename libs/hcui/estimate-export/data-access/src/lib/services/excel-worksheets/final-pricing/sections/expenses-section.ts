@@ -21,13 +21,11 @@ export class ExpensesSection {
     closeoutState.generalExpense?.generalExpenseList?.forEach((expense) => { 
  
       if (expense.adjustedTotal) { 
-        const name = expense.generalExpense;
         const quantityText = this.translocoLocaleService.localizeNumber(expense.quantity, 'decimal');
-        const rateText = this.translocoLocaleService.localizeNumber(expense.cost, 'decimal', undefined, { minimumFractionDigits: 2 });
         const totalText = this.translocoLocaleService.localizeNumber(expense.adjustedTotal, 'decimal', undefined, { minimumFractionDigits: 2 });
-        
-        const suffix = this.translocoService.translate('estimateExport.finalPricing.quantityAtRate', { quantity: quantityText, rate: rateText});
-        const childRow = { cellValue: totalText, translatedHeader: name + ' ' + suffix }; 
+        const params = { description: expense.generalExpense, quantity: quantityText };
+        const generalExpenseHeader = this.translocoService.translate('estimateExport.finalPricing.generalExpenseHeader', params);
+        const childRow = { cellValue: totalText, translatedHeader: generalExpenseHeader }; 
  
         childRows.push(childRow); 
       } 
