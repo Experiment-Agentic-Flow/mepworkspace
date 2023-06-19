@@ -28,6 +28,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { createFilterOptions } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/options/filter-options';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
@@ -57,6 +58,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
   itemTypes: { id: string; name: QuantityTakeoffItemType }[];
   selectedRow: QuantityTakeoffItem;
   private unsubscribe$ = new Subject();
+  private isColumnFilterActive = false;
 
   @Output() addTakeoff = new EventEmitter();
   constructor(
@@ -83,6 +85,8 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
         this.selectedRow = row[0];
       }
     });
+
+    window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -132,6 +136,8 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
 
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
+    this.gridOptions.filterRow = createFilterOptions();
+    this.gridOptions.filterRow.visible = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.hoverStateEnabled = false;
@@ -143,6 +149,12 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     this.gridOptions.columnAutoWidth = true;
     this.gridOptions.columnResizingMode = 'widget';
     this.gridOptions.columnMinWidth = 16;
+    this.gridOptions.dataSource = this.takeoffItems;
+    this.gridOptions.trimValues = true;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.selection.mode = 'single';
+    this.gridOptions.selection.showRowSelector = true;
+    
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
       readOnlyCellLookupData: this.readOnlyCellLookupData,
@@ -154,13 +166,10 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
         itemClicked: (_) => this.addTakeoff.emit(),
       },
     ];
-    this.gridOptions.dataSource = this.takeoffItems;
-    this.gridOptions.trimValues = true;
-    this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
-    this.gridOptions.selection.mode = 'single';
-    this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSelectionChanged = (e) => this.onGridRowSelectionChange(e);
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onContentReady = this.onContentReady;
+    this.gridOptions.onOptionChanged = this.onOptionChanged;
   }
 
   refreshGrid() {
@@ -253,5 +262,42 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
       }
     });
     return result;
+  }
+
+  private onContentReady = (event) => {
+    this.addNoDataText(event);
+  };
+
+  private onOptionChanged = (event) => {
+    if (event.fullName.match(/columns\[\d+].filterValue/)) {
+      this.isColumnFilterActive = event.value !== null;
+    }
+  };
+
+  private addNoDataText(event: any) {
+    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+    if (noDataSpan.length > 0) {
+      const replaceNoDataSpan = document.createElement('span');
+      replaceNoDataSpan.id = 'noDataSpan';
+
+      if (this.isColumnFilterActive) {
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataClearFiltersText')}`);
+      } else {
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText1_of_2')} `);
+
+        const takeoffLink = document.createElement('a');
+        takeoffLink.id = 'noDataSpanTakeoffLink';
+        takeoffLink.style.cursor = 'pointer';
+        takeoffLink.style.fontWeight = 'bold';
+        takeoffLink.href = 'javascript:;';
+        takeoffLink.append(`${this.translocoService.translate('newSummary.grid.noDataTextNavigateLink')} `);
+        // takeoffLink.onclick = () => {
+        //   this.router.navigate(['/takeoff']);
+        // };
+        replaceNoDataSpan.append(takeoffLink);
+        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2_of_2')}`);
+      }
+      setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
+    }
   }
 }
