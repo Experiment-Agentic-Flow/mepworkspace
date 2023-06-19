@@ -1,16 +1,12 @@
 using analyticsPortal_e2e.Pages;
-using iText.Barcodes.Dmcode;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
 {
-  class ModusNavHelper
+  class CANavHelper
   {
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
@@ -19,11 +15,12 @@ namespace analyticsPortal_e2e.Helper
     private readonly ReportsPage _reportsPage;
     private readonly ContactsPage _contactsPage;
     private readonly AlertsPage _alertsPage;
+    private readonly ForecastPage _forecastPage;
     private readonly HelpPage _helpPage;
     private ITestOutputHelper _output;
     private readonly DataHelper _dataHelper;
 
-    public ModusNavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
+    public CANavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
@@ -32,6 +29,7 @@ namespace analyticsPortal_e2e.Helper
       _reportsPage = new ReportsPage(_webDriverManager);
       _contactsPage = new ContactsPage(_webDriverManager);
       _alertsPage = new AlertsPage(_webDriverManager);
+      _forecastPage = new ForecastPage(_webDriverManager);
       _helpPage = new HelpPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
       _output = output;
@@ -77,7 +75,6 @@ namespace analyticsPortal_e2e.Helper
         case "AlertsMFG":
           _uICommonPage.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
-          //_alertsPage.WaitForGettingAlertsModalToOpen();
           _alertsPage.WaitForGettingAlertsModalToBeVisible();
           _alertsPage.WaitForGettingAlertsModalToClose();
           break;
@@ -85,11 +82,15 @@ namespace analyticsPortal_e2e.Helper
           _uICommonPage.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
           break;
+        case "Forecast":
+          _uICommonPage.ClickForecastButton();
+          _waitHelper.WaitUntilUrlContains("forecast");
+          break;
         case "Help":
         case "HelpMFG":
         case "HelpCTR":
         case "HelpINT":
-          _uICommonPage.NavigationButtonsClickableWait("nav-link-help");
+          _uICommonPage.NavigationButtonsClickableWait("navLinkHelp");
           _uICommonPage.ClickHelpButton();
           _waitHelper.WaitUntilUrlContains("help");
           _helpPage.AllTilesContainerClickableWait();
@@ -137,6 +138,9 @@ namespace analyticsPortal_e2e.Helper
         case "AlertsMFGbasic":
           result = _alertsPage.IsAlertsPageDisplayed("AlertsMFGbasic");
           break;
+        case "Forecast":
+          result = _forecastPage.IsForecastPageDisplayed("AlertsMFGbasic");
+          break;
         case "HelpMFG":
         case "HelpCTR":
         case "HelpINT":
@@ -165,7 +169,7 @@ namespace analyticsPortal_e2e.Helper
           _output.WriteLine("~~~ Wait for default page - Home");
           break;
         case "ManufacturerBasic":
-          _waitHelper.WaitUntilUrlContains("reports/contentHealth", Times.MINUTE);
+          _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
           _output.WriteLine("~~~ Wait for default page - Reports/ContentHealth tab");
           break;
         default:
@@ -185,6 +189,7 @@ namespace analyticsPortal_e2e.Helper
       {
         case "InternalUser":
         case "Contractor":
+        case "ManufacturerBasic":
           _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
           break;
         case "Manufacturer":
@@ -204,22 +209,26 @@ namespace analyticsPortal_e2e.Helper
         switch (nextTab)
         {
           case "ContentHealth":
-            _reportsPage.ClickReportTab("reports-tab-contentHealth");
+            _reportsPage.ClickReportTab("reportsTabContentHealth");
             _waitHelper.WaitUntilUrlContains("contentHealth");
             _reportsPage.WaitForLoadingDataModalToBeVisible();
             _reportsPage.WaitForLoadingDataModalToClose();
             break;
           case "Item Search":
-            _reportsPage.ClickReportTab("reports-tab-itemSearch");
+            _reportsPage.ClickReportTab("reportsTabItemSearch");
             _waitHelper.WaitUntilUrlContains("itemSearch");
             break;
           case "Estimates":
-            _reportsPage.ClickReportTab("reports-tab-estimates");
+            _reportsPage.ClickReportTab("reportsTabEstimates");
             _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
             break;
+          case "Purchase Requests":
+            _reportsPage.ClickReportTab("reportsTabPurchaseRequests");
+            _waitHelper.WaitUntilUrlContains("purchaseRequests");
+            break;
           default:
-            _reportsPage.ClickReportTab("reports-tab-" + nextTab.ToLower());
-            _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+            _reportsPage.ClickReportTab("reportsTab" + nextTab);
+            _waitHelper.WaitUntilUrlContains(nextTab);
             break;
         }
         _waitHelper.PowerNap("small");
@@ -240,7 +249,7 @@ namespace analyticsPortal_e2e.Helper
     {
       if (nextTab == "Estimates")                                 // text only, no Loading Data modal
       {
-        _reportsPage.ClickReportTab("reports-tab-estimates");
+        _reportsPage.ClickReportTab("reportsTabEstimates");
         _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
       }
       else
@@ -248,62 +257,65 @@ namespace analyticsPortal_e2e.Helper
         switch (nextTab)
         {
           case "Content Health":
-            _reportsPage.ClickReportTab("reports-tab-contentHealth");
+            _reportsPage.ClickReportTab("reportsTabContentHealth");
             _waitHelper.WaitUntilUrlContains("contentHealth");
             break;
           case "Item Search":
-            _reportsPage.ClickReportTab("reports-tab-itemSearch");
+            _reportsPage.ClickReportTab("reportsTabItemSearch");
             _waitHelper.WaitUntilUrlContains("itemSearch");
             break;
           case "Trimble Construction Content":
-            _reportsPage.ClickReportTab("reports-tab-trimbleConstructionContent");
+            _reportsPage.ClickReportTab("reportsTabTrimbleConstructionContent");
             _waitHelper.WaitUntilUrlContains("contentHealth");
             break;
           case "Trimble Components":
-            _reportsPage.ClickReportTab("reports-tab-trimbleComponents");
+            _reportsPage.ClickReportTab("reportsTabTrimbleComponents");
             _waitHelper.WaitUntilUrlContains("trimbleComponents");
             break;
           case "Account Utility":
-            _reportsPage.ClickReportTab("reports-tab-accountUtility");
+            _reportsPage.ClickReportTab("reportsTabAccountUtility");
             _waitHelper.WaitUntilUrlContains("accountUtility");
             break;
           case "Site Analytics":
-            _reportsPage.ClickReportTab("reports-tab-siteAnalytics");
+            _reportsPage.ClickReportTab("reportsTabSiteAnalytics");
             _waitHelper.WaitUntilUrlContains("siteAnalytics");
             break;
           case "Login Data":
-            _reportsPage.ClickReportTab("reports-tab-loginData");
+            _reportsPage.ClickReportTab("reportsTabLoginData");
             _waitHelper.WaitUntilUrlContains("loginData");
             break;
           case "Sysque Activity":
-            _reportsPage.ClickReportTab("reports-tab-sysqueActivity");
+            _reportsPage.ClickReportTab("reportsTabSysqueActivity");
             _waitHelper.WaitUntilUrlContains("sysqueActivity");
             break;
           case "Raw Contribution":
-            _reportsPage.ClickReportTab("reports-tab-rawContribution");
+            _reportsPage.ClickReportTab("reportsTabRawContribution");
             _waitHelper.WaitUntilUrlContains("rawContribution");
             break;
           case "Manufacturer Gap Analysis":
-            _reportsPage.ClickReportTab("reports-tab-manufacturersGap");
+            _reportsPage.ClickReportTab("reportsTabManufacturersGap");
             _waitHelper.WaitUntilUrlContains("manufacturersGap");
             break;
           case "Manufacturer Segmentation":
-            _reportsPage.ClickReportTab("reports-tab-manufacturerSegmentation");
+            _reportsPage.ClickReportTab("reportsTabManufacturerSegmentation");
             _waitHelper.WaitUntilUrlContains("manufacturerSegmentation");
             break;
           case "Mepcontent":
-            _reportsPage.ClickReportTab("reports-tab-mepContent");
+            _reportsPage.ClickReportTab("reportsTabMepContent");
             _waitHelper.WaitUntilUrlContains("mepContent");
             break;
           case "Fabshop":
-            _reportsPage.ClickReportTab("reports-tab-fabShop");
+            _reportsPage.ClickReportTab("reportsTabFabShop");
             _waitHelper.WaitUntilUrlContains("fabShop");
             break;
-
+          case "Purchase Requests":
+            _reportsPage.ClickReportTab("reportsTabPurchaseRequests");
+            _waitHelper.WaitUntilUrlContains("purchaseRequests");
+            break;
           //Single-word tabs:  sysque, mepcontent, fabshop, qbr, ads, downloads, quotes, models  
           default:                      
-            _reportsPage.ClickReportTab("reports-tab-" + nextTab.ToLower());
-            _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+            _reportsPage.ClickReportTab("reportsTab" + nextTab);
+            _waitHelper.WaitUntilUrlContains(nextTab);
             break;
         }
         _reportsPage.WaitForLoadingDataModalToBeVisible();

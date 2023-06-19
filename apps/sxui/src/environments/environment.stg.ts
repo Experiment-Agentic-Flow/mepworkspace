@@ -47,6 +47,7 @@ export const environment: IEnvironment = {
   requestSupplierToName: 'Supplier To Name',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    isPojectAddressVisible: true
   }
 };

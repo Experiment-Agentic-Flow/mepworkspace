@@ -18,7 +18,6 @@ import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.c
 import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
 import { BomListGridComponent } from './components/bom-list-grid/bom-list-grid.component';
 import { CardComponent } from './components/card/card.component';
-import { ManageProcurementProjectAddressComponent } from './components/manage-procurement-project-address/manage-procurement-project-address.component';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
@@ -108,7 +107,6 @@ export const projectRoutes: Route[] = [
     BomComponent,
     BomItemGridComponent,
     ManageProcurementProjectComponent,
-    ManageProcurementProjectAddressComponent,
     BomComponentIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
     OrderNotificationCellTemplateComponent,

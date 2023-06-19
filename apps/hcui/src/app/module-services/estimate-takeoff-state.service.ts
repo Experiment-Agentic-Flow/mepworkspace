@@ -78,6 +78,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isLinkedSuccessfully$: Observable<boolean>;
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string; }>;
+  deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -192,6 +193,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
+    this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
