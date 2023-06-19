@@ -74,13 +74,14 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.deleteTakeoffInformation).toBe(deleteInformation);
   });
 
-  it('should set deleteTakeoffInformation with undefined when deleteTakeoffCompleted()', () => {
+  it('should set deleteTakeoffInformation and deleteErrorInformation with undefined when deleteTakeoffCompleted()', () => {
     const action = TakeoffOrchestratorActions.deleteTakeoffCompleted();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
     expect(result.deleteTakeoffInformation).toBe(undefined);
+    expect(result.deleteErrorInformation).toBe(undefined);
   });
 
   it('should set linkInformation to true and linkErrorInformation to undefined when linkLineItemAnnotationSuccess()', () => {
@@ -112,5 +113,17 @@ describe('TakeoffOrchestrator Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.linkErrorInformation).toEqual(linkErrorInformation);
+  });
+
+  it('should set deleteErrorInformation when deleteTakeoffFailed()', () => {
+    const deleteErrorInformation = { errorMessage: 'error on delete' };
+    const action = TakeoffOrchestratorActions.deleteTakeoffFailed({
+      deleteErrorInformation: deleteErrorInformation,
+    });
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.deleteErrorInformation).toEqual(deleteErrorInformation);
   });
 });

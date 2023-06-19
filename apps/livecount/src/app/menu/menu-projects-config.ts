@@ -23,7 +23,6 @@ export class MenuProjectsConfig {
     ]).pipe(
       map(([isStandaloneBrowserApp, featureFlagData]) => {
         const isProjectsFeatureEnabled = featureFlagData?.LC_TrimbleConnectProjects;
-        const isOrganizeDrawingsFeatureEnabled = featureFlagData?.TruEst_LC_OrganizeDrawings;
 
         const menuTopItems: Menu[] = [];
 
@@ -35,7 +34,7 @@ export class MenuProjectsConfig {
           menuTopItems.push(this.menuDefinition.jobs());
         }
 
-        if (isOrganizeDrawingsFeatureEnabled) {
+        if (isProjectsFeatureEnabled) {
           menuTopItems.push(this.menuDefinition.attachments());
         }
 

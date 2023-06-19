@@ -1,5 +1,4 @@
 import { MatTabsModule } from '@angular/material/tabs';
-import { OrderCivicAddressComponent } from './components/order-civic-address/order-civic-address.component';
 import { BomCellTemplateComponent } from './components/order-list-grid/templates/bom-cell-template.component';
 import { PurchaseOrderCellTemplateComponent } from './components/order-list-grid/templates/purchase-order-cell-template.component';
 import { OrderProjectNameCellTemplateComponent } from './components/order-list-grid/templates/order-project-name-cell-template.component';
@@ -35,6 +34,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {MatExpansionModule} from '@angular/material/expansion';
 import { OrderErpSyncStatusCellTemplateComponent } from './components/order-list-grid/templates/order-erp-sync-status-cell-template.component';
 import { TotalCostCellTemplateComponent } from './components/order-items/templates/total-cost-cell-template.component';
+import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -81,6 +81,7 @@ export const ordersFeatureRoutes: Route[] = [
     SharedContactsUiModule,
     SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepChipsModule,
+    SharedMepCivicAddressModule,
     MatTabsModule,
     MatIconModule,
     MatExpansionModule
@@ -100,7 +101,6 @@ export const ordersFeatureRoutes: Route[] = [
     OrderProjectNameCellTemplateComponent,
     BomCellTemplateComponent,
     TotalCostCellTemplateComponent,
-    OrderCivicAddressComponent,
     OrderErpSyncStatusCellTemplateComponent
   ],
   providers: [
