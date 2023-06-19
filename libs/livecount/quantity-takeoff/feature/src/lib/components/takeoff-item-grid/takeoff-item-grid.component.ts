@@ -136,7 +136,6 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
 
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
-    this.gridOptions.filterRow = createFilterOptions();
     this.gridOptions.filterRow.visible = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
