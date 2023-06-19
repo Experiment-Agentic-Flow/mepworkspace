@@ -3,10 +3,12 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
 import { EventEmitter } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
-import { CivicAddress, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CivicAddressComponent } from './civic-address.component';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CivicAddress', () => {
   let component: CivicAddressComponent;
@@ -40,10 +42,13 @@ describe('CivicAddress', () => {
       declarations: [CivicAddressComponent],
       imports: [
         FormsModule,
-        ReactiveFormsModule
+        ReactiveFormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule
       ],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: {missingHandler: {logMissingKey: false }}}
       ]
     }).compileComponents();
 
@@ -142,6 +147,8 @@ describe('CivicAddress', () => {
     },
   ].forEach((data) =>
     it('orderDeliveryForm should be populated with correct data', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translationBaseSelector = "mepCivicAddress";
       const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
       component.civicAddress = mockAddress;
@@ -154,12 +161,18 @@ describe('CivicAddress', () => {
       component.stateProvinceControl.setValue(data.stateProvince);
       component.postalCodeControl.setValue(data.postalCode);
 
-      if(component.countryControl.value === "Canada") {
-        expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
-        expect(component.states.length).toEqual(ProvincesOfCA.length);
-      } else {
-        expect(component.states).toEqual(StatesOfUS.map(x => x.name));
-        expect(component.states.length).toEqual(StatesOfUS.length);
+      switch(component.countryControl.value) {
+        case "Canada":
+          expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
+          expect(component.states.length).toEqual(ProvincesOfCA.length);
+          break;
+        case "United States":
+          expect(component.states).toEqual(StatesOfUS.map(x => x.name));
+          expect(component.states.length).toEqual(StatesOfUS.length);
+          break;
+        default:
+          expect(component.states).toEqual( [ translocoService.translate(`${translationBaseSelector}.warning.noData`) ]);
+          break;
       }
 
       expect(component.countryControl.value).toEqual(data.country);

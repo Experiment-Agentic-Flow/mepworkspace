@@ -173,7 +173,17 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
     this.countries = Countries.map(x => x.name);
 
     this.countryControl.valueChanges.subscribe(val => {
-      this.states = val === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
+      switch (this.countryControl.value) {
+        case this.countries[0]:
+          this.states = ProvincesOfCA.map(x => x.name);
+          break;
+        case this.countries[1]:
+          this.states = StatesOfUS.map(x => x.name);
+          break;
+        default:
+          this.states = [ this.translocoService.translate(`${this.translationBaseSelector}.warning.noData`) ];
+          break;
+      }
     });
   }
 
