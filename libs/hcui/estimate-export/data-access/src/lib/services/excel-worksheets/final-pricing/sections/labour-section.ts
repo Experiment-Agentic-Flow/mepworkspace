@@ -16,17 +16,23 @@ export class LabourSection {
   
   getData(closeoutState: CloseoutState, estimate: Estimate) {   
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
-
     const childRowsDirect = [];
+
     if (closeoutState.labor?.rateType === 0) {
       closeoutState.labor?.crewItemList.forEach((crewItem) => {
         if (crewItem.quantity > 0) {
-          const total = crewItem.total; 
+          const total = crewItem.total;
+          const header = this.translocoService.translate('estimateExport.finalPricing.quantityEqualsCrewItemQuantity',
+          {
+            crewItemDescription: crewItem.description,
+            crewItemQuantity: crewItem.quantity,
+          });
+          
           const childRow = {
             cellValue: this.translocoLocaleService.localizeNumber(total, 'decimal', undefined, {
               minimumFractionDigits: 2,
             }),
-            translatedHeader: crewItem.description,
+            translatedHeader: header,
           };
           childRowsDirect.push(childRow);
         }
