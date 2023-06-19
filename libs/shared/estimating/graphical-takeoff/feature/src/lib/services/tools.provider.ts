@@ -11,10 +11,6 @@ import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-tak
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 
-export enum PatternSearchSource {
-  AutoCount,
-}
-
 @Injectable({
   providedIn: 'root',
 })
@@ -446,8 +442,9 @@ export class ToolsProvider {
   }
 
   get autoCountSearch() : CanvasCommand {
+    const id = 'canvasToolAutoCountSearch';
     return {
-      id: 'canvasToolAutoCountSearch',
+      id: id,
       type: TOOL_TYPE.annotation,
       command: COMMAND.drawAnnotation,
       category: TOOL_CATEGORY.annotations,
@@ -460,12 +457,34 @@ export class ToolsProvider {
         groupId: '',
         hoverCursor: 'default',
         secondarySearchArea: null,
-        source: PatternSearchSource.AutoCount
+        source: id
       },
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,
       hotkey: KEY_BINDING_ACTION.search,
+    }
+  }
+
+  get autoRenameDrawing() : CanvasCommand {
+    const id = 'canvasToolAutoRenameDrawing';
+    return {
+      id: id,
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      invisible: true,
+      tool: {
+        name: TOOLS.patternSearch,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+        secondarySearchArea: null,
+        source: id
+      },
+      enabled: true,
+      active: false,
     }
   }
 
