@@ -32,43 +32,53 @@ export class ContentProviderFactory {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureTopazDiscoveryUK$,
       this.appSettingsFacade.selectedIndustries$,
-      this.assembliesFacade.selectedRootFolderName$
+      this.assembliesFacade.selectedRootFolderName$,
     ]).pipe(
       take(1),
-      map(([isUKLicense, isTopazDiscoveryUKEnabled, industries, selectedRootFolderName]: [boolean, boolean, DiscriminatorIndustry[], DiscriminatorIndustry]) => {
-        const contentProviders: ContentProvider[] = [];
-        if (isUKLicense) {
-          if (!isTopazDiscoveryUKEnabled) {
-            return contentProviders;
+      map(
+        ([isUKLicense, isTopazDiscoveryUKEnabled, industries, selectedRootFolderName]: [
+          boolean,
+          boolean,
+          DiscriminatorIndustry[],
+          DiscriminatorIndustry
+        ]) => {
+          const contentProviders: ContentProvider[] = [];
+          if (isUKLicense) {
+            if (!isTopazDiscoveryUKEnabled) {
+              return contentProviders;
+            }
+            switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
+              case DiscriminatorIndustry.Electrical: {
+                contentProviders.push(this.discoveryUKElectricalProvider);
+                break;
+              }
+              case DiscriminatorIndustry.Mechanical: {
+                contentProviders.push(this.discoveryUKMechanicalProvider);
+                break;
+              }
+            }
+          } else {
+            switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
+              case DiscriminatorIndustry.Electrical: {
+                contentProviders.push(this.discoveryNAElectricalProvider);
+                break;
+              }
+              case DiscriminatorIndustry.Mechanical: {
+                contentProviders.push(this.discoveryNAMechanicalProvider);
+                break;
+              }
+            }
           }
-          switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
-            case DiscriminatorIndustry.Electrical: {
-              contentProviders.push(this.discoveryUKElectricalProvider);
-              break;
-            }
-            case DiscriminatorIndustry.Mechanical: {
-              contentProviders.push(this.discoveryUKMechanicalProvider);
-              break;
-            }
-          }
-        } else {
-          switch (this.provideSelectedIndustry(industries, selectedRootFolderName)) {
-            case DiscriminatorIndustry.Electrical: {
-              contentProviders.push(this.discoveryNAElectricalProvider);
-              break;
-            }
-            case DiscriminatorIndustry.Mechanical: {
-              contentProviders.push(this.discoveryNAMechanicalProvider);
-              break;
-            }
-          }
+          return contentProviders;
         }
-        return contentProviders;
-      })
+      )
     );
   }
 
-  private provideSelectedIndustry(selectedIndustries: DiscriminatorIndustry[], selectedRootFolderName: DiscriminatorIndustry): DiscriminatorIndustry {
+  private provideSelectedIndustry(
+    selectedIndustries: DiscriminatorIndustry[],
+    selectedRootFolderName: DiscriminatorIndustry
+  ): DiscriminatorIndustry {
     return selectedIndustries.some((industry) => industry === selectedRootFolderName) ? selectedRootFolderName : null;
   }
 }
