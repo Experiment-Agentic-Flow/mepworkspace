@@ -147,8 +147,6 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     this.gridOptions.remoteOperations = true;
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.columnAutoWidth = true;
-    this.gridOptions.columnResizingMode = 'widget';
-    this.gridOptions.columnMinWidth = 16;
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
     this.gridOptions.toolbarOptions.visible = true;
@@ -264,6 +262,23 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     return result;
   }
 
+  private performFilterRowTranslations() {
+    this.gridOptions.filterRow.operationDescriptions = {
+      between: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..between'),
+      contains: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..contains'),
+      endsWith: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..endsWith'),
+      equal: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..equals'),
+      greaterThan: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..greaterThan'),
+      greaterThanOrEqual: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..greaterThanOrEqual'),
+      lessThan: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..lessThan'),
+      lessThanOrEqual: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..lessThanOrEqual'),
+      notContains: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..notContains'),
+      notEqual: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..notEquals'),
+      startsWith: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..startsWith'),
+    };
+    console.log("performFilterRowTranslations", this.gridOptions);
+  }
+
   private onContentReady = (event) => {
     this.addNoDataText(event);
   };
@@ -281,21 +296,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
       replaceNoDataSpan.id = 'noDataSpan';
 
       if (this.isColumnFilterActive) {
-        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataClearFiltersText')}`);
-      } else {
-        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText1_of_2')} `);
-
-        const takeoffLink = document.createElement('a');
-        takeoffLink.id = 'noDataSpanTakeoffLink';
-        takeoffLink.style.cursor = 'pointer';
-        takeoffLink.style.fontWeight = 'bold';
-        takeoffLink.href = 'javascript:;';
-        takeoffLink.append(`${this.translocoService.translate('newSummary.grid.noDataTextNavigateLink')} `);
-        // takeoffLink.onclick = () => {
-        //   this.router.navigate(['/takeoff']);
-        // };
-        replaceNoDataSpan.append(takeoffLink);
-        replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2_of_2')}`);
+        replaceNoDataSpan.append(`${this.translocoService.translate('quantityTakeoffFeature.takeoffManager.noDataClearFiltersText')}`);
       }
       setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
