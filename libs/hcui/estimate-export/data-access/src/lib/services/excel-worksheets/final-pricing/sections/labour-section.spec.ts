@@ -118,6 +118,8 @@ describe('LabourSection', () => {
     });
 
     it('should return all labour related data with calculated crew rate', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const spy = spyOn(translocoService, "translate").and.callThrough()
       const labourSection = TestBed.inject(LabourSection);
       const closeOutState = <any>{
         labor: {
@@ -174,6 +176,8 @@ describe('LabourSection', () => {
 
       const labourData = labourSection.getData(closeOutState, estimate);
 
+      expect(spy.calls.argsFor(0)).toEqual([ 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity', { crewItemDescription: 'Journeyman', crewItemQuantity: 1 } ]);
+      expect(spy.calls.argsFor(1)).toEqual([ 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity', { crewItemDescription: 'Apprentice', crewItemQuantity: 1 } ]);
       expect(labourData).toEqual(<any>{
         directLabour: { translatedHeader: 'en.estimateExport.finalPricing.directLabour' },
         laborPricing_subtotal: {
@@ -196,8 +200,8 @@ describe('LabourSection', () => {
           cellValue: '37.45',
           translatedHeader: 'en.estimateExport.finalPricing.calculatedCrewRate ($):',
           childRows: [
-            { cellValue: '100.00', translatedHeader: 'Journeyman' },
-            { cellValue: '200.00', translatedHeader: 'Apprentice' },
+            { cellValue: '100.00', translatedHeader: 'en.estimateExport.finalPricing.quantityEqualsCrewItemQuantity' },
+            { cellValue: '200.00', translatedHeader: 'en.estimateExport.finalPricing.quantityEqualsCrewItemQuantity' },
           ]
         },
         directLabourSubTotal: {
