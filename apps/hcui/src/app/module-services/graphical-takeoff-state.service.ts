@@ -48,6 +48,7 @@ export class GraphicalTakeoffStateService extends StateService {
   isLinkedSuccessfully$: Observable<boolean>;
   linkErrorInformation$: Observable<{ errorMessage?: string; }>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
+  deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -114,6 +115,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
+    this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
