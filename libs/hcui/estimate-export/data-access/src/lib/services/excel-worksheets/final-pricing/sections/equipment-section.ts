@@ -25,7 +25,7 @@ export class EquipmentSection {
           }
         );
         const childRow = {
-          cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.initialTotal, 'decimal', undefined, {
+          cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.adjustedTotal, 'decimal', undefined, {
             minimumFractionDigits: 2,
           }),
           translatedHeader: `${rentalEquipment.equipment} (${rentalEquipment.quantity} X ${

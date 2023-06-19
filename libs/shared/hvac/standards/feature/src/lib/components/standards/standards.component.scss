@@ -1,6 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 $breadcrumb_container_height: 36px;
+$dimension_offset: 64px;
 
 ::ng-deep .dx-edit-dialog > .dx-overlay-content > .dx-popup-title > .dx-toolbar-items-container
 > .dx-toolbar-before > .dx-item > .dx-item-content > div {
@@ -11,6 +12,10 @@ $breadcrumb_container_height: 36px;
   height: 100%;
   width: 100%;
   background-color: white;
+}
+
+.details-container > div {
+  height: calc(100% - $dimension_offset);
 }
 
 ::ng-deep as-split > as-split-area.as-split-area#standardsTreeArea {
@@ -84,7 +89,6 @@ $breadcrumb_container_height: 36px;
 
   text-align: center;
   letter-spacing: 0.0015em;
-  text-transform: capitalize;
   color: $col_trimble_gray;
 
 }

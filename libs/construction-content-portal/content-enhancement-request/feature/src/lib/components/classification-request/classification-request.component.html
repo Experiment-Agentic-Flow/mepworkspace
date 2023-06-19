@@ -1,5 +1,7 @@
-<div *transloco="let t; read: translationBaseSelector" class="classification-block">
-  <div class="header-block">
+<div *transloco="let t; read: translationBaseSelector" class="classification-request-container">
+  <div class="classification-request-border">
+    <div class="classification-block">
+      <div class="header-block">
     <div>
       <h2 class="header-name">{{ t('classification') }}</h2>
     </div>  
@@ -13,9 +15,9 @@
       </dx-button>
     </div>
       
-  </div>
+      </div>
 
-  <div class="tabs">
+      <div class="tabs">
     <modus-tabs [tabs]="tabs" (tabChange)="onTabChange($event)"></modus-tabs>
     <div class="tab-div">
 
@@ -188,5 +190,7 @@
       </div>
     </div>
 
+      </div>
+    </div>
   </div>
 </div>

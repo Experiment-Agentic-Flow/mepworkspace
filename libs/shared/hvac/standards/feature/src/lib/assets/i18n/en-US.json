@@ -22,9 +22,19 @@
     "createStandardError": "Failed to create standard.",
     "editStandardError": "Failed to edit standard.",
     "deleteStandardError": "Failed to delete standard.",
-    "editStandardTooltip": "Edit Standard",
     "addStandard": "Add Standard",
     "addPressure": "Add Pressure",
+    "addTooltip": "Add a new Standard or Pressure",
+    "editTooltip":{
+      "editDisabledTooltip": "To edit an item, select a Standard or Pressure first",
+      "editStandardTooltip": "Edit Standard",
+      "editPressureTooltip": "Edit Pressure"
+    },
+    "deleteTooltip": {
+      "deleteDisabledTooltip":"To delete an item, select a Standard or Pressure first",
+      "deleteStandardTooltip":"Delete Standard",
+      "deletePressureTooltip":"Delete Pressure"
+    },
     "editStandardDialog": {
       "editStandard": "Edit Standard",
       "standardName": "Standard Name",
@@ -36,6 +46,16 @@
       "generalProperties": "General Properties",
       "general": {
         "standardMaterialLabel": "Standard Material"
+      },
+      "info": {
+        "select": {
+          "title": "Select a Pressure",
+          "body": "Otherwise, click on the + icon to add a pressure to your duct construction standard."
+        },
+        "add": {
+          "title": "You Don't Have a Pressure!",
+          "body": "Click on the + icon to add a pressure to your duct construction standard."
+        }
       }
     },
     "pressureClass": {
@@ -67,8 +87,30 @@
   },
   "dimensions": {
     "loadDimensionsError": "Failed to load dimensions.",
+    "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
-    "deleteDimensionError": "Failed to delete dimension."
+    "deleteDimensionError": "Failed to delete dimension.",
+    "panel" : {
+      "title": {
+        "rectangular": "Add Dimension",
+        "round": "Add Diameter"
+      },
+      "dimension": {
+        "label": {
+          "rectangular": "Dimension",
+          "round": "Diameter"
+        },
+        "placeholder": {
+          "rectangular": "Enter a dimension",
+          "round": "Enter a diameter"
+        }
+      },
+      "gauge": {
+        "label": "Gauge",
+        "placeholder": "Select a gauge",
+        "notFound": "No data to display"
+      }
+    }
   },
   "underConstruction" : {
     "title": "Site Under Construction",
