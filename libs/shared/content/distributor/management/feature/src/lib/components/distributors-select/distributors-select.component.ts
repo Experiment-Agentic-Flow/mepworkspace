@@ -34,6 +34,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   }
 
   async loadApprovedDistributors() {
+    this.isBusy = true;
     let distributors: MyDistributor[] = [];
     const response = await this.loadDistributorsByPage();
     distributors = [...response.distributors];
@@ -55,6 +56,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
         .subscribe(([response, approvedDistributors]) => {
           if(response && approvedDistributors) {
             resolve({ distributors: approvedDistributors, totalPages: response.totalPages });
+            this.isBusy = false;
           }
         });
     });
