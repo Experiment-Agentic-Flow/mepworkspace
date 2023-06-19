@@ -46,16 +46,15 @@
 
     & .dx-treeview-node-container-opened {
       margin-left: 2px;
-      // the svg files should be added in apps/assets folder
-      list-style-image: url('/assets/shared/images/node.svg');
+        list-style-image: url('/assets/shared/images/node.svg');
 
       & li:last-child {
-        // the svg files should be added in apps/assets folder
         list-style-image: url('/assets/shared/images/last-node.svg');
 
         & .dx-item-content {
-          padding-top: 10px;
-        }
+          // override the default value from devextreme which is 2 
+          padding-top: 10px!important;
+         }
       }
 
       & .dx-treeview-item .flat-template.dx-template-wrapper.dx-item-content.dx-treeview-item-content {
