@@ -23,5 +23,9 @@
     "assemblyItemCountValidationRangeMessage": "Cette valeur doit être un nombre supérieur ou égal à 0",
     "toDeleteAnItemSelectARowFirst": "To delete an item, select a row first",
     "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"
+  },
+  "assemblyItemSearch": {
+    "title": "Ajouter l'article dans l'assemblage",
+    "add": "Ajouter"
   }
 }

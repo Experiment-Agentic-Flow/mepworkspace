@@ -140,6 +140,19 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
+        const onDeleteTakeoffError$ = hub
+          .on<{ errorMessage: string }>('DeleteTakeoffError')
+          .pipe(
+            map((deleteErrorInformation) => {
+              this.toastService.error(
+                this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete')
+              );
+              return TakeoffOrchestratorActions.deleteTakeoffFailed({
+                deleteErrorInformation: { errorMessage: deleteErrorInformation.errorMessage }
+              });
+            })
+          );
+
         return merge(
           onTakeoffCreated$,
           onTakeoffError$,
@@ -148,6 +161,7 @@ export class TakeoffOrchestratorEffects {
           onLinkAnnotationSuccess$,
           onLinkAnnotationFailed$,
           onDeleteTakeoffSuccess$,
+          onDeleteTakeoffError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })
@@ -231,8 +245,8 @@ export class TakeoffOrchestratorEffects {
           switchMap(() => {
             return EMPTY;
           }),
-          catchError(() => {
-            return of(TakeoffOrchestratorActions.deleteTakeoffFailed());
+          catchError((error) => {
+            return of(TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: error } }));
           })
         )
       )
