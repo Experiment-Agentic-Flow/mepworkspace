@@ -34,7 +34,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   get detailsTemplate() {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');
   }
-
+  get extendedDetailsTemplate() {
+    return this.mepTemplateDirectives?.find((x) => x.templateName === 'extendedDetails');
+  }
   get priceLaborDetailsTemplate() {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'priceLaborDetails');
   }

@@ -243,10 +243,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotations());
   }
 
-  selectedAnnotationCompanyStyleChanged(styleId: string) {
-    this.store.dispatch(AnnotationActions.annotationCompanyStyleChanged(styleId));
-  }
-
   selectedAnnotationJobStyleChanged(styleId: string) {
     this.store.dispatch(AnnotationActions.annotationJobStyleChanged(styleId));
   }

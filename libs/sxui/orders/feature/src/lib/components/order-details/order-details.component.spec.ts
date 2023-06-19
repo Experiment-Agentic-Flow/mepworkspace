@@ -17,7 +17,7 @@ import { StateService } from '../../application-services/state.service';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { OrderCivicAddressComponent } from '../order-civic-address/order-civic-address.component';
+import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -166,7 +166,7 @@ describe('OrderDetailsComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [OrderDetailsComponent, MockComponent(OrderCivicAddressComponent)],
+      declarations: [OrderDetailsComponent, MockComponent(CivicAddressComponent)],
       imports: [
         FormsModule,
         TranslocoTestingModule,

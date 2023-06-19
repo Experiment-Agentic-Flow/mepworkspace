@@ -813,15 +813,6 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('selectedAnnotationStyleChanged', () => {
-    it('should dispatch a annotationCompanyStyleChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.selectedAnnotationCompanyStyleChanged('id-1');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationCompanyStyleChanged('id-1'));
-    });
-
     it('should dispatch a annotationJobStyleChanged action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
