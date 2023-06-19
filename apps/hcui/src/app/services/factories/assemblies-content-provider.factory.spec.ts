@@ -45,7 +45,7 @@ describe('AssembliesContentProviderFactory', () => {
         { provide: DiscoveryNAMechanicalContentProvider, useValue: discoveryNAMechanicalContentProviderStub },
         { provide: DiscoveryUKElectricalContentProvider, useValue: discoveryUKElectricalContentProviderStub },
         { provide: DiscoveryUKMechanicalContentProvider, useValue: discoveryUKMechanicalContentProviderStub },
-        { provide: AssembliesFacade, useFactory: () => assembliesFacade }
+        { provide: AssembliesFacade, useFactory: () => assembliesFacade },
       ],
     });
   });
