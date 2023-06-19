@@ -30,6 +30,8 @@ export const updateTakeoffCatalogNumber = createAction('[Shared Takeoff] Update 
 
 export const updateTakeoffItemType = createAction('[Shared Takeoff] Update Takeoff ItemType', props<{ itemType: string }>());
 
+export const updateTakeoffManufacturer = createAction('[Shared Takeoff] Update Takeoff Manufacturer', props<{ manufacturer: string }>());
+
 
 export const commitTakeoff = createAction('[Shared Takeoff] Commit Takeoff');
 
