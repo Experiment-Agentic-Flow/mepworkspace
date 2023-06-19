@@ -1,4 +1,4 @@
-import { Material, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
@@ -31,7 +31,6 @@ describe('StandardsComponent', () => {
     hvacFacade.selectedStandardId$ = new Observable<string>();
     hvacFacade.selectedPressureClassId$ = new Observable<string>();
     hvacFacade.standards$ = new Observable<Standard[]>();
-    hvacFacade.materials$ = new Observable<Material[]>();
 
     TestBed.configureTestingModule({
       providers: [

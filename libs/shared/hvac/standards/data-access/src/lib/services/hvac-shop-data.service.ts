@@ -7,7 +7,6 @@ import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
 import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
-import { deleteDimension } from './../+state/hvac-standards.actions';
 
 @Injectable({ providedIn: 'root' })
 export class HvacShopDataService {
