@@ -3,12 +3,13 @@ import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AddTakeoffItemQuantitiesComponent } from './add-takeoff-item-quantities.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { DxNumberBoxModule } from 'devextreme-angular';
+import { StateService } from '../../application-services/state.service';
 
 describe('AddTakeoffItemQuantitiesComponent', () => {
   let component: AddTakeoffItemQuantitiesComponent;
@@ -19,6 +20,13 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     takeoffItemQuantitiesHeight$: of(undefined),
     takeoffItemQuantitiesPerimeter$: of(undefined),
     takeoffItemQuantitiesWidth$: of(undefined),
+    updateQuantityTakeoffCount$: of(undefined),
+    updateQuantityTakeoffWidth$: of(undefined),
+    updateQuantityTakeoffHeight$: of(undefined),
+    updateQuantityTakeoffPerimeter$: of(undefined),
+    updateQuantityTakeoffElementSurfaceArea$: of(undefined),
+    quantitiesResolved$: EMPTY,
+    getInActiveQuantityName$: EMPTY,
   });
 
   const takeoffItemDetailFacade = MockService(QuantityTakeoffItemDetailsFacade, {
@@ -28,6 +36,10 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     takeoffItemTypeUpdated$: of(1),
   });
 
+  const stateServiceStub = MockService(StateService, {
+    currentAnnotation$: EMPTY,
+  })
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, DxNumberBoxModule],
@@ -36,6 +48,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: QuantityTakeoffItemQuantitiesFacade, useFactory: () => takeoffItemQuantitiesFacade },
         { provide: QuantityTakeoffItemDetailsFacade, useFactory: () => takeoffItemDetailFacade },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   });

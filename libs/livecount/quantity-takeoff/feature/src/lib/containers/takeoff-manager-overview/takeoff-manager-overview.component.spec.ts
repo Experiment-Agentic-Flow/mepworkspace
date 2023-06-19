@@ -8,7 +8,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { StateService } from '../../application-services/state.service';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -23,7 +23,8 @@ describe('TakeoffManagerOverviewComponent', () => {
     };
 
     const takeoffFacade = MockService(QuantityTakeoffFacade, {
-      quantityTakeoffFinished$: of(null),
+      quantityTakeoffCommitted$: of(null),
+      quantityTakeoffCancelled$: of(null),
       quantityTakeoffItem$: of(newItem),
       quantityTakeoffPanelOpened$: of(true),
     });
@@ -37,7 +38,7 @@ describe('TakeoffManagerOverviewComponent', () => {
     });
 
     const stateServiceStub = MockService(StateService, {
-      selectedEstimateId$: EMPTY
+      selectedEstimateId$: EMPTY,
     })
 
     TestBed.configureTestingModule({
