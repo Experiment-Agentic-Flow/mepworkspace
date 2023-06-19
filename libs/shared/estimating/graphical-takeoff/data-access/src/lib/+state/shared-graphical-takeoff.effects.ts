@@ -46,7 +46,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
       ofType(StylesActions.loadJobStylesSuccess),
       filter((action) => action.payload.length == 0),
       map((action) => {
-        return SharedGraphicalTakeoffActions.migrateCompanyStyles({jobId: action.jobId, industry: action.industry});
+        return SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: action.jobId, industry: action.industry });
       })
     )
   );
