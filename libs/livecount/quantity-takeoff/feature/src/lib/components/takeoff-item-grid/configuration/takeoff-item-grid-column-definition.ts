@@ -15,6 +15,7 @@ export class TakeoffItemGridColumnDefinition {
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.itemDescription'),
     allowEditing: true,
     allowSorting: true,
+    allowFiltering: true,
     cssClass: 'item-description-class',
     width: 200,
     allowFixing: true,
@@ -42,6 +43,7 @@ export class TakeoffItemGridColumnDefinition {
     width: 200,
     allowFixing: true,
     allowResizing: true,
+    allowFiltering: true,
     fixed: true,
     customCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
@@ -68,7 +70,7 @@ export class TakeoffItemGridColumnDefinition {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      allowFiltering: false,
+      allowFiltering: true,
       width: 200,
       visible: false,
       customCellTemplate: {

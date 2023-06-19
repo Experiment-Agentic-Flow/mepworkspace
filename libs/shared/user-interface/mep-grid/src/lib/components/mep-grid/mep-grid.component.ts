@@ -417,6 +417,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     };
     this.gridOptions.filterRow.resetOperationText = this.translocoService.translate('mepGrid.filterRow.reset');
     this.gridOptions.filterRow.showAllText = '(' + this.translocoService.translate('allText') + ')';
+    console.log("performFilterRowTranslations", this.gridOptions.filterRow.operationDescriptions);
   }
 
   onRowUpdating(event) {
