@@ -57,13 +57,13 @@ namespace MEP.automation.project.Helper
       if (projectFields?.Description != null) _projectsPage.EnterDescription(projectFields.Description);
       if (projectFields?.StartDate != null) _projectsPage.EnterStartDate(projectFields.StartDate);
       if (projectFields?.EndDate != null) _projectsPage.EnterEndDate(projectFields.EndDate);
-      if (projectFields?.Address != null) _projectsPage.EnterAddress(projectFields.Address);
       if (projectFields?.InviteEmail != null) _projectsPage.EnterInviteEmail(projectFields.InviteEmail);
       if (projectFields?.Estimator != null) _projectsPage.EnterEstimator(projectFields.Estimator);
       if (projectFields?.ProjectManager != null) _projectsPage.EnterManager(projectFields.ProjectManager);
       if (projectFields?.InternalId != null) _projectsPage.EnterInternalId(projectFields.InternalId);
       if (projectFields?.AccountId != null) _projectsPage.EnterAccountId(projectFields.AccountId);
       if (projectFields?.ERPJobCode != null) _projectsPage.EnterERPJobCode(projectFields.ERPJobCode);
+      if (projectFields?.Address1 != null) EnterAddress(projectFields);
 
       _waitHelper.PowerNap();
       _projectsPage.WaitUntilCancelButtonIsVisible();
@@ -129,17 +129,28 @@ namespace MEP.automation.project.Helper
       if (projectFields?.Description != null) _projectsPage.EnterDescription(projectFields.Description, true);
       if (projectFields?.StartDate != null) _projectsPage.EnterStartDate(projectFields.StartDate, true);
       if (projectFields?.EndDate != null) _projectsPage.EnterEndDate(projectFields.EndDate, true);
-      if (projectFields?.Address != null) _projectsPage.EnterAddress(projectFields.Address, true);
       if (projectFields?.Estimator != null) _projectsPage.EnterEstimator(projectFields.Estimator, true);
       if (projectFields?.ProjectManager != null) _projectsPage.EnterManager(projectFields.ProjectManager, true);
       if (projectFields?.InternalId != null) _projectsPage.EnterInternalId(projectFields.InternalId, true);
       if (projectFields?.AccountId != null) _projectsPage.EnterAccountId(projectFields.AccountId, true);
       if (projectFields?.ERPJobCode != null) _projectsPage.EnterERPJobCode(projectFields.ERPJobCode, true);
+      if (projectFields?.Address1 != null) EnterAddress(projectFields, true);
 
       _projectsPage.ClickSaveButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _projectsPage.WaitUntilPopUpInvisible();
       _waitHelper.PowerNap("medium");
+    }
+
+    public void EnterAddress(ProjectFields projectFields, bool edit = false)
+    {
+      _projectsPage.ClickProjectAddressTab();
+      _projectsPage.EnterCountry(projectFields.Country, edit);
+      _projectsPage.EnterAddress1(projectFields.Address1, edit);
+      _projectsPage.EnterAddress2(projectFields.Address2, edit);
+      _projectsPage.EnterCity(projectFields.City, edit);
+      _projectsPage.EnterState(projectFields.State, edit);
+      _projectsPage.EnterPostalCode(projectFields.PostalCode, edit);
     }
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;
