@@ -15,6 +15,8 @@ export class PricingResultsGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });
+
+    this.options.onCellPrepared = (e) => this.onCellPrepared(e);
   }
 
   getGridOptions = (distributorsList: Distributor[], isDistributorStockVisible: boolean): MEPGridOptions => {
@@ -31,6 +33,37 @@ export class PricingResultsGridConfig {
       this.columnDefinitions.acceptedPrice,
       this.columnDefinitions.budget,
     ];
+  }
+
+  onCellPrepared(e) {
+    let element: any;
+    let columnName = e.column.dataField;
+    let cssClass = e.column.cssClass;
+
+    switch (columnName) {
+      case 'acceptedPrice':
+        element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
+        this.setColumnId(element, columnName);
+        break;
+
+      case 'budget':
+        element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
+        this.setColumnId(element, columnName);
+        break;
+      }
+
+    switch(cssClass) {
+      case 'distributorColumn read-only-cell':
+        element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
+          this.setColumnId(element, `distributor`);
+        break;
+    }
+  }
+
+  setColumnId(element: any, columnName: any) {
+    if (element)  {
+      element.id = 'total' + columnName.charAt(0).toUpperCase() + columnName.slice(1);
+    }
   }
 
   private addDistributorsColumns(distributorsList: Distributor[], distributorColumnStartIndex: number, isDistributorStockVisible: boolean) {
