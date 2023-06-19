@@ -48,6 +48,7 @@ export const environment: IEnvironment = {
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    isPojectAddressVisible: true
+    isPojectAddressVisible: true,
+    showDistributorStock: true
   }
 };
