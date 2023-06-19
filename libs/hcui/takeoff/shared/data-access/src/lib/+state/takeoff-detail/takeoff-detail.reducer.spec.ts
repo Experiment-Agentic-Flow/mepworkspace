@@ -82,4 +82,19 @@ describe('TakeoffDetailReducer', () => {
       expect(result.catalogNumber).toEqual(catalogNumber);
     });
   });
+
+  describe('updateTakeoffItemType', () => {
+    it('should set the item type', () => {
+      const itemType = 'itemType';
+      
+      const result = takeoffDetailReducer(
+        state,
+        SharedTakeoffAction.updateTakeoffItemType({
+          itemType: itemType,
+        })
+      );
+
+      expect(result.itemType).toEqual(itemType);
+    });
+  });
 });

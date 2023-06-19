@@ -373,9 +373,9 @@
 </mep-drawing-compare-side-panel>
 
 <mep-drawing-auto-rename-side-panel
-  [isOpen]="showAutoRenameDrawing"
+  [isOpen]="showAutoRenameDrawingPanel"
   [isDrawingNameSnapshotSelected]="isDrawingNameSnapshotSelected"
-  (drawingAutoRenamePanelCancelled)="onDrawingAutoRenamePanelCancelled()"
+  [drawingNameSnapshotData]="drawingNameSnapshotData"
   (drawingNameSnapshotAreaSelected)="onAutoRenameSelectDrawingNameSnapshot()"
   (cancelClicked)="onDrawingAutoRenamePanelCancelled()"
   (continueClicked)="onDrawingAutoRenamePanelContinue()"
@@ -449,7 +449,7 @@
 
 <mep-snackbar
   *ngIf="snackbarService.autoRenameSelectSnapshotConfig"
-  (snackbarCancel)="onAutoRenameSelectSnapshotCancelled()"
+  (snackbarCancel)="onAutoRenameSnackbarCancelClicked()"
   [config]="snackbarService.autoRenameSelectSnapshotConfig"
 ></mep-snackbar>
 
