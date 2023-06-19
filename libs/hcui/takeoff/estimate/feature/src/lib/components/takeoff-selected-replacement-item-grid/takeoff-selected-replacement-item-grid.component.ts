@@ -42,7 +42,6 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
   }
 
   updateDataSource() {
-    console.log(this.selectedReplacementItem);
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
