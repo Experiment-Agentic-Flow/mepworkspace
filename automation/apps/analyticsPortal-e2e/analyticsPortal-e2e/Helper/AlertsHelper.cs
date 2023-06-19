@@ -16,7 +16,7 @@ namespace analyticsPortal_e2e.Helper
     private readonly AlertsPage _alertsPage;
     private ITestOutputHelper _output;
     private readonly DataHelper _dataHelper;
-    private readonly ModusPageHelper _modusPageHelper;
+    private readonly CAPageHelper _modusPageHelper;
 
     public AlertsHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
@@ -24,7 +24,7 @@ namespace analyticsPortal_e2e.Helper
       _waitHelper = new WaitHelper(_webDriverManager);
       _alertsPage = new AlertsPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
-      _modusPageHelper = new ModusPageHelper(_webDriverManager, output);
+      _modusPageHelper = new CAPageHelper(_webDriverManager, output);
       _output = output;
     }
 

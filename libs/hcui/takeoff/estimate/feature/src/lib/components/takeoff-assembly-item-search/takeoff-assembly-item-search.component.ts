@@ -24,7 +24,6 @@ import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/t
   styleUrls: ['./takeoff-assembly-item-search.component.scss'],
 })
 export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
-  itemsDataSource: DataSource;
   selectedCustomItems: EstimateLineItem[] = [];
   isAlive = true;
   FAVORITES_PROVIDER_KEY = 'favorites';
@@ -43,7 +42,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private estimateItemService: EstimateLineItemService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService
   ) {}
 
@@ -52,17 +50,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
       'estimateTakeoffFeature.assemblyItemSearch.add'
     );
     this.configureSearchProviders();
-
-    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.isAlive)).subscribe((selectedEstimateId) => {
-      const filter: FilterOptions = {
-        estimateId: selectedEstimateId,
-        catalog: Catalog.Custom,
-      };
-      const requestOptions: RequestOptions = {
-        filterOptions: filter,
-      };
-      this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(this.itemsDataSource, requestOptions);
-    });
 
     this.stateService.selectedDrawing$
       .pipe(takeWhile(() => this.isAlive))

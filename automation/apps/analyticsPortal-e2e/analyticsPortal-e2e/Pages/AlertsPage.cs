@@ -18,12 +18,12 @@ namespace analyticsPortal_e2e.Pages
     #region By Locators
 
     private By _byGettingAlertsModal = By.CssSelector("div.progress-container > img[alt='Loading Animation']");
-    private By _byTextElementGettingAlertsModal = By.CssSelector("p.card-caption");
+    private By _byTextElementGettingAlertsModal = By.CssSelector("p.card-caption");     
     private By _bySubmittingAlertModal = By.CssSelector("app-spinner > div.modal-progress");                    // text= 'Submitting alert...'
     private By _byAlertCreatedToastMsg = By.CssSelector("div.hot-toast-message > div > dynamic-view > div");    // text= 'Alert Successfully created!'
     private By _byAlertsPageTitleTextMFG = By.CssSelector("div > h4");                        
     private By _byAlertsPageTitleTextMFGbasic = By.CssSelector("div > h1");                   
-    private By _byAlertsRightPanelTitle = By.Id("alerts-default-header");
+    private By _byAlertsRightPanelTitle = By.Id("alertsHeader");
     private By _byAddNewButton = By.Id("alertsButtonAddNew");
     private By _byAlertSetupDescription = By.Id("alertSetupDescription");                                       // ~~~~~~~~~ Page 1
     private By _byPageNumberText = By.CssSelector("#alertSetupStep > em");    
