@@ -7,12 +7,13 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 import { ManageProjectComponent } from './manage-project.component';
+import { MatTabsModule } from '@angular/material/tabs';
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -31,7 +32,7 @@ describe('ManageProjectComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, MockModule(MatTabsModule),],
       declarations: [ManageProjectComponent, MockDirective(SpinnerDirective), MockComponent(EmailInputComponent)],
       providers: [
         {
@@ -65,6 +66,7 @@ describe('ManageProjectComponent', () => {
           useFactory: () =>
             MockService(StateService, {
               userId$: of('userId'),
+              isPojectAddressVisible$: EMPTY
             }),
         },
       ],
@@ -113,6 +115,19 @@ describe('ManageProjectComponent', () => {
 
       expect(component.selectedProject).toEqual(project);
     });
+
+    [true, false].forEach((value) => {
+    it('should set the isProjectAddressVisible from state', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isPojectAddressVisible$ = of(value);
+
+        const fixture = TestBed.createComponent(ManageProjectComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isPojectAddressVisible).toEqual(value);
+      });
+    })
 
     it('should set the selected project and set edit values if it is not a new project', () => {
       const project = <any>{

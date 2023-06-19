@@ -91,6 +91,22 @@ describe('AssemblyItemsGridComponent', () => {
     });
   });
 
+  describe('Add icon clicked', () => {
+    it('should emit addItemClicked on the add assembly button click', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
+
+      fixture.detectChanges();
+
+      spyOn(component.addItemClicked, 'emit').and.returnValue(null);
+      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+
+      expect(component.addItemClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+
   describe('deleteSelectedAssemblyItem', () => {
     it('should deleteRow on confirming delete action and the disable the delete button on confirm', fakeAsync(() => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
@@ -163,7 +179,6 @@ describe('AssemblyItemsGridComponent', () => {
       component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
       component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
-      console.log(emits)
       expect(emits[0]).toEqual(false);
     });
     it('should disable the delete icon if no row selected', () => {
@@ -516,22 +531,6 @@ describe('AssemblyItemsGridComponent', () => {
     measureTypeSubject.next(true);
 
     expect(component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).not.toHaveBeenCalled();
-  });
-
-  it('should disable add assembly button in the toolbar when annotation has been started', () => {
-    const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = of(true);
-
-    component.ngOnInit();
-
-    let expected: boolean;
-    component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
-
-    expect(expected).toEqual(true);
   });
 
   it('should disable delete item button in the toolbar when annotation has been started', () => {

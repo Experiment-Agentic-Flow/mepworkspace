@@ -14,7 +14,7 @@ namespace analyticsPortal_e2e.Steps
   {
     private readonly ITestOutputHelper _output;
     private WebDriverManager _webDriverManager;
-    private readonly ModusNavHelper _modusNavHelper;
+    private readonly CANavHelper _modusNavHelper;
     private readonly AlertsHelper _alertsHelper;
     private AlertsPage _alertsPage;
     private List<string> summaryPageSettings;
@@ -24,7 +24,7 @@ namespace analyticsPortal_e2e.Steps
     {
       _webDriverManager = webDriverManager;
       _alertsPage = new AlertsPage(_webDriverManager);
-      _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
+      _modusNavHelper = new CANavHelper(_webDriverManager, output);
       _alertsHelper = new AlertsHelper(_webDriverManager, output);
       _output = output;
       _waitHelper = new WaitHelper(_webDriverManager);
