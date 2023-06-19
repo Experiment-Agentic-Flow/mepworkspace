@@ -15,7 +15,10 @@ export class CreateCustomItemExtendedDetailComponent implements OnInit, OnDestro
   private unsubscribe$ = new Subject<void>();
   readonly withoutEmit = { emitEvent: false };
 
-  constructor(private sharedTakeoffFacade: SharedTakeoffFacade, private customItemsTakeoffFacade: CustomItemsTakeoffFacade) {}
+  constructor(
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private customItemsTakeoffFacade: CustomItemsTakeoffFacade
+  ) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
@@ -31,12 +34,14 @@ export class CreateCustomItemExtendedDetailComponent implements OnInit, OnDestro
       )
       .subscribe((takeoff) => {
         this.takeoffForm.controls.itemType.setValue(takeoff.itemType, this.withoutEmit);
+        this.takeoffForm.controls.manufacturer.setValue(takeoff.manufacturer, this.withoutEmit);
       });
   }
 
   private setupTakeoffForm() {
     this.takeoffForm.addControl('itemType', new FormControl('', []));
     this.takeoffForm.addControl('sizeDimensions', new FormControl<string[]>([], []));
+    this.takeoffForm.addControl('manufacturer', new FormControl('', []));
   }
 
   private updateTakeoffOnFormChange() {
@@ -44,8 +49,15 @@ export class CreateCustomItemExtendedDetailComponent implements OnInit, OnDestro
       this.sharedTakeoffFacade.updateTakeoffItemType(itemType);
     });
 
-    this.takeoffForm.controls.sizeDimensions.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((sizeDimensions) => {
-      this.customItemsTakeoffFacade.updateSizeDimensions(sizeDimensions);
+    this.takeoffForm.controls.sizeDimensions.valueChanges
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((sizeDimensions) => {
+        this.customItemsTakeoffFacade.updateSizeDimensions(sizeDimensions);
+      });
+
+    this.takeoffForm.controls.manufacturer.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((manufacturer) => {
+      this.sharedTakeoffFacade.updateTakeoffManufacturer(manufacturer);
+      
     });
   }
 

@@ -86,7 +86,7 @@ describe('TakeoffDetailReducer', () => {
   describe('updateTakeoffItemType', () => {
     it('should set the item type', () => {
       const itemType = 'itemType';
-      
+
       const result = takeoffDetailReducer(
         state,
         SharedTakeoffAction.updateTakeoffItemType({
@@ -95,6 +95,20 @@ describe('TakeoffDetailReducer', () => {
       );
 
       expect(result.itemType).toEqual(itemType);
+    });
+  });
+
+  describe('updateTakeoffManufacturer', () => {
+    it('should set the manufacturer', () => {
+      const manufacturer = 'manufacturer';
+
+      const result = takeoffDetailReducer(
+        state,
+        SharedTakeoffAction.updateTakeoffManufacturer({
+          manufacturer: manufacturer,
+        })
+      );
+      expect(result.manufacturer).toEqual(manufacturer);
     });
   });
 });
