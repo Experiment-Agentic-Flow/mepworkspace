@@ -21,6 +21,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MockService } from '../services/mock.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -76,12 +77,13 @@ export class SharedAnnotationStateService extends StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private scalesFacade: ScalesFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private viewsFacade: ViewsFacade
+    private viewsFacade: ViewsFacade,
+    private mockService: MockService,
   ) {
     super();
     this.featureFlagData$ = of();
-    this.allDrawings$ = of(this.loadDrawings());
-    this.allScales$ = of(this.loadScales());
+    this.allDrawings$ = of(this.mockService.loadDrawings());
+    this.allScales$ = of(this.mockService.loadScales());
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$]).pipe(
@@ -89,9 +91,9 @@ export class SharedAnnotationStateService extends StateService {
         return scales.filter((scale) => scale.scaleType !== ScaleType.Metric);
       })
     );
-    this.selectedDrawing$ = of(this.loadDrawing());
-    this.selectedEstimateId$ = of("676f2833-434f-49f4-81d9-3537c34a69e5");
-    this.selectedEstimate$ = of(this.loadEstimate());
+    this.selectedDrawing$ = of(this.mockService.loadDrawings()[0]);
+    this.selectedEstimateId$ = of(this.mockService.loadEstimate().id);
+    this.selectedEstimate$ = of(this.mockService.loadEstimate());
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = of(<Scale>{});
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;

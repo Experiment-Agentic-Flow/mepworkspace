@@ -31,4 +31,8 @@ export class QuantityTakeoffItemDetailsFacade {
   setIsItemDescriptionUniqueError(isError: boolean) {
     this.store.dispatch(quantityTakeoffItemDetailsAction.setIsItemDescriptionUniqueError({ isError }));
   }
+  
+  clearItemDetails() {
+    this.store.dispatch(quantityTakeoffItemDetailsAction.clearItemDetails());
+  }
 }

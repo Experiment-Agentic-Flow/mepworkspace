@@ -1,16 +1,16 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   FilterOptions,
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   RequestOptions,
-  StateService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
 import { Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-takeoff-manager-overview',
