@@ -173,17 +173,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
     this.countries = Countries.map(x => x.name);
 
     this.countryControl.valueChanges.subscribe(val => {
-      switch (this.countryControl.value) {
-        case this.countries[0]:
-          this.states = ProvincesOfCA.map(x => x.name);
-          break;
-        case this.countries[1]:
-          this.states = StatesOfUS.map(x => x.name);
-          break;
-        default:
-          this.states = [ this.translocoService.translate(`${this.translationBaseSelector}.warning.noData`) ];
-          break;
-      }
+      this.states = this.checkCountryControl(val);
     });
   }
 
@@ -215,19 +205,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
       postalCode: this.civicAddress.postalCode
     },{ emitEvent: false });
 
-    if(this.countries) {
-      switch (this.countryControl.value) {
-        case this.countries[0]:
-          this.states = ProvincesOfCA.map(x => x.name);
-          break;
-        case this.countries[1]:
-          this.states = StatesOfUS.map(x => x.name);
-          break;
-        default:
-          this.states = [ this.translocoService.translate(`${this.translationBaseSelector}.warning.noData`) ];
-          break;
-      }
-    }
+    this.states = this.checkCountryControl(this.countryControl.value);
   }
 
   private getNameOfState(abbreviation: string) {
@@ -253,6 +231,17 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   private capitalizeFirstLetter() {
     if(this.id) {
       this.capitalizedId = this.id.charAt(0).toUpperCase() + this.id.slice(1);
+    }
+  }
+
+  private checkCountryControl(val: any) {
+    switch (val) {
+      case this.countries[0]:
+        return ProvincesOfCA.map(x => x.name);
+      case this.countries[1]:
+        return StatesOfUS.map(x => x.name);
+      default:
+        return [ this.translocoService.translate(`${this.translationBaseSelector}.warning.noData`) ];
     }
   }
 }
