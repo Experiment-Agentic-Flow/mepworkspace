@@ -60,5 +60,5 @@ export const assembliesQuery = {
   getSplitterConfigurationForAssemblyBuilder,
   getIsEditingAssemblyItem,
   getIsSavingAssembly,
-  getSelectedRootFolderName
+  getSelectedRootFolderName,
 };

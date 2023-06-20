@@ -96,4 +96,5 @@ interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   isPojectAddressVisible: boolean;
+  showDistributorStock: boolean;
 }

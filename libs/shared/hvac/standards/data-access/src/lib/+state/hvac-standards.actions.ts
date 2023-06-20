@@ -1,4 +1,4 @@
-import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest, PressureClass, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Material, UpdateMaterialRequest, Standard, UpdateStandardRequest, CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest, PressureClass, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(
@@ -17,16 +17,16 @@ export const createStandardFailure = createAction(
   '[HvacStandards] Create Standard Failure',
   props<{ payload: any }>()
 );
-export const editMetal = createAction(
-  '[HvacStandards] Edit Metal',
-  props<{ payload: { metalId: string, request: UpdateMetalRequest } }>()
+export const editMaterial = createAction(
+  '[HvacStandards] Edit Material',
+  props<{ payload: { materialId: string, request: UpdateMaterialRequest } }>()
 );
-export const editMetalSuccess = createAction(
-  '[HvacStandards] Edit Metal Success',
-  props<{ payload: Metal }>()
+export const editMaterialSuccess = createAction(
+  '[HvacStandards] Edit Material Success',
+  props<{ payload: Material }>()
 );
-export const editMetalFailure = createAction(
-  '[HvacStandards] Edit Metal Failure',
+export const editMaterialFailure = createAction(
+  '[HvacStandards] Edit Material Failure',
   props<{ payload: any }>()
 );
 export const editStandard = createAction(
@@ -52,16 +52,16 @@ export const loadGaugesSuccess = createAction(
 export const loadGaugesFailure = createAction(
   '[HvacStandards] Load Gauges Failure'
 );
-export const loadMetals = createAction(
-  '[HvacStandards] Load Metals',
+export const loadMaterials = createAction(
+  '[HvacStandards] Load Materials',
   props<{ shopId: string }>()
 );
-export const loadMetalsSuccess = createAction(
-  '[HvacStandards] Load Metals Success',
-  props<{ metals: Metal[] }>()
+export const loadMaterialsSuccess = createAction(
+  '[HvacStandards] Load Materials Success',
+  props<{ materials: Material[] }>()
 );
-export const loadMetalsFailure = createAction(
-  '[HvacStandards] Load Metals Failure'
+export const loadMaterialsFailure = createAction(
+  '[HvacStandards] Load Materials Failure'
 );
 export const setGauges = createAction(
   '[HvacStandards] Set Gauges',

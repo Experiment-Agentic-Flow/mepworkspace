@@ -20,5 +20,9 @@
   "itemType": {
     "itemType": "Item Type",
     "placeholder": "Enter Item Type"
+  },
+  "itemManufacturer": {
+    "itemManufacturer": "Manufacturer",
+    "placeholder": "Enter Manufacturer"
   }
 }
