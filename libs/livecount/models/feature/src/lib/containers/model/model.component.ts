@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-model',
+  selector: 'mep-model',
   templateUrl: './model.component.html',
   styleUrls: ['./model.component.scss'],
 })
