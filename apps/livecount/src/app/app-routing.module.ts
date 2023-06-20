@@ -26,6 +26,7 @@ import { CustomerSelectionGuard } from './services/guards/customer-selection.gua
 import { JobsGuard } from './services/guards/jobs.guard';
 import { ProjectGuard } from './services/guards/project.guard';
 import { SetJobComponent } from './set-job/set-job.component';
+import { modelRoutes } from '@hcworkspace/livecount/models/feature';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
@@ -120,8 +121,7 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.MODELS,
-    loadChildren: () =>
-      import('@hcworkspace/livecount/models/feature').then((m) => m.LivecountModelsFeatureModule),
+    children: [...modelRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
