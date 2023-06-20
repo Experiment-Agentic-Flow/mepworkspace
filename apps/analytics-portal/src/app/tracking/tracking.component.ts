@@ -89,7 +89,7 @@ export class TrackingComponent implements OnInit {
     script += "gtag('config', '" + environment.googleAnalyticsKey + "')\n";
 
     const scriptTag2 = document.createElement('script');
-    scriptTag1.type = 'text/javascript';
+    scriptTag2.type = 'text/javascript';
     scriptTag2.innerHTML = script;
     document.getElementsByTagName('head')[0].appendChild(scriptTag2);
   }
