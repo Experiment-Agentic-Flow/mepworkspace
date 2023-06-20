@@ -11,7 +11,7 @@ import {
   CreateStandardRequest,
   Dimension,
   Gauge,
-  Metal,
+  Material,
   PressureClass,
   Shape,
   Shop,
@@ -41,8 +41,8 @@ describe('HvacStandardsEffects', () => {
       getShops() { },
       createShop() { },
       createStandard() { },
-      getAllMetals() { },
-      editMetal() { },
+      getAllMaterials() { },
+      editMaterial() { },
       getGauges() { },
       getStandards() { },
       getStandard() { },
@@ -135,41 +135,41 @@ describe('HvacStandardsEffects', () => {
     });
   });
 
-  describe('editMetal$ effect', () => {
-    const metalId = 'metalId';
-    const request = { name: 'Metal Name 1' };
-    const metal = { metalId: metalId, name: 'New Name' };
-    it('should return editMetalSuccess with the edited metal on success', () => {
-      actions$ = hot('a', { a: hvacStandardsActions.editMetal({ payload: { metalId, request } }) });
+  describe('editMaterial$ effect', () => {
+    const materialId = 'materialId';
+    const request = { name: 'Material Name 1' };
+    const material = { materialId: materialId, name: 'New Name' };
+    it('should return editMaterialSuccess with the edited material on success', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.editMaterial({ payload: { materialId, request } }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'editMetal').and.returnValue(of(metal));
+      const serviceSpy = spyOn(hvacShopDataService, 'editMaterial').and.returnValue(of(material));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-      expect(hvacStandardsEffects.editMetal$).toBeObservable(
+      expect(hvacStandardsEffects.editMaterial$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.editMetalSuccess({ payload: metal }),
+          a: hvacStandardsActions.editMaterialSuccess({ payload: material }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should return editMetalFailure with the error message on failure', () => {
+    it('should return editMaterialFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.editMetal({ payload: { metalId, request } }) });
+      actions$ = hot('a', { a: hvacStandardsActions.editMaterial({ payload: { materialId, request } }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'editMetal').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = spyOn(hvacShopDataService, 'editMaterial').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.materials.editMetalError', error: 'error!' };
+      const expectedError = { message: 'en.en.hvacStandards.materials.editMaterialError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-      expect(hvacStandardsEffects.editMetal$).toBeObservable(
+      expect(hvacStandardsEffects.editMaterial$).toBeObservable(
         hot('(a)', {
-          a: hvacStandardsActions.editMetalFailure({ payload: expectedError }),
+          a: hvacStandardsActions.editMaterialFailure({ payload: expectedError }),
         })
       );
 
@@ -432,43 +432,43 @@ describe('HvacStandardsEffects', () => {
     });
   });
 
-  describe('loadMetals$', () => {
-    it('should return loadMetalsSuccess action when it is called', () => {
+  describe('loadMaterials$', () => {
+    it('should return loadMaterialsSuccess action when it is called', () => {
       const shopId = 'shopId';
-      const metals: Metal[] = [
-        { metalId: 'metalId1', name: 'Metal 1' },
-        { metalId: 'metalId2', name: 'Metal 2' },
+      const materials: Material[] = [
+        { materialId: 'materialId1', name: 'Material 1' },
+        { materialId: 'materialId2', name: 'Material 2' },
       ];
-      actions$ = hot('a', { a: hvacStandardsActions.loadMetals({ shopId }) });
+      actions$ = hot('a', { a: hvacStandardsActions.loadMaterials({ shopId }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'getAllMetals').and.returnValue(of(metals));
+      const serviceSpy = spyOn(hvacShopDataService, 'getAllMaterials').and.returnValue(of(materials));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-      expect(hvacStandardsEffects.loadMetals$).toBeObservable(
-        hot('a', { a: hvacStandardsActions.loadMetalsSuccess({ metals }) })
+      expect(hvacStandardsEffects.loadMaterials$).toBeObservable(
+        hot('a', { a: hvacStandardsActions.loadMaterialsSuccess({ materials }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should redirect to /apiError when an error occurs on getAllMetals', () => {
+    it('should redirect to /apiError when an error occurs on getAllMaterials', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.loadMetals({ shopId: 'shopId' }) });
+      actions$ = hot('a', { a: hvacStandardsActions.loadMaterials({ shopId: 'shopId' }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'getAllMetals').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = spyOn(hvacShopDataService, 'getAllMaterials').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.materials.loadMetalsError', error: 'error!' };
+      const expectedError = { message: 'en.en.hvacStandards.materials.loadMaterialsError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-      expect(hvacStandardsEffects.loadMetals$).toBeObservable(
+      expect(hvacStandardsEffects.loadMaterials$).toBeObservable(
         hot('(a)', {
-          a: hvacStandardsActions.loadMetalsFailure(),
+          a: hvacStandardsActions.loadMaterialsFailure(),
         })
       );
 
@@ -849,13 +849,13 @@ describe('HvacStandardsEffects', () => {
   });
 
   describe('setSelectedMaterial$ effect', () => {
-    const metalId = 'metalId';
+    const materialId = 'materialId';
     const gauges: Gauge[] = [
-      { gaugeId: 'gauge1Id', metalId: metalId, gaugeNumber: 'gaugeNumber1', cost: 1.0, weight: 1.0 },
-      { gaugeId: 'gauge2Id', metalId: metalId, gaugeNumber: 'gaugeNumber2', cost: 2.0, weight: 2.0 },
+      { gaugeId: 'gauge1Id', materialId: materialId, gaugeNumber: 'gaugeNumber1', cost: 1.0, weight: 1.0 },
+      { gaugeId: 'gauge2Id', materialId: materialId, gaugeNumber: 'gaugeNumber2', cost: 2.0, weight: 2.0 },
     ];
     it('should return loadGaugesSuccess when a material is selected', () => {
-      actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: metalId }) });
+      actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getGauges').and.returnValue(of(gauges));
@@ -883,7 +883,7 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: metalId }) });
+      actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getGauges').and.returnValue(cold('#', {}, 'error!'));
