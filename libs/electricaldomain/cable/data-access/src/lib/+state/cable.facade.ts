@@ -17,6 +17,9 @@ export class CableFacade {
   allCable$ = this.store.pipe(select(CableSelectors.selectAllCable));
   selectedCable$ = this.store.pipe(select(CableSelectors.selectEntity));
 
+  fetchedCable$ = this.store.pipe(select(CableSelectors.fetchedCable));
+  fetchedEuroClassificationOptions$ = this.store.pipe(select(CableSelectors.fetchedEuroClassificationOptions));
+
   /**
    * Use the initialization action to perform one
    * or more tasks in your Effects.

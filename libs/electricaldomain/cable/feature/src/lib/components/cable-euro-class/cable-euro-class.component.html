@@ -1,0 +1,70 @@
+<div *ngIf="inputCableEuroClassificationOptions !== undefined && inputCableEuroClassificationOptions.euroClass !== undefined  && inputCableEuroClassificationOptions.euroClass.available">
+    <label>Euro Class</label>
+    &nbsp;
+    <button type="button" (click)="toogleEuroClassInformationForm()">{{toogleEuroClassInformationFormButtonName(cableEuroClassification)}}</button>
+    <div *ngIf="expandEuroClassInformation">
+        <div class='euroClassInformation'>{{description}}</div>
+        <div class='table'>
+            <div class='row'>
+                <div class='col1st'>Euro Class</div>
+                <div class='col'>
+                    <select [(ngModel)]="cableEuroClassification.euroClass" (change)="onUpdateEuroClass()">
+                        <option *ngFor="let item of inputCableEuroClassificationOptions.euroClass.availableOptions" [ngValue]="item.value" [selected]="item.value == cableEuroClassification.euroClass">
+                            {{item.displayValue}}
+                        </option>
+                    </select>
+                    &nbsp;
+                    <mat-icon [matTooltip]="euroClassTooltipText" matTooltipPosition="right" matTooltipClass="custom-tooltip">info</mat-icon>
+                </div>
+            </div>
+            <!--End of row 1-->
+            <div class='row' *ngIf="inputCableEuroClassificationOptions.smokeProduction !== undefined && inputCableEuroClassificationOptions.smokeProduction.available">
+                <div class='col1st'>Smoke Production</div>
+                <div class='col'>
+                    <select [(ngModel)]="cableEuroClassification.smokeProduction">
+                        <option *ngFor="let item of inputCableEuroClassificationOptions.smokeProduction.availableOptions" [ngValue]="item.value" [selected]="item.value == cableEuroClassification.smokeProduction">
+                            {{item.displayValue}}
+                        </option>
+                    </select>
+                    &nbsp;
+                    <mat-icon [matTooltip]="smokeProductionTooltipText" matTooltipPosition="right" matTooltipClass="custom-tooltip">info</mat-icon> 
+                </div>
+            </div>
+            <!--End of row 2-->
+            <div class='row' *ngIf="inputCableEuroClassificationOptions.acidity !== undefined && inputCableEuroClassificationOptions.acidity.available">
+                <div class='col1st'>Acidity</div>
+                <div class='col'>
+                    <select [(ngModel)]="cableEuroClassification.acidity">
+                        <option *ngFor="let item of inputCableEuroClassificationOptions.acidity.availableOptions" [ngValue]="item.value" [selected]="item.value == cableEuroClassification.acidity">
+                            {{item.displayValue}}
+                        </option>
+                    </select>
+                    &nbsp;
+                    <mat-icon [matTooltip]="acidityTooltipText" matTooltipPosition="right" matTooltipClass="custom-tooltip">info</mat-icon>
+                </div>
+            </div>
+            <!--End of row 3-->
+            <div class='row' *ngIf="inputCableEuroClassificationOptions.flamingDroplets !== undefined && inputCableEuroClassificationOptions.flamingDroplets.available">
+                <div class='col1st'>Flaming Droplets</div>
+                <div class='col'>
+                    <select [(ngModel)]="cableEuroClassification.flamingDroplets">
+                        <option *ngFor="let item of inputCableEuroClassificationOptions.flamingDroplets.availableOptions" [ngValue]="item.value" [selected]="item.value == cableEuroClassification.flamingDroplets">
+                            {{item.displayValue}}
+                        </option>
+                    </select>
+                    &nbsp;
+                    <mat-icon [matTooltip]="flamingDropletsTooltipText" matTooltipPosition="right" matTooltipClass="custom-tooltip">info</mat-icon>
+                </div>
+            </div>
+            <!--End of row 4-->
+            <div class='row'>
+                <div class='col1st'></div>
+                <div class='col'>
+                    <button type="button" class='euroClassInformation' (click)="toogleEuroClassInformationForm()">Cancel</button>
+                    <button type="button" class='euroClassInformationWithRightMargin' (click)="apply()">Apply</button>
+                </div>
+            </div>
+            <!--End of row 5-->
+    </div>
+</div>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">

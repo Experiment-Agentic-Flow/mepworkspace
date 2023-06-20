@@ -3,6 +3,10 @@ import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { CableComponent } from './components/cable/cable.component';
 import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
+import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -12,10 +16,17 @@ export const cableRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule,
-    RouterModule.forChild(cableRoutes),
-    FormsModule],
-  declarations: [CableComponent],
-  exports: [CableComponent]
+  imports: [
+    CommonModule,
+    RouterModule.forChild(cableRoutes), 
+    FormsModule,
+    MatIconModule,
+    MatTooltipModule,
+  ],
+  declarations: [
+    CableComponent,
+    CableEuroClassComponent
+  ],
+  exports: [CableComponent],
 })
 export class ElectricaldomainCableFeatureModule {}
