@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import {
-  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   CanvasCommand,
   CanvasCommandRequest,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
@@ -129,10 +129,21 @@ export class CanvasCommandBuilder {
     return {
       takeoffId: data.takeoffId ? data.takeoffId : Guid.create().toString(),
       groupId: data.id ? data.id : Guid.create().toString(),
-      name: data.type === 'count' ? CANVAS_OBJECT_GROUP_TYPE.pointGroup : CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+      name: this.getCanvasObjectGroupType(data.type),
       isAddition: !!data.isAddition,
       takeoffItem: { materialJointId: data.materialJointId, configuredSystemId: data.systemId },
       style: data.style ? data.style : undefined,
     };
+  }
+  
+  getCanvasObjectGroupType(type: string): AnnotationGroupType {
+    switch (type) {
+      case 'count':
+        return AnnotationGroupType.manualCountTakeoff;
+      case 'area':
+        return AnnotationGroupType.areaTakeoff;
+      default:
+        return AnnotationGroupType.lengthTakeoff;
+    }
   }
 }
