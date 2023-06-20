@@ -2,7 +2,7 @@ import { AssembliesConfig } from '../config/assemblies.config';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { map } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import {
   Assembly,
@@ -41,6 +41,7 @@ export class AssembliesService {
     return this.httpClient
       .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/root-folders`, { params })
       .pipe(
+        filter((items) => !!items),
         map((items) => {
           const newItems = items.map((assemblyFolder) =>
             this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, null)
