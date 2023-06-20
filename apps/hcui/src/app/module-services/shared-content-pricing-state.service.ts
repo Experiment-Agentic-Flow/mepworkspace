@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -18,6 +18,7 @@ export class SharedContentPricingStateService extends StateService {
   priceResultsRoute = '/summary/pricing/pricing-results';
   menuType = 'Estimates';
   featureDevBreadcrumbs$: Observable<boolean>;
+  isDistributorStockVisible$: Observable<boolean>;
 
   constructor(
     navigationFacade: NavigationFacade,
@@ -46,5 +47,6 @@ export class SharedContentPricingStateService extends StateService {
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
+    this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
   }
 }
