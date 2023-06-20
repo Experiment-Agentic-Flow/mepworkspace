@@ -7,8 +7,9 @@ import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/tak
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { By } from '@angular/platform-browser';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { QuantityTakeoffFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { of } from 'rxjs';
+import { QuantityTakeoffFacade, QuantityTakeoffItemQuantitiesFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
@@ -22,14 +23,34 @@ describe('TakeoffContainerComponent', () => {
   };
 
   const takeoffFacade = MockService(QuantityTakeoffFacade, {
-    quantityTakeoffFinished$: of(null),
+    quantityTakeoffStarted$: EMPTY,
+    quantityTakeoffCommitted$: EMPTY,
+    quantityTakeoffCancelled$: EMPTY,
     quantityTakeoffItem$: of(newItem),
-    quantityTakeoffStarted$: of(null),
     quantityTakeoffPanelOpened$: of(false),
-    cancelQuantityTakeoff: ()=>{
-      return of(null);
-    }
+    cancelQuantityTakeoff: () => {},
+    quantityResolved: () => {},
+    updateQuantityTakeoffCount: () => {},
+    updateQuantityTakeoffWidth: () => {},
+    updateQuantityTakeoffHeight: () => {},
+    updateQuantityTakeoffPerimeter: () => {},
+    updateQuantityTakeoffElementSurfaceArea: () => {},
   });
+
+  const quantityTakeoffItemQuantitiesFacadeStub = MockService(QuantityTakeoffItemQuantitiesFacade, {
+    activeQuantityChanged$: EMPTY,
+    resetQuantityValueByAnnotationId: () => {},
+  })
+
+  const stateServiceStub = MockService(StateService, {
+    selectedEstimateId$: EMPTY,
+    activeDrawingId$: EMPTY,
+    currentAnnotation$: EMPTY,
+    currentAnnotationQuantities$: EMPTY, 
+    createAnnotationGroup: () => {},
+    resetCurrentTakeoff: () => {},
+    loadAnnotationsForDrawing: (drawingId: string) => {},
+  })
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -42,6 +63,8 @@ describe('TakeoffContainerComponent', () => {
       ],
       providers: [
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
+        { provide: QuantityTakeoffItemQuantitiesFacade, useFactory: () => quantityTakeoffItemQuantitiesFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ]
     }).compileComponents();
 
