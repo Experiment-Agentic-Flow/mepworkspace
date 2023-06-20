@@ -76,17 +76,16 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
-    this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.license$,
+    this.isAssembliesTakeoffEnabled$ = combineLatest([      
       this.estimatesFacade.selectedEstimateIndustry$,
       featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+      map(([estimateIndustry, featureData, applicationSettings, isNALicense]) => {
         const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
-        if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
+        if (featureData.TruEst_CraftTableAssemblyTakeoff) { 
           return this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             regionsIndustriesConfig,
             applicationSettings.region,

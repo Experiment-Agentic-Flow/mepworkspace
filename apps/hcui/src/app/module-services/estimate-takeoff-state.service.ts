@@ -24,7 +24,7 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -77,8 +77,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureDevRefactorCustomTakeoff$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
-  unlinkErrorInformation$: Observable<{ errorMessage?: string; }>;
-  deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
+  unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
+  deleteErrorInformation$: Observable<{ errorMessage?: string }>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -152,16 +152,15 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.license$,
       this.estimatesFacade.selectedEstimateIndustry$,
       featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+      map(([estimateIndustry, featureData, applicationSettings, isNALicense]) => {
         const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
-        if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
+        if (featureData.TruEst_CraftTableAssemblyTakeoff) {
           return this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             regionsIndustriesConfig,
             applicationSettings.region,
@@ -212,7 +211,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
   }
 
-  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string, annotationGroupId: string }) {
+  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
