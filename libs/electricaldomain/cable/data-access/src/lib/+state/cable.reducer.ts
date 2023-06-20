@@ -43,7 +43,7 @@ const reducer = createReducer(
     cableEntity: 
       {...state.cableEntity, 
         options : 
-        {...state.cableEntity?.options, cableEuroClassificationOptions: cableEuroClassificationOptions
+        {...state.cableEntity?.options, euroClassification: cableEuroClassificationOptions
         }
       }
     })),

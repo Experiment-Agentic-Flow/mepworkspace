@@ -13,6 +13,7 @@ import { getCableOptions } from "../../../../../data-access/src/lib/+state/cable
 export class CableComponent implements OnInit {
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, private route: ActivatedRoute) {
     this.cable = {};
+    this.cableEuroClassificationOptions = {} as CableEuroClassificationOptions;
   }
 
   cable: ViewCable;
@@ -31,12 +32,16 @@ export class CableComponent implements OnInit {
     this.store.dispatch(getCableOptions({projectId: projectId, cableId: cableId}));
     this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
       console.log('%cIn onFetchedCable$.pipe()', 'background: black; color: LightGreen');
-      console.log("cable:" + cable)
+
       if(cable !== null && cable !== undefined){
         this.cable = cable;
       }
     }));
 
-    this.cableFacade.fetchedEuroClassificationOptions$.pipe().subscribe(cableEuroClassificationOpts => {this.cableEuroClassificationOptions = cableEuroClassificationOpts});
+    this.cableFacade.fetchedEuroClassificationOptions$.pipe().subscribe(cableEuroClassificationOpts => {
+      console.log('%cIn fetchedEuroClassificationOptions$.pipe()', 'background: black; color: LightGreen');
+
+      this.cableEuroClassificationOptions = cableEuroClassificationOpts
+    });
   }
 }

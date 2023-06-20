@@ -15,19 +15,11 @@ export class CableEuroClassComponent implements OnInit {
   constructor(private readonly store: Store<CableEntity>) {}
 
   expandEuroClassInformation: boolean = false;
-  cableEuroClassification!: CableEuroClassification;
 
   @Input() inputCableEuroClassification: CableEuroClassification | undefined
   @Input() inputCableEuroClassificationOptions: CableEuroClassificationOptions | undefined
 
-  ngOnInit(): void {
-    this.cableEuroClassification = {
-      euroClass: this.inputCableEuroClassification!.euroClass,
-      smokeProduction: this.inputCableEuroClassification!.smokeProduction,
-      acidity: this.inputCableEuroClassification!.acidity,
-      flamingDroplets: this.inputCableEuroClassification!.flamingDroplets,
-    }
-  }
+  ngOnInit(): void {}
 
   toogleEuroClassInformationForm(): void {
     this.expandEuroClassInformation = !this.expandEuroClassInformation;
@@ -44,17 +36,17 @@ export class CableEuroClassComponent implements OnInit {
     this.expandEuroClassInformation = !this.expandEuroClassInformation;
 
     console.log("Called the \"setPhase\" action");
-    this.store.dispatch(setCableEuroClassification({cableEuroClassification: this.cableEuroClassification}));
+    this.store.dispatch(setCableEuroClassification({cableEuroClassification: this.inputCableEuroClassification!}));
 
     console.log("Called the \"getCableEuroClassificationOptions\" action");
-    this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.cableEuroClassification.euroClass}));
+    this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.inputCableEuroClassification!.euroClass}));
   }
 
   onUpdateEuroClass(): void {
     console.log("Entered the \"onUpdateEuroClass\" function");
 
     console.log("Called the \"getCableEuroClassificationOptions\" action");
-    this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.cableEuroClassification.euroClass}));
+    this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.inputCableEuroClassification!.euroClass}));
   }
 
   //
@@ -62,7 +54,10 @@ export class CableEuroClassComponent implements OnInit {
   //
 
   toogleEuroClassInformationFormButtonName(cableEuroClassification: CableEuroClassification): string {
-    //TODO this must be modified to show the display values from the CableEuroClassificationOptions.
+    if(cableEuroClassification === undefined){
+      return "";
+    }
+
     return this.getEuroClassOptionDisplayValue(cableEuroClassification.euroClass) + this.getSmokeProductionOptionDisplayValue(cableEuroClassification.smokeProduction) +
       this.getAcidityOptionDisplayValue(cableEuroClassification.acidity) + this.getFlamingDropletsOptionDisplayValue(cableEuroClassification.flamingDroplets) + " 	↓";
   }

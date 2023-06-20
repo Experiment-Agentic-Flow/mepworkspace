@@ -21,4 +21,4 @@ export const selectEntity = createSelector(selectCableEntities, selectSelectedId
 );
 
 export const fetchedCable = createSelector(selectCableState, (state: CableState) => state.cableEntity?.currentState);
-export const fetchedEuroClassificationOptions = createSelector(selectCableState, (state: CableState) => state.cableEntity?.options?.cableEuroClassificationOptions);
+export const fetchedEuroClassificationOptions = createSelector(selectCableState, (state: CableState) => state.cableEntity?.options?.euroClassification);

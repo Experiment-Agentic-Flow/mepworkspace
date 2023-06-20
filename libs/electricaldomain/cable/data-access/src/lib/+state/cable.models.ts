@@ -12,11 +12,11 @@ export interface CableEntity {
 }
 
 export interface ViewCable{
-  cableEuroClassification?: CableEuroClassification;
+  euroClassification?: CableEuroClassification;
 }
 
 export interface CableOptions{
-  cableEuroClassificationOptions: CableEuroClassificationOptions;
+  euroClassification: CableEuroClassificationOptions;
 }
 
 export interface CableEuroClassification{
