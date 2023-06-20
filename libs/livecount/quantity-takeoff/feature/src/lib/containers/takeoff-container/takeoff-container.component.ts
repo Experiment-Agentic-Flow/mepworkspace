@@ -84,7 +84,6 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([activeQuantity, takeoff]) => {
-        if (activeQuantity.name !== this.activeQuantity?.name) {
           this.stateService.resetCurrentTakeoff();
 
           this.activeQuantityChanged = true;
@@ -93,7 +92,6 @@ export class TakeoffContainerComponent implements OnInit {
           setTimeout(() => {
             this.createAnnotationGroup(takeoff.id, takeoff.itemDescription);
           });
-        }
       });
   }
 

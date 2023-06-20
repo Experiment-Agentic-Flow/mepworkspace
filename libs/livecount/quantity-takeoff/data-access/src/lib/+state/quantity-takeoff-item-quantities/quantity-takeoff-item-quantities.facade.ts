@@ -26,7 +26,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
   updateQuantityTakeoffElementSurfaceArea$: Observable<{ quantity: QuantityValue }>;
 
   activeQuantityChanged$ = this.store.select(
-    quantityTakeoffItemQuantitiesQuery.activeQuantityChanged
+    quantityTakeoffItemQuantitiesQuery.getActiveQuantity
   );
 
   quantitiesResolved$: Observable<{ quantityName: string }>;
@@ -35,7 +35,6 @@ export class QuantityTakeoffItemQuantitiesFacade {
 
   constructor(private store: Store<any>, actions$: Actions) {
     this.quantitiesResolved$ = actions$.pipe(ofType(QuantityTakeoffAction.quantityResolved));
-
     this.updateQuantityTakeoffCount$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffCount));
     this.updateQuantityTakeoffWidth$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffWidth));
     this.updateQuantityTakeoffHeight$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffHeight));
