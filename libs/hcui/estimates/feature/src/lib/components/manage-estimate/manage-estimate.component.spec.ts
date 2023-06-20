@@ -54,7 +54,7 @@ describe('ManageEstimateComponent', () => {
     isUkLicense$: EMPTY,
     isCHLicense$: EMPTY,
     companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-    featureFlagData$: of(),
+    featureFlagData$: of({}),
     estimateWbsReferenceTrees$: EMPTY,
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
@@ -282,6 +282,49 @@ describe('ManageEstimateComponent', () => {
         type: DiscriminatorIndustry.Electrical,
         name: 'en.mepEstimates.industry.electrical',
       });
+    });
+
+    it(`should not allow HVAC if feature flag is false`, () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC],
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.featureFlagData$ = of({TruEst_HVAC: false}) as any;
+
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      expect(component.availableIndustries).toEqual([
+        { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+        { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+      ]);
+    });
+
+    it(`should allow HVAC if feature flag is true`, () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC],
+      });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.featureFlagData$ = of({TruEst_HVAC: true}) as any;
+
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      expect(component.availableIndustries).toEqual([
+        { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+        { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+        { type: DiscriminatorIndustry.HVAC, name: 'en.mepEstimates.industry.hvac' },
+      ]);
     });
 
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is false`, () => {

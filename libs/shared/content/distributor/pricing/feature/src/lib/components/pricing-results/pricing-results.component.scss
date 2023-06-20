@@ -55,6 +55,12 @@
     padding-right: 8px !important;
   }
 
+  .dx-template-wrapper.distributor-stock-cell {
+    background-color: $col_neutral_gray_light !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
   .distributor-cell.clickable:hover {
     cursor: pointer;
   }
