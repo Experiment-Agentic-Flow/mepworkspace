@@ -5,7 +5,7 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   Annotation,
   AnnotationGroup,

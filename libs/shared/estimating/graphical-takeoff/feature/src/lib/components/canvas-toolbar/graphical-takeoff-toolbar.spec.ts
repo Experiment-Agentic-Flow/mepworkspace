@@ -1,5 +1,5 @@
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/shared/canvas-framework/util';
+import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';

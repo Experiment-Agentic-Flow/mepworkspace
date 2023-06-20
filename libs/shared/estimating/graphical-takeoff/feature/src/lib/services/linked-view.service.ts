@@ -4,7 +4,7 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
