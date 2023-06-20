@@ -1,9 +1,10 @@
 import { createAction, props } from '@ngrx/store';
 import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const initSharedGraphicalTakeoff = createAction('[SharedGraphicalTakeoff Page] Init');
 
-export const migrateCompanyStyles = createAction('[SharedGraphicalTakeoff Page] Migrate Company Styles');
+export const migrateCompanyStyles = createAction('[SharedGraphicalTakeoff Page] Migrate Company Styles', props<{ jobId: string, industry: DiscriminatorIndustry }>());
 export const migrateCompanyStylesSuccess = createAction('[SharedGraphicalTakeoff Page] Migrate Company Styles Success');
 export const migrateCompanyStylesFailure = createAction('[SharedGraphicalTakeoff Page] Migrate Company Styles Failure');
 

@@ -40,7 +40,7 @@ export class StylesEffects implements OnInitEffects {
       switchMap((action: any) => {
         return this.stylesService.getJobStyles(action.jobId).pipe(
           map((data: Style[]) => {
-            return StylesActions.loadJobStylesSuccess({ payload: data });
+            return StylesActions.loadJobStylesSuccess({ payload: data, jobId: action.jobId, industry: action.industry });
           }),
           catchError((_) => {
             return of(StylesActions.loadJobStylesError());
