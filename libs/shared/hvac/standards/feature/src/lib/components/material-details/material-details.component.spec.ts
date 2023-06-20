@@ -88,13 +88,13 @@ describe('MaterialDetailsComponent', () => {
 
   describe('ngOnInit', () => {
     const gauges : Gauge[] = [
-      { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-      { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+      { 'gaugeId': 'gauge1Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+      { 'gaugeId': 'gauge2Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
     ];
 
     it('should set isGaugesGridVisible to false and isSpinnerVisible to true on selectedMaterialId$', () => {
-      const metalId = 'metalId';
-      hvacFacade.selectedMaterialId$ = of(metalId);
+      const materialId = 'materialId';
+      hvacFacade.selectedMaterialId$ = of(materialId);
 
       component.ngOnInit();
 
@@ -104,8 +104,8 @@ describe('MaterialDetailsComponent', () => {
     });
 
     it('should set isGaugesGridVisible to true and isSpinnerVisible to false on selectedMaterialId$ and gauges$', () => {
-      const metalId = 'metalId';
-      hvacFacade.selectedMaterialId$ = of(metalId);
+      const materialId = 'materialId';
+      hvacFacade.selectedMaterialId$ = of(materialId);
 
       hvacFacade.gauges$ = of(gauges);
 
@@ -117,8 +117,8 @@ describe('MaterialDetailsComponent', () => {
     });
 
     it('should set isGaugesGridVisible to false and isSpinnerVisible to false on selectedMaterialId$ and empty gauges$', () => {
-      const metalId = 'metalId';
-      hvacFacade.selectedMaterialId$ = of(metalId);
+      const materialId = 'materialId';
+      hvacFacade.selectedMaterialId$ = of(materialId);
 
       const gauges : Gauge[] = [];
       hvacFacade.gauges$ = of(gauges);
@@ -142,7 +142,7 @@ describe('MaterialDetailsComponent', () => {
     });
 
     it('should set isGaugesGridVisible to false and isSpinnerVisible to true on invalid gauges$', () => {
-      hvacFacade.selectedMaterialId$ = of('metalId');
+      hvacFacade.selectedMaterialId$ = of('materialId');
       const gaugesSubject$ = new BehaviorSubject(undefined);
       hvacFacade.gauges$ = gaugesSubject$;
 

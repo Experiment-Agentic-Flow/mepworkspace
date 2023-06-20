@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -33,7 +33,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject();
   standardsDataSource: Standard[];
-  metalsDataSource: Metal[];
   dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible$ = new BehaviorSubject(false);
