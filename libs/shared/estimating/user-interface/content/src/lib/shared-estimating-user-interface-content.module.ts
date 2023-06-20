@@ -10,6 +10,7 @@ import { ItemSizeComponent } from './components/item-size/item-size.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { ItemTypeComponent } from './components/item-type/item-type.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { ItemManufacturerComponent } from './components/item-manufacturer/item-manufacturer.component';
 
 @NgModule({
   imports: [
@@ -21,7 +22,13 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     NgSelectModule,
     SharedLegacyUiModule,
   ],
-  declarations: [ItemDescriptionComponent, ItemCatalogNumberComponent, ItemSizeComponent,ItemTypeComponent ],
+  declarations: [
+    ItemDescriptionComponent,
+    ItemCatalogNumberComponent,
+    ItemSizeComponent,
+    ItemTypeComponent,
+    ItemManufacturerComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -32,6 +39,12 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
       multi: true,
     },
   ],
-  exports: [ItemDescriptionComponent, ItemCatalogNumberComponent, ItemSizeComponent,ItemTypeComponent ],
+  exports: [
+    ItemDescriptionComponent,
+    ItemCatalogNumberComponent,
+    ItemSizeComponent,
+    ItemTypeComponent,
+    ItemManufacturerComponent,
+  ],
 })
 export class SharedEstimatingUserInterfaceContentModule {}
