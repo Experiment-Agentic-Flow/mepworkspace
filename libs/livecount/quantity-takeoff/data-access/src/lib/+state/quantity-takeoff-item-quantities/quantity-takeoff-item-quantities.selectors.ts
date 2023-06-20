@@ -38,7 +38,7 @@ export const getItemQuantitiesElementSurfaceArea = createSelector(
   (state: QuantityTakeoffItemQuantitiesState) => state.elementSurfaceArea
 );
 
-export const activeQuantityChanged = createSelector(
+export const getActiveQuantity = createSelector(
   getQuantityTakeoffItemQuantitiesState,
   (state: QuantityTakeoffItemQuantitiesState) => state.activeQuantity
 );

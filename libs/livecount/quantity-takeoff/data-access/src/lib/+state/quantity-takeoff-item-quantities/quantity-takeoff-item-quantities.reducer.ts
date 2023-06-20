@@ -59,8 +59,7 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
       annotationId: action.value.annotationId,
     },
   })),
-  on(quantityTakeoffItemQuantitiesAction.clearState,(state,action)=>({
-    ...state,
+  on(quantityTakeoffItemQuantitiesAction.clearState,()=>({
     ...initialQuantitiesState
   })),
   on(quantityTakeoffItemQuantitiesAction.setActiveQuantity, (state, action) => ({

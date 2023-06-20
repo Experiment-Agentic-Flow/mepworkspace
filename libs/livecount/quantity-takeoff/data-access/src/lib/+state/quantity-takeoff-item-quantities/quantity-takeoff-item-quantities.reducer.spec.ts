@@ -88,4 +88,33 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result).toEqual(initialQuantitiesState);
     });
   });
+
+  describe('setActiveQuantity', () => {
+    it('should set active quantity', () => {
+      const quantity = { name: 'count', annotationType: 'count' };
+      const result = quantityTakeoffItemQuantitiesReducer(
+        state,
+        quantityTakeoffItemQuantitiesAction.setActiveQuantity({ quantity: { name: 'count', annotationType: 'count' } })
+      );
+
+      expect(result.activeQuantity).toEqual(quantity);
+      expect(result.inActiveQuantityName).toBeUndefined();
+    });
+  });
+
+  describe('resetQuantityValueByAnnotationId', () => {
+    it('should reset quantity value by annotation id', () => {
+      const currentState = <any>{
+        count: { value: 1, annotationId: '1' },
+      };
+
+      const result = quantityTakeoffItemQuantitiesReducer(
+        currentState,
+        quantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId({ annotationId: '1' })
+      );
+
+      expect(result.inActiveQuantityName).toBe('count');
+      expect(result.count).toBeUndefined();
+    });
+  });
 });

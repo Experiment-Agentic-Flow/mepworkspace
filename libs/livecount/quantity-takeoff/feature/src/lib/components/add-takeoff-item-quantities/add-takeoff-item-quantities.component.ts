@@ -111,6 +111,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
         if (itemType) {
           this.isWindowItemType = itemType === QuantityTakeoffItemType.window;
           this.itemQuantitiesFacade.clearState();
+          this.stateService.resetCurrentTakeoff();
         }
         this.takeoffQuantitiesForm.reset();
       });
