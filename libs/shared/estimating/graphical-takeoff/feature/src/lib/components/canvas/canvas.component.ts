@@ -16,7 +16,7 @@ import {
   CanvasCallback,
   CanvasCommand,
   TOOL_TYPE,
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';

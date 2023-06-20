@@ -1,4 +1,4 @@
-import { CanvasTool, ToolStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasTool, ToolStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 
 export default class ActiveTool {

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';

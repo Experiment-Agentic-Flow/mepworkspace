@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,

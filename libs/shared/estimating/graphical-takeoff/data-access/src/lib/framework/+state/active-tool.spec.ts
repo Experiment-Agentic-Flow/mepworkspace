@@ -1,4 +1,4 @@
-import { CanvasTool } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
 import ActiveTool from './active-tool';

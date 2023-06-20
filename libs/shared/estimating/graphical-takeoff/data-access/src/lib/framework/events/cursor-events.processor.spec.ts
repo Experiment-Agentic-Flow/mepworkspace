@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';

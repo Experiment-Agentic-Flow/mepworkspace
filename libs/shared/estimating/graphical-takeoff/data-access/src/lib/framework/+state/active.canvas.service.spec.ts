@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { combineLatest, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { MODES } from '../config/constants';

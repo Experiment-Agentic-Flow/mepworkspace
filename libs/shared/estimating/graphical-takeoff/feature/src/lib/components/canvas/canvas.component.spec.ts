@@ -8,7 +8,7 @@ import {
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE,
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';

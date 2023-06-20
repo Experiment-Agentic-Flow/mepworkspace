@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 
