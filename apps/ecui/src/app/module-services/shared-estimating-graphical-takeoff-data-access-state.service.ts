@@ -10,7 +10,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 @Injectable({
   providedIn: 'root',
 })
-export class SharedCanvasFrameworkUtilStateService extends StateService {
+export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends StateService {
   renderSettings$: Observable<CanvasRenderSettings>;
   canvasSettings$: Observable<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;

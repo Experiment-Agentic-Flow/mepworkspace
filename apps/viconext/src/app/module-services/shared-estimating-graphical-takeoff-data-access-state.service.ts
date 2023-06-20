@@ -1,17 +1,16 @@
 import { Injectable } from '@angular/core';
+import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasRenderSettings, CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 @Injectable({
   providedIn: 'root',
 })
-export class SharedCanvasFrameworkUtilStateService extends StateService {
+export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends StateService {
   renderSettings$: Observable<CanvasRenderSettings>;
   canvasSettings$: Observable<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;
