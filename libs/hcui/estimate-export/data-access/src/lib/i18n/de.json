@@ -35,9 +35,12 @@
     "directLabourSubTotal": "Direkte Arbeit Zwischensumme",
     "indirectLabourSubTotal": "Indirekte Arbeit Zwischensumme",
     "labourSubTotal": "Arbeit Zwischensumme",
-    "quantityAtRate": "({{quantity}} @ {{rate}})",           
+    "rentalEquipmentHeader": "{{description}} ({{quantity}} {{quantityUnit}})",          
+    "generalExpenseHeader": "{{description}} (Menge = {{quantity}})",     
     "hrs": "Std", 
     "rate": "Preis", 
+    "quantity": "Menge",
+    "quantityEqualsCrewItemQuantity": "{{crewItemDescription}} Preis (Menge = {{crewItemQuantity}})", 
     "rateTypeList": {
       "hours": "Stunden",
       "days": "Tage",

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/content/distributor/pricing/feature';
@@ -13,6 +13,7 @@ export class SharedContentPricingStateService extends StateService {
   startingBreadcrumb$: Observable<Breadcrumb[]>;
   sessionToken$: Observable<SessionToken>;
   featureDevBreadcrumbs$: Observable<boolean>;
+  isDistributorStockVisible$: Observable<boolean>;
 
   pricingRoute = '/pricing';
   priceResultsRoute = '/pricing/pricing-results';
@@ -38,5 +39,6 @@ export class SharedContentPricingStateService extends StateService {
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
+    this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
   }
 }

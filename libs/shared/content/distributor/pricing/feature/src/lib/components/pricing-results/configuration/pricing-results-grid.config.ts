@@ -15,10 +15,12 @@ export class PricingResultsGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });
+
+    this.options.onCellPrepared = (e) => this.onCellPrepared(e);
   }
 
-  getGridOptions = (distributorsList: Distributor[]): MEPGridOptions => {
-    this.addDistributorsColumns(distributorsList, this.distributorColumnStartingIndex);
+  getGridOptions = (distributorsList: Distributor[], isDistributorStockVisible: boolean): MEPGridOptions => {
+    this.addDistributorsColumns(distributorsList, this.distributorColumnStartingIndex, isDistributorStockVisible);
     return this.options;
   };
 
@@ -33,13 +35,52 @@ export class PricingResultsGridConfig {
     ];
   }
 
-  private addDistributorsColumns(distributorsList: Distributor[], distributorColumnStartIndex: number) {
+  onCellPrepared(e) {
+    let element: any;
+    let columnName = e.column.dataField;
+    let cssClass = e.column.cssClass;
+
+    switch (columnName) {
+      case 'acceptedPrice':
+        element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
+        this.setColumnId(element, columnName);
+        break;
+
+      case 'budget':
+        element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
+        this.setColumnId(element, columnName);
+        break;
+      }
+
+    switch(cssClass) {
+      case 'distributorColumn read-only-cell':
+        element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
+          this.setColumnId(element, `distributor`);
+        break;
+    }
+  }
+
+  setColumnId(element: any, columnName: any) {
+    if (element)  {
+      element.id = 'total' + columnName.charAt(0).toUpperCase() + columnName.slice(1);
+    }
+  }
+
+  private addDistributorsColumns(distributorsList: Distributor[], distributorColumnStartIndex: number, isDistributorStockVisible: boolean) {
     distributorsList.sort((a, b) => a.name.localeCompare(b.name));
 
     let columnIndex = distributorColumnStartIndex;
     distributorsList.forEach((distributor) => {
       this.options.columns.splice(columnIndex, 0, this.distributorsColumnDefinition.distributor(distributor));
-      columnIndex = columnIndex + 1;
+
+      if(isDistributorStockVisible){
+        let stockColumnIndex = columnIndex + 1;
+        this.options.columns.splice(stockColumnIndex, 0, this.distributorsColumnDefinition.distributorStock(distributor));
+
+        columnIndex = stockColumnIndex + 1;
+      } else {
+        columnIndex += 1;
+      }
     });
   }
 }

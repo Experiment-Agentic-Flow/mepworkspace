@@ -20,5 +20,9 @@
   "itemType": {
     "itemType": "Artikeltyp",
     "placeholder": "Artikeltyp eingeben"
+  },
+  "itemManufacturer": {
+    "itemManufacturer": "Hersteller",
+    "placeholder": "Hersteller eingeben"
   }
 }
