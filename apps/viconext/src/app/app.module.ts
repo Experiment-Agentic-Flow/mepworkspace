@@ -1,48 +1,37 @@
+import { CommonModule } from '@angular/common';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import * as env from '../environments/environment';
-import { AppRoutingModule } from './app-routing.module';
-import { AppComponent } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
-import { StoreModule } from '@ngrx/store';
-import { metaReducers, reducers } from './+state/app.reducer';
+import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import {
+  QuantityTakeoffDataAccessModule,
+  StateService as QuantityTakeoffDataAccessStateServiceInterface,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffFeatureModule,
+  StateService as QuantityTakeoffFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/quantity-takeoff/feature';
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { HttpInterceptService } from './services/httpintercept.service';
-import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
-import { EffectsModule } from '@ngrx/effects';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { NavigationStateService } from './module-services/navigation-state.service';
-import { navigationConfig } from './module-configs/navigation.config';
-import { loggerConfig } from './module-configs/logger.config';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoRootModule } from './transloco-root.module';
-import { CommonModule } from '@angular/common';
-import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { gainsightConfig } from './module-configs/gainsight.config';
-import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { StateService as QuantityTakeoffFeatureStateServiceInterface, QuantityTakeoffFeatureModule } from '@hcworkspace/livecount/quantity-takeoff/feature';
-import { StateService as QuantityTakeoffDataAccessStateServiceInterface, QuantityTakeoffDataAccessModule } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { StoreRouterConnectingModule } from '@ngrx/router-store';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import {
-  StateService as DrawingsDataAccessStateServiceInterface,
-  SharedDrawingsDataAccessModule,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+  SharedCanvasFrameworkFeatureModule,
+  StateService as SharedCanvasFrameworkFeatureStateServiceInterface,
+} from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  DrawingsNavigationService,
-  StateService as SharedDrawingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/estimating/drawings/feature';
-import { drawingsConfig } from './module-configs/drawings-data-access-config';
-import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
+  LayersStateService as layersStateServiceInterface,
+  SharedLayersDataAccessModule,
+} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
@@ -52,68 +41,84 @@ import {
   StateService as SharedAnnotationsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
-import { annotationsConfig } from './module-configs/annotations.config';
-import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
-import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
-import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
-import {
-  SharedDrawingsFeatureModule,
-  StateService as SharedDrawingsStateServiceInterface,
-} from '@hcworkspace/shared/estimating/drawings/feature';
-import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-import { NavigationService } from './services/navigation.service';
-import {
-  SharedCanvasFrameworkFeatureModule,
-  StateService as SharedCanvasFrameworkFeatureStateServiceInterface,
-} from '@hcworkspace/shared/canvas-framework/feature';
-import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  LayersStateService as layersStateServiceInterface,
-  SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { SharedLayerStateService } from './module-services/shared-layer-state.service';
-import { SharedScalesStateService } from './module-services/shared-scales-state.service';
-import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
-import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
-import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
-import { LayersStateApiService } from './module-services/layers-state.service';
-import { layersConfig } from './module-configs/layers.config';
-import { stylesConfig } from './module-configs/styles.config';
-import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
+import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import { viewsConfig } from './module-configs/views.config';
-import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { symbolPointsConfig } from './module-configs/symbolPoints.config';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { userSettingsConfig } from './module-configs/user-settings.config';
-import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
-import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import { estimatesConfig } from './module-configs/estimates.config';
-import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { scalesConfig } from './module-configs/scales.config';
-import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { mepFeatureConfig } from './module-configs/mep-feature.config';
+import {
+  SharedDrawingsDataAccessModule,
+  StateService as DrawingsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  DrawingsNavigationService,
+  SharedDrawingsFeatureModule,
+  StateService as SharedDrawingsDataAccessStateServiceInterface,
+  StateService as SharedDrawingsStateServiceInterface,
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
+import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreRouterConnectingModule } from '@ngrx/router-store';
+import { StoreModule } from '@ngrx/store';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
+import * as env from '../environments/environment';
+import { metaReducers, reducers } from './+state/app.reducer';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { annotationsConfig } from './module-configs/annotations.config';
+import { drawingsConfig } from './module-configs/drawings-data-access-config';
+import { estimatesConfig } from './module-configs/estimates.config';
+import { gainsightConfig } from './module-configs/gainsight.config';
+import { layersConfig } from './module-configs/layers.config';
+import { loggerConfig } from './module-configs/logger.config';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+import { mepFeatureConfig } from './module-configs/mep-feature.config';
+import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
-import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
-import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
-import { SharedQuickcountFeatureStateService } from './module-services/shared-quickcount-feature-state.service';
+import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
+import { scalesConfig } from './module-configs/scales.config';
+import { stylesConfig } from './module-configs/styles.config';
+import { symbolPointsConfig } from './module-configs/symbolPoints.config';
+import { userSettingsConfig } from './module-configs/user-settings.config';
+import { viewsConfig } from './module-configs/views.config';
+import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
+import { LayersStateApiService } from './module-services/layers-state.service';
+import { NavigationStateService } from './module-services/navigation-state.service';
 import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
 import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
-import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
+import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
+import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
+import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
+import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
+import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
+import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
+import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { SharedLayerStateService } from './module-services/shared-layer-state.service';
+import { SharedQuickcountFeatureStateService } from './module-services/shared-quickcount-feature-state.service';
+import { SharedScalesStateService } from './module-services/shared-scales-state.service';
+import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
+import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { HttpInterceptService } from './services/httpintercept.service';
+import { NavigationService } from './services/navigation.service';
+import { TranslocoRootModule } from './transloco-root.module';
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -209,8 +214,8 @@ import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config'
       useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
-      provide: SharedCanvasFrameworkUtilStateServiceInterface,
-      useExisting: SharedCanvasFrameworkUtilStateService,
+      provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
     },
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,

@@ -11,7 +11,7 @@ import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-se
 @Injectable({
   providedIn: 'root',
 })
-export class SharedCanvasFrameworkUtilStateService extends StateService {
+export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends StateService {
   renderSettings$: Observable<CanvasRenderSettings>;
   canvasSettings$: Observable<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;
