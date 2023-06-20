@@ -578,7 +578,7 @@ describe('AssembliesFacade', () => {
 
   describe('selectedRootFolderName$', () => {
     it('should return the selected root folder name', () => {
-      const expectedSelectedIndustry= 'Mechanical';
+      const expectedSelectedIndustry = 'Mechanical';
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === assembliesQuery.getSelectedRootFolderName) {
           return of(expectedSelectedIndustry);
@@ -590,5 +590,5 @@ describe('AssembliesFacade', () => {
       subject.selectedRootFolderName$.subscribe((selectedIndustry) => emits.push(selectedIndustry));
       expect(emits[0]).toEqual(expectedSelectedIndustry);
     });
-  })
+  });
 });
