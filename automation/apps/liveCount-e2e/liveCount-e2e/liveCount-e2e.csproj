@@ -82,6 +82,12 @@
     <Compile Update="TestData\Dimension\BasicDraw\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\Dimension\ScaleChange\Imperial.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\Dimension\ScaleChange\Metric.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\DrawingCompare\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -361,6 +367,12 @@
     <None Update="TestData\Dimension\BasicDraw\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Dimension\ScaleChange\Imperial.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Dimension\ScaleChange\Metric.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\DrawingCompare\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -607,6 +619,7 @@
     <Folder Include="Features\Annotations\Circle\Delete\" />
     <Folder Include="Features\Annotations\Circle\ScaleChange\" />
     <Folder Include="Features\Annotations\Dimension\Modify\" />
+    <Folder Include="Features\Annotations\Dimension\ScaleChange\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\CopyPaste\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\Delete\" />
