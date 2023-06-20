@@ -17,12 +17,12 @@ export const initialMeasureState: TakeoffMeasureState = {
 
 export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   initialMeasureState,
-  on(TakeoffMeasureAction.takeoffCountCleared, (state) => ({
+  on(TakeoffMeasureAction.takeoffCountCleared, SharedTakeoffAction.takeoffCountCleared, (state) => ({
     ...state,
     count: null,
     isTakeoffMeasureTypeReadOnly: false,
   })),
-  on(TakeoffMeasureAction.takeoffLengthCleared, (state) => ({
+  on(TakeoffMeasureAction.takeoffLengthCleared, SharedTakeoffAction.takeoffLengthCleared, (state) => ({
     ...state,
     length: null,
     isTakeoffMeasureTypeReadOnly: false,
@@ -53,11 +53,5 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   on(SharedTakeoffAction.takeoffDetailsLoaded, (state, action) => ({
     ...state,
     measureType: action.details.measureType,
-  })),
-  on(SharedTakeoffAction.takeoffCountAndLengthCleared, (state) => ({
-    ...state,
-    count: null,
-    length: null,
-    isTakeoffMeasureTypeReadOnly: false,
   }))
 );
