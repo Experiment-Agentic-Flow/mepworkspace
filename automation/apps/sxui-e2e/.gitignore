@@ -398,5 +398,10 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 
+# json files with credentials
+DevEnv.json
+StgEnv.json
+LocalEnv.json
+
 # feature.cs files
 *.feature.cs
