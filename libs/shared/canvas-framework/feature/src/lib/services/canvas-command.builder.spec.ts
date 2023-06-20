@@ -1,6 +1,5 @@
 import { inject, TestBed } from '@angular/core/testing';
 import {
-  CANVAS_OBJECT_GROUP_TYPE,
   CanvasCommand,
   COMMAND,
   TOOL_CATEGORY,
@@ -11,6 +10,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { CanvasCommandBuilder } from './canvas-command.builder';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CanvasCommandBuilder', () => {
   let stateService: StateService;
@@ -118,7 +118,7 @@ describe('CanvasCommandBuilder', () => {
     const fakeData = {
       id: 'aaa',
       takeoffId: 'bbb',
-      type: 'ccc',
+      type: 'area',
       materialJointId: 'ddd',
       systemId: 'eee',
       isAddition: true,
@@ -128,7 +128,7 @@ describe('CanvasCommandBuilder', () => {
     const expected = {
       takeoffId: 'bbb',
       groupId: 'aaa',
-      name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+      name: AnnotationGroupType.areaTakeoff,
       isAddition: true,
       takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
       style: {},

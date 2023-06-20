@@ -182,4 +182,32 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemQuantitiesAction.clearState());
     });
   });
+
+  describe('setActiveQuantity', () => {
+    it('should set active quantity', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+      subject.setActiveQuantity('count', 'count');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffItemQuantitiesAction.setActiveQuantity({ quantity: { name: 'count', annotationType: 'count' } })
+      );
+    });
+  });
+
+  describe('resetQuantityValueByAnnotationId', () => {
+    it('should reset quantity value by annotation id', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+      subject.resetQuantityValueByAnnotationId('1');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId({ annotationId: '1' })
+      );
+    });
+  });
 });

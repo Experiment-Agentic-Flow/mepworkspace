@@ -4,6 +4,7 @@ import { StylesPartialState } from './styles.reducer';
 import * as StylesActions from './styles.actions';
 import { stylesQuery } from './styles.selectors';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class StylesFacade {
@@ -31,8 +32,8 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.loadCompanyStyles());
   }
 
-  loadJobStyles(jobId: string) {
-    this.store.dispatch(StylesActions.loadJobStyles({ jobId }));
+  loadJobStyles(jobId: string, industry: DiscriminatorIndustry) {
+    this.store.dispatch(StylesActions.loadJobStyles({ jobId, industry }));
   }
 
   createCompanyStyle(style: Style) {
