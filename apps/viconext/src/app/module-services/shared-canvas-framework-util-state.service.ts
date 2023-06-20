@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { StateService } from '@hcworkspace/shared/canvas-framework/util';
+import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasRenderSettings, CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { Observable } from 'rxjs';

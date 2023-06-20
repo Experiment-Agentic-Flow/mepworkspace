@@ -5,7 +5,7 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';

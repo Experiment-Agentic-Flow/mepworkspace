@@ -6,7 +6,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';

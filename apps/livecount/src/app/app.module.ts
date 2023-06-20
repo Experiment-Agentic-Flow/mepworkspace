@@ -33,7 +33,7 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
-import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
+import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   LayersStateService as layersStateServiceInterface,
   SharedLayersDataAccessModule,

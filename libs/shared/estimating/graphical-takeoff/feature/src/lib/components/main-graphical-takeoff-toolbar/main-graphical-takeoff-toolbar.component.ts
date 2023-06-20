@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';

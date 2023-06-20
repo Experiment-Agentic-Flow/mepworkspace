@@ -10,7 +10,7 @@ import {
   CursorEventsProcessor,
   KeyboardEventsHandler,
   NextTakeoff,
-} from '@hcworkspace/shared/canvas-framework/util';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DxContextMenuDoubleComponent,

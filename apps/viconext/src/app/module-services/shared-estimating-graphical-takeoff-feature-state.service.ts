@@ -15,7 +15,7 @@ import {
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { map, pluck } from 'rxjs/operators';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';

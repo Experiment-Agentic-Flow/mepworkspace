@@ -13,7 +13,7 @@ import {
   ActiveCanvasService,
   CanvasManager,
   SaveWorkspaceCallbackData
-} from '@hcworkspace/shared/canvas-framework/util';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
