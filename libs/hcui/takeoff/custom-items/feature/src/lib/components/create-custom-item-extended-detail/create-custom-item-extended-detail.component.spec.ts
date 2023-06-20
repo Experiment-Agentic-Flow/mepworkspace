@@ -3,7 +3,7 @@ import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from 
 import { By } from '@angular/platform-browser';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import { ItemTypeComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import { ItemManufacturerComponent, ItemTypeComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -32,6 +32,7 @@ describe('CreateCustomItemExtendedDetailComponent', () => {
         CreateCustomItemExtendedDetailComponent,
         MockComponent(ItemSizeComponent),
         MockComponent(ItemTypeComponent),
+        MockComponent(ItemManufacturerComponent),
       ],
       providers: [
         { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
@@ -140,8 +141,42 @@ describe('CreateCustomItemExtendedDetailComponent', () => {
     const takeoffSubject = new Subject<any>();
     sharedTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
     initComponent();
-    
+
     fixture.destroy();
     expect(takeoffSubject.observers.length).toEqual(0);
+  });
+
+  describe('takeoff manufacturer', () => {
+    it('should populate the manufacturer when takeoff exists', () => {
+      const expectedValue = 'manufacturer';
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      sharedTakeoffFacade.activeTakeoff$ = of({ manufacturer: expectedValue } as any);
+
+      initComponent();
+
+      const itemManufacturerComponent = fixture.debugElement.query(By.directive(ItemManufacturerComponent));
+
+      expect(itemManufacturerComponent.attributes['formControlName']).toEqual('manufacturer');
+      expect(fixture.componentInstance.takeoffForm.controls.manufacturer.value).toBe(expectedValue);
+    });
+
+    it('should configure the manufacturer as editable', () => {
+      initComponent();
+
+      const itemManufacturerComponent = fixture.debugElement
+        .query(By.directive(ItemManufacturerComponent))
+        .injector.get(ItemManufacturerComponent);
+
+      expect(itemManufacturerComponent.isEditable).toBeTrue();
+    });
+
+    it('should update state when manufacturer is changed', () => {
+      initComponent();
+
+      const manufacturer = '1234';
+      fixture.componentInstance.takeoffForm.controls.manufacturer.setValue(manufacturer, { emitEvent: true });
+
+      expect(sharedTakeoffFacade.updateTakeoffManufacturer).toHaveBeenCalledWith(manufacturer);
+    });
   });
 });
