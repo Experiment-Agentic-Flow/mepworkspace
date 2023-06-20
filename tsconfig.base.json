@@ -184,6 +184,11 @@
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
       "@hcworkspace/livecount/models/feature": ["libs/livecount/models/feature/src/index.ts"],
       "@hcworkspace/livecount/projects/feature": ["libs/livecount/projects/feature/src/index.ts"],
+      "@hcworkspace/livecount/quantity-takeoff/data-access": [
+        "libs/livecount/quantity-takeoff/data-access/src/index.ts"
+      ],
+      "@hcworkspace/livecount/quantity-takeoff/feature": ["libs/livecount/quantity-takeoff/feature/src/index.ts"],
+      "@hcworkspace/livecount/quantity-takeoff/model": ["libs/livecount/quantity-takeoff/model/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
@@ -358,6 +363,9 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/feature": [
         "libs/shared/estimating/graphical-takeoff/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/graphical-takeoff/model": [
+        "libs/shared/estimating/graphical-takeoff/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
       ],
@@ -408,7 +416,9 @@
       "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-card": ["libs/shared/user-interface/mep-card/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-chips": ["libs/shared/user-interface/mep-chips/src/index.ts"],
-      "@hcworkspace/shared/user-interface/mep-civic-address": ["libs/shared/user-interface/mep-civic-address/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-civic-address": [
+        "libs/shared/user-interface/mep-civic-address/src/index.ts"
+      ],
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
@@ -495,9 +505,6 @@
       "@hcworkspace/teklamep/shared/warning-message-box": ["libs/teklamep/shared/warning-message-box/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
-      "@hcworkspace/livecount/quantity-takeoff/data-access": ["libs/livecount/quantity-takeoff/data-access/src/index.ts"],
-      "@hcworkspace/livecount/quantity-takeoff/feature": ["libs/livecount/quantity-takeoff/feature/src/index.ts"],
-      "@hcworkspace/livecount/quantity-takeoff/model": ["libs/livecount/quantity-takeoff/model/src/index.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"]
     }
