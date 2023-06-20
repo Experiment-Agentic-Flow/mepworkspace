@@ -1,4 +1,4 @@
-import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import ActiveCanvas from '../+state/active-canvas';

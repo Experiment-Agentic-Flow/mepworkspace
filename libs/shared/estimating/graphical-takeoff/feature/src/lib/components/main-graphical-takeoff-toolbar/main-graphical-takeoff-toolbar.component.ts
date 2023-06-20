@@ -9,7 +9,7 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';

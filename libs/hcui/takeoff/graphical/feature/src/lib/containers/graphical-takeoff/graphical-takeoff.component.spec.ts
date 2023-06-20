@@ -4,7 +4,7 @@ import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspa
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   Annotation,

@@ -5,7 +5,7 @@ import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, Subscription } from 'rxjs';

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,

@@ -12,7 +12,7 @@ import {
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   ActiveCanvasService,
   CanvasManager,

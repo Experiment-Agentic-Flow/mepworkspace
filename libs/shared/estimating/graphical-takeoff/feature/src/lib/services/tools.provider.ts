@@ -5,7 +5,7 @@ import {
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE,
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';

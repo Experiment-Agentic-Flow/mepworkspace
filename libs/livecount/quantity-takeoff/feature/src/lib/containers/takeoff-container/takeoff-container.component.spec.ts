@@ -6,7 +6,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/takeoff-manager-overview.component';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { By } from '@angular/platform-browser';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { QuantityTakeoffFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { of } from 'rxjs';
 

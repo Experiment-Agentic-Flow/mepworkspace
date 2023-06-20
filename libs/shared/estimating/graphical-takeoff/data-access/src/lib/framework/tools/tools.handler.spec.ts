@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { MODES } from '../config/constants';

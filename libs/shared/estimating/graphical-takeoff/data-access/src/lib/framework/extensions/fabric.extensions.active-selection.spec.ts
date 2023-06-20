@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';

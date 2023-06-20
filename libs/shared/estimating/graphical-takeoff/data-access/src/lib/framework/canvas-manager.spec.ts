@@ -9,7 +9,7 @@ import {
   ISO_METRIC_SCALE_ID,
   MultiPageRunInfo,
   ToolStyle,
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,

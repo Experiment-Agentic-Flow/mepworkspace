@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
   AnnotationGroup,

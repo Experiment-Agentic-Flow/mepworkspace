@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   AnnotationsFacade,
   AnnotationsService,
