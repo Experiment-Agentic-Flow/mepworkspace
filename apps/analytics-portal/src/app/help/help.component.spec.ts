@@ -110,14 +110,10 @@ describe('HelpComponent', () => {
     fixture.detectChanges();
 
     const manfGuideCard = fixture.debugElement.query(By.css('#helpCardManufguide'));
-    // TEST:
-    // const scoreCard = fixture.debugElement.query(By.css('#helpCardScore'));
     const manfReleaseCard = fixture.debugElement.query(By.css('#helpCardManufrelease'));
     const contCardTitle = fixture.debugElement.query(By.css('#helpCardContractorguide'));
 
     expect(manfGuideCard).toBeTruthy();
-    // TEST:
-    // expect(scoreCard).toBeTruthy();
     expect(manfReleaseCard).toBeTruthy();
     expect(contCardTitle.nativeElement.innerHTML).toContain('Contractor');
   });
@@ -127,13 +123,9 @@ describe('HelpComponent', () => {
     fixture.detectChanges();
 
     const manfGuideCard = fixture.debugElement.query(By.css('#helpCardManufguide'));
-    // TEST:
-    // const scoreCard = fixture.debugElement.query(By.css('#helpCardScore'));
     const manfReleaseCard = fixture.debugElement.query(By.css('#helpCardManufrelease'));
 
     expect(manfGuideCard).toBeTruthy();
-    // TEST:
-    // expect(scoreCard).toBeTruthy();
     expect(manfReleaseCard).toBeTruthy();
   });
 
@@ -142,14 +134,10 @@ describe('HelpComponent', () => {
     fixture.detectChanges();
 
     const contGuideCard = fixture.debugElement.query(By.css('#helpCardContractorguide'));
-    // TEST:
-    // const scoreCard = fixture.debugElement.query(By.css('#helpCardScore'));
     const contReleaseCard = fixture.debugElement.query(By.css('#helpCardContractorrelease'));
     const contCardTitle = fixture.debugElement.query(By.css('#helpTitleContractorguide'));
 
     expect(contGuideCard).toBeTruthy();
-    // TEST:
-    // expect(scoreCard).toBeFalsy();
     expect(contReleaseCard).toBeFalsy();
     expect(contCardTitle.nativeElement.innerHTML).not.toContain('Contractor');
   });
