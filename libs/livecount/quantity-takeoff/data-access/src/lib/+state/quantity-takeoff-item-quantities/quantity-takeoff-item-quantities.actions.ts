@@ -7,3 +7,12 @@ export const quantityTakeoffItemHeightUpdated = createAction('[Quantity Takeoff 
 export const quantityTakeoffItemPerimeterUpdated = createAction('[Quantity Takeoff Item Quantities] Perimeter Updated', props<{ value: QuantityValue }>());
 export const quantityTakeoffItemElementSurfaceAreaUpdated = createAction('[Quantity Takeoff Item Quantities] Element Surface Area Updated', props<{ value: QuantityValue }>());
 export const clearState = createAction('[Quantity Takeoff Item Quantities] Clear State ');
+export const setActiveQuantity = createAction(
+    '[Quantity Takeoff Item Quantities] Set Active Quantity',
+    props<{ quantity: { name: string; annotationType: string } }>()
+  );
+  
+  export const resetQuantityValueByAnnotationId = createAction(
+    '[Quantity Takeoff Item Quantities] Reset Quantity Value',
+    props<{ annotationId: string }>()
+  )

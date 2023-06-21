@@ -2,7 +2,7 @@ import { environment } from '../../environments/environment';
 import { AnnotationsConfig } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 export const annotationsConfig: AnnotationsConfig = {
-  annotationsURI: '',
+  annotationsURI: environment.annotationsURI,
   measurementReportURI:'',
   get drawingCompareSettings() {
     return {

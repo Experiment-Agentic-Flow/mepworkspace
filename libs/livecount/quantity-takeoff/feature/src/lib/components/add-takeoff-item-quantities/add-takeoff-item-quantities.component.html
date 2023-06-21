@@ -18,7 +18,7 @@
                         <dx-number-box #count id="count" class="theme-input input-with-clear quantity-input"
                             mepClearButton [ngClass]="{ invalid: count.errors && (count.dirty || count.touched) }"
                             [readOnly]="false" (onValueChanged)="onCountChange($event)" formControlName="count"
-                            format="#,##0.##">
+                            format="#,##0.##" (onFocusIn)="quantityFocusIn(count)">
                         </dx-number-box>
                     </div>
                 </div>
@@ -30,7 +30,7 @@
                             <dx-number-box #width id="width" class="theme-input input-with-clear quantity-input"
                                 mepClearButton [ngClass]="{ invalid: width.errors && (width.dirty || width.touched) }"
                                 [readOnly]="false" (onValueChanged)="onWidthChange($event)" formControlName="width"
-                                format="#,##0.##">
+                                format="#,##0.##" (onFocusIn)="quantityFocusIn(width)">
                             </dx-number-box>
                         </div>
                     </div>
@@ -42,7 +42,7 @@
                                 mepClearButton
                                 [ngClass]="{ invalid: height.errors && (height.dirty || height.touched) }"
                                 [readOnly]="false" (onValueChanged)="onHeightChange($event)" formControlName="height"
-                                format="#,##0.##">
+                                format="#,##0.##" (onFocusIn)="quantityFocusIn(height)">
                             </dx-number-box>
                         </div>
                     </div>
@@ -56,7 +56,7 @@
                             mepClearButton
                             [ngClass]="{ invalid: perimeter.errors && (perimeter.dirty || perimeter.touched) }"
                             [readOnly]="false" (onValueChanged)="onPerimeterChange($event)" formControlName="perimeter"
-                            format="#,##0.##">
+                            format="#,##0.##" (onFocusIn)="quantityFocusIn(perimeter)">
                         </dx-number-box>
                     </div>
                 </div>
@@ -68,7 +68,7 @@
                             class="theme-input input-with-clear quantity-input" mepClearButton
                             [ngClass]="{ invalid: elementSurfaceArea.errors && (elementSurfaceArea.dirty || elementSurfaceArea.touched) }"
                             [readOnly]="false" (onValueChanged)="onElementSurfaceAreaChange($event)"
-                            formControlName="elementSurfaceArea" format="#,##0.##">
+                            formControlName="elementSurfaceArea" format="#,##0.##" (onFocusIn)="quantityFocusIn(elementSurfaceArea)">
                         </dx-number-box>
                     </div>
                 </div>

@@ -35,6 +35,7 @@
     "directLabourSubTotal": "Sous-total de la main-d'œuvre directe",
     "indirectLabourSubTotal": "Sous-total de la main-d'œuvre indirecte",
     "labourSubTotal": "Sous-total de la main-d'œuvre",
+    "rentalEquipmentHeader": "{{description}} ({{quantity}} {{quantityUnit}})",    
     "generalExpenseHeader": "{{description}} (quantité = {{quantity}})",
     "hrs": "hrs", 
     "rate": "coût", 

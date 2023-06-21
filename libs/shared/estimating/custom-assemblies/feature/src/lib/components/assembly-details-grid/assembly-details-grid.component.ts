@@ -29,6 +29,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   private assemblyItemViews: AssemblyItemView[] = [];
   //Initially the Data source needs to be updated to receive the items from Creator NPM
   private gridDataSourceUpdateRequired = true;
+  private currentSelection: AssemblyItemView[];
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -46,6 +47,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
         if (topazItems.length === 0) {
           return;
         }
+        this.mepGrid?.dxGrid?.instance?.selectRows(this.currentSelection, true);
         //Check if updating the data source is required
         //If no update is needed set 'gridDataSourceUpdateRequired' to 'true' in order to wait for the next action that might require update
         if (!this.gridDataSourceUpdateRequired) {
@@ -188,6 +190,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   };
 
   onSelectionChanged(e) {
+    this.currentSelection = e.selectedRowsData;
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 

@@ -28,6 +28,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import ConnectedLineTool from './connected-line';
 
 describe('ConnectedLineTool', () => {
@@ -56,6 +57,12 @@ describe('ConnectedLineTool', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    (decoration.drawLengthText as jasmine.Spy).and.callFake((text: string, options: any) =>
+      Object.assign(
+        { specialType: DecorationSpecialTypes.lengthDecoration, text: text, set: jasmine.createSpy('decoration.set') },
+        options
+      )
+    );
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
@@ -146,9 +153,6 @@ describe('ConnectedLineTool', () => {
 
     (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
-    spyOn(Decoration, 'drawLengthText').and.callFake((text: string, options: any) =>
-      Object.assign({ specialType: 'lengthDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
-    );
     spyOn(Decoration, 'drawAdderText').and.callFake((text: string, options) =>
       Object.assign({ specialType: 'adderDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
     );
@@ -485,7 +489,7 @@ describe('ConnectedLineTool', () => {
         expect((canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([event]);
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(ObjectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
-        expect(Decoration.drawLengthText).toHaveBeenCalledWith('', {
+        expect(decoration.drawLengthText).toHaveBeenCalledWith('', {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
         });
         expect(decoration.attach).toHaveBeenCalled();

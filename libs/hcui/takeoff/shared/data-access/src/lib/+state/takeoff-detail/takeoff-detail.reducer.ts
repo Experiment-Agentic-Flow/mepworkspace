@@ -38,11 +38,14 @@ export const takeoffDetailReducer = createReducer<TakeoffDetailState>(
     ...state,
     catalogNumber: action.catalogNumber,
   })),
-  
+
   on(SharedTakeoffAction.updateTakeoffItemType, (state, action) => ({
     ...state,
     itemType: action.itemType,
   })),
 
-
+  on(SharedTakeoffAction.updateTakeoffManufacturer, (state, action) => ({
+    ...state,
+    manufacturer: action.manufacturer,
+  })),
 );
