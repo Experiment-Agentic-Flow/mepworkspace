@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { FabricExtensionsLengthDecoration } from './fabric.extension.length-decoration';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
 import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
@@ -22,6 +23,7 @@ export class FabricExtensionsService {
     private fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline,
     private fabricExtensionsCircleStyled: FabricExtensionsCircleStyled,
     private fabricExtensionsLinkedView: FabricExtensionsLinkedView,
+    private fabricExtensionsLengthDecoration: FabricExtensionsLengthDecoration,
     private fabricExtensionsRect: FabricExtensionsRect
   ) {}
 
@@ -39,6 +41,7 @@ export class FabricExtensionsService {
     this.fabricExtensionsCircleStyled.initializeExtension();
     this.fabricExtensionsLinkedView.initialize();
     this.fabricExtensionsRect.initializeExtension();
+    this.fabricExtensionsLengthDecoration.initializeExtension();
   }
 }
 
@@ -69,13 +72,13 @@ declare global {
     interface IAllFilters {
       RemoveColor: {
         new (options?: {
-            /** @default 30 */
-            threshold?: number | undefined;
-            /** @default 20 */
-            distance?: number | undefined;
-        })
+          /** @default 30 */
+          threshold?: number | undefined;
+          /** @default 20 */
+          distance?: number | undefined;
+        });
       };
-      push(filter); 
+      push(filter);
       splice(start, length);
       length: number;
     }

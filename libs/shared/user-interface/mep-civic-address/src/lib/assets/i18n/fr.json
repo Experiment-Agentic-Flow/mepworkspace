@@ -25,6 +25,7 @@
     "addressLine1Length": "Address Line 1 must have less than 55 characters",
     "addressLine2Length": "Address Line 2 must have less than 55 characters",
     "cityLength": "City must have between 2 and 30 characters",
-    "postalCodeLength": "Postal Code must have between 5 and 15 characters"
+    "postalCodeLength": "Postal Code must have between 5 and 15 characters",
+    "noData": "No Data to Display"
   }
 }

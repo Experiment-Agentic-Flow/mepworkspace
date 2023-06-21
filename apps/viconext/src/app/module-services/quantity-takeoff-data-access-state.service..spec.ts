@@ -37,6 +37,6 @@ describe('QuantityTakeoffDataAccessStateService', () => {
     let result = '';
     service.selectedEstimateId$.subscribe((id) => (result = id));
 
-    expect(result).toEqual(service.mockEstimateId);
+    expect(result).toEqual('094c1af3-93f6-4f3b-9b00-e88e7e0f111a');
   });
 });
