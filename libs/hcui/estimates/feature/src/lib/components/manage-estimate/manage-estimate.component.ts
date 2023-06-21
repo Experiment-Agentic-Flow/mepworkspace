@@ -20,6 +20,8 @@ import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -39,6 +41,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   applicationId: string;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
+  featureFlags: FeatureToggleData;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -97,6 +100,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
+    this.estimateStateService.featureFlagData$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((featureFlagData) => {
+        this.featureFlags = featureFlagData;
+      });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(
@@ -186,7 +194,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAvailableIndustries() {
     this.availableIndustries = [];
     Object.values(DiscriminatorIndustry).forEach((industry) => {
-      if (this.selectedIndustries.includes(industry)) {
+      if (this.selectedIndustries.includes(industry) && 
+        !(industry == DiscriminatorIndustry.HVAC && !this.featureFlags.TruEst_HVAC) ) {
         const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
         this.availableIndustries.push({ type: industry, name: localisedIndustry });
       }

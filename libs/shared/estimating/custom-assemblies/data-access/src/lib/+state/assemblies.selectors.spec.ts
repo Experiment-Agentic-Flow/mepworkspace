@@ -6,7 +6,7 @@ import {
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssembliesPartialState, ASSEMBLIES_FEATURE_KEY, initialState } from './assemblies.reducer';
+import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -313,7 +313,7 @@ describe('Assemblies Selectors', () => {
 
   describe('getSelectedRootFolderName', () => {
     it('should get the selected root folder name based on the selected root folder', () => {
-      const expectedIndustry = "Mechanical";
+      const expectedIndustry = 'Mechanical';
       const mockSelectedFolderId = '1234';
       const mockRootFolders = [
         { id: '123', path: 'Folder1', folderName: 'Electrical' },

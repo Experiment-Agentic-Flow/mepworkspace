@@ -114,7 +114,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     spyOn(toastService, 'error');
     translocoService.translate = jasmine
       .createSpy('translate')
-      .withArgs('takeoffCustomItemsFeature.changeNotSavedMessage')
+      .withArgs('takeoffCustomItemsDataAccess.changeNotSavedMessage')
       .and.returnValue('changeNotSavedMessage');
 
     const getMockStore = (options: any) => {
