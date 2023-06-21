@@ -33,7 +33,7 @@ export class CableEuroClassComponent implements OnInit {
   toogleEuroClassInformationForm(): void {
     this.expandEuroClassInformation = !this.expandEuroClassInformation;
 
-    if(this.expandEuroClassInformation){
+    if(this.expandEuroClassInformation) {
       // If the user opens the Euro Class Information Form, then we save the initial values of the CableEuroClassification.
       this.initialCableEuroClassification = {
         euroClass: this.cableEuroClassification!.euroClass,
@@ -89,7 +89,7 @@ export class CableEuroClassComponent implements OnInit {
   //
 
   getToogleEuroClassInformationFormButtonName(cableEuroClassification: CableEuroClassification): string {
-    if(cableEuroClassification === undefined){
+    if(cableEuroClassification === undefined) {
       return "";
     }
 
@@ -97,40 +97,40 @@ export class CableEuroClassComponent implements OnInit {
       this.getAcidityOptionDisplayValue(cableEuroClassification.acidity) + this.getFlamingDropletsOptionDisplayValue(cableEuroClassification.flamingDroplets) + " ↓";
   }
 
-  getEuroClassOptionDisplayValue(euroClass: EuroClass): string{
+  getEuroClassOptionDisplayValue(euroClass: EuroClass): string {
     var foundEuroClass = this.cableEuroClassificationOptions?.euroClass.availableOptions.find(euroClassOption => euroClassOption.value === euroClass);
     
-    if(foundEuroClass === undefined || foundEuroClass.displayValue === null){
+    if(foundEuroClass === undefined || foundEuroClass.displayValue === null) {
       return "";
     }
     
     return foundEuroClass.displayValue;
   }
 
-  getSmokeProductionOptionDisplayValue(smokeProduction: SmokeProduction): string{
+  getSmokeProductionOptionDisplayValue(smokeProduction: SmokeProduction): string {
     var foundSmokeProduction = this.cableEuroClassificationOptions?.smokeProduction.availableOptions.find(smokeProductionOption => smokeProductionOption.value === smokeProduction);
     
-    if(foundSmokeProduction === undefined || foundSmokeProduction.value === SmokeProduction.Undefined || foundSmokeProduction.displayValue === null){
+    if(foundSmokeProduction === undefined || foundSmokeProduction.value === SmokeProduction.Undefined || foundSmokeProduction.displayValue === null) {
       return "";
     }
     
     return "," + foundSmokeProduction.displayValue;
   }
 
-  getAcidityOptionDisplayValue(acidity: Acidity): string{
+  getAcidityOptionDisplayValue(acidity: Acidity): string {
     var foundAcidity = this.cableEuroClassificationOptions?.acidity.availableOptions.find(acidityOption => acidityOption.value === acidity);
     
-    if(foundAcidity === undefined || foundAcidity.value === Acidity.Undefined || foundAcidity.displayValue === null){
+    if(foundAcidity === undefined || foundAcidity.value === Acidity.Undefined || foundAcidity.displayValue === null) {
       return "";
     }
     
     return "," + foundAcidity.displayValue;
   }
 
-  getFlamingDropletsOptionDisplayValue(flamingDroplets: FlamingDroplets): string{
+  getFlamingDropletsOptionDisplayValue(flamingDroplets: FlamingDroplets): string {
     var foundFlamingDroplets = this.cableEuroClassificationOptions?.flamingDroplets.availableOptions.find(flamingDropletsOption => flamingDropletsOption.value === flamingDroplets);
     
-    if(foundFlamingDroplets === undefined || foundFlamingDroplets.value === FlamingDroplets.Undefined || foundFlamingDroplets.displayValue === null){
+    if(foundFlamingDroplets === undefined || foundFlamingDroplets.value === FlamingDroplets.Undefined || foundFlamingDroplets.displayValue === null) {
       return "";
     }
     
@@ -141,23 +141,31 @@ export class CableEuroClassComponent implements OnInit {
   // Get strings region.
   //
 
-  // TODO: we might need to make this description dependent on the regulatory authority.
   get euroClassInformationFormDescription(): string {
-    //return "Select an Euro Classification for the cable that complies with BS7671:2018+A2:2022, Section 422.3.4.";
-    return "Select an Euro Classification for the cable:";
+    return "Select an Euro Classification for the cable that complies with " + this.euroClassInformationFormDescriptionRegulationPart();
   }
 
-  // TODO: we might need to make this description dependent on the regulatory authority.
+  euroClassInformationFormDescriptionRegulationPart(): string {
+    // Below is the text for UKAmd2:
+    return "BS7671:2018+A2:2022, Section 422.3.4.";
+  }
+
   get euroClassTooltipText(): string {
     return "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716."
     + "\n\nClass B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source)."
     + "\n\nClasses B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source)."
     + "\n\nClass Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2."
     
-    // TODO replace {1} with app and {0} with regulation
-    //"\n\nClass Fca = Has not been included in {1} as it is not a valid cable option under {0}";
+    + "\n\nClass Fca = Has not been included in " + this.euroClassTooltipTextApplicationPart() + " as it is not a valid cable option under " + this.euroClassTooltipTextRegulationPart();
+  }
 
-    + "\n\nClass Fca = Has not been included as it is not a valid cable option.";
+  euroClassTooltipTextApplicationPart(): string {
+    return "electricaldomain";
+  }
+
+  euroClassTooltipTextRegulationPart(): string {
+    // Below is the text for UKAmd2:
+    return "BS 7671:2018+A2:2022, Regulation 527.1.3.";
   }
 
   get smokeProductionTooltipText(): string {
