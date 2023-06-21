@@ -117,6 +117,7 @@ import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 import { AutoRenameDrawingsSelectionComponent } from 'libs/shared/estimating/auto-rename/feature/src/lib/components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -3858,13 +3859,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of([]);
       const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
-
+      const estimate: Estimate = <any>{
+        id: 'id',
+        name: 'estimateName',
+        industry: DiscriminatorIndustry.Electrical,
+      };
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimate$ = of(estimate);
 
       component.ngOnInit();
 
-      expect(loadJobStylesSpy).toHaveBeenCalledWith('estimate-id');
+      expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
     });
 
     it('should not load job styles when they are already loaded', () => {
