@@ -12,58 +12,92 @@ import { Store } from '@ngrx/store';
   encapsulation: ViewEncapsulation.None
 })
 export class CableEuroClassComponent implements OnInit {
-  constructor(private readonly store: Store<CableEntity>) {}
+  constructor(private readonly store: Store<CableEntity>) {
+    //console.log("constructor");
+    this.expandEuroClassInformation = false;
+    this.toogleEuroClassInformationFormButtonName = "";
+  }
 
-  expandEuroClassInformation: boolean = false;
+  expandEuroClassInformation: boolean;
+  toogleEuroClassInformationFormButtonName: string;
+  initialCableEuroClassification: CableEuroClassification | undefined
 
-  @Input() inputCableEuroClassification: CableEuroClassification | undefined
-  @Input() inputCableEuroClassificationOptions: CableEuroClassificationOptions | undefined
+  @Input() cableEuroClassification: CableEuroClassification | undefined
+  @Input() cableEuroClassificationOptions: CableEuroClassificationOptions | undefined
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    //console.log("ngOnInit");
+    this.toogleEuroClassInformationFormButtonName = this.getToogleEuroClassInformationFormButtonName(this.cableEuroClassification!);
+  }
 
   toogleEuroClassInformationForm(): void {
     this.expandEuroClassInformation = !this.expandEuroClassInformation;
 
-    if(!this.expandEuroClassInformation){
-      // If the user closes or cancels the Euro Class Information Form, then we get the Cable Euro Classification Options for the current Euro Class,
-      // so that the CableEuroClassification and CableEuroClassificationOptions are in sync in the state.
+    if(this.expandEuroClassInformation){
+      // If the user opens the Euro Class Information Form, then we save the intial values of the CableEuroClassification.
+      this.initialCableEuroClassification = {
+        euroClass: this.cableEuroClassification!.euroClass,
+        smokeProduction: this.cableEuroClassification!.smokeProduction,
+        acidity: this.cableEuroClassification!.acidity,
+        flamingDroplets: this.cableEuroClassification!.flamingDroplets,
+      };
+    }
+    else {
+      // If the user closes or cancels the Euro Class Information Form, then:
+      // Step 1: we get the initial values of the CableEuroClassification.
+      // Step 2: we get the Cable Euro Classification Options for the current Euro Class, so that the CableEuroClassification and CableEuroClassificationOptions are in sync in the state.
+      this.cableEuroClassification = {
+        euroClass: this.initialCableEuroClassification!.euroClass,
+        smokeProduction: this.initialCableEuroClassification!.smokeProduction,
+        acidity: this.initialCableEuroClassification!.acidity,
+        flamingDroplets: this.initialCableEuroClassification!.flamingDroplets,
+      };
+
       console.log("Called the \"getCableEuroClassificationOptions\" action");
-      this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.inputCableEuroClassification!.euroClass}));
+      this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.cableEuroClassification!.euroClass}));
     }
   }
   
   apply(): void {
     this.expandEuroClassInformation = !this.expandEuroClassInformation;
 
+    this.toogleEuroClassInformationFormButtonName = this.getToogleEuroClassInformationFormButtonName(this.cableEuroClassification!);
+
     console.log("Called the \"setPhase\" action");
-    this.store.dispatch(setCableEuroClassification({cableEuroClassification: this.inputCableEuroClassification!}));
+    this.store.dispatch(setCableEuroClassification({cableEuroClassification: this.cableEuroClassification!}));
 
     console.log("Called the \"getCableEuroClassificationOptions\" action");
-    this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.inputCableEuroClassification!.euroClass}));
+    this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.cableEuroClassification!.euroClass}));
   }
 
   onUpdateEuroClass(): void {
     console.log("Entered the \"onUpdateEuroClass\" function");
 
+    console.log("this.cableEuroClassification!.euroClass: " + this.cableEuroClassification!.euroClass);
+    // console.log("this.initialCableEuroClassification!.euroClass: " + this.initialCableEuroClassification!.euroClass);
+    // console.log("this.cableEuroClassification!.smokeProduction: " + this.cableEuroClassification!.smokeProduction);
+    // console.log("this.cableEuroClassification!.acidity: " + this.cableEuroClassification!.acidity);
+    // console.log("this.cableEuroClassification!.flamingDroplets: " + this.cableEuroClassification!.flamingDroplets);
+
     console.log("Called the \"getCableEuroClassificationOptions\" action");
-    this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.inputCableEuroClassification!.euroClass}));
+    this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.cableEuroClassification!.euroClass}));
   }
 
   //
   // Toogle Euro Class Information Form Button Name region.
   //
 
-  toogleEuroClassInformationFormButtonName(cableEuroClassification: CableEuroClassification): string {
+  getToogleEuroClassInformationFormButtonName(cableEuroClassification: CableEuroClassification): string {
     if(cableEuroClassification === undefined){
       return "";
     }
 
     return this.getEuroClassOptionDisplayValue(cableEuroClassification.euroClass) + this.getSmokeProductionOptionDisplayValue(cableEuroClassification.smokeProduction) +
-      this.getAcidityOptionDisplayValue(cableEuroClassification.acidity) + this.getFlamingDropletsOptionDisplayValue(cableEuroClassification.flamingDroplets) + " 	↓";
+      this.getAcidityOptionDisplayValue(cableEuroClassification.acidity) + this.getFlamingDropletsOptionDisplayValue(cableEuroClassification.flamingDroplets) + " ↓";
   }
 
   getEuroClassOptionDisplayValue(euroClass: EuroClass): string{
-    var foundEuroClass = this.inputCableEuroClassificationOptions?.euroClass.availableOptions.find(euroClassOption => euroClassOption.value === euroClass);
+    var foundEuroClass = this.cableEuroClassificationOptions?.euroClass.availableOptions.find(euroClassOption => euroClassOption.value === euroClass);
     
     if(foundEuroClass === undefined || foundEuroClass.displayValue === null){
       return "";
@@ -73,33 +107,33 @@ export class CableEuroClassComponent implements OnInit {
   }
 
   getSmokeProductionOptionDisplayValue(smokeProduction: SmokeProduction): string{
-    var foundSmokeProduction = this.inputCableEuroClassificationOptions?.smokeProduction.availableOptions.find(smokeProductionOption => smokeProductionOption.value === smokeProduction);
+    var foundSmokeProduction = this.cableEuroClassificationOptions?.smokeProduction.availableOptions.find(smokeProductionOption => smokeProductionOption.value === smokeProduction);
     
-    if(foundSmokeProduction === undefined || foundSmokeProduction.displayValue === null){
+    if(foundSmokeProduction === undefined || foundSmokeProduction.value === SmokeProduction.Undefined || foundSmokeProduction.displayValue === null){
       return "";
     }
     
-    return foundSmokeProduction.displayValue;
+    return "," + foundSmokeProduction.displayValue;
   }
 
   getAcidityOptionDisplayValue(acidity: Acidity): string{
-    var foundAcidity = this.inputCableEuroClassificationOptions?.acidity.availableOptions.find(acidityOption => acidityOption.value === acidity);
+    var foundAcidity = this.cableEuroClassificationOptions?.acidity.availableOptions.find(acidityOption => acidityOption.value === acidity);
     
-    if(foundAcidity === undefined || foundAcidity.displayValue === null){
+    if(foundAcidity === undefined || foundAcidity.value === Acidity.Undefined || foundAcidity.displayValue === null){
       return "";
     }
     
-    return foundAcidity.displayValue;
+    return "," + foundAcidity.displayValue;
   }
 
   getFlamingDropletsOptionDisplayValue(flamingDroplets: FlamingDroplets): string{
-    var foundFlamingDroplets = this.inputCableEuroClassificationOptions?.flamingDroplets.availableOptions.find(flamingDropletsOption => flamingDropletsOption.value === flamingDroplets);
+    var foundFlamingDroplets = this.cableEuroClassificationOptions?.flamingDroplets.availableOptions.find(flamingDropletsOption => flamingDropletsOption.value === flamingDroplets);
     
-    if(foundFlamingDroplets === undefined || foundFlamingDroplets.displayValue === null){
+    if(foundFlamingDroplets === undefined || foundFlamingDroplets.value === FlamingDroplets.Undefined || foundFlamingDroplets.displayValue === null){
       return "";
     }
     
-    return foundFlamingDroplets.displayValue;
+    return "," + foundFlamingDroplets.displayValue;
   }
 
   //
