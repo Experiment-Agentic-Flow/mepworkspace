@@ -67,5 +67,9 @@
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
     }
+  },
+  "canvas": {
+    "perimeter": "Perimeter",
+    "area": "Area"
   }
 }

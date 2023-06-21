@@ -181,8 +181,21 @@ describe('SharedTakeoffFacade', () => {
       const itemType ="itemType"
       const subject = TestBed.inject(SharedTakeoffFacade);
       subject.updateTakeoffItemType(itemType);
-
+      
       expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffItemType({itemType}));
+    });
+  });
+
+  describe('updateTakeoffManufacturer', () => {
+    it('should dispatch an action to update manufacturer', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const manufacturer ="manufacturer";
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.updateTakeoffManufacturer(manufacturer);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffManufacturer({manufacturer}));
     });
   });
 });

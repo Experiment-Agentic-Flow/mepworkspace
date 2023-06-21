@@ -5,12 +5,12 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { CreateDimensionRequest, CreateStandardRequest, Dimension, Gauge, Metal, PressureClass, Shape, Standard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, CreateStandardRequest, Dimension, Gauge, Material, Shape, Standard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
-    { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-    { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+    { 'gaugeId': 'gauge1Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+    { 'gaugeId': 'gauge2Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
   ];
 
   beforeEach(() => {
@@ -128,15 +128,15 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedStandard({ standardId }));
   });
 
-  it('should dispatch an action to load the metals', () => {
+  it('should dispatch an action to load the materials', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const shopId = 'shopId';
 
-    subject.loadMetals(shopId);
+    subject.loadMaterials(shopId);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadMetals({ shopId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadMaterials({ shopId }));
   });
 
   it('should dispatch an action to load the dimensions', () => {
@@ -179,8 +179,8 @@ describe('HvacStandardsFacade', () => {
 
     const createStandardRequest = {
       name: 'New dummy standard',
-      metalId: "Dummy metal id",
-      metalName: "Dummy metal name"
+      materialId: "Dummy material id",
+      materialName: "Dummy material name"
     } as CreateStandardRequest;
 
     subject.createStandard(createStandardRequest);
@@ -199,16 +199,16 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deleteStandard({ standardId }));
   });
 
-  it('should dispatch an action to edit the metals', () => {
+  it('should dispatch an action to edit the materials', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
-    const metalId = 'metalId';
-    const request = { name: 'Metal name' };
+    const materialId = 'materialId';
+    const request = { name: 'Material name' };
 
-    subject.editMetal(metalId, request);
+    subject.editMaterial(materialId, request);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editMaterial({ payload: { materialId, request } }));
   });
 
   it('should dispatch an action to edit the dimension', () => {
@@ -235,16 +235,16 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editStandard({ payload: { standardId, request } }));
   });
 
-  it('should return the metals', () => {
+  it('should return the materials', () => {
     const mockStore = TestBed.inject(Store);
-    const metals: Metal[] = [
-      { metalId: 'metalId1', name: 'Metal 1' },
-      { metalId: 'metalId2', name: 'Metal 2' },
+    const materials: Material[] = [
+      { materialId: 'materialId1', name: 'Material 1' },
+      { materialId: 'materialId2', name: 'Material 2' },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === hvacStandardsQuery.getMetals) {
-        return of(metals);
+      if (selector === hvacStandardsQuery.getMaterials) {
+        return of(materials);
       }
       return EMPTY;
     });
@@ -252,8 +252,8 @@ describe('HvacStandardsFacade', () => {
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
 
     const emits = [];
-    subject.metals$.subscribe((result) => emits.push(result));
-    expect(emits[0]).toEqual(metals);
+    subject.materials$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(materials);
   });
 
   it('should return the dimensions', () => {
