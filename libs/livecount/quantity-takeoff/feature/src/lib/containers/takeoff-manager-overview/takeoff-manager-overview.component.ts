@@ -20,7 +20,6 @@ import { Subject } from 'rxjs';
 export class TakeoffManagerOverviewComponent implements OnInit {
 
   newlyAddedTakeoffItem: QuantityTakeoffItem;
-  takeoffItems: DataSource;
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
@@ -35,20 +34,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.stateService.selectedEstimateId$
-      .pipe(
-        takeUntil(this.unsubscribe),
-        filter((selectedEstimateId) => selectedEstimateId != null)
-      )
-      .subscribe((selectedEstimateId) => {
-        this.filter = {
-          estimateId: selectedEstimateId,
-        };
-        const requestOptions: RequestOptions = {
-          filterOptions: this.filter,
-        };
-        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
-      });
+    
   }
 
   ngOnDestroy() {
@@ -64,7 +50,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
     this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
       this.newlyAddedTakeoffItem = newTakeoffItem;
-    this.quantityTakeoffPanelState();
+      this.quantityTakeoffPanelState();
     });
   }
 

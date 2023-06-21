@@ -21,7 +21,7 @@ import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-gr
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { QuantityTakeoffManagerFacade, QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { FilterOptions, QuantityTakeoffManagerFacade, QuantityTakeoffService, RequestOptions, StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
@@ -36,7 +36,6 @@ import { createFilterOptions } from 'libs/shared/user-interface/mep-grid/src/lib
   styleUrls: ['./takeoff-item-grid.component.scss'],
 })
 export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
-  @Input() takeoffItems: DataSource;
   @Input('newTakeoffItem') set setTakeoffItem(takeoffItem: QuantityTakeoffItem) {
     if (takeoffItem) {
       let dataSource = new DataSource({
@@ -44,6 +43,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
           key: 'id',
           data: [...this.takeoffItems?.items(), takeoffItem],
         }),
+        pageSize: 100
       });
       dataSource.load();
       this.takeoffItems = dataSource;
@@ -59,6 +59,8 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
   selectedRow: QuantityTakeoffItem;
   private unsubscribe$ = new Subject();
   private isColumnFilterActive = false;
+  filter: FilterOptions;
+  takeoffItems: DataSource;
 
   @Output() addTakeoff = new EventEmitter();
   constructor(
@@ -66,13 +68,29 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private translocoService: TranslocoService,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private stateService: StateService
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
 
   ngOnInit(): void {
-    this.setUpGridOptions();
+
+    this.stateService.selectedEstimateId$
+    .pipe(
+      takeUntil(this.unsubscribe$),
+      filter((selectedEstimateId) => selectedEstimateId != null)
+    )
+    .subscribe((selectedEstimateId) => {
+      this.filter = {
+        estimateId: selectedEstimateId,
+      };
+      const requestOptions: RequestOptions = {
+        filterOptions: this.filter,
+      };
+      this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
+      this.setUpGridOptions();
+    });
 
     this.quantityTakeoffManagerFacade.getUpdatedItemType$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
       if (itemType) {
@@ -105,6 +123,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
       )
       .subscribe(() => {
         this.setUpColumnsByRowsItemType();
+        this.refreshGrid();
       });
   }
 
@@ -139,19 +158,14 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     this.gridOptions.filterRow.visible = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.disabled = false;
-    this.gridOptions.allowColumnResizing = true;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = true;
-    this.gridOptions.wordWrapEnabled = true;
-    this.gridOptions.columnAutoWidth = true;
-    this.gridOptions.dataSource = this.takeoffItems;
+    this.gridOptions.dataSource =  this.takeoffItems;
     this.gridOptions.trimValues = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.selection.mode = 'single';
     this.gridOptions.selection.showRowSelector = true;
-    
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
       readOnlyCellLookupData: this.readOnlyCellLookupData,
@@ -210,6 +224,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
           key: 'id',
           data: [...takeoffItemsList],
         }),
+        pageSize: 100
       });
       dataSource.load();
       this.takeoffItems = dataSource;
@@ -259,23 +274,6 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
       }
     });
     return result;
-  }
-
-  private performFilterRowTranslations() {
-    this.gridOptions.filterRow.operationDescriptions = {
-      between: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..between'),
-      contains: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..contains'),
-      endsWith: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..endsWith'),
-      equal: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..equals'),
-      greaterThan: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..greaterThan'),
-      greaterThanOrEqual: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..greaterThanOrEqual'),
-      lessThan: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..lessThan'),
-      lessThanOrEqual: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..lessThanOrEqual'),
-      notContains: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..notContains'),
-      notEqual: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..notEquals'),
-      startsWith: this.translocoService.translate('quantityTakeoffFeature.takeoffManager..startsWith'),
-    };
-    console.log("performFilterRowTranslations", this.gridOptions);
   }
 
   private onContentReady = (event) => {

@@ -12,12 +12,13 @@ export class TakeoffItemGridColumnDefinition {
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
+    dataType: "string",
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.itemDescription'),
     allowEditing: true,
     allowSorting: true,
     allowFiltering: true,
     cssClass: 'item-description-class',
-    width: 200,
+    width: '30%',
     allowFixing: true,
     allowResizing: true,
     fixed: true,
@@ -37,10 +38,12 @@ export class TakeoffItemGridColumnDefinition {
 
   itemType = createColumnOptions({
     dataField: 'itemType',
+    dataType: "string",
+    //calculateCellValue: (rowData) => this.getItemTypeValue(rowData),
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.itemType'),
     allowSorting: true,
     cssClass: 'item-type-class',
-    width: 200,
+    width: '30%',
     allowFixing: true,
     allowResizing: true,
     allowFiltering: true,
@@ -66,22 +69,33 @@ export class TakeoffItemGridColumnDefinition {
   getDefaultColumnDefinitions(field: string, caption: string){
     return createColumnOptions({
       dataField: field,
+      dataType: "number",
+      calculateCellValue: (rowData) => this.getQuantitiesValue(rowData, field),
       caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.'+caption),
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
       allowFiltering: true,
-      width: 200,
+      width: '30%',
       visible: false,
-      customCellTemplate: {
-        templateName: 'cellValidationTemplate',
-        component: CellValidationComponent,
-      },
-      customEditCellTemplate: {
-        templateName: 'cellValidationEditTemplate',
-        component: CellValidationEditTemplateComponent,
-      },
+      // customCellTemplate: {
+      //   templateName: 'cellValidationTemplate',
+      //   component: CellValidationComponent,
+      // },
+      // customEditCellTemplate: {
+      //   templateName: 'cellValidationEditTemplate',
+      //   component: CellValidationEditTemplateComponent,
+      // },
     });
   }
+
+  getQuantitiesValue(rowData, field){
+    return rowData[field]?.value;
+  }
+
+  getItemTypeValue(rowData){
+    return rowData.itemType?.name;
+  }
+  
 
 }
