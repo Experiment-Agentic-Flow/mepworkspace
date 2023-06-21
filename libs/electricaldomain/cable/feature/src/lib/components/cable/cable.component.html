@@ -1,6 +1,4 @@
-<ng-container *ngIf="loaded$ | async; else spinner">
-
-    <p>cable works!</p>
+<ng-container *ngIf="isLoaded$ | async; else spinner">
 
     <mep-cable-euro-class
     [cableEuroClassification]="cable.euroClassification"
