@@ -12,7 +12,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
-import { takeUntil, withLatestFrom } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -20,7 +20,6 @@ import ActiveTool from '../+state/active-tool';
 import { StateService } from '../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
-import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection, { ObjectConnection } from './connection';
@@ -50,12 +49,6 @@ export default class Utilities implements OnDestroy {
         : null;
     });
 
-    // avoid circular dependency between utilities and decoration
-    this.decoration.buildLengthDecoration$
-      .pipe(withLatestFrom(ActiveCanvas.zoom$), takeUntil(this.unsubscribe$))
-      .subscribe(([lengthDecoration, zoom]) => {
-        this.setFontSizeForLengthDecorations([lengthDecoration], zoom);
-      });
   }
 
   ngOnDestroy(): void {
@@ -634,7 +627,7 @@ export default class Utilities implements OnDestroy {
       if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
         if (!obj.decorations) {
           const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
-          const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType });
+          const lengthTextObj = this.decoration.drawLengthText(lengthText, { groupType: obj.groupType });
           this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }
 
@@ -730,40 +723,5 @@ export default class Utilities implements OnDestroy {
     if (Array.isArray(obj.decorations)) {
       obj.decorations.forEach((obj) => this.moveToCanvas(obj, targetCanvas));
     }
-  }
-
-  calculateFontSizeBasedOnCanvasZoom(zoom: number, maxFontSize: number) {
-    let fontSize = maxFontSize / zoom;
-
-    if (fontSize > maxFontSize) {
-      return maxFontSize;
-    }
-
-    if (fontSize < 1) {
-      return 1;
-    }
-
-    return fontSize;
-  }
-
-  setFontSizeForLengthDecorations(annotations: fabric.Object[], zoom: number) {
-    if (!Array.isArray(annotations)) {
-      return;
-    }
-
-    const lengthDecorations = annotations.filter((fabricAnn: any) => {
-      return fabricAnn?.specialType === DecorationSpecialTypes.lengthDecoration;
-    });
-
-    if (lengthDecorations.length < 1) {
-      return;
-    }
-
-    const defaultLengthDecorationFontSize = 16;
-    const fontSize = this.calculateFontSizeBasedOnCanvasZoom(zoom, defaultLengthDecorationFontSize);
-
-    lengthDecorations.forEach((a: fabric.Text) => {
-      a.fontSize = fontSize;
-    });
   }
 }

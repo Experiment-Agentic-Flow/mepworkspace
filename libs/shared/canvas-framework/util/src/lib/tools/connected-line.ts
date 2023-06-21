@@ -114,7 +114,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     }
 
     if (Config.showSegmentLength) {
-      const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
+      const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
       this.decoration.attach(this.lineInProgress, lengthText, false);
     }
 
@@ -562,7 +562,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.checkedDetailScale = true;
 
         this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints);
-        const lengthText = Decoration.drawLengthText('', { groupType: this.options.groupType });
+        const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
         this.decoration.attach(this.lineInProgress, lengthText, false);
         this.lines.push(this.lineInProgress);
         this.canvas.add(this.lineInProgress);

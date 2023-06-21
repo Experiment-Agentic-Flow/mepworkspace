@@ -457,32 +457,6 @@ describe('Decoration', () => {
     });
   });
 
-  describe('drawLengthText', () => {
-    it('should emit buildLengthDecoration', () => {
-      const lengthDecoration = {
-        specialType: DecorationSpecialTypes.lengthDecoration,
-      } as any as fabric.Text;
-      const textSpy = spyOn(fabric, 'Text').and.returnValue(lengthDecoration);
-
-      const emits: fabric.Text[] = [];
-      decoration.buildLengthDecoration$.subscribe((lengthDecoration) => {
-        if (lengthDecoration) {
-          emits.push(lengthDecoration);
-        }
-      });
-
-      const options = { groupType: 'group-Type' };
-      const result = Decoration.drawLengthText('mock-text', options);
-
-      expect(result).toEqual(lengthDecoration);
-      expect(textSpy).toHaveBeenCalledOnceWith(
-        'mock-text',
-        jasmine.objectContaining({ ...options, specialType: DecorationSpecialTypes.lengthDecoration })
-      );
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toEqual(lengthDecoration);
-    });
-  });
 
   describe('updateDecorationText', () => {
     [

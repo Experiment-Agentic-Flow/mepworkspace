@@ -10,7 +10,7 @@ import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/mo
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Subject, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -20,7 +20,6 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
-import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection, { ConnectedObject } from './connection';
@@ -47,9 +46,7 @@ describe('Utilities', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    decoration = MockService(Decoration, {
-      buildLengthDecoration$: EMPTY,
-    });
+    decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
     stateService = MockService(StateService);
@@ -1347,91 +1344,6 @@ describe('Utilities', () => {
       });
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
-  });
-
-  describe('calculateFontSizeBasedOnCanvasZoom()', () => {
-    it('should return the maxFontSize parameter if zoom is too small', () => {
-      const maxFontSize = 16;
-      const result = utilities.calculateFontSizeBasedOnCanvasZoom(0.001, maxFontSize);
-
-      expect(result).toEqual(maxFontSize);
-    });
-
-    it('should return fontSize = 1 if zoom is too big', () => {
-      const result = utilities.calculateFontSizeBasedOnCanvasZoom(1000, 16);
-
-      expect(result).toEqual(1);
-    });
-
-    it('should calculate font size based on canvas zoom', () => {
-      const maxFontSize = 16;
-      const result = utilities.calculateFontSizeBasedOnCanvasZoom(10, maxFontSize);
-
-      expect(result).toEqual(1.6);
-    });
-  });
-
-  describe('setFontSizeForLengthDecorations()', () => {
-    let calculateFontSizeBasedOnCanvasZoomSpy;
-
-    beforeEach(() => {
-      calculateFontSizeBasedOnCanvasZoomSpy = spyOn(utilities, 'calculateFontSizeBasedOnCanvasZoom').and.returnValue(
-        16
-      );
-    });
-
-    it('should return if the annotations parameter is not an array', () => {
-      utilities.setFontSizeForLengthDecorations(undefined, 3);
-      expect(calculateFontSizeBasedOnCanvasZoomSpy).not.toHaveBeenCalled();
-    });
-
-    it("should return if annotations doesn't contains a length decoration", () => {
-      const annotations: fabric.Object[] = [
-        {
-          specialType: 'other',
-        } as any as fabric.Object,
-      ];
-
-      utilities.setFontSizeForLengthDecorations(annotations, 3);
-      expect(calculateFontSizeBasedOnCanvasZoomSpy).not.toHaveBeenCalled();
-    });
-
-    it('should set font size on length decorations annotations', () => {
-      const annotations: fabric.Object[] = [
-        {
-          specialType: DecorationSpecialTypes.lengthDecoration,
-        } as any as fabric.Text,
-        {
-          specialType: DecorationSpecialTypes.lengthDecoration,
-        } as any as fabric.Text,
-      ];
-
-      utilities.setFontSizeForLengthDecorations(annotations, 3);
-
-      expect(calculateFontSizeBasedOnCanvasZoomSpy).toHaveBeenCalledOnceWith(3, 16);
-
-      annotations.forEach((a: fabric.Text) => {
-        expect(a.fontSize).toEqual(16);
-      });
-    });
-
-    it('should set fontSize on length decoration when emit decoration.buildLengthDecoration$', () => {
-      const buildLengthDecorationSubject = new Subject<fabric.Text>();
-      decoration.buildLengthDecoration$ = buildLengthDecorationSubject.asObservable();
-
-      ActiveCanvas.zoom$ = of(4);
-
-      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, stateService);
-      const setFontSizeForLengthDecorationsSpy = spyOn(utilities, 'setFontSizeForLengthDecorations');
-
-      const lengthDecoration: fabric.Text = {
-        specialType: DecorationSpecialTypes.lengthDecoration,
-      } as any as fabric.Text;
-
-      buildLengthDecorationSubject.next(lengthDecoration);
-
-      expect(setFontSizeForLengthDecorationsSpy).toHaveBeenCalledOnceWith([lengthDecoration], 4);
     });
   });
 });
