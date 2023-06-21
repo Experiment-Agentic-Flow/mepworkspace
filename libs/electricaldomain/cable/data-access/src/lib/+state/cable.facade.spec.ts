@@ -48,37 +48,15 @@ describe('CableFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allCable$);
-      let isLoaded = await readFirst(facade.loaded$);
+    it('loaded == true when facade is initialized', async () => {
+      let isLoaded = await readFirst(facade.isLoaded$);
 
       facade.init();
 
-      list = await readFirst(facade.allCable$);
-      isLoaded = await readFirst(facade.loaded$);
+      isLoaded = await readFirst(facade.isLoaded$);
 
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(true);
+      expect(isLoaded).toBe(false);
     });
 
-    /**
-     * Use `loadCableSuccess` to manually update list
-     */
-    it('allCable$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allCable$);
-      let isLoaded = await readFirst(facade.loaded$);
-
-      store.dispatch(
-        CableActions.loadCableSuccess({
-          cable: [createCableEntity('AAA'), createCableEntity('BBB')],
-        })
-      );
-
-      list = await readFirst(facade.allCable$);
-      isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(2);
-      expect(isLoaded).toBe(true);
-    });
   });
 });

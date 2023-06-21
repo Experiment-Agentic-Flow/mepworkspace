@@ -25,6 +25,7 @@ export class CableFacade {
    * or more tasks in your Effects.
    */
   init() {
+    //TODO: Replace this call with some valid one. Dispatching this action is pointless at the moment since it does not have a corresponding effect.
     this.store.dispatch(CableActions.initCable());
   }
 }
