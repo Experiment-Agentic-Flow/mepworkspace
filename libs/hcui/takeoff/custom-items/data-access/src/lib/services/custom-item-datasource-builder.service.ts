@@ -69,7 +69,7 @@ export class CustomItemDataSourceBuilderService {
 
   private onErrorHandler(method: any, error: Error) {
     if (method === 'update') {
-      this.toastService.error(this.translocoService.translate('takeoffCustomItemsFeature.changeNotSavedMessage'));
+      this.toastService.error(this.translocoService.translate('takeoffCustomItemsDataAccess.changeNotSavedMessage'));
     } else {
       this.toastService.error(error.message);
     }
