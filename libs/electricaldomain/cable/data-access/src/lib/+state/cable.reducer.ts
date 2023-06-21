@@ -37,9 +37,11 @@ const reducer = createReducer(
     })),
   on(CableActions.getCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
 
-  on(CableActions.getCableEuroClassificationOptions, (state) => ({...state, loaded: false, error: null}) ),
-  on(CableActions.getCableEuroClassificationOptionsSuccess,(state, {cableEuroClassificationOptions}) =>({...state, 
-    loaded: true, 
+  // For the getCableEuroClassificationOptions action, we don't make the "loaded" memeber as false
+  // and then make it true when the action is succesfull, because this action is called inside the "cable-euro-class" component
+  // and we don't want this component to call its constructor every thime it calls the getCableEuroClassificationOptions action. 
+  on(CableActions.getCableEuroClassificationOptions, (state) => ({...state, error: null}) ),
+  on(CableActions.getCableEuroClassificationOptionsSuccess,(state, {cableEuroClassificationOptions}) =>({...state,
     cableEntity: 
       {...state.cableEntity, 
         options : 

@@ -1,6 +1,14 @@
-<p>cable works!</p>
+<ng-container *ngIf="loaded$ | async; else spinner">
 
-<mep-cable-euro-class
-[inputCableEuroClassification]="cable.euroClassification"
-[inputCableEuroClassificationOptions]="cableEuroClassificationOptions">
-</mep-cable-euro-class>
+    <mep-cable-euro-class
+    [cableEuroClassification]="cable.euroClassification"
+    [cableEuroClassificationOptions]="cableEuroClassificationOptions">
+    </mep-cable-euro-class>
+
+</ng-container>
+
+<ng-template #spinner>
+    <div id="loading" style="position: relative" class="container-fluid">
+        <mat-spinner mode="indeterminate" style="margin:auto;" ></mat-spinner>
+    </div>
+</ng-template>

@@ -1,15 +1,15 @@
-<div *ngIf="inputCableEuroClassificationOptions !== undefined && inputCableEuroClassificationOptions.euroClass !== undefined  && inputCableEuroClassificationOptions.euroClass.available">
+<div *ngIf="cableEuroClassificationOptions !== undefined && cableEuroClassificationOptions.euroClass !== undefined  && cableEuroClassificationOptions.euroClass.available">
     <label>Euro Class</label>
     &nbsp;
-    <button type="button" (click)="toogleEuroClassInformationForm()">{{toogleEuroClassInformationFormButtonName(inputCableEuroClassification!)}}</button>
+    <button type="button" (click)="toogleEuroClassInformationForm()">{{toogleEuroClassInformationFormButtonName}}</button>
     <div *ngIf="expandEuroClassInformation">
         <div class='euroClassInformation'>{{description}}</div>
         <div class='table'>
             <div class='row'>
                 <div class='col1st'>Euro Class</div>
                 <div class='col'>
-                    <select [(ngModel)]="inputCableEuroClassification!.euroClass" (change)="onUpdateEuroClass()">
-                        <option *ngFor="let item of inputCableEuroClassificationOptions.euroClass.availableOptions" [ngValue]="item.value" [selected]="item.value == inputCableEuroClassification!.euroClass">
+                    <select [(ngModel)]="cableEuroClassification!.euroClass" (change)="onUpdateEuroClass()">
+                        <option *ngFor="let item of cableEuroClassificationOptions.euroClass.availableOptions" [ngValue]="item.value" [selected]="item.value == cableEuroClassification!.euroClass">
                             {{item.displayValue}}
                         </option>
                     </select>
@@ -18,11 +18,11 @@
                 </div>
             </div>
             <!--End of row 1-->
-            <div class='row' *ngIf="inputCableEuroClassificationOptions.smokeProduction !== undefined && inputCableEuroClassificationOptions.smokeProduction.available">
+            <div class='row' *ngIf="cableEuroClassificationOptions.smokeProduction !== undefined && cableEuroClassificationOptions.smokeProduction.available">
                 <div class='col1st'>Smoke Production</div>
                 <div class='col'>
-                    <select [(ngModel)]="inputCableEuroClassification!.smokeProduction">
-                        <option *ngFor="let item of inputCableEuroClassificationOptions.smokeProduction.availableOptions" [ngValue]="item.value" [selected]="item.value == inputCableEuroClassification!.smokeProduction">
+                    <select [(ngModel)]="cableEuroClassification!.smokeProduction">
+                        <option *ngFor="let item of cableEuroClassificationOptions.smokeProduction.availableOptions" [ngValue]="item.value" [selected]="item.value == cableEuroClassification!.smokeProduction">
                             {{item.displayValue}}
                         </option>
                     </select>
@@ -31,11 +31,11 @@
                 </div>
             </div>
             <!--End of row 2-->
-            <div class='row' *ngIf="inputCableEuroClassificationOptions.acidity !== undefined && inputCableEuroClassificationOptions.acidity.available">
+            <div class='row' *ngIf="cableEuroClassificationOptions.acidity !== undefined && cableEuroClassificationOptions.acidity.available">
                 <div class='col1st'>Acidity</div>
                 <div class='col'>
-                    <select [(ngModel)]="inputCableEuroClassification!.acidity">
-                        <option *ngFor="let item of inputCableEuroClassificationOptions.acidity.availableOptions" [ngValue]="item.value" [selected]="item.value == inputCableEuroClassification!.acidity">
+                    <select [(ngModel)]="cableEuroClassification!.acidity">
+                        <option *ngFor="let item of cableEuroClassificationOptions.acidity.availableOptions" [ngValue]="item.value" [selected]="item.value == cableEuroClassification!.acidity">
                             {{item.displayValue}}
                         </option>
                     </select>
@@ -44,11 +44,11 @@
                 </div>
             </div>
             <!--End of row 3-->
-            <div class='row' *ngIf="inputCableEuroClassificationOptions.flamingDroplets !== undefined && inputCableEuroClassificationOptions.flamingDroplets.available">
+            <div class='row' *ngIf="cableEuroClassificationOptions.flamingDroplets !== undefined && cableEuroClassificationOptions.flamingDroplets.available">
                 <div class='col1st'>Flaming Droplets</div>
                 <div class='col'>
-                    <select [(ngModel)]="inputCableEuroClassification!.flamingDroplets">
-                        <option *ngFor="let item of inputCableEuroClassificationOptions.flamingDroplets.availableOptions" [ngValue]="item.value" [selected]="item.value == inputCableEuroClassification!.flamingDroplets">
+                    <select [(ngModel)]="cableEuroClassification!.flamingDroplets">
+                        <option *ngFor="let item of cableEuroClassificationOptions.flamingDroplets.availableOptions" [ngValue]="item.value" [selected]="item.value == cableEuroClassification!.flamingDroplets">
                             {{item.displayValue}}
                         </option>
                     </select>

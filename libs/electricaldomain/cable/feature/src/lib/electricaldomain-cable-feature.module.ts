@@ -5,6 +5,7 @@ import { CableComponent } from './components/cable/cable.component';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
 
@@ -22,6 +23,7 @@ export const cableRoutes: Route[] = [
     FormsModule,
     MatIconModule,
     MatTooltipModule,
+    MatProgressSpinnerModule,
   ],
   declarations: [
     CableComponent,
