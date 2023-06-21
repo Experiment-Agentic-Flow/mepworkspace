@@ -35,6 +35,7 @@
     "directLabourSubTotal": "Direct Labour Sub-Total",
     "indirectLabourSubTotal": "Indirect Labour Sub-Total",
     "labourSubTotal": "Labour Sub-Total",
+    "rentalEquipmentHeader": "{{description}} ({{quantity}} {{quantityUnit}})",    
     "generalExpenseHeader": "{{description}} (quantity = {{quantity}})",
     "hrs": "hrs",
     "rate": "rate", 
