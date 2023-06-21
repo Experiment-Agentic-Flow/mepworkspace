@@ -22,11 +22,13 @@ export class AddDrawingsComponent implements OnDestroy {
   activeFolderId$ = new BehaviorSubject<string>('');
   FILE_TYPE = FILE_TYPE;
   isDropZoneActive = false;
-  textVisible = true;
-  progressVisible = false;
-  progressValue = 0;
   selectedProject = null;
   uploadInProgress = false;
+  uploadMoreEnabled = false;
+  filesToUpload: {
+    name: string;
+    uploadInProgress: boolean;
+  }[] = [];
 
   drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -223,7 +225,7 @@ export class AddDrawingsComponent implements OnDestroy {
       )
       .subscribe((selectedFiles) => {
         const downloadAllFilesPromises = selectedFiles.map((file) => {
-          const downloadFilePromise = this.drawingsService.downloadTrimbleConnectFile(file.id).then((blob) => {
+          const downloadFilePromise = this.drawingsService.downloadConnectFile(file.id).then((blob) => {
             return { blob, fileName: file.name };
           });
           return downloadFilePromise;
@@ -253,54 +255,32 @@ export class AddDrawingsComponent implements OnDestroy {
     }
   }
 
-  uploadChunk = (file: File) => {
+  uploadDrawings = async (file: File) => {
     this.isDropZoneActive = false;
     this.uploadInProgress = true;
-    const parentId = this.selectedProject.rootId;
 
-    // this.drawingsFacade
-    //   .uploadDrawings([{ blob: file, fileName: file.name }], this.selectedEstimateId)
-    //   .then((result) => {
-    //     this.drawingsService.uploadTrimbleConnectFile(file, parentId).then((result) => {
-    //       this.uploadInProgress = false;
-    //     });
-    //   })
-    //   .catch((err) => {
-    //     console.log('');
-    //   });
+    const fileToUpload = { name: file.name, uploadInProgress: true };
+    this.filesToUpload.push(fileToUpload);
 
-    this.drawingsService
-      .uploadTrimbleConnectFile(file, parentId)
-      .then((result) => {
-        this.drawingsFacade
-          .uploadDrawings([{ blob: file, fileName: file.name, /* TODO: pass file id from Connect*/ }], this.selectedEstimateId)
-          .then((result) => {
-            this.uploadInProgress = false;
-          });
-      })
-      .catch((err) => {
-        console.log('Uh-oh!');
-      });
+    try {
+      // TODO: separate ticket: think about notifying user if upload to TC fails
+      await this.drawingsService.uploadFileToConnect(file, this.selectedProject.rootId);
+      await this.drawingsFacade.uploadDrawings(
+        [{ blob: file, fileName: file.name /* TODO: pass file id from Connect*/ }],
+        this.selectedEstimateId
+      );
+
+      this.uploadMoreEnabled = true;
+
+      fileToUpload.uploadInProgress = false;
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  onChunkUploaded(e) {
-    this.resetDxFileUploaderIfAllLoaded(e.component);
-  }
-
-  private resetDxFileUploaderIfAllLoaded(dxFileUploaderComponent: {
-    _files: { _isLoaded: boolean }[];
-    reset: () => void;
-  }) {
-    if (dxFileUploaderComponent._files.every((file) => file._isLoaded)) {
-      dxFileUploaderComponent.reset();
-    }
-  }
-
-  onProgress(e) {
-    this.progressValue = (e.bytesLoaded / e.bytesTotal) * 100;
-  }
-
-  onUploadStarted() {
-    this.progressVisible = true;
+  addMoreDrawings() {
+    this.uploadInProgress = false;
+    this.uploadMoreEnabled = false;
+    this.filesToUpload = [];
   }
 }
