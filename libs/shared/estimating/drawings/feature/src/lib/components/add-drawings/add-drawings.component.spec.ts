@@ -28,7 +28,7 @@ describe('AddDrawingsComponent', () => {
 
     drawingsService = MockService(DrawingsService, {});
     spyOnAllFunctions(drawingsService);
-    (drawingsService.downloadTrimbleConnectFile as jasmine.Spy).and.returnValue(Promise.resolve({} as Blob));
+    (drawingsService.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.resolve({} as Blob));
 
     stateService = MockService(StateService, {
       selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
@@ -615,10 +615,10 @@ describe('AddDrawingsComponent', () => {
 
       expect(selectedFileIds).toEqual(['file_Id_1', 'file_Id_2', 'file_Id_3']);
 
-      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledTimes(3);
-      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_1');
-      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_2');
-      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_3');
+      expect(drawingsService.downloadConnectFile).toHaveBeenCalledTimes(3);
+      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_1');
+      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_2');
+      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_3');
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
         [
@@ -632,7 +632,7 @@ describe('AddDrawingsComponent', () => {
     }));
 
     it('should not upload files to S3 if fails download of files from Trimble Connect', fakeAsync(() => {
-      (drawingsService.downloadTrimbleConnectFile as jasmine.Spy).and.returnValue(Promise.reject('error'));
+      (drawingsService.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.reject('error'));
 
       const filesAndFolders: FSObject[] = [
         {
@@ -691,13 +691,95 @@ describe('AddDrawingsComponent', () => {
 
       expect(selectedFileIds).toEqual(['file_Id_1', 'file_Id_2', 'file_Id_3']);
 
-      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledTimes(3);
-      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_1');
-      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_2');
-      expect(drawingsService.downloadTrimbleConnectFile).toHaveBeenCalledWith('file_Id_3');
+      expect(drawingsService.downloadConnectFile).toHaveBeenCalledTimes(3);
+      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_1');
+      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_2');
+      expect(drawingsService.downloadConnectFile).toHaveBeenCalledWith('file_Id_3');
 
       expect(drawingsFacade.uploadDrawings).not.toHaveBeenCalled();
       expect(console.log).toHaveBeenCalledOnceWith('error');
     }));
+  });
+
+  describe('file upload to Connect', () => {
+    it('should upload file to Connect and Conversion service', fakeAsync(() => {
+      // Create a mock File object
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+
+      const filesAndFolders: FSObject[] = [
+        {
+          id: 'folder_root_Id',
+          nm: 'folder_root_name',
+          pid: project_root_Id,
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'folder_Id',
+          nm: 'folder_name',
+          pid: 'folder_root_Id',
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'sub_folder_Id',
+          nm: 'sub_folder_name',
+          pid: 'folder_Id',
+          tp: FOLDER_TYPE,
+        },
+        {
+          id: 'file_Id_1',
+          nm: 'file_name_1.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
+        },
+        {
+          id: 'file_Id_2',
+          nm: 'file_name_2.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
+        },
+        {
+          id: 'file_Id_3',
+          nm: 'file_name_3.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
+        },
+      ];
+
+      (drawingsService.uploadFileToConnect as jasmine.Spy).and.returnValue(Promise.resolve());
+      stateService.filesAndFolders$ = of(filesAndFolders);
+
+      createComponent();
+
+      expect(component.uploadMoreEnabled).toBeFalse();
+
+      component.uploadDrawings(mockFile);
+
+      expect(component.isDropZoneActive).toBeFalse();
+      expect(component.uploadInProgress).toBeTrue();
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: true }]);
+
+      flush();
+
+      expect(drawingsService.uploadFileToConnect).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf' }],
+        'selected_estimate_Id'
+      );
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false }]);
+      expect(component.uploadMoreEnabled).toBeTrue();
+    }));
+
+    it('should reset upload options on AddMoreDrawings()', () => {
+      createComponent();
+
+      component.addMoreDrawings();
+
+      expect(component.uploadInProgress).toBeFalse();
+      expect(component.uploadMoreEnabled).toBeFalse();
+      expect(component.filesToUpload).toEqual([]);
+    });
   });
 });

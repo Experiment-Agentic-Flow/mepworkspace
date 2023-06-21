@@ -3,7 +3,8 @@
 #addDrawingsAndUploadContainer {
   height: 100%;
 
-  #addDrawingsDescription {
+  #addDrawingsDescription,
+  #uploadDrawingsDescription {
     font-size: $font-size-14;
     margin: 18px 0px;
   }
@@ -84,8 +85,10 @@
   }
 
   #uploadContainer {
+    height: 390px;
+
     #dropzone-external {
-      height: 300px;
+      height: 390px;
       background-color: rgba(183, 183, 183, 0.1);
       border-width: 2px;
       border-style: dashed;
@@ -100,10 +103,6 @@
       border-style: solid;
     }
 
-    .upload-instructions {
-      font-size: 16px;
-    }
-
     .widget-container {
       span {
         font-size: 22px;
@@ -112,11 +111,9 @@
       }
     }
 
-    #dropzone-image {
-      max-width: 100%;
-      max-height: 100%;
-      background-image: url('/assets/estimation/images/cloud-upload.svg');
-      background-size: cover;
+    .uploadIcon {
+      height: 40px;
+      opacity: 0.6;
     }
 
     #dropzone-text {
@@ -130,6 +127,28 @@
       }
     }
 
+    .upload-status {
+      max-height: 100%;
+      overflow-y: auto;
+      font-size: 14px;
+
+      .file-to-upload {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 25px;
+
+        .uploadInProgressSpinner {
+          height: 25px;
+        }
+
+        .uploadCompletedIcon {
+          font-size: 25px;
+          color: $col_green;
+        }
+      }
+    }
+
     #upload-progress {
       display: flex;
       margin-top: 10px;
@@ -140,6 +159,10 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
+    }
+
+    #dropzone-text {
+      margin-bottom: 30px;
     }
   }
 }
