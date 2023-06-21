@@ -39,6 +39,7 @@ export class PricingResultsGridConfig {
     let element: any;
     let columnName = e.column.dataField;
     let cssClass = e.column.cssClass;
+     let caption = e.column.caption;
 
     switch (columnName) {
       case 'acceptedPrice':
@@ -55,16 +56,24 @@ export class PricingResultsGridConfig {
     switch(cssClass) {
       case 'distributorColumn read-only-cell':
         element = e.cellElement.querySelector('div.dx-datagrid-summary-item.overall-total');
-          this.setColumnId(element, `distributor`);
+        this.setColumnId(element, this.toCamelCase(caption));
         break;
     }
   }
 
-  setColumnId(element: any, columnName: any) {
-    if (element)  {
-      element.id = 'total' + columnName.charAt(0).toUpperCase() + columnName.slice(1);
+   setColumnId(element: any, columnName: any) {
+      if(element) {
+        element.id = columnName;
+      }
     }
-  }
+
+   toCamelCase(str: string) {
+     const words = str.split(/[\s\-]+/);
+     const capitalizedWords = words.map((word: string, index: number) =>  {
+       return index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+     });
+      return capitalizedWords.join("");
+   }
 
   private addDistributorsColumns(distributorsList: Distributor[], distributorColumnStartIndex: number, isDistributorStockVisible: boolean) {
     distributorsList.sort((a, b) => a.name.localeCompare(b.name));
