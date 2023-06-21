@@ -4,7 +4,7 @@ import {
   AnnotationBaseFilter,
   AnnotationFilterState,
   AnnotationGroup,
-  AnnotationUser,
+  AnnotationGroupUser,
   DEFAULT_LAYER,
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -121,7 +121,7 @@ export class AnnotationFiltersService {
 
   updateAnnotationFilterCategories(annotationGroups: AnnotationGroup[], layers: LayerNode[], reset: boolean) {
     if (annotationGroups) {
-      const foundUsers: AnnotationUser[] = [];
+      const foundUsers: AnnotationGroupUser[] = [];
       const foundLayers: LayerNode[] = [];
       const newStateUsers: AnnotationBaseFilter[] = [];
       const newStateLayers: AnnotationBaseFilter[] = [];

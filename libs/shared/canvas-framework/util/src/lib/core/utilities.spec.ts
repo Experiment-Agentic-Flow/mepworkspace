@@ -20,6 +20,7 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection, { ConnectedObject } from './connection';
@@ -137,6 +138,37 @@ describe('Utilities', () => {
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
 
         expect(annotationsByGroup).toEqual([connectedLine]);
+      });
+
+      describe('updateSelectedObjectDecorations()', () => {
+        it('should set font size on line length special decoration when display it', () => {
+          const annotation = AnnotationsHelper.generateAnnotationObjects.lines(1, {
+            groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+            counted: true,
+          })[0];
+          const annotations = [annotation];
+          const getObjectGroupSpy = spyOn(Selector, 'getObjectGroup').and.callFake(() => annotations);
+          const setFontSizeForLengthDecorationsSpy = spyOn(utilities, 'setFontSizeForLengthDecorations');
+
+          ActiveCanvas.zoom$ = of(2);
+
+          utilities.selectObjectsByGroup('group-Id');
+
+          expect(getObjectGroupSpy).toHaveBeenCalledOnceWith('group-id');
+          expect(decoration.attach).toHaveBeenCalledOnceWith(
+            annotation,
+            jasmine.objectContaining({
+              text: annotation.length + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+              groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+              fontSize: 16,
+            }),
+            false
+          );
+
+          expect(annotation.decorations).toBeTruthy();
+          expect(setFontSizeForLengthDecorationsSpy).toHaveBeenCalledOnceWith(annotation.decorations, 2);
+          expect(annotation.decorations[0].fontSize).toEqual(16);
+        });
       });
     });
 
@@ -1344,6 +1376,73 @@ describe('Utilities', () => {
       });
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('calculateFontSizeBasedOnCanvasZoom()', () => {
+    it('should return the maxFontSize parameter if zoom is too small', () => {
+      const maxFontSize = 16;
+      const result = utilities.calculateFontSizeBasedOnCanvasZoom(0.001, maxFontSize);
+
+      expect(result).toEqual(maxFontSize);
+    });
+
+    it('should return fontSize = 1 if zoom is too big', () => {
+      const result = utilities.calculateFontSizeBasedOnCanvasZoom(1000, 16);
+
+      expect(result).toEqual(1);
+    });
+
+    it('should calculate font size based on canvas zoom', () => {
+      const maxFontSize = 16;
+      const result = utilities.calculateFontSizeBasedOnCanvasZoom(10, maxFontSize);
+
+      expect(result).toEqual(1.6);
+    });
+  });
+
+  describe('setFontSizeForLengthDecorations()', () => {
+    let calculateFontSizeBasedOnCanvasZoomSpy;
+
+    beforeEach(() => {
+      calculateFontSizeBasedOnCanvasZoomSpy = spyOn(utilities, 'calculateFontSizeBasedOnCanvasZoom').and.returnValue(
+        16
+      );
+    });
+
+    it('should return if the annotations parameter is not an array', () => {
+      utilities.setFontSizeForLengthDecorations(undefined, 3);
+      expect(calculateFontSizeBasedOnCanvasZoomSpy).not.toHaveBeenCalled();
+    });
+
+    it("should return if annotations doesn't contains a length decoration", () => {
+      const annotations: fabric.Object[] = [
+        {
+          specialType: 'other',
+        } as any as fabric.Object,
+      ];
+
+      utilities.setFontSizeForLengthDecorations(annotations, 3);
+      expect(calculateFontSizeBasedOnCanvasZoomSpy).not.toHaveBeenCalled();
+    });
+
+    it('should set font size on length decorations annotations', () => {
+      const annotations: fabric.Object[] = [
+        {
+          specialType: DecorationSpecialTypes.lengthDecoration,
+        } as any as fabric.Text,
+        {
+          specialType: DecorationSpecialTypes.lengthDecoration,
+        } as any as fabric.Text,
+      ];
+
+      utilities.setFontSizeForLengthDecorations(annotations, 3);
+
+      expect(calculateFontSizeBasedOnCanvasZoomSpy).toHaveBeenCalledOnceWith(3, 16);
+
+      annotations.forEach((a: fabric.Text) => {
+        expect(a.fontSize).toEqual(16);
+      });
     });
   });
 });

@@ -10,7 +10,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
 
 //To stop warnings in the console when running tests
@@ -25,7 +25,7 @@ describe('TakeoffMeasureComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
-      takeoffMeasure$: of(),
+      takeoffMeasure$: EMPTY,
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isTakeoffMeasureTypeReadOnly$: of(false),

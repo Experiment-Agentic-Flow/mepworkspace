@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   DrawingsFacade,
   GetDrawingsWithAnnotations,
@@ -21,7 +22,8 @@ import { MockService } from 'ng-mocks';
 import { from, NEVER, Observable, of } from 'rxjs';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;
@@ -34,6 +36,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationsSaved$: NEVER,
       annotationsDeleted$: NEVER,
+      annotationGroups$: NEVER,
     });
 
     drawingsFacade = MockService(DrawingsFacade, {
@@ -68,13 +71,14 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
   describe('migrateCompanyStyles$', () => {
     it('should dispatch an action to migrate company styles when no job styles are present', () => {
-      actions = hot('-a-|', { a: StyleActions.loadJobStylesSuccess({ payload: [] }) });
+      const JOB_ID = 'job-id';
+      actions = hot('-a-|', { a: StyleActions.loadJobStylesSuccess({ payload: [], jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
 
       expect(effects.migrateCompanyStyles$).toBeObservable(
         hot('-a-|', {
-          a: SharedGraphicalTakeoffActions.migrateCompanyStyles(),
+          a: SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }),
         })
       );
     });
@@ -82,10 +86,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
   describe('copyCompanyStylesToJob$', () => {
     it('should dispatch an action to copy company styles to job when styles migration started', () => {
+      const JOB_ID = 'job-id';
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{ id: 'job-id', industry: IndustryType.Electrical });
+      estimatesFacade.selectedEstimate$ = of(<any>{ id: JOB_ID, industry: IndustryType.Electrical });
 
-      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.migrateCompanyStyles() });
+      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
 
@@ -186,6 +191,9 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
     describe('updateDrawingHasAnnotationsOnAnnotationsSaved', () => {
       it('should dispatch SetDrawingHasAnnotations when annotations are saved on a specific drawing', () => {
+        annotationsFacade.annotationGroups$ = of([
+          { annotations: [{ visible: true } as Annotation] } as AnnotationGroup,
+        ]);
         annotationsFacade.annotationsSaved$ = from([
           null,
           {
@@ -202,7 +210,28 @@ describe('SharedGraphicalTakeoffEffects', () => {
         expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasAnnotations('test-drawingId'));
       });
 
+      it('should not dispatch SetDrawingHasAnnotations when annotations saved are not visible', () => {
+        annotationsFacade.annotationGroups$ = of([
+          { annotations: [{ visible: false } as Annotation] } as AnnotationGroup,
+        ]);
+        annotationsFacade.annotationsSaved$ = from([
+          null,
+          {
+            annotationGroupIds: ['test-groupId'],
+            drawingId: 'test-drawingId',
+            replacedAnnotationGroups: [],
+            correlationId: 'test-correlationId',
+          },
+        ]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).not.toHaveBeenCalled();
+      });
+
       it('should dispatch GetDrawingsWithAnnotations when annotations are saved, but drawing is not known', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsSaved$ = from([
           null,
           {
@@ -225,6 +254,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
       });
 
       it('should not dispatch anything when annotations are saved, but drawing is not known and there are no drawings', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsSaved$ = from([
           null,
           {
@@ -245,11 +275,29 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
     describe('updateDrawingHasAnnotationsOnAnnotationsDeleted', () => {
       it('should dispatch SetDrawingHasNoAnnotations when annotations are deleted on a specific drawing and it is emptied', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
           {
             drawingId: 'test-drawingId',
-            drawingEmptied: true,
+            correlationId: 'test-correlationId',
+          },
+        ]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasNoAnnotations('test-drawingId'));
+      });
+
+      it('should dispatch SetDrawingHasNoAnnotations when remaining annotations are not visible', () => {
+        annotationsFacade.annotationGroups$ = of([
+          { annotations: [{ visible: false } as Annotation] } as AnnotationGroup,
+        ]);
+        annotationsFacade.annotationsDeleted$ = from([
+          null,
+          {
+            drawingId: 'test-drawingId',
             correlationId: 'test-correlationId',
           },
         ]);
@@ -261,11 +309,13 @@ describe('SharedGraphicalTakeoffEffects', () => {
       });
 
       it('should not dispatch anything if annotations are deleted on a specific drawing, but drawing is not emptied', () => {
+        annotationsFacade.annotationGroups$ = of([
+          { annotations: [{ visible: true } as Annotation] } as AnnotationGroup,
+        ]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
           {
             drawingId: 'test-drawingId',
-            drawingEmptied: false,
             correlationId: 'test-correlationId',
           },
         ]);
@@ -277,11 +327,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
       });
 
       it('should dispatch GetDrawingsWithAnnotations when annotations are deleted, but drawing is not known', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
           {
             drawingId: undefined,
-            drawingEmptied: false,
             correlationId: 'test-correlationId',
           },
         ]);
@@ -298,11 +348,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
       });
 
       it('should not dispatch anything when annotations are deleted, but drawing is not known and there are no drawings', () => {
+        annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
           {
             drawingId: undefined,
-            drawingEmptied: false,
             correlationId: 'test-correlationId',
           },
         ]);

@@ -5,7 +5,18 @@
     <img src="/assets/estimation/images/question-tooltip.svg" title="{{ tooltip }}" />
   </div>
   <div class="selection-content">
-    <img src="/assets/estimation/images/auto-rename-selection-box.svg" class="selection-box" />
+    <div [ngClass]="{ 'image-container-green-border': isSnapshotImageSelected }" (click)="onSelectSnapshotBoxArea()">
+      <img
+        [src]="activePreviewImage"
+        class="image-content"
+        [ngClass]="{ 'image-content-clickable': !isSnapshotAreaSelected }"
+      />
+      <img
+        *ngIf="isSnapshotImageSelected"
+        src="/assets/estimation/images/auto-rename-selection-box-green-circle-check.svg"
+        class="green-circle-check"
+      />
+    </div>
     <div class="edit-container">
       <button class="theme-button-outline" disabled="true">{{ t('edit') }}</button>
     </div>

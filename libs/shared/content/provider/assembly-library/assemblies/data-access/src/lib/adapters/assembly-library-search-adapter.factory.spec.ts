@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-adapter.factory';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
@@ -51,6 +51,8 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     const rootFolderPath = 'Electrical';
     const adapter = subject.createAdapter(rootFolderPath, true);
 
-    expect(adapter).toEqual(new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath, true));
+    expect(adapter).toEqual(
+      new AssemblyLibrarySearchAdapter(searchService, toastService, translocoService, rootFolderPath, true)
+    );
   });
 });

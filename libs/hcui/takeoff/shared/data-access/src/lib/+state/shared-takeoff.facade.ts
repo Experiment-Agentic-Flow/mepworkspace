@@ -63,8 +63,16 @@ export class SharedTakeoffFacade {
   updateTakeoffDescription(description: string) {
     this.store.dispatch(SharedTakeoffAction.updateTakeoffDescription({ description }));
   }
-  
+
   updateTakeoffCatalogNumber(catalogNumber: string) {
     this.store.dispatch(SharedTakeoffAction.updateTakeoffCatalogNumber({ catalogNumber }));
+  }
+
+  updateTakeoffItemType(itemType: string) {
+    this.store.dispatch(SharedTakeoffAction.updateTakeoffItemType({ itemType }));
+  }
+
+  updateTakeoffManufacturer(manufacturer: string) {
+    this.store.dispatch(SharedTakeoffAction.updateTakeoffManufacturer({ manufacturer }));
   }
 }

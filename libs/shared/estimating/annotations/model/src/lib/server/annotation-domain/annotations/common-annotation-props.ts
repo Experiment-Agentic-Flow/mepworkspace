@@ -1,0 +1,132 @@
+import { AnnotationType } from '../enums/annotation-type';
+
+export type CommonAnnotationProps = {
+  id: string;
+  groupId: string;
+  drawingId: string;
+  styleId: string;
+  layerId: string;
+  /** position on the X axis */
+  left: number;
+  /** position on the Y axis */
+  top: number;
+  originX: string;
+  originY: string;
+  width?: number;
+  height?: number;
+  angle?: number;
+  /** stroke color */
+  baseStroke?: string;
+  strokeWidth?: number;
+  opacity: number;
+  /** @remarks All annotations support lock (and unlock) as described in HON-20144. */
+  locked: boolean;
+  /**
+   * `false` if the annotation was soft deleted, `true` otherwise
+   * @remark This should always be the opposite of `hidden`. One of the properties is redundant.
+   */
+  visible: boolean;
+  /**
+   * `true` if the annotation was soft deleted, `false` otherwise
+   * @remark This should always be the opposite of `visible`. One of the properties is redundant.
+   */
+  hidden: boolean;
+  /** @remark `undefined` also means it is is not isometric */
+  isIsometric?: boolean;
+};
+
+export type CommonCircleAnnotationProps = CommonAnnotationProps & {
+  type: AnnotationType.circle;
+  radius: number;
+  baseFill: string;
+  baseVertexStroke: string;
+};
+
+export type CommonLineAnnotationProps = CommonAnnotationProps & {
+  type: AnnotationType.line;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  length: number;
+};
+
+export type CommonPolygonAnnotationProps = CommonAnnotationProps & {
+  type: AnnotationType.polygon;
+  /** scaled perimeter */
+  area: number;
+  /** scaled perimeter */
+  length: number;
+  /** unscaled perimeter in pixels */
+  rawLength: number;
+};
+
+export type CommonTakeoffAnnotationProps = CommonAnnotationProps & {
+  takeoffId?: string;
+};
+
+export type CommonCountableAnnotationProps = CommonAnnotationProps & {
+  counted?: boolean;
+};
+
+export type CommonConnectedAnnotationProps = CommonAnnotationProps & { connectionIds?: ObjectConnectionIds[] };
+
+export interface ObjectConnectionIds {
+  attach: 'start' | 'end';
+  lineId: string;
+  mirrorObjId?: string;
+}
+
+export type CommonWorkspaceAnnotationProps = CommonAnnotationProps & {
+  label: string;
+  detailScale: WorkspaceDetailScale;
+};
+
+export type WorkspaceDetailScale = {
+  id: string;
+  name: string;
+  screenLength: number;
+  screenUoM: WorkspaceDetailScaleUnitOfMeasure;
+  drawingId: string;
+  drawingLength: number;
+  drawingUoM: WorkspaceDetailScaleUnitOfMeasure;
+  order: number;
+  scaleType: number; // TODO: enum for scale type
+};
+
+export type WorkspaceDetailScaleUnitOfMeasure = {
+  id: string;
+  name: string;
+  abbreviation: string;
+  isMetric: boolean;
+};
+
+/**
+ * In a multi-page (multi-drawing) run, a continuation point is the start and
+ * end point that links to the rest of the run on another page (drawing).
+ */
+export type CommonContinuationPointProps = CommonAnnotationProps & {
+  multiDrawingLink?: MultiDrawingLink;
+};
+
+export type MultiDrawingLink = {
+  linkRevisionId: string;
+  linkDrawingName: string;
+  linkPointId: string;
+  linkGroupId: string;
+  thisRevisionId: string;
+  thisDrawingName: string;
+  allCounts: DrawingCount[];
+};
+
+export type DrawingCount = {
+  revisionId: string;
+  linkPointId: string;
+  groupId: string;
+  drawingName: string;
+  length: number;
+  count: number;
+  segment: number;
+};
+
+export const PENDING_MULTI_DRAWING_LINK_ID = 'PENDING';

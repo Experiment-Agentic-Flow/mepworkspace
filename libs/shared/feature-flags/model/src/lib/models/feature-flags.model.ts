@@ -58,7 +58,6 @@ export interface IFeatureToggle {
   TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
-  TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
@@ -137,7 +136,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
-  TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
@@ -149,6 +147,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
+  LiveCount_Models:boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -217,7 +216,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RefactorTakeoff: false,
   TruEst_DEV_RefactorAssemblyTakeoff: false,
   LC_TrimbleConnectProjects: false,
-  TruEst_LC_DEV_DiffLevelsStyles: false,
   TruEst_DEV_Assemblies_UK: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
@@ -229,4 +227,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ImproveFinalPricing: false,
   TruEst_OverlaySettings: false,
   TruEst_DEV_WorkbenchDrilldowns: false,
+  LiveCount_Models:false
 };
