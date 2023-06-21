@@ -34,17 +34,21 @@ export class BomWorksheet {
     });
     worksheet.getColumn('A').width = columnWidth + additionalWidth;
 
+    const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
+    worksheet.getColumn('B').values = sizeValues;
+    worksheet.getColumn('B').width = bomData.size.translatedHeader.length + additionalWidth;
+
     const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
-    worksheet.getColumn('B').values = quantityValues;
-    worksheet.getColumn('B').width = bomData.quantity.translatedHeader.length + additionalWidth;
+    worksheet.getColumn('C').values = quantityValues;
+    worksheet.getColumn('C').width = bomData.quantity.translatedHeader.length + additionalWidth;
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
-    const totalPriceColumnIndex = 'C';
+    const totalPriceColumnIndex = 'D';
     worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
     worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length + additionalWidth;
 
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalFactoredLabor.values];
-    const totalLaborColumnIndex = 'D';
+    const totalLaborColumnIndex = 'E';
     worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
     worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length + additionalWidth;
 
