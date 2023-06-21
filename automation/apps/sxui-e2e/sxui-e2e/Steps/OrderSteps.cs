@@ -62,6 +62,15 @@ namespace sxui_e2e.Steps
       //_orderHelper.DeleteAllOrders();
     }
 
+    [Then(@"the BOM Detail page is valid")]
+    public void ThenTheBOMDetailPageIsValid()
+    {
+      Assert.Equal(_orderFieldsData.ManualSupplierName, _bomdetailPage.ReturnSupplierName());
+      Assert.Equal(_pricingData.PricingResultsAcceptedPriceWithDollarSign, _bomdetailPage.ReturnSupplierPrice());
+
+      //_orderHelper.DeleteAllOrders();
+    }
+
     [Then(@"the digital order is submitted")]
     public void ThenTheDigitalOrderIsSubmitted()
     {
@@ -147,6 +156,8 @@ namespace sxui_e2e.Steps
       Assert.Equal(_pricingData.PricingResultsQuantityColumnHeader, _pricingResultsPage.ReturnQuantityColumnHeader());
       Assert.Equal(_pricingData.PricingResultsAcceptedPriceColumnHeader, _pricingResultsPage.ReturnAcceptedPriceColumnHeader());
       Assert.Equal(_pricingData.PricingResultsBudgetColumnHeader, _pricingResultsPage.ReturnBudgetColumnHeader());
+      Assert.Equal(_pricingData.PricingResultsTotalBudget, _pricingResultsPage.ReturnTotalBudget());
+      Assert.Equal(_pricingData.PricingResultsTotalAcceptedPrice, _pricingResultsPage.ReturnTotalAcceptedPrice());
 
       //_orderHelper.DeleteAllOrders();
     }
@@ -164,6 +175,15 @@ namespace sxui_e2e.Steps
       _orderHelper.CreateBOM();
       _orderHelper.PickSuppliers("manual");
       _orderHelper.SelectLowestPrice();
+    }
+
+    [When(@"price selections are applied")]
+    public void WhenPriceSelectionsAreApplied()
+    {
+      _orderHelper.CreateBOM();
+      _orderHelper.PickSuppliers("manual");
+      _orderHelper.SelectLowestPrice();
+      _orderHelper.ApplyPriceSelections();
     }
 
     [When(@"the item quantity is negative")]
