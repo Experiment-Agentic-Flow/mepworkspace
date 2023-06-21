@@ -45,16 +45,18 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
     }
 
     this.gridOptions.dataSource = distributors;
+    this.isBusy = false;
   }
 
   async loadDistributorsByPage(pageNumber = 1): Promise<{distributors: MyDistributor[], totalPages: number}> {
     return new Promise((resolve) => {
+      this.isBusy = true;
       this.distributorManagementFacade.loadMyDistributors(pageNumber);
 
       combineLatest([this.distributorManagementFacade.myDistributors$, this.distributorManagementFacade.approvedDistributors$])
         .pipe(takeUntil(this.unsubscribe))
         .subscribe(([response, approvedDistributors]) => {
-          if(response && approvedDistributors) {
+          if (response && approvedDistributors) {
             resolve({ distributors: approvedDistributors, totalPages: response.totalPages });
             this.isBusy = false;
           }
