@@ -43,7 +43,7 @@ import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -277,7 +277,10 @@ export class CanvasManager {
       }
 
       if (object.type === 'line' && object.groupType === 'dimensionLine') {
-        var lengthText = Decoration.drawLengthText(object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
+        var lengthText = _this.decoration.drawLengthText(
+          object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          null
+        );
         _this.decoration.attach(object, lengthText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
@@ -461,12 +464,6 @@ export class CanvasManager {
     this.canvasBackgroundManager.afterImageLoadedCallback$ = this.backgroundFilterFunc$;
 
     this.activeCanvasService.setInitializedCanvasManager();
-
-    ActiveCanvas.zoom$.pipe(takeUntil(this.unsubscribe$), debounceTime(200)).subscribe((zoom: number) => {
-      this.utilities.setFontSizeForLengthDecorations(ActiveCanvas.canvas.getObjects(), zoom);
-
-      ActiveCanvas.canvas.requestRenderAll();
-    });
 
     return true;
   }
