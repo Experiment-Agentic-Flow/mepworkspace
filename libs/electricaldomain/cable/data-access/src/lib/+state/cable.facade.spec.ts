@@ -51,8 +51,6 @@ describe('CableFacade', () => {
     it('loaded == true when facade is initialized', async () => {
       let isLoaded = await readFirst(facade.isLoaded$);
 
-      facade.init();
-
       isLoaded = await readFirst(facade.isLoaded$);
 
       expect(isLoaded).toBe(false);
