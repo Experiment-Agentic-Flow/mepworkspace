@@ -3,7 +3,7 @@
     &nbsp;
     <button type="button" (click)="toogleEuroClassInformationForm()">{{toogleEuroClassInformationFormButtonName}}</button>
     <div *ngIf="expandEuroClassInformation">
-        <div class='euroClassInformation'>{{description}}</div>
+        <div class='euroClassInformation'>{{euroClassInformationFormDescription}}</div>
         <div class='table'>
             <div class='row'>
                 <div class='col1st'>Euro Class</div>
@@ -65,6 +65,7 @@
                 </div>
             </div>
             <!--End of row 5-->
+        </div>
     </div>
 </div>
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">

@@ -20,10 +20,10 @@ export class CableEuroClassComponent implements OnInit {
 
   expandEuroClassInformation: boolean;
   toogleEuroClassInformationFormButtonName: string;
-  initialCableEuroClassification: CableEuroClassification | undefined
+  initialCableEuroClassification: CableEuroClassification | undefined;
 
-  @Input() cableEuroClassification: CableEuroClassification | undefined
-  @Input() cableEuroClassificationOptions: CableEuroClassificationOptions | undefined
+  @Input() cableEuroClassification: CableEuroClassification | undefined;
+  @Input() cableEuroClassificationOptions: CableEuroClassificationOptions | undefined;
 
   ngOnInit(): void {
     //console.log("ngOnInit");
@@ -34,7 +34,7 @@ export class CableEuroClassComponent implements OnInit {
     this.expandEuroClassInformation = !this.expandEuroClassInformation;
 
     if(this.expandEuroClassInformation){
-      // If the user opens the Euro Class Information Form, then we save the intial values of the CableEuroClassification.
+      // If the user opens the Euro Class Information Form, then we save the initial values of the CableEuroClassification.
       this.initialCableEuroClassification = {
         euroClass: this.cableEuroClassification!.euroClass,
         smokeProduction: this.cableEuroClassification!.smokeProduction,
@@ -44,8 +44,8 @@ export class CableEuroClassComponent implements OnInit {
     }
     else {
       // If the user closes or cancels the Euro Class Information Form, then:
+
       // Step 1: we get the initial values of the CableEuroClassification.
-      // Step 2: we get the Cable Euro Classification Options for the current Euro Class, so that the CableEuroClassification and CableEuroClassificationOptions are in sync in the state.
       this.cableEuroClassification = {
         euroClass: this.initialCableEuroClassification!.euroClass,
         smokeProduction: this.initialCableEuroClassification!.smokeProduction,
@@ -53,6 +53,7 @@ export class CableEuroClassComponent implements OnInit {
         flamingDroplets: this.initialCableEuroClassification!.flamingDroplets,
       };
 
+      // Step 2: we get the Cable Euro Classification Options for the current Euro Class, so that the CableEuroClassification and CableEuroClassificationOptions are in sync in the state.
       console.log("Called the \"getCableEuroClassificationOptions\" action");
       this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.cableEuroClassification!.euroClass}));
     }
@@ -141,7 +142,7 @@ export class CableEuroClassComponent implements OnInit {
   //
 
   // TODO: we might need to make this description dependent on the regulatory authority.
-  get description(): string {
+  get euroClassInformationFormDescription(): string {
     //return "Select an Euro Classification for the cable that complies with BS7671:2018+A2:2022, Section 422.3.4.";
     return "Select an Euro Classification for the cable:";
   }
@@ -150,13 +151,13 @@ export class CableEuroClassComponent implements OnInit {
   get euroClassTooltipText(): string {
     return "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716."
     + "\n\nClass B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source)."
-    + "\n\nClasses B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance  with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source)."
+    + "\n\nClasses B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source)."
     + "\n\nClass Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2."
     
     // TODO replace {1} with app and {0} with regulation
-    //"\n\nClass Fca =	Has not been included in {1} as it is not a valid cable option under {0}";
+    //"\n\nClass Fca = Has not been included in {1} as it is not a valid cable option under {0}";
 
-    + "\n\nClass Fca =	Has not been included as it is not a valid cable option.";
+    + "\n\nClass Fca = Has not been included as it is not a valid cable option.";
   }
 
   get smokeProductionTooltipText(): string {

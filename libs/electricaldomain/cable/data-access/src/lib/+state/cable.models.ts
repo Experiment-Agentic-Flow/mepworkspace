@@ -11,23 +11,22 @@ export interface CableEntity {
   options?: CableOptions | null;
 }
 
-export interface ViewCable{
+export interface ViewCable {
   euroClassification?: CableEuroClassification;
 }
 
-export interface CableOptions{
+export interface CableOptions {
   euroClassification: CableEuroClassificationOptions;
 }
 
-export interface CableEuroClassification{
+export interface CableEuroClassification {
   euroClass: EuroClass;
   smokeProduction: SmokeProduction;
   acidity: Acidity;
   flamingDroplets: FlamingDroplets;
 }
 
-export enum EuroClass
-{
+export enum EuroClass {
   Undefined,
   ClassAca,
   ClassB1ca,
@@ -37,8 +36,7 @@ export enum EuroClass
   ClassEca
 }
 
-export enum SmokeProduction
-{
+export enum SmokeProduction {
   Undefined,
   S1,
   S1a,
@@ -47,23 +45,21 @@ export enum SmokeProduction
   S3
 }
 
-export enum Acidity
-{
+export enum Acidity {
   Undefined,
   A1,
   A2,
   A3
 }
 
-export enum FlamingDroplets
-{
+export enum FlamingDroplets {
   Undefined,
   D0,
   D1,
   D2
 }
 
-export interface CableEuroClassificationOptions{
+export interface CableEuroClassificationOptions {
   euroClass: SelectionOptions<EuroClass>;
   smokeProduction: SelectionOptions<SmokeProduction>;
   acidity: SelectionOptions<Acidity>;
