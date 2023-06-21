@@ -83,7 +83,7 @@
                   {{ t('glCode') }}
                 </label>
 
-              <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly ? true : undefined" />
+              <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" />
 
               <dx-tooltip *ngIf="isSyncSubmitted" [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
                 {{ t('orderItems.requiredWarning') }}
@@ -119,7 +119,7 @@
                   {{ t('vendorCode') }}
               </label>
 
-              <input id="vendorCode" class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
+              <input id="vendorCode" class="theme-input" name="vendorCode" formControlName="vendorCode"/>
 
               <dx-tooltip *ngIf="isSyncSubmitted" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
                 {{ t('orderItems.requiredWarning') }}
@@ -196,7 +196,6 @@
             name="internalNotes"
             formControlName="internalNotes"
             maxlength="500"
-            [attr.disabled]="isOrderReadonly ? true : undefined"
           ></textarea>
         </div>
       </div>
@@ -236,7 +235,6 @@
                   applyValueMode="useButtons"
                   cancelButtonText="{{ t('cancel') }}"
                   [showClearButton]="true"
-                  [disabled]="isOrderReadonly"
                 >
                 </dx-date-box>
 
