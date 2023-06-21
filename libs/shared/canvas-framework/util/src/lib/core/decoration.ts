@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import * as $ from 'jquery';
-import { Subject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
@@ -12,9 +11,6 @@ import Calculate from './calculate';
   providedIn: 'root',
 })
 export default class Decoration {
-  private static readonly buildLengthDecorationSubject: Subject<fabric.Text> = new Subject<fabric.Text>();
-  buildLengthDecoration$ = Decoration.buildLengthDecorationSubject.asObservable();
-
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
   static getDefaultOptions() {
@@ -40,15 +36,10 @@ export default class Decoration {
     return textDecoration;
   }
 
-  static drawLengthText(text: string, options?: any) {
-    var properties = $.extend({}, Decoration.getDefaultOptions(), options);
+  drawLengthText(text: string, options?: any) {
+    const properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
-    properties.specialType = DecorationSpecialTypes.lengthDecoration;
-
-    var textDecoration = new fabric.Text(text, properties);
-
-    this.buildLengthDecorationSubject.next(textDecoration);
-
+    const textDecoration = new fabric.LengthDecoration(text, properties);
     return textDecoration;
   }
 
