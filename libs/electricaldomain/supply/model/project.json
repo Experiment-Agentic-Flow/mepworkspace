@@ -1,5 +1,6 @@
 {
   "name": "electricaldomain-supply-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/electricaldomain/supply/model/src",
   "prefix": "mep",
@@ -23,6 +24,10 @@
       "outputs": ["testreports/electricaldomain-supply-model"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:electricaldomain", "type:model"]
 }

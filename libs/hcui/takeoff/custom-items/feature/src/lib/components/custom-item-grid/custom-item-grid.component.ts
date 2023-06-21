@@ -13,6 +13,7 @@ import { map, take, takeUntil } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
@@ -24,7 +25,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   private unsubscribe$ = new Subject();
 
-  @Input() dataSource: DataSource;
+  dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
   @Input() isGridEditingDisabled = false;
   @Input() isToolbarVisible = true;
@@ -40,7 +41,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   constructor(
     private customItemGridConfigFactory: CustomItemGridConfigFactory,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
@@ -49,6 +51,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.dataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(this.dataSource);
+
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
       this.gridOptions.columns.forEach((column) => {

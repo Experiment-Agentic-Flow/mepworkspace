@@ -40,4 +40,12 @@ describe('TakeoffOrchestrator Selectors', () => {
 
     expect(result).toEqual(expected);
   });
+
+  it("getDeleteErrorInformation() should return the value of 'deleteErrorInformation'", () => {
+    const deleteErrorInformation = { errorMessage: 'error on delete' };
+    const storeState = { takeoffOrchestrator: { deleteErrorInformation: deleteErrorInformation } };
+    const result = takeoffOrchestratorQuery.getDeleteErrorInformation(storeState);
+
+    expect(result).toEqual(deleteErrorInformation);
+  });
 });

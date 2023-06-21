@@ -73,6 +73,7 @@ describe('NotificationsHandler', () => {
 
     stylesFacade = MockService(StylesFacade);
     stylesFacade.companyStyles$ = NEVER;
+    stylesFacade.jobStyles$ = NEVER;
     stylesFacade.activeStyle$ = NEVER;
     stylesFacade.activeStyleId$ = NEVER;
     stylesFacade.toggleCreateStyleForLayerDialog = () => {};
@@ -346,7 +347,7 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
           });
 
-          it('should create the layer, set it as active and set the company style as active when different levels of styles feature is disabled', () => {
+          it('should create the layer, set it as active and set the job style as active', () => {
             const layerName = 'created_LayerName';
             const layerId = 'created_LayerId';
             const styleId = 'styleId';
@@ -362,46 +363,6 @@ describe('NotificationsHandler', () => {
                 ]);
               }
             });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(false);
-            stylesFacade.companyStyles$ = of([
-              { id: 'styleId1' } as Style,
-              { id: 'styleId2', name: layerName } as Style,
-            ]);
-            stylesFacade.activeStyleId$ = of(styleId);
-
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
-              actionParams: {
-                takeoffId: 'test-takeoffId',
-                takeoffMode: 'Count',
-                drawingId: 'test-drawingId',
-                systemId: 'test-layerId',
-                systemName: layerName,
-              },
-            });
-
-            expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
-            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
-          });
-
-          it('should create the layer, set it as active and set the job style as active when different levels of styles feature is enabled', () => {
-            const layerName = 'created_LayerName';
-            const layerId = 'created_LayerId';
-            const styleId = 'styleId';
-
-            let index = 0;
-            layersFacade.layers$ = new Observable((observer) => {
-              index++;
-              if (index === 1) {
-                observer.next([]);
-              } else {
-                observer.next([
-                  { nodeName: layerName, id: layerId, metadata: { styleReferenceId: styleId } } as LayerNode,
-                ]);
-              }
-            });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(true);
             stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
             stylesFacade.activeStyleId$ = of(styleId);
 
@@ -421,7 +382,7 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
           });
 
-          it('should set active the company style with the same name as layer when different levels of styles feature is disabled', () => {
+          it('should set active the job style with the same name as layer', () => {
             const layerName = 'layerName';
             const layerId = 'layerId';
 
@@ -434,43 +395,6 @@ describe('NotificationsHandler', () => {
                 observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
               }
             });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(false);
-            stylesFacade.companyStyles$ = of([
-              { id: 'styleId1' } as Style,
-              { id: 'styleId2', name: layerName } as Style,
-            ]);
-            stylesFacade.jobStyles$ = of([]);
-
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
-              actionParams: {
-                takeoffId: 'test-takeoffId',
-                takeoffMode: 'Count',
-                drawingId: 'test-drawingId',
-                systemId: 'test-layerId',
-                systemName: layerName,
-              },
-            });
-
-            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(layersFacade.editLayer).toHaveBeenCalledWith(layerId, layerName, 'styleId2');
-            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
-          });
-
-          it('should set active the job style with the same name as layer when different levels of styles feature is enabled', () => {
-            const layerName = 'layerName';
-            const layerId = 'layerId';
-
-            let index = 0;
-            layersFacade.layers$ = new Observable((observer) => {
-              index++;
-              if (index === 1) {
-                observer.next([]);
-              } else {
-                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
-              }
-            });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(true);
             stylesFacade.companyStyles$ = of([]);
             stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
 
@@ -490,7 +414,7 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
 
-          it('should launch create style modal if company style does not exist and different levels of styles feature is disabled', () => {
+          it('should launch create style modal if job style does not exist', () => {
             const layerName = 'layerName';
             const layerId = 'layerId';
 
@@ -503,39 +427,6 @@ describe('NotificationsHandler', () => {
                 observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
               }
             });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(false);
-            stylesFacade.companyStyles$ = of([]);
-            stylesFacade.jobStyles$ = of(undefined);
-
-            notificationsHandler.handle({
-              action: NOTIFICATION_COMMANDS.addTakeoff,
-              actionParams: {
-                takeoffId: 'test-takeoffId',
-                takeoffMode: 'Count',
-                drawingId: 'test-drawingId',
-                systemId: 'test-layerId',
-                systemName: layerName,
-              },
-            });
-
-            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
-          });
-
-          it('should launch create style modal if job style does not exist and different levels of styles feature is enabled', () => {
-            const layerName = 'layerName';
-            const layerId = 'layerId';
-
-            let index = 0;
-            layersFacade.layers$ = new Observable((observer) => {
-              index++;
-              if (index === 1) {
-                observer.next([]);
-              } else {
-                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
-              }
-            });
-            licenseFacade.featureDevDiffLevelsStyles$ = of(true);
             stylesFacade.jobStyles$ = of([]);
             stylesFacade.companyStyles$ = of(undefined);
 

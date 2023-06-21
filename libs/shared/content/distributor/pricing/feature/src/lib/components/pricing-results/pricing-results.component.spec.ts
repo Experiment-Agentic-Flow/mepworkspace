@@ -9,8 +9,8 @@ import {
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockInstance, MockModule, MockService } from 'ng-mocks';
-import { of, EMPTY, BehaviorSubject, Subject, ReplaySubject } from 'rxjs';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { of, EMPTY, Subject, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingStatusComponent } from '../pricing-status/pricing-status.component';
 import { PricingResultsComponent } from './pricing-results.component';
@@ -18,7 +18,6 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { SelectedPriceItemsCountDetails } from '@hcworkspace/shared/content/distributor/pricing/model';
-import DataSource from 'devextreme/data/data_source';
 
 class StubComponent {}
 
@@ -41,6 +40,7 @@ describe('PriceResultsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       sessionToken$: EMPTY,
       startingBreadcrumb$: of([<any>{ path: 'route1' }]),
+      isDistributorStockVisible$: of(false)
     });
     const distributorPricingService = MockService(DistributorPricingService, {
       getPricingResultsDataSource: () => {
