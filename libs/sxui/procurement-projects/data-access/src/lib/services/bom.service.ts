@@ -10,6 +10,7 @@ import { ProjectsPartialState } from '@hcworkspace/shared/platform/projects/data
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +29,7 @@ export class BomService {
   }
 
   createBomDefinition(bomDefinition: CreateBomDefinitionRequest){
-    return this.httpClient.post(`${this.config.contentProcurementManagerURI}/v2/bomdefinitions`, bomDefinition);
+    return this.httpClient.post<string>(`${this.config.contentProcurementManagerURI}/v2/bomdefinitions`, bomDefinition);
   }
 
   getBoms(projectId: string) {
@@ -39,15 +40,35 @@ export class BomService {
     return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/bom/count/${projectId}`);
   }
 
-  getBomFileUploadUri(applicationName: string) {
+  getBomFileUploadUri(applicationName: string): Observable<UploadBomFileResponse> {
     return this.httpClient.get<UploadBomFileResponse>(`${this.jobContentsConfig.jobContentURI}/UploadRequest?application-name=${applicationName}`)
   }
 
-  uploadBomFile(url: string, metadata: BomMetaData, fileName: string) {
-    return this.httpClient.put(url, fileName, {
+  uploadBomFile(url: string, metadata: BomMetaData, file: File) {
+    var contentType = '';
+
+
+    if (file.name.includes('.csv')) {
+      contentType = 'text/csv';
+    }
+    else if (file.name.includes('.xls')) {
+      contentType = 'application/vnd.ms-excel';
+    }
+    else if (file.name.includes('.xlsx')) {
+      contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    }
+    else if (file.name.includes('.txt')) {
+      contentType = 'text/plain';
+    }
+    else {
+      contentType = 'application/json'
+    }
+
+    return this.httpClient.put(url, file, {
       headers: { 
         'x-ms-blob-type': 'BlockBlob',
-        'x-ms-meta-filedata': JSON.stringify(metadata)
+        'x-ms-meta-filedata': JSON.stringify(metadata),
+        'content-type': contentType
       }
     });
   }

@@ -4,12 +4,13 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
 import { DistributorIntegrationService } from '../services/distributor-integration.service';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
+import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -21,7 +22,8 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     protected projectsFacade: SxuiProjectsFacade,
     private bomService: BomService,
     private distributorIntegrationService: DistributorIntegrationService,
-    private contractorIntegrationService: ContractorIntegrationService
+    private contractorIntegrationService: ContractorIntegrationService, 
+    public signalRService: CreateBomSignalRReceiverService,
   ) {
     super(actions$, toastService, translocoService, projectsService, projectsFacade);
   }
@@ -98,46 +100,29 @@ export class SxuiProjectsEffects extends ProjectsEffects {
 
   createBomDefinition$ = createEffect(() => 
     this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinition),
-      switchMap((action) => {
-        return this.bomService.createBomDefinition(action.createBomDefinitionRequest).pipe(
-          map((bomDefinitionId) => {
-            return SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: bomDefinitionId});
-          }),
-          catchError((error) => {
-            return of(SxuiProjectsActions.createBomDefinitionFailed({errorMessage: error}))
-          })
-        )
-      })
-    )
-  );
+    switchMap((action) => {
+      return this.bomService.getBomFileUploadUri(action.createBomDefinitionRequest.applicationName).pipe(
+        switchMap((uploadResponse) => {
+          this.signalRService.createBomRequest.next(uploadResponse.metadata.sourceId);
+          action.createBomDefinitionRequest.sourceId = uploadResponse.metadata.sourceId;
 
-  getBomFileUploadUrl$ = createEffect(() => 
-    this.actions$.pipe(ofType(SxuiProjectsActions.getBomFileUploadUrl),
-      switchMap((action) => {
-        return this.bomService.getBomFileUploadUri(action.applicationName).pipe(
-          map((uploadResponse) => {
-            return SxuiProjectsActions.getBomFileUploadUrlSuccess({bomUploadResponse: uploadResponse})
-          }),
-          catchError((error) => {
-            return of(SxuiProjectsActions.getBomFileUploadUrlFailed({errorMessage: error}))
-          })
-        )
-      })
-    )
-  );
+          return this.bomService.createBomDefinition(action.createBomDefinitionRequest).pipe(
+            switchMap((bomDefinitionId) => {
 
-  uploadBomFile$ = createEffect(() => 
-    this.actions$.pipe(ofType(SxuiProjectsActions.uploadBomFile),
-      switchMap((action) => {
-        return this.bomService.uploadBomFile(action.url, action.bomMetaData, action.fileName).pipe(
-          map((response) => {
-            return SxuiProjectsActions.uploadBomFileSuccess()
-          }),
-          catchError((error) => {
-            return of(SxuiProjectsActions.uploadBomFileFailed({errorMessage: error}))
-          })
-        )
-      })
+              return this.bomService.uploadBomFile(uploadResponse.fileUrn, uploadResponse.metadata, action.file).pipe((uploadBomResponse) =>{
+                return of(bomDefinitionId);
+              });
+              
+          }))
+        }),
+        catchError((error: string) => of(error)),
+        mergeMap((success) => {
+          if (success) {
+            return of(SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: success}));
+          } 
+        })
+      )
+    })
     )
   );
 }
