@@ -16,7 +16,7 @@ export class QuantityTakeoffEffects {
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
     private store: Store,
-    private featureStateService: StateService
+    private stateService: StateService
   ) { }
 
   addTakeoff$ = createEffect(() =>
@@ -24,7 +24,7 @@ export class QuantityTakeoffEffects {
       ofType(QuantityTakeoffAction.commitQuantityTakeoff),
       withLatestFrom(this.store.select(quantityTakeoffQuery.getQuantityTakeoff)),
       switchMap(([_, state]) => {
-        return this.featureStateService.selectedEstimateId$.pipe(
+        return this.stateService.selectedEstimateId$.pipe(
           switchMap((estimateId) => {
             const takeoffItem = state as QuantityTakeoffItem;
             takeoffItem.estimateId = estimateId;
