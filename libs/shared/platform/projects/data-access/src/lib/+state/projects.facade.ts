@@ -17,6 +17,7 @@ export class ProjectsFacade {
   selectedProjectId$ = this.store.select(projectsQuery.getSelectedProjectId);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   filesAndFolders$ = this.store.select(projectsQuery.getFilesAndFolders);
+  connectLicenses$ = this.store.select(projectsQuery.connectLicenses);
   selectedProjectUsers$ = this.store.select(projectsQuery.getSelectedProjectUsers);
 
   loadCustomerProjects() {
@@ -57,5 +58,9 @@ export class ProjectsFacade {
 
   clearSelectedProjectUsers() {
     this.store.dispatch(ProjectsActions.clearSelectedProjectUsers());
+  }
+
+  getConnectLicenses() {
+    this.store.dispatch(ProjectsActions.getConnectLicenses());
   }
 }

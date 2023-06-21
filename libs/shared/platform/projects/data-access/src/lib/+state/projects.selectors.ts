@@ -16,6 +16,8 @@ const getSelectedProjectId = createSelector(getProjectsState, (state: ProjectsSt
 
 const getFilesAndFolders = createSelector(getProjectsState, (state: ProjectsState) => state.filesAndFolders);
 
+const connectLicenses = createSelector(getProjectsState, (state: ProjectsState) => state.connectLicenses);
+
 const getSelectedProject = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProject);
 
 const getSelectedProjectUsers = createSelector(getProjectsState, (state: ProjectsState) => state.selectedProjectUsers);
@@ -28,4 +30,5 @@ export const projectsQuery = {
   getSelectedProject,
   getSelectedProjectUsers,
   getFilesAndFolders,
+  connectLicenses,
 };

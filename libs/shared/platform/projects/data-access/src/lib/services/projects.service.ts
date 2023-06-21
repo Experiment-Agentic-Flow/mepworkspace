@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ConnectLicense, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 
 import { ProjectsConfig } from './../config/projectsConfig';
@@ -57,6 +57,6 @@ export class ProjectsService {
   }
 
   getUsersConnectLicenses() {
-    return this.httpClient.get<any>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
+    return this.httpClient.get<ConnectLicense[]>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
   }
 }
