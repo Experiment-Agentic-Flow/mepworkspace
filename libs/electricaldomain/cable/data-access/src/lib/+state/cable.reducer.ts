@@ -1,4 +1,3 @@
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
@@ -6,12 +5,9 @@ import { CableEntity } from './cable.models';
 
 export const CABLE_FEATURE_KEY = 'cable';
 
-export interface CableState extends EntityState<CableEntity> {
-  selectedId?: string | number; // which Cable record has been selected
+export interface CableState extends CableEntity {
   loaded: boolean; // has the Cable list been loaded
   error?: string | null; // last known error (if any)
-
-  // TODO: we may need to get rid of this, and use the cableAdapter
   cableEntity?: CableEntity
 }
 
@@ -19,18 +15,13 @@ export interface CablePartialState {
   readonly [CABLE_FEATURE_KEY]: CableState;
 }
 
-export const cableAdapter: EntityAdapter<CableEntity> = createEntityAdapter<CableEntity>();
-
-export const initialCableState: CableState = cableAdapter.getInitialState({
+export const initialCableState: CableState = {
   // set initial required properties
   loaded: false,
-});
+};
 
 const reducer = createReducer(
   initialCableState,
-  on(CableActions.initCable, (state) => ({ ...state, loaded: false, error: null })),
-  on(CableActions.loadCableSuccess, (state, { cable }) => cableAdapter.setAll(cable, { ...state, loaded: true })),
-  on(CableActions.loadCableFailure, (state, { error }) => ({ ...state, error })),
 
   on(CableActions.getCableOptions, (state) => ({...state, loaded: false, error: null}) ),
   on(CableActions.getCableOptionsSuccess, (state, {cable}) =>({...state, 
