@@ -10,6 +10,8 @@ export interface CableState extends EntityState<CableEntity> {
   selectedId?: string | number; // which Cable record has been selected
   loaded: boolean; // has the Cable list been loaded
   error?: string | null; // last known error (if any)
+
+  // TODO: we may need to get rid of this, and use the cableAdapter
   cableEntity?: CableEntity
 }
 
@@ -31,17 +33,17 @@ const reducer = createReducer(
   on(CableActions.loadCableFailure, (state, { error }) => ({ ...state, error })),
 
   on(CableActions.getCableOptions, (state) => ({...state, loaded: false, error: null}) ),
-  on(CableActions.getCableOptionsSuccess,(state, {cable}) =>({...state, 
+  on(CableActions.getCableOptionsSuccess, (state, {cable}) =>({...state, 
     loaded: true,
     cableEntity: cable
     })),
   on(CableActions.getCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
 
-  // For the getCableEuroClassificationOptions action, we don't make the "loaded" memeber as false
-  // and then make it true when the action is succesfull, because this action is called inside the "cable-euro-class" component
-  // and we don't want this component to call its constructor every thime it calls the getCableEuroClassificationOptions action. 
+  // For the getCableEuroClassificationOptions action, we don't initially set the "loaded" member to false
+  // and then set it to true when the action is successful, because this action is called inside the "cable-euro-class" component
+  // and we don't want this component to call its constructor every time it calls the getCableEuroClassificationOptions action. 
   on(CableActions.getCableEuroClassificationOptions, (state) => ({...state, error: null}) ),
-  on(CableActions.getCableEuroClassificationOptionsSuccess,(state, {cableEuroClassificationOptions}) =>({...state,
+  on(CableActions.getCableEuroClassificationOptionsSuccess, (state, {cableEuroClassificationOptions}) =>({...state,
     cableEntity: 
       {...state.cableEntity, 
         options : 
