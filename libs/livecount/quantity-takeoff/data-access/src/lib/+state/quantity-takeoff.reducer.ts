@@ -20,7 +20,7 @@ export interface QuantityTakeoffIdState {
 
 export const quantityTakeoffIdReducer = createReducer(
   { value: undefined },
-  on(QuantityTakeoffAction.commitQuantityTakeoff, (state) => ({
+  on(QuantityTakeoffAction.activateQuantityTakeoffPanel, (state) => ({
     ...state,
     value: Guid.create().toString(),
   }))
