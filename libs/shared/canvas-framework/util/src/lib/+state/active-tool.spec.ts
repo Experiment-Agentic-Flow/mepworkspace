@@ -1,5 +1,5 @@
 import { CanvasTool } from '@hcworkspace/shared/canvas-framework/model';
-import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
 import ActiveTool from './active-tool';
 import { ActiveCanvasService } from './active.canvas.service';
@@ -142,15 +142,15 @@ describe('ActiveTool', () => {
     });
 
     it('should set circleStyle if given', () => {
-      ActiveTool.properties.circleStyle = CIRCLE_STYLES.circle;
-      ActiveTool.changeProperties({ circleStyle: CIRCLE_STYLES.triangle });
-      expect(ActiveTool.properties.circleStyle).toBe(CIRCLE_STYLES.triangle);
+      ActiveTool.properties.circleStyle = CircleStyle.circle;
+      ActiveTool.changeProperties({ circleStyle: CircleStyle.triangle });
+      expect(ActiveTool.properties.circleStyle).toBe(CircleStyle.triangle);
     });
 
     it('should NOT set circleStyle if NOT given', () => {
-      ActiveTool.properties.circleStyle = CIRCLE_STYLES.circle;
+      ActiveTool.properties.circleStyle = CircleStyle.circle;
       ActiveTool.changeProperties({});
-      expect(ActiveTool.properties.circleStyle).toBe(CIRCLE_STYLES.circle);
+      expect(ActiveTool.properties.circleStyle).toBe(CircleStyle.circle);
     });
 
     it('should set radius if given', () => {

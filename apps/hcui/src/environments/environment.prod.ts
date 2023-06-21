@@ -59,6 +59,8 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
+    isPojectAddressVisible: false,
+    showDistributorStock: false
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',

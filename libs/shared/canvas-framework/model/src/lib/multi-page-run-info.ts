@@ -1,4 +1,4 @@
-import { Annotation, DrawingCount, MultiDrawingLink } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationWith, DrawingCount, MultiDrawingLink, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 export interface MultiPageRunInfo {
   drawingCounts: DrawingCount[];
@@ -7,34 +7,34 @@ export interface MultiPageRunInfo {
   groupType: Annotation['groupType'];
   isNew: boolean;
   linkPointId: MultiDrawingLink['linkPointId'];
-  multiPageId: Annotation['multiPageId'];
+  multiPageId: UngroupedAnnotation['multiPageId'];
   revisionId: MultiDrawingLink['linkRevisionId'];
   additionOptions: Partial<{
-    baseFill: Annotation['baseFill'];
+    baseFill: AnnotationWith<'baseFill'>['baseFill'];
     baseStroke: Annotation['baseStroke'];
-    baseStrokeDashArray: Annotation['baseStrokeDashArray'];
-    baseVertexStroke: Annotation['baseVertexStroke'];
-    circleStyle: Annotation['circleStyle'];
-    customDescription: Annotation['customDescription'];
-    description: Annotation['description'];
-    detailScaleMultiplier: Annotation['detailScaleMultiplier'];
-    elevation: Annotation['elevation'];
-    fill: Annotation['fill'];
+    baseStrokeDashArray: AnnotationWith<'baseStrokeDashArray'>['baseStrokeDashArray'];
+    baseVertexStroke: AnnotationWith<'baseVertexStroke'>['baseVertexStroke'];
+    circleStyle: AnnotationWith<'circleStyle'>['circleStyle'];
+    customDescription: UngroupedAnnotation['customDescription'];
+    description: UngroupedAnnotation['description'];
+    detailScaleMultiplier: UngroupedAnnotation['detailScaleMultiplier'];
+    elevation: AnnotationWith<'elevation'>['elevation'];
+    fill: AnnotationWith<'baseFill'>['baseFill'];
     jobId: string;
     jobName: string;
     layerId: Annotation['layerId'];
-    linePattern: Annotation['linePattern'];
+    linePattern: AnnotationWith<'linePattern'>['linePattern'];
     opacity: Annotation['opacity'];
-    ordinal: Annotation['ordinal'];
-    pointText: Annotation['pointText'];
-    radius: Annotation['radius'];
+    ordinal: AnnotationWith<'elevation'>['ordinal'];
+    pointText: AnnotationWith<'pointText'>['pointText'];
+    radius: AnnotationWith<'radius'>['radius'];
     stroke: Annotation['baseStroke'];
-    strokeDashArray: Annotation['baseStrokeDashArray'];
+    strokeDashArray: AnnotationWith<'baseStrokeDashArray'>['baseStrokeDashArray'];
     strokeWidth: Annotation['strokeWidth'];
     styleId: Annotation['styleId'];
-    symbolPointId: Annotation['symbolPointId'];
-    takeoffId: Annotation['takeoffId'];
-    vertexStroke: Annotation['baseVertexStroke'];
-    workspaceId: Annotation['workspaceId'];
+    symbolPointId: AnnotationWith<'symbolPointId'>['symbolPointId'];
+    takeoffId: AnnotationWith<'takeoffId'>['takeoffId'];
+    vertexStroke: AnnotationWith<'baseVertexStroke'>['baseVertexStroke'];
+    workspaceId: UngroupedAnnotation['workspaceId'];
   }>;
 }

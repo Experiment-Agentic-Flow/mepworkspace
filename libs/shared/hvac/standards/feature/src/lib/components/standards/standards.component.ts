@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -10,8 +10,8 @@ import {
   defaultAddToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { of, Subject, BehaviorSubject } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
+import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
@@ -33,7 +33,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject();
   standardsDataSource: Standard[];
-  metalsDataSource: Metal[];
   dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible$ = new BehaviorSubject(false);
@@ -74,12 +73,17 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
           standards.forEach((standard) => {
             if (standard.pressureClasses) {
-              standard.pressureClasses.sort((a, b) => a.name.localeCompare(b.name));
-
-              standard.pressureClasses.forEach((pressureClass) => {
-                // this is needed to stop dx from showing the wrong item as selected after sort
-                pressureClass['selected'] = false;
+              this.standardsDataSource?.map((dataSourceStandard) => {
+                // this only needs to happen if a pressure is added
+                if (dataSourceStandard.standardId === standard.standardId && dataSourceStandard.pressureClasses.length < standard.pressureClasses.length) {
+                  standard.pressureClasses.forEach((pressureClass) => {
+                    // this is needed to stop dx from showing the wrong item as selected after sort
+                    pressureClass['selected'] = false;
+                  });
+                }
               });
+
+              standard.pressureClasses.sort((a, b) => a.name.localeCompare(b.name));
             }
           });
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
@@ -164,6 +168,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       createToolbarItem({
         ...defaultDeleteToolbarItem,
         disableItem$: this.isDeleteDisabled$,
+        tooltipText$: this.getDeleteItemTooltip(),
         id: 'deleteStandard',
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedItem();
@@ -172,7 +177,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       createToolbarItem({
         ...defaultEditToolbarItem,
         disableItem$: this.isEditDisabled$,
-        tooltipText: this.getEditItemTooltip(),
+        tooltipText$: this.getEditItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
           this.editSelectedItem();
@@ -180,6 +185,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultAddToolbarItem,
+        tooltipText$: this.getAddItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
           // Show/Hide the add item popover menu
@@ -286,9 +292,32 @@ export class StandardsComponent implements OnInit, OnDestroy {
     return undefined;
   }
 
-  private getEditItemTooltip(): string {
-    // TODO - tooltips are inconsistent, since the edit action can act on pressure classes as well. Other tooltips were not defined because of this
-    return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
+  getAddItemTooltip(): Observable<string> {
+    return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
+  }
+
+  getEditItemTooltip(): Observable<string> {
+    return combineLatest([this.isEditDisabled$, this.isPressureClassSelected$]).pipe(map(([isEditDisabled, isPressureClassSelected]) => {
+      if (isEditDisabled) {
+        return this.translocoService.translate('hvacStandards.standards.editTooltip.editDisabledTooltip');
+      }
+      if (isPressureClassSelected) {
+        return this.translocoService.translate('hvacStandards.standards.editTooltip.editPressureTooltip');
+      }
+      return this.translocoService.translate('hvacStandards.standards.editTooltip.editStandardTooltip');
+    }));
+  }
+
+  getDeleteItemTooltip(): Observable<string> {
+    return combineLatest([this.isDeleteDisabled$, this.isPressureClassSelected$]).pipe(map(([isDeleteDisabled, isPressureClassSelected]) => {
+      if (isDeleteDisabled) {
+        return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
+      }
+      if (isPressureClassSelected) {
+        return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
+      }
+      return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
+    }));
   }
 
   onItemClick(event): void {
@@ -325,7 +354,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   setSelectedPressureClass(pressureClassId, override = false) {
-    if(!override) {
+    if (!override) {
       if (this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
         // Same item selected, nothing to do
         return;
@@ -389,6 +418,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.hvacStandardsFacade.setSelectedStandard(null);
         this.mepTree.treeView.instance.unselectAll();
         this.isPressureClassSelected$.next(false);
+        this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
         this.selectedPressureClassItem = null;
         this.selectedStandardItem = null;
         this.breadcrumbs = this.defaultBreadcrumbs;

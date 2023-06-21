@@ -20,6 +20,12 @@
     "count": "Count",
     "length": "Length",
     "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than or equal to 0",
-    "assemblyItemCountValidationRangeMessage": "This value must be a number greater than or equal to 0"
+    "assemblyItemCountValidationRangeMessage": "This value must be a number greater than or equal to 0",
+    "toDeleteAnItemSelectARowFirst": "To delete an item, select a row first",
+    "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"
+  },
+  "assemblyItemSearch": {
+    "title": "Add Item to Assembly",
+    "add": "Add"
   }
 }

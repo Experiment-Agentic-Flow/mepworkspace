@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -133,21 +133,21 @@ describe('HvacShopDataService', () => {
     }));
   });
 
-  describe('editMetal', () => {
-    it('should return an edited metal', fakeAsync(() => {
+  describe('editMaterial', () => {
+    it('should return an edited material', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-      const metalId = 'z16'
-      const request: UpdateMetalRequest = { name: 'New metal name', };
-      const expectedMetal: Metal = { metalId: metalId, name: request.name }
+      const materialId = 'z16'
+      const request: UpdateMaterialRequest = { name: 'New material name', };
+      const expectedMaterial: Material = { materialId: materialId, name: request.name }
 
       const emissions = [];
-      service.editMetal(metalId, request).subscribe((e) => emissions.push(e));
+      service.editMaterial(materialId, request).subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
 
-      expect(emissions[0]).toEqual(expectedMetal);
-      expect(service.metals.find(m => m.metalId == metalId)).toEqual(expectedMetal);
+      expect(emissions[0]).toEqual(expectedMaterial);
+      expect(service.materials.find(m => m.materialId == materialId)).toEqual(expectedMaterial);
     }));
   });
 
@@ -270,49 +270,89 @@ describe('HvacShopDataService', () => {
     }));
   });
 
-  describe('getAllMetals', () => {
-    it('should get all metals', fakeAsync(() => {
+  describe('deleteDimension', () => {
+    it('should delete a dimension', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-      // mock the results so that we can test what we get back
-      const testMetals: Metal[] = [
-        { "metalId": "Aluminum", "name": "Aluminum (Mock)" },
-        { "metalId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)" },
-        { "metalId": "StainlessSteel", "name": "Stainless Steel (Mock)" },
-        { "metalId": "Titanium", "name": "Titanium (Mock)" },
-      ];
-      const getMetalsSpy = spyOn(service, 'getMockMetals').and.returnValue(testMetals);
+      const dimensionId = '0';
       const emissions = [];
-      service.getAllMetals(null).subscribe((e) => emissions.push(e));
+      service.deleteDimension(dimensionId).subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
 
-      expect(getMetalsSpy).toHaveBeenCalledTimes(1);
-      expect(emissions[0]).toEqual(testMetals);
+      expect(emissions[0]).toEqual(dimensionId);
     }));
   });
 
-  describe('getMockMetals', () => {
-    it('should get metals', () => {
+  describe('createDimension', () => {
+    it('should create a new dimension', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-      const metals = service.getMockMetals();
-      expect(metals[0].metalId).toBe("Aluminum");
-      expect(metals[0].name).toBe("Aluminum (Mock)");
-      expect(metals.length).toBe(36);
+      const dimensionId = '0';
+      const shape = Shape.Rectangular;
+      const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
+      const gauge = 16;
+      const dimension = 12;
+      spyOn(service, 'getUuid').and.callFake(() => {
+        return dimensionId;
+      });
+      const request: CreateDimensionRequest = { shape, pressureClassId, gauge, dimension };
+
+      const expectedDimension: Dimension = { shape, pressureClassId, gauge, dimension, dimensionId };
+
+      const emissions = [];
+      service.createDimension(request).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(expectedDimension);
+      expect(service.dimensions.find(m => m.dimensionId === dimensionId)).toEqual(expectedDimension);
+    }));
+  });
+
+  describe('getAllMaterials', () => {
+    it('should get all materials', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const testMaterials: Material[] = [
+        { "materialId": "Aluminum", "name": "Aluminum (Mock)" },
+        { "materialId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)" },
+        { "materialId": "StainlessSteel", "name": "Stainless Steel (Mock)" },
+        { "materialId": "Titanium", "name": "Titanium (Mock)" },
+      ];
+      const getMaterialsSpy = spyOn(service, 'getMockMaterials').and.returnValue(testMaterials);
+      const emissions = [];
+      service.getAllMaterials(null).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(getMaterialsSpy).toHaveBeenCalledTimes(1);
+      expect(emissions[0]).toEqual(testMaterials);
+    }));
+  });
+
+  describe('getMockMaterials', () => {
+    it('should get materials', () => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const materials = service.getMockMaterials();
+      expect(materials[0].materialId).toBe("Aluminum");
+      expect(materials[0].name).toBe("Aluminum (Mock)");
+      expect(materials.length).toBe(36);
     });
   });
 
   describe('getGauges', () => {
-    it('should get the gauges by the metal id', fakeAsync(() => {
+    it('should get the gauges by the material id', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testGauges: Gauge[] = [
-        { 'gaugeId': 'gauge1Id', 'metalId': 'metal1Id', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-        { 'gaugeId': 'gauge2Id', 'metalId': 'metal2Id', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+        { 'gaugeId': 'gauge1Id', 'materialId': 'material1Id', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+        { 'gaugeId': 'gauge2Id', 'materialId': 'material2Id', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
       ];
       const getGaugesSpy = spyOn(service, 'getMockGauges').and.returnValue(testGauges);
       const emissions = [];
-      service.getGauges('metal1Id').subscribe((e) => emissions.push(e));
+      service.getGauges('material1Id').subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
@@ -323,7 +363,7 @@ describe('HvacShopDataService', () => {
   });
 
   describe('getDimensions', () => {
-    it('should get the dimensions by the metal id', fakeAsync(() => {
+    it('should get the dimensions by the material id', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testDimensions: Dimension[] = [
@@ -343,7 +383,7 @@ describe('HvacShopDataService', () => {
   });
 
   describe('getPressureClass', () => {
-    it('should get the pressureClasss by the metal id', fakeAsync(() => {
+    it('should get the pressureClasss by the material id', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testPressureClass: PressureClass = { pressureClassId: 'pressureClassId1', name: 'pressureClass 1', standardId: 'standardId1' };

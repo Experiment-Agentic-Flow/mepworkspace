@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActionItem } from '@hcworkspace/construction-content-portal/job-management/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -28,7 +28,9 @@ import { TranslocoService } from '@ngneat/transloco';
             <div class="item-icon">
               <img id="jobManagementActionItemIcon" [src]="item.icon" [attr.data-test-field]="'actionItemIcon'" />
             </div>
-            <div id="jobManagementActionItemName" class="item-name" [attr.data-test-field]="'actionItemName'" >{{ item.name }}</div>
+            <div id="jobManagementActionItemName" class="item-name" [attr.data-test-field]="'actionItemName'">
+              {{ item.name }}
+            </div>
           </div>
         </div>
       </dx-drop-down-button>
@@ -53,7 +55,7 @@ export class JobManagementActionsCellTemplateComponent {
     const message: string = this.getTranslatedValue(this.translationBaseSelector + '.fileDownload');
     this.toastService.success(message, 'jobManagementFileDownloadToastSuccess');
 
-   // Downloading some sample file until backend is ready
+    // Downloading some sample file until backend is ready
     const link = document.createElement('a');
     link.setAttribute('target', '_blank');
     link.setAttribute('href', '');
@@ -82,5 +84,4 @@ export class JobManagementActionsCellTemplateComponent {
       },
     ];
   }
-
 }

@@ -1,52 +1,28 @@
-import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
-import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ContentChildren,
-  EventEmitter,
-  forwardRef,
-  Input,
-  Output,
-  QueryList,
-  TemplateRef,
-} from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  SliderPanelComponent,
+  SliderPanelTestDoubleComponent
+} from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
-import { By } from '@angular/platform-browser';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import DataSource from 'devextreme/data/data_source';
-import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
-import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-
-
-
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
+import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
+import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
+import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({ template: '', selector: 'mep-content-search' })
@@ -67,8 +43,22 @@ describe('TakeoffReplaceItemComponent', () => {
         },
       ]),
       contentProviders$: of([
-        <ContentProvider>{ providerKey: Catalog.BuildingData, contentSearchConfig: { providerKey: Catalog.BuildingData } },
-        <ContentProvider>{ providerKey: Catalog.ItemLibrary, contentSearchConfig: { providerKey: Catalog.ItemLibrary } },
+        <ContentProvider>{
+          providerKey: Catalog.BuildingData,
+          contentSearchConfig: { providerKey: Catalog.BuildingData },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.ItemLibrary,
+          contentSearchConfig: { providerKey: Catalog.ItemLibrary },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.BuildingData,
+          contentSearchConfig: { providerKey: Catalog.BuildingData },
+        },
+        <ContentProvider>{
+          providerKey: Catalog.ItemLibrary,
+          contentSearchConfig: { providerKey: Catalog.ItemLibrary },
+        },
         <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
@@ -77,9 +67,9 @@ describe('TakeoffReplaceItemComponent', () => {
     });
 
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-      getDataSourceConfiguration() { },
-      addAssemblyItem() { },
-      replaceEstimateLineItem() { },
+      getDataSourceConfiguration() {},
+      addAssemblyItem() {},
+      replaceEstimateLineItem() {},
       getItemsCount() {
         return EMPTY;
       },
@@ -87,15 +77,15 @@ describe('TakeoffReplaceItemComponent', () => {
 
     const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any>{
       selectedLineItem$: EMPTY,
-      setSelectedLineItem() { },
-      clearSelectedLineItem() { },
-      replaceEstimateLineItem() { },
+      setSelectedLineItem() {},
+      clearSelectedLineItem() {},
+      replaceEstimateLineItem() {},
       isLineItemReplaced$: EMPTY,
       isLineItemError$: EMPTY,
     };
 
     const takeoffContentServiceStub: TakeoffContentService = <any>{
-      prepareContentForTakeoff() { },
+      prepareContentForTakeoff() {},
     };
 
     const mepToastServiceStub = MockService(MepToastService);
@@ -104,7 +94,7 @@ describe('TakeoffReplaceItemComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         TakeoffReplaceItemComponent,
-        SliderPanelMockComponent,
+        SliderPanelTestDoubleComponent,
         MockComponent(TakeoffToolbarComponent),
         mockContentSearchComponent,
         MockComponent(CustomItemGridComponent),
@@ -120,7 +110,7 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
-        { provide: MepToastService, useFactory: () => mepToastServiceStub }
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
       ],
     });
   });
@@ -146,10 +136,6 @@ describe('TakeoffReplaceItemComponent', () => {
       sliderPanelComponent = fixture.debugElement
         .query(By.directive(SliderPanelComponent))
         .injector.get(SliderPanelComponent);
-    });
-
-    it('should open slider panel from bottom', () => {
-      expect(sliderPanelComponent.slideDirection).toEqual('bottom');
     });
 
     it('should open slider panel from bottom', () => {
@@ -221,6 +207,19 @@ describe('TakeoffReplaceItemComponent', () => {
 
     it('should show the favorites tab', () => {
       expect(takeoffToolbarComponent.showFavoritesTakeoff).toEqual(true);
+    });
+
+    describe('constructor', () => {
+      it('should set the estimate Id', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimateId$ = of('1234');
+        const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+    
+        expect(component.estimateId).toEqual('1234');
+      });
     });
 
     it('should not show the audit trail tab', () => {
@@ -306,20 +305,7 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
     expect(replaceItem.disabled).toEqual(true);
   });
-
-  it('constructor should set itemsDataSource', () => {
-    const dataSource: DataSource = <any>{};
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('id');
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
-    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.itemsDataSource).toEqual(dataSource);
-  });
-
+ 
   it('should set addSearchItem.isVisible on false in constructor', () => {
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
@@ -517,8 +503,10 @@ describe('TakeoffReplaceItemComponent', () => {
 
       expect(contentService.prepareContentForTakeoff).not.toHaveBeenCalled();
       expect(toastServiceSpy).toHaveBeenCalled();
-      expect(transolocoServiceSpy).toHaveBeenCalledWith('estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError');
-    })
+      expect(transolocoServiceSpy).toHaveBeenCalledWith(
+        'estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError'
+      );
+    });
 
     it('should call prepareContentForTakeoff with the selected item id and provider key when a search result item is defined and the current provider key is not Favorites', () => {
       const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);

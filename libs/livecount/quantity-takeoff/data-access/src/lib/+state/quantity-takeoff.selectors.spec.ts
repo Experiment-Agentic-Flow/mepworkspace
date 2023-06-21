@@ -1,0 +1,114 @@
+import cloneDeep from 'lodash/cloneDeep';
+import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
+import {
+  QuantityTakeoffPartialState,
+  QuantityTakeoffState,
+  QUANTITY_TAKEOFF_FEATURE_KEY,
+} from './quantity-takeoff.reducer';
+import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
+import { getQuantityTakeoffState, getQuantityTakeoffIdState, getQuantityTakeoff, getPanelState } from './quantity-takeoff.selectors';
+import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
+
+describe('Takeoff Selectors', () => {
+  let storeState: QuantityTakeoffPartialState;
+  let featureState: QuantityTakeoffState;
+
+  beforeEach(() => {
+    featureState = cloneDeep({
+      id: { value: null },
+      quantityTakeoffItemDetails: { ...initialDetailState },
+      quantityTakeoffPanel: { ...initialPanelState },
+      quantityTakeoffItemQuantities: { ...initialQuantitiesState },
+    });
+    storeState = {
+      [QUANTITY_TAKEOFF_FEATURE_KEY]: featureState,
+    };
+  });
+
+  describe('getQuantityTakeoffState', () => {
+    it('should return the takeoff feature state', () => {
+      featureState.id.value = 'id';
+      featureState.quantityTakeoffItemDetails = {
+        itemDescription: 'item 1',
+        itemType: 1,
+        isItemDescriptionUniqueError: false,
+      };
+      featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      featureState.quantityTakeoffItemQuantities = {
+        count: { value: 1, annotationId: '1' },
+        elementSurfaceArea: { value: 2, annotationId: '2' },
+        height: { value: 3, annotationId: '3' },
+        perimeter: { value: 4, annotationId: '4' },
+        width: { value: 5, annotationId: '5' },
+        activeQuantity: { name: 'count', annotationType: 'count'},
+        inActiveQuantityName: 'length',
+      };
+
+      const result = getQuantityTakeoffState(storeState);
+      expect(result).toEqual(featureState);
+    });
+  });
+
+  describe('getQuantityTakeoff', () => {
+    it('should return the takeoff', () => {
+      featureState.id.value = 'id';
+      featureState.quantityTakeoffItemDetails = {
+        itemDescription: 'item 1',
+        itemType: 1,
+        isItemDescriptionUniqueError: false,
+      };
+      featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      featureState.quantityTakeoffItemQuantities = {
+        count: { value: 1, annotationId: '1' },
+        elementSurfaceArea: { value: 2, annotationId: '2' },
+        height: { value: 3, annotationId: '3' },
+        perimeter: { value: 4, annotationId: '4' },
+        width: { value: 5, annotationId: '5' },
+        activeQuantity: { name: 'count', annotationType: 'count'},
+        inActiveQuantityName: 'length',
+      };
+
+      const result = getQuantityTakeoff(storeState);
+      expect(result).toEqual({
+        id: featureState.id.value,
+        itemDescription: featureState.quantityTakeoffItemDetails.itemDescription,
+        itemType: featureState.quantityTakeoffItemDetails.itemType,
+        ...featureState.quantityTakeoffItemQuantities,
+        estimateId: undefined
+      });
+    });
+  });
+
+  describe('getQuantityTakeoffIdState', () => {
+    it('should return the takeoff Id state', () => {
+      featureState.id.value = 'id';
+      featureState.quantityTakeoffItemDetails = {
+        itemDescription: 'item 1',
+        itemType: 1,
+        isItemDescriptionUniqueError: false,
+      };
+      featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      featureState.quantityTakeoffItemQuantities = {
+        count: { value: 1, annotationId: '1' },
+        elementSurfaceArea: { value: 2, annotationId: '2' },
+        height: { value: 3, annotationId: '3' },
+        perimeter: { value: 4, annotationId: '4' },
+        width: { value: 5, annotationId: '5' },
+        activeQuantity: { name: 'count', annotationType: 'count'},
+        inActiveQuantityName: 'length',
+      };
+
+      const result = getQuantityTakeoffIdState(storeState);
+      expect(result).toEqual(featureState.id.value);
+    });
+  });
+
+  
+  describe('getPanelState', () => {
+    it('should return the panel state', () => {
+      featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      const result = getPanelState(storeState);
+      expect(result).toEqual(featureState.quantityTakeoffPanel.isQuantityTakeoffPanelOpen);
+    });
+  });
+});

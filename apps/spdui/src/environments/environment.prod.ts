@@ -22,6 +22,7 @@ export const environment: IEnvironment = {
   type: 'prod',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    isPojectAddressVisible: false
   }
 };
