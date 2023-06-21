@@ -92,9 +92,9 @@
           >
             <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
             <div id="dropzone-text" class="flex-box">
-              <span>Drag & drop files here</span>
+              <span>{{ t('newDrawingList.uploadAreaMessageTop') }}</span>
               <!-- todo -->
-              <span>…or <span class="browse-button">browse</span> to upload.</span>
+              <span>{{ t('newDrawingList.uploadAreaMessageBottom') }}</span>
             </div>
           </div>
           <dx-file-uploader
@@ -111,22 +111,24 @@
             (onDropZoneLeave)="onDropZoneLeave($event)"
           ></dx-file-uploader>
         </div>
-        <div class="upload-status" *ngIf="uploadInProgress">
-          <div class="file-to-upload" *ngFor="let file of filesToUpload">
-            <img
-              *ngIf="file.uploadInProgress"
-              class="uploadInProgressSpinner"
-              src="assets/shared/images/blueSpinner.gif"
-            />
-            <i
-              *ngIf="!file.uploadInProgress"
-              class="input-check-icon ticons ticons-check_circle uploadCompletedIcon"
-            ></i>
-            <span>
-              {{ file.name }}
-            </span>
+        <dx-scroll-view class="scroll-view " [ngClass]="!uploadInProgress ? ['collapse-scroll-view'] : ['']">
+          <div class="upload-status" *ngIf="uploadInProgress">
+            <div class="file-to-upload" *ngFor="let file of filesToUpload">
+              <img
+                *ngIf="file.uploadInProgress"
+                class="uploadInProgressSpinner"
+                src="assets/shared/images/blueSpinner.gif"
+              />
+              <i
+                *ngIf="!file.uploadInProgress"
+                class="input-check-icon ticons ticons-check_circle uploadCompletedIcon"
+              ></i>
+              <span>
+                {{ file.name }}
+              </span>
+            </div>
           </div>
-        </div>
+        </dx-scroll-view>
       </div>
       <div class="add-drawings-modal-buttons">
         <button

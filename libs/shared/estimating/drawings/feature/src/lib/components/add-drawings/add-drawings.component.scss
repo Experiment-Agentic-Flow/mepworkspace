@@ -122,9 +122,6 @@
         font-weight: 200;
         opacity: 0.9;
       }
-      .browse-button {
-        color: $col_blue;
-      }
     }
 
     .upload-status {
@@ -164,5 +161,9 @@
     #dropzone-text {
       margin-bottom: 30px;
     }
+  }
+
+  .collapse-scroll-view {
+    display: none;
   }
 }
