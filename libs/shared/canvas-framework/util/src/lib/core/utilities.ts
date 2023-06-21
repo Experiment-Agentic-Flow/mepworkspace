@@ -48,7 +48,6 @@ export default class Utilities implements OnDestroy {
           }
         : null;
     });
-
   }
 
   ngOnDestroy(): void {
@@ -655,23 +654,22 @@ export default class Utilities implements OnDestroy {
    */
   deselectObjectsByGroup(groupId: string) {
     if (groupId) {
+      var group = Selector.getObjectGroup(groupId.toLowerCase());
       ActiveCanvas.activeSelectionGroupId = '';
-
-      const group = Selector.getObjectGroup(groupId.toLowerCase());
-      group.forEach((annotation) => {
-        if (annotation.decorations) {
-          annotation.showDecorations(false);
-
-          if ((annotation.counted && annotation.takeoffId) || !this.annotationObjectInfo.isTakeoffType(annotation)) {
-            annotation.set('shadow', null);
+      for (var item in group) {
+        if (group.hasOwnProperty(item)) {
+          if (group[item].decorations) {
+            group[item].showDecorations(false);
+          }
+          if ((group[item].counted && group[item].takeoffId) || !this.annotationObjectInfo.isTakeoffType(group[item])) {
+            group[item].set('shadow', null);
           } else if (Config.renderShadows) {
-            annotation.set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
+            group[item].set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
           } else {
-            annotation.set('shadow', null);
+            group[item].set('shadow', null);
           }
         }
-      });
-      
+      }
       return group;
     }
   }
