@@ -55,15 +55,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadErpProjects({ pageNumber, pageSize }));
   }
 
-  createBomDefinition(createBomDefinitionRequest: CreateBomDefinitionRequest){
-    this.store.dispatch(SxuiProjectsActions.createBomDefinition(createBomDefinitionRequest));
-  }
-
-  getBomUpload(applicationName: string){
-    this.store.dispatch(SxuiProjectsActions.getBomFileUploadUrl(applicationName));
-  }
-
-  uploadBomFile(url: string, bomMetaData: BomMetaData, fileName: string){
-    this.store.dispatch(SxuiProjectsActions.uploadBomFile(url, bomMetaData, fileName));
+  createBomDefinition(createBomDefinitionRequest: CreateBomDefinitionRequest, fileName: File){
+    this.store.dispatch(SxuiProjectsActions.createBomDefinition(createBomDefinitionRequest, fileName));
   }
 }
