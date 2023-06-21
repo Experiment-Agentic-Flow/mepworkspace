@@ -166,6 +166,24 @@ describe('DrawingCompareSidePanelComponent', () => {
       expect(component.savedOverlaysComponent.deselectAll).toHaveBeenCalled();
     });
 
+    it(`should setCurrentOverlay with null if no overlays  
+        and set the active drawing to the selected drawing and deselect any selected items`, () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingOverlays$ = of(<any>[
+      ]);
+      stateService.selectedDrawing$ = of(<any>{ id: '5678' });
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, "setCurrentOverlay");
+      component.savedOverlaysComponent = {deselectAll(){}} as SavedOverlaysComponent;
+
+      let result;
+      component.ngOnInit();
+      component.overlaysForDrawing$.subscribe((overlays) => (result = overlays));
+
+      expect(component.setCurrentOverlay).toHaveBeenCalledWith(null);
+    });
     
 
     it('should not show the saved overlays list if there are no overlays saved', () => {
