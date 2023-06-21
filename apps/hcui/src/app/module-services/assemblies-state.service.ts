@@ -7,7 +7,7 @@ import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/f
 import { Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
-import { AssembliesHelper, FEA_MEP_CRAFTTABLE, FEA_MEP_PRO } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -36,7 +36,7 @@ export class AssembliesStateService extends StateService {
       map(([featureFlagData, license, applicationSettings]) => {
         return (
           featureFlagData.TruEst_AccessCraftTable &&
-          (license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 || license.features.indexOf(FEA_MEP_PRO) > -1) &&
+          license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
           this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             applicationSettings.region,
