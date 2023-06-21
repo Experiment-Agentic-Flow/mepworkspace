@@ -69,4 +69,18 @@ describe('AddTakeoffItemDetailsComponent', () => {
     expect(spy).toHaveBeenCalledOnceWith(1);
     expect(emitterSpy).toHaveBeenCalledOnceWith(1);
   });
+
+  
+  it('should clear item details', () => {
+    let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+    let clearItemDetailsSpy = spyOn(quantityTakeoffItemDetailsFacade, 'clearItemDetails');
+
+    let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
+    let component = fixture.componentInstance;
+    component.takeoffItemForm = new FormGroup({});
+
+    fixture.detectChanges();
+
+    expect(clearItemDetailsSpy).toHaveBeenCalled();
+  })
 });

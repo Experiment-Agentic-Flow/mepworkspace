@@ -63,7 +63,7 @@ export default class DimensionLineTool extends AnnotationTool {
     this.options.groupId = ObjectUtils.generateGuid();
 
     this.line = ObjectFactory.buildLine(this.options, [pointer.x, pointer.y, pointer.x, pointer.y]);
-    const lengthText = Decoration.drawLengthText('');
+    const lengthText = this.decoration.drawLengthText('');
     this.decoration.attach(this.line, lengthText, true);
     this.canvas.add(this.line);
 
