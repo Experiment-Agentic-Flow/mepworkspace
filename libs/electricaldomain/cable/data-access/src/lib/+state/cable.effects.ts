@@ -5,7 +5,7 @@ import * as CableActions from './cable.actions';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 
-import { CableService } from './cable.services';
+import { CableService } from '../services/cable.services';
 import { CableEntity, CableEuroClassificationOptions } from './cable.models';
 
 @Injectable()
