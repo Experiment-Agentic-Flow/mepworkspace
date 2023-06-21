@@ -62,18 +62,23 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
 
+        const drawingChanged = this.activeDrawing !== selectedDrawing;
+
         this.activeDrawing = selectedDrawing;
         
         this.overlaysForDrawing = savedOverlays.filter(
-          (overlay) =>
+          (overlay) => 
             overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
         ).sort((a,b) => a.name.localeCompare(b.name));
 
-    	  if (this.overlaysForDrawing.length === 0)
+    	  // if we have no overlays or if the active drawing changed, reset
+        if (this.overlaysForDrawing.length === 0 || drawingChanged) {
           this.setCurrentOverlay(null);
+        }
 
-    	  if ( ! this.currentOverlay)
+    	  if ( ! this.currentOverlay) {
           this.savedOverlaysComponent?.deselectAll();
+        }
 
         return this.overlaysForDrawing;
       })
