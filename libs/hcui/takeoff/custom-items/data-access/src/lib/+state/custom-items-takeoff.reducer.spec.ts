@@ -44,6 +44,7 @@ describe('CustomItemsTakeoffReducer', () => {
       });
     });
   });
+
   describe('createCustomItem', () => {
     it('should set the catalog  Custom  and isDisplayCreateCustomItemPanel on true', () => {
       const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.createCustomItem());
@@ -71,4 +72,14 @@ describe('CustomItemsTakeoffReducer', () => {
       expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
     });
   });
+
+  describe('updateSizeDimensions', () => {
+    it('should set the size dimensions', () => {
+      const sizeDimensions : string[]= ['12\'','2','dim']
+      const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.updateSizeDimensions({sizeDimensions}));
+
+      expect(result.sizeDimensions).toEqual(sizeDimensions);
+    });
+  });
+
 });

@@ -5,15 +5,11 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoTestingModule} from '@ngneat/transloco';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { ApplicationSettings, EUSettings } from '@hcworkspace/shared/application-settings/model';
 import {
-  ApplicationSettingsFacade,
   ApplicationSettingsService,
-  RegionalSettingsService,
-  StateService,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { HcuiApplicationSettingsEffects } from './application-settings.effects';
 import * as ApplicationSettingsActions from './application-settings.actions';
@@ -35,12 +31,7 @@ describe('ApplicationSettingsEffects', () => {
       imports: [TranslocoTestingModule],
       providers: [
         HcuiApplicationSettingsEffects,
-        { provide: ApplicationSettingsFacade, useFactory: () => MockService(ApplicationSettingsFacade) },
-        { provide: RegionalSettingsService, useFactory: () => MockService(RegionalSettingsService) },
         { provide: ApplicationSettingsService, useFactory: () => MockService(ApplicationSettingsService) },
-        { provide: StateService, useFactory: () => MockService(StateService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LogsFacade, useFactory: () => MockService(LogsFacade) },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),

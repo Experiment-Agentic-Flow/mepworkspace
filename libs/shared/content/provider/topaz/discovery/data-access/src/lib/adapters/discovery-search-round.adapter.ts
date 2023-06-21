@@ -8,7 +8,7 @@ import {
   PagedSearchParams,
   PagedSearchResults,
 } from '@hcworkspace/shared/content-search/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { DiscoverySearchFilter } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
@@ -22,7 +22,7 @@ export class DiscoverySearchRoundAdapter implements ContentSearchAdapter {
     filters: [
       {
         property: 'ContinentCode',
-        values: ['EU'],  // Switch to NA once that starts returning results
+        values: ['EU'], // Switch to NA once that starts returning results
       },
       {
         property: 'TradeDisciplines',

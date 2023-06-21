@@ -1,9 +1,5 @@
-import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
-  MultiPageRunInfo,
-} from '@hcworkspace/shared/canvas-framework/model';
-import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
@@ -783,7 +779,7 @@ describe('ConnectedLineTool', () => {
           },
           multiPageId: 'multipagerunId',
           groupId: 'mockGroupId',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           drawingCounts: mockDrawingCounts,
         };
 
@@ -1076,7 +1072,7 @@ describe('ConnectedLineTool', () => {
           },
           drawingCounts: [],
           groupId: 'test-group-id',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           multiPageId: 'test-multi-page-id',
         };
 
@@ -1104,7 +1100,7 @@ describe('ConnectedLineTool', () => {
           jobId: 'last.jobId',
           jobName: 'last.jobName',
           layerId: 'last.layerId',
-          linePattern: 'lastLine.linePattern',
+          linePattern: { name: 'lastLine.linePattern', strokeDashArray: null },
           multiPageId: 'last.multiPageId',
           opacity: 0.7,
           ordinal: 2,
@@ -1174,7 +1170,7 @@ describe('ConnectedLineTool', () => {
           additionOptions: {
             baseStroke: 'lastLine.baseStroke',
             baseStrokeDashArray: [10, 3],
-            circleStyle: 'lastCircle.circleStyle',
+            circleStyle: 'lastCircle.circleStyle' as CircleStyle,
             customDescription: 'last.customDescription',
             description: 'last.description',
             detailScaleMultiplier: 2.3,
@@ -1183,7 +1179,7 @@ describe('ConnectedLineTool', () => {
             jobId: 'last.jobId',
             jobName: 'last.jobName',
             layerId: 'last.layerId',
-            linePattern: 'lastLine.linePattern',
+            linePattern: { name: 'lastLine.linePattern', strokeDashArray: null },
             opacity: 0.7,
             radius: 11,
             stroke: 'lastLine.baseStroke',
@@ -1198,7 +1194,7 @@ describe('ConnectedLineTool', () => {
           drawingCounts: allCounts,
           drawingName: undefined,
           groupId: 'newTestGuid',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           linkPointId: 'circle-id-0',
           revisionId: undefined,
           multiPageId: 'last.multiPageId',
@@ -1284,7 +1280,7 @@ describe('ConnectedLineTool', () => {
           },
           drawingCounts: previousDrawingCounts,
           groupId: 'test-group-id',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           multiPageId: 'test-multi-page-id',
         };
 

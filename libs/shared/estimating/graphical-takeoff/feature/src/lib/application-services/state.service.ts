@@ -41,7 +41,6 @@ export abstract class StateService {
   abstract featureOverlaySettings$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
-  abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;
   abstract selectedDrawing$: Observable<Drawing>;

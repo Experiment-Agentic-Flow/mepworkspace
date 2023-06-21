@@ -16,7 +16,7 @@ import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
   WorkbenchAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('WorkbenchAssembliesElectricalContentProvider', () => {
   beforeEach(() => {

@@ -5,7 +5,7 @@ import mockData from './../../assets/json/mockdata.json';
 import { CorrespondenceGrid, ForceOption, ProcessingOption } from '@hcworkspace/sxui/settings/model';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { take } from 'rxjs/operators';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
@@ -28,7 +28,11 @@ export class NotificationSettingsComponent implements OnDestroy {
   @ViewChild('ForceOptionView') ForceOptionView: DxTreeViewComponent;
   private readonly translationBaseSelector = 'settings.settings';
 
-  constructor(private translocoService: TranslocoService, private toastService: MepToastService, private dialogService: MepDialogService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private toastService: MepToastService,
+    private dialogService: MepDialogService
+  ) {
     this.loadCorrespondenceGrid();
   }
 
@@ -61,7 +65,7 @@ export class NotificationSettingsComponent implements OnDestroy {
       data.selectedContacts = [];
       data.contactList = [];
     });
-    this.onHeaderToggleSwitchClick(false)
+    this.onHeaderToggleSwitchClick(false);
     this.loadCorrespondenceGrid();
     this.isUseParentChecked = false;
     this.selectedProcessingOptions = [];
@@ -92,9 +96,9 @@ export class NotificationSettingsComponent implements OnDestroy {
 
   updateProcessingOption(ProcessingOptionView, event) {
     if (this.selectedProcessingOptions?.length && event.value != null) {
-      this.selectedProcessingOptions.forEach(((value) => {
+      this.selectedProcessingOptions.forEach((value) => {
         ProcessingOptionView.selectItem(value);
-      }));
+      });
     } else {
       this.selectedProcessingOptions = [];
       ProcessingOptionView.unselectAll();
@@ -107,9 +111,9 @@ export class NotificationSettingsComponent implements OnDestroy {
 
   updateForceOption(forceOptionView, event) {
     if (this.selectedForceOptions?.length && event.value != null) {
-      this.selectedForceOptions.forEach(((value) => {
+      this.selectedForceOptions.forEach((value) => {
         forceOptionView.selectItem(value);
-      }));
+      });
     } else {
       this.selectedForceOptions = [];
       forceOptionView.unselectAll();

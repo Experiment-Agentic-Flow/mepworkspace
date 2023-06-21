@@ -1,20 +1,23 @@
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import {
+  CanvasCommand,
+  CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
-  CanvasCommand,
-  CanvasTool,
   COMMAND,
   ISO_METRIC_SCALE_ID,
   MultiPageRunInfo,
   ToolStyle,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   Annotation,
+  AnnotationGroupType,
+  AnnotationType,
   CalibrationKnownLength,
+  CircleStyle,
   CrudOperation,
   ImageName,
   ManualAlignStep,
@@ -2872,7 +2875,7 @@ describe('CanvasManager', () => {
         groupId: 'test-group-id',
         groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
         type: CANVAS_OBJECT_TYPE.circle,
-        circleStyle: CIRCLE_STYLES.circle,
+        circleStyle: CircleStyle.circle,
         radius: 123,
         styleId: 'old-style-id',
         dirty: false,
@@ -2881,7 +2884,7 @@ describe('CanvasManager', () => {
 
       const properties = {
         groupId: 'test-group-id',
-        circleStyle: CIRCLE_STYLES.square,
+        circleStyle: CircleStyle.square,
         radius: 7,
         styleId: 'new-style-id',
       };
@@ -2891,7 +2894,7 @@ describe('CanvasManager', () => {
         groupId: 'test-group-id',
         groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
         type: CANVAS_OBJECT_TYPE.circle,
-        circleStyle: CIRCLE_STYLES.circle,
+        circleStyle: CircleStyle.circle,
         radius: 123,
         styleId: 'new-style-id',
         dirty: true,
@@ -4668,20 +4671,20 @@ describe('CanvasManager', () => {
         objects: [
           {
             id: 'workspaceObjectId1',
-            groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
-            type: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+            groupType: AnnotationGroupType.rectangularWorkspace,
+            type: AnnotationType.rectangularWorkspace,
             sendToBack: jasmine.createSpy() as any,
           },
           {
             id: 'someObjectId',
-            groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
-            type: CANVAS_OBJECT_TYPE.line,
+            groupType: AnnotationGroupType.arrow,
+            type: AnnotationType.line,
             sendToBack: jasmine.createSpy() as any,
           },
           {
             id: 'workspaceObjectId2',
-            groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
-            type: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+            groupType: AnnotationGroupType.polygonWorkspace,
+            type: AnnotationType.polygonWorkspace,
             sendToBack: jasmine.createSpy() as any,
           },
         ] as (Annotation & fabric.Object)[],
