@@ -267,4 +267,20 @@ export class ProjectsEffects {
       })
     )
   );
+
+  getUsersConnectLicenses$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getConnectLicenses),
+      switchMap(() => {
+        return this.projectsService.getUsersConnectLicenses().pipe(
+          map((result) => {
+            return ProjectsActions.getConnectLicensesSuccess({ connectLicenses: result });
+          }),
+          catchError((error) => {
+            return of(ProjectsActions.getConnectLicensesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }

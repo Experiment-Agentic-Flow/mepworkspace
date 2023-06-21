@@ -1,4 +1,4 @@
-import { ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ConnectLicense, ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
 import { createAction, props, union } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
 
@@ -66,6 +66,18 @@ export const getFilesAndFoldersSuccess = createAction(
 
 export const getFilesAndFoldersFailure = createAction(
   '[Files And Folders] Get Files And Folders Failure',
+  props<{ error: any }>()
+);
+
+export const getConnectLicenses = createAction('[Connect Licenses] Get Connect Licenses');
+
+export const getConnectLicensesSuccess = createAction(
+  '[Connect Licenses] Get Connect Licenses Success',
+  props<{ connectLicenses: ConnectLicense[] }>()
+);
+
+export const getConnectLicensesFailure = createAction(
+  '[Connect Licenses] Get Connect Licenses Failure',
   props<{ error: any }>()
 );
 
