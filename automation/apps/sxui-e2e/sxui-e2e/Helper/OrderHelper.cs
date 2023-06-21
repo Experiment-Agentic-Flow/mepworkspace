@@ -48,6 +48,14 @@ namespace sxui_e2e.Helper
       _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
     }
 
+    public void ApplyPriceSelections()
+    {
+      _pricingResultsPage.ClickApplySelectionsButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _bOMDetailPage.WaitUntilCheckBoxVisible();
+    }
+
     public void CreateBOM()
     {
       _projectsPage.DoubleClickFirstProject();
@@ -176,11 +184,7 @@ namespace sxui_e2e.Helper
     {
       PickSuppliers(ordertype);
       SelectLowestPrice();
-
-      _pricingResultsPage.ClickApplySelectionsButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _bOMDetailPage.WaitUntilCheckBoxVisible();
+      ApplyPriceSelections();
     }
 
     public void GoToOrders()
