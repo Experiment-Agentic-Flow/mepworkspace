@@ -11,14 +11,13 @@ import { Standard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/mod
 })
 export class StandardPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
-  isSpinnerVisible$ = new BehaviorSubject(false);
   isPropertiesViewVisible$ = new BehaviorSubject(false);
   activeToolbarItem: ToolbarOptions = ToolbarOptions.GeneralProperties;
   standard: Standard;
   selectedStandardId: string;
 
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
   ) { }
 
   ngOnInit(): void {
@@ -28,14 +27,12 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
         if (selectedStandardId && shopId) {
           this.hvacStandardsFacade.loadStandard(selectedStandardId);
           this.selectedStandardId = selectedStandardId;
-          this.isSpinnerVisible$.next(true);
         }
       });
 
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), skip(1))
       .subscribe((standards) => {
-        this.isSpinnerVisible$.next(false);
         if (standards) {
           this.standard = standards.find(standard => standard.standardId === this.selectedStandardId);
         }
