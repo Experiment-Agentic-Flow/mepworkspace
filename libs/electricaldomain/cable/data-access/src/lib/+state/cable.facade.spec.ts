@@ -21,11 +21,7 @@ interface TestSchema {
 describe('CableFacade', () => {
   let facade: CableFacade;
   let store: Store<TestSchema>;
-  const createCableEntity = (id: string, name = ''): CableEntity => ({
-    id,
-    name: name || `name-${id}`,
-  });
-
+  
   describe('used in NgModule', () => {
     beforeEach(() => {
       @NgModule({
