@@ -21,6 +21,8 @@
                 [cableEuroClassificationOptions]="cableEuroClassificationOptions">
             </mep-cable-euro-class>
         </section>
+        <br><br><br>
+        <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>
     </form>
 </ng-container>
 

@@ -2,7 +2,7 @@
  * Interface for the 'Cable' data
  */
 
-import { SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
+import { SelectionOptions, Phase } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface CableEntity {
   currentState?: ViewCable | null;
@@ -14,11 +14,91 @@ export interface ViewCable {
   name?: string;
   discriminator?: string;
   description?: string;
+  phase?: Phase;
+  cableType?: CableType;
+  installationMethod?: InstallationMethod;
+  configuration?: CableConfig;
+  cableMaterial?: CableMaterial;
+  conduitTrunkingMaterial?: ConduitTrunkingMaterial;
+  grouping?: CableGrouping;
+  cableLength?: CableLength;
   euroClassification?: CableEuroClassification;
+  complianceRules?: ComplianceRule;
+  deratingOverrides?: DeratingOverrides;
+  cableThermalSettings?: CableThermalProperties;
+  earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
 }
 
 export interface CableOptions {
   euroClassification: CableEuroClassificationOptions;
+}
+
+export interface CableType {
+  id: number;
+}
+
+export interface InstallationMethod {
+  id: number;
+}
+
+export enum CableConfig {
+  Normal,
+  HorizontalFlatSpaced,
+  VerticalFlatSpaced,
+  Trefoil
+}
+
+export enum CableMaterial {
+  Copper,
+  Aluminium,
+  Steel
+}
+
+export enum ConduitTrunkingMaterial {
+  Plastic,
+  Metal
+}
+
+export interface CableGrouping {
+  noInParallel: number;
+  isSpacedMoreThanTwo: boolean;
+  noInGroup: number;
+  isSimulatedOverload: boolean;
+  deratingForXCables: number;
+  spacing: number;
+  noOfTrays: number;
+  noOfCablesPerTray: number;
+  inGroudDuctConfig: InGroudDuctConfig;
+  groupingArrangement: GroupingArrangement;
+}
+
+export interface InGroudDuctConfig {
+  noOfDucts: number;
+  noOfCircuitsPerDuct: number;
+  depthOfLay: number;
+}
+
+export enum GroupingArrangement {
+  HorizontalSpaced,
+  HorizontalTouching,
+  VerticalSpaced,
+  VerticalTouching,
+  HorizontalTrefoilSpaced,
+  VerticalTrefoilSpaced,
+  SingleLayer
+}
+
+export interface CableLength {
+  length: number;
+  distance: number;
+  overrideDesignAllowance: number;
+  OverrideDesignAllowanceType: AllowanceType;
+  shouldOverrideDesignAllowance: boolean;
+}
+
+export enum AllowanceType {
+  Meters,
+  Percentage
 }
 
 export interface CableEuroClassification {
@@ -60,6 +140,70 @@ export enum FlamingDroplets {
   D1,
   D2
 }
+
+export interface ComplianceRule {
+  construction: Construction;
+  compliance: Compliance;
+  userDefinedProvision: string;
+  is30maRcdUsed: boolean;
+}
+
+export enum Construction {
+  NotMetallic,
+  Metallic
+}
+
+export enum Compliance {
+  MetalicCover,
+  CableGreaterthan50,
+  CableDeep,
+  EarthedConduit,
+  Protection_Nails,
+  Zone,
+  RCDOnly,
+  RCD_Cable,
+  RCD_Zone,
+  Protection_Construction,
+  Protection_Cable,
+  Non_Compliance,
+  UserDefined,
+  Compliant
+}
+
+export interface DeratingOverrides {
+  shouldOverrideCa: boolean;
+  overrideCa: number;
+  shouldOverrideCd: boolean;
+  overrideCd: number;
+  shouldOverrideCg: boolean;
+  overrideCg: number;
+  shouldOverrideCi: boolean;
+  overrideCi: number;
+  shouldOverrideCs: boolean;
+  overrideCs: number;
+}
+
+export interface CableThermalProperties {
+  temperatureMode: TemperatureMode;
+  temperature: number;
+  thermalResistivity: number;
+}
+
+export enum TemperatureMode {
+  Air = 1,
+  Ground
+}
+
+export interface EarthFaultDisconnectionTime {
+  maxDisconnectionTimeMode: MaxDisconnectionTimeMode;
+  disconnectionTime: number;
+}
+
+export enum MaxDisconnectionTimeMode {
+  Auto = 1,
+  Fixed
+}
+
 
 export interface CableEuroClassificationOptions {
   euroClass: SelectionOptions<EuroClass>;
