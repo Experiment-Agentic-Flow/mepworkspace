@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -3860,13 +3861,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of([]);
       const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
-
+      const estimate: Estimate = <any>{
+        id: 'id',
+        name: 'estimateName',
+        industry: DiscriminatorIndustry.Electrical,
+      };
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimate$ = of(estimate);
 
       component.ngOnInit();
 
-      expect(loadJobStylesSpy).toHaveBeenCalledWith('estimate-id');
+      expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
     });
 
     it('should not load job styles when they are already loaded', () => {

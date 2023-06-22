@@ -15,83 +15,89 @@ import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
 
 describe('OrderService', () => {
-  const mockAddress = {
-    address1: 'address-1-test',
-    address2: 'address-2-test',
-    city: 'city-test',
-    country: 'country-test',
-    stateProvince: 'state-test',
-    postalCode: 'postal-code-test'
-  } as CivicAddress;
-
-  const mockErpSync = {
-    glCode: 'gl-code',
-    vendorCode: 'vendor-code',
-    erpJobCode: 'erp-job-code'
-  } as ErpSync
-
-  const mockOrder1 = {
-    accountNumber: 'account-no-1',
-    billing: mockAddress,
-    bomName: 'bom-name-1',
-    contactEmails: ['contact-email-1'],
-    id: 'id-1',
-    internalNotes: 'internal-notes-1',
-    isDigital: false,
-    isEmailToSupplier: false,
-    projectName: 'project-name-1',
-    number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Draft },
-    supplierName: 'supplier-name-1',
-    totalCost: 1000,
-    totalQuantity: 10,
-    erpSync: mockErpSync
-  } as OrderResponse;
-
-  const mockOrder2 = {
-    accountNumber: 'account-no-2',
-    billing: mockAddress,
-    bomName: 'bom-name-2',
-    contactEmails: ['contact-email-2'],
-    id: 'id-2',
-    internalNotes: 'internal-notes-2',
-    isDigital: false,
-    isEmailToSupplier: false,
-    projectName: 'project-name-2',
-    number: 'purchase-order-no-2',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Draft },
-    supplierName: 'supplier-name-2',
-    totalCost: 1000,
-    totalQuantity: 10,
-    erpSync: new ErpSync()
-  } as OrderResponse;
-
-  const mockOrderViews = [mockOrder1, mockOrder2] as OrderResponse[];
-
-  const mockOrderLine = {
-    bomLineId: 'bom-line-id-1',
-    catalogNumber: 'catalog-number-1',
-    componentId: 'component-id-1',
-    currency: 'USD',
-    componentName: 'component-name-1',
-    id: 'id-1',
-    manufacturerName: 'manufacturer-name-1',
-    orderId: 'order-id-1',
-    quantity: 10,
-    size: 'size-1',
-    totalCost: 100,
-    unitPrice: 10,
-    uomQuantity: 1,
-  } as OrderLineResponse;
+  let mockAddress: CivicAddress;
+  let mockErpSync: ErpSync;
+  let mockOrder1, mockOrder2: OrderResponse;
+  let mockOrderViews: OrderResponse[];
+  let mockOrderLine: OrderLineResponse;
 
   const defaultVersion = "v1";
   const secondVersion = "v2";
 
   beforeEach(() => {
+    mockAddress = {
+      address1: 'address-1-test',
+      address2: 'address-2-test',
+      city: 'city-test',
+      country: 'country-test',
+      stateProvince: 'state-test',
+      postalCode: 'postal-code-test'
+    } as CivicAddress;
+
+    mockErpSync = {
+      glCode: 'gl-code',
+      vendorCode: 'vendor-code',
+      erpJobCode: 'erp-job-code'
+    } as ErpSync
+
+    mockOrder1 = {
+      accountNumber: 'account-no-1',
+      billing: mockAddress,
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      number: 'purchase-order-no-1',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.Draft },
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+      erpSync: mockErpSync
+    } as OrderResponse;
+
+    mockOrder2 = {
+      accountNumber: 'account-no-2',
+      billing: mockAddress,
+      bomName: 'bom-name-2',
+      contactEmails: ['contact-email-2'],
+      id: 'id-2',
+      internalNotes: 'internal-notes-2',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-2',
+      number: 'purchase-order-no-2',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.Draft },
+      supplierName: 'supplier-name-2',
+      totalCost: 1000,
+      totalQuantity: 10,
+      erpSync: new ErpSync()
+    } as OrderResponse;
+
+    mockOrderViews = [mockOrder1, mockOrder2] as OrderResponse[];
+
+    mockOrderLine = {
+      bomLineId: 'bom-line-id-1',
+      catalogNumber: 'catalog-number-1',
+      componentId: 'component-id-1',
+      currency: 'USD',
+      componentName: 'component-name-1',
+      id: 'id-1',
+      manufacturerName: 'manufacturer-name-1',
+      orderId: 'order-id-1',
+      quantity: 10,
+      size: 'size-1',
+      totalCost: 100,
+      unitPrice: 10,
+      uomQuantity: 1,
+    } as OrderLineResponse;
+
     const config: OrdersDataAccessConfig = <any>{};
 
     TestBed.configureTestingModule({

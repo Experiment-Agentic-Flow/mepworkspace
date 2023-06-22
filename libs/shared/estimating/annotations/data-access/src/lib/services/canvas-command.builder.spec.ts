@@ -1,6 +1,5 @@
 import { inject, TestBed } from '@angular/core/testing';
 import {
-  CANVAS_OBJECT_GROUP_TYPE,
   CanvasCommand,
   COMMAND,
   TOOL_CATEGORY,
@@ -8,6 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { CanvasCommandBuilder } from './canvas-command.builder';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CanvasCommandBuilder', () => {
   let canvasCommandBuilder: CanvasCommandBuilder;
@@ -100,7 +100,7 @@ describe('CanvasCommandBuilder', () => {
     const fakeData = {
       id: 'aaa',
       takeoffId: 'bbb',
-      type: 'ccc',
+      type: 'area',
       materialJointId: 'ddd',
       systemId: 'eee',
       isAddition: true,
@@ -110,7 +110,7 @@ describe('CanvasCommandBuilder', () => {
     const expected = {
       takeoffId: 'bbb',
       groupId: 'aaa',
-      name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+      name: AnnotationGroupType.areaTakeoff,
       isAddition: true,
       takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
       style: {},

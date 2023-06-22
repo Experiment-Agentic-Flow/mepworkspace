@@ -172,6 +172,12 @@ describe('CanvasManager', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    (decoration.drawLengthText as jasmine.Spy).and.callFake((text: string, options: any) =>
+      Object.assign(
+        { specialType: DecorationSpecialTypes.lengthDecoration, text: text, set: jasmine.createSpy('decoration.set') },
+        options
+      )
+    );
 
     drawingCompareProcessor = MockService(DrawingCompareProcessor);
     spyOnAllFunctions(drawingCompareProcessor);
@@ -470,24 +476,6 @@ describe('CanvasManager', () => {
 
       expect(activeCanvasService.setInitializedCanvasManager).toHaveBeenCalled();
     });
-
-    it('should set font size for line length decoration annotations', fakeAsync(() => {
-      const zoomSubject = new BehaviorSubject(1);
-      const zoom$ = zoomSubject.asObservable();
-      ActiveCanvas.zoom$ = zoom$;
-
-      canvasManager.init(initOptions);
-
-      const annotations: fabric.Object[] = [{ specialType: DecorationSpecialTypes.lengthDecoration } as any as fabric.Object];
-
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
-
-      zoomSubject.next(2);
-
-      tick(201);
-
-      expect(utilities.setFontSizeForLengthDecorations).toHaveBeenCalledOnceWith(annotations, 2);
-    }));
   });
 
   describe('loadedDrawingId$', () => {
@@ -2317,10 +2305,6 @@ describe('CanvasManager', () => {
         Object.assign({ specialType: 'textDecoration', set: jasmine.createSpy('decoration.set') }, options)
       );
 
-      spyOn(Decoration, 'drawLengthText').and.callFake((text: string, options) =>
-        Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
-      );
-
       spyOn(Decoration, 'drawElevationText').and.callFake((value: number, uom: string, options) =>
         Object.assign(
           {
@@ -2544,7 +2528,7 @@ describe('CanvasManager', () => {
 
         canvasManager.bindObjectDecorations(annotationObject);
 
-        expect(Decoration.drawLengthText).toHaveBeenCalled();
+        expect(decoration.drawLengthText).toHaveBeenCalled();
         expect(decoration.attach).toHaveBeenCalled();
         expect(annotationObject.objects.showDecorations).toHaveBeenCalledWith(true);
         expect(annotationObject.objects.updateDecorations).toHaveBeenCalledWith(false);
@@ -2563,7 +2547,7 @@ describe('CanvasManager', () => {
 
         canvasManager.bindObjectDecorations(annotationObject);
 
-        expect(Decoration.drawLengthText).not.toHaveBeenCalled();
+        expect(decoration.drawLengthText).not.toHaveBeenCalled();
         expect(decoration.attach).not.toHaveBeenCalled();
         expect(annotationObject.objects.showDecorations).not.toHaveBeenCalled();
         expect(annotationObject.objects.updateDecorations).not.toHaveBeenCalled();

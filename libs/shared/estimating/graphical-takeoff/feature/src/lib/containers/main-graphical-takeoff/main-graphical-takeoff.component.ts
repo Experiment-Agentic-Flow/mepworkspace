@@ -672,13 +672,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.selectedEstimateName = selectedEstimate.name;
     });
 
-    combineLatest([this.stateService.selectedEstimateId$, this.stylesFacade.jobStyles$])
+    combineLatest([this.stateService.selectedEstimate$, this.stylesFacade.jobStyles$])
       .pipe(
         take(1),
         filter(([, jobStyles]) => jobStyles.length === 0)
       )
-      .subscribe(([estimateId]) => {
-        this.stylesFacade.loadJobStyles(estimateId);
+      .subscribe(([selectedEstimate]) => {
+        this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
       });
 
     this.stateService.autoRenameDrawingEnabled$

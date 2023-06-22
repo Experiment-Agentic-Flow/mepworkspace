@@ -117,4 +117,26 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toEqual(quantityTakeoffItemQuantitiesState.width);
     });
   });
+
+  describe('getActiveQuantity', () => {
+    it('should return the active quantity', () => {
+      const quantity = { name: 'count', annotationType: 'count' };
+      quantityTakeoffItemQuantitiesState.activeQuantity = quantity;
+
+      const result = TakeoffItemQuantitiesQuery.getActiveQuantity(storeState);
+
+      expect(result).toEqual(quantity);
+    });
+  });
+
+  describe('getInActiveQuantityName', () => {
+    it('should return the inactive quantity name', () => {
+      const quantity = { name: 'count', annotationType: 'count' };
+      quantityTakeoffItemQuantitiesState.inActiveQuantityName = quantity.name;
+
+      const result = TakeoffItemQuantitiesQuery.getInActiveQuantityName(storeState);
+
+      expect(result).toEqual(quantity.name);
+    });
+  });
 });
