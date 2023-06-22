@@ -44,9 +44,12 @@ export class CableEuroClassComponent implements OnInit {
     }
     else {
       // If the user closes or cancels the Euro Class Information Form, then:
-      // we get the Cable Euro Classification Options for the current Euro Class, so that the CableEuroClassification and CableEuroClassificationOptions are in sync in the state.
-      console.log("Called the \"getCableEuroClassificationOptions\" action");
-      this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.inputCableEuroClassification!.euroClass}));
+      if(this.inputCableEuroClassification!.euroClass !== this.cableEuroClassification!.euroClass)
+      {
+        // we get the Cable Euro Classification Options for the current Euro Class, so that the CableEuroClassification and CableEuroClassificationOptions are in sync in the state.
+        console.log("Called the \"getCableEuroClassificationOptions\" action");
+        this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.inputCableEuroClassification!.euroClass}));
+      }
     }
   }
   
