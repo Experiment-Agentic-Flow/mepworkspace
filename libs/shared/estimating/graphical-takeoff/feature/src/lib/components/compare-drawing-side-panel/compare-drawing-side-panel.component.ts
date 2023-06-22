@@ -35,7 +35,10 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   allDrawings: Drawing[];
   activeDrawingName: string;
   overlayDrawingName: string;
-
+  activeDrawingColor: string;
+  overlayDrawingColor: string;
+  activeDrawingTransparency: number;
+  overlayDrawingTransparency: number;
 
   isExportOverlayPopupOpen = false;
 
@@ -52,20 +55,31 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       .subscribe(allDrawings => this.allDrawings = allDrawings);
 
     this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
-
-    
   }
+
   ngOnInit(): void {
     this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
-        this.setCurrentOverlay(null);
+
+        const drawingChanged = this.activeDrawing !== selectedDrawing;
+
         this.activeDrawing = selectedDrawing;
-        this.savedOverlaysComponent?.deselectAll();
+        
         this.overlaysForDrawing = savedOverlays.filter(
-          (overlay) =>
+          (overlay) => 
             overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
-        );
+        ).sort((a,b) => a.name.localeCompare(b.name));
+
+    	  // if we have no overlays or if the active drawing changed, reset
+        if (this.overlaysForDrawing.length === 0 || drawingChanged) {
+          this.setCurrentOverlay(null);
+        }
+
+    	  if ( ! this.currentOverlay) {
+          this.savedOverlaysComponent?.deselectAll();
+        }
+
         return this.overlaysForDrawing;
       })
     );
@@ -79,7 +93,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.compareDrawingClicked.emit();
   }
 
-  onSelectedItemChanged(item){
+  onSelectedItemChanged(item: DrawingOverlay){
     this.selectedItem = item;
   }
 
@@ -103,6 +117,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       this.setOverlayImageOnCanvas(drawingOverlay);
       this.overlaySettingsComponent?.resetSettings();
     }
+
     this.currentOverlay = drawingOverlay;
     this.currentOverlayChange.emit(drawingOverlay);
   }
@@ -163,10 +178,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     let invertOverlayMatrix = false;
     this.activeDrawingName = this.activeDrawing.name;
 
+    this.overlayDrawingColor = drawingOverlay.revisedDrawingColor;
+    this.overlayDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
+    this.activeDrawingColor = drawingOverlay.initialDrawingColor;
+    this.activeDrawingTransparency = drawingOverlay.initialDrawingTransparency;
+
     if (drawingOverlay.revisedDrawingId === this.activeDrawing.id) {
       // revised is active => overlay is the initial
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.initialDrawingId);
+
       if (this.activeDrawing.transformMatrix) {
         overlayMatrix = drawingOverlay.initialDrawingMatrix;
       } else {
@@ -184,18 +205,18 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
     let overlayOpacity: number;
     let activeOpacity: number;
-    if (typeof drawingOverlay.revisedDrawingTransparency === 'number')
-      overlayOpacity = this.transparencyToOpacity(drawingOverlay.revisedDrawingTransparency);
-    if (typeof drawingOverlay.initialDrawingTransparency === 'number')
-      activeOpacity = this.transparencyToOpacity(drawingOverlay.initialDrawingTransparency);
+    if (typeof this.overlayDrawingTransparency === 'number')
+      overlayOpacity = this.transparencyToOpacity(this.overlayDrawingTransparency);
+    if (typeof this.activeDrawingTransparency === 'number')
+      activeOpacity = this.transparencyToOpacity(this.activeDrawingTransparency);
 
     this.canvasManager
       .setOverlayImage({
         overlayDrawingPath,
         overlayMatrix,
         invertOverlayMatrix,
-        overlayColor: drawingOverlay.revisedDrawingColor,
-        activeColor: drawingOverlay.initialDrawingColor,
+        overlayColor: this.overlayDrawingColor,
+        activeColor: this.activeDrawingColor,
         overlayOpacity: overlayOpacity,
         activeOpacity: activeOpacity,
       })

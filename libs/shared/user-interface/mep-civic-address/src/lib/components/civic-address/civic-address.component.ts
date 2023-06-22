@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angu
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 import { CivicAddress } from "@hcworkspace/sxui/orders/model";
+import { TranslocoService } from "@ngneat/transloco";
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 
@@ -38,6 +39,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   isSyncSubmitted = false;
   isSendSubmitted = false;
   isFormInvalid = false;
+  translationBaseSelector = "mepCivicAddress";
 
   private unsubscribe$ = new Subject();
 
@@ -66,7 +68,8 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private formBuilder: FormBuilder) { }
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     this.setupForm();
@@ -170,8 +173,10 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
     this.countries = Countries.map(x => x.name);
 
     this.countryControl.valueChanges.subscribe(val => {
-      this.states = val === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
+      this.states = this.checkCountryControl(val);
     });
+
+    this.disableCivicAddressFields();
   }
 
   private formValueChanges() {
@@ -202,9 +207,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
       postalCode: this.civicAddress.postalCode
     },{ emitEvent: false });
 
-    if(this.countries) {
-      this.states = this.countryControl.value === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
-    }
+    this.states = this.checkCountryControl(this.countryControl.value);
   }
 
   private getNameOfState(abbreviation: string) {
@@ -230,6 +233,28 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   private capitalizeFirstLetter() {
     if(this.id) {
       this.capitalizedId = this.id.charAt(0).toUpperCase() + this.id.slice(1);
+    }
+  }
+
+  private checkCountryControl(val: any) {
+    switch (val) {
+      case this.countries[0]:
+        return ProvincesOfCA.map(x => x.name);
+      case this.countries[1]:
+        return StatesOfUS.map(x => x.name);
+      default:
+        return [ this.translocoService.translate(`${this.translationBaseSelector}.warning.noData`) ];
+    }
+  }
+
+  private disableCivicAddressFields() {
+    if(this.isReadonly) {
+      this.address1Control.disable();
+      this.address2Control.disable();
+      this.cityControl.disable();
+      this.stateProvinceControl.disable();
+      this.postalCodeControl.disable();
+      this.countryControl.disable();
     }
   }
 }
