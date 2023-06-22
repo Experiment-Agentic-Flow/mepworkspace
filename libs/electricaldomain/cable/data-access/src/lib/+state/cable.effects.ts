@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
 import { CableEntity, CableEuroClassificationOptions } from './cable.models';
+import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 @Injectable()
 export class CableEffects {
@@ -23,6 +24,27 @@ this.actions$.pipe(
           (response: CableEntity) => CableActions.getCableOptionsSuccess({cable: response})
         ),
         catchError((error) => of(CableActions.getCableOptionsFailure({error})))
+      )
+    }
+  )
+)
+);
+
+updateCable$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.applyCableChanges),
+  switchMap(
+    action => {
+      return this.cableService$.applyCableChanges(action.projectId, action.cableId, action.cable).pipe(
+        map(
+          (response: ApplyResponse) => CableActions.applyCableChangesSuccess({applyResponse: response})
+        ),
+        catchError((error) => {
+          console.log(error);
+            
+          return of(CableActions.applyCableChangesFailure({error}));
+        }
+        )
       )
     }
   )
