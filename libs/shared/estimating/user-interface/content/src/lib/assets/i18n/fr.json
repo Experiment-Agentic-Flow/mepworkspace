@@ -20,5 +20,9 @@
   "itemType": {
     "itemType": "Type d'article",
     "placeholder": "Saisir le type d'article"
+  },
+  "itemManufacturer": {
+    "itemManufacturer": "Fabricant",
+    "placeholder": "Saisir le fabricant"
   }
 }

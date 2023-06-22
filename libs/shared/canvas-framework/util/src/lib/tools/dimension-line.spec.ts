@@ -11,6 +11,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import DimensionLineTool from './dimension-line';
 
 describe('DimensionLineTool', () => {
@@ -75,8 +76,15 @@ describe('DimensionLineTool', () => {
     } as any;
 
     workspaceUtil = MockService(WorkspaceUtil);
+
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    (decoration.drawLengthText as jasmine.Spy).and.callFake((text: string, options: any) =>
+      Object.assign(
+        { specialType: DecorationSpecialTypes.lengthDecoration, text: text, set: jasmine.createSpy('decoration.set') },
+        options
+      )
+    );
 
     CallbackInvoker.invoke = () => {};
     spyOnAllFunctions(CallbackInvoker);

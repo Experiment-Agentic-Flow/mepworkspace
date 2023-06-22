@@ -100,4 +100,99 @@ describe('QuantityTakeoffFacade', () => {
     });
   });
 
+  describe('quantityTakeoffStarted$', () => {
+    it('should provide the quantity takeoff when panel is activated', () => {
+      const quantityTakeoff = <any>{ count: 1, length: 2 };
+
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(QuantityTakeoffQuery.getQuantityTakeoff, quantityTakeoff);
+      const subject = TestBed.inject(QuantityTakeoffFacade);
+      const emits = [];
+
+      subject.quantityTakeoffStarted$.subscribe((success) => emits.push(success));
+
+      actions$.next(QuantityTakeoffAction.activateQuantityTakeoffPanel());
+
+      expect(emits[0]).toEqual(quantityTakeoff);
+    });
+  });
+
+  describe('quantityResolved', () => {
+    it('should dispatch the action that quantity has been resolved', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffFacade);
+      subject.quantityResolved('count');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.quantityResolved({ quantityName: 'count' }));
+    });
+  });
+
+  describe('updateQuantityTakeoffCount', () => {
+    it('should dispatch the action to update quantity takeoff count', () => {
+      const quantity = { value: 1, annotationId: '1' };
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffFacade);
+      subject.updateQuantityTakeoffCount(quantity);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateQuantityTakeoffCount({ quantity }));
+    });
+  });
+
+  describe('updateQuantityTakeoffWidth', () => {
+    it('should dispatch the action tp update quantity takeoff width', () => {
+      const quantity = { value: 2, annotationId: '2' };
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffFacade);
+      subject.updateQuantityTakeoffWidth(quantity);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateQuantityTakeoffWidth({ quantity }));
+    });
+  });
+
+  describe('updateQuantityTakeoffHeight', () => {
+    it('should dispatch the action tp update quantity takeoff height', () => {
+      const quantity = { value: 3, annotationId: '3' };
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffFacade);
+      subject.updateQuantityTakeoffHeight(quantity);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateQuantityTakeoffHeight({ quantity }));
+    });
+  });
+
+  describe('updateQuantityTakeoffPerimeter', () => {
+    it('should dispatch the action tp update quantity takeoff height', () => {
+      const quantity = { value: 4, annotationId: '4' };
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffFacade);
+      subject.updateQuantityTakeoffPerimeter(quantity);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.updateQuantityTakeoffPerimeter({ quantity }));
+    });
+  });
+
+  describe('updateQuantityTakeoffElementSurfaceArea', () => {
+    it('should dispatch the action tp update quantity takeoff height', () => {
+      const quantity = { value: 5, annotationId: '5' };
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffFacade);
+      subject.updateQuantityTakeoffElementSurfaceArea(quantity);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffAction.updateQuantityTakeoffElementSurfaceArea({ quantity })
+      );
+    });
+  });
 });
