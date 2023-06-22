@@ -88,7 +88,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
           _canvasScaleDropdownPage.ClickSpecificScaleInCanvasDropdown(imperialScales.threeSixteenthToOne);
           break;
         case "Metric (centimeters, meters)":
-          _canvasScaleDropdownPage.ClickSpecificScaleInCanvasDropdown(metricScales.oneTo75);
+          _canvasScaleDropdownPage.ClickSpecificScaleInCanvasDropdown(metricScales.oneTo1000);
           break;
         default:
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
@@ -107,7 +107,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
           Assert.Equal("Scale: " + imperialScales.threeSixteenthToOne, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingScale(0));
           break;
         case "Metric (centimeters, meters)":
-          Assert.Equal("Scale: " + metricScales.oneTo75, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingScale(0));
+          Assert.Equal("Scale: " + metricScales.oneTo1000, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingScale(0));
           break;
         default:
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
