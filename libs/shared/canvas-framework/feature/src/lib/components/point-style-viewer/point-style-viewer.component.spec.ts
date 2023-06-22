@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PointStyleRenderer } from '@hcworkspace/shared/canvas-framework/util';
+import { PointStyleRenderer } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockService } from 'ng-mocks';
 import { PointStyleViewerComponent } from './point-style-viewer.component';
 

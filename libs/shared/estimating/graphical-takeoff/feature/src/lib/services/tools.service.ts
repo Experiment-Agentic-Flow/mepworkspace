@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import {
   CANVAS_OBJECT_GROUP_TYPE,
   CanvasCommand
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
