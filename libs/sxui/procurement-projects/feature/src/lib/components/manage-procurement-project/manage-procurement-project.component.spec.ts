@@ -9,38 +9,53 @@ import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { EMPTY, of } from 'rxjs';
-import { EventEmitter } from '@angular/core';
+import { Directive, EventEmitter, Input } from '@angular/core';
+import { DxSelectBoxComponent } from 'devextreme-angular';
+import { DxoDropDownOptionsComponent } from 'devextreme-angular/ui/nested';
 
 describe('ManageProcurementProjectComponent', () => {
+  let mockErpProjectResponse: Paginated<ErpProjectResponse>;
 
-  const mockErpProjects1 = {
-    itemCount: 2,
-    items: [
-      {
-        id: 'erpProjectId-1',
-        name: 'erpProjectName-1',
-        erpJobCode: 'erpProjectCode-1'
-      },
-      {
-        id: 'erpProjectId-2',
-        name: 'erpProjectName-2',
-        erpJobCode: 'erpProjectCode-2'
-      }
-  ] as ErpProjectResponse[],
-    pageNumber: 1,
-    pageSize: 1,
-    totalItems: 2,
-    totalPages: 2
-  } as Paginated<ErpProjectResponse>
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(async () => {
+    mockErpProjectResponse = {
+      itemCount: 2,
+      items: [
+        {
+          id: 'erpProjectId-1',
+          name: 'erpProjectName-1',
+          erpJobCode: 'erpProjectCode-1'
+        },
+        {
+          id: 'erpProjectId-2',
+          name: 'erpProjectName-2',
+          erpJobCode: 'erpProjectCode-2'
+        }
+    ] as ErpProjectResponse[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 2,
+      totalPages: 2
+    } as Paginated<ErpProjectResponse>;
+
     const formBuilder:FormBuilder = new FormBuilder();
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       erpProjects$: EMPTY
     });
 
     await TestBed.configureTestingModule({
-      declarations: [ManageProcurementProjectComponent],
+      declarations: [
+        DxTemplateStubDirective,
+        ManageProcurementProjectComponent,
+        DxSelectBoxComponent,
+        DxoDropDownOptionsComponent
+      ],
       imports: [TranslocoTestingModule,ReactiveFormsModule, FormsModule],
       providers: [
         {
@@ -92,7 +107,7 @@ describe('ManageProcurementProjectComponent', () => {
     const emitter = new EventEmitter<boolean>();
     const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
-    projectsFacade.erpProjects$ = of(mockErpProjects1);
+    projectsFacade.erpProjects$ = of(mockErpProjectResponse);
 
     const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
     const component = fixture.componentInstance;
@@ -103,7 +118,7 @@ describe('ManageProcurementProjectComponent', () => {
 
     tick(100);
 
-    expect(component.erpProjects).toEqual(mockErpProjects1.items);
+    expect(component.erpProjects).toEqual(mockErpProjectResponse.items);
   }));
 
   describe('AddCustomItem', () => {
