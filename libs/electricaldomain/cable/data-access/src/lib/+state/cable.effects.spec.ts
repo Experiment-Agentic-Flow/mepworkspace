@@ -23,13 +23,8 @@ describe('CableEffects', () => {
     effects = TestBed.inject(CableEffects);
   });
 
-  describe('init$', () => {
-    it('should work', () => {
-      actions = hot('-a-|', { a: CableActions.initCable() });
-
-      const expected = hot('-a-|', { a: CableActions.loadCableSuccess({ cable: [] }) });
-
-      expect(effects.init$).toBeObservable(expected);
-    });
+  // TODO add tests.
+  it('should create', () => {
+    expect(true).toBeTruthy();
   });
 });

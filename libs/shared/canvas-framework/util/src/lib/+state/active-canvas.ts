@@ -345,6 +345,8 @@ export default class ActiveCanvas {
       mode: 'screen',
       alpha: 1,
     });
+
+    ActiveCanvas.removeImageColorFilters(image);
     image.filters.push(blend);
     image.applyFilters();
   }
