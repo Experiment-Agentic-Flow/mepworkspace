@@ -158,6 +158,9 @@ export class OrderDetailsComponent implements OnInit {
         this.isOrderReadonly =
           this.order.isDigital &&
           (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
+
+        this.disableOrderFields();
+
         this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         this.contactSelectComponent?.clearSelectedContacts();
@@ -488,5 +491,12 @@ export class OrderDetailsComponent implements OnInit {
     return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
   }
 
-
+  private disableOrderFields() {
+    if(this.isOrderReadonly) {
+      this.requiredByDateControl.disable();
+      this.glCodeControl.disable();
+      this.vendorCodeControl.disable();
+      this.internalNotesControl.disable();
+    }
+  }
 }
