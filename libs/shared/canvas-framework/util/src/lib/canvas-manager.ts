@@ -96,6 +96,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',
@@ -615,6 +616,10 @@ export class CanvasManager {
       return;
     }
 
+    this.setDrawingId(drawing.id);
+    this.setDrawingName(drawing.name);
+    this.setDrawingScale(drawing.scale);
+
     const backgroundSource = {
       pdfPath: drawing.pdfPath,
       pngPath: drawing.pngPath,
@@ -623,10 +628,6 @@ export class CanvasManager {
       transformMatrix: drawing.transformMatrix,
     };
     const backgroundLoaded = await this.canvasBackgroundManager.loadBackground(backgroundSource);
-
-    this.setDrawingId(drawing.id);
-    this.setDrawingName(drawing.name);
-    this.setDrawingScale(drawing.scale);
 
     if (backgroundLoaded) {
       if (this.nextView) {
@@ -1881,7 +1882,7 @@ export class CanvasManager {
     this.utilities.enableAll();
   }
 
-  setDrawingScale(scale: any) {
+  setDrawingScale(scale: Scale) {
     let newScale = scale;
     if (!newScale) {
       newScale = Config.getDefaultScale();
@@ -1980,7 +1981,7 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    
+
   }
 
   removeOverlayImage() {
@@ -2007,7 +2008,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  
+
   /* istanbul ignore next */
   drawQuickCountResults(results: { items: QuickcountResultItem[]; imageHeight: number }) {
     const items = results.items;
