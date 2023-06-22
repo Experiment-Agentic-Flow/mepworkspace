@@ -7,7 +7,6 @@ import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import { AssemblyTakeoffFacade } from './assembly-takeoff.facade';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -127,25 +126,6 @@ export class AssemblyTakeoffEffects {
               })
             )
           );
-      })
-    )
-  );
-
-  assemblyItemMeasureTypeChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        AssemblyTakeoffAction.assemblyItemMeasureTypeChanged,
-        AssemblyTakeoffAction.assemblyItemDeleted
-      ),      
-      withLatestFrom(
-        this.assemblyTakeoffFacade.assemblyType$
-      ),
-      map((action) => { 
-        if (action[1] === AssemblyType.Length) {
-          return SharedTakeoffActions.takeoffCountCleared()
-        } else if (action[1] === AssemblyType.Count) {
-          return SharedTakeoffActions.takeoffLengthCleared()
-        }
       })
     )
   );

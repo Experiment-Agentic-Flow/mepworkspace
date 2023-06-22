@@ -38,22 +38,6 @@ describe('TakeoffMeasureReducer', () => {
     });
   });
 
-  describe('SharedTakeoffAction.takeoffCountCleared', () => {
-    it('should clear the count value', () => {
-      state.count = 100;
-      const result = takeoffMeasureReducer(state, SharedTakeoffAction.takeoffCountCleared());
-
-      expect(result.count).toBeNull();
-    });
-
-    it('should reset the isTakeoffMeasureTypeReadOnly flag', () => {
-      state.isTakeoffMeasureTypeReadOnly = true;
-      const result = takeoffMeasureReducer(state, SharedTakeoffAction.takeoffCountCleared());
-
-      expect(result.isTakeoffMeasureTypeReadOnly).toBeFalse();
-    });
-  });
-
   describe('takeoffCountUpdated', () => {
     it('should update the count value', () => {
       state.count = 100;
@@ -67,22 +51,6 @@ describe('TakeoffMeasureReducer', () => {
     it('should clear the length', () => {
       state.length = 100;
       const result = takeoffMeasureReducer(state, TakeoffMeasureAction.takeoffLengthCleared());
-
-      expect(result.length).toBeNull();
-    });
-
-    it('should reset the isTakeoffMeasureTypeReadOnly flag', () => {
-      state.isTakeoffMeasureTypeReadOnly = true;
-      const result = takeoffMeasureReducer(state, TakeoffMeasureAction.takeoffLengthCleared());
-
-      expect(result.isTakeoffMeasureTypeReadOnly).toBeFalse();
-    });
-  });
-
-  describe('SharedTakeoffAction.takeoffLengthCleared', () => {
-    it('should clear the length', () => {
-      state.length = 100;
-      const result = takeoffMeasureReducer(state, SharedTakeoffAction.takeoffLengthCleared());
 
       expect(result.length).toBeNull();
     });

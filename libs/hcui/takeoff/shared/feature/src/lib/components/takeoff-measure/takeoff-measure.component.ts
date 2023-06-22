@@ -27,7 +27,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
   private unsubscribe$ = new Subject();
   private withoutEmit = { emitEvent: false };
-  private withEmit = { emitEvent: true };
   readonly formControlName = 'takeoffMeasure';
 
   readonly measureForm = this.formBuilder.group(
@@ -82,13 +81,15 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.isCountDisabled && changes.isCountDisabled.currentValue) {
-      this.measureForm.controls.count.disable(this.withEmit);
+      this.measureForm.controls.count.disable(this.withoutEmit);
+      this.measureForm.controls.count.setValue(undefined);
     } else {
       this.measureForm.controls.count.enable(this.withoutEmit);
     }
 
     if (changes.isLengthDisabled && changes.isLengthDisabled.currentValue) {
-      this.measureForm.controls.length.disable(this.withEmit);
+      this.measureForm.controls.length.disable(this.withoutEmit);
+      this.measureForm.controls.length.setValue(undefined);
     } else {
       this.measureForm.controls.length.enable(this.withoutEmit);
     }
