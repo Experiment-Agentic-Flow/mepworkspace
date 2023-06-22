@@ -5,11 +5,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { Worksheet, Workbook } from 'exceljs';
 import { BomWorksheet } from './bom-worksheet';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { BomSheetTemplate, DrawingsSheetTemplate } from '../../../models/estimate-export-sheet.model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Bom } from '../../../models/bom.model';
-import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('BomWorksheet', () => {
@@ -75,8 +72,8 @@ describe('BomWorksheet', () => {
         {
           itemType: 'testTestTesttestTestTesttestTestTest',
           catalogNumber: 'testTestTesttestTestTesttestTestTest',
-          itemDescription: 'testTestTesttestTestTesttestTestTest',
-          size: 'testTestTesttestTestTesttestTestTest',
+          itemDescription: 'Description row 1',
+          size: 'size row 1',
           manufacturer: 'testTestTesttestTestTesttestTestTest',
           supplier: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
@@ -86,25 +83,25 @@ describe('BomWorksheet', () => {
           priceQuantity: 1,
           laborQuantity: 1,
           labor: 1,
-          totalPrice: 1,
+          totalPrice: 105.56,
           totalLabor: 1.1234,
         },
         {
           itemType: 'test',
           catalogNumber: 'test',
-          itemDescription: 'test',
-          size: 'test',
+          itemDescription: 'Description row 2',
+          size: 'size row 2',
           manufacturer: 'test',
           supplier: 'test',
-          quantity: 1,
+          quantity: 2,
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
           priceQuantity: 1,
           laborQuantity: 1,
           labor: 1,
-          totalPrice: 1,
-          totalLabor: 1.1239,
+          totalPrice: 2898.45,
+          totalLabor: 2.25648,
         },
       ];
      
@@ -117,30 +114,23 @@ describe('BomWorksheet', () => {
 
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual('en.estimateExport.bom.itemDescription');
-      expect(worksheet.getCell('B1').value).toEqual('en.estimateExport.bom.quantity');
-      expect(worksheet.getCell('C1').value).toEqual('en.estimateExport.bom.totalPrice ($)');
-      expect(worksheet.getCell('D1').value).toEqual('en.estimateExport.bom.totalLabor (en.estimateExport.bom.hrs)');
+      expect(worksheet.getCell('B1').value).toEqual('en.estimateExport.bom.size');
+      expect(worksheet.getCell('C1').value).toEqual('en.estimateExport.bom.quantity');
+      expect(worksheet.getCell('D1').value).toEqual('en.estimateExport.bom.totalPrice ($)');
+      expect(worksheet.getCell('E1').value).toEqual('en.estimateExport.bom.totalLabor (en.estimateExport.bom.hrs)');
       expect(worksheet.name).toEqual('en.estimateExport.bom.bomSheet');
 
-      let i = 0;
-      worksheet.eachRow((row, rowNumber) => {
-        const itemDescriptionCell = worksheet.getCell('A' + rowNumber);
-        const quantityCell = worksheet.getCell('B' + rowNumber);
-        const totalPriceCell = worksheet.getCell('C' + rowNumber);
-        const totalLaborCell = worksheet.getCell('D' + rowNumber);
-        if (rowNumber > 1) {
-          expect(itemDescriptionCell.value).toEqual(bomList[i].itemDescription);
-          expect(parseFloat(quantityCell.value)).toEqual(bomList[i].quantity);
-          expect(parseFloat(totalPriceCell.value)).toEqual(bomList[i].totalPrice);
+      expect(worksheet.getCell('A2').value).toEqual('Description row 1');
+      expect(worksheet.getCell('B2').value).toEqual('size row 1');
+      expect(worksheet.getCell('C2').value).toEqual('1.00');
+      expect(worksheet.getCell('D2').value).toEqual('105.56');
+      expect(worksheet.getCell('E2').value).toEqual('1.236');
 
-          const cellnumber = parseFloat(totalLaborCell.value); //the displayed number has been rounded to 3 decimal places
-          let laborhours = bomList[i].totalLabor;
-          let factoredhours = laborhours * closeoutState.breakdown.globalFactors[0].globalFactor;
-          factoredhours = Math.round(factoredhours * 1000) / 1000; //round to three decimals
-          expect(cellnumber).toEqual(factoredhours);
-          ++i;
-        }
-      });
-    });
+      expect(worksheet.getCell('A3').value).toEqual('Description row 2');
+      expect(worksheet.getCell('B3').value).toEqual('size row 2');
+      expect(worksheet.getCell('C3').value).toEqual('2.00');
+      expect(worksheet.getCell('D3').value).toEqual('2,898.45');
+      expect(worksheet.getCell('E3').value).toEqual('2.482');
+     });
   });
 });

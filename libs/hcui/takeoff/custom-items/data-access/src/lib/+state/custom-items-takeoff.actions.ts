@@ -12,3 +12,5 @@ export const updateSizeDimensions = createAction(
   '[Custom Items Takeoff] Update Size Dimensions',
   props<{ sizeDimensions: string[] }>()
 );
+
+export const takeoffCommitted = createAction('[Custom Items Takeoff] Committed');

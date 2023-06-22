@@ -1,10 +1,11 @@
-import Config from '../config/config';
-import Decoration from './decoration';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import Calculate from './calculate';
+import Config from '../config/config';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
+import Calculate from './calculate';
+import Decoration from './decoration';
 
 describe('Decoration', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -444,9 +445,7 @@ describe('Decoration', () => {
       expect(lineSpy.calls.first().args[0]).toEqual(line1Coords);
       expect(lineSpy.calls.mostRecent().args[0]).toEqual(line2Coords);
     });
-  });
 
-  describe('drawCrossPoint', () => {
     it('should return two fabric Lines', () => {
       const results = <any>Decoration.drawLink({ position: 'left', multiDrawingLink: <any>{} });
       const expected = <any>{
@@ -457,6 +456,7 @@ describe('Decoration', () => {
       expect(results.fill).toEqual(expected.fill);
     });
   });
+
 
   describe('updateDecorationText', () => {
     [
