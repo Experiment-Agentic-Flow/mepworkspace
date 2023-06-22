@@ -20,7 +20,7 @@ namespace sxui_e2e.Pages
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byItemDescriptionColumnHeader = By.CssSelector("[data-test-header='itemDescription']");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
-    private By _byLowestPrice = By.CssSelector("[data-test-field='ab1f1fef-c952-4cc6-9cd2-c6a5f1cc3217']");
+    private By _byLowestPrice = By.CssSelector("[data-test-field='Trimble Dev Testing - Distributor 3']");
     private By _byPageHeader = By.Id("priceResultsTitle");
     private By _byPriceUnitColumnHeader = By.CssSelector("[data-test-header='uom']");
     private By _byQuantityColumnHeader = By.CssSelector("[data-test-header='quantity']");
@@ -28,6 +28,8 @@ namespace sxui_e2e.Pages
     private By _bySelectLowestPriceButton = By.Id("selectLowestPriceButton");
     private By _bySizeColumnHeader = By.CssSelector("[data-test-header='size']");
     private By _byStatusContainer = By.Id("statusContainer");
+    private By _byTotalAcceptedPrice = By.Id("totalAcceptedPrice");
+    private By _byTotalBudget = By.Id("totalBudget");
 
     #endregion By Locators
 
@@ -58,6 +60,10 @@ namespace sxui_e2e.Pages
     public string ReturnSelectedCount() => ActionsHelper.ReturnText(_bySelectedCount);
 
     public string ReturnSizeColumnHeader() => ActionsHelper.ReturnText(_bySizeColumnHeader);
+
+    public string ReturnTotalAcceptedPrice() => ActionsHelper.ReturnText(_byTotalAcceptedPrice);
+
+    public string ReturnTotalBudget() => ActionsHelper.ReturnText(_byTotalBudget);
 
     public void WaitUntilItemDescriptionVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
 

@@ -64,6 +64,9 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
       .subscribe((isError) => {
         this.isItemDescriptionUniqueError = isError;
       });
+
+    // Clear previous item details
+    this.quantityTakeoffItemDetailsFacade.clearItemDetails();
   }
 
   ngOnDestroy() {

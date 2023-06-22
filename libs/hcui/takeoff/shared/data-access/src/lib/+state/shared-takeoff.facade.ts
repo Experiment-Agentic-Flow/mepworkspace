@@ -71,4 +71,8 @@ export class SharedTakeoffFacade {
   updateTakeoffItemType(itemType: string) {
     this.store.dispatch(SharedTakeoffAction.updateTakeoffItemType({ itemType }));
   }
+
+  updateTakeoffManufacturer(manufacturer: string) {
+    this.store.dispatch(SharedTakeoffAction.updateTakeoffManufacturer({ manufacturer }));
+  }
 }
