@@ -5,13 +5,15 @@
 import { SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface CableEntity {
-  id?: string | number; // Primary ID
-  name?: string;
   currentState?: ViewCable | null;
   options?: CableOptions | null;
 }
 
 export interface ViewCable {
+  id?: string;
+  name?: string;
+  discriminator?: string;
+  description?: string;
   euroClassification?: CableEuroClassification;
 }
 
