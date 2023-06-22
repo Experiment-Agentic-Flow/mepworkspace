@@ -1,12 +1,11 @@
+import { Injectable } from '@angular/core';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import * as $ from 'jquery';
-import Config from '../config/config';
-import Calculate from './calculate';
 import ActiveCanvas from '../+state/active-canvas';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
-import { Injectable } from '@angular/core';
+import Config from '../config/config';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import Calculate from './calculate';
 
 @Injectable({
   providedIn: 'root',
@@ -37,12 +36,10 @@ export default class Decoration {
     return textDecoration;
   }
 
-  static drawLengthText(text: string, options?: any) {
-    var properties = $.extend({}, Decoration.getDefaultOptions(), options);
+  drawLengthText(text: string, options?: any) {
+    const properties = $.extend({}, Decoration.getDefaultOptions(), options);
 
-    properties.specialType = DecorationSpecialTypes.lengthDecoration;
-
-    var textDecoration = new fabric.Text(text, properties);
+    const textDecoration = new fabric.LengthDecoration(text, properties);
     return textDecoration;
   }
 
