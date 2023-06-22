@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
   AnnotationGroup,
@@ -11,6 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
@@ -22,6 +21,7 @@ import { combineLatest, EMPTY, of } from 'rxjs';
 import { catchError, concatMap, filter, map, mergeMap, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
+import { CanvasCommandBuilder } from '../services/canvas-command.builder';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
