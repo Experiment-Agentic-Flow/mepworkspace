@@ -1,23 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
-import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCallback,
-  CanvasCommand,
-  CANVAS_CALLBACK_NAME,
-  COMMAND,
-  LinkType,
-  MultiPageRunInfo,
-  TOOL_CATEGORY,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  SaveWorkspaceCallbackData,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, CanvasCommandBuilder } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
@@ -64,7 +49,21 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  SaveWorkspaceCallbackData,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  COMMAND,
+  LinkType,
+  MultiPageRunInfo,
+  TOOL_CATEGORY,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -850,7 +849,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
   get showRenameMenu() {
-    const result = 
+    const result =
       this.isRenameDrawingActive &&
       this.isAutoRenameDrawingEnabled &&
       !this.showManualRenameDrawing &&

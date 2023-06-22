@@ -1,12 +1,4 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCommand,
-  COMMAND,
-  ToolStyle,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
@@ -23,6 +15,13 @@ import {
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  CanvasCommand,
+  COMMAND,
+  ToolStyle,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -34,6 +33,7 @@ import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
+import { CanvasCommandBuilder } from '../services/canvas-command.builder';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationsActions from './annotations.actions';

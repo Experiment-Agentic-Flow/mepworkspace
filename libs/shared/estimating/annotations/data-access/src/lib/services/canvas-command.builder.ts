@@ -11,6 +11,12 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of } from 'rxjs';
 
+/**
+ * @note Currently (Jun 2023) the `CanvasCommandBuilder` is used for the `annotations/data-access` library to provide
+ * commands for the graphical takeoff canvas. This is not the appropriate place for it - this should probably be part of
+ * `graphical-takeoff/data-access`, and also largely the concept of commands and providing via state is something that
+ * needs revisiting.
+ */
 @Injectable({
   providedIn: 'root',
 })

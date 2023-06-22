@@ -7,30 +7,13 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { CanvasCommandBuilder } from './canvas-command.builder';
 
 describe('CanvasCommandBuilder', () => {
-  let stateService: StateService;
   let canvasCommandBuilder: CanvasCommandBuilder;
   let translocoService: TranslocoService;
 
   beforeEach(() => {
-    stateService = MockService(StateService, {
-      enableAreaTool$: of(true),
-      enableManualCountTool$: of(true),
-      enableLengthTool$: of(true),
-      enableAutoCountTool$: of(true),
-      enableAutomateTakeoffTool$: of(true),
-      enableAddersElevation$: of(true),
-      canvasSettings$: of(),
-      enableLegend$: of(false),
-      enableDebugTool$: of(),
-      selectedDrawing$: of(),
-      featureMeasurementSummary$: of(),
-    });
 
     translocoService = {
       translate: (key) => `[${key}]`,
@@ -41,7 +24,6 @@ describe('CanvasCommandBuilder', () => {
       providers: [
         CanvasCommandBuilder,
         { provide: TranslocoService, useFactory: () => translocoService },
-        { provide: StateService, useValue: stateService },
       ],
     });
 
