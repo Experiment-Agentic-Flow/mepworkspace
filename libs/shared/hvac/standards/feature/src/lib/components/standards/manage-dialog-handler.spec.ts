@@ -20,7 +20,6 @@ describe('ManageDialogHandler', () => {
     langChanges$: of(),
   };
   const isDialogVisible$ = new BehaviorSubject(false);
-  const isSpinnerVisible$ = new BehaviorSubject(true);
   let manageDialogHandler: ManageDialogHandler;
 
   const defaultStandards = [
