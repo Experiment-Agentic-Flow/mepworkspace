@@ -224,7 +224,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (changes.canvasCommand) {
       const canvasCommand: CanvasCommand = changes.canvasCommand.currentValue;
       if (canvasCommand !== null && canvasCommand.type !== null) {
-        this.processCommand(canvasCommand);
+        setTimeout(() => {
+          this.processCommand(canvasCommand);
+        });
       }
     }
 

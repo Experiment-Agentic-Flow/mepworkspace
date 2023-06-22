@@ -197,7 +197,7 @@ describe('CanvasComponent', () => {
   });
 
   describe('ngOnChanges()', () => {
-    it('should handle canvas command changes', () => {
+    it('should handle canvas command changes', fakeAsync(() => {
       const mockModeCommand: CanvasCommand = {
         type: TOOL_TYPE.annotation,
         command: COMMAND.changeTool,
@@ -211,9 +211,11 @@ describe('CanvasComponent', () => {
       component.ngOnChanges({
         canvasCommand: new SimpleChange(null, component.canvasCommand, true),
       });
+      flush();
+
       fixture.detectChanges();
       expect(component.processCommand).toHaveBeenCalled();
-    });
+    }));
 
     it('should handle appSettings changes', () => {
       component.appSettings = {};
