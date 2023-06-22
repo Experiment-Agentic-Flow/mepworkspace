@@ -38,7 +38,7 @@ function calculateCountBasedTotalQuantity(quantity: number, count: number): numb
   return quantity * (count ? count : 0);
 }
 
-function updateAssemblyType(items: AssemblyContentItem[]) {
+function recalculateAssemblyType(items: AssemblyContentItem[]) {
   let countEnabled = false;
   let lengthEnabled = false;
   let assemblyItemType = null;
@@ -159,7 +159,7 @@ export const assemblyTakeoffReducer = createReducer(
     return {
       ...state,
       assemblyItems: items,
-      assemblyType: updateAssemblyType(items)
+      assemblyType: recalculateAssemblyType(items)
     };
   }),
   on(AssemblyTakeoffAction.assemblyItemDeleted, (state, action) => {
@@ -168,7 +168,7 @@ export const assemblyTakeoffReducer = createReducer(
     return {
       ...state,
       assemblyItems: [...assemblyItems],
-      assemblyType: updateAssemblyType(assemblyItems)
+      assemblyType: recalculateAssemblyType(assemblyItems)
     }
   })
 );
