@@ -9,7 +9,6 @@
         </label>
 
         <dx-select-box
-          [disabled]="isReadonly"
           [elementAttr]="{id: 'dropDown'+ capitalizedId + 'Country'}"
           [inputAttr]="{id: 'input' + capitalizedId + 'Country'}"
           [placeholder]="t('placeholder.country')"
@@ -61,7 +60,6 @@
           class="theme-input input-with-clear border-radius-2"
           name="address1"
           formControlName="address1"
-          [attr.disabled]="isReadonly ? true : undefined"
           [placeholder]="t('placeholder.addressLine1')"/>
 
           <dx-tooltip *ngIf="isSyncSubmitted" [target]="address1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
@@ -105,7 +103,6 @@
           class="theme-input input-with-clear border-radius-2"
           name="address2"
           formControlName="address2"
-          [attr.disabled]="isReadonly ? true : undefined"
           [placeholder]="t('placeholder.addressLine2')"/>
 
           <label
@@ -130,7 +127,6 @@
             class="theme-input input-with-clear border-radius-2"
             name="city"
             formControlName="city"
-            [attr.disabled]="isReadonly ? true : undefined"
             [placeholder]="t('placeholder.city')"/>
 
           <dx-tooltip *ngIf="isSyncSubmitted" [target]="city" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
@@ -173,7 +169,6 @@
               </label>
 
               <dx-select-box
-                [disabled]="isReadonly"
                 [elementAttr]="{id: 'dropDown' + capitalizedId + 'State'}"
                 [inputAttr]="{id: 'input' + capitalizedId + 'State'}"
                 [placeholder]="t('placeholder.stateProvince')"
@@ -223,7 +218,6 @@
               class="theme-input input-with-clear border-radius-2 truncate"
               name="postalCode"
               formControlName="postalCode"
-              [attr.disabled]="isReadonly ? true : undefined"
               [placeholder]="t('placeholder.postalCode')"/>
 
               <dx-tooltip *ngIf="isSyncSubmitted" [target]="postalCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
