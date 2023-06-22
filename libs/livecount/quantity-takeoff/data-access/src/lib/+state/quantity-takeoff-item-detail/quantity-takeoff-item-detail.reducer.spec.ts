@@ -44,4 +44,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result.isItemDescriptionUniqueError).toBeTruthy();
     });
   });
+
+  it('should clear item details', () => {
+    const result = quantityTakeoffItemDetailReducer(state, quantityTakeoffItemDetailAction.clearItemDetails());
+
+    expect(result).toEqual(initialDetailState);
+  });
 });
