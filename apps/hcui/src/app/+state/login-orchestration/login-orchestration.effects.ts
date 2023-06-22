@@ -26,7 +26,7 @@ import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-sty
 import {
   AssembliesActions,
   AssembliesHelper,
-  FEA_MEP_CRAFTTABLE,  
+  FEA_MEP_CRAFTTABLE,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   CustomerActions,
@@ -198,16 +198,16 @@ export class LoginOrchestrationEffects {
       ),
       withLatestFrom(this.licenseFacade.featureFlagData$, this.licenseFacade.license$),
       mergeMap(([action, featureFlagData, license]) => {
-        const hasFeatureToCreateRootFolders = license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1;
         const selectedRegionAndIndustriesAreSupported =
           this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             action.applicationSettings.region,
             action.applicationSettings.selectedIndustries
           );
+
         const canCreateRootFolders =
           featureFlagData.TruEst_AccessCraftTable &&
-          hasFeatureToCreateRootFolders &&
+          license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
           selectedRegionAndIndustriesAreSupported;
 
         if (canCreateRootFolders) {

@@ -24,7 +24,7 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -93,7 +93,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private projectsFacade: ProjectsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private assembliesHelper: AssembliesHelper
+    private assembliesHelper: AssembliesHelper,
+    private assembliesFacade: AssembliesFacade
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -152,15 +153,16 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
     this.isAssembliesTakeoffEnabled$ = combineLatest([
+      this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimateIndustry$,
       featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
         const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
-        if (featureData.TruEst_CraftTableAssemblyTakeoff) {
+        if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
           return this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             regionsIndustriesConfig,
             applicationSettings.region,
