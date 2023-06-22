@@ -13,58 +13,50 @@ import { Store } from '@ngrx/store';
 })
 export class CableEuroClassComponent implements OnInit {
   constructor(private readonly store: Store<CableEntity>) {
-    //console.log("constructor");
+    // console.log("constructor");
     this.expandEuroClassInformation = false;
     this.toogleEuroClassInformationFormButtonName = "";
   }
 
   expandEuroClassInformation: boolean;
   toogleEuroClassInformationFormButtonName: string;
-  initialCableEuroClassification: CableEuroClassification | undefined;
+  cableEuroClassification: CableEuroClassification | undefined;
 
-  @Input() cableEuroClassification: CableEuroClassification | undefined;
+  @Input() inputCableEuroClassification: CableEuroClassification | undefined;
   @Input() cableEuroClassificationOptions: CableEuroClassificationOptions | undefined;
 
   ngOnInit(): void {
-    //console.log("ngOnInit");
-    this.toogleEuroClassInformationFormButtonName = this.getToogleEuroClassInformationFormButtonName(this.cableEuroClassification!);
+    // console.log("ngOnInit");
+    this.toogleEuroClassInformationFormButtonName = this.getToogleEuroClassInformationFormButtonName(this.inputCableEuroClassification!);
   }
 
   toogleEuroClassInformationForm(): void {
     this.expandEuroClassInformation = !this.expandEuroClassInformation;
 
     if(this.expandEuroClassInformation) {
-      // If the user opens the Euro Class Information Form, then we save the initial values of the CableEuroClassification.
-      this.initialCableEuroClassification = {
-        euroClass: this.cableEuroClassification!.euroClass,
-        smokeProduction: this.cableEuroClassification!.smokeProduction,
-        acidity: this.cableEuroClassification!.acidity,
-        flamingDroplets: this.cableEuroClassification!.flamingDroplets,
+      // If the user opens the Euro Class Information Form, then we get the initial values of the CableEuroClassification.
+      this.cableEuroClassification = {
+        euroClass: this.inputCableEuroClassification!.euroClass,
+        smokeProduction: this.inputCableEuroClassification!.smokeProduction,
+        acidity: this.inputCableEuroClassification!.acidity,
+        flamingDroplets: this.inputCableEuroClassification!.flamingDroplets,
       };
     }
     else {
       // If the user closes or cancels the Euro Class Information Form, then:
-
-      // Step 1: we get the initial values of the CableEuroClassification.
-      this.cableEuroClassification = {
-        euroClass: this.initialCableEuroClassification!.euroClass,
-        smokeProduction: this.initialCableEuroClassification!.smokeProduction,
-        acidity: this.initialCableEuroClassification!.acidity,
-        flamingDroplets: this.initialCableEuroClassification!.flamingDroplets,
-      };
-
-      // Step 2: we get the Cable Euro Classification Options for the current Euro Class, so that the CableEuroClassification and CableEuroClassificationOptions are in sync in the state.
+      // we get the Cable Euro Classification Options for the current Euro Class, so that the CableEuroClassification and CableEuroClassificationOptions are in sync in the state.
       console.log("Called the \"getCableEuroClassificationOptions\" action");
-      this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.cableEuroClassification!.euroClass}));
+      this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.inputCableEuroClassification!.euroClass}));
     }
   }
   
   apply(): void {
+    console.log("Entered the \"apply\" function");
     this.expandEuroClassInformation = !this.expandEuroClassInformation;
 
     this.toogleEuroClassInformationFormButtonName = this.getToogleEuroClassInformationFormButtonName(this.cableEuroClassification!);
 
-    console.log("Called the \"setPhase\" action");
+    console.log("Called the \"setCableEuroClassification\" action");
     this.store.dispatch(setCableEuroClassification({cableEuroClassification: this.cableEuroClassification!}));
 
     console.log("Called the \"getCableEuroClassificationOptions\" action");
@@ -75,10 +67,7 @@ export class CableEuroClassComponent implements OnInit {
     console.log("Entered the \"onUpdateEuroClass\" function");
 
     console.log("this.cableEuroClassification!.euroClass: " + this.cableEuroClassification!.euroClass);
-    // console.log("this.initialCableEuroClassification!.euroClass: " + this.initialCableEuroClassification!.euroClass);
-    // console.log("this.cableEuroClassification!.smokeProduction: " + this.cableEuroClassification!.smokeProduction);
-    // console.log("this.cableEuroClassification!.acidity: " + this.cableEuroClassification!.acidity);
-    // console.log("this.cableEuroClassification!.flamingDroplets: " + this.cableEuroClassification!.flamingDroplets);
+    // console.log("this.inputCableEuroClassification!.euroClass: " + this.inputCableEuroClassification!.euroClass);
 
     console.log("Called the \"getCableEuroClassificationOptions\" action");
     this.store.dispatch(getCableEuroClassificationOptions({euroClass: this.cableEuroClassification!.euroClass}));
