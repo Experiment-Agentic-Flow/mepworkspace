@@ -6,6 +6,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   QuantityTakeoffItemDetailsFacade,
+  QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { takeUntil } from 'rxjs/operators';
@@ -46,7 +47,8 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
@@ -67,6 +69,12 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
 
     // Clear previous item details
     this.quantityTakeoffItemDetailsFacade.clearItemDetails();
+
+    this.quantityTakeoffItemQuantitiesFacade.quantitiesResolved$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      if (this.itemDetailsForm.controls.itemType.enabled) {
+        this.itemDetailsForm.controls.itemType.disable();
+      }
+    });
   }
 
   ngOnDestroy() {
