@@ -8,11 +8,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import {
   ThumbnailCellTemplateComponent,
-  HasAnnotationsCellTemplateComponent,
 } from '@hcworkspace/shared/estimating/drawings/ui';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { map, take, takeWhile } from 'rxjs/operators';
-import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -24,12 +20,8 @@ export class ModelGridColumnDefinition implements OnDestroy {
     { id: 1, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
     { id: 2, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') },
   ];
-  scalesData: Array<Scale> = [];
 
-  constructor(
-    private translocoService: TranslocoService,
-  ) {
-  }
+  constructor(private translocoService: TranslocoService) {}
 
   get selection(): MEPColumnOptions {
     return <Partial<MEPColumnOptions>>{
@@ -63,24 +55,11 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      validationRules: [
-        createRequiredRule({
-          type: 'required',
-          trim: true,
-          message: this.translocoService.translate('drawingsFeature.newDrawingList.drawingNameRequired'),
-        }),
-        createAsyncRule({
-          type: 'async',
-          message: this.translocoService.translate('drawingsFeature.newDrawingList.uniqueNameValidation'),
-          reevaluate: false,
-          validationCallback: this.validateUniqueName.bind(this),
-        }),
-      ],
       width: '20%',
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
-  
+
   get status(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'status',
@@ -113,10 +92,6 @@ export class ModelGridColumnDefinition implements OnDestroy {
     // Determines whether two strings are equivalent in the current locale
     return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
   }
-
-  validateUniqueName(event) {
-  }
-
   ngOnDestroy(): void {
     this.isAlive = false;
   }

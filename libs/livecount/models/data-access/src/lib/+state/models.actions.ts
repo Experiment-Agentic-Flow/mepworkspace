@@ -8,6 +8,6 @@ export enum ModelsActionTypes {
   ModelsLoaded = '[Models] Models Loaded',
 }
 export const ModelEffectsInit = createAction(ModelsActionTypes.ModelsEffectsInit);
-export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ estimateId: string}>());
+export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ payload: string}>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded,props<{payload: any[]}>());
 

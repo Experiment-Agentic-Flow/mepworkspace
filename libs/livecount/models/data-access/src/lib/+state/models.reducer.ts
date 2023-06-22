@@ -7,11 +7,11 @@ export const MODELS_FEATURE_KEY = 'models';
 
 export interface ModelsState{
     modelsList: any[];
-    loaded:boolean;
+    modelsLoaded:boolean;
 }
 export const initialState: ModelsState ={
     modelsList:[],
-    loaded:false
+    modelsLoaded:false
 }
 
 export const modelsReducer = createReducer<ModelsState>(
@@ -19,12 +19,12 @@ export const modelsReducer = createReducer<ModelsState>(
     on(ModelsActions.loadModels, (state)=>({
         ...state,
         modelsList:[],
-        loaded:false,
+        modelsLoaded:false,
     })),
     on(ModelsActions.modelsLoaded,(state,action)=>({
         ...state,
         modelsList:action.payload,
-        loaded:true
+        modelsLoaded:true
     }))
 
 )
