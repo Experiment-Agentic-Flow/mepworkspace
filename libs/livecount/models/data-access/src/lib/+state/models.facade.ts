@@ -1,19 +1,17 @@
-import { Injectable } from "@angular/core";
-import { Store } from "@ngrx/store";
-import { StateService } from "../application-services/state.service";
-import { LoadModels } from "./models.actions";
+import { Injectable } from '@angular/core';
+import { Store, select } from '@ngrx/store';
+import * as ModelsActions from './models.actions';
+import { ModelsQuery } from './models.selectors';
 
 @Injectable({
-    providedIn: 'root',
-  })
-export class ModelsFacade{
-    constructor(
-    private store: Store<any>,
-    private stateService: StateService
+  providedIn: 'root',
+})
+export class ModelsFacade {
+  allModels$ = this.store.pipe(select(ModelsQuery.getAllModels));
+  modelsLoaded$ = this.store.pipe(select(ModelsQuery.getModelsLoaded));
+  loadAll(estimateId: string) {
+    this.store.dispatch(ModelsActions.loadModels({ payload: estimateId }));
+  }
 
-    ){}
-
-    loadAll(estimateId:string) {
-        this.store.dispatch(new LoadModels(estimateId));
-      }
+  constructor(private store: Store<any>) {}
 }

@@ -1,0 +1,31 @@
+import { Injectable } from '@angular/core';
+import { Resolve, Router } from '@angular/router';
+import { Actions, ofType } from '@ngrx/effects';
+import { StateService } from '../application-services/state.service';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { switchMapTo, take,mapTo, filter, merge } from 'rxjs/operators';
+import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ModelsResolver implements Resolve<boolean> {
+  constructor(
+    private actions$: Actions,
+    private modelsFacade: ModelsFacade,
+    private stateService: StateService
+  ) {}
+  resolve() {
+    this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
+      this.modelsFacade.loadAll(estimateId);
+    });
+    const success$ =
+    this.actions$.pipe(
+      ofType(ModelsActions.modelsLoaded),
+      switchMapTo(this.modelsFacade.modelsLoaded$),
+      filter((loaded) => loaded === true),
+      mapTo(true)
+    );
+    return true;
+  }
+}

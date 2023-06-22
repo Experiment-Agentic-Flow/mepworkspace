@@ -1,9 +1,9 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { MEPGridComponent,MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
-
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 @Component({
   selector: 'mep-model-grid',
   templateUrl: './model-grid.component.html',
@@ -18,11 +18,16 @@ export class ModelGridComponent implements OnInit {
   constructor(
     private newModelsListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
+    private modelsFacade: ModelsFacade
   ) {
     this.configureGridOptions();
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.modelsFacade.allModels$.subscribe((models) => {
+      this.gridOptions.dataSource = models;
+    });
+  }
 
   private configureGridOptions() {
     this.gridOptions = this.newModelsListGridConfig.getGridOptions();

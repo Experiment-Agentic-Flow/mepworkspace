@@ -170,7 +170,12 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-import{LivecountModelsFeatureModule} from "@hcworkspace/livecount/models/feature"
+import{LivecountModelsFeatureModule,
+  StateService as ModelsFeatureStateServiceInterface} from "@hcworkspace/livecount/models/feature"
+import {
+  LivecountModelsDataAccessModule,
+} from '@hcworkspace/livecount/models/data-access';
+import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -239,7 +244,8 @@ import{LivecountModelsFeatureModule} from "@hcworkspace/livecount/models/feature
     ]),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
-    LivecountModelsFeatureModule
+    LivecountModelsFeatureModule,
+    LivecountModelsDataAccessModule,
   ],
   providers: [
     JobsGuard,
@@ -322,6 +328,10 @@ import{LivecountModelsFeatureModule} from "@hcworkspace/livecount/models/feature
     {
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
+    },
+    {
+      provide: ModelsFeatureStateServiceInterface,
+      useExisting: ModelsFeatureStateService,
     },
   ],
   bootstrap: [AppComponent],
