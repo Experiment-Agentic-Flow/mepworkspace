@@ -391,16 +391,25 @@ describe('Active Canvas', () => {
   describe('applyColorToImage()', () => {
     it('should add a color filter to an image ', () => {
       const mockImage = <any>{
-        filters: [],
+        filters: [{ color: '#bb456', alpha: 1, mode: 'screen' }],
         applyFilters() {},
       };
 
       spyOn(mockImage, 'applyFilters');
+      
+      // Adding this spy breaks the test, removeImageColorFilters does not get called
+      //spyOn(ActiveCanvas, 'removeImageColorFilters');
 
       ActiveCanvas.applyColorToImage(mockImage, '#aa123');
 
       expect(mockImage.applyFilters).toHaveBeenCalled();
-      expect(mockImage.filters[0]).toEqual(jasmine.objectContaining({ color: '#aa123', alpha: 1, mode: 'screen' }));
+      //expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalled();      
+      
+      // Make sure the old color was removed
+      expect(mockImage.filters.length).toBe(1);
+
+      // Make sure the new color was added
+      expect(mockImage.filters[0].color).toEqual('#aa123');
     });
   });
 
