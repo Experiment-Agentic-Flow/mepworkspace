@@ -2,5 +2,16 @@
     "noModelList": {
         "title": "There are no models to display!",
         "message": "Click Add Models to add your first model to this list."
+      },
+      "newModelsList":{
+        "name": "Name",
+        "status": "Status",
+        "dateFormat": "MM/dd/yyyy",
+        "uploaded": "Uploaded",
+        "modelStatus": {
+          "none": "None",
+          "inProgress": "In Progress",
+          "complete": "Complete"
+        }
       }
 }
