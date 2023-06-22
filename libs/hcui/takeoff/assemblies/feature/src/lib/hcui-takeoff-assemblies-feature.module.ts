@@ -21,7 +21,7 @@ import { AssemblyTakeoffItemSearchComponent } from './components/assembly-takeof
 
 export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
-    path: 'takeoff',
+    path: 'assemblytakeoff',
     component: AssemblyTakeoffComponent,
   },
 ];
