@@ -2,9 +2,13 @@
   {
     "area": "6.70 m",
     "perimeter": "9.18 m",
-    "areaOneTo1000": "1191.32 m",
-    "perimeterOneTo1000": "122.35 m",
-    "areaCalibrated": "10388.56 m",
-    "perimeterCalibrated": "361.31 m"
+  },
+  {
+    "area": "1191.32 m",
+    "perimeter": "122.35 m"
+  },
+  {
+    "area": "10388.56 m",
+    "perimeter": "361.31 m"
   }
 ]

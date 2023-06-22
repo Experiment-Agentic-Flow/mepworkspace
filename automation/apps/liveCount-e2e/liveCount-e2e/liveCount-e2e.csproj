@@ -67,7 +67,7 @@
     <Compile Update="TestData\Circle\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="TestData\Circle\ScaleChange\Imperial.cs">
+    <Compile Update="TestData\Circle\ScaleChangeCircleData.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\Circle\ScaleChange\Metric.cs">
@@ -352,7 +352,7 @@
     <None Update="TestData\Circle\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Circle\ScaleChange\Imperial.json">
+    <None Update="TestData\Circle\ScaleChangeCircleData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Circle\ScaleChange\Metric.json">
