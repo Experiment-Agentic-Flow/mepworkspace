@@ -273,7 +273,9 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }),
+    });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['region']);
@@ -317,6 +319,46 @@ describe('LoginOrchestrationEffects', () => {
             b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             d: AssembliesActions.createFolderStructure(),
+          })
+        );
+      });
+
+      it(`should dispatch
+            SendGainsightInfo,
+            LoadFeatureFlagsByGroup,
+            UpdateCompanySettingsLoading and
+            getRootFolders when have
+            TruEst_CraftTableAssemblyTakeoff feature flag,
+            other feature than FEA-MEP-CRAFTTABLE 
+            and have correct region and industries`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+
+        const featureFlagData$ = of({ TruEst_CraftTableAssemblyTakeoff: true } as FeatureToggleData);
+        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+
+        const trimbleLicense = {
+          features: ['FEA-MEP-CORE'],
+        } as TrimbleLicense;
+
+        licenseFacade.license$ = of(trimbleLicense);
+
+        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+
+        const payload = 'UK';
+        actions$ = hot('a', {
+          a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({
+            applicationSettings: { region: payload } as ApplicationSettings,
+          }),
+        });
+
+        const subject = TestBed.inject(LoginOrchestrationEffects);
+
+        expect(subject.fetchFlagsByRegion$).toBeObservable(
+          hot('(abcd)', {
+            a: OrchestrationActions.sendGainsightInfo(),
+            b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
+            c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            d: AssembliesActions.getRootFolders(),
           })
         );
       });
