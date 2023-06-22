@@ -92,7 +92,7 @@ export interface CableLength {
   length: number;
   distance: number;
   overrideDesignAllowance: number;
-  OverrideDesignAllowanceType: AllowanceType;
+  overrideDesignAllowanceType: AllowanceType;
   shouldOverrideDesignAllowance: boolean;
 }
 
@@ -203,7 +203,6 @@ export enum MaxDisconnectionTimeMode {
   Auto = 1,
   Fixed
 }
-
 
 export interface CableEuroClassificationOptions {
   euroClass: SelectionOptions<EuroClass>;
