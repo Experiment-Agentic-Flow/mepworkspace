@@ -16,9 +16,9 @@ import {
 export class ModelGridColumnDefinition implements OnDestroy {
   isAlive = true;
   statusItems = [
-    { id: 0, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
-    { id: 1, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
-    { id: 2, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') },
+    { id: 0, value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.none') },
+    { id: 1, value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.inProgress') },
+    { id: 2, value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.complete') },
   ];
 
   constructor(private translocoService: TranslocoService) {}
@@ -48,7 +48,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
   get name(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'name',
-      caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
+      caption: this.translocoService.translate('modelsFeature.newModelsList.name'),
       cssClass: 'read-only-cell',
       sortOrder: 'asc',
       sortingMethod: this.sortingMethod,
@@ -63,7 +63,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
   get status(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'status',
-      caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
+      caption: this.translocoService.translate('modelsFeature.newModelsList.status'),
       allowEditing: true,
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
@@ -77,8 +77,8 @@ export class ModelGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'createdDate',
       dataType: 'date',
-      format: this.translocoService.translate('drawingsFeature.newDrawingList.dateFormat'),
-      caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
+      format: this.translocoService.translate('modelsFeature.newModelsList.dateFormat'),
+      caption: this.translocoService.translate('modelsFeature.newModelsList.uploaded'),
       cssClass: 'read-only-cell',
       width: '10%',
       allowSorting: true,
