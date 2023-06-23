@@ -184,9 +184,14 @@ export class AutocountEffects {
       concatMap((action) => {
         return this.autocountService.getUpdatedCounts(action.drawingUrl, action.counts).pipe(
           map((result) => {
-            return AutocountActions.updateCountsSuccess({
-              searchResults: result.data,
-            });
+            if (result.status === 'success') {
+              return AutocountActions.updateCountsSuccess({
+                searchResults: result.data,
+              });
+            }
+            else{
+              return AutocountActions.updateCountsFailure({ error: result.message });
+            }
           }),
           catchError((error) => {
             return of(AutocountActions.updateCountsFailure({ error }));
