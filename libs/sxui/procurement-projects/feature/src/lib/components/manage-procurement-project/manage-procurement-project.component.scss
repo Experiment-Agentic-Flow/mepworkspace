@@ -20,3 +20,9 @@
 .fx-flex-47 {
   @include fx-flex-width(47%);
 }
+
+.dx-popup-wrapper {
+  .dx-popup-normal {
+    padding: 4px 0;
+  }
+}
