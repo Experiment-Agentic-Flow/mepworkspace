@@ -34,6 +34,9 @@ import { CreatePopoverMenuComponent } from './components/standards/create-popove
 import { DimensionsComponent } from './components/dimensions/dimensions.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { DimensionPanelComponent } from './components/dimensions/dimension-panel/dimension-panel.component';
+import { ProjectsComponent } from './components/projects/projects.component';
+import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
+import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 
 @NgModule({
   imports: [
@@ -54,6 +57,8 @@ import { DimensionPanelComponent } from './components/dimensions/dimension-panel
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
+    SharedPlatformProjectsModelModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule,
@@ -65,6 +70,7 @@ import { DimensionPanelComponent } from './components/dimensions/dimension-panel
   declarations: [
     ShellComponent,
     MaterialsComponent,
+    ProjectsComponent,
     ManageDialogComponent,
     MaterialDetailsComponent,
     WeightCellTemplateComponent,

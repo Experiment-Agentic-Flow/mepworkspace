@@ -12,6 +12,8 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  extendedProjectsURI: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
   hvacShopDataURI: '', // TODO - fill in the value when available
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
