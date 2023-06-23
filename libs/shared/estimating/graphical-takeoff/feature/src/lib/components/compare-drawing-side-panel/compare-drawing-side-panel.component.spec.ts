@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -164,9 +164,26 @@ describe('DrawingCompareSidePanelComponent', () => {
       ]);
       expect(component.activeDrawing).toEqual(<any>{ id: '5678' });
       expect(component.savedOverlaysComponent.deselectAll).toHaveBeenCalled();
-      expect(component.setCurrentOverlay).toHaveBeenCalledWith(null);
     });
 
+    it(`should setCurrentOverlay with null if no overlays  
+        and set the active drawing to the selected drawing and deselect any selected items`, () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingOverlays$ = of(<any>[
+      ]);
+      stateService.selectedDrawing$ = of(<any>{ id: '5678' });
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, "setCurrentOverlay");
+      component.savedOverlaysComponent = {deselectAll(){}} as SavedOverlaysComponent;
+
+      let result;
+      component.ngOnInit();
+      component.overlaysForDrawing$.subscribe((overlays) => (result = overlays));
+
+      expect(component.setCurrentOverlay).toHaveBeenCalledWith(null);
+    });
     
 
     it('should not show the saved overlays list if there are no overlays saved', () => {
@@ -554,7 +571,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       const component = fixture.componentInstance;
       component.selectedItem = null;
 
-      component.onSelectedItemChanged({id: "12345"});
+      component.onSelectedItemChanged({id: "12345"} as DrawingOverlay);
 
       expect(component.selectedItem).toEqual(<any>{id: "12345"});
     });

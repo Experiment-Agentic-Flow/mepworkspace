@@ -6,7 +6,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
     <div
       *dxTemplate="let cell of 'distributorPriceTemplate'"
       [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
+      [attr.data-test-field]="cell.column.caption"
       [style.backgroundColor]="'white'"
       class="distributor-cell"
       [ngClass]="getDistributorIsClickableAndSelected(cell.column.dataField, cell.data.distributors)"

@@ -29,7 +29,7 @@
       "editDisabledTooltip": "To edit an item, select a Standard or Pressure first",
       "editStandardTooltip": "Edit Standard",
       "editPressureTooltip": "Edit Pressure"
-    }, 
+    },
     "deleteTooltip": {
       "deleteDisabledTooltip":"To delete an item, select a Standard or Pressure first",
       "deleteStandardTooltip":"Delete Standard",
@@ -87,8 +87,30 @@
   },
   "dimensions": {
     "loadDimensionsError": "Failed to load dimensions.",
+    "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
-    "deleteDimensionError": "Failed to delete dimension."
+    "deleteDimensionError": "Failed to delete dimension.",
+    "panel" : {
+      "title": {
+        "rectangular": "Add Dimension",
+        "round": "Add Diameter"
+      },
+      "dimension": {
+        "label": {
+          "rectangular": "Dimension",
+          "round": "Diameter"
+        },
+        "placeholder": {
+          "rectangular": "Enter a dimension",
+          "round": "Enter a diameter"
+        }
+      },
+      "gauge": {
+        "label": "Gauge",
+        "placeholder": "Select a gauge",
+        "notFound": "No data to display"
+      }
+    }
   },
   "underConstruction" : {
     "title": "Site Under Construction",
@@ -100,8 +122,8 @@
     "selectAMaterial": "Select a Material",
     "noItemsBody": "Select a material in the left panel to see its settings.",
     "loadGaugesError": "Failed to load gauges.",
-    "loadMetalsError": "Failed to load metals.",
-    "editMetalError": "Failed to edit metal.",
+    "loadMaterialsError": "Failed to load materials.",
+    "editMaterialError": "Failed to edit material.",
     "editMaterialTooltip": "Edit Material",
     "manageMaterialDialog": {
       "editMaterial": "Edit Material",

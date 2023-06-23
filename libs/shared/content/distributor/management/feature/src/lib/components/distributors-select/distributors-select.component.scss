@@ -11,15 +11,22 @@
 
 :host ::ng-deep .distributors-select-grid-container mep-grid {
   height: 100%;
+
   .dx-datagrid-header-panel {
     padding: 0 8px 5px 8px;
   }
+
   .dx-sort {
     display: none !important;
   }
+
   .dx-datagrid-headers .dx-header-row {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;
     border-bottom: 1px solid $col_gray_2;
+  }
+
+  .mep-spinner-background {
+    opacity: 1.0;
   }
 }

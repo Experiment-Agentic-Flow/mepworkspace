@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -33,7 +33,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject();
   standardsDataSource: Standard[];
-  metalsDataSource: Metal[];
   dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible$ = new BehaviorSubject(false);
@@ -74,12 +73,17 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
           standards.forEach((standard) => {
             if (standard.pressureClasses) {
-              standard.pressureClasses.sort((a, b) => a.name.localeCompare(b.name));
-
-              standard.pressureClasses.forEach((pressureClass) => {
-                // this is needed to stop dx from showing the wrong item as selected after sort
-                pressureClass['selected'] = false;
+              this.standardsDataSource?.map((dataSourceStandard) => {
+                // this only needs to happen if a pressure is added
+                if (dataSourceStandard.standardId === standard.standardId && dataSourceStandard.pressureClasses.length < standard.pressureClasses.length) {
+                  standard.pressureClasses.forEach((pressureClass) => {
+                    // this is needed to stop dx from showing the wrong item as selected after sort
+                    pressureClass['selected'] = false;
+                  });
+                }
               });
+
+              standard.pressureClasses.sort((a, b) => a.name.localeCompare(b.name));
             }
           });
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
@@ -297,7 +301,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       if (isEditDisabled) {
         return this.translocoService.translate('hvacStandards.standards.editTooltip.editDisabledTooltip');
       }
-      if (isPressureClassSelected ) {
+      if (isPressureClassSelected) {
         return this.translocoService.translate('hvacStandards.standards.editTooltip.editPressureTooltip');
       }
       return this.translocoService.translate('hvacStandards.standards.editTooltip.editStandardTooltip');
@@ -350,7 +354,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   setSelectedPressureClass(pressureClassId, override = false) {
-    if(!override) {
+    if (!override) {
       if (this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
         // Same item selected, nothing to do
         return;
@@ -414,6 +418,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.hvacStandardsFacade.setSelectedStandard(null);
         this.mepTree.treeView.instance.unselectAll();
         this.isPressureClassSelected$.next(false);
+        this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
         this.selectedPressureClassItem = null;
         this.selectedStandardItem = null;
         this.breadcrumbs = this.defaultBreadcrumbs;

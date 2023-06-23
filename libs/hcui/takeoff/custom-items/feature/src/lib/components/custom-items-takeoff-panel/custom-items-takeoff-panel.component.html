@@ -1,4 +1,8 @@
-<mep-takeoff-panel id="customItemTakeoffPanel" [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco">
+<mep-takeoff-panel
+  id="customItemTakeoffPanel"
+  [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
+  (committed)="onTakeoffCommitted()"
+>
   <div *mepFormTemplate="let form of 'details'">
     <mep-custom-items-takeoff-detail
       [takeoffForm]="form"
@@ -8,7 +12,6 @@
     <div class="theme-form-group" *ngIf="isAutoFittingsEnabled">
       <mep-takeoff-auto-fittings></mep-takeoff-auto-fittings>
     </div>
-
   </div>
 
   <div *mepFormTemplate="let form of 'priceLaborDetails'">

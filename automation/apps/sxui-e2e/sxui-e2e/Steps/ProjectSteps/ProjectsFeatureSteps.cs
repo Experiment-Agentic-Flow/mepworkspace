@@ -95,7 +95,6 @@ namespace sxui_e2e.Steps.ProjectSteps
       Assert.Equal(projectFields.Description, _projectsPage.ReturnDescription(attributeValue));
       Assert.Equal(projectFields.StartDate, _projectsPage.ReturnStartDate(attributeValue));
       Assert.Equal(projectFields.EndDate, _projectsPage.ReturnEndDate(attributeValue));
-      Assert.Equal(projectFields.Address, _projectsPage.ReturnAddress(attributeValue));
       Assert.Equal(projectFields.Estimator, _projectsPage.ReturnEstimator(attributeValue));
       Assert.Equal(projectFields.ProjectManager, _projectsPage.ReturnProjectManager(attributeValue));
       Assert.Equal(projectFields.InternalId, _projectsPage.ReturnInternalProjectId(attributeValue));

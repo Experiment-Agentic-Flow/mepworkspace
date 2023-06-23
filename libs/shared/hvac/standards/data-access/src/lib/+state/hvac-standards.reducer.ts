@@ -1,5 +1,5 @@
 import { Action, on, createReducer } from '@ngrx/store';
-import { Dimension, Gauge, Metal, PressureClass, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Material, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import * as hvacStandardsActions from './hvac-standards.actions';
 
 export const HVAC_STANDARDS_FEATURE_KEY = 'hvac-standards';
@@ -10,7 +10,7 @@ export interface HvacStandardsPartialState {
 
 export interface HvacStandardsState {
   gauges: Gauge[];
-  metals: Metal[];
+  materials: Material[];
   standards: Standard[];
   dimensions: Dimension[];
   selectedMaterialId: string;
@@ -21,7 +21,7 @@ export interface HvacStandardsState {
 
 export const initialState: HvacStandardsState = {
   gauges: null,
-  metals: null,
+  materials: null,
   standards: null,
   dimensions: null,
   selectedMaterialId: null,
@@ -38,9 +38,9 @@ export const hvacStandardsReducer = createReducer(
     selectedStandardId: action.standard.standardId,
     selectedPressureClassId: null
   })),
-  on(hvacStandardsActions.editMetalSuccess, (state, action) => ({
+  on(hvacStandardsActions.editMaterialSuccess, (state, action) => ({
     ...state,
-    metals: [...state.metals.filter((metal) => metal.metalId !== action.payload.metalId), action.payload],
+    materials: [...state.materials.filter((material) => material.materialId !== action.payload.materialId), action.payload],
   })),
   on(hvacStandardsActions.editStandardSuccess, (state, action) => ({
     ...state,
@@ -50,9 +50,9 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     gauges: action.gauges,
   })),
-  on(hvacStandardsActions.loadMetalsSuccess, (state, action) => ({
+  on(hvacStandardsActions.loadMaterialsSuccess, (state, action) => ({
     ...state,
-    metals: action.metals,
+    materials: action.materials,
   })),
   on(hvacStandardsActions.loadStandardsSuccess, (state, action) => ({
     ...state,
@@ -145,6 +145,10 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.deleteDimensionSuccess, (state, action) => ({
     ...state,
     dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.dimensionId)],
+  })),
+  on(hvacStandardsActions.createDimensionSuccess, (state, action) => ({
+    ...state,
+    dimensions: [...state.dimensions, action.payload],
   })),
 );
 

@@ -4,8 +4,8 @@ import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspa
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   Annotation,
   AnnotationGroup,
@@ -103,6 +103,9 @@ describe('GraphicalTakeoffComponent', () => {
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
+      get deleteErrorInformation$() {
+        return EMPTY;
+      }
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -2773,6 +2776,7 @@ describe('GraphicalTakeoffComponent', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
     stateService.isDeleteTakeoffSagaEnabled$ = of(true);
+    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
     spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
 
     const component = fixture.componentInstance;
@@ -2794,6 +2798,7 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const stateService = TestBed.inject(StateService);
       stateService.isDeleteTakeoffSagaEnabled$ = of(item.isDeleteTakeoffSagaEnabled);
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(item.isDeleteTakeoffSuccessfully));
 
       const component = fixture.componentInstance;
@@ -2804,4 +2809,59 @@ describe('GraphicalTakeoffComponent', () => {
       expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
     });
   });
-});
+
+  it('should stop the spinner when isDeleteTakeoffSagaEnabled$ is true and deleteErrorInformation$ is defined', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const stateService = TestBed.inject(StateService);
+    stateService.isDeleteTakeoffSagaEnabled$ = of(true);
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
+
+    const component = fixture.componentInstance;
+    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+    fixture.detectChanges();
+
+    const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(spinner.mepSpinner).toEqual(false);
+    expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+  });
+
+  [
+    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: { errorMessage: null } },
+    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: { errorMessage: undefined } },
+    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: undefined },
+    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: null },
+    { isDeleteTakeoffSagaEnabled: false, deleteErrorInformation: { errorMessage: undefined } },
+  ].forEach((item) => {
+    it(`should not call refreshGrid and stop the spinner when isDeleteTakeoffSagaEnabled$ is ${item.isDeleteTakeoffSagaEnabled} and deleteErrorInformation$ is undefined`, () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDeleteTakeoffSagaEnabled$ = of(item.isDeleteTakeoffSagaEnabled);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
+
+      const component = fixture.componentInstance;
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+      fixture.detectChanges();
+
+      expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should not call refreshGrid and stop the spinner when isDeleteTakeoffSagaEnabled$ is false and deleteErrorInformation$ is defined', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const stateService = TestBed.inject(StateService);
+    stateService.isDeleteTakeoffSagaEnabled$ = of(false);
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
+
+    const component = fixture.componentInstance;
+    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+    fixture.detectChanges();
+
+    expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+  });
+})
