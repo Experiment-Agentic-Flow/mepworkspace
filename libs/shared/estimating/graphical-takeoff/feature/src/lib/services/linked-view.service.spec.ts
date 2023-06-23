@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';

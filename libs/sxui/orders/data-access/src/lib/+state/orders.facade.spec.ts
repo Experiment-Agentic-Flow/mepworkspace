@@ -22,57 +22,63 @@ import {
 
 describe('OrdersFacade', () => {
   let actions$: ReplaySubject<any>;
+  let mockAddress: CivicAddress;
+  let mockOrder1, mockOrder2: OrderResponse;
+  let mockOrderViews: OrderResponse[];
+  let mockOrderLine: OrderLineResponse;
+  let mockProjectInfo: ProjectInfo;
 
-  const mockAddress = {
-    address1: 'address-1-test',
-    address2: 'address-2-test',
-    city: 'city-test',
-    country: 'country-test',
-    stateProvince: 'state-test',
-    postalCode: 'postal-code-test'
-  } as CivicAddress;
+  beforeEach(() => {
+    mockAddress = {
+      address1: 'address-1-test',
+      address2: 'address-2-test',
+      city: 'city-test',
+      country: 'country-test',
+      stateProvince: 'state-test',
+      postalCode: 'postal-code-test'
+    } as CivicAddress;
 
-  const mockOrder1 = {
-    accountNumber: 'account-no-1',
-    billing: mockAddress,
-    bomName: 'bom-name-1',
-    contactEmails: ['contact-email-1'],
-    id: 'id-1',
-    internalNotes: 'internal-notes-1',
-    isDigital: false,
-    isEmailToSupplier: false,
-    projectName: 'project-name-1',
-    number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Draft },
-    supplierName: 'supplier-name-1',
-    totalCost: 1000,
-    totalQuantity: 10,
-  } as OrderResponse;
+    mockOrder1 = {
+      accountNumber: 'account-no-1',
+      billing: mockAddress,
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      number: 'purchase-order-no-1',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.Draft },
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+    } as OrderResponse;
 
-  const mockOrder2 = {
-    accountNumber: 'account-no-2',
-    billing: mockAddress,
-    bomName: 'bom-name-2',
-    contactEmails: ['contact-email-2'],
-    id: 'id-2',
-    internalNotes: 'internal-notes-2',
-    isDigital: false,
-    isEmailToSupplier: false,
-    projectName: 'project-name-2',
-    number: 'purchase-order-no-2',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Draft },
-    supplierName: 'supplier-name-2',
-    totalCost: 1000,
-    totalQuantity: 10,
-  } as OrderResponse;
+    mockOrder2 = {
+      accountNumber: 'account-no-2',
+      billing: mockAddress,
+      bomName: 'bom-name-2',
+      contactEmails: ['contact-email-2'],
+      id: 'id-2',
+      internalNotes: 'internal-notes-2',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-2',
+      number: 'purchase-order-no-2',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.Draft },
+      supplierName: 'supplier-name-2',
+      totalCost: 1000,
+      totalQuantity: 10,
+    } as OrderResponse;
 
-  const mockOrderViews = [mockOrder1, mockOrder2] as OrderResponse[];
+    mockOrderViews = [mockOrder1, mockOrder2] as OrderResponse[];
 
-  const mockOrderLine = {
+    mockOrderLine = {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
@@ -89,12 +95,11 @@ describe('OrdersFacade', () => {
       isDeleted: false
     } as OrderLineResponse;
 
-  const mockProjectInfo = {
-    id: 'test-id',
-    name: 'test-name'
-  } as ProjectInfo;
+    mockProjectInfo = {
+      id: 'test-id',
+      name: 'test-name'
+    } as ProjectInfo;
 
-  beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [OrdersFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],

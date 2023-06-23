@@ -128,7 +128,6 @@ import {
   SharedCanvasFrameworkFeatureModule,
   StateService as SharedCanvasFrameworkFeatureStateServiceInterface,
 } from '@hcworkspace/shared/canvas-framework/feature';
-import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import {
   LayersStateService as layersStateServiceInterface,
   SharedLayersDataAccessModule,
@@ -163,6 +162,7 @@ import {
   StateService as SharedDrawingsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
+import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
@@ -201,8 +201,8 @@ import { SharedAnnotationStateService } from './module-services/shared-annotatio
 import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
-import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -259,8 +259,8 @@ const env = browserWindow['__environment'] || {};
       useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
-      provide: SharedCanvasFrameworkUtilStateServiceInterface,
-      useExisting: SharedCanvasFrameworkUtilStateService,
+      provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
     },
     { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     { provide: EcuiSharedTakeoffCalculatorStateServiceInterface, useExisting: EcuiSharedTakeoffCalculatorStateService },

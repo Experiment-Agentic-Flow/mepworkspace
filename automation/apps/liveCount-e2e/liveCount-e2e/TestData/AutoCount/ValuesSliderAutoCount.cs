@@ -7,6 +7,6 @@ namespace liveCount_e2e.TestData.AutoCount
     public int eightyPercent { get; set; }
     public int ninetyDegrees { get; set; }
     public int oneHundredTwentyDegrees { get; set; }
-    public int thirtyOneDegrees { get; set; }
+    public int thirtyDegrees { get; set; }
   }
 }

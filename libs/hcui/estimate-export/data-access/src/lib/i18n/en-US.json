@@ -35,8 +35,12 @@
     "directLabourSubTotal": "Direct Labor Sub-Total",
     "indirectLabourSubTotal": "Indirect Labor Sub-Total",
     "labourSubTotal": "Labor Sub-Total",
-    "quantityAtRate": "({{quantity}} @ {{rate}})",
+    "rentalEquipmentHeader": "{{description}} ({{quantity}} {{quantityUnit}})",      
+    "generalExpenseHeader": "{{description}} (quantity = {{quantity}})",
     "hrs": "hrs", 
+    "rate": "rate", 
+    "quantity": "quantity",
+    "quantityEqualsCrewItemQuantity": "{{crewItemDescription}} rate (quantity = {{crewItemQuantity}})", 
     "rateTypeList": {
       "hours": "Hours",
       "days": "Days",

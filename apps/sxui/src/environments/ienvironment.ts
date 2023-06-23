@@ -94,5 +94,7 @@ export class IEnvironmentTest implements IEnvironment {
 
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
-  useLicenseV4: LicenseV4Using
+  useLicenseV4: LicenseV4Using;
+  isPojectAddressVisible: boolean;
+  showDistributorStock: boolean;
 }

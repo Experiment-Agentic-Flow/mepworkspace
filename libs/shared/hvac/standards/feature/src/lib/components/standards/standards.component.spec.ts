@@ -1,4 +1,4 @@
-import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
@@ -31,7 +31,6 @@ describe('StandardsComponent', () => {
     hvacFacade.selectedStandardId$ = new Observable<string>();
     hvacFacade.selectedPressureClassId$ = new Observable<string>();
     hvacFacade.standards$ = new Observable<Standard[]>();
-    hvacFacade.metals$ = new Observable<Metal[]>();
 
     TestBed.configureTestingModule({
       providers: [
@@ -131,7 +130,7 @@ describe('StandardsComponent', () => {
         expect(component.standardsDataSource).toBe(testValue);
       });
 
-      it('should sort pressureClasses and set selected to false if pressureClasses is defined', () => {
+      it('should sort pressureClasses and set selected to false if pressureClasses is defined and is NOT equal to the dataSource pressureClasses', () => {
         const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
         testValue[0].pressureClasses = [
           { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
@@ -141,10 +140,39 @@ describe('StandardsComponent', () => {
         testValue[0].pressureClasses[0]['selected'] = true;
         hvacFacade.selectedStandardId$ = of(null);
         hvacFacade.standards$ = of(testValue);
+        component.standardsDataSource = [
+          {
+            standardId: 'testId',
+            name: 'testName',
+            pressureClasses: [
+              { pressureClassId: 'pressureClassId1', name: 'pressureClass1' },
+              { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
+            ]
+          }
+        ];
 
         component.ngOnInit();
 
-        expect(component.standardsDataSource[0].pressureClasses[0]['selected']).toBe(false);
+        expect(component.standardsDataSource[0].pressureClasses.some(p => p['selected'])).toBe(false);
+        expect(component.standardsDataSource[0].pressureClasses.length).toBe(3);
+        expect(component.standardsDataSource[0].pressureClasses[0].pressureClassId).toBe('pressureClassId1');
+      });
+
+      it('should sort pressureClasses and NOT set selected to false if pressureClasses is defined and IS equal to the dataSource pressureClasses', () => {
+        const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
+        testValue[0].pressureClasses = [
+          { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
+          { pressureClassId: 'pressureClassId1', name: 'pressureClass1' },
+          { pressureClassId: 'pressureClassId3', name: 'pressureClass3' }
+        ];
+        testValue[0].pressureClasses[0]['selected'] = true;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+        component.standardsDataSource = [testValue[0]];
+
+        component.ngOnInit();
+
+        expect(component.standardsDataSource[0].pressureClasses[1]['selected']).toBe(true);
         expect(component.standardsDataSource[0].pressureClasses[0].pressureClassId).toBe('pressureClassId1');
       });
 
@@ -1038,6 +1066,8 @@ describe('StandardsComponent', () => {
       expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith(null);
       expect(component.mepTree.treeView.instance.unselectAll).toHaveBeenCalled();
       expect(component.isPressureClassSelected$.value).toBeFalse()
+      expect(component.isEditDisabled$.value).toBeTrue()
+      expect(component.isDeleteDisabled$.value).toBeTrue()
       expect(component.selectedPressureClassItem).toBeNull();
       expect(component.selectedStandardItem).toBeNull();
       expect(component.breadcrumbs.length).toEqual(2);
@@ -1138,7 +1168,7 @@ describe('StandardsComponent', () => {
 
   describe('getAddItemTooltip', () => {
     it('should set the add tooltipText$ to addTooltip', () => {
-      spyOn(translocoService, 'translate');   
+      spyOn(translocoService, 'translate');
 
       component.ngOnInit();
       component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();
