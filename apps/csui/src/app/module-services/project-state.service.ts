@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/platform/projects/feature'
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsStateService extends StateService {
+isPojectAddressVisible$: Observable<boolean>;
 
 license$: Observable<any>;
 userId$: Observable<string>;
@@ -17,5 +19,6 @@ constructor(
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.license$ = this.licenseFacade.license$;
+    this.isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
   }
 }
