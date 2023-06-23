@@ -1,7 +1,7 @@
 <div
   id="standardProperties"
   *transloco="let t; read: 'hvacStandards.standards.properties'"
-  [mepSpinner]="isSpinnerVisible$ | async"
+  [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
   mepSpinnerSize="medium"
 >
   <!-- I've opted to keep the code here for now in the ngIf so that it will break if the referenced code is not maintained -->
