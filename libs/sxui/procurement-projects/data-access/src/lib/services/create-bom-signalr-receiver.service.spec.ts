@@ -1,11 +1,6 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import {
-  DistributorPricingFacade,
-  DistributorPricingService,
-} from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { HubConnection } from '@microsoft/signalr';
 import { MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
 import { CreateBomSignalRReceiverService } from './create-bom-signalr-receiver.service';
 import { CreateBomSignalrBuilderService } from './create-bom-signalr.service';
 
@@ -24,7 +19,7 @@ describe('CreateBomSignalRReceiverService', () => {
           off: (methodName: string) => {},
           on: (methodName: string, newMethod: (...args: any[]) => void) => {},
         },
-      
+
     });
 
     TestBed.configureTestingModule({
@@ -89,7 +84,7 @@ describe('CreateBomSignalRReceiverService', () => {
               .find((args) => args[0] === event)[1]();
           }));
         });
-        
+
         it(`should emit undefned as pricing status when there is a problem on hub connection`, fakeAsync(() => {
           const subject = TestBed.inject(CreateBomSignalRReceiverService);
           let emitSuccess: string;
@@ -100,10 +95,10 @@ describe('CreateBomSignalRReceiverService', () => {
           subject.createBomFailed$.subscribe((failed) => {
             emitFailed = failed;
           });
-  
+
           subject.createBomRequest.next('2');
           tick();
-  
+
           expect(emitSuccess).toBeUndefined();
           expect(emitFailed).toBeUndefined();
         }));

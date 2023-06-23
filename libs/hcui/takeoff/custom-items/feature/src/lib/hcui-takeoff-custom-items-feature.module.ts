@@ -18,7 +18,6 @@ import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { CreateCustomItemExtendedDetailComponent } from './components/create-custom-item-extended-detail/create-custom-item-extended-detail.component';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
@@ -50,7 +49,6 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     CreateCustomItemPanelComponent,
     CreateCustomItemDetailComponent,
     CustomItemsTakeoffDetailComponent,
-    CreateCustomItemExtendedDetailComponent,
   ],
   providers: [
     CustomItemGridConfigFactory,
