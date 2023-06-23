@@ -41,11 +41,13 @@ export class AssembliesService {
     return this.httpClient
       .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/root-folders`, { params })
       .pipe(
-        filter((items) => !!items),
         map((items) => {
-          const newItems = items.map((assemblyFolder) =>
-            this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, null)
-          );
+          let newItems: AssemblyFolder[] = [];
+          if (items) {
+            newItems = items.map((assemblyFolder) =>
+              this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, null)
+            );
+          }
           return newItems;
         })
       );
