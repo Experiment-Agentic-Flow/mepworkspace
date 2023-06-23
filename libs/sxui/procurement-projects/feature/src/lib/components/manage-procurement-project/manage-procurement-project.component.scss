@@ -21,8 +21,8 @@
   @include fx-flex-width(47%);
 }
 
-::ng-deep .dx-popup-wrapper {
+.dx-popup-wrapper {
   .dx-popup-normal {
-    padding: 4px 0 !important;
+    padding: 4px 0;
   }
 }

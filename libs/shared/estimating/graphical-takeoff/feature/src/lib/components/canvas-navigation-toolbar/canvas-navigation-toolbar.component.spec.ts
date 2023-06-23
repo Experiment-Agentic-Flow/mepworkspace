@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
