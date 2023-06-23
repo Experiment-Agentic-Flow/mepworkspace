@@ -1,8 +1,8 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterContentInit, AfterViewInit, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -10,6 +10,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -28,13 +29,15 @@ import { DrawingGridConfig } from './configuration/drawing-grid.config';
   templateUrl: './drawing-grid.component.html',
   styleUrls: ['./drawing-grid.component.scss'],
 })
-export class DrawingGridComponent implements OnInit, OnDestroy {
+export class DrawingGridComponent implements OnInit, OnDestroy, AfterContentInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
 
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
   drawings: Drawing[];
+  filteredDrawings: Drawing[];
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
@@ -156,10 +159,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
           return drawing;
         });
-
+        this.filteredDrawings = this.drawings;
         this.scalesData = [...this.oldScales, ...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
-        this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
+        this.mepGrid.dxGrid?.instance?.option('dataSource', this.filteredDrawings);
       });
 
     this.scalesService.scales$.pipe(takeUntil(this.unsubscribe$)).subscribe((scaleData) => {
@@ -176,6 +179,18 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       this.selectedEstimateId = selectedEstimate.id;
       this.selectedEstimateName = selectedEstimate.name;
     });
+  }
+
+  ngAfterContentInit() {
+    this.gridOptions.toolbarOptions.items = [
+      ...this.gridOptions.toolbarOptions.items,
+      {
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        htmlTemplateRef: this.connectFoldersDropdown,
+        id: 'connectFoldersDropdown',
+      },
+    ];
   }
 
   private configureGridOptions() {
@@ -271,6 +286,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     const { items } = e.toolbarOptions;
     const index = items.findIndex((item) => item.name === 'searchPanel');
     items[index].location = 'before';
+    items.unshift(items.splice(index, 1)[0]);
   }
 
   onOptionChanged(e) {
@@ -588,5 +604,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
+  }
+
+  onDropdownFolderSelection(includedFiles: ConnectFileOrFolderItem[]) {
+    this.filteredDrawings = includedFiles
+      ? this.drawings.filter((drawing) => includedFiles.some((file) => file.id === drawing.connectFileId))
+      : this.drawings;
+
+    this.mepGrid?.dxGrid?.instance?.option('dataSource', this.filteredDrawings);
   }
 }

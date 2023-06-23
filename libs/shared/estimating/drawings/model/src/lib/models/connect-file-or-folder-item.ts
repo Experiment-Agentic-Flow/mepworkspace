@@ -1,4 +1,4 @@
-export type DrawingFileOrFolder = {
+export type ConnectFileOrFolderItem = {
   id: string;
   name: string;
   parentId: string;
