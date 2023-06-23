@@ -1,10 +1,15 @@
 using MEP.automation.core.Configuration;
+
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
+
+using MEP.automation.core.Values;
+
 
 namespace MEP.automation.core
 {
@@ -78,14 +83,15 @@ namespace MEP.automation.core
         else
         {
 
-          ChromeOptions co = new ChromeOptions();
+          ChromeOptions co = new();
 
           co.AddArguments(
 
             "--lang=en-US" // to set the region to US region for dev/stg run
- );
-          webDriver = new ChromeDriver(co);
-          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
+          );
+          webDriver = new ChromeDriver(ChromeDriverService.CreateDefaultService(), co, TimeSpan.FromSeconds(Times.THIRTY_SECONDS));
+          webDriver.Manage().Window.Size = new Size(horizontalSize, verticalSize);
+          webDriver.Manage().Timeouts().PageLoad.Add(TimeSpan.FromSeconds(Times.THIRTY_SECONDS));
         }
         webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
         WebDrivers.TryAdd(featureDriverKey, webDriver);
