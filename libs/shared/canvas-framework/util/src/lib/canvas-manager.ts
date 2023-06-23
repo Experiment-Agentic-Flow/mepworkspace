@@ -1882,7 +1882,7 @@ export class CanvasManager {
     this.utilities.enableAll();
   }
 
-  setDrawingScale(scale: Scale) {
+  setDrawingScale(scale: any) {
     let newScale = scale;
     if (!newScale) {
       newScale = Config.getDefaultScale();
@@ -1981,7 +1981,7 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    
+
   }
 
   removeOverlayImage() {
@@ -2008,7 +2008,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  
+
   /* istanbul ignore next */
   drawQuickCountResults(results: { items: QuickcountResultItem[]; imageHeight: number }) {
     const items = results.items;
