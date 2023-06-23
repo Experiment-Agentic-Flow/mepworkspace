@@ -86,7 +86,6 @@ const routes: Routes = [
       menuItemIds: ['menuProjects'],
     },
   },
-
   {
     path: 'underconstruction',
     component: UnderConstructionComponent,

@@ -10,7 +10,8 @@
   "navigation": {
     "landing": "Company HVAC Settings",
     "materials": "Materials",
-    "standards": "Standards"
+    "standards": "Standards",
+    "projects": "Projects"
   },
   "standards": {
     "title": "Standards",
