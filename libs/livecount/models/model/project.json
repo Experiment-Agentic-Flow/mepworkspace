@@ -1,0 +1,18 @@
+{
+  "name": "livecount-models-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/livecount/models/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/livecount/models/model/src/test.ts",
+        "tsConfig": "libs/livecount/models/model/tsconfig.spec.json",
+        "karmaConfig": "libs/livecount/models/model/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:livecount", "type:model"]
+}

@@ -1,0 +1,15 @@
+export interface Model {
+    id: string;
+    name: string;
+    thumbnailPath: string;
+    estimateId: string;
+    createdDate: string;
+    status: StatusType;
+  }
+
+  export enum StatusType {
+    None,
+    InProgress,
+    Complete,
+  }
+  

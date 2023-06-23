@@ -1,12 +1,11 @@
 import { createReducer, on } from "@ngrx/store";
 import * as ModelsActions from "./models.actions";
-
-import { state } from "@angular/animations";
+import { Model } from "@hcworkspace/livecount/models/model";
 
 export const MODELS_FEATURE_KEY = 'models';
 
 export interface ModelsState{
-    modelsList: any[];
+    modelsList: Model[];
     modelsLoaded:boolean;
 }
 export const initialState: ModelsState ={
