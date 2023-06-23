@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import {

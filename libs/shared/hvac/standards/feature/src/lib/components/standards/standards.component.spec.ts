@@ -1,4 +1,4 @@
-import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
@@ -7,7 +7,7 @@ import { StandardsComponent } from './standards.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -31,7 +31,7 @@ describe('StandardsComponent', () => {
     hvacFacade.selectedStandardId$ = new Observable<string>();
     hvacFacade.selectedPressureClassId$ = new Observable<string>();
     hvacFacade.standards$ = new Observable<Standard[]>();
-    hvacFacade.metals$ = new Observable<Metal[]>();
+    hvacFacade.isSpinnerVisible$ = new Observable<boolean>();
 
     TestBed.configureTestingModule({
       providers: [
@@ -106,6 +106,23 @@ describe('StandardsComponent', () => {
       expect(toolbarSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should set isSpinnerVisible to the value of hvacStandardsFacade.isSpinnerVisible$', fakeAsync(() => {
+      component.isSpinnerVisible = false;
+      const spinnerSubject = new BehaviorSubject(true);
+      hvacFacade.isSpinnerVisible$ = spinnerSubject;
+
+      component.ngOnInit();
+      tick(6);
+
+      expect(component.isSpinnerVisible).toBe(true);
+
+      spinnerSubject.next(false);
+
+      tick(6);
+
+      expect(component.isSpinnerVisible).toBe(false);
+    }));
+
     describe('selectedShopId$', () => {
       it('should call hvacStandardsFacade.loadStandards with shopId', () => {
         const testShopId = 'shopId';
@@ -131,7 +148,7 @@ describe('StandardsComponent', () => {
         expect(component.standardsDataSource).toBe(testValue);
       });
 
-      it('should sort pressureClasses and set selected to false if pressureClasses is defined', () => {
+      it('should sort pressureClasses and set selected to false if pressureClasses is defined and is NOT equal to the dataSource pressureClasses', () => {
         const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
         testValue[0].pressureClasses = [
           { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
@@ -141,10 +158,39 @@ describe('StandardsComponent', () => {
         testValue[0].pressureClasses[0]['selected'] = true;
         hvacFacade.selectedStandardId$ = of(null);
         hvacFacade.standards$ = of(testValue);
+        component.standardsDataSource = [
+          {
+            standardId: 'testId',
+            name: 'testName',
+            pressureClasses: [
+              { pressureClassId: 'pressureClassId1', name: 'pressureClass1' },
+              { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
+            ]
+          }
+        ];
 
         component.ngOnInit();
 
-        expect(component.standardsDataSource[0].pressureClasses[0]['selected']).toBe(false);
+        expect(component.standardsDataSource[0].pressureClasses.some(p => p['selected'])).toBe(false);
+        expect(component.standardsDataSource[0].pressureClasses.length).toBe(3);
+        expect(component.standardsDataSource[0].pressureClasses[0].pressureClassId).toBe('pressureClassId1');
+      });
+
+      it('should sort pressureClasses and NOT set selected to false if pressureClasses is defined and IS equal to the dataSource pressureClasses', () => {
+        const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
+        testValue[0].pressureClasses = [
+          { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
+          { pressureClassId: 'pressureClassId1', name: 'pressureClass1' },
+          { pressureClassId: 'pressureClassId3', name: 'pressureClass3' }
+        ];
+        testValue[0].pressureClasses[0]['selected'] = true;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+        component.standardsDataSource = [testValue[0]];
+
+        component.ngOnInit();
+
+        expect(component.standardsDataSource[0].pressureClasses[1]['selected']).toBe(true);
         expect(component.standardsDataSource[0].pressureClasses[0].pressureClassId).toBe('pressureClassId1');
       });
 
@@ -232,17 +278,14 @@ describe('StandardsComponent', () => {
     describe('selectedPressureClassId$', () => {
       it('should set the behaviorSubjects if selectedPressureClassId is truthy', () => {
         hvacFacade.selectedPressureClassId$ = of('pressureClassId');
-        component.isSpinnerVisible$.next(true);
         component.isEditDisabled$.next(false);
         component.isPressureClassSelected$.next(false);
-        const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
         const editSpy = spyOn(component.isEditDisabled$, 'next');
         const selectedSpy = spyOn(component.isPressureClassSelected$, 'next');
         spyOn(component, 'setSelectedPressureClass');
 
         component.ngOnInit();
 
-        expect(spinnerSpy).toHaveBeenCalledWith(false);
         expect(editSpy).toHaveBeenCalledWith(false);
         expect(selectedSpy).toHaveBeenCalledWith(true);
       });
@@ -1140,7 +1183,7 @@ describe('StandardsComponent', () => {
 
   describe('getAddItemTooltip', () => {
     it('should set the add tooltipText$ to addTooltip', () => {
-      spyOn(translocoService, 'translate');   
+      spyOn(translocoService, 'translate');
 
       component.ngOnInit();
       component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();

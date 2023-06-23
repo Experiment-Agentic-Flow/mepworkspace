@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { skip, takeUntil } from 'rxjs/operators';
 import { Standard } from '@hcworkspace/shared/hvac/standards/model';
@@ -11,30 +11,20 @@ import { Standard } from '@hcworkspace/shared/hvac/standards/model';
 })
 export class GeneralPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
-  isSpinnerVisible$ = new BehaviorSubject(false);
   standards: Standard[] = null;
   selectedStandardId: string = null;
 
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
   ) { }
 
   ngOnInit(): void {
-    this.hvacStandardsFacade.selectedStandardId$.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedStandardId) => {
-        this.selectedStandardId = selectedStandardId;
-        if (selectedStandardId) {
-          this.isSpinnerVisible$.next(true);
-        }
-      });
 
     this.hvacStandardsFacade.standards$
       // skip is used to ensure data is up to date
       .pipe(takeUntil(this.unsubscribe$), skip(1))
         .subscribe((standards) => {
         if (standards) {
-          this.isSpinnerVisible$.next(false);
-
           if (standards?.length > 0 && this.standards !== standards) {
             this.standards = standards;
           }

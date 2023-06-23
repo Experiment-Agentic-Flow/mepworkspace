@@ -1,25 +1,24 @@
 import { Injectable } from '@angular/core';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
   KeyboardShortcuts,
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { map, pluck } from 'rxjs/operators';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { combineLatest, of } from 'rxjs';
+import { map, pluck } from 'rxjs/operators';
+import { MockService } from '../services/mock.service';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -38,7 +37,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeDrawingSearches$ = of(<SearchResult[]>[]);
   activeLayerId$ = of('');
   activeStyleId$ = of('');
-  allDrawings$ = of(this.loadDrawings());
+  allDrawings$ = of(this.mockService.loadDrawings());
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = of(true);
@@ -88,10 +87,10 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   saveCalibratedDrawingScale = (calibratedScale: Scale) => {};
   saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
-  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing('5802c243-ecc3-4706-a0a0-74c26289364d');
-  selectedDrawing$ = of(this.loadDrawing());
-  selectedEstimateId$ = of('');
-  selectedEstimate$ = of(this.loadEstimate());
+  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(this.mockService.loadDrawings()[0].id);
+  selectedDrawing$ = of(this.mockService.loadDrawings()[0]);
+  selectedEstimateId$ = of(this.mockService.loadEstimate().id);
+  selectedEstimate$ = of(this.mockService.loadEstimate());
   selectedSearchId$ = of(<string>{});
   selectedSubJob$ = of(<SubJob>{});
   setSelectedSearchId = (searchId: string) => {};
@@ -110,23 +109,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedOrDefaultStyle$ = combineLatest([of(<Style>{}), of()]).pipe(
     map(([style, layerId]) => {
       layerId = 'default';
-      style = {
-        id: 'default',
-        name: 'Default',
-        pointStyle: 'circle',
-        linePattern: 0,
-        pointSize: 3,
-        strokeWidth: 3,
-        highlighterWidth: 20,
-        pointColor: '#084a91',
-        fillColor: '#084a91',
-        lineColor: '#084a91',
-        highlighterColor: '#ffff00',
-        transparency: 0,
-        industries: [],
-        jobId: 'default',
-        opacity: 1,
-      };
+      style = this.mockService.loadStyle();
       const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
       return {
         ...canvasStyle,
@@ -140,7 +123,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private drawingsFacade: DrawingsFacade,
     private layersFacade: LayersFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private canvasStyleMapper: CanvasStyleMapper
+    private canvasStyleMapper: CanvasStyleMapper,
+    private mockService: MockService
   ) {
     super();
   }
@@ -170,151 +154,5 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       angleInterval: 5,
     };
     return polarSettings;
-  }
-  ///// Mock Data for selected Drawing , Drawings list and Estimate /////
-  private loadDrawing(): Drawing {
-    let drawing: Drawing = {
-      id: '5802c243-ecc3-4706-a0a0-74c26289364d',
-      userId: '3dbf7b6e-d412-4741-9bf3-a19c55d48ac9',
-      name: 'QuantityTakeoffDrawing',
-      originalFileName: 'QuantityTakeoffDrawing',
-      imagePath: null,
-      pngPath: 'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022.png',
-      pdfPath: null,
-      thumbnailPath:
-        'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png',
-      estimateId: '676f2833-434f-49f4-81d9-3537c34a69e5',
-      scaleId: '73e57842-8fb9-47a1-ae76-4b201d462d7f',
-      scale: {
-        id: '73e57842-8fb9-47a1-ae76-4b201d462d7f',
-        identifier: null,
-        name: '1"=1\'',
-        screenLength: 1,
-        screenUnitType: 'Imperial_Inches',
-        screenUoM: {
-          id: '5786b056abcf3357ba547080',
-          name: 'Inches',
-          abbreviation: 'In',
-          isMetric: false,
-        },
-        drawingLength: 1,
-        drawingUnitType: 'Imperial_Feet',
-        drawingUoM: {
-          id: '57868145abcf3357ba547073',
-          name: 'Feet',
-          abbreviation: 'ft',
-          isMetric: false,
-        },
-        scaleType: 1,
-        // "order": 12,
-        createdOn: new Date(),
-        createdBy: null,
-      },
-      rotation: 0,
-      pageNumber: 0,
-      order: 0,
-      status: 0,
-      createdDate: '2023-05-24T11:01:13.573Z',
-      transformMatrix: null,
-      legend: {
-        position: null,
-        active: false,
-        sortItem: null,
-      },
-      // "isMigratedContent": false,
-      isDigitalDrawing: true,
-      drawingStatus: '',
-      isConverting: false,
-      isNoDrawing: false,
-      hasAnnotations: false,
-    };
-    return drawing;
-  }
-  private loadDrawings(): Drawing[] {
-    let drawing: Drawing[] = [
-      {
-        id: '5802c243-ecc3-4706-a0a0-74c26289364d',
-        userId: '3dbf7b6e-d412-4741-9bf3-a19c55d48ac9',
-        name: 'QuantityTakeoffDrawing',
-        originalFileName: 'QuantityTakeoffDrawing',
-        imagePath: null,
-        pngPath: 'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022.png',
-        pdfPath: null,
-        thumbnailPath:
-          'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png',
-        estimateId: '676f2833-434f-49f4-81d9-3537c34a69e5',
-        scaleId: '73e57842-8fb9-47a1-ae76-4b201d462d7f',
-        scale: {
-          id: '73e57842-8fb9-47a1-ae76-4b201d462d7f',
-          identifier: null,
-          name: '1"=1\'',
-          screenLength: 1,
-          screenUnitType: 'Imperial_Inches',
-          screenUoM: {
-            id: '5786b056abcf3357ba547080',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false,
-          },
-          drawingLength: 1,
-          drawingUnitType: 'Imperial_Feet',
-          drawingUoM: {
-            id: '57868145abcf3357ba547073',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false,
-          },
-          scaleType: 1,
-          // "order": 12,
-          createdOn: new Date(),
-          createdBy: null,
-        },
-        rotation: 0,
-        pageNumber: 0,
-        order: 0,
-        status: 0,
-        createdDate: '2023-05-24T11:01:13.573Z',
-        transformMatrix: null,
-        legend: {
-          position: null,
-          active: false,
-          sortItem: null,
-        },
-        // "isMigratedContent": false,
-        isDigitalDrawing: true,
-        drawingStatus: '',
-        isConverting: false,
-        isNoDrawing: false,
-        hasAnnotations: false,
-      },
-    ];
-    return drawing;
-  }
-  private loadEstimate(): Estimate {
-    let estimate: Estimate = {
-      id: '676f2833-434f-49f4-81d9-3537c34a69e5',
-      name: 'CanvasIntegration',
-      createdDate: new Date(),
-      isDeleted: false,
-      projectId: 'zZ0WxCN_Nbo',
-      estimateid: '',
-      estimatorName: 'Gayathri Manivannan',
-      dueDate: null,
-      measurementSystem: MeasurementSystem.UsScale,
-      laborUnits: LaborUnits.MCAALabor,
-      priceUpdateAvailable: false,
-      datePriceUpdateAvailable: null,
-      physicalDrawings: [],
-      currency: Currency.USD,
-      mcaaLaborChosen: true,
-      status: 'Draft',
-      region: 'US',
-      industry: DiscriminatorIndustry.Mechanical,
-      subJobs: [],
-      contentLanguage: 'en',
-      version: 2,
-      isModelBased: false,
-    };
-    return estimate;
   }
 }
