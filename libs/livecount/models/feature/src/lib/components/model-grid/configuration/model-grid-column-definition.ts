@@ -1,14 +1,9 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import {
   createColumnOptions,
-  createRequiredRule,
   MEPColumnOptions,
-  createAsyncRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  ThumbnailCellTemplateComponent,
-} from '@hcworkspace/shared/estimating/drawings/ui';
 
 @Injectable({
   providedIn: 'root',
@@ -37,10 +32,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'thumbnailPath',
       cssClass: 'read-only-cell',
       width: '13%',
-      customCellTemplate: {
-        templateName: 'drawingThumbnailTemplate',
-        component: ThumbnailCellTemplateComponent,
-      },
+      cellTemplate:'imageCell',
       allowSorting: false,
     });
   }

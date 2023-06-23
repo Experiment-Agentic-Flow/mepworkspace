@@ -17,7 +17,7 @@ export class ModelsResolver implements Resolve<boolean> {
   ) {}
   resolve() {
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
-      this.modelsFacade.loadAll(estimateId);
+      this.modelsFacade.loadEstimateModels(estimateId);
     });
     const success$ =
     this.actions$.pipe(
