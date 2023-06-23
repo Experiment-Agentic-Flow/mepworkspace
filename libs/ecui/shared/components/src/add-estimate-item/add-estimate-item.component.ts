@@ -109,7 +109,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   selectedBrowserListWbsItem: BrowserListWbsItem;
   selectedParentBrowserListWbsItems: BrowserListWbsItem[] = [];
   private unsubscribe = new Subject<void>();
-  private subjectCount = new Subject<Number>();
+  private subjectCount = new Subject<number>();
   private count = 0;
   public attributesCount = 0;
   itemsOrAssemblyLoaded = false;
