@@ -76,7 +76,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
         xy85CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
         //end xy
-        xy200CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.xCoord,
         xy200CanvasCoordinates.yCoord
       };
       _canvasSetupHelper.LaunchCanvasSetActualSize();
@@ -133,7 +133,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
         xy85CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
         //end xy
-        xy200CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.xCoord,
         xy200CanvasCoordinates.yCoord
       };
      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();

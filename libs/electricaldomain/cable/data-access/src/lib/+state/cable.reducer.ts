@@ -48,7 +48,7 @@ const reducer = createReducer(
     cableEntity: 
       {...state.cableEntity,
         currentState: 
-        {...state.cableEntity?.currentState, cableEuroClassification: cableEuroClassification
+        {...state.cableEntity?.currentState, euroClassification: cableEuroClassification
         }
       }
     })),

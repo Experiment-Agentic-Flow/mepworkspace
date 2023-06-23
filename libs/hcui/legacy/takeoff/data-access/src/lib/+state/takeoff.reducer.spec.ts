@@ -33,7 +33,7 @@ import {
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE,
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = (it) => it['id'];
