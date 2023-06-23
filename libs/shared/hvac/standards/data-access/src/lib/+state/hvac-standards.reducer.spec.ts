@@ -212,7 +212,7 @@ describe('HvacStandards Reducer', () => {
 
   describe('loadMaterialsSuccess', () => {
     it('should set materials and set isSpinnerVisible to false', () => {
-      const previousState: HvacStandardsState = <any>{};
+      const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
 
       const action = hvacStandardsActions.loadMaterialsSuccess({ materials: defaultMaterials });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
@@ -330,7 +330,7 @@ describe('HvacStandards Reducer', () => {
 
   describe('loadDimensionsSuccess', () => {
     it('should set dimensions and set isSpinnerVisible to false', () => {
-      const previousState: HvacStandardsState = <any>{};
+      const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
 
       const action = hvacStandardsActions.loadDimensionsSuccess({ dimensions: defaultDimensions });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
@@ -376,6 +376,7 @@ describe('HvacStandards Reducer', () => {
       const previousState: HvacStandardsState = <any>{
         termsOfService: null,
         dimensions: defaultDimensions,
+        isSpinnerVisible: true,
       };
 
       const action = hvacStandardsActions.editDimensionFailure({} as any);
