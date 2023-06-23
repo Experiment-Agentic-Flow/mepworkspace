@@ -12,6 +12,8 @@ namespace ctui_e2e.Pages.Assemblies
 
     #region By Locators
 
+
+    private By _byAddTopFolder = By.Id("addTopLevelFolder");
     private By _byAllAssembliesDisplayed = By.CssSelector("[data-test-field=\"assetName\"]");
     private By _byAllFoldersDisplayed = By.CssSelector(".dx-row.dx-data-row.dx-column-lines");
     private By _byArrowToCollapseFolder = By.CssSelector(".dx-treelist-empty-space.dx-treelist-expanded");
@@ -37,6 +39,7 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byNoAssemblyMessage = By.Id("noAssembliesMessage");
     private By _byNoDataMessage = By.CssSelector(".dx-treelist-nodata");
     private By _byNoSelectedFolderCard = By.Id("noSelectedFolderCard");
+    private By _byWarningAssemblyUniqueName = By.ClassName("theme-input-error-message");
 
     #endregion By Locators
 
@@ -50,6 +53,8 @@ namespace ctui_e2e.Pages.Assemblies
     }
 
     public void ClickAddButton() => ActionsHelper.Click(_byCreateButton);
+
+    public void ClickAddTopFolder() => ActionsHelper.Click(_byAddTopFolder);
 
     public void ClickArrowToCollapseFolder() => ActionsHelper.Click(_byArrowToCollapseFolder);
 
@@ -102,6 +107,7 @@ namespace ctui_e2e.Pages.Assemblies
     public int ReturnNumberOfFolders() => ActionsHelper.ReturnCount(_byFolderName);
 
     public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
+    public string ReturnWarningTextForAssemblyUniqueName() => ActionsHelper.ReturnText(_byWarningAssemblyUniqueName);
 
     public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_byFolderName, index: index);
 

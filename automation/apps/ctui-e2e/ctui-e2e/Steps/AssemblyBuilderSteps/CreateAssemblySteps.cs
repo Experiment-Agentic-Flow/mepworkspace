@@ -1,6 +1,7 @@
 using ctui_e2e.Helpers;
 using ctui_e2e.Helpers.Assemblies;
 using ctui_e2e.Helpers.AssemblyBuilder;
+using ctui_e2e.TestData.AssembliesData;
 using ctui_e2e.TestData.AssemblyBuilder;
 using MEP.automation.core;
 using Newtonsoft.Json;
@@ -18,6 +19,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     private AssemblyBuilderData _assemblyBuilderDataNames;
     private AssertHelper _assertHelper;
     private AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
+    private AssembliesData _assembliesData = JsonConvert.DeserializeObject<AssembliesData>(File.ReadAllText(@"../../../TestData/Assemblies/AssembliesData.json"));
 
     public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssemblyBuilderData assemblyBuilderDataNames, AssertHelper assertHelper)
     {
@@ -64,5 +66,36 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assertHelper.AssertHelper_AssembliesGrid(_assemblyBuilderDataNames.assemblyName);
       _assembliesHelper.DeleteAllFolders();
     }
+
+    [When(@"the estimatior clicks on stay button")]
+    public void WhenTheEstimatiorClicksOnStayButton()
+    {
+      _assemblyBuilderHelper.StayOnAssembly();
+    }
+
+    [Then(@"the estimator remains with the assembly opened")]
+    public void ThenTheEstimatorRemainsWithTheAssemblyOpened()
+    {
+      _assertHelper.AssertHelper_AssemblyBuilderPageOpened();
+    }
+
+    [When(@"the estimatior clicks on leave button")]
+    public void WhenTheEstimatiorClicksOnLeaveButton()
+    {
+      _assemblyBuilderHelper.CancelCreateAssembly();
+    }
+
+    [Then(@"the estimator cancels creation of the assembly")]
+    public void ThenTheEstimatorCancelsCreationOfTheAssembly()
+    {
+      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assembliesData.noAssemblyMessage);
+    }
+
+    [When(@"the estimatior clicks on x button")]
+    public void WhenTheEstimatiorClicksOnXButton()
+    {
+      _assemblyBuilderHelper.CloseAssemblyDialog();
+    }
+
   }
 }
