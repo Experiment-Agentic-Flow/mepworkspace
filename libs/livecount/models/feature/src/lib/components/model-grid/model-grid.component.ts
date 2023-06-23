@@ -49,5 +49,36 @@ export class ModelGridComponent implements OnInit {
     };
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
+    this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
+  }
+
+  //Emits when the header checkbox's value is changed.
+  onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
+    const grid = this.mepGrid?.dxGrid?.instance;
+
+    if (selectAllChecked === true) {
+      grid.selectAll();
+    } else if (selectAllChecked === false) {
+      grid.deselectAll();
+    }
+  }
+  //Emits when a checkbox on a row is checked/unchecked
+  onRowSelectionChanged({ selectedRowKeys, component, selectedRowsData }: any) {
+    if (selectedRowKeys.length === component.totalCount()) {
+      this.selectAll = true; //sets the header checkbox in a checked mode
+    } else if (selectedRowKeys.length === 0) {
+      this.selectAll = false; //sets the header checkbox in a unchecked mode
+    } else {
+      this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
+    }
+    // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
+    this.gridOptions = {
+      ...this.gridOptions,
+      selection: {
+        ...this.gridOptions.selection,
+        selectAll: this.selectAll,
+      },
+    };
   }
 }
