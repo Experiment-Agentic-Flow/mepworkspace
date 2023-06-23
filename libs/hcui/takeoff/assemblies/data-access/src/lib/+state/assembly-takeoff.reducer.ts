@@ -39,24 +39,17 @@ function calculateCountBasedTotalQuantity(quantity: number, count: number): numb
 }
 
 function recalculateAssemblyType(items: AssemblyContentItem[]) {
-  let countEnabled = false;
-  let lengthEnabled = false;
-  let assemblyItemType = null;
-  items.every((item) => {
-    if (item.measureType === ItemMeasureType.Count && !countEnabled) {
-      assemblyItemType = AssemblyType.Count;
-      countEnabled = true;
-    } else if (item.measureType === ItemMeasureType.Length && !lengthEnabled) {
-      assemblyItemType = AssemblyType.Length;
-      lengthEnabled = true;
-    }
-    if (countEnabled && lengthEnabled) {
-      assemblyItemType = AssemblyType.LengthAndCount;
-      return false;
-    }
-    return true
-  })
-  return assemblyItemType;
+  const countEnabled = items.some((item) => item.measureType === ItemMeasureType.Count);
+  const lengthEnabled = items.some((item) => item.measureType === ItemMeasureType.Length);
+
+  if (countEnabled && lengthEnabled) {
+    return AssemblyType.LengthAndCount;
+  }
+
+  if (countEnabled) {
+    return AssemblyType.Count;
+  }
+  return AssemblyType.Length;
 }
 
 export const assemblyTakeoffReducer = createReducer(
