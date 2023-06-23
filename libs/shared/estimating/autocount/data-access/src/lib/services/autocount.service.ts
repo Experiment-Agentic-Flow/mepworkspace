@@ -8,7 +8,7 @@ import {
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  UpdateSubSearchModel
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { throwError } from 'rxjs';
 import { PatternConfig } from '../config/pattern.config';
@@ -71,7 +71,10 @@ export class AutocountService {
         flipY: false,
       },
     };
-    return this.httpClient.post<{ data: SearchResult[] }>(`${this.config.patternURI}/count/list`, countRequest);
+    return this.httpClient.post<{ data: SearchResult[]; status: 'success' | 'error'; message: string }>(
+      `${this.config.patternURI}/count/list`,
+      countRequest
+    );
   }
 
   repeatSearches(

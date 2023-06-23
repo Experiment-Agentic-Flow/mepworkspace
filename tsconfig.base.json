@@ -223,8 +223,6 @@
       "@hcworkspace/shared/application/navigation/feature": ["libs/shared/application/navigation/feature/src/index.ts"],
       "@hcworkspace/shared/application/navigation/model": ["libs/shared/application/navigation/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
-      "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
-      "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
       "@hcworkspace/shared/content-search/data-access": ["libs/shared/content-search/data-access/src/index.ts"],
       "@hcworkspace/shared/content-search/feature": ["libs/shared/content-search/feature/src/index.ts"],
@@ -365,6 +363,9 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/feature": [
         "libs/shared/estimating/graphical-takeoff/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/graphical-takeoff/model": [
+        "libs/shared/estimating/graphical-takeoff/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
       ],
@@ -415,7 +416,9 @@
       "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-card": ["libs/shared/user-interface/mep-card/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-chips": ["libs/shared/user-interface/mep-chips/src/index.ts"],
-      "@hcworkspace/shared/user-interface/mep-civic-address": ["libs/shared/user-interface/mep-civic-address/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-civic-address": [
+        "libs/shared/user-interface/mep-civic-address/src/index.ts"
+      ],
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
