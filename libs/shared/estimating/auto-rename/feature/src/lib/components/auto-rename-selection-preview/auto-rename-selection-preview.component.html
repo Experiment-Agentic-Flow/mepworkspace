@@ -9,7 +9,7 @@
       <img
         [src]="activePreviewImage"
         class="image-content"
-        [ngClass]="{ 'image-content-clickable': !isSnapshotAreaSelected }"
+        [ngClass]="{ 'image-content-clickable': !(isSnapshotAreaSelected || isSnapshotImageSelected) }"
       />
       <img
         *ngIf="isSnapshotImageSelected"
