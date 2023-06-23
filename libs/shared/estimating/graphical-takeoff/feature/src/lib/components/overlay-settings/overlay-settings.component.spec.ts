@@ -9,7 +9,7 @@ import { ColorPickerModule } from 'ngx-color-picker';
 import { Subject, of } from 'rxjs';
 import { OverlaySettingsComponent } from './overlay-settings.component';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CompareDrawingsComponent } from '../../containers/compare-drawings/compare-drawings.component';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';

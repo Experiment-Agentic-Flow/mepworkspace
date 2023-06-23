@@ -92,18 +92,17 @@ describe('MaterialDetailsComponent', () => {
       { 'gaugeId': 'gauge2Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
     ];
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to true on selectedMaterialId$', () => {
+    it('should set isGaugesGridVisible to false on selectedMaterialId$', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
 
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
-      expect(component.isSpinnerVisible).toBeTrue();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
-    it('should set isGaugesGridVisible to true and isSpinnerVisible to false on selectedMaterialId$ and gauges$', () => {
+    it('should set isGaugesGridVisible to true on selectedMaterialId$ and gauges$', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
 
@@ -112,11 +111,10 @@ describe('MaterialDetailsComponent', () => {
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeTrue();
-      expect(component.isSpinnerVisible).toBeFalse();      
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to false on selectedMaterialId$ and empty gauges$', () => {
+    it('should set isGaugesGridVisible to false on selectedMaterialId$ and empty gauges$', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
 
@@ -126,22 +124,20 @@ describe('MaterialDetailsComponent', () => {
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
-      expect(component.isSpinnerVisible).toBeFalse();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to false on invalid selectedMaterialId$', () => {
+    it('should set isGaugesGridVisible to false on invalid selectedMaterialId$', () => {
       hvacFacade.selectedMaterialId$ = of(undefined);
       hvacFacade.gauges$ = of(gauges);
 
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
-      expect(component.isSpinnerVisible).toBeFalse();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
     });
 
-    it('should set isGaugesGridVisible to false and isSpinnerVisible to true on invalid gauges$', () => {
+    it('should set isGaugesGridVisible to false on invalid gauges$', () => {
       hvacFacade.selectedMaterialId$ = of('materialId');
       const gaugesSubject$ = new BehaviorSubject(undefined);
       hvacFacade.gauges$ = gaugesSubject$;
@@ -149,12 +145,10 @@ describe('MaterialDetailsComponent', () => {
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
-      expect(component.isSpinnerVisible).toBeTrue();
       expect(hvacFacade.setGauges).toHaveBeenCalledWith(undefined);
       gaugesSubject$.next(gauges);
 
       expect(component.isGaugesGridVisible$.value).toBeTrue();
-      expect(component.isSpinnerVisible).toBeFalse();
     });
 
     it('should use gridConfig to configure the gridOptions', () => {

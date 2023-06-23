@@ -107,6 +107,19 @@ describe('Hvac standards Selectors', () => {
     });
   });
 
+  describe('getIsSpinnerVisible', () => {
+    it('should return isSpinnerVisible', () => {
+      const isSpinnerVisible = true;
+      const storeState = {
+        'hvac-standards': {
+          isSpinnerVisible: isSpinnerVisible
+        }
+      };
+      const result = hvacStandardsQuery.getIsSpinnerVisible(storeState);
+      expect(result).toEqual(isSpinnerVisible);
+    });
+  });
+
   describe('getStandards', () => {
     it('should return the standards', () => {
       const standards: Standard[] = [
