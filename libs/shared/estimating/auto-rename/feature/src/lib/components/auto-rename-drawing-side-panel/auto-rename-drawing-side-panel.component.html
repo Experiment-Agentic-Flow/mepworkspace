@@ -4,9 +4,9 @@
     [canTrapFocus]="false"
     [panelHeight]="'calc(100% - 103px)'"
     [panelTopPosition]="'103px'"
-    [panelWidth]="382"
+    [panelWidth]="'382'"
     direction="right"
-    [isOpen]="isOpen"
+    [isOpen]="isPanelOpen$ | async"
     [showCloseBtn]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
@@ -21,8 +21,8 @@
         [title]="t('drawingNameTitle')"
         [description]="t('drawingNameDescription')"
         [tooltip]="t('drawingNameTooltip')"
-        [snapshotImageURL]="drawingNameSnapshotImageURL"
-        [isSnapshotAreaSelected]="isDrawingNameSnapshotSelected"
+        [snapshotImageURL]="drawingNameSnapshotImageUrl$ | async"
+        [isSnapshotAreaSelected]="isDrawingNameSnapshotAreaSelected$ | async"
         (snapshotAreaSelected)="onSelectDrawingNameSnapshotArea()"
       >
       </mep-auto-rename-selection-preview>

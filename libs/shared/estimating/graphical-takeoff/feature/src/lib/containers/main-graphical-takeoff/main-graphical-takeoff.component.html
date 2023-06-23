@@ -304,32 +304,6 @@
     </dx-popup>
   </div>
 
-  <div
-    id="autoRenameSelectDrawingsDialogContainer"
-    *transloco="let d; read: 'sharedAutoRenameFeature.autoRenameSelectDrawings'"
-  >
-    <dx-popup
-      #autoRenameSelectDrawingsDialog
-      [height]="'auto'"
-      [width]="'800px'"
-      [showTitle]="true"
-      title="{{ d('title') }}"
-      [dragEnabled]="false"
-      [shading]="true"
-      [hideOnOutsideClick]="false"
-      [showCloseButton]="false"
-      [(visible)]="isAutoRenameSelectDrawingsVisible"
-      (onHidden)="onDrawingAutoRenameCancelSelectionDialog()"
-      [wrapperAttr]="{
-        id: 'drawingAutoRenameSelectDrawingsItemDialog',
-        class: 'drawing-auto-rename-dialog graphical-takeoff-dialog'
-      }"
-    >
-      <mep-auto-rename-drawings-selection (selectionCancelled)="onDrawingAutoRenameCancelSelectionDialog()">
-      </mep-auto-rename-drawings-selection>
-    </dx-popup>
-  </div>
-
   <mep-hover-panel
     [display]="displayHoverPanel"
     [position]="hoverPanelPosition"
@@ -372,15 +346,10 @@
 >
 </mep-drawing-compare-side-panel>
 
-<mep-drawing-auto-rename-side-panel
-  [isOpen]="showAutoRenameDrawingPanel"
-  [isDrawingNameSnapshotSelected]="isDrawingNameSnapshotSelected"
-  [drawingNameSnapshotData]="drawingNameSnapshotData"
-  (drawingNameSnapshotAreaSelected)="onAutoRenameSelectDrawingNameSnapshot()"
-  (cancelClicked)="onDrawingAutoRenamePanelCancelled()"
-  (continueClicked)="onDrawingAutoRenamePanelContinue()"
->
-</mep-drawing-auto-rename-side-panel>
+<mep-auto-rename-drawings-container
+  (drawingNameSnapshotAreaSelected)="onAutoRenameDrawingNameSnapshotAreaSelected()"
+  (snapshotSelectionPanelCancelled)="onAutoRenameSnapshotSelectionPanelCancelled()"
+></mep-auto-rename-drawings-container>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"

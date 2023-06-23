@@ -1,0 +1,27 @@
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { createAction, props } from '@ngrx/store';
+
+export const autoRenameStarted = createAction('[AutoRename] Auto Rename Started', props<{ drawingImageUrl: string }>());
+
+export const drawingNameSnapshotAreaSelected = createAction('[AutoRename] Drawing Name Snapshot Area Selected');
+
+
+export const drawingNameSnapshotCropSuccess = createAction(
+  '[AutoRename] Drawing Name Snapshot Crop Success',
+  props<{ imageUrl: string; coordinates: PatternSearchArea; }>()
+);
+
+export const drawingNameSnapshotCropFailure = createAction('[AutoRename] Drawing Name Snapshot Crop Failure');
+
+export const drawingsSelectionPopupCancelled = createAction('[AutoRename] Drawings Selection Popup Cancelled');
+
+export const snapshotCancelled = createAction('[AutoRename] Snapshot Cancelled');
+
+export const snapshotTaken = createAction(
+  '[AutoRename] Snapshot Taken',
+  props<{ coordinates: PatternSearchArea }>()
+);
+
+export const snapshotSelectionPanelContinueClicked = createAction('[AutoRename] Snapshot selection panel continue clicked');
+
+export const snapshotSelectionPanelCancelClicked = createAction('[AutoRename] Snapshot selection panel cancel clicked');

@@ -1,16 +1,20 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DrawingAutoRenameSidePanelComponent } from './auto-rename-drawing-side-panel.component';
+import { By } from '@angular/platform-browser';
+import { of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
-import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-
-import { AutoRenameDrawingImageService } from '../../application-services/auto-rename-drawing-image.service';
-import { SimpleChange } from '@angular/core';
+import {
+  SliderPanelComponent,
+  SliderPanelTestDoubleComponent,
+} from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { AutoRenameSnapshotSelectionFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AutoRenameSelectionPreviewComponent } from '../auto-rename-selection-preview/auto-rename-selection-preview.component';
+import { DrawingAutoRenameSidePanelComponent } from './auto-rename-drawing-side-panel.component';
 
 describe('DrawingAutoRenameSidePanelComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(waitForAsync(() => {
+    const autoRenameSnapshotSelectionFacadeStub = MockService(AutoRenameSnapshotSelectionFacade);
+    TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         DrawingAutoRenameSidePanelComponent,
@@ -19,10 +23,13 @@ describe('DrawingAutoRenameSidePanelComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AutoRenameDrawingImageService, useFactory: () => MockService(AutoRenameDrawingImageService) },
+        {
+          provide: AutoRenameSnapshotSelectionFacade,
+          useFactory: () => autoRenameSnapshotSelectionFacadeStub,
+        },
       ],
     }).compileComponents();
-  });
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
@@ -32,128 +39,136 @@ describe('DrawingAutoRenameSidePanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit drawingComparePanelCancelled when panel is closed', () => {
-    const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
-    const component = fixture.componentInstance;
-    component.isDrawingNameSnapshotSelected = true;
-    component.drawingNameSnapshotImageURL = 'data-url';
-    fixture.detectChanges();
-
-    spyOn(component.cancelClicked, 'emit');
-    component.onPanelClosedClicked();
-
-    expect(component.isOpen).toBeFalse();
-    expect(component.isDrawingNameSnapshotSelected).toEqual(false);
-    expect(component.drawingNameSnapshotImageURL).toBeNull();
-    expect(component.cancelClicked.emit).toHaveBeenCalled();
-  });
-
-  it('should emit drawingComparePanelCancelled when cancel button is pressed', () => {
-    const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
-    const component = fixture.componentInstance;
-    component.isDrawingNameSnapshotSelected = true;
-    component.drawingNameSnapshotImageURL = 'data-url';
-    fixture.detectChanges();
-
-    spyOn(component.cancelClicked, 'emit');
-    component.onCancelButtonClicked();
-
-    expect(component.isOpen).toBeFalse();
-    expect(component.isDrawingNameSnapshotSelected).toEqual(false);
-    expect(component.drawingNameSnapshotImageURL).toBeNull();
-    expect(component.cancelClicked.emit).toHaveBeenCalled();
-  });
-
-  it('should emit continueClicked when the continue button is pressed', () => {
-    const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    spyOn(component.continueClicked, 'emit');
-    component.onContinueButtonClicked();
-
-    expect(component.continueClicked.emit).toHaveBeenCalled();
-  });
-
-  it('should emit drawingNameSnapshotAreaSelected when the snapshot area box is clicked', () => {
-    const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    spyOn(component.drawingNameSnapshotAreaSelected, 'emit');
-    component.onSelectDrawingNameSnapshotArea();
-
-    expect(component.drawingNameSnapshotAreaSelected.emit).toHaveBeenCalled();
-  });
-
-  describe('ngOnChanges', () => {
-    it('should assign drawingNameSnapshotImageURL with cropped image snapshot when drawingNameSnapshotData input is valid and image service returns single data URL', fakeAsync(() => {
-      const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      const cropImageSpy = spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs').and.returnValue(
-        Promise.resolve(['data-url'])
-      );
+  describe('Snapshot Selection Side Panel Configuration', () => {
+    let snapshotSelectionSidePanel: SliderPanelComponent;
+    let autoRenameSnapshotSelectionFacade: AutoRenameSnapshotSelectionFacade;
+    beforeEach(() => {
+      autoRenameSnapshotSelectionFacade = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      autoRenameSnapshotSelectionFacade.isPanelOpen$ = of(true);
       const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
-      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      snapshotSelectionSidePanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+    });
+
+    it('should open snapshot selection side panel ', () => {
+      expect(snapshotSelectionSidePanel.isOpen).toBeTruthy();
+    });
+
+    it('should set trab focus as false', () => {
+      expect(snapshotSelectionSidePanel.canTrapFocus).toBeFalsy();
+    });
+
+    it('should set height', () => {
+      expect(snapshotSelectionSidePanel.panelHeight).toEqual('calc(100% - 103px)');
+    });
+
+    it('should set top position', () => {
+      expect(snapshotSelectionSidePanel.panelTopPosition).toEqual('103px');
+    });
+
+    it('should set width', () => {
+      expect(snapshotSelectionSidePanel.panelWidth).toEqual('382');
+    });
+
+    it('should set direction to right', () => {
+      expect(snapshotSelectionSidePanel.slideDirection).toEqual('right');
+    });
+
+    it('should show close button', () => {
+      expect(snapshotSelectionSidePanel.showCloseBtn).toBeTruthy();
+    });
+
+    it('should not hide header section of the panel', () => {
+      expect(snapshotSelectionSidePanel.isHeaderHidden).toBeFalsy();
+    });
+
+    it('should not hide footer section of the panel', () => {
+      expect(snapshotSelectionSidePanel.isFooterHidden).toBeFalsy();
+    });
+
+    it('should cancel auto rename process when panel close button is clicked', () => {
+      spyOn(autoRenameSnapshotSelectionFacade, 'cancelClicked');
+
+      snapshotSelectionSidePanel.close.emit();
+
+      expect(autoRenameSnapshotSelectionFacade.cancelClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('Drawing name snapshot selection preview', () => {
+    it('should set the image url to show drawing name selection preview', () => {
+      const autoRenameSnapshotSelectionFacade = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      autoRenameSnapshotSelectionFacade.isPanelOpen$ = of(true);
+      autoRenameSnapshotSelectionFacade.drawingNameSnapshotImageUrl$ = of('url');
+
+      const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
       fixture.detectChanges();
 
-      const drawingNameSnapshotData = {
-        area: {},
-        url: 'url',
-        rotation: 0,
-      };
-      component.ngOnChanges({ drawingNameSnapshotData: new SimpleChange(null, drawingNameSnapshotData, true) });
-      tick(100);
+      const drawingNameSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[0];
+      expect(drawingNameSnapshotSelectionPreview.snapshotImageURL).toEqual('url');
+    });
 
-      expect(cropImageSpy).toHaveBeenCalledOnceWith(
-        <any>[drawingNameSnapshotData.area],
-        drawingNameSnapshotData.url,
-        0,
-        drawingNameSnapshotData.rotation
-      );
-      expect(component.drawingNameSnapshotImageURL).toEqual('data-url');
-    }));
+    it('should highlight the selection preview panel as selected', () => {
+      const autoRenameSnapshotSelectionFacade = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      autoRenameSnapshotSelectionFacade.isPanelOpen$ = of(true);
+      autoRenameSnapshotSelectionFacade.isDrawingNameSnapshotAreaSelected$ = of(true);
 
-    it('should not assign drawingNameSnapshotImageURL when drawingNameSnapshotData input is valid and image service returns multiple data URLs', fakeAsync(() => {
-      const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      const cropImageSpy = spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs').and.returnValue(
-        Promise.resolve(['data-url-1', 'data-url-2', 'data-url-3'])
-      );
       const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
-      const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const drawingNameSnapshotData = {
-        area: {},
-        url: 'url',
-        rotation: 0,
-      };
-      component.ngOnChanges({ drawingNameSnapshotData: new SimpleChange(null, drawingNameSnapshotData, true) });
-      tick(100);
+      const drawingNameSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[0];
+      expect(drawingNameSnapshotSelectionPreview.isSnapshotAreaSelected).toBeTruthy();
+    });
 
-      expect(cropImageSpy).toHaveBeenCalledOnceWith(
-        <any>[drawingNameSnapshotData.area],
-        drawingNameSnapshotData.url,
-        0,
-        drawingNameSnapshotData.rotation
-      );
-      expect(component.drawingNameSnapshotImageURL).toBeUndefined();
-    }));
-
-    it('should cleanup snapshot images when drawingNameSnapshotData input is invalid', () => {
-      const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      const cropImageSpy = spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs');
+    it('should emit event when drawing name preview panel is selected', () => {
+      const autoRenameSnapshotSelectionFacade = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      autoRenameSnapshotSelectionFacade.isPanelOpen$ = of(true);
+      spyOn(autoRenameSnapshotSelectionFacade, 'drawingNameSnapshotAreaSelected');
       const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
-      const component = fixture.componentInstance;
-      component.drawingNameSnapshotImageURL = 'data-url';
-      component.isDrawingNameSnapshotSelected = true;
       fixture.detectChanges();
 
-      const drawingNameSnapshotData = null;
-      component.ngOnChanges({ drawingNameSnapshotData: new SimpleChange(null, drawingNameSnapshotData, true) });
+      const drawingNameSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[0];
+      drawingNameSnapshotSelectionPreview.snapshotAreaSelected.emit();
 
-      expect(cropImageSpy).not.toHaveBeenCalled();
-      expect(component.drawingNameSnapshotImageURL).toBeNull();
-      expect(component.isDrawingNameSnapshotSelected).toEqual(false);
+      expect(autoRenameSnapshotSelectionFacade.drawingNameSnapshotAreaSelected).toHaveBeenCalled();
+    });
+  });
+
+  describe('Snapshot Selection Side Panel Footer', () => {
+    it('should cancel auto rename process when cancel button is clicked', () => {
+      const autoRenameSnapshotSelectionFacade = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      autoRenameSnapshotSelectionFacade.isPanelOpen$ = of(true);
+      spyOn(autoRenameSnapshotSelectionFacade, 'cancelClicked');
+      const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
+      fixture.detectChanges();
+
+      const cancelButton = fixture.debugElement.query(By.css('.theme-button-secondary'))
+        .nativeElement as HTMLButtonElement;
+      cancelButton.click();
+
+      expect(autoRenameSnapshotSelectionFacade.cancelClicked).toHaveBeenCalled();
+    });
+
+    it('should continue auto rename process with selected snapshot when continue button is clicked', () => {
+      const autoRenameSnapshotSelectionFacade = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      autoRenameSnapshotSelectionFacade.isPanelOpen$ = of(true);
+      spyOn(autoRenameSnapshotSelectionFacade, 'continueClicked');
+      const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      continueButton.click();
+
+      expect(autoRenameSnapshotSelectionFacade.continueClicked).toHaveBeenCalled();
     });
   });
 });
