@@ -10,7 +10,7 @@ export interface CableEntity {
 }
 
 export interface ViewCable {
-  id: string;
+  id?: string;
   name?: string;
   discriminator?: string;
   description?: string;
