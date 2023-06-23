@@ -89,7 +89,7 @@
   }
 
   .side-panel-right {
-    height: calc(100% - 103px) !important;
+    height: calc(100% - 119px) !important;
     margin-top: 103px !important;
   }
 
@@ -103,14 +103,14 @@
   #drawingCompareSlider,
   #drawingAutoRenameSlider {
     > .side-panel-right {
-      height: calc(100% - 148px) !important;
+      height: calc(100% - 164px) !important;
     }
   }
 
   &.hasBreadcrumbs {
     .side-panel-right {
-      height: calc(100% - 137px) !important;
-      margin-top: 137px !important;
+      height: calc(100% - 153px) !important;
+      margin-top: 153px !important;
     }
 
     .additional-button-area {
@@ -124,7 +124,7 @@
     #drawingCompareSlider,
     #drawingAutoRenameSlider {
       > .side-panel-right {
-        height: calc(100% - 182px) !important;
+        height: calc(100% - 198px) !important;
       }
     }
   }
