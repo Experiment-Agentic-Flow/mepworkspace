@@ -165,7 +165,7 @@ describe('WbsExtendedSelectionComponent', () => {
     };
     const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
     const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
-    const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+    const args = { component: { _$content: [{ style: {} }], content: () => contentElement, element: {}  as HTMLElement } };
     dropdown.onOpened.emit(args);
 
     expect(closeSpy).toHaveBeenCalledTimes(1);
@@ -193,7 +193,7 @@ describe('WbsExtendedSelectionComponent', () => {
     };
     const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
     const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
-    const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+    const args = { component: { _$content: [{ style: {} }], content: () => contentElement, element: {} as HTMLElement } };
     dropdown.onOpened.emit(args);
 
     expect(closeSpy).toHaveBeenCalledTimes(0);
