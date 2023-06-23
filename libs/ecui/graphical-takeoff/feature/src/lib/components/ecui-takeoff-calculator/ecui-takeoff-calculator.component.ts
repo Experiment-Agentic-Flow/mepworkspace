@@ -5,7 +5,7 @@ import { TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorS
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsComponentModalComponent, BsSimpleModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';

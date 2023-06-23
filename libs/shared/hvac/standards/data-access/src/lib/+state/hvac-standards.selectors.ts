@@ -14,6 +14,8 @@ const getStandards = createSelector(getHvacStandardsState, (state: HvacStandards
 
 const getDimensions = createSelector(getHvacStandardsState, (state: HvacStandardsState) => state.dimensions);
 
+const getIsSpinnerVisible = createSelector(getHvacStandardsState, (state) => state.isSpinnerVisible);
+
 const getSelectedMaterialId = createSelector(
   getHvacStandardsState,
   (state: HvacStandardsState) => state.selectedMaterialId
@@ -38,4 +40,5 @@ export const hvacStandardsQuery = {
   getSelectedShopId,
   getSelectedStandardId,
   getSelectedPressureClassId,
+  getIsSpinnerVisible,
 };
