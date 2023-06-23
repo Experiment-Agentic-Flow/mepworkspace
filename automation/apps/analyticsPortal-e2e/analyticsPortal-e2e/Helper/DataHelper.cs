@@ -159,27 +159,48 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
-    public string ReadAlertsData(string testName, string settingRequested)
+    public string ReadAlertsDataByKey(string testName, string settingRequested)
     {
 
       AlertsDataRoot adata = JsonConvert.DeserializeObject<AlertsDataRoot>(File.ReadAllText(@"TestData/AlertsData.json"));
-      string result = adata.ItemSearch[testName].GetType().GetProperty(settingRequested).GetValue(adata.ItemSearch[testName], null).ToString();
+      string result = adata.ItemSearchCount[testName].GetType().GetProperty(settingRequested).GetValue(adata.ItemSearchCount[testName], null).ToString();
       return result;
     }
 
-    public Dictionary<string, string> ReadAlertsData(string testName)
+    public Dictionary<string, string> ReadAlertsData(string alertType, string testName)
     {
       AlertsDataRoot adata = JsonConvert.DeserializeObject<AlertsDataRoot>(File.ReadAllText(@"TestData/AlertsData.json"));
       Dictionary<string, string> newDict = new Dictionary<string, string>();
 
-      newDict.Add("Monitor", adata.ItemSearch[testName].Monitor);
-      newDict.Add("Trigger", adata.ItemSearch[testName].Trigger);
-      newDict.Add("FilterStates", adata.ItemSearch[testName].FilterStates);
-      newDict.Add("FilterCounties", adata.ItemSearch[testName].FilterCounties);
-      newDict.Add("FilterCatalogs", adata.ItemSearch[testName].FilterCatalogs);
-      newDict.Add("AlertName", adata.ItemSearch[testName].AlertName);
-      newDict.Add("NotifEndDate", adata.ItemSearch[testName].NotifEnddate);
-      newDict.Add("NotifEmail", adata.ItemSearch[testName].NotifEmail);
+      if(alertType.Contains("ItemSearch"))
+      {
+        newDict.Add("Monitor", adata.ItemSearchCount[testName].Monitor);
+        newDict.Add("Trigger", adata.ItemSearchCount[testName].Trigger);
+        newDict.Add("FilterStates", adata.ItemSearchCount[testName].FilterStates);
+        newDict.Add("FilterCounties", adata.ItemSearchCount[testName].FilterCounties);
+        newDict.Add("FilterCatalogs", adata.ItemSearchCount[testName].FilterCatalogs);
+        newDict.Add("AlertName", adata.ItemSearchCount[testName].AlertName);
+        newDict.Add("NotifEndDate", adata.ItemSearchCount[testName].NotifEnddate);
+        newDict.Add("NotifEmail", adata.ItemSearchCount[testName].NotifEmail);
+      }
+      else if (alertType.Contains("AdClick"))
+      {
+        newDict.Add("Monitor", adata.AdClick[testName].Monitor);
+        newDict.Add("Trigger", adata.AdClick[testName].Trigger);
+        newDict.Add("Ads", adata.AdClick[testName].Ads);
+        newDict.Add("AlertName", adata.AdClick[testName].AlertName);
+        newDict.Add("NotifEndDate", adata.AdClick[testName].NotifEnddate);
+        newDict.Add("NotifEmail", adata.AdClick[testName].NotifEmail);
+      }
+      else
+      {
+        newDict.Add("Monitor", adata.AdImpression[testName].Monitor);
+        newDict.Add("Trigger", adata.AdImpression[testName].Trigger);
+        newDict.Add("Ads", adata.AdImpression[testName].Ads);
+        newDict.Add("AlertName", adata.AdImpression[testName].AlertName);
+        newDict.Add("NotifEndDate", adata.AdImpression[testName].NotifEnddate);
+        newDict.Add("NotifEmail", adata.AdImpression[testName].NotifEmail);
+      }
 
       return newDict;
     }
