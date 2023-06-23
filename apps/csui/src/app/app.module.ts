@@ -72,6 +72,10 @@ import { SharedHvacStandardsDataAccessModule } from '@hcworkspace/shared/hvac/st
 import {
   StateService as SharedHvacStandardsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/standards/feature';
+import { 
+  SharedPlatformProjectsFeatureModule,
+  StateService as SharedProjectsStateServiceInterfact } from '@hcworkspace/shared/platform/projects/feature'
+import { ProjectsStateService } from './module-services/project-state.service'
 import {
   StateService as SharedHvacSettingsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/hvac-settings/feature';
@@ -83,6 +87,12 @@ import {
   StateService as UtilsCommonStateServiceInterface,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
+import { ProjectsConfig, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { projectsConfig } from './module-configs/projects.config';
+import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
+
+
+
 
 @NgModule({
   declarations: [AppComponent],
@@ -105,6 +115,10 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
+    {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
+    },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: MepEmailConfig,
@@ -112,12 +126,14 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
     },
     { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
+    { provide: SharedProjectsStateServiceInterfact, useExisting: ProjectsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   ],
   imports: [
     BrowserModule,
     CommonModule,
     HttpClientModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedHvacStandardsFeatureModule,
     SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig),
     AppRoutingModule,
@@ -152,6 +168,8 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedLegacyUtilsCommonModule,
+    SharedPlatformProjectsModelModule,
+    SharedPlatformProjectsFeatureModule
   ],
 
   bootstrap: [AppComponent],
