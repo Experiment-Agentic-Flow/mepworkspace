@@ -1,17 +1,26 @@
-  <dx-tree-view
-    width="300px"
-    [items]="drawingsFilesOrFolders"
-    [selectByClick]="false"
-    scrollDirection="both"
-    showCheckBoxesMode="normal"
-    selectionMode="multiple"
-    dataStructure="plain"
-    selectNodesRecursive="true"
-    keyExpr="id"
-    displayExpr="name"
-    parentIdExpr="parentId"
-    (onItemClick)="onItemClick($event)"
-    (onItemSelectionChanged)="onItemSelectionChanged($event)"
-    (onItemRendered)="onItemRendered($event)"
-  >
-  </dx-tree-view>
+<dx-tree-view
+  width="auto"
+  [items]="drawingsFilesOrFolders"
+  [selectByClick]="!showCheckboxes"
+  scrollDirection="both"
+  [showCheckBoxesMode]="showCheckboxes ? 'normal' : 'none'"
+  [selectionMode]="showCheckboxes ? 'multiple' : 'single'"
+  dataStructure="plain"
+  [selectNodesRecursive]="showCheckboxes"
+  keyExpr="id"
+  displayExpr="name"
+  parentIdExpr="parentId"
+  (onItemClick)="onItemClick($event)"
+  (onItemSelectionChanged)="onItemSelectionChanged($event)"
+  (onItemRendered)="onItemRendered($event)"
+>
+  <div *dxTemplate="let item of 'item'">
+    <div class="tree-item">
+      <div class="name-icon-container">
+        <img src="./assets/shared/images/folder-closed.svg" class="dx-icon" />
+        <div>{{ item.name }}</div>
+      </div>
+      <i *ngIf="!showCheckboxes && item.selected" class="ticons ticons-check check-icon"></i>
+    </div>
+  </div>
+</dx-tree-view>

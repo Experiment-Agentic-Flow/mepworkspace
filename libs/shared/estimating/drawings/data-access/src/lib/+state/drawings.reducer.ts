@@ -5,6 +5,7 @@ import {
   DrawingOverlay,
   Page,
   UploadRequestResponse,
+  ConnectFileOrFolderItem,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
@@ -42,6 +43,7 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
+  connectFolderDropdownSelectedValue: ConnectFileOrFolderItem;
 }
 
 export const initialState: DrawingsState = {
@@ -70,6 +72,7 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
+  connectFolderDropdownSelectedValue: null,
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -719,18 +722,18 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.UpdateDrawingOverlaySuccess: {
       const overlayList = [...state.drawingOverlayList];
       const id = action.overlay.id;
-      
+
       // put the new one back in the same spot (so order does not change)
       for (let index = 0; index < overlayList.length; ++index) {
         if (overlayList[index].id === id) {
           overlayList[index] = action.overlay;
           break;
         }
-      } 
+      }
 
       state = {
         ...state,
-        drawingOverlayList: overlayList
+        drawingOverlayList: overlayList,
       };
       break;
     }
@@ -760,6 +763,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingOverlayList: [],
+      };
+      break;
+    }
+    case DrawingsActionTypes.SetConnectFolderDropdownSelectedValue: {
+      state = {
+        ...state,
+        connectFolderDropdownSelectedValue: action.connectFolderDropdownSelectedValue,
       };
       break;
     }

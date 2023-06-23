@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxTreeViewComponent } from 'devextreme-angular';
-import { DrawingFileOrFolder, FILE_TYPE, FOLDER_TYPE } from '../../models/drawing-file-or-folder';
 
 @Component({
   selector: 'mep-tree-view-folders',
@@ -8,10 +8,11 @@ import { DrawingFileOrFolder, FILE_TYPE, FOLDER_TYPE } from '../../models/drawin
   styleUrls: ['./tree-view-folders.component.scss'],
 })
 export class TreeViewFoldersComponent implements OnChanges {
-  @Input() drawingsFilesOrFolders: DrawingFileOrFolder[];
+  @Input() drawingsFilesOrFolders: ConnectFileOrFolderItem[];
   @Input() selectedFileIds: string[];
+  @Input() showCheckboxes: boolean = true;
   @Output() onFolderIdActivated = new EventEmitter<string>();
-  @Output() onFolderSelected = new EventEmitter<DrawingFileOrFolder>();
+  @Output() onFolderSelected = new EventEmitter<ConnectFileOrFolderItem>();
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -44,18 +45,18 @@ export class TreeViewFoldersComponent implements OnChanges {
     });
   }
 
-  onItemClick(e: { itemData: DrawingFileOrFolder }) {
+  onItemClick(e: { itemData: ConnectFileOrFolderItem }) {
     this.onFolderIdActivated.emit(e.itemData.id);
   }
 
-  onItemSelectionChanged(e: { itemData: DrawingFileOrFolder }) {
+  onItemSelectionChanged(e: { itemData: ConnectFileOrFolderItem }) {
     const fileOrFolder = e.itemData;
     if (fileOrFolder.type === FOLDER_TYPE) {
       this.onFolderSelected.emit(e.itemData);
     }
   }
 
-  onItemRendered(e: { itemElement: any; itemData: DrawingFileOrFolder }) {
+  onItemRendered(e: { itemElement: any; itemData: ConnectFileOrFolderItem }) {
     if (e.itemData.type === FILE_TYPE) {
       e.itemElement.parentElement.style.display = 'none';
     }

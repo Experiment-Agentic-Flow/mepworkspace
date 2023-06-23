@@ -3,6 +3,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
   DrawingOverlay,
+  ConnectFileOrFolderItem,
   Legend,
   StatusType,
   UploadRequest,
@@ -46,6 +47,7 @@ import {
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
   SetDrawingsListFilterText,
+  SetConnectFolderDropdownSelectedValue,
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
@@ -117,6 +119,8 @@ export class DrawingsFacade {
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
+
+  connectFolderDropdownSelectedValue$ = this.store.select(drawingsQuery.getConnectFolderDropdownSelectedValue);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: { blob: Blob; fileName: string; connectFileId: string }[], estimateId: string) {
@@ -276,5 +280,9 @@ export class DrawingsFacade {
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
+  }
+
+  setConnectFolderDropdownSelectedValue(connectFolderDropdownSelectedValue: ConnectFileOrFolderItem) {
+    this.store.dispatch(new SetConnectFolderDropdownSelectedValue(connectFolderDropdownSelectedValue));
   }
 }

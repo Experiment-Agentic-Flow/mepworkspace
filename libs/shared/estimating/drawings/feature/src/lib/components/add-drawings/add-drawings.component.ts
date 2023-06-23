@@ -1,9 +1,13 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  ACCEPTED_FILE_EXTENSIONS,
+  ConnectFileOrFolderItem,
+  FILE_TYPE,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ACCEPTED_FILE_EXTENSIONS, DrawingFileOrFolder, FILE_TYPE } from '../../models/drawing-file-or-folder';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -27,7 +31,7 @@ export class AddDrawingsComponent implements OnDestroy {
     this.stateService.selectedProject$,
   ]).pipe(
     map(([filesAndFolders, selectedProject]) => {
-      const drawingsFilesOrFolders: DrawingFileOrFolder[] = filesAndFolders.map((fileOrFolder) => {
+      const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = filesAndFolders.map((fileOrFolder) => {
         return {
           id: fileOrFolder.id,
           name: fileOrFolder.nm,
@@ -83,8 +87,8 @@ export class AddDrawingsComponent implements OnDestroy {
     });
   }
 
-  private filterFoldersWithoutDrawings(allFoldersAndFiles: DrawingFileOrFolder[]) {
-    const filteredFolderItems: DrawingFileOrFolder[] = [];
+  private filterFoldersWithoutDrawings(allFoldersAndFiles: ConnectFileOrFolderItem[]) {
+    const filteredFolderItems: ConnectFileOrFolderItem[] = [];
 
     for (let fileFolderItem of allFoldersAndFiles) {
       if (fileFolderItem.type !== FILE_TYPE) {
@@ -104,9 +108,9 @@ export class AddDrawingsComponent implements OnDestroy {
   }
 
   private addParentFolderRecursive(
-    allFoldersAndFiles: DrawingFileOrFolder[],
-    filteredFolderItems: DrawingFileOrFolder[],
-    fileOrFolder: DrawingFileOrFolder
+    allFoldersAndFiles: ConnectFileOrFolderItem[],
+    filteredFolderItems: ConnectFileOrFolderItem[],
+    fileOrFolder: ConnectFileOrFolderItem
   ) {
     if (!fileOrFolder?.parentId || filteredFolderItems.some((item) => item.id === fileOrFolder.parentId)) {
       return;
@@ -126,7 +130,7 @@ export class AddDrawingsComponent implements OnDestroy {
     this.activeFolderId$.next(folderId);
   }
 
-  onFileSelectionChanged(file: DrawingFileOrFolder) {
+  onFileSelectionChanged(file: ConnectFileOrFolderItem) {
     file.selected = !file.selected;
 
     const shouldBeSelected = file.selected;
@@ -137,7 +141,7 @@ export class AddDrawingsComponent implements OnDestroy {
     }
   }
 
-  onFolderSelectionChanged(folder: DrawingFileOrFolder) {
+  onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
     // When the folder selection is changed the active files should be the ones of the selection changed folder
     this.activateFolder(folder.id);
 
@@ -160,9 +164,9 @@ export class AddDrawingsComponent implements OnDestroy {
   }
 
   private isFileOrFolderInFolderOrNestedFolder(
-    fileOrFolder: DrawingFileOrFolder,
+    fileOrFolder: ConnectFileOrFolderItem,
     folderId: string,
-    allFilesOrFolders: DrawingFileOrFolder[]
+    allFilesOrFolders: ConnectFileOrFolderItem[]
   ): boolean {
     if (fileOrFolder.parentId === folderId) {
       return true;
