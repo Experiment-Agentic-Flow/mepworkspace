@@ -2,19 +2,15 @@ import {
   Component,
   EventEmitter,
   Input,
-  OnChanges,
   OnInit,
   Output,
   ViewChild,
-  SimpleChanges,
-  AfterViewInit,
   OnDestroy,
 } from '@angular/core';
 import {
   MEPGridComponent,
   MEPGridOptions,
   createExtensionMethods,
-  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
@@ -28,14 +24,13 @@ import cloneDeep from 'lodash/cloneDeep';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { createFilterOptions } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/options/filter-options';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
   templateUrl: './takeoff-item-grid.component.html',
   styleUrls: ['./takeoff-item-grid.component.scss'],
 })
-export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Input('newTakeoffItem') set setTakeoffItem(takeoffItem: QuantityTakeoffItem) {
     if (takeoffItem) {
       let dataSource = new DataSource({
@@ -77,20 +72,34 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
   ngOnInit(): void {
 
     this.stateService.selectedEstimateId$
-    .pipe(
-      takeUntil(this.unsubscribe$),
-      filter((selectedEstimateId) => selectedEstimateId != null)
-    )
-    .subscribe((selectedEstimateId) => {
-      this.filter = {
-        estimateId: selectedEstimateId,
-      };
-      const requestOptions: RequestOptions = {
-        filterOptions: this.filter,
-      };
-      this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
-      this.setUpGridOptions();
-    });
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedEstimateId) => selectedEstimateId != null)
+      )
+      .subscribe((selectedEstimateId) => {
+        this.filter = {
+          estimateId: selectedEstimateId,
+        };
+        const requestOptions: RequestOptions = {
+          filterOptions: this.filter,
+        };
+        //takeoff manager items fetch call
+        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
+        //grid options set up
+        this.setUpGridOptions();
+      });
+
+    this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
+      .pipe(
+        filter((loaded) => loaded),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
+        this.setUpColumnsByRowsItemType();
+        //on grid setup, all collumns are not available so do this after populating columns
+        this.mepGrid.dxGrid._setOption('filterRow.visible', true);
+      });
 
     this.quantityTakeoffManagerFacade.getUpdatedItemType$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
       if (itemType) {
@@ -105,26 +114,6 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    const keys = Object.keys(changes);
-    if (keys.includes('takeoffItems') && this.gridOptions) {
-      this.gridOptions.dataSource = this.takeoffItems;
-      this.refreshGrid();
-    }
-  }
-
-  ngAfterViewInit() {
-    this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
-      .pipe(
-        filter((loaded) => loaded),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.setUpColumnsByRowsItemType();
-        this.refreshGrid();
-      });
   }
 
   ngOnDestroy() {
@@ -155,13 +144,12 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
 
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
-    this.gridOptions.filterRow.visible = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = true;
-    this.gridOptions.dataSource =  this.takeoffItems;
+    this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.selection.mode = 'single';
@@ -230,20 +218,33 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
       this.takeoffItems = dataSource;
 
       this.setUpColumnsByRowsItemType();
+      //clear takeoff manager item type selection state after updating the grid
+      this.quantityTakeoffManagerFacade.clearItemTypeSelection();
     }
   }
 
   setUpColumnsByRowsItemType() {
+    //set up the grid's visible columns based on the data
+    //after grid initialization, update directly on grid on item type change or on new item addition
+    let columnsToShow = this.loadColumnsByRowsItemType(this.takeoffItems.items());
     if (this.mepGrid?.dxGrid) {
-      let columnsToShow = this.loadColumnsByRowsItemType(this.takeoffItems.items());
       const allColumns = this.gridOptions.columns.map((col) => col.dataField) as string[];
       allColumns.forEach((columnName) => {
         if (columnName !== 'itemDescription' && columnName !== 'itemType') {
           this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', columnsToShow.indexOf(columnName) > -1);
         }
       });
-      this.quantityTakeoffManagerFacade.clearItemTypeSelection();
     }
+     //before grid initialization, update the grid option
+    else {
+      this.gridOptions.columns.map(column => {
+        let columnName = column.name;
+        if (columnName !== 'itemDescription' && columnName !== 'itemType') {
+          column.visible = columnsToShow.indexOf(columnName) > -1;
+        }
+      });
+    }
+
   }
 
   /**
