@@ -1882,7 +1882,7 @@ export class CanvasManager {
     this.utilities.enableAll();
   }
 
-  setDrawingScale(scale: Scale) {
+  setDrawingScale(scale: any) {
     let newScale = scale;
     if (!newScale) {
       newScale = Config.getDefaultScale();
