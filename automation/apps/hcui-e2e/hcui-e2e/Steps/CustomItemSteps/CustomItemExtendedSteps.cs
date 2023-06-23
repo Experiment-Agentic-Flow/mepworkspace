@@ -102,7 +102,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator edits custom item values")]
     public void WhenTheEstimatorEditsCustomItemValues()
     {
-      _customItemHelper.UpdateCustomItem(_scenarioRegionIndustry, _editCustomItem);
+      _customItemHelper.UpdateCustomItem(_editCustomItem);
     }
 
     [When(@"the estimator navigates to audit trail")]

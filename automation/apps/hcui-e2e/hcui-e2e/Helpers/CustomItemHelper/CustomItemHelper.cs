@@ -75,13 +75,12 @@ namespace hcui_e2e.Helpers.CustomItemHelper
 
     }
 
-    public void OpenCreateAndCommitCustomItemSlider()
+    public void OpenCreateAndTakeoffCustomItemSlider()
     {
       if (_actionsHelper.GetUrl() == ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail")
       {
         _auditTrailPage.ClickCustomItemsLink();
       }
-      else { }
       _customItemPage.ClickCreateButton();
     }
 
@@ -96,7 +95,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void UpdateCustomItem(string regionIndustry, CustomItemsData editCustomItemData)
+    public void UpdateCustomItem(CustomItemsData editCustomItemData)
     {
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInCatalogNumberTextbox(editCustomItemData.catalogueNumber);
