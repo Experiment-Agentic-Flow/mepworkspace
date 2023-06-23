@@ -11,16 +11,18 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 export const modelRoutes: Route[] = [{ path: '', component: ModelComponent, canActivate: [MepAuthenticateGuard] }];
 
 @NgModule({
-  imports: [CommonModule,SharedUserInterfaceMepGridModule],
+  imports: [CommonModule, SharedUserInterfaceMepGridModule],
   declarations: [ModelComponent, ModelGridComponent],
   exports: [ModelComponent, ModelGridComponent],
-  providers:[ {
-    provide: TRANSLOCO_SCOPE,
-    useValue: {
-      scope: featureScopeName,
-      loader: featureScopeLoader,
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
     },
-    multi: true,
-  },]
+  ],
 })
 export class LivecountModelsFeatureModule {}

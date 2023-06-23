@@ -9,7 +9,7 @@ import { ModelsQuery } from './models.selectors';
 export class ModelsFacade {
   allModels$ = this.store.pipe(select(ModelsQuery.getAllModels));
   modelsLoaded$ = this.store.pipe(select(ModelsQuery.getModelsLoaded));
-  loadAll(estimateId: string) {
+  loadEstimateModels(estimateId: string) {
     this.store.dispatch(ModelsActions.loadModels({ payload: estimateId }));
   }
 
