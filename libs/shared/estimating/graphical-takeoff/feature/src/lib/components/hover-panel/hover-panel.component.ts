@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges } from '@angular/core';
-import { LinkType } from '@hcworkspace/shared/canvas-framework/model';
+import { LinkType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-hover-panel',

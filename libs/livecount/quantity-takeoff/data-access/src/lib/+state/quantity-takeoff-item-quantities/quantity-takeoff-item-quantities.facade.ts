@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Actions } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import * as quantityTakeoffItemQuantitiesQuery from './quantity-takeoff-item-quantities.selectors';
 import { QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Observable } from 'rxjs';
+import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
 
 /**
  * Ngrx facade for the AddTakeoffItemDetailsComponent
@@ -17,8 +19,28 @@ export class QuantityTakeoffItemQuantitiesFacade {
   takeoffItemQuantitiesPerimeter$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesPerimeter);
   takeoffItemQuantitiesElementSurfaceArea$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesElementSurfaceArea);
 
+  updateQuantityTakeoffCount$: Observable<{ quantity: QuantityValue }>;
+  updateQuantityTakeoffWidth$: Observable<{ quantity: QuantityValue }>;
+  updateQuantityTakeoffHeight$: Observable<{ quantity: QuantityValue }>;
+  updateQuantityTakeoffPerimeter$: Observable<{ quantity: QuantityValue }>;
+  updateQuantityTakeoffElementSurfaceArea$: Observable<{ quantity: QuantityValue }>;
 
-  constructor(private store: Store<any>, actions$: Actions) { }
+  activeQuantityChanged$ = this.store.select(
+    quantityTakeoffItemQuantitiesQuery.getActiveQuantity
+  );
+
+  quantitiesResolved$: Observable<{ quantityName: string }>;
+
+  getInActiveQuantityName$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getInActiveQuantityName);
+
+  constructor(private store: Store<any>, actions$: Actions) {
+    this.quantitiesResolved$ = actions$.pipe(ofType(QuantityTakeoffAction.quantityResolved));
+    this.updateQuantityTakeoffCount$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffCount));
+    this.updateQuantityTakeoffWidth$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffWidth));
+    this.updateQuantityTakeoffHeight$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffHeight));
+    this.updateQuantityTakeoffPerimeter$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffPerimeter));
+    this.updateQuantityTakeoffElementSurfaceArea$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffElementSurfaceArea));
+   }
 
   countUpdated(value: QuantityValue) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value }));
@@ -41,5 +63,17 @@ export class QuantityTakeoffItemQuantitiesFacade {
   }
   clearState() {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.clearState());
+  }
+  
+  setActiveQuantity(name: string, annotationType: string) {
+    this.store.dispatch(
+      quantityTakeoffItemQuantitiesAction.setActiveQuantity({ quantity: { name, annotationType } })
+    );
+  }
+
+  resetQuantityValueByAnnotationId(annotationId: string) {
+    this.store.dispatch(
+      quantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId({ annotationId })
+    );
   }
 }

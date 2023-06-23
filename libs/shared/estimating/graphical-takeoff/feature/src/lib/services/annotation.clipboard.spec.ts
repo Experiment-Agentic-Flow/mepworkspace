@@ -1,10 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  CanvasManager,
-  CursorEventsProcessor,
-  ObjectFactory,
-  WorkspaceUtil,
-} from '@hcworkspace/shared/canvas-framework/util';
 import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -14,10 +8,16 @@ import {
   ObjectUtils,
   RuleResultFactory,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  CanvasManager,
+  CursorEventsProcessor,
+  ObjectFactory,
+  WorkspaceUtil,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
 import cloneDeep from 'lodash/cloneDeep';
 import { MockService } from 'ng-mocks';
 import { AnnotationClipboard } from './annotation.clipboard';

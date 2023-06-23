@@ -1,16 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { AutoRenameDrawingsSelectionComponent } from './auto-rename-drawings-selection.component';
 
-
 describe('AutoRenameDrawingsSelectionComponent', () => {
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [
-        AutoRenameDrawingsSelectionComponent,
-      ]
+      declarations: [AutoRenameDrawingsSelectionComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 

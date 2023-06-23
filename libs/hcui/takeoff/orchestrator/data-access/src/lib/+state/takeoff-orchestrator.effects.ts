@@ -14,7 +14,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
@@ -122,7 +122,6 @@ export class TakeoffOrchestratorEffects {
           .on<{ errorMessage?: string }>('LinkLineItemAnnotationError')
           .pipe(
             map( (linkErrorInformation) => {
-              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.failedLink'));
               return TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: linkErrorInformation });
             })
           );
@@ -267,6 +266,17 @@ export class TakeoffOrchestratorEffects {
         )
       )
     )
+  );
+
+  linkLineItemAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.linkLineItemAnnotationFailed),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.failedLink'));
+        })
+      ),
+    { dispatch: false }
   );
 
   hubDisconnected$ = createEffect(() =>

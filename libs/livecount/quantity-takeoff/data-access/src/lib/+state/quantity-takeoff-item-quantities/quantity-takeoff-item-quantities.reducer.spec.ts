@@ -27,10 +27,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: { value } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: { value, annotationId: '123' } })
       );
 
-      expect(result.count).toEqual({ value });
+      expect(result.count).toEqual({ value, annotationId: '123' });
     });
   });
 
@@ -39,10 +39,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: { value } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: { value, annotationId: '123' } })
       );
 
-      expect(result.elementSurfaceArea).toEqual({ value });
+      expect(result.elementSurfaceArea).toEqual({ value, annotationId: '123' });
     });
   });
 
@@ -51,10 +51,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: { value } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: { value, annotationId: '123' } })
       );
 
-      expect(result.height).toEqual({ value });
+      expect(result.height).toEqual({ value, annotationId: '123' });
     });
   });
 
@@ -63,10 +63,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: { value } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: { value, annotationId: '123' } })
       );
 
-      expect(result.perimeter).toEqual({ value });
+      expect(result.perimeter).toEqual({ value, annotationId: '123' });
     });
   });
 
@@ -75,10 +75,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: { value } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: { value, annotationId: '123' } })
       );
 
-      expect(result.width).toEqual({ value });
+      expect(result.width).toEqual({ value, annotationId: '123' });
     });
   });
 
@@ -86,6 +86,35 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     it('shouldclear state on item type change', () => {
       const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.clearState());
       expect(result).toEqual(initialQuantitiesState);
+    });
+  });
+
+  describe('setActiveQuantity', () => {
+    it('should set active quantity', () => {
+      const quantity = { name: 'count', annotationType: 'count' };
+      const result = quantityTakeoffItemQuantitiesReducer(
+        state,
+        quantityTakeoffItemQuantitiesAction.setActiveQuantity({ quantity: { name: 'count', annotationType: 'count' } })
+      );
+
+      expect(result.activeQuantity).toEqual(quantity);
+      expect(result.inActiveQuantityName).toBeUndefined();
+    });
+  });
+
+  describe('resetQuantityValueByAnnotationId', () => {
+    it('should reset quantity value by annotation id', () => {
+      const currentState = <any>{
+        count: { value: 1, annotationId: '1' },
+      };
+
+      const result = quantityTakeoffItemQuantitiesReducer(
+        currentState,
+        quantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId({ annotationId: '1' })
+      );
+
+      expect(result.inActiveQuantityName).toBe('count');
+      expect(result.count).toBeUndefined();
     });
   });
 });

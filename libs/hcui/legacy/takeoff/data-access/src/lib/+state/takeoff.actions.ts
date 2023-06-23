@@ -6,7 +6,7 @@ import {
   AuditTrailRecord,
   UniqueTakeoffs,
 } from '@hcworkspace/hcui/legacy/takeoff/model';
-import { CanvasCommand, CanvasObject } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CanvasObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export enum TakeoffActionTypes {
   ApiErrorTakeoff = 'API Error Takeoff',
