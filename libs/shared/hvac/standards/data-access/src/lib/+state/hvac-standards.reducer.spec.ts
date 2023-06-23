@@ -247,7 +247,7 @@ describe('HvacStandards Reducer', () => {
 
   describe('loadStandardsSuccess', () => {
     it('should set standards and set isSpinnerVisible to false', () => {
-      const previousState: HvacStandardsState = <any>{};
+      const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
 
       const action = hvacStandardsActions.loadStandardsSuccess({ standards: defaultStandards });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
