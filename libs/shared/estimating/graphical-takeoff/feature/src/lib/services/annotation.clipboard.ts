@@ -4,7 +4,7 @@ import {
   CursorEventsProcessor,
   ObjectFactory,
   WorkspaceUtil,
-} from '@hcworkspace/shared/canvas-framework/util';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,

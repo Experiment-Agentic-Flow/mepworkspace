@@ -2,13 +2,14 @@ import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
 import { EMPTY, of, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorManagementConfig, DistributorManagementFacade, DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorsSelectComponent } from './distributors-select.component';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('DistributorsSelectComponent', () => {
   let component: DistributorsSelectComponent;
@@ -69,6 +70,7 @@ describe('DistributorsSelectComponent', () => {
         declarations: [
           DistributorsSelectComponent,
           MockComponent(MEPGridComponent),
+          MockDirective(SpinnerDirective),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -98,6 +100,16 @@ describe('DistributorsSelectComponent', () => {
       mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: distributorsMock });
 
       expect(emitSpy).toHaveBeenCalledWith(distributorsMock);
+    });
+
+    it('should show the spinner initially', () => {
+      const fixture = TestBed.createComponent(DistributorsSelectComponent);
+      fixture.detectChanges();
+
+      const spinnerDirective = fixture.debugElement
+        .query(By.directive(SpinnerDirective))
+        .injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBeTruthy();
     });
 
     it('should load approved distributor connections', fakeAsync(() => {

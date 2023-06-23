@@ -14,6 +14,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Features\Annotations\Dimension\Modify\**" />
+    <EmbeddedResource Remove="Features\Annotations\Dimension\Modify\**" />
+    <None Remove="Features\Annotations\Dimension\Modify\**" />
+    <SpecFlowFeatureFiles Remove="Features\Annotations\Dimension\Modify\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\Dimension\Modify\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="DotNetSeleniumExtras.WaitHelpers" Version="3.11.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="6.0.1" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="6.0.0" />
@@ -581,7 +589,6 @@
     <Folder Include="Features\Annotations\Circle\BasicDraw\" />
     <Folder Include="Features\Annotations\Circle\CopyPaste\" />
     <Folder Include="Features\Annotations\Circle\Delete\" />
-    <Folder Include="Features\Annotations\Dimension\Modify\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\CopyPaste\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\Delete\" />

@@ -20,6 +20,8 @@ namespace sxui_e2e.Pages
     private By _byOrderedQuantity = By.CssSelector("[data-test-field='orderedQuantity']");
     private By _byOutstandingQuantity = By.CssSelector("[data-test-field='outstandingQuantity']");
     private By _byRequiredQuantity = By.CssSelector("[data-test-field='requiredQuantity']");
+    private By _bySupplierName = By.CssSelector("[data-test-field='supplierName']");
+    private By _bySupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
 
     #endregion By Locators
 
@@ -38,6 +40,10 @@ namespace sxui_e2e.Pages
     public string ReturnOutstandingQuantity() => ActionsHelper.ReturnText(_byOutstandingQuantity);
 
     public string ReturnRequiredQuantity() => ActionsHelper.ReturnText(_byRequiredQuantity);
+
+    public string ReturnSupplierName() => ActionsHelper.ReturnText(_bySupplierName);
+
+    public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_bySupplierPrice);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byBOMComponentIdGouping);
 
