@@ -14,17 +14,17 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
-  defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
   RenameMenuOptions,
   UngroupedAnnotation,
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
@@ -39,10 +39,10 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
-  getDefaultScale,
   NOT_SET_SCALE_ID,
   Scale,
   ScaleType,
+  getDefaultScale,
 } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -56,10 +56,10 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
@@ -68,7 +68,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
@@ -601,6 +601,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingId, annotationGroups]) => {
+        this.activeDrawingSearches = activeDrawingSearches;
+
         const isActiveDrawingLoaded = this.activeDrawing && this.activeDrawing.id === loadedDrawingId;
 
         if (isActiveDrawingLoaded) {
@@ -614,7 +616,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
               this.updateCounted(allCountableAnnotations);
             }
           } else {
-            this.activeDrawingSearches = activeDrawingSearches;
             this.updateCounted(allCountableAnnotations);
           }
           this.allCountableAnnotations = allCountableAnnotations;
