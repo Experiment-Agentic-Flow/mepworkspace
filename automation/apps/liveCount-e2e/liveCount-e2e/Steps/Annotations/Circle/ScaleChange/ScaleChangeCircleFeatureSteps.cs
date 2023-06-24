@@ -13,11 +13,10 @@ namespace liveCount_e2e.Steps.Annotations.Circle.ScaleChange
   {
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private static List<ScaleChangeCircleData> _circleScaleChangeDataAll;
-    private ScaleChangeCircleData _imperialScaleChange;
-    private ScaleChangeCircleData _imperialCalibratedScale;
-    private ScaleChangeCircleData _metricScaleChange;
-    private ScaleChangeCircleData _metricOneTo1000;
-    private ScaleChangeCircleData _metricCalibratedScale;
+    private static ScaleChangeCircleData _imperialScaleChange;
+    private static ScaleChangeCircleData _imperialCalibratedScale;
+    private static ScaleChangeCircleData _metricScaleChange;
+    private static ScaleChangeCircleData _metricCalibratedScale;
 
     public ScaleChangeCircleFeatureSteps
       (
@@ -32,31 +31,47 @@ namespace liveCount_e2e.Steps.Annotations.Circle.ScaleChange
       _metricCalibratedScale = _circleScaleChangeDataAll[3];
     }
 
-    [Then(@"the estimator validates the circle updated quantities via scale change for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheCircleUpdatedQuantitiesViaScaleChangeFor(string unitOfMeasure)
+    //[Then(@"the estimator validates the circle updated quantities via scale change for '([^']*)'")]
+    //public void ThenTheEstimatorValidatesTheCircleUpdatedQuantitiesViaScaleChangeFor(string unitOfMeasure)
+    [Then(@"the estimator validates the circle updated quantities via scale change for '([^']*)' '([^']*)'")]
+    public void ThenTheEstimatorValidatesTheCircleUpdatedQuantitiesViaScaleChangeFor(string scaleChangeType, string unitOfMeasure)
     {
+
+    
+      //if (unitOfMeasure == "Imperial (feet, inches)")
+      //{
+      //  CircleChangeScaleAssertHelper(_imperialScaleChange);
+      //}
+      //else
+      //{
+      //  CircleChangeScaleAssertHelper(_metricScaleChange);
+      //}
+
+      ScaleChangeCircleData scaleChangeData;
       if (unitOfMeasure == "Imperial (feet, inches)")
       {
-        CircleChangeScaleAssertHelper(_imperialScaleChange);
+        scaleChangeData = scaleChangeType == "updated" ? _imperialScaleChange : _imperialCalibratedScale;
       }
       else
       {
-        CircleChangeScaleAssertHelper(_metricScaleChange);
+        scaleChangeData = scaleChangeType == "updated" ? _metricScaleChange : _metricCalibratedScale;
+
+        CircleChangeScaleAssertHelper(scaleChangeData);
       }
     }
 
-    [Then(@"the estimator validates the circle calibrated scale quantities via Annotation Properties Side Panel for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheCircleCalibratedScaleQuantitiesViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      if (unitOfMeasure == "Imperial (feet, inches)")
-      {
-        CircleChangeScaleAssertHelper(_imperialCalibratedScale);
-      }
-      else
-      {
-        CircleChangeScaleAssertHelper(_metricCalibratedScale);
-      }
-    }
+    //[Then(@"the estimator validates the circle calibrated scale quantities via Annotation Properties Side Panel for '([^']*)'")]
+    //public void ThenTheEstimatorValidatesTheCircleCalibratedScaleQuantitiesViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    //{
+    //  if (unitOfMeasure == "Imperial (feet, inches)")
+    //  {
+    //    CircleChangeScaleAssertHelper(_imperialCalibratedScale);
+    //  }
+    //  else
+    //  {
+    //    CircleChangeScaleAssertHelper(_metricCalibratedScale);
+    //  }
+    //}
 
     private void CircleChangeScaleAssertHelper(ScaleChangeCircleData scaleChangeData)
     {
