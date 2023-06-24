@@ -14,6 +14,9 @@
 }
 
 :host ::ng-deep {
+  .dx-widget .dx-checkbox {
+    top: 9px;
+  }
   .dx-checkbox-icon {
     width: 16px;
     height: 16px;
