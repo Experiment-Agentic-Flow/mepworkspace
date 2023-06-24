@@ -7,16 +7,15 @@ import { take, takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'mep-hvac-standards-shell',
   templateUrl: './shell.component.html',
-  styleUrls: ['./shell.component.scss']
+  styleUrls: ['./shell.component.scss'],
 })
 export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
 
   customerAccountName: string;
-  isSpinnerVisible = false;
-    
+
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly stateService: StateService) {
 
     this.stateService.customer$
@@ -27,7 +26,6 @@ export class ShellComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.isSpinnerVisible = true;
     let shopName = this.customerAccountName;
     const maxLength = 128; // Imposed by the API
     if (shopName.length > maxLength) {
@@ -35,15 +33,6 @@ export class ShellComponent implements OnInit, OnDestroy {
       shopName = shopName.substring(0, maxLength);
     }
     this.hvacStandardsFacade.initializeShop(shopName);
-    this.hvacStandardsFacade.selectedShopId$.pipe(
-      takeUntil(this.unsubscribe$)).subscribe((shopId) => {
-        if (shopId) {
-          this.isSpinnerVisible = false;
-        } else {
-          // The user will be redirected to the \apiError page if there are API erorrs while the shop is initialized
-        }
-      }
-    );
   }
 
   ngOnDestroy(): void {
