@@ -17,6 +17,7 @@ export class HvacStandardsFacade {
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);
   selectedStandardId$ = this.store.select(hvacStandardsQuery.getSelectedStandardId);
   selectedPressureClassId$ = this.store.select(hvacStandardsQuery.getSelectedPressureClassId);
+  isSpinnerVisible$ = this.store.select(hvacStandardsQuery.getIsSpinnerVisible);
 
   createStandard(request: CreateStandardRequest) {
     this.store.dispatch(hvacStandardsActions.createStandard({ createStandardRequest: request }));

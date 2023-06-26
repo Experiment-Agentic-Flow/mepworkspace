@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System;
 
 namespace hcui_e2e.Pages.ContentSearch
 {
@@ -12,8 +13,8 @@ namespace hcui_e2e.Pages.ContentSearch
 
     #region By locators
 
-    private By _byAllAssemblySourcesDisplayed = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byAllContentSourcesDisplayed = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byAllAssemblySourcesDisplayed = By.CssSelector(".ng-option-label");
+    private By _byAllContentSourcesDisplayed = By.CssSelector(".ng-option-label");
     private By _byAssemblyLink = By.Id("assembliesTakeoff");
     private By _byAssemblySearchInput = By.Id("contentSearchInput");
     private By _byAssemblySources = By.Id("content-sources");
