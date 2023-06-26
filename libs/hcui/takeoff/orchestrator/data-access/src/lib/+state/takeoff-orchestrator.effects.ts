@@ -143,9 +143,6 @@ export class TakeoffOrchestratorEffects {
           .on<{ errorMessage: string }>('DeleteTakeoffError')
           .pipe(
             map((deleteErrorInformation) => {
-              this.toastService.error(
-                this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete')
-              );
               return TakeoffOrchestratorActions.deleteTakeoffFailed({
                 deleteErrorInformation: { errorMessage: deleteErrorInformation.errorMessage }
               });
@@ -250,6 +247,17 @@ export class TakeoffOrchestratorEffects {
         )
       )
     )
+  );
+
+  deleteTakeoffFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
+        })
+      ),
+    { dispatch: false }
   );
 
   linkAnnotation$ = createEffect(() =>
