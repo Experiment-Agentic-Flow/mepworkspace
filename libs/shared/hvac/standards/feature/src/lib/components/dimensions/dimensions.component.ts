@@ -78,7 +78,8 @@ export class DimensionsComponent implements OnInit, OnDestroy {
             return dimension;
           }).sort((a, b) => a.dimension - b.dimension);
   
-                 this.gridOptions.dataSource = this.dimensions;      
+          // if this.gridOptions.dataSource is set with empty array([]), gridOptions will crash and anoter options can not be set
+          this.gridOptions.dataSource = this.dimensions && this.dimensions.length > 0 ? this.dimensions : undefined;      
         }
         this.gridOptions.showColumnHeaders = this.dimensions && this.dimensions.length >0;
       });
