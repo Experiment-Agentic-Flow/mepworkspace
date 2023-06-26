@@ -198,48 +198,31 @@ export class LoginOrchestrationEffects {
       ),
       withLatestFrom(this.licenseFacade.featureFlagData$, this.licenseFacade.license$),
       mergeMap(([action, featureFlagData, license]) => {
-        const selectedRegionAndIndustriesAreSupported =
+        if (
+          featureFlagData.TruEst_AccessCraftTable &&
+          license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
           this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             action.applicationSettings.region,
             action.applicationSettings.selectedIndustries
-          );
-
-        const canCreateRootFolders =
-          featureFlagData.TruEst_AccessCraftTable &&
-          license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-          selectedRegionAndIndustriesAreSupported;
-
-        if (canCreateRootFolders) {
+          )
+        ) {
           return [
             OrchestrationActions.sendGainsightInfo(),
             LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
             ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             AssembliesActions.createFolderStructure(),
           ];
-        }
-
-        const canUseCraftTableAssemblies =
-          selectedRegionAndIndustriesAreSupported && featureFlagData.TruEst_CraftTableAssemblyTakeoff;
-
-        if (canUseCraftTableAssemblies) {
+        } else {
           return [
             OrchestrationActions.sendGainsightInfo(),
             LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
             ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-            AssembliesActions.getRootFolders(),
           ];
         }
-
-        return [
-          OrchestrationActions.sendGainsightInfo(),
-          LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
-          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-        ];
       })
     )
   );
-
   navigateToHome$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
