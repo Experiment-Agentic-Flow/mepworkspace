@@ -4,7 +4,6 @@ import * as CableSelectors from './cable.selectors';
 
 describe('Cable Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getCableId = (it: CableEntity) => it.id;
   
   let state: CablePartialState;
 

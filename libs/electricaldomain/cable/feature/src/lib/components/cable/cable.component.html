@@ -1,10 +1,29 @@
 <ng-container *ngIf="isLoaded$ | async; else spinner">
-
-    <mep-cable-euro-class
-    [inputCableEuroClassification]="cable.euroClassification"
-    [cableEuroClassificationOptions]="cableEuroClassificationOptions">
-    </mep-cable-euro-class>
-
+    <form>
+        <section id="general-section">
+            <h3>General Section</h3>
+            <div>
+                <label>Name</label>
+                &nbsp;
+                <input type="text" [(ngModel)]="cable.name" name="Name"/>
+            </div>
+            <br>
+            <div>
+                <label>Description</label>
+                &nbsp;
+                <input type="text" [(ngModel)]="cable.description" name="Description"/>
+            </div>
+        </section>
+        <section id="cable-section">
+            <h3>Cable</h3>
+            <mep-cable-euro-class
+                [inputCableEuroClassification]="cable.euroClassification"
+                [cableEuroClassificationOptions]="cableEuroClassificationOptions">
+            </mep-cable-euro-class>
+        </section>
+        <br><br><br>
+        <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>
+    </form>
 </ng-container>
 
 <ng-template #spinner>
