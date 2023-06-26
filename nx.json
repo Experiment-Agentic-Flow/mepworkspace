@@ -30,7 +30,7 @@
       "style": "scss",
       "linter": "none",
       "unitTestRunner": "karma",
-      "e2eTestRunner": "protractor"
+      "e2eTestRunner": "none"
     },
     "@nrwl/angular:library": {
       "linter": "none",

@@ -1,39 +1,15 @@
 import { DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 import { ItemCatalogDescriptionComponent, ItemDetailsComponent } from '@hcworkspace/hcui/shared/ui';
-import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { CreateCustomItemComponent } from './create-custom-item.component';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ContentChildren,
-  forwardRef,
-  QueryList,
-  TemplateRef,
-} from '@angular/core';
+import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockModule } from 'ng-mocks';
-import { Subject } from 'rxjs';
-import { By } from '@angular/platform-browser';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { NgSelectModule } from '@ng-select/ng-select';
-
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
+import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {
   const mockItemCatalogDescriptionComponent = {
@@ -51,12 +27,9 @@ describe('CreateCustomItemComponent', () => {
         CreateCustomItemComponent,
         MockComponent(ItemCatalogDescriptionComponent),
         MockComponent(ItemDetailsComponent),
-        SliderPanelMockComponent,
+        SliderPanelTestDoubleComponent,
       ],
-      providers: [
-        DecimalPipe,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
+      providers: [DecimalPipe, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 

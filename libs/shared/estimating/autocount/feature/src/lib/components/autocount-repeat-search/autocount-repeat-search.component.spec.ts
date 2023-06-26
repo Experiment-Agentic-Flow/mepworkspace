@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { Annotation, AnnotationGroup, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { RepeatSearchTarget, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { PatternUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 import { AutocountRepeatSearchComponent } from './autocount-repeat-search.component';
-import { hot } from 'jasmine-marbles';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SearchResultService } from '../../application-services/search-result.service';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { PatternUtils } from 'libs/shared/canvas-framework/util/src/lib/core/utilities.pattern';
 
 describe('AutocountRepeatSearchComponent', () => {
   let component: AutocountRepeatSearchComponent;
@@ -162,8 +162,8 @@ describe('AutocountRepeatSearchComponent', () => {
     it('should reset selected items for searches and drawings', () => {
       component.selectedSearches = new Set(['searchId1', 'searchId2']);
       component.repeatTargets = [
-        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as Annotation },
-        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as WorkspaceAnnotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as WorkspaceAnnotation },
       ];
 
       component.onCancel();
@@ -201,8 +201,16 @@ describe('AutocountRepeatSearchComponent', () => {
 
       component.selectedSearches = new Set(searchIds);
       component.repeatTargets = [
-        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1', label: 'label1' } as Annotation },
-        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2', label: 'label2' } as Annotation },
+        {
+          pngPath: 'pngPath1',
+          svgPath: 'svgPath1',
+          workspace: { id: 'workspace1', label: 'label1' } as WorkspaceAnnotation,
+        },
+        {
+          pngPath: 'pngPath2',
+          svgPath: 'svgPath2',
+          workspace: { id: 'workspace2', label: 'label2' } as WorkspaceAnnotation,
+        },
       ];
 
       const repeatSearchTargets: RepeatSearchTarget[] = [
@@ -244,8 +252,8 @@ describe('AutocountRepeatSearchComponent', () => {
 
       component.selectedSearches = new Set(searchIds);
       component.repeatTargets = [
-        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as Annotation },
-        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as WorkspaceAnnotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as WorkspaceAnnotation },
       ];
 
       const cancelSpy = spyOn(component.close, 'emit');
@@ -260,8 +268,8 @@ describe('AutocountRepeatSearchComponent', () => {
 
       component.selectedSearches = new Set(searchIds);
       component.repeatTargets = [
-        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as Annotation },
-        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as WorkspaceAnnotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as WorkspaceAnnotation },
       ];
 
       component.onCancel();
@@ -307,29 +315,29 @@ describe('AutocountRepeatSearchComponent', () => {
     it('should add drawing and workspace into repeatTargets collection', () => {
       component.onRepeatTargetItemClicked(
         { pngPath: 'pngPath', imagePath: 'svgPath' } as Drawing,
-        { id: 'workspace2' } as Annotation
+        { id: 'workspace2' } as WorkspaceAnnotation
       );
 
       expect(component.repeatTargets.length).toEqual(1);
       expect(component.repeatTargets).toEqual([
-        { pngPath: 'pngPath', svgPath: 'svgPath', workspace: { id: 'workspace2' } as Annotation },
+        { pngPath: 'pngPath', svgPath: 'svgPath', workspace: { id: 'workspace2' } as WorkspaceAnnotation },
       ]);
     });
 
     it('should remove drawing and workspace from the repeatTargets collection if it is added', () => {
       component.repeatTargets = [
-        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as Annotation },
-        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+        { pngPath: 'pngPath1', svgPath: 'svgPath1', workspace: { id: 'workspace1' } as WorkspaceAnnotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as WorkspaceAnnotation },
       ];
 
       component.onRepeatTargetItemClicked(
         { pngPath: 'pngPath1', imagePath: 'svgPath1' } as Drawing,
-        { id: 'workspace1' } as Annotation
+        { id: 'workspace1' } as WorkspaceAnnotation
       );
 
       expect(component.repeatTargets.length).toEqual(1);
       expect(component.repeatTargets).toEqual([
-        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as Annotation },
+        { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as WorkspaceAnnotation },
       ]);
     });
   });
@@ -339,8 +347,8 @@ describe('AutocountRepeatSearchComponent', () => {
       it(`should return ${contains} if repeatTargets collection ${
         contains ? 'contains' : 'does not contain'
       } selected target`, () => {
-        const workspace1 = { id: 'workspace1' } as Annotation;
-        const workspace2 = { id: 'workspace2' } as Annotation;
+        const workspace1 = { id: 'workspace1' } as WorkspaceAnnotation;
+        const workspace2 = { id: 'workspace2' } as WorkspaceAnnotation;
         component.repeatTargets = [{ pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: workspace1 }];
 
         if (contains) {

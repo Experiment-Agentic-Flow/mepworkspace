@@ -23,6 +23,7 @@ export const environment: IEnvironment = {
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
+  estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
@@ -69,6 +70,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
+    isPojectAddressVisible: false
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -78,5 +80,5 @@ export const environment: IEnvironment = {
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
-  trimbleConnectEnvironment: 'stage',
+  trimbleConnectEnvironment: 'stage'
 };

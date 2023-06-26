@@ -22,11 +22,15 @@
   "sxVisibilityOptionsData": [
     {
       "id": 1,
-      "name": "Visible"
+      "name": "Not Participating"
     },
     {
       "id": 2,
-      "name": "Hide"
+      "name": "Participating"
+    },
+    {
+      "id": 3,
+      "name": "Refused"
     }
   ],
   "contactsList": [
@@ -68,19 +72,11 @@
   "xRefOptionsData": [
     {
       "id": 1,
-      "xRefMatchName": "Trade Service and Distributor XRefs-1"
+      "xRefMatchName": "Trade Service and Distributor XRefs"
     },
     {
       "id": 2,
-      "xRefMatchName": "Trade Service and Distributor XRefs-2"
-    },
-    {
-      "id": 3,
-      "xRefMatchName": "Trade Service and Distributor XRefs-3"
-    },
-    {
-      "id": 4,
-      "xRefMatchName": "Trade Service and Distributor XRefs-4"
+      "xRefMatchName": "Distributor Only XRefs"
     }
   ],
   "integrationStatusOptions": [
@@ -102,19 +98,16 @@
       "id": 1,
       "type": "contractorRequestDistributorRelationship",
       "typeValue": false,
-      "selectedFrequency": "40hz",
-      "selectedContacts": [
-        {
-          "id": 1,
-          "email": "abc@xyz.com"
-        }
-      ]
+      "selectedFrequency": null,
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "selectedContacts": []
     },
     {
       "id": 2,
       "type": "contractorPriceRequest",
       "typeValue": false,
       "selectedFrequency": null,
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
       "selectedContacts": []
     },
     {
@@ -122,20 +115,23 @@
       "type": "distributorPriceUpdateReceived",
       "typeValue": false,
       "selectedFrequency": null,
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
       "selectedContacts": []
     },
     {
       "id": 4,
-      "type": "contractorRequestDistributorRelationship-ManualReminder",
+      "type": "manualReminder",
       "typeValue": false,
       "selectedFrequency": null,
-      "selectedContacts": []
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "selectedContacts":[]
     },
     {
       "id": 5,
-      "type": "distributorPriceUpdateCausedSuspiciousPriceChanges",
+      "type": "suspiciousPriceChanges",
       "typeValue": false,
       "selectedFrequency": null,
+      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
       "selectedContacts": []
     }
   ]

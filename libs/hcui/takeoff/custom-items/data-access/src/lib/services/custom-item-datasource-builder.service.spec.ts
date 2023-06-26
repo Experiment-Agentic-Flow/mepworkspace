@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -114,7 +114,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     spyOn(toastService, 'error');
     translocoService.translate = jasmine
       .createSpy('translate')
-      .withArgs('takeoffCustomItemsFeature.changeNotSavedMessage')
+      .withArgs('takeoffCustomItemsDataAccess.changeNotSavedMessage')
       .and.returnValue('changeNotSavedMessage');
 
     const getMockStore = (options: any) => {

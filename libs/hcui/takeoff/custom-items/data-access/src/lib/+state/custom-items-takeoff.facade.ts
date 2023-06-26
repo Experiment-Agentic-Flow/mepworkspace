@@ -29,4 +29,12 @@ export class CustomItemsTakeoffFacade {
   createCustomItem() {
     this.store.dispatch(CustomItemsTakeoffAction.createCustomItem());
   }
+
+  updateSizeDimensions(sizeDimensions: string[]) {
+    this.store.dispatch(CustomItemsTakeoffAction.updateSizeDimensions({ sizeDimensions }));
+  }
+
+  takeoffCommitted() {
+    this.store.dispatch(CustomItemsTakeoffAction.takeoffCommitted());
+  }
 }
