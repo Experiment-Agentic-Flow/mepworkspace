@@ -52,12 +52,12 @@ export class DimensionsComponent implements OnInit, OnDestroy {
         if (selectedPressureClassId) {
           this.selectedPressureClassId = selectedPressureClassId;
           this.hvacStandardsFacade.loadDimensions(selectedPressureClassId);
-           if (this.dimensionPanel) {
+          if (this.dimensionPanel) {
             this.dimensionPanel.closePanel();
           }
           setTimeout(() => {
             this.dimensionsGrid?.dxGrid.instance.deselectAll();
-            this.toolbarItemDisabled$.next(true);    
+            this.toolbarItemDisabled$.next(true);
             this.focusedCell = null;
           });
         }
@@ -77,11 +77,14 @@ export class DimensionsComponent implements OnInit, OnDestroy {
             dimension.gauge = this.gauges.find(gauge => gauge === dimension.gauge) ?? this.gauges[0];
             return dimension;
           }).sort((a, b) => a.dimension - b.dimension);
-  
+
           // if this.gridOptions.dataSource is set with empty array([]), gridOptions will crash and anoter options can not be set
-          this.gridOptions.dataSource = this.dimensions && this.dimensions.length > 0 ? this.dimensions : undefined;      
+          this.gridOptions.dataSource = this.dimensions && this.dimensions.length > 0 ? this.dimensions : null;
         }
-        this.gridOptions.showColumnHeaders = this.dimensions && this.dimensions.length >0;
+
+        if (this.dimensionsGrid && this.dimensionsGrid.dxGrid) {
+          this.dimensionsGrid.dxGrid.showColumnHeaders = this.dimensions && this.dimensions.length > 0 ? true : false;
+        }
       });
   }
 

@@ -214,20 +214,22 @@ describe('DimensionsComponent', () => {
       });
 
       it(`should set the gridOptions.showColumnHeaders to false if dimensions list is null`, () => {
-        hvacFacade.dimensions$ = EMPTY;
+        component.dimensionsGrid = { dxGrid: { showColumnHeaders: true } } as any;
+        hvacFacade.dimensions$ = of([]);
         
 
         component.ngOnInit();
 
-        expect(component.gridOptions.showColumnHeaders).toBeFalse();
+        expect(component.dimensionsGrid.dxGrid.showColumnHeaders).toBeFalse();
       });
 
       it(`should set the gridOptions.showColumnHeaders to true if dimensions list is not empty`, () => {
+        component.dimensionsGrid = { dxGrid: { showColumnHeaders: false } } as any;
         hvacFacade.dimensions$ = of(dimensions);
 
         component.ngOnInit();
 
-        expect(component.gridOptions.showColumnHeaders).toBeTrue();
+        expect(component.dimensionsGrid.dxGrid.showColumnHeaders).toBeTrue();
       });
     });
   });
