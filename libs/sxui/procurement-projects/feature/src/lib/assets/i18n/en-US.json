@@ -101,5 +101,13 @@
     "projectManager": "Enter name of project manager",
     "internalProjectId": "Enter internal poject id",
     "accountProjectId": "Enter account project id"
+  },
+  "address": {
+    "address1": "Address Line 1",
+    "address2": "Address Line 2",
+    "city": "City",
+    "country": "Country",
+    "postalCode": "PostalCode",
+    "state": "State / Province"
   }
 }

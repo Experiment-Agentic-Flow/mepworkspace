@@ -27,10 +27,10 @@
       mepSpinnerSize="medium"
     >
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-        <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="onSubmit($event)">
+        <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="isNewProject ? onCreateEvent($event) : onUpdateEvent($event)">
           <input type="hidden" name="id" formControlName="id" />
           <div class="row">
-            <mat-tab-group mat-align-tabs="left" [ngClass]="{ hideComponent: !isPojectAddressVisible}">
+            <mat-tab-group mat-align-tabs="left" [(selectedIndex)]="selectedTab" [ngClass]="{ hideComponent: !isPojectAddressVisible}">
               <mat-tab>
                 <ng-template mat-tab-label>
                   <mat-icon *ngIf="isPojectAddressVisible" class="tab-icon" svgIcon="project-details"></mat-icon>
@@ -137,8 +137,9 @@
 
                 <div class="civic-address-container">
                   <mep-civic-address
-                    #project
+                    #projectAddress
                     id="project"
+                    [loadEvent]="loadAddressEvent"
                     [isRequired]="false">
                   </mep-civic-address>
                 </div>
