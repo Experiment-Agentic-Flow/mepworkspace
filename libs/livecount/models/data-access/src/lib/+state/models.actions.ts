@@ -1,3 +1,4 @@
+import { Model } from '@hcworkspace/livecount/models/model';
 import { Action, createAction, props } from '@ngrx/store';
 
 export enum ModelsActionTypes {
@@ -9,5 +10,5 @@ export enum ModelsActionTypes {
 }
 export const ModelEffectsInit = createAction(ModelsActionTypes.ModelsEffectsInit);
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ payload: string}>());
-export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded,props<{payload: any[]}>());
+export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded,props<{payload: Model[]}>());
 
