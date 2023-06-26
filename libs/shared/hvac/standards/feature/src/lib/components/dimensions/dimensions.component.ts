@@ -52,12 +52,12 @@ export class DimensionsComponent implements OnInit, OnDestroy {
         if (selectedPressureClassId) {
           this.selectedPressureClassId = selectedPressureClassId;
           this.hvacStandardsFacade.loadDimensions(selectedPressureClassId);
-          if (this.dimensionPanel) {
+           if (this.dimensionPanel) {
             this.dimensionPanel.closePanel();
           }
           setTimeout(() => {
-            this.dimensionsGrid.dxGrid.instance.deselectAll();
-            this.toolbarItemDisabled$.next(true);
+            this.dimensionsGrid?.dxGrid.instance.deselectAll();
+            this.toolbarItemDisabled$.next(true);    
             this.focusedCell = null;
           });
         }
@@ -77,9 +77,10 @@ export class DimensionsComponent implements OnInit, OnDestroy {
             dimension.gauge = this.gauges.find(gauge => gauge === dimension.gauge) ?? this.gauges[0];
             return dimension;
           }).sort((a, b) => a.dimension - b.dimension);
-
-          this.gridOptions.dataSource = this.dimensions;
+  
+                 this.gridOptions.dataSource = this.dimensions;      
         }
+        this.gridOptions.showColumnHeaders = this.dimensions && this.dimensions.length >0;
       });
   }
 
@@ -101,6 +102,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
     this.gridOptions.onFocusedCellChanged = (event) => this.onFocusedCellChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.showColumnHeaders= false;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -125,7 +127,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
         this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.dimensionId !== this.selectedDimensionId);
-        this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
+         this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
         this.setSelectedDimensionId(null);
       }
     });
@@ -176,11 +178,11 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   setFocusedCell(): void {
     // this is used to re-select the focused cell after dropdown edit
     if (this.focusedCell?.row !== undefined) {
-      this.dimensionsGrid.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
+      this.dimensionsGrid?.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
     }
   }
 
-  onContentReady(event): void {
+  onContentReady(event): void {  
     if (this.gridOptions.dataSource?.[0]?.pressureClassId === this.selectedPressureClassId) {
       this.setFocusedCell();
     }

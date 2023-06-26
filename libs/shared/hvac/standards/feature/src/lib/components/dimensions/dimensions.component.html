@@ -1,25 +1,37 @@
 <div
   class="dimensions"
-  *transloco="let t; read: 'hvacStandards'"
+  *transloco="let t; read: 'hvacStandards.standards'"
   [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
   mepSpinnerSize="medium"
 >
   <div [id]="shape.toLowerCase() + 'DimensionsDescription'" class="dimensions-description">
-    {{ t('standards.pressureClass.' + shape.toLowerCase() + '.description') }}
+    {{ t('pressureClass.' + shape.toLowerCase() + '.description') }}
   </div>
 
-  <div
+  <div 
     [id]="shape.toLowerCase() + 'DimensionsGridContainer'"
     class="mep-grid mep-grid-compact dimensions-grid-container"
-    [ngClass]="shape"
+    [ngClass]="{'dimensionsHeight': dimensions  && dimensions.length > 0}"
   >
-    <mep-grid
+    <mep-grid 
       [id]="shape.toLowerCase() + 'DimensionsGrid'"
       class="dimensions-grid"
       [gridOptions]="gridOptions"
       [isLoadPanelDisabled]="true"
+    
       #mepGrid
     ></mep-grid>
+
+    <ng-template #noSelectedDimensions   [ngIf]="!dimensions || dimensions.length <= 0"   >
+      <div id="noItemsCardContainer">
+        <div id="noItemsCard">
+          <div id="noItemsMessage">
+            <div id="noItemsTitle">{{shape.toLowerCase() ==='rectangular'? t('noDimensionsTitle'):t('noDiametersTitle') }}</div>
+            <div id="noItemsBody">{{ shape.toLowerCase() ==='rectangular'? t('noDimensionsBody'): t('noDiametersBody') }}</div>
+          </div>
+        </div>
+      </div>
+    </ng-template>
   </div>
 
   <mep-hvac-dimension-panel
