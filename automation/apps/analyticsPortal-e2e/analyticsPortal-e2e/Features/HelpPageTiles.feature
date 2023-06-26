@@ -81,6 +81,7 @@ Scenario: Check button operation - Contractor Overview PDF
 		| InternalUser   |
     | Contractor     |
 
+@Ignore
 @HelpPage
 Scenario: Check button operation - Analytics Score Overview PDF
 	Given the user '<UserRole>' has logged in

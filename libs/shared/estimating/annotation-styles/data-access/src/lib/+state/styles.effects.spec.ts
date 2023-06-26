@@ -6,10 +6,12 @@ import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StylesEffects } from './styles.effects';
 import * as StylesActions from './styles.actions';
+import { StylesActionTypes } from './styles.actions';
 import { StylesService } from '../services/styles.service';
 import { StylesFacade } from './styles.facade';
 import { MockService } from 'ng-mocks';
 import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('StylesEffects', () => {
   let actions$: Observable<any>;
@@ -61,6 +63,14 @@ describe('StylesEffects', () => {
     expect(effects).toBeTruthy();
   });
 
+  describe('ngrxOnInitEffects', () => {
+    it('should return an action of stylesEffectsInit type', () => {
+      const result = effects.ngrxOnInitEffects();
+
+      expect(result.type).toEqual(StylesActionTypes.stylesEffectsInit);
+    });
+  });
+
   describe('loadCompanyStyles$', () => {
     it('should call getCompanyStyles and dispatch the action loadCompanyStylesSuccess()', () => {
       const stylesService = TestBed.inject(StylesService);
@@ -96,13 +106,15 @@ describe('StylesEffects', () => {
       const getJobsStylesSpy = spyOn(stylesService, 'getJobStyles').and.returnValues(<any>of(STYLES_MOCK));
       const JOB_ID = 'job-id';
 
-      actions$ = hot('a', { a: StylesActions.loadJobStyles({ jobId: JOB_ID }) });
+      actions$ = hot('a', { a: StylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
 
       effects = TestBed.inject(StylesEffects);
       expect(effects.loadJobStyles$).toBeObservable(
         hot('a', {
           a: StylesActions.loadJobStylesSuccess({
             payload: STYLES_MOCK,
+            jobId: JOB_ID,
+            industry: DiscriminatorIndustry.Electrical
           }),
         })
       );
@@ -114,7 +126,7 @@ describe('StylesEffects', () => {
       spyOn(stylesService, 'getJobStyles').and.returnValue(<any>throwError(''));
       const JOB_ID = 'job-id';
 
-      actions$ = hot('a', { a: StylesActions.loadJobStyles({ jobId: JOB_ID }) });
+      actions$ = hot('a', { a: StylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
 
       expect(effects.loadJobStyles$).toBeObservable(hot('a', { a: StylesActions.loadJobStylesError() }));
     });

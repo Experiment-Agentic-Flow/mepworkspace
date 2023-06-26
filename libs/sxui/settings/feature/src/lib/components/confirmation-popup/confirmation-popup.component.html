@@ -2,7 +2,7 @@
   <dx-popup
     id="disableConfirmationPopUp"
     [width]="400"
-    [height]="225"
+    [height]="'auto'"
     [wrapperAttr]="{ class: 'disable-confirmation-wrapper' }"
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
@@ -29,13 +29,13 @@
       </div>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="disableConfirmationPopUpPrimaryBtn" class="theme-button-outline" (click)="OnCancelBtnClick()">
+      <button id="disableConfirmationPopUpPrimaryBtn" class="btn btn-secondary modal-button" (click)="OnCancelBtnClick()">
         {{ popUpData.primaryButtonText }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="disableConfirmationPopUpSecondaryBtn" class="theme-button-primary" (click)="onConfirmBtnClick()">
+      <button id="disableConfirmationPopUpSecondaryBtn" class="btn btn-primary modal-button" (click)="onConfirmBtnClick()">
         {{ popUpData.secondaryButtonText }}
       </button>
     </dxi-toolbar-item>

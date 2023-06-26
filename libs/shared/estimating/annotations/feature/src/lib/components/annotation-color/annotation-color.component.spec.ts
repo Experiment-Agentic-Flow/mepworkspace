@@ -1,11 +1,10 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-
+import { BehaviorSubject, of } from 'rxjs';
 import { AnnotationColorComponent } from './annotation-color.component';
 
 describe('AnnotationColorComponent', () => {
@@ -78,15 +77,15 @@ describe('AnnotationColorComponent', () => {
           const annotations = [
             {
               id: 'id_1',
-              type: CANVAS_OBJECT_TYPE.circle,
+              type: AnnotationType.circle,
             },
             {
               id: 'id_2',
-              type: CANVAS_OBJECT_TYPE.line,
+              type: AnnotationType.line,
             },
             {
               id: 'id_3',
-              type: CANVAS_OBJECT_TYPE.circle,
+              type: AnnotationType.circle,
             },
           ];
 
@@ -109,19 +108,19 @@ describe('AnnotationColorComponent', () => {
           const annotations = [
             {
               id: 'id_1',
-              type: CANVAS_OBJECT_TYPE.circle,
-              groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+              type: AnnotationType.circle,
+              groupType: AnnotationGroupType.lineHighlighter,
               connectionIds: [{ attach: 'start', lineId: 'id_2' }],
             },
             {
               id: 'id_2',
-              type: CANVAS_OBJECT_TYPE.line,
-              groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+              type: AnnotationType.line,
+              groupType: AnnotationGroupType.lineHighlighter,
             },
             {
               id: 'id_3',
-              type: CANVAS_OBJECT_TYPE.circle,
-              groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+              type: AnnotationType.circle,
+              groupType: AnnotationGroupType.lineHighlighter,
             },
           ];
 
@@ -152,7 +151,6 @@ describe('AnnotationColorComponent', () => {
             radius: 5,
             opacity: 1,
             strokeWidth: 8,
-            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
             groupId: 'gid1',
             baseFill: '#009AD9',
           },
@@ -183,7 +181,6 @@ describe('AnnotationColorComponent', () => {
             radius: 5,
             opacity: 1,
             strokeWidth: 8,
-            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
             groupId: 'gid1',
             baseFill: 'default',
           },

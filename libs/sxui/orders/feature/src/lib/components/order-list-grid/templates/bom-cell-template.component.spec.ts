@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DxTemplateModule } from 'devextreme-angular';
+import { DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { MockService } from 'ng-mocks';
 import { BomCellTemplateComponent } from './bom-cell-template.component';
@@ -37,7 +37,7 @@ describe('BomNameTemplateComponent', () => {
         DxTemplateModule,
         RouterTestingModule.withRoutes([{ path: 'bom/1', component: BomCellTemplateComponent }]),
       ],
-      declarations: [BomCellTemplateComponent, WrapperComponent],
+      declarations: [BomCellTemplateComponent, WrapperComponent, DxTooltipComponent],
       providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
     }).compileComponents();
   }));

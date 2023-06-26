@@ -1,34 +1,18 @@
-import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService, MockModule } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
-import { DrawingCompareSidePanelComponent } from './compare-drawing-side-panel.component';
 import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-overlay-popup.component';
 import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
-
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
+import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
+import { DrawingCompareSidePanelComponent } from './compare-drawing-side-panel.component';
 
 describe('DrawingCompareSidePanelComponent', () => {
   let stateService: StateService;
@@ -54,7 +38,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       declarations: [
         DrawingCompareSidePanelComponent,
         MockComponent(MepInfographicComponent),
-        SliderPanelMockComponent,
+        SliderPanelTestDoubleComponent,
         MockComponent(SavedOverlaysComponent),
         MockComponent(ExportOverlayPopupComponent),
         MockComponent(OverlaySettingsComponent)
@@ -180,9 +164,26 @@ describe('DrawingCompareSidePanelComponent', () => {
       ]);
       expect(component.activeDrawing).toEqual(<any>{ id: '5678' });
       expect(component.savedOverlaysComponent.deselectAll).toHaveBeenCalled();
-      expect(component.setCurrentOverlay).toHaveBeenCalledWith(null);
     });
 
+    it(`should setCurrentOverlay with null if no overlays  
+        and set the active drawing to the selected drawing and deselect any selected items`, () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingOverlays$ = of(<any>[
+      ]);
+      stateService.selectedDrawing$ = of(<any>{ id: '5678' });
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, "setCurrentOverlay");
+      component.savedOverlaysComponent = {deselectAll(){}} as SavedOverlaysComponent;
+
+      let result;
+      component.ngOnInit();
+      component.overlaysForDrawing$.subscribe((overlays) => (result = overlays));
+
+      expect(component.setCurrentOverlay).toHaveBeenCalledWith(null);
+    });
     
 
     it('should not show the saved overlays list if there are no overlays saved', () => {
@@ -570,7 +571,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       const component = fixture.componentInstance;
       component.selectedItem = null;
 
-      component.onSelectedItemChanged({id: "12345"});
+      component.onSelectedItemChanged({id: "12345"} as DrawingOverlay);
 
       expect(component.selectedItem).toEqual(<any>{id: "12345"});
     });

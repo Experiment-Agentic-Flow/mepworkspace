@@ -60,7 +60,7 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     assemblyCount: action.count,
     assemblyItems: state.assemblyItems.map((item) => {
-      if (action.count && item.measureType === ItemMeasureType.Count)
+      if (!Number.isNaN(action.count) && item.measureType === ItemMeasureType.Count)
         return { ...item, totalQuantity: item.quantity * action.count };
       return { ...item, totalQuantity: item.totalQuantity ?? 0 };
     }),
@@ -69,7 +69,7 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     assemblyLength: action.length,
     assemblyItems: state.assemblyItems.map((item) => {
-      if (action.length && item.measureType === ItemMeasureType.Length)
+      if (!Number.isNaN(action.length) && item.measureType === ItemMeasureType.Length)
         return { ...item, totalQuantity: (item.quantity * action.length) / item.assemblyItemFrequency };
       return { ...item, totalQuantity: item.totalQuantity ?? 0 };
     }),
@@ -139,5 +139,13 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       assemblyItems: items,
     };
+  }),
+  on(AssemblyTakeoffAction.assemblyItemDeleted, (state, action) => {
+    const assemblyItems = state.assemblyItems.filter((assemblyItem) => assemblyItem.itemId !== action.itemId);
+
+    return {
+      ...state,
+      assemblyItems: [...assemblyItems]
+    }
   })
 );

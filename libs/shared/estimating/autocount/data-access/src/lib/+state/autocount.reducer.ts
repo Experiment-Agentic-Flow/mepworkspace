@@ -205,7 +205,7 @@ const reducer = createReducer(
   on(updateCountsSuccess, (state, action) => {
     let updatedSearchResults = cloneDeep(state.activeDrawingSearches);
 
-    action.searchResults.forEach((updatedSearch) => {
+    action.searchResults?.forEach((updatedSearch) => {
       const index = updatedSearchResults.findIndex((searchResult) => searchResult.searchId === updatedSearch.searchId);
       if (index > -1) {
         removeSubSearchesFromSearch(updatedSearch, new Set(state.deletedSubSearchIds));

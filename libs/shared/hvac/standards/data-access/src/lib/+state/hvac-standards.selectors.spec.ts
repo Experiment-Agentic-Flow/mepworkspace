@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { Dimension, Gauge, Metal, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Material, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('Hvac standards Selectors', () => {
   describe('getSelectedShopId', () => {
@@ -62,8 +62,8 @@ describe('Hvac standards Selectors', () => {
   describe('getGauges', () => {
     it('should return the gauges', () => {
       const gauges: Gauge[] = [
-        { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-        { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+        { 'gaugeId': 'gauge1Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
+        { 'gaugeId': 'gauge2Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
       ];
       const storeState = {
         'hvac-standards': {
@@ -75,19 +75,19 @@ describe('Hvac standards Selectors', () => {
     });
   });
 
-  describe('getMetals', () => {
-    it('should return the metals', () => {
-      const metals: Metal[] = [
-        { metalId: 'metalId1', name: 'Metal 1' },
-        { metalId: 'metalId2', name: 'Metal 2' },
+  describe('getMaterials', () => {
+    it('should return the materials', () => {
+      const materials: Material[] = [
+        { materialId: 'materialId1', name: 'Material 1' },
+        { materialId: 'materialId2', name: 'Material 2' },
       ];
       const storeState = {
         'hvac-standards': {
-          metals: metals
+          materials: materials
         }
       };
-      const result = hvacStandardsQuery.getMetals(storeState);
-      expect(result).toEqual(metals);
+      const result = hvacStandardsQuery.getMaterials(storeState);
+      expect(result).toEqual(materials);
     });
   });
 
@@ -104,6 +104,19 @@ describe('Hvac standards Selectors', () => {
       };
       const result = hvacStandardsQuery.getDimensions(storeState);
       expect(result).toEqual(dimensions);
+    });
+  });
+
+  describe('getIsSpinnerVisible', () => {
+    it('should return isSpinnerVisible', () => {
+      const isSpinnerVisible = true;
+      const storeState = {
+        'hvac-standards': {
+          isSpinnerVisible: isSpinnerVisible
+        }
+      };
+      const result = hvacStandardsQuery.getIsSpinnerVisible(storeState);
+      expect(result).toEqual(isSpinnerVisible);
     });
   });
 

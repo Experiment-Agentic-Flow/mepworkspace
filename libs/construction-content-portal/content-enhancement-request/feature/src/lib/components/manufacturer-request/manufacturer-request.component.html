@@ -1,5 +1,7 @@
-<div class="manufacture-grid" *transloco="let t; read: translationBaseSelector">
-    <dx-data-grid 
+<div class="manufacture-request-container" *transloco="let t; read: translationBaseSelector">
+  <div class="manufacture-request-border">
+    <div class="manufacture-grid">
+      <dx-data-grid 
       id="manufactureRequest" 
       [dataSource]="manufacturerRequestData" 
       [remoteOperations]="false"
@@ -96,5 +98,7 @@
         </div>
       </div>
 
-    </dx-data-grid>
+      </dx-data-grid>
+    </div>
+  </div>
 </div>

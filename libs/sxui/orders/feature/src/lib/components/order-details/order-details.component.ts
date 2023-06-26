@@ -17,7 +17,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
-import { OrderCivicAddressComponent } from '../order-civic-address/order-civic-address.component';
+import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -26,8 +26,8 @@ import { OrderCivicAddressComponent } from '../order-civic-address/order-civic-a
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
-  @ViewChild('billing') billingComponent: OrderCivicAddressComponent;
-  @ViewChild('shipping') shippingComponent: OrderCivicAddressComponent;
+  @ViewChild('billing') billingComponent: CivicAddressComponent;
+  @ViewChild('shipping') shippingComponent: CivicAddressComponent;
 
   @Output() detailsChanged = new EventEmitter();
   @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
@@ -158,6 +158,9 @@ export class OrderDetailsComponent implements OnInit {
         this.isOrderReadonly =
           this.order.isDigital &&
           (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
+
+        this.disableOrderFields();
+
         this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         this.contactSelectComponent?.clearSelectedContacts();
@@ -234,7 +237,7 @@ export class OrderDetailsComponent implements OnInit {
     this.deleteOrder.emit();
   }
 
-  onCivicAddressChanged(event: any, child: OrderCivicAddressComponent) {
+  onCivicAddressChanged(event: any, child: CivicAddressComponent) {
     if(this.sameAddressIsCheck) {
       this.order.billing = this.order.delivery = this.billingComponent.civicAddress;
     } else {
@@ -488,5 +491,12 @@ export class OrderDetailsComponent implements OnInit {
     return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
   }
 
-
+  private disableOrderFields() {
+    if(this.isOrderReadonly) {
+      this.requiredByDateControl.disable();
+      this.glCodeControl.disable();
+      this.vendorCodeControl.disable();
+      this.internalNotesControl.disable();
+    }
+  }
 }

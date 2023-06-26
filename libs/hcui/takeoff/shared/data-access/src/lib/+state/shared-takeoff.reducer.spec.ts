@@ -23,6 +23,23 @@ describe('SharedTakeoffReducer', () => {
     });
   });
 
+  const generatePopulateState = (state) => {
+    const populatedState = cloneDeep(state);
+    populatedState.id = { value: 'id' } as any;
+    populatedState.takeoffPanel.isTakeoffPanelBusy = true;
+    populatedState.detail = { catalog: 'catalog', description: 'description', itemId: 'itemId' };
+    populatedState.labor = { labor: 1, laborQuantity: 100, laborTotal: 100 };
+    populatedState.measure = {
+      measureType: ItemMeasureType.Count,
+      count: 10,
+      isTakeoffMeasureTypeReadOnly: false,
+      length: null,
+    };
+    populatedState.pricing = { price: 1, priceQuantity: 100, priceTotal: 100 };
+
+    return populatedState;
+  };
+
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as any;
@@ -65,21 +82,4 @@ describe('SharedTakeoffReducer', () => {
       expect(reducedState).toEqual(populatedState);
     });
   });
-
-  const generatePopulateState = (state) => {
-    const populatedState = cloneDeep(state);
-    populatedState.id = { value: 'id' } as any;
-    populatedState.takeoffPanel.isTakeoffPanelBusy = true;
-    populatedState.detail = { catalog: 'catalog', description: 'description', itemId: 'itemId' };
-    populatedState.labor = { labor: 1, laborQuantity: 100, laborTotal: 100 };
-    populatedState.measure = {
-      measureType: ItemMeasureType.Count,
-      count: 10,
-      isTakeoffMeasureTypeReadOnly: false,
-      length: null,
-    };
-    populatedState.pricing = { price: 1, priceQuantity: 100, priceTotal: 100 };
-
-    return populatedState;
-  };
 });

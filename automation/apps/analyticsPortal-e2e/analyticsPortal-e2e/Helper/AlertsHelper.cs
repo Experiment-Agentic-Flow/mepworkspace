@@ -1,0 +1,318 @@
+using analyticsPortal_e2e.Pages;
+using analyticsPortal_e2e.Steps;
+using MEP.automation.core;
+using MEP.automation.core.Helpers;
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace analyticsPortal_e2e.Helper
+{
+  class AlertsHelper
+  {
+    private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
+    private readonly AlertsPage _alertsPage;
+    private ITestOutputHelper _output;
+    private readonly DataHelper _dataHelper;
+    private readonly CAPageHelper _modusPageHelper;
+
+    public AlertsHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
+    {
+      _webDriverManager = webDriverManager;
+      _waitHelper = new WaitHelper(_webDriverManager);
+      _alertsPage = new AlertsPage(_webDriverManager);
+      _dataHelper = new DataHelper(output);
+      _modusPageHelper = new CAPageHelper(_webDriverManager, output);
+      _output = output;
+    }
+
+    #region Create Methods  
+
+    public SummaryData AddNewAlertSearch(string testName, SummaryData summData)   // select all fields for creating the Alert
+    {
+      _alertsPage.SelectItemSearchRadioButton();
+      SelectFrequency(summData.trigger);                                      
+      _alertsPage.ClickPage1NextButton();
+      _alertsPage.WaitForGettingFiltersModalToBeVisible();                        // Page 2
+      _alertsPage.WaitForGettingFiltersModalToClose();
+      Assert.True(_alertsPage.Page2TextAtTop());
+      SelectFilters(summData.filterStates, summData.filterCounties, summData.filterCatalogs);  // SELECT states, counties, catalog items
+      string catalogItems = _alertsPage.ReturnSelectedCatalogItems();
+
+      if (summData.filterCatalogs != "All")
+      {
+        Regex regx = new Regex(@"×\r\n");
+        string[] catalogItemsArray = regx.Split(catalogItems);
+        summData.filterCatalogs = catalogItemsArray.Length.ToString();
+      }
+
+      _alertsPage.ClickPage2NextButton();
+      Assert.True(_alertsPage.Page3TextAtTop());                                 // Page 3
+      summData.alertName = "ItemSearch " + testName + " entered " + _modusPageHelper.CurrentDateTime();
+      _alertsPage.EnterAlertName(summData.alertName);
+      summData.notificationEndDate = NotificationEnddate(summData.notificationEndDate); 
+      summData.emailAddresses = EmailAddresses(summData.emailAddresses);    
+      _alertsPage.ClickPage3NextButton();
+      Assert.True(_alertsPage.Page4TextAtTop());                                 // Page 4
+      SummaryData sps = SummaryPageItemSearch(summData.trigger);        // capture all values from Page4/Summary page
+      return sps;
+    }
+
+    public SummaryData AddNewAlertAds(string testName, SummaryData summData)
+    {
+      if (summData.monitor == "AdImpression") _alertsPage.SelectAdImpressionRadioButton();
+      else  _alertsPage.SelectAdClickRadioButton();
+
+      SelectFrequency(summData.trigger); 
+      _alertsPage.ClickPage1NextButton();
+      Assert.True(_alertsPage.Page2TextAtTop());                                  // Page 2
+      int numberAds = SelectAllAds(summData.ads);
+      _alertsPage.ClickPage2NextButton();
+      Assert.True(_alertsPage.Page3TextAtTop());                                 // Page 3
+      summData.alertName = summData.monitor + " " + testName + " entered " + _modusPageHelper.CurrentDateTime();
+      _alertsPage.EnterAlertName(summData.alertName);
+      summData.notificationEndDate = NotificationEnddate(summData.notificationEndDate);  
+      summData.emailAddresses = EmailAddresses(summData.emailAddresses);  
+      _alertsPage.ClickPage3NextButton();
+      Assert.True(_alertsPage.Page4TextAtTop());                                 // Page 4
+      SummaryData sps = SummaryPageAdSettings(summData.trigger, numberAds);
+      return sps;
+    }
+
+    public SummaryData SummaryPageItemSearch(string frequency)        // capture all values from Page4/Summary page
+    {
+      SummaryData summPg = new SummaryData
+      {
+        monitor = _alertsPage.SummaryMonitorItemSearch() ? "ItemSearchCount" : "not ItemSearch",
+        trigger = (frequency == "Daily" && _alertsPage.SummaryMonitorItemSearch()) ? "Daily" : "Weekly",
+        filterStates = _alertsPage.GetSummaryStatesText(),
+        filterCounties = _alertsPage.GetSummaryCountiesText(),
+        filterCatalogs = _alertsPage.GetSummaryCatalogsText(),
+        alertName = _alertsPage.GetSummaryAlertnameText(),
+        notificationEndDate = _alertsPage.GetSummaryNotifEndDateText(),
+        emailAddresses = _alertsPage.GetSummaryEmails()
+      };
+
+      return summPg;
+    }
+
+    public SummaryData SummaryPageAdSettings(string frequency, int adQuantity)        // capture all values from Page4/Summary page
+    {       
+      var numAdsSelected = _alertsPage.GetSummaryNumberOfAds();
+      Assert.Equal(adQuantity, int.Parse(numAdsSelected));
+
+      SummaryData summaryPageValues = new SummaryData
+      {
+        monitor = _alertsPage.SummaryMonitorAdImpressions() ? "AdImpression" : "AdClick",
+        trigger = (frequency == "Daily") ? "Daily" : "Weekly",
+        ads = numAdsSelected,
+        alertName = _alertsPage.GetSummaryAlertnameText(),
+        notificationEndDate = _alertsPage.GetSummaryNotifEndDateText(),
+        emailAddresses = _alertsPage.GetSummaryEmails()
+    };
+      return summaryPageValues;
+    }
+
+    public IDictionary<string, bool> SummaryPageValidations(SummaryData summaryData, string testName)
+    {
+      IDictionary<string, string> jsonData = _dataHelper.ReadAlertsData(summaryData.monitor, testName);  // retrieve data for specified testName
+
+      IDictionary<string, bool> validationDict = new Dictionary<string, bool>();
+      validationDict.Add("Monitor", jsonData["Monitor"] == summaryData.monitor);
+      validationDict.Add("Trigger", jsonData["Trigger"] == summaryData.trigger);
+
+      if (jsonData["Monitor"]  == "ItemSearchCount")
+      {
+        validationDict.Add("FilterStates", jsonData["FilterStates"] == summaryData.filterStates);
+        validationDict.Add("FilterCounties", jsonData["FilterCounties"] == summaryData.filterCounties);
+        if (jsonData["FilterCatalogs"] == "All") validationDict.Add("FilterCatalogs", jsonData["FilterCatalogs"] == summaryData.filterCatalogs);
+        else if (jsonData["FilterCatalogs"] == "one") validationDict.Add("FilterCatalogs", summaryData.filterCatalogs == "1");
+      }
+      else
+      {
+        if (jsonData["Ads"] == "All") validationDict.Add("Ads", int.Parse(summaryData.ads) > 0);
+        else if (jsonData["Ads"] == "one") validationDict.Add("Ads", summaryData.ads == "1");
+      }
+
+      if (jsonData["AlertName"] == "default")  validationDict.Add("AlertName", summaryData.alertName.Contains(testName));
+
+      if (jsonData["NotifEndDate"] == "default")  validationDict.Add("NotifEndDate", summaryData.notificationEndDate.Contains("/202"));
+
+      if (jsonData["NotifEmail"] == "default")  validationDict.Add("NotifEmail", summaryData.emailAddresses.Contains("mep1-nibco@trimbleautomation.com"));
+
+      return validationDict;
+    }
+
+    public void SubmitAlert()
+    {
+      _alertsPage.MoveToSubmitBtn();
+      _alertsPage.ClickSubmitBtn();
+      _alertsPage.WaitForSubmittingAlertModalToBeVisible();
+      _alertsPage.WaitForSubmittingAlertModalToClose();
+      _alertsPage.WaitForAlertCreatedToastMsgToBeVisible();
+      _alertsPage.WaitForAlertCreatedToastMsgToClose();
+      return;
+    }
+
+    #endregion
+
+    #region Other Methods
+
+    private void SelectFrequency(string frequency)
+    { 
+      switch (frequency)
+      {
+        case "Daily":
+          _alertsPage.SelectDailyRadioButton();
+          Assert.True(Convert.ToBoolean(_alertsPage.IsTriggerCountDisabled()));   // when TRUE, this field is disabled    
+          Assert.True(Convert.ToBoolean(_alertsPage.IsDateRangeDisabled()));      // when TRUE, this field is disabled       
+          break;
+        case "Weekly":
+          _alertsPage.SelectWeeklyRadioButton();
+          Assert.True(Convert.ToBoolean(_alertsPage.IsTriggerCountDisabled()));
+          Assert.True(Convert.ToBoolean(_alertsPage.IsDateRangeDisabled()));
+          break;
+        case "Monthly":
+          _alertsPage.SelectMonthlyRadioButton();
+          Assert.True(Convert.ToBoolean(_alertsPage.IsTriggerCountDisabled()));
+          Assert.True(Convert.ToBoolean(_alertsPage.IsDateRangeDisabled()));
+          break;
+        case "Count":
+          _alertsPage.SelectCountRadioButton();
+          _alertsPage.EnterTriggerCount(999);         
+          break;
+        default:
+          _output.WriteLine("Invalid selection");
+          break;
+      }
+    }
+
+    private int SelectAllAds(string adQuantity)
+    {
+      if (adQuantity == "All")
+      {
+        Regex regx = new Regex(@"\r\n");
+        string[] adCountArray = regx.Split(_alertsPage.ReturnCountAllAds());
+        int count = adCountArray.Length / 2;
+
+        for (int i = 0; i < count; i++)
+        {
+          _alertsPage.ClickById("alertSetupAdsCheckbox" + i);
+        }
+        return count;
+      }
+      else
+      {
+        _alertsPage.SelectAdsFirstCheckbox();
+        return 1;
+      }
+    }
+
+    private void SelectFilters(string states= "All", string counties= "All", string catalogItems= "All")
+    {
+      switch (states)
+      {
+        case "All":
+          break;
+        case "OneState":
+          _alertsPage.ClickStatesComboBox();
+          _alertsPage.ClickById("item-1");
+          _alertsPage.ClickAlertSetupDescription();                 // click away to close Filter-States drop-down
+          break;
+        case "MultipleStates":
+          _alertsPage.ClickStatesComboBox();
+          _alertsPage.ClickById("item-1");
+          _alertsPage.ClickById("item-2");
+          _alertsPage.ClickAlertSetupDescription();
+          break;
+        default:
+          _output.WriteLine("Invalid selection");
+          break;
+      }
+
+      switch (counties)
+      {
+        case "All":
+          break;
+        case "OneCounty":
+          _alertsPage.ClickCountiesComboBox();
+          _alertsPage.ClickById("item-1");
+          _alertsPage.ClickAlertSetupDescription();              // click away to close Filter-States drop-down
+          break;
+        case "MultipleCounties":
+          _alertsPage.ClickCountiesComboBox();
+          _alertsPage.ClickById("item-1");
+          _alertsPage.ClickById("item-2");
+          _alertsPage.ClickAlertSetupDescription();
+          break;
+        default:
+          _output.WriteLine("Invalid selection");
+          break;
+      }
+
+      switch (catalogItems)
+      {
+        case "All":
+          _alertsPage.ClickFiltersCatalogComboxBox();           // SELECT All catalog items
+          _alertsPage.ClickCatalogsSelectAllButton();
+          _alertsPage.ClickAlertSetupDescription();             // click away to close Catalog-items drop-down
+          break;
+        case "one":
+          _alertsPage.ClickFiltersCatalogComboxBox();           // SELECT 1 catalog item
+          _alertsPage.CatalogsSelectSecondItemCheckbox();
+          _alertsPage.ClickAlertSetupDescription();
+          break;
+        case "oneItemGroup":
+          _alertsPage.ClickFiltersCatalogComboxBox();           // SELECT parent checkbox for 1st group of catalog items
+          _alertsPage.CatalogsSelectFirstItemCheckbox();
+          _alertsPage.ClickAlertSetupDescription();
+          break;
+        default:
+          _output.WriteLine("Invalid selection");
+          break;
+      }
+    }
+
+    private string NotificationEnddate(string notifEnddate)
+    {
+      string newEndDate = "";
+      switch (notifEnddate)
+      {
+        case "default":
+          newEndDate = _alertsPage.ReturnNotificationEndDatePg3();
+          break;
+        case "UpdatedEndDate":
+          newEndDate = _alertsPage.ReturnNotificationEndDatePg3();
+          break;
+        default:
+          _output.WriteLine("Invalid selection");
+          break;
+      }
+      return newEndDate;
+    }
+
+    private string EmailAddresses(string email)
+    {
+      string newEmail = "";
+      switch (email)
+      {
+        case "default":            
+          newEmail = _alertsPage.ReturnNotificationEmailAddresses();
+          break;
+        case "AddOneEmail":
+          _alertsPage.AddEmailAddress("test123@abc.com");
+          newEmail = _alertsPage.ReturnNotificationEmailAddresses();
+          break;
+        default:
+          _output.WriteLine("Invalid selection");
+          break;
+      }
+      return newEmail;
+    }
+
+    #endregion
+  }
+}

@@ -1,6 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   ActionType,
   Annotation,
@@ -15,13 +14,13 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
+import { AnnotationsState } from './annotations.reducer';
 import { annotationsQuery } from './annotations.selectors';
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -545,7 +544,7 @@ describe('AnnotationsFacade', () => {
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
         measureType: 'length',
-      } as AnnotationGroup;
+      } as AnnotationsState['currentAnnotation'];
       fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
@@ -560,7 +559,7 @@ describe('AnnotationsFacade', () => {
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
         measureType: 'count',
-      } as AnnotationGroup;
+      } as AnnotationsState['currentAnnotation'];
       fakeSelector(annotationsQuery.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
@@ -814,15 +813,6 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('selectedAnnotationStyleChanged', () => {
-    it('should dispatch a annotationCompanyStyleChanged action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-
-      facade.selectedAnnotationCompanyStyleChanged('id-1');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationCompanyStyleChanged('id-1'));
-    });
-
     it('should dispatch a annotationJobStyleChanged action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
@@ -1113,7 +1103,6 @@ describe('AnnotationsFacade', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        measureType: null,
         annotations: <any>[{ id: 'test' }],
       };
 

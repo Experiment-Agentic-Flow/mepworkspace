@@ -23,13 +23,10 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   isDisplayTakeoffCustomItemPanel$: Observable<boolean>;
 
   constructor(
-    private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
     private customItemsTakeoffFacade: CustomItemsTakeoffFacade
   ) {}
 
   ngOnInit(): void {
-    this.itemsDataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(this.itemsDataSource);
-
     this.isDisplayTakeoffCustomItemPanel$ = this.customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$;
     this.isDisplayCreateCustomItemPanel$ = this.customItemsTakeoffFacade.isDisplayCreateCustomItemPanel$;
   }

@@ -46,6 +46,8 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
+    isPojectAddressVisible: false,
+    showDistributorStock: false
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -81,6 +83,7 @@ export const environment: IEnvironment = {
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
+  estimateDataURIV2: 'https://euservices.trimbleplatform.com/estimatedata/v2/estimate',
   estimateLineItemURI: 'https://euservices.trimbleplatform.com/estimatelineitem',
   estimateLineItemURIV2: 'https://euservices.trimbleplatform.com/estimatelineitem/v2',
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',

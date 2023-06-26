@@ -71,7 +71,7 @@ describe('TakeoffPanelComponent', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       component.mepTemplateDirectives = <any>[<any>{ templateName: 'details' }];
-
+    
       const template = component.detailsTemplate;
 
       expect(template).toEqual(<any>{ templateName: 'details' });

@@ -1,18 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import {
+  AnnotationsFacade,
+  AnnotationsService,
+  AnnotationsState,
+  CanvasCommandBuilder,
+} from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
-import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { MockService } from 'ng-mocks';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { StateService } from 'libs/hcui/takeoff/graphical/application-services/state.service';
-import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
+import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -225,7 +229,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
       estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
-      annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{ id: '1', annotations: [] });
+      annotationsFacade.currentAnnotation$ = of({ id: '1', annotations: [] } as AnnotationsState['currentAnnotation']);
 
       spyOn(annotationsFacade, 'persistAnnotation');
 
@@ -871,7 +875,7 @@ describe('GraphicalTakeoffEffects', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const stateService = TestBed.inject(StateService);
-      annotationsFacade.currentAnnotation$ = of(<AnnotationGroup>{ id: '1', annotations: [] });
+      annotationsFacade.currentAnnotation$ = of({ id: '1', annotations: [] } as AnnotationsState['currentAnnotation']);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItem');
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');

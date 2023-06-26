@@ -13,7 +13,7 @@ import {
   DiscoverySearchFilter,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { PagedSearchParams } from '@hcworkspace/shared/content-search/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 describe('DiscoverySearchRectangularAdapter', () => {

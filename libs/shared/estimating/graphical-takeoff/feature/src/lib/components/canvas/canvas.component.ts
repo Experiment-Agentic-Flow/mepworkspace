@@ -16,9 +16,9 @@ import {
   CanvasCallback,
   CanvasCommand,
   TOOL_TYPE,
-} from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -66,7 +66,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   @Input() userSettings: any;
   @Input() appSettings: any;
-  @Input() activeAnnotations: { objects?: Annotation[] };
+  @Input() activeAnnotations: { objects?: UngroupedAnnotation[] };
   @Input() activeDrawing: Drawing;
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;

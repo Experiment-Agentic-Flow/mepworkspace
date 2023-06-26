@@ -20,6 +20,8 @@ import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -39,6 +41,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   applicationId: string;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
+  featureFlags: FeatureToggleData;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -97,6 +100,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
+    this.estimateStateService.featureFlagData$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((featureFlagData) => {
+        this.featureFlags = featureFlagData;
+      });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(
@@ -186,7 +194,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAvailableIndustries() {
     this.availableIndustries = [];
     Object.values(DiscriminatorIndustry).forEach((industry) => {
-      if (this.selectedIndustries.includes(industry)) {
+      if (this.selectedIndustries.includes(industry) && 
+        !(industry == DiscriminatorIndustry.HVAC && !this.featureFlags.TruEst_HVAC) ) {
         const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
         this.availableIndustries.push({ type: industry, name: localisedIndustry });
       }
@@ -308,7 +317,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.estimateid = this.trimString(this.getControlValue('estimateId'));
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
-    this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
+    this.estimateViewModel.currency = this.getCurrencyBasedOnRegion();
     this.estimateViewModel.status = this.currentStatus.type as EstimateStatus;
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
@@ -371,16 +380,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  getCurrencyBasedOnLabor(labor: LaborUnits) {
-    switch (labor) {
-      case LaborUnits.UKLabour:
+  getCurrencyBasedOnRegion(): Currency {
+    switch (this.region) {
+      case 'UK':
         return Currency.GBP;
-      case LaborUnits.CHLabour:
+      case 'CH':
         return Currency.CHF;
       default:
         return Currency.USD;
     }
   }
+
   trimString(input: string): string {
     return input ? input.trim() : '';
   }
@@ -483,12 +493,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   onIndustryChanged(e) {
     this.setIsMechanicalNA(e.type);
 
-    if(this.isMechanicalNA) {
+    if (this.isMechanicalNA) {
       this.currentLaborUnit = LaborUnits.MCAALabor;
     }
     this.setAllowedLaborUnits(true);
 
-    if(!this.allowedLaborUnits.includes(this.currentLaborUnit)) {
+    if (!this.allowedLaborUnits.includes(this.currentLaborUnit)) {
       this.currentLaborUnit = this.allowedLaborUnits[0];
     }
   }

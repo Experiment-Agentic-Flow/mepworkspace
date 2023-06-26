@@ -19,7 +19,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing || isReviewOnDrawing"
+    [disabled]="isNoDrawing || isReviewOnDrawing || isCanvasToolbarDisabled"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     [isAutomateTakeoffPanelOpen]="isAutomateTakeoffPanelOpen"
     (toolSelected)="onToolSelected($event)"
@@ -66,7 +66,7 @@
     <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
   </div>
   <div *ngIf="showManualRename" class="rename-drawing-container">
-      <mep-rename-drawing></mep-rename-drawing>
+    <mep-rename-drawing></mep-rename-drawing>
   </div>
 </div>
 <div
@@ -304,6 +304,32 @@
     </dx-popup>
   </div>
 
+  <div
+    id="autoRenameSelectDrawingsDialogContainer"
+    *transloco="let d; read: 'sharedAutoRenameFeature.autoRenameSelectDrawings'"
+  >
+    <dx-popup
+      #autoRenameSelectDrawingsDialog
+      [height]="'auto'"
+      [width]="'800px'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="false"
+      [(visible)]="isAutoRenameSelectDrawingsVisible"
+      (onHidden)="onDrawingAutoRenameCancelSelectionDialog()"
+      [wrapperAttr]="{
+        id: 'drawingAutoRenameSelectDrawingsItemDialog',
+        class: 'drawing-auto-rename-dialog graphical-takeoff-dialog'
+      }"
+    >
+      <mep-auto-rename-drawings-selection (selectionCancelled)="onDrawingAutoRenameCancelSelectionDialog()">
+      </mep-auto-rename-drawings-selection>
+    </dx-popup>
+  </div>
+
   <mep-hover-panel
     [display]="displayHoverPanel"
     [position]="hoverPanelPosition"
@@ -347,8 +373,12 @@
 </mep-drawing-compare-side-panel>
 
 <mep-drawing-auto-rename-side-panel
-  [isOpen]="showAutoRenameDrawing"
-  (drawingAutoRenamePanelCancelled)="onDrawingAutoRenamePanelCancelled()"
+  [isOpen]="showAutoRenameDrawingPanel"
+  [isDrawingNameSnapshotSelected]="isDrawingNameSnapshotSelected"
+  [drawingNameSnapshotData]="drawingNameSnapshotData"
+  (drawingNameSnapshotAreaSelected)="onAutoRenameSelectDrawingNameSnapshot()"
+  (cancelClicked)="onDrawingAutoRenamePanelCancelled()"
+  (continueClicked)="onDrawingAutoRenamePanelContinue()"
 >
 </mep-drawing-auto-rename-side-panel>
 
@@ -415,6 +445,12 @@
 <mep-snackbar
   *ngIf="snackbarService.linkToEstimatingConfig"
   [config]="snackbarService.linkToEstimatingConfig"
+></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.autoRenameSelectSnapshotConfig"
+  (snackbarCancel)="onAutoRenameSnackbarCancelClicked()"
+  [config]="snackbarService.autoRenameSelectSnapshotConfig"
 ></mep-snackbar>
 
 <mep-scale-change-notification-pop-up

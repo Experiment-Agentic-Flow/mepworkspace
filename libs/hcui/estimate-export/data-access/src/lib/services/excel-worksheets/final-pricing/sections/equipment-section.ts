@@ -10,27 +10,26 @@ import { Injectable } from '@angular/core';
 export class EquipmentSection {
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
+  formatEquipmentHeader(description: string, quantityText: string, quantityUnit: string): string {
+    const params = { description: description, quantity: quantityText, quantityUnit: quantityUnit  }; 
+    return this.translocoService.translate('estimateExport.finalPricing.rentalEquipmentHeader', params);               
+  }
+  
   getData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
 
     const childRows = [];
     closeoutState.equipment?.equipmentList?.forEach((rentalEquipment) => {
       if (rentalEquipment.adjustedTotal > 0) {
-        const rentalRate = this.translocoLocaleService.localizeNumber(
-          rentalEquipment.rentalRate,
-          'decimal',
-          undefined,
-          {
-            minimumFractionDigits: 2,
-          }
-        );
+        const quantity = rentalEquipment.quantity * rentalEquipment.rentalLength;
+        const quantityText = this.translocoLocaleService.localizeNumber(quantity, 'decimal');
+        const quantityUnit = this.getRentalRateType(rentalEquipment.rateType);
+           
         const childRow = {
-          cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.initialTotal, 'decimal', undefined, {
+          cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.adjustedTotal, 'decimal', undefined, {
             minimumFractionDigits: 2,
           }),
-          translatedHeader: `${rentalEquipment.equipment} (${rentalEquipment.quantity} X ${
-            rentalEquipment.rentalLength
-          } ${this.getRentalRateType(rentalEquipment.rateType)} @ ${rentalRate})`,
+          translatedHeader: this.formatEquipmentHeader(rentalEquipment.equipment, quantityText, quantityUnit)  
         };
         childRows.push(childRow);
       }
