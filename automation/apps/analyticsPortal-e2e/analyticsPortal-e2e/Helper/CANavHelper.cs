@@ -272,6 +272,8 @@ namespace analyticsPortal_e2e.Helper
             _reportsPage.ClickReportTab("reportsTabTrimbleComponents");
             _waitHelper.WaitUntilUrlContains("trimbleComponents");
             break;
+          case "Price History":
+            break;
           case "Account Utility":
             _reportsPage.ClickReportTab("reportsTabAccountUtility");
             _waitHelper.WaitUntilUrlContains("accountUtility");
@@ -312,8 +314,8 @@ namespace analyticsPortal_e2e.Helper
             _reportsPage.ClickReportTab("reportsTabPurchaseRequests");
             _waitHelper.WaitUntilUrlContains("purchaseRequests");
             break;
-          //Single-word tabs:  sysque, mepcontent, fabshop, qbr, ads, downloads, quotes, models  
-          default:                      
+          //Single-word tabs:  sysque, mepcontent, fabshop, qbr, ads, downloads, quotes, models
+          default:
             _reportsPage.ClickReportTab("reportsTab" + nextTab);
             _waitHelper.WaitUntilUrlContains(nextTab);
             break;
