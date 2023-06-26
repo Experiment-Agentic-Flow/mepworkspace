@@ -1333,7 +1333,7 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
-        
+
       });
 
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
@@ -1856,6 +1856,17 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.setDrawingId).toHaveBeenCalledBefore(CallbackInvoker.invokeNotify);
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+    });
+
+    it('should call loadDrawing and call setDrawingScale before loadBackground', async() => {
+      let drawing = { scale: {name: 'Scale'} } as Drawing;
+
+      spyOn(canvasManager, 'setDrawingScale');
+      (canvasBackgroundManager.loadBackground as jasmine.Spy).and.callFake(() => {});
+
+      await canvasManager.loadDrawing(drawing);
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(drawing.scale);
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledBefore(canvasBackgroundManager.loadBackground);
     });
   });
 
@@ -5045,7 +5056,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    
+
     it('should set the Opacity on the background image to 0 when the active image is the one to be hidden', () => {
       const backgroundImage = {
         left: 150,
@@ -5242,7 +5253,7 @@ describe('CanvasManager', () => {
         originX: 'center',
         originY: 'center',
         opacity: 0,
-        filters: [] as unknown     
+        filters: [] as unknown
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
@@ -5252,9 +5263,9 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 1,     
-        filters: [] as unknown     
+        originY: 'center',
+        opacity: 1,
+        filters: [] as unknown
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
