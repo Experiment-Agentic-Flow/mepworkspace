@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
