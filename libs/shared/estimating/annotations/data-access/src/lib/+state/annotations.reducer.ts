@@ -749,7 +749,7 @@ export function annotationsReducer(
 
       state = {
         ...state,
-        annotationGroups: annotationGroups,
+        annotationGroups,
       };
       break;
     }
