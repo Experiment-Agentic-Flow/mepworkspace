@@ -1,20 +1,16 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { TakeoffContainerComponent } from './takeoff-container.component';
-import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { SplitComponent, SplitAreaDirective } from 'angular-split';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/takeoff-manager-overview.component';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { QuantityTakeoffFacade, QuantityTakeoffItemQuantitiesFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { By } from '@angular/platform-browser';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import {
-  QuantityTakeoffFacade,
-  QuantityTakeoffItemQuantitiesFacade,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
+import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/takeoff-manager-overview.component';
+import { TakeoffContainerComponent } from './takeoff-container.component';
 
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';

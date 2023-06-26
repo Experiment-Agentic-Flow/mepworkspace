@@ -266,7 +266,7 @@ namespace analyticsPortal_e2e.Helper
             break;
           case "Trimble Construction Content":
             _reportsPage.ClickReportTab("reportsTabTrimbleConstructionContent");
-            _waitHelper.WaitUntilUrlContains("contentHealth");
+            _waitHelper.WaitUntilUrlContains("trimbleConstructionContent");
             break;
           case "Trimble Components":
             _reportsPage.ClickReportTab("reportsTabTrimbleComponents");
