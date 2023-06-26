@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
+import { AddressRequest, AddressResponse, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of } from 'rxjs';
+import { EMPTY, ReplaySubject, of } from 'rxjs';
+import * as ProjectsSelectors from './projects.selectors';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
 import { ProjectsPartialState, ProjectsState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ProjectsFacade', () => {
   const initialState: ProjectsState = {
@@ -17,13 +19,17 @@ describe('ProjectsFacade', () => {
     selectedProjectUsers: undefined,
     selectedProject: undefined,
     filesAndFolders: [],
+    address: undefined
   };
 
+  let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+
     TestBed.configureTestingModule({
-      providers: [ProjectsFacade, provideMockStore({ initialState })],
+      providers: [ProjectsFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
@@ -133,6 +139,61 @@ describe('ProjectsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.clearSelectedProjectUsers());
   });
 
+  it('createAddress should dispatch a createAddress action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+    const mockCreateAddress = {
+      address: 'address',
+      city: 'city',
+      country: 'country',
+      postalCode: 'postal-code'
+    } as AddressRequest;
+
+    subject.createAddress(mockCreateAddress);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.createAddress({ createAddressRequest: mockCreateAddress }));
+  });
+
+  it('loadAddress should dispatch a loadAddress action', () => {
+    const uuid = 'uuid';
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.loadAddress(uuid);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadAddress({ uuid: uuid }));
+  });
+
+  it('updateAddress should dispatch an updateAddress action', () => {
+    const uuid = 'uuid';
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+    const mockUpdateAddress = {
+      address: 'address',
+      city: 'city',
+      country: 'country',
+      postalCode: 'postal-code'
+    } as AddressRequest;
+
+    subject.updateAddress(uuid, mockUpdateAddress);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.updateAddress({ uuid: uuid,  updateAddressRequest: mockUpdateAddress }));
+  });
+
+  it('deleteAddress should dispatch an updateAddress action', () => {
+    const uuid = 'uuid';
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ProjectsFacade);
+
+    subject.deleteAddress(uuid);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.deleteAddress({ uuid: uuid }));
+  });
+
   describe('getFilesAndFolders', () => {
     it('should dispatch a getFilesAndFolders action', () => {
       const storeMock = TestBed.inject(Store);
@@ -159,6 +220,56 @@ describe('ProjectsFacade', () => {
       const emits = [];
       subject.selectedProject$.subscribe((project) => emits.push(project));
       expect(emits[0]).toEqual(expectedProject);
+    });
+  });
+
+  describe('isCreatedAddressSuccess$', () => {
+    it('should capture create address success action', () => {
+      const subject = TestBed.inject(ProjectsFacade);
+      const emits = [];
+      subject.isCreatedAddressSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(ProjectsActions.createAddressSuccess({ uuid: '1' }));
+
+      expect(emits[0]).toEqual(ProjectsActions.createAddressSuccess({ uuid: '1' }));
+    });
+  });
+
+  describe('isCreateOrdersFailure$', () => {
+    it('should capture create address failure action', () => {
+      const subject = TestBed.inject(ProjectsFacade);
+      const emits = [];
+      subject.isCreatedAddressFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(ProjectsActions.createAddressFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(ProjectsActions.createAddressFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('address$', () => {
+    it('should return address', () => {
+      const store = TestBed.inject(Store);
+      const mockAddress = {
+        address: 'address',
+        city: 'city',
+        country: 'country',
+        postalCode: 'postalCode'
+      } as AddressResponse
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === ProjectsSelectors.projectsQuery.getAddress) {
+          return of(mockAddress);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(ProjectsFacade);
+      const emits = [];
+      subject.address$.subscribe((address) => emits.push(address));
+
+      expect(emits[0]).toEqual(mockAddress);
     });
   });
 });
