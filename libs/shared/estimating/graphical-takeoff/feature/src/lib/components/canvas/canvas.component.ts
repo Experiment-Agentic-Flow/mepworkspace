@@ -220,6 +220,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   // simple little change tracker, copied verbatim from angular.io tutorials
   // tracks initial and changed states of any @Input() variable
   // if Input() canvasCommand has a 'type' property we can process it change state or execute commands against the canvas
+  //
   ngOnChanges(changes: SimpleChanges) {
     if (changes.canvasCommand) {
       const canvasCommand: CanvasCommand = changes.canvasCommand.currentValue;
