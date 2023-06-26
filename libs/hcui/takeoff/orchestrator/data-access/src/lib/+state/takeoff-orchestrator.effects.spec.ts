@@ -401,14 +401,6 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should start hub, handle "LinkLineItemAnnotationError" event and show a failed toast message', () => {
-      const message = 'Failed to link item to annotation';
-      const toastService: ToastService = TestBed.inject(ToastService);
-      toastService.error = jasmine.createSpy('error');
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoffFeature.linkAnnotation.failedLink')
-        .and.returnValue(message);
-
       const linkErrorInformation: {
         errorMessage?: string;
       } = {
@@ -449,8 +441,6 @@ describe('TakeoffOrchestratorEffects', () => {
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
-      expect(toastService.error).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith(message);
     });
 
     it('should start hub, handle "DeleteTakeoffError" event and show a failed toast message', () => {
@@ -802,6 +792,31 @@ describe('TakeoffOrchestratorEffects', () => {
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('linkLineItemAnnotationFailed$', () => {
+    it('should show a failed toast message', () => {
+      const message = 'Failed to link item to annotation';
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.linkAnnotation.failedLink')
+        .and.returnValue(message);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: "Server error" }}),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      effect.linkLineItemAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+      
+      expect(toastService.error).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith(message);
     });
   });
 });
