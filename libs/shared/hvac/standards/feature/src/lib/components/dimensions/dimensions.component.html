@@ -11,7 +11,7 @@
   <div 
     [id]="shape.toLowerCase() + 'DimensionsGridContainer'"
     class="mep-grid mep-grid-compact dimensions-grid-container"
-    [ngClass]="{'dimensionsHeight': dimensions  && dimensions.length > 0}"
+    [ngClass]="{'shape':true, 'dimensionsHeight': dimensions  && dimensions.length > 0}"
   >
     <mep-grid 
       [id]="shape.toLowerCase() + 'DimensionsGrid'"
