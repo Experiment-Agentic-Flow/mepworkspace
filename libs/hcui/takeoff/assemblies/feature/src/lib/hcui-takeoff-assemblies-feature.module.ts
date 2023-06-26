@@ -14,6 +14,10 @@ import { AssemblyItemsGridComponent } from './components/assembly-items-grid/ass
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
+import { AssemblyTakeoffItemSearchComponent } from './components/assembly-takeoff-item-search/assembly-takeoff-item-search.component';
 
 export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
@@ -35,12 +39,16 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     RouterModule.forChild(takeoffAssemblyTakeoffFeatureRoutes),
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    HcuiTakeoffEstimateUiModule,
+    HcuiTakeoffCustomItemsFeatureModule
   ],
   declarations: [
     AssemblyTakeoffComponent,
     AssemblyTakeoffPanelComponent,
     AssemblyTakeoffDetailComponent,
     AssemblyItemsGridComponent,
+    AssemblyTakeoffItemSearchComponent,
   ],
   providers: [
     {

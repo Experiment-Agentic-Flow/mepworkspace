@@ -3,7 +3,7 @@ import mockData from './../../assets/json/mockdata.json';
 import { TranslocoService } from '@ngneat/transloco';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { distinctUntilChanged, take } from 'rxjs/operators';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ConfirmationPopUp } from '@hcworkspace/sxui/settings/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
@@ -19,6 +19,9 @@ export class IntegrationSettingsComponent implements OnInit {
   integrationStatusOptions: any[] = mockData.integrationStatusOptions;
   integrationSettingsForm: FormGroup;
   pricingIntegrationStatusText: string = '';
+  stockQuantityIntegrationStatusText: string = '';
+  quotesIntegrationStatusText: string = '';
+  ordersIntegrationStatusText: string = '';
   isProcurementFieldsDisabled: boolean = true;
   isDirectConnectPricingEnabled: boolean = false;
   isStockQuantityEnabled: boolean = false;
@@ -28,6 +31,8 @@ export class IntegrationSettingsComponent implements OnInit {
   confirmationPopUpData: ConfirmationPopUp;
   isCancelClicked: boolean = false;
   isDisableOrderingPopUpVisible: boolean = false;
+  isDisableStockQuantityPopUpVisible: boolean = false;
+  isDisableQuotesPopUpVisible: boolean = false;
 
   ngOnInit(): void {
     this.setupIntegrationSettingsForm();
@@ -39,7 +44,11 @@ export class IntegrationSettingsComponent implements OnInit {
     private translocoService: TranslocoService,
     private dialogService: MepDialogService
   ) {
-    this.pricingIntegrationStatusText = this.getTranslatedValue(`${this.translationBaseSelector}.disabled`)
+    const disabledText = this.getTranslatedValue(`${this.translationBaseSelector}.disabled`);
+    this.pricingIntegrationStatusText = disabledText;
+    this.stockQuantityIntegrationStatusText = disabledText;
+    this.quotesIntegrationStatusText = disabledText;
+    this.ordersIntegrationStatusText = disabledText;
   }
 
   setupIntegrationSettingsForm() {
@@ -62,14 +71,36 @@ export class IntegrationSettingsComponent implements OnInit {
     });
 
     this.pricingStockQuantityControl.valueChanges.subscribe((newValue) => {
-      if (newValue.directConnectPricing && newValue.stockQuantity) {
-        this.pricingIntegrationStatusText = this.getTranslatedValue(`${this.translationBaseSelector}.inProgress`);
-      } else if (!newValue.directConnectPricing || !newValue.stockQuantity) {
-        this.pricingIntegrationStatusText = this.getTranslatedValue(`${this.translationBaseSelector}.disabled`);
+      const disabledText = this.getTranslatedValue(`${this.translationBaseSelector}.disabled`);
+      const inProgressText = this.getTranslatedValue(`${this.translationBaseSelector}.inProgress`);
+      if (newValue.directConnectPricing) {
+        this.pricingIntegrationStatusText = inProgressText;
+      } else if (!newValue.directConnectPricing) {
+        this.pricingIntegrationStatusText = disabledText;
+      }
+
+      if (newValue.stockQuantity) {
+        this.stockQuantityIntegrationStatusText = inProgressText;
+      } else if (!newValue.stockQuantity) {
+        this.stockQuantityIntegrationStatusText = disabledText;
       }
     });
 
     this.procurementControl.valueChanges.pipe(distinctUntilChanged()).subscribe((newValue) => {
+      const disabledText = this.getTranslatedValue(`${this.translationBaseSelector}.disabled`);
+      const inProgressText = this.getTranslatedValue(`${this.translationBaseSelector}.inProgress`);
+      if (newValue.quotes) {
+        this.quotesIntegrationStatusText = inProgressText;
+      } else if (!newValue.quotes) {
+        this.quotesIntegrationStatusText = disabledText;
+      }
+
+      if (newValue.orders) {
+        this.ordersIntegrationStatusText = inProgressText;
+      } else if (!newValue.orders) {
+        this.ordersIntegrationStatusText = disabledText;
+      }
+
       if (newValue.quotes || newValue.orders) {
         this.isProcurementFieldsDisabled = false;
       } else if (!newValue.quotes && !newValue.orders) {
@@ -85,8 +116,8 @@ export class IntegrationSettingsComponent implements OnInit {
     });
   }
 
-  setRequiredValidator(control: AbstractControl, isProcurementFieldsDisabled: boolean) {
-    if (!isProcurementFieldsDisabled) {
+  setRequiredValidator(control: AbstractControl, flag: boolean) {
+    if (!flag) {
       control.setValidators(Validators.required);
       control.updateValueAndValidity({ emitEvent: false });
     } else {
@@ -195,6 +226,18 @@ export class IntegrationSettingsComponent implements OnInit {
     return this.procurementControl.get('accountNumber');
   }
 
+  get checkParentForSxItemMatchControl() {
+    return this.integrationSettingsForm.get('checkParentForSxItemMatch');
+  }
+
+  get xRefMatchControl() {
+    return this.integrationSettingsForm.get('xRefMatch');
+  }
+
+  onCheckParentForSxItemMatchChange(value: boolean) {
+    this.setRequiredValidator(this.xRefMatchControl, value);
+  }
+
   onDirectPricingToggleChanged(e) {
     this.isDirectConnectPricingEnabled = e.value;
     this.directConnectPricingControl.setValue(e.value);
@@ -226,11 +269,31 @@ export class IntegrationSettingsComponent implements OnInit {
   onStockQuantityToggleChanged(e) {
     this.isStockQuantityEnabled = e.value;
     this.stockQuantityControl.setValue(e.value);
+    if (e.previousValue && !this.isCancelClicked && this.isDirectConnectPricingEnabled) {
+      this.confirmationPopUpData = {
+        title: this.getTranslatedValue(`${this.translationBaseSelector}.disableStockQuantity`),
+        primaryText: this.getTranslatedValue(`${this.translationBaseSelector}.turnOffStockQuantityCaption`),
+        secondaryText: this.getTranslatedValue(`${this.translationBaseSelector}.areYouSure`),
+        primaryButtonText: this.getTranslatedValue(`${this.translationBaseSelector}.cancel`),
+        secondaryButtonText: this.getTranslatedValue(`${this.translationBaseSelector}.yesDisable`),
+      };
+      this.isDisableStockQuantityPopUpVisible = e.previousValue;
+    }
   }
 
   onQuotesToggleChanged(e) {
     this.isQuotesEnabled = e.value;
     this.quotesControl.setValue(e.value);
+    if (e.previousValue && !this.isCancelClicked) {
+      this.confirmationPopUpData = {
+        title: this.getTranslatedValue(`${this.translationBaseSelector}.disableQuotes`),
+        primaryText: this.getTranslatedValue(`${this.translationBaseSelector}.turnOffQuotesCaption`),
+        secondaryText: this.getTranslatedValue(`${this.translationBaseSelector}.areYouSure`),
+        primaryButtonText: this.getTranslatedValue(`${this.translationBaseSelector}.cancel`),
+        secondaryButtonText: this.getTranslatedValue(`${this.translationBaseSelector}.yesDisable`),
+      };
+      this.isDisableQuotesPopUpVisible = e.previousValue;
+    }
   }
 
   onOrdersToggleChanged(e) {
@@ -256,6 +319,26 @@ export class IntegrationSettingsComponent implements OnInit {
   onOrderingDisable() {
     this.isDisableOrderingPopUpVisible = false;
     this.isOrdersEnabled = false;
+  }
+
+  onQuotesCancel() {
+    this.isDisableQuotesPopUpVisible = false;
+    this.isQuotesEnabled = true;
+  }
+
+  onQuotesDisable() {
+    this.isDisableQuotesPopUpVisible = false;
+    this.isQuotesEnabled = false;
+  }
+
+  onStockQuantityCancel() {
+    this.isDisableStockQuantityPopUpVisible = false;
+    this.isStockQuantityEnabled = true;
+  }
+
+  onStockQuantityDisable() {
+    this.isDisableStockQuantityPopUpVisible = false;
+    this.isStockQuantityEnabled = false;
   }
 
   getStatusColorClass(value: string) {

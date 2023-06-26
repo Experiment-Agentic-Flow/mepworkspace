@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { takeUntil, withLatestFrom } from 'rxjs/operators';
-import { ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
+import { takeUntil, withLatestFrom, skip } from 'rxjs/operators';
+import { Standard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
   selector: 'hvac-standards-standard-properties',
@@ -13,9 +13,11 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   isPropertiesViewVisible$ = new BehaviorSubject(false);
   activeToolbarItem: ToolbarOptions = ToolbarOptions.GeneralProperties;
+  standard: Standard;
+  selectedStandardId: string;
 
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
   ) { }
 
   ngOnInit(): void {
@@ -23,9 +25,16 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedShopId$))
       .subscribe(([selectedStandardId, shopId]) => {
         if (selectedStandardId && shopId) {
-          this.hvacStandardsFacade.loadMetals(shopId);
           this.hvacStandardsFacade.loadStandard(selectedStandardId);
-          this.isPropertiesViewVisible$.next(true);
+          this.selectedStandardId = selectedStandardId;
+        }
+      });
+
+    this.hvacStandardsFacade.standards$
+      .pipe(takeUntil(this.unsubscribe$), skip(1))
+      .subscribe((standards) => {
+        if (standards) {
+          this.standard = standards.find(standard => standard.standardId === this.selectedStandardId);
         }
       });
   }
@@ -33,6 +42,14 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
   // used for setting toolbar active state
   get toolbarOptions() {
     return ToolbarOptions;
+  }
+
+  get hasStandard() {
+    return !!this.standard;
+  }
+
+  get hasPressureClasses() {
+    return this.standard?.pressureClasses?.length > 0;
   }
 
   ngOnDestroy(): void {

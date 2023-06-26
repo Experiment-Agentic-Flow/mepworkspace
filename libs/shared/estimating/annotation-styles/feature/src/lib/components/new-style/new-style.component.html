@@ -31,7 +31,7 @@
         </div>
       </div>
 
-      <div class="row" *ngIf="isIndustrySelectionEnabled$ | async">
+      <div class="row">
         <div class="form-group col">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('industry') }}</label>
           <dx-tag-box
@@ -164,7 +164,6 @@
             placeholder="{{ t('enterStrokeWidth') }}"
             min="0.1"
             max="50"
-            onkeydown="return event.keyCode !== 190"
           />
           <label
             class="theme-input-error-message"
@@ -203,7 +202,6 @@
             placeholder="{{ t('enterHighlighterWidth') }}"
             min="0.1"
             max="50"
-            onkeydown="return event.keyCode !== 190"
           />
           <label
             class="theme-input-error-message"

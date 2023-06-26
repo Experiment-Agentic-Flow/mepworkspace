@@ -1,6 +1,7 @@
 import { Route } from '@angular/router';
 import { SupplyComponent } from '@hcworkspace/electricaldomain/supply/feature';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
+import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
 
 export const appRoutes: Route[] = [
   {
@@ -30,5 +31,13 @@ export const appRoutes: Route[] = [
       //     menuType: menuType.home,
       //     menuItemIds: ['menuProjects'],
           },
+        },
+        {
+          path: 'cable/:projectId/:cableId',
+          loadChildren: () => import('@hcworkspace/electricaldomain/cable/feature').then((m) => m.ElectricaldomainCableFeatureModule),
+          data: {
+            routeTranslationKey: 'cable',
+            component: CableComponent
+            },
         }
 ];

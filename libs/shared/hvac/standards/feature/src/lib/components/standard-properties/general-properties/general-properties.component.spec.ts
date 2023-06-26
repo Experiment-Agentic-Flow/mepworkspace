@@ -7,7 +7,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
-import { Standard, Metal, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -26,7 +26,6 @@ describe('GeneralPropertiesComponent', () => {
       spyOnAllFunctions(hvacFacade);
       hvacFacade.selectedStandardId$ = new Observable<string>();
       hvacFacade.standards$ = new Observable<Standard[]>();
-      hvacFacade.metals$ = new Observable<Metal[]>();
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
@@ -49,44 +48,22 @@ describe('GeneralPropertiesComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set isSpinnerVisible to true if selectedStandardId is valid', () => {
-      hvacFacade.selectedStandardId$ = of('standardId');
-      component.isSpinnerVisible = false;
-
-      component.ngOnInit();
-
-      expect(component.isSpinnerVisible).toBeTrue();
-    });
-
-    it('should not set isSpinnerVisible to true if selectedStandardId is invalid', () => {
-      hvacFacade.selectedStandardId$ = of(undefined);
-      component.isSpinnerVisible = false;
-
-      component.ngOnInit();
-
-      expect(component.isSpinnerVisible).toBeFalse();
-    });
-
-    it('should set isSpinnerVisible to false if standards and metals are valid', () => {
+    it(`should set the component's standards if standards are valid`, () => {
       const standardId = 'Standard Id';
       const standardName = 'Standard Name';
-      const metalId = 'Metal Id';
-      const metalName = 'Metal Name';
       const pressureClasses = [{name: 'pressureClass', pressureClassId: 'pressureClassId'}];
       const standards: Standard[] = [{ standardId, name: standardName, pressureClasses: pressureClasses}];
-      const metals: Metal[] = [{ metalId, name: metalName }];
       const standardsSubject$ = new BehaviorSubject(null);
       hvacFacade.selectedStandardId$ = of(standardId);
       hvacFacade.standards$ = standardsSubject$;
-      hvacFacade.metals$ = of(metals);
+      component.standards = null;
 
       component.ngOnInit();
 
-      expect(component.isSpinnerVisible).toBeTrue();
-
       standardsSubject$.next(standards);
 
-      expect(component.isSpinnerVisible).toBeFalse();
+      expect(component.standards).not.toBeNull();
+      expect(component.standards).toEqual(standards);
     });
   });
 

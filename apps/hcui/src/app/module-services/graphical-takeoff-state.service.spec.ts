@@ -121,6 +121,9 @@ describe('GraphicalTakeoffStateService', () => {
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
+      get deleteErrorInformation$() {
+        return EMPTY;
+      }
     };
 
     const notifyDetachedWindowService = <any>{
@@ -719,5 +722,18 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+
+  it('should set deleteErrorInformation$', () => {
+    const deleteErrorInformation = { errorMessage: 'error on delete' };
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOnProperty(takeoffOrchestratorFacade, 'deleteErrorInformation$').and.returnValue(of(deleteErrorInformation));
+    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+    const emit = [];
+    subject.deleteErrorInformation$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(deleteErrorInformation);
   });
 });

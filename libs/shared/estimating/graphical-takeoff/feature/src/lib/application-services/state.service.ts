@@ -1,4 +1,4 @@
-import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -41,7 +41,6 @@ export abstract class StateService {
   abstract featureOverlaySettings$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
-  abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;
   abstract selectedDrawing$: Observable<Drawing>;

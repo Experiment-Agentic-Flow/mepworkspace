@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
@@ -11,7 +11,7 @@ import cloneDeep from 'lodash/cloneDeep';
 @Injectable({ providedIn: 'root' })
 export class HvacShopDataService {
   standards: Standard[];
-  metals: Metal[];
+  materials: Material[];
   gauges: Gauge[];
   pressureClasses: PressureClass[];
   dimensions: Dimension[];
@@ -22,7 +22,7 @@ export class HvacShopDataService {
   ) {
     this.debugLogger('constructor');
     this.standards = mockData.standards as Standard[];
-    this.metals = mockData.metals as Metal[];
+    this.materials = mockData.materials as Material[];
     this.gauges = mockData.gauges as Gauge[];
     this.pressureClasses = mockData.pressureClasses as PressureClass[];
     this.dimensions = this.createMockDimensions() as Dimension[];
@@ -51,8 +51,8 @@ export class HvacShopDataService {
     return uuidv4();
   }
 
-  getMockMetals(): Metal[] {
-    return cloneDeep(this.metals);
+  getMockMaterials(): Material[] {
+    return cloneDeep(this.materials);
   }
 
   getMockShopId(): string {
@@ -68,8 +68,8 @@ export class HvacShopDataService {
   }
 
   // extracted logic for mocking purposes
-  getMockGauges(metalId: string): Gauge[] {
-    return this.gauges.filter(gauge => gauge.metalId === metalId);
+  getMockGauges(materialId: string): Gauge[] {
+    return this.gauges.filter(gauge => gauge.materialId === materialId);
   }
 
   getMockStandards(): Standard[] {
@@ -122,18 +122,18 @@ export class HvacShopDataService {
     );
   }
 
-  editMetal(metalId: string, request: UpdateMetalRequest): Observable<Metal> {
-    this.debugLogger('editMetal start', arguments);
-    //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metalId}`, request);
+  editMaterial(materialId: string, request: UpdateMaterialRequest): Observable<Material> {
+    this.debugLogger('editMaterial start', arguments);
+    //return this.httpClient.put<Material>(`${this.config.hvacShopDataURI}/materials/${materialId}`, request);
 
-    const metal = this.metals.find(metal => metal.metalId === metalId);
-    metal.name = request.name;
+    const material = this.materials.find(material => material.materialId === materialId);
+    material.name = request.name;
 
-    return of(cloneDeep(metal)).pipe(
+    return of(cloneDeep(material)).pipe(
       delay(1500),
-      concatMap(metal => {
-        this.debugLogger('Metal edited:', metal);
-        return of(metal);
+      concatMap(material => {
+        this.debugLogger('Material edited:', material);
+        return of(material);
       })
     );
   }
@@ -155,17 +155,17 @@ export class HvacShopDataService {
     );
   }
 
-  getAllMetals(shopId: string): Observable<Metal[]> {
-    this.debugLogger('getAllMetals start', arguments);
-    //return this.httpClient.get<Metal[]>(`${this.config.hvacShopDataURI}/metals/${shopId}`);
+  getAllMaterials(shopId: string): Observable<Material[]> {
+    this.debugLogger('getAllMaterials start', arguments);
+    //return this.httpClient.get<Material[]>(`${this.config.hvacShopDataURI}/materials/${shopId}`);
 
-    const mockMetals = this.getMockMetals();
+    const mockMaterials = this.getMockMaterials();
 
-    return of(mockMetals).pipe(
+    return of(mockMaterials).pipe(
       delay(1500),
-      concatMap(metals => {
-        this.debugLogger('Metals loaded:', mockMetals);
-        return of(metals);
+      concatMap(materials => {
+        this.debugLogger('Materials loaded:', mockMaterials);
+        return of(materials);
       })
     );
   }
@@ -230,11 +230,11 @@ export class HvacShopDataService {
     );
   }
 
-  getGauges(metalId: string): Observable<Gauge[]> {
+  getGauges(materialId: string): Observable<Gauge[]> {
     this.debugLogger('getGauges start', arguments);
-    //return this.httpClient.get<Gauge[]>(`${this.config.hvacShopDataURI}/gauges/${metalId}`);
+    //return this.httpClient.get<Gauge[]>(`${this.config.hvacShopDataURI}/gauges/${materialId}`);
 
-    const availableGauges: Gauge[] = this.getMockGauges(metalId);
+    const availableGauges: Gauge[] = this.getMockGauges(materialId);
 
     return of(availableGauges).pipe(
       delay(1500),
@@ -280,7 +280,7 @@ export class HvacShopDataService {
     this.debugLogger('editDimension start', arguments);
     //return this.httpClient.put<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`, request);
 
-    const dimension = this.dimensions.find(standard => standard.dimensionId === dimensionId);
+    const dimension = this.dimensions.find(dimension => dimension.dimensionId === dimensionId);
     dimension.dimension = request.dimension;
     dimension.gauge = request.gauge;
 
@@ -316,6 +316,79 @@ export class HvacShopDataService {
       concatMap(pressureClass => {
         this.debugLogger('PressureClass added:', newPressureClass);
         return of(pressureClass);
+      })
+    );
+  }
+
+  deletePressureClass(pressureClassId: string): Observable<string> {
+    this.debugLogger('deletePressureClass start', arguments);
+    //return this.httpClient.delete<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`);
+
+    this.pressureClasses = this.pressureClasses.filter(pressure => pressure.pressureClassId !== pressureClassId);
+    this.standards.forEach(standard => {
+      standard.pressureClasses = standard.pressureClasses.filter(pressure => pressure.pressureClassId !== pressureClassId);
+    });
+
+    return of(pressureClassId).pipe(
+      delay(1500),
+      concatMap(pressureClass => {
+        this.debugLogger('PressureClass deleted:', pressureClass);
+        return of(pressureClass);
+      })
+    );
+  }
+
+  editPressureClass(pressureClassId: string, request: UpdatePressureClassRequest): Observable<PressureClass> {
+    this.debugLogger('editPressureClass start', arguments);
+    //return this.httpClient.put<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`, request);
+
+    const pressureClass = this.pressureClasses.find(pressure => pressure.pressureClassId === pressureClassId);
+    pressureClass.name = request.name;
+
+    this.standards.find(standard => standard.standardId === pressureClass.standardId).pressureClasses.find(
+      pressure => pressure.pressureClassId === pressureClassId
+    ).name = request.name;
+
+    return of(cloneDeep(pressureClass)).pipe(
+      delay(1500),
+      concatMap(pressureClass => {
+        this.debugLogger('PressureClass edited:', pressureClass);
+        return of(pressureClass);
+      })
+    );
+  }
+
+  deleteDimension(dimensionId: string): Observable<string> {
+    this.debugLogger('deleteDimension start', arguments);
+    //return this.httpClient.delete<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`);
+
+    this.dimensions = this.dimensions.filter(dimension => dimension.dimensionId !== dimensionId);
+
+    return of(dimensionId).pipe(
+      delay(1500),
+      concatMap(dimension => {
+        this.debugLogger('Dimension deleted:', dimension);
+        return of(dimension);
+      })
+    );
+  }
+
+  createDimension(request: CreateDimensionRequest): Observable<Dimension> {
+    this.debugLogger('addDimension start', arguments);
+    //return this.httpClient.post<Dimension>(`${this.config.hvacShopDataURI}/dimensions`, request);
+
+    const newDimension = {
+      ...request,
+      dimensionId: this.getUuid(),
+    } as Dimension;
+
+    this.dimensions.push(newDimension);
+
+    return of(newDimension).pipe(
+      delay(1500),
+      concatMap(dimension => {
+        this.debugLogger('Dimension added:', dimension);
+        return of(dimension);
       })
     );
   }

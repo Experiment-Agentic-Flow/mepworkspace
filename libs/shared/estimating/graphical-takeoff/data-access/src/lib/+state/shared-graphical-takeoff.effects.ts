@@ -16,9 +16,9 @@ import { fetch } from '@nrwl/angular';
 import { Observable, of, Subject, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { TranslocoService } from '@ngneat/transloco';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
@@ -45,8 +45,8 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(StylesActions.loadJobStylesSuccess),
       filter((action) => action.payload.length == 0),
-      map(() => {
-        return SharedGraphicalTakeoffActions.migrateCompanyStyles();
+      map((action) => {
+        return SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: action.jobId, industry: action.industry });
       })
     )
   );
@@ -54,11 +54,10 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   copyCompanyStylesToJob$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedGraphicalTakeoffActions.migrateCompanyStyles),
-      withLatestFrom(this.estimatesFacade.selectedEstimate$),
-      map(([_, selectedEstimate]) => {
+      map((action) => {
         return StylesActions.copyCompanyStylesToJob({
-          jobId: selectedEstimate.id,
-          industry: <any>selectedEstimate.industry,
+          jobId: action.jobId,
+          industry: <any>action.industry,
         });
       })
     )

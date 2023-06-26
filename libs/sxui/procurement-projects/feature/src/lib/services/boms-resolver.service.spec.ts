@@ -6,12 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import {
-  StateService as ProjecFeatureStateServiceInterface,
-  StateService,
-} from '../application-services/state.service';
 import { BomsResolverService } from './boms-resolver.service';
-import { ProjectsResolverService } from './projects-resolver.service';
 
 describe('BomsResolverService', () => {
   let actions$: Subject<any>;

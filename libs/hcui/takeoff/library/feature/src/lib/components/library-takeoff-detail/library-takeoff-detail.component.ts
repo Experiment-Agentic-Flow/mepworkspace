@@ -36,7 +36,7 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private setupTakeoffForm() {
-    this.takeoffForm.addControl('size', new FormControl<string>('', Validators.required));
+    this.takeoffForm.addControl('size', new FormControl<string>(''));
   }
 
   private updateTakeoffOnFormEdits() {

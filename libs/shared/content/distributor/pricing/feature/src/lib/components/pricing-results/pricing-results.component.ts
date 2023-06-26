@@ -45,6 +45,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   selectedPriceItemsCount = 0;
   isGridLoadPanelDisabled = true;
   isGridRefreshing = false;
+  isDistributorStockVisible: boolean;
 
   private isPriceSelectionInProgress = false;
   private requestOptions: PricingResultsRequestOptions = {
@@ -64,13 +65,15 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
     private translocoLocaleService: TranslocoLocaleService
   ) {
-    this.distributorPricingFacade.selectedDistributors$
-      .pipe(take(1), takeUntil(this.unsubscribe))
-      .subscribe((selectedDistributors) => {
-        this.selectedDistributors = cloneDeep(selectedDistributors);
-        this.gridOptions = this.gridConfig.getGridOptions(this.selectedDistributors);
+
+    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$]).pipe(
+      take(1), takeUntil(this.unsubscribe)
+    ).subscribe(([selectedDistributors, isDistributorStockVisible]) => {
+      this.isDistributorStockVisible = isDistributorStockVisible;
+      this.selectedDistributors = cloneDeep(selectedDistributors);
+        this.gridOptions = this.gridConfig.getGridOptions(this.selectedDistributors, this.isDistributorStockVisible);
         this.setupGridOptions();
-      });
+    })
 
     stateService.startingBreadcrumb$.pipe(take(1)).subscribe((routes) => (this.rootRoutes = routes));
   }
