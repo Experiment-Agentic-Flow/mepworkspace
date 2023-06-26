@@ -60,20 +60,29 @@ const determinePriceLaborDetail = (
     const traserData = response.contributors?.find((contributor) => contributor.provider === Contributor.Traser)
       ?.data as TraserData;
 
+    const traserPricing = response.contributors?.find(
+      (contributor) => contributor.provider === Contributor.Traser
+    )?.pricing;
+
     const luckinsData = response.contributors?.find((contributor) => contributor.provider === Contributor.Luckins)
       ?.data as LuckinsData;
-    if (luckinsData) {
+
+    const luckinsPricing = response.contributors?.find(
+      (contributor) => contributor.provider === Contributor.Luckins
+    )?.pricing;
+
+    if (luckinsData && luckinsPricing) {
       laborHours = +luckinsData.labor;
-      laborQuantity = luckinsData.uomQuantity;
-      priceQuantity = luckinsData.uomQuantity;
-      unitPrice = +luckinsData.listPrice;
+      laborQuantity = luckinsPricing.uomQuantity;
+      priceQuantity = luckinsPricing.uomQuantity;
+      unitPrice = luckinsPricing.list;
     }
 
-    if (traserData) {
-      unitPrice = traserData.column3Price as number;
-      priceQuantity = traserData.uomQuantity as number;
-      priceUnit = traserData.uom?.trim();
-      currency = traserData.currency;
+    if (traserPricing) {
+      unitPrice = traserPricing.list as number;
+      priceQuantity = traserPricing.uomQuantity as number;
+      priceUnit = traserPricing.uom?.trim();
+      currency = traserPricing.currencyCode;
     }
 
     const accubidData = response?.contributors?.find((contributor) => contributor.provider === Contributor.Accubid)
@@ -122,5 +131,5 @@ export const discoveryItemMapper = {
   determinePriceLaborDetail,
   componentSize,
   determineModelSources,
-  revertComponentSize
+  revertComponentSize,
 };
