@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { ProjectAddress, ProjectModel } from '@hcworkspace/shared/platform/projects/model';
-
+import { ProcurementProject } from '@hcworkspace/spdui/projects/model';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ManageProcurementProjectService {
+export class AdditionalProjectFieldsService {
   projectForm: FormGroup;
 
   constructor(
@@ -73,14 +72,15 @@ export class ManageProcurementProjectService {
     };
   }
 
-  patchFormValue(projectForm: FormGroup, projectData: ProjectModel, userEmails: string[]) {
+  patchFormValue(projectForm: FormGroup, projectData: ProcurementProject, userEmails: string[]) {
     projectForm.patchValue({
       id: projectData?.id,
       projectName: projectData?.name ?? '',
       projectDescription: projectData?.description ?? '',
       startDate: this.getFormattedDate(projectData?.startDate), // The expectation is that this object is string or undefined
       endDate: this.getFormattedDate(projectData?.endDate), // The expectation is that this object is string or undefined
-      projectUsers: userEmails     
+      projectUsers: userEmails,
+      internalProjectId: projectData?.procurement?.internalProjectId ?? null,
     });
   }
 

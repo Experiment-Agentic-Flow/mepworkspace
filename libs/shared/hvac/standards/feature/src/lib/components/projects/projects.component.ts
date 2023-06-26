@@ -10,7 +10,7 @@ import {
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { combineLatest } from 'rxjs/operators';
+import { combineLatest, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-csui-projects',
@@ -41,34 +41,24 @@ export class ProjectsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    console.log("onInit projects");
+    this.setProjectToolbarItems();
 
-    // this.projectsFacade.allUserProjects$.subscribe((projects) => {
-    //   console.log(projects);
-    // });
-    
-    // this.projectsGrid.toolbarItemDisabled$
-    //   .pipe(combineLatest(this.projectsFacade.selectedProjectId$, this.projectsFacade.allUserProjects$))
-    //   .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
-    //     this.toolbarItemDisabled$.next(isDisabled);
-    //     this.selectedProjectId = selectedProjectId;
-    //     this.isNoProjectSelected$.next(!selectedProjectId);
-    //     this.setTooltips();
+    this.projectsFacade.allUserProjects$.subscribe((projects) => {
+      this.hasProjects = projects.length > 0;
+      this.setTooltips();
 
-    //     if (allUserProjects.length < 1) {
-    //       this.setEmptyGridToolbarItems();
-    //     }
-    //   });
+        if (this.hasProjects) {
+          this.setEmptyGridToolbarItems();
+        }
+    });
 
-    // this.projectsGrid.setToolbarOrder = () => {
-    //   this.setToolbarOrder();
-    // };
+    this.projectsGrid.setToolbarOrder = () => {
+      this.setToolbarOrder();
+    };
     this.setupBreadcrumbs();
   }
 
   setupBreadcrumbs() {
-    console.log("setupBreadcrumbs");
-
     this.breadcrumbs.push({
       id: 'landingPageBreadcrumb',
       name: this.translocoService.translate('hvacStandards.navigation.landing'),
@@ -83,16 +73,16 @@ export class ProjectsComponent implements OnInit {
 
   setTooltips() {
     if (this.toolbarItemDisabled$.value) {
-      this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectDisabledTooltip'));
+      this.editTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.editProjectDisabled'));
     } else {
-      this.editTooltipText$.next(this.translocoService.translate('procurementProjects.editProjectTooltip'));
+      this.editTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.editProject'));
     }
 
     if (this.isNoProjectSelected$.value) {
-      this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
+      this.selectTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.selectProject'));
     }
     else {
-      this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProject'));
+      this.selectTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.selectProject'));
     }
   }
 
@@ -150,5 +140,25 @@ export class ProjectsComponent implements OnInit {
 
   createProject() {
     this.projectsGrid.createProject();
+  }
+
+  selectProject() {
+    console.log('selectProject clicked!');
+    // set selected project on facade
+  }
+
+  setProjectToolbarItems() {
+    this.additionalToolbarItems = [
+      {
+        ...defaultSelectToolbarItem,
+        id: 'selectToolbarButton',
+        disableItem$: this.isNoProjectSelected$,
+        text: this.translocoService.translate('projects.selectProject'),
+        itemClicked: (e) => {
+          this.selectProject();
+        },
+        tooltipText$: this.selectTooltipText$,
+      },
+    ];
   }
 }

@@ -26,15 +26,15 @@
     "addStandard": "Add Standard",
     "addPressure": "Add Pressure",
     "addTooltip": "Add a new Standard or Pressure",
-    "editTooltip":{
+    "editTooltip": {
       "editDisabledTooltip": "To edit an item, select a Standard or Pressure first",
       "editStandardTooltip": "Edit Standard",
       "editPressureTooltip": "Edit Pressure"
     },
     "deleteTooltip": {
-      "deleteDisabledTooltip":"To delete an item, select a Standard or Pressure first",
-      "deleteStandardTooltip":"Delete Standard",
-      "deletePressureTooltip":"Delete Pressure"
+      "deleteDisabledTooltip": "To delete an item, select a Standard or Pressure first",
+      "deleteStandardTooltip": "Delete Standard",
+      "deletePressureTooltip": "Delete Pressure"
     },
     "editStandardDialog": {
       "editStandard": "Edit Standard",
@@ -91,7 +91,7 @@
     "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
     "deleteDimensionError": "Failed to delete dimension.",
-    "panel" : {
+    "panel": {
       "title": {
         "rectangular": "Add Dimension",
         "round": "Add Diameter"
@@ -113,7 +113,7 @@
       }
     }
   },
-  "underConstruction" : {
+  "underConstruction": {
     "title": "Site Under Construction",
     "text": "This application is currently under construction. Thank you for your patience!"
   },
@@ -149,6 +149,16 @@
   },
   "projects": {
     "title": "Project Standards",
-    "link": "Manage Project Standards"
+    "link": "Manage Project Standards",
+    "internalProjectId": {
+      "label": "Internal Project ID",
+      "placeholder": "Enter internal project ID"
+    },
+    "tooltips": {
+      "editProject": "Edit Project",
+      "editProjectDisabled": "To edit a project, select a project",
+      "selectProject": "Select Project",
+      "selectProjectDisabled": "To select a project, select a row"
+    }
   }
 }

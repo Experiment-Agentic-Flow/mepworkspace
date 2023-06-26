@@ -1,6 +1,6 @@
 import { provideMockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
-import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
+import { SharedProjectsDesktopUiProjectsFacade as ProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
@@ -18,9 +18,9 @@ describe('ProjectDetailsResolverService', () => {
       providers: [
         ProjectDetailsResolverService,
         {
-          provide: SharedProjectsDesktopUiProjectsFacade,
+          provide: ProjectsFacade,
           useFactory: () =>
-            MockService(SharedProjectsDesktopUiProjectsFacade, {
+            MockService(ProjectsFacade, {
               selectedProject$: EMPTY,
               getProject() {},
             }),
@@ -44,10 +44,10 @@ describe('ProjectDetailsResolverService', () => {
       },
     };
 
-    const sharedProjectsDesktopUiProjectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-    sharedProjectsDesktopUiProjectsFacade.selectedProject$ = of(<any>{});
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProject$ = of(<any>{});
 
-    const getProjectSpy = spyOn(sharedProjectsDesktopUiProjectsFacade, 'getProject');
+    const getProjectSpy = spyOn(projectsFacade, 'getProject');
 
     let emit = {};
     const service = TestBed.inject(ProjectDetailsResolverService);
@@ -66,10 +66,10 @@ describe('ProjectDetailsResolverService', () => {
       },
     };
 
-    const sharedProjectsDesktopUiProjectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-    sharedProjectsDesktopUiProjectsFacade.selectedProject$ = of(<any>{});
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProject$ = of(<any>{});
 
-    const getProjectSpy = spyOn(sharedProjectsDesktopUiProjectsFacade, 'getProject');
+    const getProjectSpy = spyOn(projectsFacade, 'getProject');
 
     let emit = {};
     const service = TestBed.inject(ProjectDetailsResolverService);
