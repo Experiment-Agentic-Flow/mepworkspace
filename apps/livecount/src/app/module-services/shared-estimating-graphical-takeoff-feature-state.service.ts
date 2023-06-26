@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -76,7 +76,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   featureOverlaySettings$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
-  isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
   isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)

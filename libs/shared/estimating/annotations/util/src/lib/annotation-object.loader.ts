@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
+import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from './annotation.serializer';
 import { StateService } from './application-services/state-service';
 import { AnnotationObjectStyler } from './canvas/annotation.object.styler';
@@ -42,7 +42,7 @@ export class AnnotationObjectLoader {
       options.canvas?.clear();
     }
 
-    const deserialized: Annotation[] = [];
+    const deserialized: UngroupedAnnotation[] = [];
     serializedAnnotations.forEach((serializedAnnotation) => {
       try {
         deserialized.push(...this.annotationSerializer.ungroup(serializedAnnotation));

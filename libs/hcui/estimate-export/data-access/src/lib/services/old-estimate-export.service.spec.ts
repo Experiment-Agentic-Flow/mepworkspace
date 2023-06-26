@@ -19,7 +19,7 @@ import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
-import { BomSheetTemplate, DrawingsSheetTemplate } from '../models/estimate-export-sheet.model';
+import { BomSheetTemplateOld, DrawingsSheetTemplate } from '../models/estimate-export-sheet.model';
 import { Bom } from '../models/bom.model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { OldEstimateExportService } from './old-estimate-export.service';
@@ -352,7 +352,7 @@ describe('OldEstimateExportService', () => {
 
     it('should update BOM worksheet with BOM information', () => {
       const estimate = <any>{ region: 'US', id: '1' };
-      const bomData: BomSheetTemplate = {
+      const bomData: BomSheetTemplateOld = {
         itemType: {
           values: ['test', 'itemTypeTestValue'],
           translatedHeader: 'Item type',

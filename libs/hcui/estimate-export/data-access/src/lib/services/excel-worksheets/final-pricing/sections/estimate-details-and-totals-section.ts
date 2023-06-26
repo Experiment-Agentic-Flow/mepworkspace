@@ -22,9 +22,9 @@ export class EstimateDetailsAndTotalsSection {
       finalPricingState.rentalEquipmentPricing.total +
       finalPricingState.generalExpensePricing.total +
       finalPricingState.subContractorsPricing.total;
-    const totalLabourHours =
-      closeoutState.labor.totalHours +
-      closeoutState.breakdown.totalLaborHours -
+    const totalDirectLaborHours =
+      closeoutState.labor.directLaborTotalHours + 
+      closeoutState.breakdown.totalLaborHours - 
       closeoutState.breakdown.unfactoredLaborHours;
     const language = this.translocoService.getActiveLang(); 
     const data: FinalPricingSheetTemplate = {
@@ -73,7 +73,7 @@ export class EstimateDetailsAndTotalsSection {
         ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       totalLabourHours: {
-        cellValue: this.translocoLocaleService.localizeNumber(totalLabourHours, 'decimal', undefined, {
+        cellValue: this.translocoLocaleService.localizeNumber(totalDirectLaborHours, 'decimal', undefined, {
           minimumFractionDigits: 3,
           maximumFractionDigits: 3,
         }),

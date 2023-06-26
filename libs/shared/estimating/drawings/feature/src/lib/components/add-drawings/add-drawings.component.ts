@@ -21,6 +21,14 @@ export class AddDrawingsComponent implements OnDestroy {
   selectedFileIds$ = new BehaviorSubject<string[]>([]);
   activeFolderId$ = new BehaviorSubject<string>('');
   FILE_TYPE = FILE_TYPE;
+  isDropZoneActive = false;
+  selectedProject = null;
+  uploadInProgress = false;
+  uploadMoreEnabled = false;
+  filesToUpload: {
+    name: string;
+    uploadInProgress: boolean;
+  }[] = [];
 
   drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -28,6 +36,7 @@ export class AddDrawingsComponent implements OnDestroy {
   ]).pipe(
     map(([filesAndFolders, selectedProject]) => {
       const drawingsFilesOrFolders: DrawingFileOrFolder[] = filesAndFolders.map((fileOrFolder) => {
+        this.selectedProject = selectedProject;
         return {
           id: fileOrFolder.id,
           name: fileOrFolder.nm,
@@ -38,7 +47,14 @@ export class AddDrawingsComponent implements OnDestroy {
         };
       });
 
-      return this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
+      const filteredFoldersWithoutDrawings = this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
+
+      return filteredFoldersWithoutDrawings.sort((a, b) => {
+        return a.name.localeCompare(b.name, undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
+      });
     })
   );
 
@@ -131,6 +147,9 @@ export class AddDrawingsComponent implements OnDestroy {
   }
 
   onFolderSelectionChanged(folder: DrawingFileOrFolder) {
+    // When the folder selection is changed the active files should be the ones of the selection changed folder
+    this.activateFolder(folder.id);
+
     this.drawingsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
       const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
       filesOrFolders.forEach((fileOrFolder) => {
@@ -206,7 +225,7 @@ export class AddDrawingsComponent implements OnDestroy {
       )
       .subscribe((selectedFiles) => {
         const downloadAllFilesPromises = selectedFiles.map((file) => {
-          const downloadFilePromise = this.drawingsService.downloadTrimbleConnectFile(file.id).then((blob) => {
+          const downloadFilePromise = this.drawingsService.downloadConnectFile(file.id).then((blob) => {
             return { blob, fileName: file.name };
           });
           return downloadFilePromise;
@@ -222,5 +241,46 @@ export class AddDrawingsComponent implements OnDestroy {
             console.log(error);
           });
       });
+  }
+
+  onDropZoneEnter(e) {
+    if (e.dropZoneElement.id === 'dropzone-external') {
+      this.isDropZoneActive = true;
+    }
+  }
+
+  onDropZoneLeave(e) {
+    if (e.dropZoneElement.id === 'dropzone-external') {
+      this.isDropZoneActive = false;
+    }
+  }
+
+  uploadDrawings = async (file: File) => {
+    this.isDropZoneActive = false;
+    this.uploadInProgress = true;
+
+    const fileToUpload = { name: file.name, uploadInProgress: true };
+    this.filesToUpload.push(fileToUpload);
+
+    try {
+      // TODO: separate ticket: think about notifying user if upload to TC fails
+      await this.drawingsService.uploadFileToConnect(file, this.selectedProject.rootId);
+      await this.drawingsFacade.uploadDrawings(
+        [{ blob: file, fileName: file.name /* TODO: pass file id from Connect*/ }],
+        this.selectedEstimateId
+      );
+
+      this.uploadMoreEnabled = true;
+
+      fileToUpload.uploadInProgress = false;
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  addMoreDrawings() {
+    this.uploadInProgress = false;
+    this.uploadMoreEnabled = false;
+    this.filesToUpload = [];
   }
 }

@@ -543,7 +543,7 @@
       "createAssemblyButtonText": "nl - Create Assembly",
       "toggleCards": "nl - Toggle Cards",
       "item": "nl - Item",
-      "chooseItemButton": "nl - Choose...",      
+      "chooseItemButton": "nl - Choose...",
       "lookup": "nl - Lookup",
       "pickList": "nl - Pick List",
       "typeColumnLabel": "nl - Type",
@@ -1895,7 +1895,7 @@
     "signOut": "nl - Sign Out",
     "signOutConfirm": "nl - Are you sure you want to sign out?",
     "signOutCancel": "nl - Cancel",
-    "manageMyTrimbleAccount": "nl - Manage MyTrimble Account",
+    "manageAccount": "nl - Manage Account",
     "tooltip": {
       "mainMenu": "nl - Main menu",
       "home": "nl - Home",

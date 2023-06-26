@@ -37,6 +37,16 @@ export class QuickConnectorShellComponent implements OnInit {
     }
   }
 
+  @HostListener('document:keydown.enter') onEnterKeydownHandler() {
+    if(!!this.selectedSolution)
+    {
+      this.pressConnect();
+      if (window[this.boundObjectName] !== undefined && window[this.boundObjectName][this.boundMethodNamePrimaryButton] !== undefined) {
+        window[this.boundObjectName][this.boundMethodNamePrimaryButton](this.parsedValue);
+      }
+    }
+  }
+
   enablePrimaryButton = true;
   selectedSolution: NodeSolution;
   boundObjectName: string;

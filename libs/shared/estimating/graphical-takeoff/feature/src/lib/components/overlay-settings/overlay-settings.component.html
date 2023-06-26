@@ -38,9 +38,9 @@
           [disabled]="entry.isDisabled"
           [cpPosition]="'bottom-left'"
           [cpPresetColors]="presetColors"
-          [colorPicker]="entry.color"
-          [value]="entry.color"
-          [style.background]="entry.color"
+          [colorPicker]="entry.isDisabled ? disabledColor : entry.color"
+          [value]="entry.isDisabled ? disabledColor : entry.color"
+          [style.background]="entry.isDisabled ? disabledColor : entry.color"
           (colorPickerChange)="onColorPickerChanged($event, ix)"
         />
       </div>

@@ -18,11 +18,11 @@ namespace analyticsPortal_e2e.Pages
     #region By Locators
 
     private By _byDivAllTilesContainer = By.CssSelector("div.cards-container");
-    private By _byContactInformationCardTitle = By.Id("help-title-contact");
-    private By _byContactInformationButton = By.Id("help-button-contact");
+    private By _byContactInformationCardTitle = By.Id("helpTitleContact");
+    private By _byContactInformationButton = By.Id("helpButtonContact");
     private By _byContactInfoCloseModalX = By.CssSelector("button.close > span");
-    private By _byAllTilesTitles = By.CssSelector("h3[id^=\"help-\"]");
-    private By _byAllTilesTextDescriptions = By.CssSelector("p[id^=\"help-\"]");
+    private By _byAllTilesTitles = By.CssSelector("h3[id^=\"helpTitle\"]");
+    private By _byAllTilesTextDescriptions = By.CssSelector("p[id^=\"helpPara\"]");
     private By _byContactInfoLinks = By.CssSelector("li > a[title= 'Opens in a new window']");
     private By _byContactInfoModal = By.CssSelector("div > app-contact-information");
     private By _byContactInfoModalTitle = By.CssSelector("h5#contactinformation-title");
@@ -30,14 +30,11 @@ namespace analyticsPortal_e2e.Pages
     private By _byContactInfoModalFacebook = By.CssSelector("a[href= 'https://www.facebook.com/TrimbleMEP/']");
     private By _byContactInfoModalYoutube = By.CssSelector("a[href= 'https://www.youtube.com/c/TrimbleMEP']");
     private By _byContactInfoModalLinkedin = By.CssSelector("a[href= 'https://www.linkedin.com/showcase/trimble-mep']");
-    private By _byManufUserGuideButton = By.Id("help-button-manufguide");
-    private By _byContractorOverviewButton = By.Id("help-button-contractorguide");
-    private By _byAnalyticsScoreOverviewButton = By.Id("help-button-score");
-
-    private By _byLicensingCardTitle = By.XPath("//h3[text()='Licensing']");   // delete?
-    private By _byLicensingButton = By.XPath("//a[text()='Go to Portal']");    // delete?
-    private By _byLicensingPortalButton = By.Id("help-button-licensing");
-    private By _byTOSButton = By.Id("help-button-tos");
+    private By _byManufUserGuideButton = By.Id("helpButtonManufguide");
+    private By _byContractorOverviewButton = By.Id("helpButtonContractorguide");
+    private By _byAnalyticsScoreOverviewButton = By.Id("helpButtonScore");
+    private By _byLicensingPortalButton = By.Id("helpButtonLicensing");
+    private By _byTOSButton = By.Id("helpButtonTos");
     private By _byTOSmodalCloseButton = By.CssSelector("div.tos > div > button.close");
     private By _byTosModalTitle = By.Id("terms-title");
     private By _byTosModalBody = By.CssSelector("div.modal-body");
@@ -47,8 +44,8 @@ namespace analyticsPortal_e2e.Pages
 
     #endregion
 
-    private IReadOnlyCollection<IWebElement> _allHelpPageTitles => WebDriver.FindElements(By.CssSelector("h3[id ^= 'help-']"));
-    private IReadOnlyCollection<IWebElement> _allHelpTextDescriptions => WebDriver.FindElements(By.CssSelector("p[id ^= 'help-']"));
+    private IReadOnlyCollection<IWebElement> _allHelpPageTitles => WebDriver.FindElements(By.CssSelector("h3[id ^= 'helpTitle']"));
+    private IReadOnlyCollection<IWebElement> _allHelpTextDescriptions => WebDriver.FindElements(By.CssSelector("p[id ^= 'helpPara']"));
     private IReadOnlyCollection<IWebElement> _allContactInfoLinks => WebDriver.FindElements(_byContactInfoLinks);
 
     #region Methods

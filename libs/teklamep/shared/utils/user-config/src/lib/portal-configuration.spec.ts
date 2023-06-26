@@ -11,7 +11,7 @@ describe('PortalConfigurationManager', () => {
   });
 
   it('Get config should get the correct properties', () => {
-    window['inputDataBoundObject'] = {};
+    window['dataBoundObject'] = {};
     const spy = spyOn(portalConfigurationManager as any, 'getProperty');
 
     spy.withArgs('accessToken', DataTransformationType.Default).and.returnValue('acTest');
@@ -27,7 +27,7 @@ describe('PortalConfigurationManager', () => {
     expect(result.accessToken).toEqual('acTest');
     expect(result.consent).toEqual('consentTest');
     expect(result.featureFlags).toEqual({ ff: true });
-    window['inputDataBoundObject'] = undefined;
+    window['dataBoundObject'] = undefined;
   });
 
   it('Get config should log error when no data input is given', () => {
@@ -45,34 +45,34 @@ describe('PortalConfigurationManager', () => {
       featureFlags: DataTransformationType.JsonParse,
     });
 
-    expect(spy).toHaveBeenCalledOnceWith('Input BoundObject not Found');
+    expect(spy).toHaveBeenCalledOnceWith('dataBoundObject not Found');
   });
 
   it('Get Property should log error when the get host property thorws exception', () => {
     const spy = spyOn(console, 'log');
 
-    window['inputDataBoundObject'] = {
+    window['dataBoundObject'] = {
       getHostProperty: (arg: string) => {
         return arg;
       },
     };
-    spyOn(window['inputDataBoundObject'], 'getHostProperty').and.throwError('err');
+    spyOn(window['dataBoundObject'], 'getHostProperty').and.throwError('err');
     (portalConfigurationManager as any).getProperty('test', DataTransformationType.Default);
 
     expect(spy).toHaveBeenCalledOnceWith("Key test couldn't be set");
-    window['inputDataBoundObject'] = undefined;
+    window['dataBoundObject'] = undefined;
   });
 
   it('Get Property should deserialzie the string returned from the getHostProperty method', () => {
-    window['inputDataBoundObject'] = {
+    window['dataBoundObject'] = {
       getHostProperty: (arg: string) => {
         return arg;
       },
     };
-    spyOn(window['inputDataBoundObject'], 'getHostProperty').and.returnValue('{"test":"value"}');
+    spyOn(window['dataBoundObject'], 'getHostProperty').and.returnValue('{"test":"value"}');
     var result = (portalConfigurationManager as any).getProperty('test', DataTransformationType.JsonParse);
 
     expect(result.test).toEqual('value');
-    window['inputDataBoundObject'] = undefined;
+    window['dataBoundObject'] = undefined;
   });
 });

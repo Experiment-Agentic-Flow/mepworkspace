@@ -12,11 +12,11 @@ import { Injectable } from '@angular/core';
 export class BomWorksheet {
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
-  export(workbook: Workbook, bomList: Bom[], estimate: Estimate): Worksheet {
+  export(workbook: Workbook, bomList: Bom[], closeoutState: CloseoutState, estimate: Estimate): Worksheet {
     const worksheet: Worksheet = workbook.getWorksheet('BOM');
 
     //get BOM information for estimate export
-    const bomData = this.getBomData(bomList, estimate);
+    const bomData = this.getBomData(bomList, closeoutState, estimate);
 
     const columnsToDelete = [];
     let columnWidth = 10;
@@ -34,17 +34,21 @@ export class BomWorksheet {
     });
     worksheet.getColumn('A').width = columnWidth + additionalWidth;
 
+    const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
+    worksheet.getColumn('B').values = sizeValues;
+    worksheet.getColumn('B').width = bomData.size.translatedHeader.length + additionalWidth;
+
     const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
-    worksheet.getColumn('B').values = quantityValues;
-    worksheet.getColumn('B').width = bomData.quantity.translatedHeader.length + additionalWidth;
+    worksheet.getColumn('C').values = quantityValues;
+    worksheet.getColumn('C').width = bomData.quantity.translatedHeader.length + additionalWidth;
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
-    const totalPriceColumnIndex = 'C';
+    const totalPriceColumnIndex = 'D';
     worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
     worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length + additionalWidth;
 
-    const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalLabor.values];
-    const totalLaborColumnIndex = 'D';
+    const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalFactoredLabor.values];
+    const totalLaborColumnIndex = 'E';
     worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
     worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length + additionalWidth;
 
@@ -56,7 +60,11 @@ export class BomWorksheet {
     return worksheet;
   }
 
-  getBomData(bomList: Bom[], estimate: Estimate) {
+  getBomData(bomList: Bom[], closeoutState: CloseoutState, estimate: Estimate) {
+    let globalLaborFactor = closeoutState.breakdown.globalFactors.length > 0 && 
+                            closeoutState.breakdown.globalFactors[0].globalFactor ? 
+                            closeoutState.breakdown.globalFactors[0].globalFactor : 1;
+
     const data: BomSheetTemplate = {
       itemType: {
         values: bomList.map((bomElement) => bomElement.itemType),
@@ -161,11 +169,21 @@ export class BomWorksheet {
             maximumFractionDigits: 3,
           })
         ),
-
         translatedHeader:
           this.translocoService.translate('estimateExport.bom.totalLabor') +
           ` (${this.translocoService.translate('estimateExport.bom.hrs')})`,
       },
+      totalFactoredLabor: {
+        values: bomList.map((bomElement) =>
+          this.translocoLocaleService.localizeNumber(bomElement.totalLabor * globalLaborFactor, 'decimal', undefined, {
+            minimumFractionDigits: 3,
+            maximumFractionDigits: 3,
+          })
+        ),
+        translatedHeader:
+          this.translocoService.translate('estimateExport.bom.totalLabor') +
+          ` (${this.translocoService.translate('estimateExport.bom.hrs')})`,
+      }
     };
     return data;
   }

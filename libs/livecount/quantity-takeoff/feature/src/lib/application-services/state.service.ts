@@ -1,0 +1,13 @@
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Observable } from 'rxjs';
+
+export abstract class StateService {
+    abstract currentAnnotation$: Observable<AnnotationGroup>;
+    abstract currentAnnotationQuantities$;
+    abstract selectedEstimateId$: Observable<string>;
+    abstract activeDrawingId$: Observable<string>;
+    
+    abstract createAnnotationGroup(payload: any);
+    abstract resetCurrentTakeoff();
+    abstract loadAnnotationsForDrawing(drawingId: string);
+}

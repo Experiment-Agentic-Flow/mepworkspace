@@ -6,6 +6,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AutoRenameDrawingsSelectionComponent } from './components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
 
 @NgModule({
   imports: [
@@ -15,8 +16,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     TranslocoModule,
     TranslocoLocaleModule.forRoot()
   ],
-  declarations: [DrawingAutoRenameSidePanelComponent, AutoRenameSelectionPreviewComponent],
-  exports: [DrawingAutoRenameSidePanelComponent, AutoRenameSelectionPreviewComponent],
+  declarations: [DrawingAutoRenameSidePanelComponent, AutoRenameSelectionPreviewComponent,AutoRenameDrawingsSelectionComponent],
+  exports: [DrawingAutoRenameSidePanelComponent, AutoRenameSelectionPreviewComponent, AutoRenameDrawingsSelectionComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

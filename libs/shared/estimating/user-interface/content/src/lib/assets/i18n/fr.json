@@ -10,6 +10,19 @@
   },
   "itemSize": {
     "size": "Dimensions",
-    "placeHolder": "Sélectionner la taille"
+    "placeHolder": "Sélectionner la taille",
+    "sizePlaceholder": "Saisir la taille",
+    "sizeOneLabel" :"Première dimension",
+    "sizeTwoLabel": "Deuxième dimenstion",
+    "sizeThreeLabel": "Troisième dimension",
+    "sizeInvalidFormatError": "Format non valide, valeurs de taille précédentes requises"
+  },
+  "itemType": {
+    "itemType": "Type d'article",
+    "placeholder": "Saisir le type d'article"
+  },
+  "itemManufacturer": {
+    "itemManufacturer": "Fabricant",
+    "placeholder": "Saisir le fabricant"
   }
 }
