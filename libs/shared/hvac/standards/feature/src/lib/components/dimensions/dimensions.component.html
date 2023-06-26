@@ -1,7 +1,7 @@
 <div
   class="dimensions"
   *transloco="let t; read: 'hvacStandards'"
-  [mepSpinner]="isSpinnerVisible$ | async"
+  [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
   mepSpinnerSize="medium"
 >
   <div [id]="shape.toLowerCase() + 'DimensionsDescription'" class="dimensions-description">
@@ -26,6 +26,5 @@
     #dimensionPanel
     [shape]="shape"
     (openPanelEvent)="onPanelOpened()"
-    (closePanelEvent)="onPanelClosed()"
-    (createDimensionEvent)="onDimensionCreated()"></mep-hvac-dimension-panel>
+    (closePanelEvent)="onPanelClosed()"></mep-hvac-dimension-panel>
 </div>

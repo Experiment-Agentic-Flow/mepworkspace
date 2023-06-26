@@ -122,7 +122,6 @@ export class TakeoffOrchestratorEffects {
           .on<{ errorMessage?: string }>('LinkLineItemAnnotationError')
           .pipe(
             map( (linkErrorInformation) => {
-              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.failedLink'));
               return TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: linkErrorInformation });
             })
           );
@@ -275,6 +274,17 @@ export class TakeoffOrchestratorEffects {
         )
       )
     )
+  );
+
+  linkLineItemAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.linkLineItemAnnotationFailed),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.failedLink'));
+        })
+      ),
+    { dispatch: false }
   );
 
   hubDisconnected$ = createEffect(() =>
