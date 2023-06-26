@@ -41,7 +41,7 @@ import {
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE,
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('TakeoffEffects', () => {
   let actions$: Observable<any>;

@@ -30,8 +30,8 @@ describe('TakeoffReducer', () => {
   });
 
   describe('commitQuantityTakeoff', () => {
-    it('should commit the quantity takeoff', () => {
-      const result = quantityTakeoffIdReducer(state.id, QuantityTakeoffAction.commitQuantityTakeoff());
+    it('should activate the quantity takeoff panel', () => {
+      const result = quantityTakeoffIdReducer(state.id, QuantityTakeoffAction.activateQuantityTakeoffPanel());
 
       expect(result.value).toBeDefined();
     });

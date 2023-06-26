@@ -1,23 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
-import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCallback,
-  CanvasCommand,
-  CANVAS_CALLBACK_NAME,
-  COMMAND,
-  LinkType,
-  MultiPageRunInfo,
-  TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  SaveWorkspaceCallbackData,
-} from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, CanvasCommandBuilder } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
@@ -29,17 +14,17 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
-  defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
   RenameMenuOptions,
   UngroupedAnnotation,
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
@@ -54,22 +39,36 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
-  getDefaultScale,
   NOT_SET_SCALE_ID,
   Scale,
   ScaleType,
+  getDefaultScale,
 } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  SaveWorkspaceCallbackData,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CANVAS_CALLBACK_NAME,
+  COMMAND,
+  CanvasCallback,
+  CanvasCommand,
+  LinkType,
+  MultiPageRunInfo,
+  TOOL_CATEGORY,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
@@ -602,6 +601,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingId, annotationGroups]) => {
+        this.activeDrawingSearches = activeDrawingSearches;
+
         const isActiveDrawingLoaded = this.activeDrawing && this.activeDrawing.id === loadedDrawingId;
 
         if (isActiveDrawingLoaded) {
@@ -615,7 +616,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
               this.updateCounted(allCountableAnnotations);
             }
           } else {
-            this.activeDrawingSearches = activeDrawingSearches;
             this.updateCounted(allCountableAnnotations);
           }
           this.allCountableAnnotations = allCountableAnnotations;
@@ -673,13 +673,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.selectedEstimateName = selectedEstimate.name;
     });
 
-    combineLatest([this.stateService.selectedEstimateId$, this.stylesFacade.jobStyles$])
+    combineLatest([this.stateService.selectedEstimate$, this.stylesFacade.jobStyles$])
       .pipe(
         take(1),
         filter(([, jobStyles]) => jobStyles.length === 0)
       )
-      .subscribe(([estimateId]) => {
-        this.stylesFacade.loadJobStyles(estimateId);
+      .subscribe(([selectedEstimate]) => {
+        this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
       });
 
     this.stateService.autoRenameDrawingEnabled$
@@ -850,7 +850,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
   get showRenameMenu() {
-    const result = 
+    const result =
       this.isRenameDrawingActive &&
       this.isAutoRenameDrawingEnabled &&
       !this.showManualRenameDrawing &&

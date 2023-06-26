@@ -280,7 +280,7 @@ export class HvacShopDataService {
     this.debugLogger('editDimension start', arguments);
     //return this.httpClient.put<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`, request);
 
-    const dimension = this.dimensions.find(standard => standard.dimensionId === dimensionId);
+    const dimension = this.dimensions.find(dimension => dimension.dimensionId === dimensionId);
     dimension.dimension = request.dimension;
     dimension.gauge = request.gauge;
 

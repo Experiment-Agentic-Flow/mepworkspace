@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, AnnotationsService, CanvasCommandBuilder } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService } from '@ngneat/transloco';

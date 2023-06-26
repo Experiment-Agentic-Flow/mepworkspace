@@ -1,0 +1,5 @@
+.custom-tooltip {
+    font-size: 12px;
+    max-width: 550px !important;
+    white-space: pre-line; // This is needed in order to allow new lines in the tool tip.
+}
