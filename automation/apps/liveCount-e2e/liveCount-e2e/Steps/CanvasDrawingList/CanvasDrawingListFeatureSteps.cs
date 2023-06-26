@@ -1,10 +1,9 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.Canvas;
+using liveCount_e2e.TestData.Circle;
 using liveCount_e2e.TestData.DrawingStatus;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
-using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -17,41 +16,53 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
   [Binding]
   public class CanvasDrawingListFeatureSteps
   {
-    // Common Test Data
+   #region Test Data
+
     DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
     DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
     DrawingStatus drawingStatus = JsonConvert.DeserializeObject<List<DrawingStatus>>(File.ReadAllText(@"TestData/DrawingStatus/DrawingStatus.json"))[0];
+    #endregion
 
-    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    #region Global / Private Variables
+
+    public ScaleChangeCircleData global;
+    private static List<ScaleChangeCircleData> _circleScaleChangeDataAll;
+    private static ScaleChangeCircleData _imperialScaleChange;
+    private static ScaleChangeCircleData _metricScaleChange;
+
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DrawingsHelper _drawingsHelper;
-    private DrawingRenameHelper _drawingRenameHelper;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
+    
+    #endregion
+
+    #region Constructor
 
     public CanvasDrawingListFeatureSteps
      (
-     CanvasDrawingDropdownPage canvasDrawingDropdownPage,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasScaleDropdownPage canvasScaleDropdownPage,
      CanvasSetupHelper canvasSetupHelper,
      DrawingsHelper drawingsHelper,
-     DrawingRenameHelper drawingRenameHelper,
-     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      WaitHelper waitHelper
      )
     {
-      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasScaleDropdownPage = canvasScaleDropdownPage;
       _canvasSetupHelper = canvasSetupHelper;
       _drawingsHelper = drawingsHelper;
-      _drawingRenameHelper = drawingRenameHelper;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
+      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<ScaleChangeCircleData>>(File.ReadAllText(@"TestData/Circle/ScaleChangeCircleData.json"));
+      _imperialScaleChange = _circleScaleChangeDataAll[0];
+      _metricScaleChange = _circleScaleChangeDataAll[2];
     }
+
+    #endregion
 
     [When(@"the estimator expands the canvas left hand panel drawing list")]
     public void WhenTheEstimatorExpandsTheCanvasLeftHandPanelDrawingList()
@@ -86,16 +97,27 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
       {
         case "Imperial (feet, inches)":
           _canvasScaleDropdownPage.ClickSpecificScaleInCanvasDropdown(imperialScales.threeSixteenthToOne);
+          global = _imperialScaleChange;
           break;
         case "Metric (centimeters, meters)":
           _canvasScaleDropdownPage.ClickSpecificScaleInCanvasDropdown(metricScales.oneTo1000);
-          break;
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          global = _metricScaleChange;
           break;
       }
       _waitHelper.PowerNap("medium");
-      
+    }
+
+    [Then(@"the estimator validates the circle updated quantities via scale change")]
+    public void ThenTheEstimatorValidatesTheCircleUpdatedQuantitiesViaScaleChange()
+    {
+      CircleChangeScaleAssertHelper();
+    }
+
+    //private void CircleChangeScaleAssertHelper(ScaleChangeCircleData scaleChangeData)
+     public void CircleChangeScaleAssertHelper()
+    { 
+      Assert.Equal(global.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(global.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
 
     [Then(@"the estimator validates the updated drawing scale on canvas drawing list for '([^']*)'")]
