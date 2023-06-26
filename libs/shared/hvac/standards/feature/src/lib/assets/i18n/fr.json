@@ -149,6 +149,16 @@
   },
   "projects": {
     "title": "Project Standards",
-    "link": "Manage Project Standards"
+    "link": "Manage Project Standards",
+    "internalProjectId": {
+      "label": "Internal Project ID",
+      "placeholder": "Enter internal project ID"
+    },
+    "tooltips": {
+      "editProject": "Edit Project",
+      "editProjectDisabled": "To edit a project, select a project",
+      "selectProject": "Select Project",
+      "selectProjectDisabled": "To select a project, select a row"
+    }
   }
 }

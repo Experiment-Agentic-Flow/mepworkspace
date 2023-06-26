@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 
@@ -67,14 +68,18 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
-import { SharedHvacStandardsFeatureModule } from '@hcworkspace/shared/hvac/standards/feature';
+import {
+  AdditionalProjectFieldsService,
+  SharedHvacStandardsFeatureModule
+} from '@hcworkspace/shared/hvac/standards/feature';
 import { SharedHvacStandardsDataAccessModule } from '@hcworkspace/shared/hvac/standards/data-access';
 import {
   StateService as SharedHvacStandardsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/standards/feature';
-import { 
+import {
   SharedPlatformProjectsFeatureModule,
-  StateService as SharedProjectsStateServiceInterfact } from '@hcworkspace/shared/platform/projects/feature'
+  StateService as SharedProjectsStateServiceInterface
+} from '@hcworkspace/shared/platform/projects/feature'
 import { ProjectsStateService } from './module-services/project-state.service'
 import {
   StateService as SharedHvacSettingsFeatureStateServiceInterface,
@@ -90,7 +95,8 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
 import { ProjectsConfig, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { projectsConfig } from './module-configs/projects.config';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
-
+import { SharedProjectsDesktopUiProjectsDataAccessModule } from '@hcworkspace/spdui/projects/data-access';
+import { ManageProjectService as ManageProjectServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 
 
 
@@ -126,8 +132,9 @@ import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/
     },
     { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
-    { provide: SharedProjectsStateServiceInterfact, useExisting: ProjectsStateService },
+    { provide: SharedProjectsStateServiceInterface, useExisting: ProjectsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: ManageProjectServiceInterface, useExisting: AdditionalProjectFieldsService },
   ],
   imports: [
     BrowserModule,
@@ -169,9 +176,10 @@ import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedLegacyUtilsCommonModule,
     SharedPlatformProjectsModelModule,
-    SharedPlatformProjectsFeatureModule
+    SharedPlatformProjectsFeatureModule,
+    SharedProjectsDesktopUiProjectsDataAccessModule,
   ],
 
   bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule { }

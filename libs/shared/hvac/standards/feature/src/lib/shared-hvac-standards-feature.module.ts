@@ -37,9 +37,12 @@ import { DimensionPanelComponent } from './components/dimensions/dimension-panel
 import { ProjectsComponent } from './components/projects/projects.component';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { AdditionalProjectFieldsComponent } from './components/projects/additional-project-fields/additional-project-fields.component';
 
 @NgModule({
   imports: [
+    BrowserAnimationsModule,
     CommonModule,
     AngularSplitModule,
     AngularSvgIconModule.forRoot(),
@@ -84,6 +87,7 @@ import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/plat
     DimensionsComponent,
     DimensionPanelComponent,
     CreatePopoverMenuComponent,
+    AdditionalProjectFieldsComponent,
   ],
   providers: [
     DatePipe,

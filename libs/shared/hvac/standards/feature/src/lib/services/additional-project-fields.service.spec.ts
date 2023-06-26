@@ -2,9 +2,9 @@ import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
-import { ManageProcurementProjectService } from './manage-procurement-project.service';
+import { AdditionalProjectFieldsService } from './manage-procurement-project.service';
 
-describe('ManageProcurementProjectService', () => {
+describe('AdditionalProjectFieldsService', () => {
   beforeEach(() => {
     const formBuilderStub: FormBuilder = new FormBuilder();
 
@@ -16,12 +16,12 @@ describe('ManageProcurementProjectService', () => {
   });
 
   it('should be created', () => {
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
     expect(service).toBeTruthy();
   });
 
   it('should create the project form', () => {
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
 
     service.createProjectForm();
 
@@ -40,7 +40,7 @@ describe('ManageProcurementProjectService', () => {
   });
 
   it('should get an undefined value if the projectForm was not created', () => {
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
 
     service.getProjectForm();
 
@@ -48,7 +48,7 @@ describe('ManageProcurementProjectService', () => {
   });
 
   it('should get the projectForm if it was already created with default values', () => {
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
 
     service.createProjectForm();
     const expected = service.getProjectForm();
@@ -75,7 +75,7 @@ describe('ManageProcurementProjectService', () => {
       },
     } as any;
 
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
 
     const project = service.getProjectFromForm('licenseId', {
       reset: () => {},
@@ -117,7 +117,7 @@ describe('ManageProcurementProjectService', () => {
       },
     } as any;
 
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
 
     const project = service.getProjectFromForm('licenseId', {
       reset: () => {},
@@ -159,7 +159,7 @@ describe('ManageProcurementProjectService', () => {
       },
     } as any;
 
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
 
     const project = service.getProjectFromForm('licenseId', {
       reset: () => {},
@@ -201,7 +201,7 @@ describe('ManageProcurementProjectService', () => {
       },
     } as any;
 
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
 
     const project = service.getProjectFromForm('licenseId', {
       reset: () => {},
@@ -236,7 +236,7 @@ describe('ManageProcurementProjectService', () => {
       },
     } as any;
 
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
 
     const project = service.getProjectFromForm('licenseId', {
       reset: () => {},
@@ -270,7 +270,7 @@ describe('ManageProcurementProjectService', () => {
       },
     };
 
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
     service.createProjectForm();
 
     service.patchFormValue(service.projectForm, procurementProject as any, []);
@@ -281,16 +281,16 @@ describe('ManageProcurementProjectService', () => {
     expect(service.projectForm.get('startDate').value).toEqual('1/02/2021');
     expect(service.projectForm.get('endDate').value).toEqual('12/02/2021');
     expect(service.projectForm.get('projectUsers').value).toEqual([]);
-    expect(service.projectForm.get('projectAddress').value).toEqual('test');
-    expect(service.projectForm.get('estimator').value).toEqual('estimator');
-    expect(service.projectForm.get('projectManager').value).toEqual('projectManager');
-    expect(service.projectForm.get('internalProjectId').value).toEqual('internalProjectId');
-    expect(service.projectForm.get('accountProjectId').value).toEqual('accountProjectId');
-    expect(service.projectForm.get('erpJobCode').value).toEqual('erpJobCode');
+    expect(service.projectForm.get('projectAddress').value).toEqual(null);
+    expect(service.projectForm.get('estimator').value).toEqual(null);
+    expect(service.projectForm.get('projectManager').value).toEqual(null);
+    expect(service.projectForm.get('internalProjectId').value).toEqual(null);
+    expect(service.projectForm.get('accountProjectId').value).toEqual(null);
+    expect(service.projectForm.get('erpJobCode').value).toEqual(null);
   });
 
   it('should patch the form values when project data is undefined', () => {
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
     service.createProjectForm();
 
     service.patchFormValue(service.projectForm, undefined, []);
@@ -319,7 +319,7 @@ describe('ManageProcurementProjectService', () => {
       procurement: null,
     };
 
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
     service.createProjectForm();
 
     service.patchFormValue(service.projectForm, procurementProject as any, []);
@@ -354,7 +354,7 @@ describe('ManageProcurementProjectService', () => {
       },
     };
 
-    const service = TestBed.inject(ManageProcurementProjectService);
+    const service = TestBed.inject(AdditionalProjectFieldsService);
     service.createProjectForm();
 
     service.patchFormValue(service.projectForm, procurementProject as any, []);
@@ -380,7 +380,7 @@ describe('ManageProcurementProjectService', () => {
       { control: { value: '' }, expected: { whitespace: true } },
     ].forEach(({ control, expected }) => {
       it(`should return an error when control value is falsy or whitespace`, () => {
-        const service = TestBed.inject(ManageProcurementProjectService);
+        const service = TestBed.inject(AdditionalProjectFieldsService);
         const mockControl = control as any;
         const result = service.whitespaceValidator(mockControl);
         expect(result).toEqual(expected);
@@ -392,7 +392,7 @@ describe('ManageProcurementProjectService', () => {
       { control: { value: '   asdf    qwerty    ' }, expected: null },
     ].forEach(({ control, expected }) => {
       it(`should return null when control value is valid`, () => {
-        const service = TestBed.inject(ManageProcurementProjectService);
+        const service = TestBed.inject(AdditionalProjectFieldsService);
         const mockControl = control as any;
         const result = service.whitespaceValidator(mockControl);
         expect(result).toBe(expected);

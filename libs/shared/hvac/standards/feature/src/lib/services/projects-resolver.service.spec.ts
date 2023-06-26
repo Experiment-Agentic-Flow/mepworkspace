@@ -1,16 +1,11 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
+import { SharedProjectsDesktopUiProjectsFacade as ProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
-
-import {
-  StateService as ProjecFeatureStateServiceInterface,
-  StateService,
-} from '../application-services/state.service';
+import { Subject } from 'rxjs';
 import { ProjectsResolverService } from './projects-resolver.service';
 
 describe('ProjectsResolverService', () => {
@@ -26,24 +21,16 @@ describe('ProjectsResolverService', () => {
     selectProject() {},
   };
 
-  const stateServiceStub = {
-    license$: of({ accountId: 'ACC_123456', sku: 'TEST-SKU' }),
-  };
-
   beforeEach(() => {
     actions$ = new Subject();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         ProjectsResolverService,
-        {
-          provide: ProjecFeatureStateServiceInterface,
-          useFactory: () => MockService(ProjecFeatureStateServiceInterface, stateServiceStub),
-        },
         { provide: Store, useFactory: () => storeStub },
         {
-          provide: SharedProjectsDesktopUiProjectsFacade,
-          useFactory: () => MockService(SharedProjectsDesktopUiProjectsFacade, projectsFacadeStub),
+          provide: ProjectsFacade,
+          useFactory: () => MockService(ProjectsFacade, projectsFacadeStub),
         },
         provideMockActions(() => actions$),
       ],
@@ -56,7 +43,7 @@ describe('ProjectsResolverService', () => {
   });
 
   it('should call loadCustomerProjects on the projects facade', () => {
-    const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+    const projectsFacade = TestBed.inject(ProjectsFacade);
     const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
 
     const emits = [];

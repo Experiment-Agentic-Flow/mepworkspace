@@ -4,6 +4,11 @@ $breadcrumb_container_height: 36px;
 
 .projects {
   background-color: white;
+  height: calc(100% - $breadcrumb_container_height);
+}
+
+.projects-csui-view-container {
+  height: 100%;
 }
 
 .breadcrumb-container {
