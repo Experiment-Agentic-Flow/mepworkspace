@@ -84,7 +84,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
     {
       _drawingsHelper.UploadAnyDrawing(canvasDrawings.singlePageDrawing, FileExtension.Png);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
+      _drawingsHelper.WaitForDrawingToBeUploaded(canvasDrawings.singlePageDrawing);
 
       switch (unitOfMeasure)
       {
