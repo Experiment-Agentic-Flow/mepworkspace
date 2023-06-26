@@ -12,7 +12,7 @@ namespace hcui_e2e.Pages.SearchAndReplace
 
     #region By elements
 
-    private By _byAllContentSourcesDisplayed = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byAllContentSourcesDisplayed = By.CssSelector(".ng-option-label");
     private By _byCatalogNumberHeader = By.CssSelector("#customItemTakeoffGrid [data-test-header='catalogNumber']");
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byContentSources = By.Id("content-sources");
