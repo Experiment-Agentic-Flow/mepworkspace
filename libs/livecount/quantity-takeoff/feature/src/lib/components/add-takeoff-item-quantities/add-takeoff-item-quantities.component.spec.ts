@@ -359,4 +359,12 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     expect(component.getAnnotationTypeByQuantity(ColumnNames.elementSurfaceArea)).toBe('area');
   });
+
+  it('should collapase the takeoff quantities accordion if it is expanded', () => {
+    createComponent();
+    component.takeoffQuantitiesExpanded = false;
+
+    component.expandOrCollapseTakeoffQuantities();
+    expect(component.takeoffQuantitiesExpanded).toBeTruthy();
+  });
 });
