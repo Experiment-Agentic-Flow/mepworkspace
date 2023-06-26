@@ -48,6 +48,7 @@ apps/sxui/                           @@Blaze
 apps/systemmanager/			         @@TeklaMEP
 apps/systemmanager-e2e/		         @@TeklaMEP
 apps/fmsconnect/                     @@A-Team
+apps/viconext/                       @@BlackPanthers
 
 automation/                          @@EstimationQAGroup
 
