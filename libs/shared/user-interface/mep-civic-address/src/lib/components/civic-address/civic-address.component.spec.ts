@@ -1,49 +1,63 @@
 import { Subscription, EMPTY, of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
-import { EventEmitter } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, EventEmitter, Input, Component } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
-import { CivicAddress, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CivicAddressComponent } from './civic-address.component';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CivicAddress', () => {
   let component: CivicAddressComponent;
   let fixture: ComponentFixture<CivicAddressComponent>
   let countriesMock = Countries;
+  let mockInvalidAddress, mockAddress: CivicAddress;
 
-  const mockInvalidAddress = {
-    address1: "",
-    address2: "address-2",
-    stateProvince: "state",
-    city: "",
-    postalCode: "postalCode",
-    country: ""
-  } as CivicAddress;
-
-  const mockAddress = {
-    address1: "address-1",
-    address2: "address-2",
-    stateProvince: "state",
-    city: "city",
-    postalCode: "postalCode",
-    country: "country"
-  } as CivicAddress;
-
-  const ordersFacadeStub = MockService(OrdersFacade, {
-    order$: EMPTY
-  });
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(waitForAsync(() => {
+    mockInvalidAddress = {
+      address1: "",
+      address2: "address-2",
+      stateProvince: "state",
+      city: "",
+      postalCode: "postalCode",
+      country: ""
+    } as CivicAddress;
+
+    mockAddress = {
+      address1: "address-1",
+      address2: "address-2",
+      stateProvince: "state",
+      city: "city",
+      postalCode: "postalCode",
+      country: "country"
+    } as CivicAddress;
+
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      order$: EMPTY
+    });
+
     TestBed.configureTestingModule({
-      declarations: [CivicAddressComponent],
+      declarations: [CivicAddressComponent, DxTemplateStubDirective],
       imports: [
         FormsModule,
-        ReactiveFormsModule
+        ReactiveFormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: {missingHandler: {logMissingKey: false }}}
       ]
     }).compileComponents();
 
@@ -142,6 +156,8 @@ describe('CivicAddress', () => {
     },
   ].forEach((data) =>
     it('orderDeliveryForm should be populated with correct data', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translationBaseSelector = "mepCivicAddress";
       const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
       component.civicAddress = mockAddress;
@@ -154,12 +170,18 @@ describe('CivicAddress', () => {
       component.stateProvinceControl.setValue(data.stateProvince);
       component.postalCodeControl.setValue(data.postalCode);
 
-      if(component.countryControl.value === "Canada") {
-        expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
-        expect(component.states.length).toEqual(ProvincesOfCA.length);
-      } else {
-        expect(component.states).toEqual(StatesOfUS.map(x => x.name));
-        expect(component.states.length).toEqual(StatesOfUS.length);
+      switch(component.countryControl.value) {
+        case "Canada":
+          expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
+          expect(component.states.length).toEqual(ProvincesOfCA.length);
+          break;
+        case "United States":
+          expect(component.states).toEqual(StatesOfUS.map(x => x.name));
+          expect(component.states.length).toEqual(StatesOfUS.length);
+          break;
+        default:
+          expect(component.states).toEqual( [ translocoService.translate(`${translationBaseSelector}.warning.noData`) ]);
+          break;
       }
 
       expect(component.countryControl.value).toEqual(data.country);
@@ -557,6 +579,42 @@ describe('CivicAddress', () => {
       component['capitalizeFirstLetter']();
 
       expect(component.capitalizedId).toBe('Test');
+    });
+  });
+
+  describe('disableCivicAddressFields', () => {
+    it('should disabled the civicAddress fields when isReadonly is true', () => {
+      const fixture = TestBed.createComponent(CivicAddressComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      component.isReadonly = true;
+      component['disableCivicAddressFields']();
+
+      expect(component.address1Control.disable).toBeTruthy();
+      expect(component.address2Control.disable).toBeTruthy();
+      expect(component.cityControl.disable).toBeTruthy();
+      expect(component.countryControl.disable).toBeTruthy();
+      expect(component.stateProvinceControl.disable).toBeTruthy();
+      expect(component.postalCodeControl.disable).toBeTruthy();
+    });
+
+    it('the civicAddress fields should be enabled when isReadonly is false', () => {
+      const fixture = TestBed.createComponent(CivicAddressComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      component.isReadonly = false;
+      component['disableCivicAddressFields']();
+
+      expect(component.address1Control.enable).toBeTruthy();
+      expect(component.address2Control.enable).toBeTruthy();
+      expect(component.cityControl.enable).toBeTruthy();
+      expect(component.countryControl.enable).toBeTruthy();
+      expect(component.stateProvinceControl.enable).toBeTruthy();
+      expect(component.postalCodeControl.enable).toBeTruthy();
     });
   });
 });

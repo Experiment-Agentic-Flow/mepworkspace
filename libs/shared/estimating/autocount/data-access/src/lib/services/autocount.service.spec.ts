@@ -176,13 +176,13 @@ describe('AutocountService', () => {
         },
       ];
       autocountService.getUpdatedCounts('test-url', counts).subscribe((result) => {
-        expect(result).toEqual({ data: [testSearch] });
+        expect(result).toEqual({ data: [testSearch], status: 'success', message: undefined });
         done();
       });
 
       const req = httpTestingController.expectOne('pattern-uri/count/list');
       expect(req.request.method).toBe('POST');
-      req.flush({ data: [testSearch] });
+      req.flush({ data: [testSearch], status: 'success', message: undefined });
     });
   });
 

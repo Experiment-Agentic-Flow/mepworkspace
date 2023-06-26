@@ -35,11 +35,13 @@ describe('Takeoff Selectors', () => {
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
-        count: { value: 1 },
-        elementSurfaceArea: { value: 2 },
-        height: { value: 3 },
-        perimeter: { value: 4 },
-        width: { value: 5 },
+        count: { value: 1, annotationId: '1' },
+        elementSurfaceArea: { value: 2, annotationId: '2' },
+        height: { value: 3, annotationId: '3' },
+        perimeter: { value: 4, annotationId: '4' },
+        width: { value: 5, annotationId: '5' },
+        activeQuantity: { name: 'count', annotationType: 'count'},
+        inActiveQuantityName: 'length',
       };
 
       const result = getQuantityTakeoffState(storeState);
@@ -57,11 +59,13 @@ describe('Takeoff Selectors', () => {
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
-        count: { value: 1 },
-        elementSurfaceArea: { value: 2 },
-        height: { value: 3 },
-        perimeter: { value: 4 },
-        width: { value: 5 },
+        count: { value: 1, annotationId: '1' },
+        elementSurfaceArea: { value: 2, annotationId: '2' },
+        height: { value: 3, annotationId: '3' },
+        perimeter: { value: 4, annotationId: '4' },
+        width: { value: 5, annotationId: '5' },
+        activeQuantity: { name: 'count', annotationType: 'count'},
+        inActiveQuantityName: 'length',
       };
 
       const result = getQuantityTakeoff(storeState);
@@ -85,11 +89,13 @@ describe('Takeoff Selectors', () => {
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
-        count: { value: 1 },
-        elementSurfaceArea: { value: 2 },
-        height: { value: 3 },
-        perimeter: { value: 4 },
-        width: { value: 5 },
+        count: { value: 1, annotationId: '1' },
+        elementSurfaceArea: { value: 2, annotationId: '2' },
+        height: { value: 3, annotationId: '3' },
+        perimeter: { value: 4, annotationId: '4' },
+        width: { value: 5, annotationId: '5' },
+        activeQuantity: { name: 'count', annotationType: 'count'},
+        inActiveQuantityName: 'length',
       };
 
       const result = getQuantityTakeoffIdState(storeState);

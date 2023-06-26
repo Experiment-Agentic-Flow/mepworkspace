@@ -1,29 +1,16 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { CanvasCommandBuilder, StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
-  CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-  CanvasCallback,
-  CanvasCommand,
-  LinkType,
-  MultiPageRunInfo,
-  TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  NextTakeoff,
-  SaveWorkspaceCallbackData,
-  TOOLS,
-} from '@hcworkspace/shared/canvas-framework/util';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  AnnotationsFacade,
+  AnnotationsService,
+  CanvasCommandBuilder,
+} from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
@@ -44,24 +31,24 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
+  defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
   RenameMenuOptions,
-  defaultKnownLength,
   UngroupedAnnotation,
-  AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationSerializer,
   AnnotationsConstants,
+  AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingAutoRenameSidePanelComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import {
+  AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
   AutoCountSidePanelComponent,
-  AutocountRepeatSearchComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
@@ -79,25 +66,42 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  NextTakeoff,
+  SaveWorkspaceCallbackData,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_CALLBACK_TYPE,
+  COMMAND,
+  LinkType,
+  MultiPageRunInfo,
+  TOOL_CATEGORY,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
+  DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
-  DxoPositionTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TRANSLOCO_CONFIG, TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
+import { AutoRenameDrawingsSelectionComponent } from 'libs/shared/estimating/auto-rename/feature/src/lib/components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -116,7 +120,6 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { AutoRenameDrawingsSelectionComponent } from 'libs/shared/estimating/auto-rename/feature/src/lib/components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -407,7 +410,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SliderPanelComponent),
         MockDirective(AutoSelectDirective),
         MockDirective(SpinnerDirective),
-        MockComponent(AutoRenameDrawingsSelectionComponent)
+        MockComponent(AutoRenameDrawingsSelectionComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
@@ -1020,8 +1023,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should show ONLY the primary search snackbar when a new search is initiated', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
 
-          activeCanvasService.activeTool$.next({ name: 'other-tool'});
-          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id});
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).not.toHaveBeenCalled();
@@ -1029,16 +1032,16 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         it('should hide the primary search snackbar when the search has finished', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
-          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id});
-          activeCanvasService.activeTool$.next({ name: 'other-tool'});
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
         });
 
         it('should show ONLY the secondary search snackbar when a secondary search is initiated', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
-          activeCanvasService.activeTool$.next({ name: 'other-tool'});
-          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id});
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
           expect(drawingCanvasSnackbarService.toggleAutoCountDraw).not.toHaveBeenCalled();
@@ -1046,8 +1049,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         it('should hide the secondary search snackbar when the search has finished', () => {
           spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
-          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id});
-          activeCanvasService.activeTool$.next({ name: 'other-tool'});
+          activeCanvasService.activeTool$.next({ source: toolsProvider.autoCountSearch.id });
+          activeCanvasService.activeTool$.next({ name: 'other-tool' });
 
           expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
         });
@@ -1499,7 +1502,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             patternWidth: 6,
             patternX: 7,
             patternY: 8,
-            source: toolsProvider.autoCountSearch.id
+            source: toolsProvider.autoCountSearch.id,
           };
 
           component.onNotifyUser({
@@ -3858,13 +3861,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of([]);
       const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
-
+      const estimate: Estimate = <any>{
+        id: 'id',
+        name: 'estimateName',
+        industry: DiscriminatorIndustry.Electrical,
+      };
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of('estimate-id');
+      stateService.selectedEstimate$ = of(estimate);
 
       component.ngOnInit();
 
-      expect(loadJobStylesSpy).toHaveBeenCalledWith('estimate-id');
+      expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
     });
 
     it('should not load job styles when they are already loaded', () => {
@@ -5065,28 +5072,28 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('Rename Toolbar Item', () => {
     it('should show rename menu when the rename toolbar item is selected and auto-rename is enabled', () => {
-        component.isAutoRenameDrawingEnabled = true;
-        component.onToolSelected({
-          command: COMMAND.renameCurrentDrawing,
-          state: false } as CanvasCommand
-        );
-        expect(component.showRenameMenu).toBeTrue();
+      component.isAutoRenameDrawingEnabled = true;
+      component.onToolSelected({
+        command: COMMAND.renameCurrentDrawing,
+        state: false,
+      } as CanvasCommand);
+      expect(component.showRenameMenu).toBeTrue();
     });
 
     it('should hide the rename menu when the rename toolbar item is de-selected and auto-rename is enabled', () => {
-        component.isAutoRenameDrawingEnabled = true;
-        component.onToolSelected({
-          command: COMMAND.renameCurrentDrawing,
-          state: true // state when deselected
-        } as CanvasCommand);
+      component.isAutoRenameDrawingEnabled = true;
+      component.onToolSelected({
+        command: COMMAND.renameCurrentDrawing,
+        state: true, // state when deselected
+      } as CanvasCommand);
 
-        expect(component.showRenameMenu).toBeFalse();
+      expect(component.showRenameMenu).toBeFalse();
     });
 
     it('should NOT show rename menu when the rename toolbar item is selected and auto-rename is disabled ', () => {
-        component.isAutoRenameDrawingEnabled = false;
-        component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
-        expect(component.showRenameMenu).toBeFalse();
+      component.isAutoRenameDrawingEnabled = false;
+      component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
+      expect(component.showRenameMenu).toBeFalse();
     });
 
     it('should show the rename dialog when the rename toolbar item is selected and auto-rename is disabled', () => {
@@ -5485,8 +5492,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('AutoRenamePanel', () => {
-
-
       it('should show the auto rename panel when the auto-rename menu option is selected', () => {
         component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
 
@@ -5517,7 +5522,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should place the canvas into pattern search mode', () => {
         const canvasCommandSpy = spyOn(component.canvasComponent, 'processCommand');
         component.onAutoRenameSelectDrawingNameSnapshot();
-        expect(canvasCommandSpy).toHaveBeenCalledWith(jasmine.objectContaining({ id: toolsProvider.autoRenameDrawing.id}));
+        expect(canvasCommandSpy).toHaveBeenCalledWith(
+          jasmine.objectContaining({ id: toolsProvider.autoRenameDrawing.id })
+        );
       });
 
       it('should show the auto rename snackbar when the active tool changes and the source was auto rename drawing', () => {
@@ -5541,25 +5548,27 @@ describe('MainGraphicalTakeoffComponent', () => {
           patternWidth: 100,
           patternHeight: 200,
           patternX: 123,
-          patternY: 543
-        }
+          patternY: 543,
+        };
         component.activeDrawing = { pngPath: 'png-path', rotation: 180 } as any;
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id }
+          data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id },
         } as any);
-        expect(component.drawingNameSnapshotData).toEqual(jasmine.objectContaining({
-          url: 'png-path',
-          rotation: 180,
-          area: jasmine.objectContaining(patternArgs)
-        }));
+        expect(component.drawingNameSnapshotData).toEqual(
+          jasmine.objectContaining({
+            url: 'png-path',
+            rotation: 180,
+            area: jasmine.objectContaining(patternArgs),
+          })
+        );
       });
 
       it('should NOT provide drawing snapshot data to the panel when pattern search for another tools completes', () => {
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: { source: toolsProvider.autoCountSearch.id }
+          data: { source: toolsProvider.autoCountSearch.id },
         } as any);
         expect(component.drawingNameSnapshotData).toBeUndefined();
       });

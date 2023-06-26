@@ -328,8 +328,9 @@ describe('AutocountEffects', () => {
   describe('updateCounts$', () => {
     it('should dispatch updateCountsSuccess on success', () => {
       const data: SearchResult[] = [{ name: 'test1' } as SearchResult, { name: 'test2' } as SearchResult];
+      const httpResponse = { data, status: 'success', message: null };
       (autocountService.getUpdatedCounts as jasmine.Spy).and.callFake(() => {
-        return of({ data });
+        return of(httpResponse);
       });
       const counts: Count[] = [
         {
@@ -348,6 +349,27 @@ describe('AutocountEffects', () => {
       const outcome = AutocountActions.updateCountsSuccess({ searchResults: data });
       const expected = hot('-a-|', { a: outcome });
 
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.updateCounts$).toBeObservable(expected);
+    });
+
+    it('should dispatch updateCountsFailure on status response = error', () => {
+      const httpResponse = { data: null, status: 'error', message: 'failed message' };
+      (autocountService.getUpdatedCounts as jasmine.Spy).and.returnValue(of(httpResponse));
+      const counts: Count[] = [
+        {
+          centerX: 100,
+          centerY: 100,
+          width: 100,
+          height: 100,
+        },
+      ];
+
+      const action = AutocountActions.updateCounts({ drawingUrl: 'test_url', counts: counts });
+      actions$ = hot('-a', { a: action });
+
+      const outcome = AutocountActions.updateCountsFailure({ error: httpResponse.message });
+      const expected = hot('-a', { a: outcome });
       autocountEffects = TestBed.inject(AutocountEffects);
       expect(autocountEffects.updateCounts$).toBeObservable(expected);
     });
