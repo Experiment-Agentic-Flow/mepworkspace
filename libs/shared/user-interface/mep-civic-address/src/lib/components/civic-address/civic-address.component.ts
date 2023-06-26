@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
-import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 import { CivicAddress } from "@hcworkspace/sxui/orders/model";
 import { TranslocoService } from "@ngneat/transloco";
@@ -162,12 +162,12 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
 
   private setupForm() {
     this.civicAddressForm = this.formBuilder.group({
-      country: [null, [Validators.required, Validators.maxLength(128)]],
-      address1: [null, [Validators.required, Validators.maxLength(55)]],
-      address2: [null, [Validators.maxLength(55)]],
-      city: [null, [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
-      stateProvince: [null, [Validators.required]],
-      postalCode: [null, [Validators.required, Validators.minLength(5), Validators.maxLength(15)]],
+      country: ['', this.getValidators([Validators.required, Validators.maxLength(128)])],
+      address1: ['', this.getValidators([Validators.required, Validators.maxLength(55)])],
+      address2: ['', this.getValidators([Validators.maxLength(55)])],
+      city: ['', this.getValidators([Validators.required, Validators.minLength(2), Validators.maxLength(30)])],
+      stateProvince: ['', this.getValidators([Validators.required])],
+      postalCode: ['', this.getValidators([Validators.required, Validators.minLength(5), Validators.maxLength(15)])],
     });
 
     this.countries = Countries.map(x => x.name);
@@ -256,5 +256,15 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
       this.postalCodeControl.disable();
       this.countryControl.disable();
     }
+  }
+
+  private getValidators(validators: ValidatorFn[]): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (control.value && control.value.trim() !== '') {
+        return Validators.compose(validators)(control);
+      } else {
+        return null;
+      }
+    };
   }
 }
