@@ -5,7 +5,7 @@ import { DimensionsComponent } from './dimensions.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
@@ -203,6 +203,31 @@ describe('DimensionsComponent', () => {
         component.ngOnInit();
 
         expect(component.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource).toEqual(component.gauges);
+      });
+
+      it(`should set the gridOptions.showColumnHeaders to false if dimensions list is empty`, () => {
+        hvacFacade.dimensions$ = of([]);
+
+        component.ngOnInit();
+
+        expect(component.gridOptions.showColumnHeaders).toBeFalse();
+      });
+
+      it(`should set the gridOptions.showColumnHeaders to false if dimensions list is null`, () => {
+        hvacFacade.dimensions$ = EMPTY;
+        
+
+        component.ngOnInit();
+
+        expect(component.gridOptions.showColumnHeaders).toBeFalse();
+      });
+
+      it(`should set the gridOptions.showColumnHeaders to true if dimensions list is not empty`, () => {
+        hvacFacade.dimensions$ = of(dimensions);
+
+        component.ngOnInit();
+
+        expect(component.gridOptions.showColumnHeaders).toBeTrue();
       });
     });
   });
