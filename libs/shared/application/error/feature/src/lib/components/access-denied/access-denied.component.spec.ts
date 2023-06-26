@@ -38,13 +38,15 @@ describe('AccessDeniedComponent', () => {
     }).compileComponents();
   }));
 
-  beforeEach(() => {
+  function initComponent() {
     fixture = TestBed.createComponent(AccessDeniedComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
+    initComponent();
+
     expect(subject).toBeTruthy();
   });
   it('should keep translocoScopeName = sharedError.accessDenied when scope param is not set', () => {
@@ -52,9 +54,7 @@ describe('AccessDeniedComponent', () => {
       get: () => '',
     } as Partial<ParamMap> as ParamMap);
 
-    fixture = TestBed.createComponent(AccessDeniedComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     expect(subject.translocoScopeName).toEqual('sharedError.accessDenied');
   });
@@ -64,9 +64,7 @@ describe('AccessDeniedComponent', () => {
       get: () => 'translocoScopeName',
     } as Partial<ParamMap> as ParamMap);
 
-    fixture = TestBed.createComponent(AccessDeniedComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     expect(subject.translocoScopeName).toEqual('translocoScopeName');
   });
