@@ -5,6 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
+import { Model } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFacade', () => {
   let actions$ = new ReplaySubject(1);
@@ -21,7 +22,7 @@ describe('ModelsFacade', () => {
 
   describe('allModels$', () => {
     it('should fetch the models list from state', () => {
-      const expectedModelDetails = [
+      const expectedModelDetails:Model[] = [
         {
           id: 'id1',
           name: '3DModel1',
@@ -29,6 +30,7 @@ describe('ModelsFacade', () => {
             'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png',
           status: 1,
           createdDate: '21/06/23',
+          estimateId:"estimateid"
         },
       ];
       const storeMock = TestBed.inject(MockStore);
