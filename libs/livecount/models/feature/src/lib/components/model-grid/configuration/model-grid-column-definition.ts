@@ -48,7 +48,6 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       allowSearch: true,
       width: '20%',
-      calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
 
