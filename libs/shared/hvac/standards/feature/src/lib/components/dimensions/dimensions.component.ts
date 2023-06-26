@@ -14,7 +14,7 @@ import { DimensionPanelComponent } from './dimension-panel/dimension-panel.compo
   selector: 'mep-hvac-standards-dimensions',
   templateUrl: './dimensions.component.html',
   styleUrls: ['./dimensions.component.scss'],
-  providers: [DimensionsGridConfig, DimensionsGridColumnDefinition]
+  providers: [DimensionsGridConfig, DimensionsGridColumnDefinition],
 })
 export class DimensionsComponent implements OnInit, OnDestroy {
   @ViewChild('mepGrid') dimensionsGrid: MEPGridComponent;
@@ -28,7 +28,6 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   toolbarItemDisabled$ = new BehaviorSubject(true);
   gridOptions: MEPGridOptions;
-  isSpinnerVisible$ = new BehaviorSubject(false);
   selectedPressureClassId: string;
   selectedDimensionId: string;
   dimensions: Dimension[];
@@ -36,7 +35,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   gauges = [...Array(40).keys()].map((num) => num + 1); // used to get gauges for 1..40
 
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly gridConfig: DimensionsGridConfig,
     private readonly dialogService: MepDialogService
   ) {
@@ -51,11 +50,9 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedPressureClassId) => {
         if (selectedPressureClassId) {
-          // Show the spinner only if a pressureClass is selected
-          this.isSpinnerVisible$.next(true);
           this.selectedPressureClassId = selectedPressureClassId;
           this.hvacStandardsFacade.loadDimensions(selectedPressureClassId);
-          if(this.dimensionPanel) {
+          if (this.dimensionPanel) {
             this.dimensionPanel.closePanel();
           }
           setTimeout(() => {
@@ -135,7 +132,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   }
 
   setSelectedDimensionId(dimensionId) {
-    if(!dimensionId) {
+    if (!dimensionId) {
       this.selectedDimensionId = null;
       this.toolbarItemDisabled$.next(true);
     }
@@ -184,13 +181,8 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   }
 
   onContentReady(event): void {
-    if(!this.gridOptions.dataSource?.[0]) {
-      this.isSpinnerVisible$.next(false);
-      return;
-    }
-    if (this.gridOptions.dataSource?.[0].pressureClassId === this.selectedPressureClassId) {
+    if (this.gridOptions.dataSource?.[0]?.pressureClassId === this.selectedPressureClassId) {
       this.setFocusedCell();
-      this.isSpinnerVisible$.next(false);
     }
   }
 
@@ -200,10 +192,6 @@ export class DimensionsComponent implements OnInit, OnDestroy {
 
   onPanelClosed(): void {
     this.closePanelEvent.emit();
-  }
-
-  onDimensionCreated(): void {
-    this.isSpinnerVisible$.next(true);
   }
 
   ngOnDestroy(): void {

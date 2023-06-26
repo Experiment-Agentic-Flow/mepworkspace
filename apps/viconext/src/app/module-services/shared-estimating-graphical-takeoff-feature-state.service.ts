@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
@@ -12,13 +13,12 @@ import {
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { map, pluck } from 'rxjs/operators';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { combineLatest, of } from 'rxjs';
+import { map, pluck } from 'rxjs/operators';
 import { MockService } from '../services/mock.service';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({
   providedIn: 'root',

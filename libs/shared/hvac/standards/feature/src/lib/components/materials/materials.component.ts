@@ -18,7 +18,7 @@ import dxTreeView from 'devextreme/ui/tree_view';
 @Component({
   selector: 'mep-hvac-materials',
   templateUrl: './materials.component.html',
-  styleUrls: ['./materials.component.scss']
+  styleUrls: ['./materials.component.scss'],
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
@@ -30,20 +30,18 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   materialsDataSource: Material[];
   dialogParameters = undefined;
   toolbarItems = [];
-  isSpinnerVisible = false;
   selectedMaterialItem = undefined;
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
   breadcrumbs: Breadcrumb[] = [];
 
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService
   ) { }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedMaterial(undefined);
-    this.isSpinnerVisible = true;
 
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
       this.hvacStandardsFacade.loadMaterials(shopId);
@@ -53,8 +51,6 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedMaterialId$))
       .subscribe(([materials, selectedMaterialId]) => {
         if (materials) {
-          this.isSpinnerVisible = false;
-
           this.materialsDataSource = materials.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId && this.selectedMaterialItem) {
             this.selectedMaterialItem.name = materials.find((material) => material.materialId === this.selectedMaterialItem.materialId).name;
