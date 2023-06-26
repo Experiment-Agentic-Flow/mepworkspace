@@ -103,6 +103,7 @@ libs/fmsconnect/                                                    @@A-Team
 
 libs/livecount/	                                                    @@Panthers @@Phoenix @@Galaxy
 libs/livecount/quantity-takeoff/                                    @@BlackPanthers
+libs/livecount/models/                                              @@BlackPanthers
 
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/platform/mep-license/	                                @@EstimationGroup
