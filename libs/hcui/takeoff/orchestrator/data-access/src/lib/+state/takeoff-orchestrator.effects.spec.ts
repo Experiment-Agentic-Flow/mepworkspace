@@ -9,7 +9,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ISignalRHub, SIGNALR_DISCONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr-core';
 import { createAction } from '@ngrx/store';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
@@ -454,14 +454,6 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should start hub, handle "DeleteTakeoffError" event and show a failed toast message', () => {
-      const message = 'Failed to link item to annotation';
-      const toastService: ToastService = TestBed.inject(ToastService);
-      toastService.error = jasmine.createSpy('error');
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoffFeature.deleteItem.failureDelete')
-        .and.returnValue(message);
-
       const deleteErrorInformation: {
         errorMessage?: string;
       } = {
@@ -502,8 +494,6 @@ describe('TakeoffOrchestratorEffects', () => {
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
-      expect(toastService.error).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith(message);
     });
   });
 
@@ -738,6 +728,30 @@ describe('TakeoffOrchestratorEffects', () => {
           })
         );
       });
+    });
+  });
+
+  describe('deleteTakeoffFailed$', () => {
+    it('should show a failed toast message', () => {
+      const message = 'Failed to delete from Estimate';
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.deleteItem.failureDelete')
+        .and.returnValue(message);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: 'Server error' } }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      effect.deleteTakeoffFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(toastService.error).toHaveBeenCalledOnceWith(message);
     });
   });
 
