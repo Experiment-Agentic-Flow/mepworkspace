@@ -137,10 +137,12 @@ namespace MEP.automation.drawingUpload.Pages
       UploadDrawingInputField.SendKeys(finalPath);
     }
 
-    public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));
-
-    // Changed the default time from one minute to two minutes to give the upload time to complete in case the system is running slower than normal
-    public void WaitForUploadedDateTextToBePresent(int pages, string text) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[data-test-row=\"" + pages + "\"][title='" + text + "']"), Times.TWO_MINUTES);
+    public void WaitForDrawingNameToBeVisible(string drawingName)
+    {
+      By drawingNameCell = By.CssSelector($"#drawings-container tbody div[data-test-field=\"name\"][title=\"{drawingName}\"]");
+      // Changed the default time from one minute to two minutes to give the upload time to complete in case the system is running slower than normal
+      WaitHelper.WaitUntilElementIsVisible(drawingNameCell, Times.TWO_MINUTES);
+    }
 
     #endregion Methods
   }

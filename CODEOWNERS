@@ -100,7 +100,9 @@ libs/hcui/takeoff/	                                                @@EstimationG
 libs/hcui/takeoff/orchestrator                                      @@Quantum
 libs/hcui/wbs/	                                                    @@Quantum
 libs/fmsconnect/                                                    @@A-Team
+
 libs/livecount/	                                                    @@Panthers @@Phoenix @@Galaxy
+libs/livecount/quantity-takeoff/                                    @@BlackPanthers
 
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/platform/mep-license/	                                @@EstimationGroup
@@ -130,5 +132,3 @@ libs/spdui/                                                         @@Atom
 libs/shared/legacy/	                                                @@EstimationGroup
 libs/shared/data-sharing/                                           @@Analytics
 libs/shared/estimating/custom-assemblies/	                        @@Beethoven
-
-libs/livecount/quantity-takeoff                                     @@BlackPanthers
