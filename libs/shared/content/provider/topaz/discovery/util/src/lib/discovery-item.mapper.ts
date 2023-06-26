@@ -57,9 +57,6 @@ const determinePriceLaborDetail = (
   let currency: string;
 
   if (response.contributors) {
-    const traserData = response.contributors?.find((contributor) => contributor.provider === Contributor.Traser)
-      ?.data as TraserData;
-
     const traserPricing = response.contributors?.find(
       (contributor) => contributor.provider === Contributor.Traser
     )?.pricing;
