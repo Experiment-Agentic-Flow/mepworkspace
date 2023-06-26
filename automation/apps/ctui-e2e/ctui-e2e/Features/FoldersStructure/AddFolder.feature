@@ -76,8 +76,8 @@ Scenario: Create sub-folder in the structure
 Scenario: Create folder with a name that is not unique
   Given the estimator for <regionIndustry> has logged in
   And the assemblies page has loaded
-  And the estimator adds a folder
-  When the estimator adds a folder
+  And the estimator adds a folder not unique 
+  When the estimator adds a folder not unique
   Then the folder is not added
 
   Examples:

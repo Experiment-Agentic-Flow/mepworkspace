@@ -67,12 +67,23 @@ namespace ctui_e2e
       _assertHelper.AssertHelper_MovedFolderPresent(_assembliesData.folderName, 1);
     }
 
+    [When(@"the estimator adds a folder not unique")]
+    public void WhenTheEstimatorAddsAFolderNotUnique()
+    {
+      _assembliesHelper.AddFolder(_assembliesData.folderNameNotUnique);
+    }
+
+    [Given(@"the estimator adds a folder not unique")]
+    public void GivenTheEstimatorAddsAFolderNotUnique()
+    {
+      _assembliesHelper.AddFolder(_assembliesData.folderNameNotUnique);
+    }
+
     [Then(@"the folder is not added")]
     public void ThenTheFolderIsNotAdded()
     { 
       _assertHelper.AssertHelper_FolderNotAdded(_assembliesData.warningUniqueFolderName);
     }
-
   }
 
 }

@@ -52,7 +52,6 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClickCreateFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap();
-      //_assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
     }
 
     public void AddSubFolder(string folderName)
