@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { COMMAND, CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { COMMAND, CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';

@@ -1,9 +1,10 @@
 using analyticsPortal_e2e.Pages;
+using analyticsPortal_e2e.Steps;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using Microsoft.AspNetCore.Components.Authorization;
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -30,78 +31,119 @@ namespace analyticsPortal_e2e.Helper
 
     #region Create Methods  
 
-    public List<string> AddNewAlertSearch(string testName, string frequency, string filtersState= "All", string filtersCounties= "All",
-      string filtersCatalog= "All", string notifEndDate= "default", string email= "default")
+    public SummaryData AddNewAlertSearch(string testName, SummaryData summData)   // select all fields for creating the Alert
     {
       _alertsPage.SelectItemSearchRadioButton();
-      SelectFrequency(frequency);                                                 // SELECT BY frequency
+      SelectFrequency(summData.trigger);                                      
       _alertsPage.ClickPage1NextButton();
       _alertsPage.WaitForGettingFiltersModalToBeVisible();                        // Page 2
       _alertsPage.WaitForGettingFiltersModalToClose();
       Assert.True(_alertsPage.Page2TextAtTop());
-      SelectFilters(filtersState, filtersCounties, filtersCatalog);              // SELECT states, counties, catalog items
-      _alertsPage.ClickPage2NextButton();              
+      SelectFilters(summData.filterStates, summData.filterCounties, summData.filterCatalogs);  // SELECT states, counties, catalog items
+      string catalogItems = _alertsPage.ReturnSelectedCatalogItems();
+
+      if (summData.filterCatalogs != "All")
+      {
+        Regex regx = new Regex(@"×\r\n");
+        string[] catalogItemsArray = regx.Split(catalogItems);
+        summData.filterCatalogs = catalogItemsArray.Length.ToString();
+      }
+
+      _alertsPage.ClickPage2NextButton();
       Assert.True(_alertsPage.Page3TextAtTop());                                 // Page 3
-      string alertName = "TEST ItemSearch " + testName + " entered " + _modusPageHelper.CurrentDateTime();
-      _alertsPage.EnterAlertName(alertName); 
-      string endDate = NotificationEnddate(notifEndDate);                        // SELECT BY notifEndDate value
-      string emailNotification = EmailAddresses(email);                          // SELECT BY email value
+      summData.alertName = "ItemSearch " + testName + " entered " + _modusPageHelper.CurrentDateTime();
+      _alertsPage.EnterAlertName(summData.alertName);
+      summData.notificationEndDate = NotificationEnddate(summData.notificationEndDate); 
+      summData.emailAddresses = EmailAddresses(summData.emailAddresses);    
       _alertsPage.ClickPage3NextButton();
-      _waitHelper.PowerNap("small");
       Assert.True(_alertsPage.Page4TextAtTop());                                 // Page 4
-      List<string> sps = SummaryPageSettings(frequency, filtersState, filtersCounties, filtersCatalog, alertName, endDate, emailNotification);
+      SummaryData sps = SummaryPageItemSearch(summData.trigger);        // capture all values from Page4/Summary page
       return sps;
     }
 
-    public List<string> SummaryPageSettings(string freq, string filterStates, string filterCounties, string filterCatalogs,
-      string alertName, string notifEndDate, string emailNotification)
+    public SummaryData AddNewAlertAds(string testName, SummaryData summData)
     {
-      string monitor = _alertsPage.SummaryMonitorItemSearch() ? "ItemSearchCount" : "not ItemSearch";        // monitor - not an arg               
-      string trigger = (freq == "Daily" && _alertsPage.SummaryMonitorItemSearch()) ? "Daily" : "not Daily";  // frequency              
-      string states = _alertsPage.GetSummaryStatesText();                // filterStates
-      Assert.Equal(filterStates, states);
-      string counties = _alertsPage.GetSummaryCountiesText();                 // filterCounties
-      Assert.Equal(filterCounties, counties);
-      string catalogItems = _alertsPage.GetSummaryCatalogsText();             // filterCatalog
-      Assert.Equal(filterCatalogs, catalogItems);
-      string name = _alertsPage.GetSummaryAlertnameText();                           // alertname
-      Assert.Equal(alertName, name);
-      string endDate = _alertsPage.GetSummaryNotifEndDateText();              // endDate
-      Assert.Equal(notifEndDate, endDate);
-      string emailAddresses = _alertsPage.GetSummaryEmails();                    // email
-      //Assert.Equal(emailNotification, emailAddresses);
-      _output.WriteLine("-- Summary page data: states= {0}, counties= {1}, catalogItems= {2}, alertName= {3}, endDate= {4}, email= {5}",
-        states, counties, catalogItems, name, endDate, emailAddresses);
-      List<string> summaryPageData = new List<string>(new string[] { monitor, trigger, filterStates, filterCounties, filterCatalogs,
-        alertName, notifEndDate, emailAddresses });
+      if (summData.monitor == "AdImpression") _alertsPage.SelectAdImpressionRadioButton();
+      else  _alertsPage.SelectAdClickRadioButton();
 
-      return summaryPageData;
+      SelectFrequency(summData.trigger); 
+      _alertsPage.ClickPage1NextButton();
+      Assert.True(_alertsPage.Page2TextAtTop());                                  // Page 2
+      int numberAds = SelectAllAds(summData.ads);
+      _alertsPage.ClickPage2NextButton();
+      Assert.True(_alertsPage.Page3TextAtTop());                                 // Page 3
+      summData.alertName = summData.monitor + " " + testName + " entered " + _modusPageHelper.CurrentDateTime();
+      _alertsPage.EnterAlertName(summData.alertName);
+      summData.notificationEndDate = NotificationEnddate(summData.notificationEndDate);  
+      summData.emailAddresses = EmailAddresses(summData.emailAddresses);  
+      _alertsPage.ClickPage3NextButton();
+      Assert.True(_alertsPage.Page4TextAtTop());                                 // Page 4
+      SummaryData sps = SummaryPageAdSettings(summData.trigger, numberAds);
+      return sps;
     }
 
-    public List<bool> SummaryPageValidations(List<string> summaryData, string testName)
+    public SummaryData SummaryPageItemSearch(string frequency)        // capture all values from Page4/Summary page
     {
-      Dictionary<string, string> jsonData = _dataHelper.ReadAlertsData(testName);  // retrieve data for specified testName
-      List<bool> dataValidations = new List<bool>();
+      SummaryData summPg = new SummaryData
+      {
+        monitor = _alertsPage.SummaryMonitorItemSearch() ? "ItemSearchCount" : "not ItemSearch",
+        trigger = (frequency == "Daily" && _alertsPage.SummaryMonitorItemSearch()) ? "Daily" : "Weekly",
+        filterStates = _alertsPage.GetSummaryStatesText(),
+        filterCounties = _alertsPage.GetSummaryCountiesText(),
+        filterCatalogs = _alertsPage.GetSummaryCatalogsText(),
+        alertName = _alertsPage.GetSummaryAlertnameText(),
+        notificationEndDate = _alertsPage.GetSummaryNotifEndDateText(),
+        emailAddresses = _alertsPage.GetSummaryEmails()
+      };
 
-      dataValidations.Add( jsonData["Monitor"] == summaryData[0] );
-      dataValidations.Add( jsonData["Trigger"] == summaryData[1] );
-      dataValidations.Add( jsonData["FilterStates"] == summaryData[2] );
-      dataValidations.Add( jsonData["FilterCounties"] == summaryData[3] );
-      dataValidations.Add( jsonData["FilterCatalogs"] == summaryData[4] );
-      if (jsonData["AlertName"] == "default")
+      return summPg;
+    }
+
+    public SummaryData SummaryPageAdSettings(string frequency, int adQuantity)        // capture all values from Page4/Summary page
+    {       
+      var numAdsSelected = _alertsPage.GetSummaryNumberOfAds();
+      Assert.Equal(adQuantity, int.Parse(numAdsSelected));
+
+      SummaryData summaryPageValues = new SummaryData
       {
-        dataValidations.Add(summaryData[5].Contains("TEST ItemSearch " + testName));
+        monitor = _alertsPage.SummaryMonitorAdImpressions() ? "AdImpression" : "AdClick",
+        trigger = (frequency == "Daily") ? "Daily" : "Weekly",
+        ads = numAdsSelected,
+        alertName = _alertsPage.GetSummaryAlertnameText(),
+        notificationEndDate = _alertsPage.GetSummaryNotifEndDateText(),
+        emailAddresses = _alertsPage.GetSummaryEmails()
+    };
+      return summaryPageValues;
+    }
+
+    public IDictionary<string, bool> SummaryPageValidations(SummaryData summaryData, string testName)
+    {
+      IDictionary<string, string> jsonData = _dataHelper.ReadAlertsData(summaryData.monitor, testName);  // retrieve data for specified testName
+
+      IDictionary<string, bool> validationDict = new Dictionary<string, bool>();
+      validationDict.Add("Monitor", jsonData["Monitor"] == summaryData.monitor);
+      validationDict.Add("Trigger", jsonData["Trigger"] == summaryData.trigger);
+
+      if (jsonData["Monitor"]  == "ItemSearchCount")
+      {
+        validationDict.Add("FilterStates", jsonData["FilterStates"] == summaryData.filterStates);
+        validationDict.Add("FilterCounties", jsonData["FilterCounties"] == summaryData.filterCounties);
+        if (jsonData["FilterCatalogs"] == "All") validationDict.Add("FilterCatalogs", jsonData["FilterCatalogs"] == summaryData.filterCatalogs);
+        else if (jsonData["FilterCatalogs"] == "one") validationDict.Add("FilterCatalogs", summaryData.filterCatalogs == "1");
       }
-      if (jsonData["NotifEndDate"] == "default")
+      else
       {
-        dataValidations.Add(summaryData[6].Contains("/2023"));
-      }
-      if (jsonData["NotifEmail"] == "default")
-      {
-        dataValidations.Add(summaryData[7].Contains("mep1-nibco@trimbleautomation.com"));
+        if (jsonData["Ads"] == "All") validationDict.Add("Ads", int.Parse(summaryData.ads) > 0);
+        else if (jsonData["Ads"] == "one") validationDict.Add("Ads", summaryData.ads == "1");
       }
 
-      return dataValidations;
+      if (jsonData["AlertName"] == "default")  validationDict.Add("AlertName", summaryData.alertName.Contains(testName));
+
+      if (jsonData["NotifEndDate"] == "default")  validationDict.Add("NotifEndDate", summaryData.notificationEndDate.Contains("/202"));
+
+      if (jsonData["NotifEmail"] == "default")  validationDict.Add("NotifEmail", summaryData.emailAddresses.Contains("mep1-nibco@trimbleautomation.com"));
+
+      return validationDict;
     }
 
     public void SubmitAlert()
@@ -119,7 +161,7 @@ namespace analyticsPortal_e2e.Helper
 
     #region Other Methods
 
-    public void SelectFrequency(string frequency)
+    private void SelectFrequency(string frequency)
     { 
       switch (frequency)
       {
@@ -148,7 +190,28 @@ namespace analyticsPortal_e2e.Helper
       }
     }
 
-    public void SelectFilters(string states= "All", string counties= "All", string catalogItems= "All")
+    private int SelectAllAds(string adQuantity)
+    {
+      if (adQuantity == "All")
+      {
+        Regex regx = new Regex(@"\r\n");
+        string[] adCountArray = regx.Split(_alertsPage.ReturnCountAllAds());
+        int count = adCountArray.Length / 2;
+
+        for (int i = 0; i < count; i++)
+        {
+          _alertsPage.ClickById("alertSetupAdsCheckbox" + i);
+        }
+        return count;
+      }
+      else
+      {
+        _alertsPage.SelectAdsFirstCheckbox();
+        return 1;
+      }
+    }
+
+    private void SelectFilters(string states= "All", string counties= "All", string catalogItems= "All")
     {
       switch (states)
       {
@@ -177,7 +240,7 @@ namespace analyticsPortal_e2e.Helper
         case "OneCounty":
           _alertsPage.ClickCountiesComboBox();
           _alertsPage.ClickById("item-1");
-          _alertsPage.ClickAlertSetupDescription();                 // click away to close Filter-States drop-down
+          _alertsPage.ClickAlertSetupDescription();              // click away to close Filter-States drop-down
           break;
         case "MultipleCounties":
           _alertsPage.ClickCountiesComboBox();
@@ -193,28 +256,18 @@ namespace analyticsPortal_e2e.Helper
       switch (catalogItems)
       {
         case "All":
-          _alertsPage.ClickFiltersCatalogComboxBox();               // SELECT All catalog items
+          _alertsPage.ClickFiltersCatalogComboxBox();           // SELECT All catalog items
           _alertsPage.ClickCatalogsSelectAllButton();
-          _alertsPage.ClickAlertSetupDescription();                 // click away to close Catalog-items drop-down
+          _alertsPage.ClickAlertSetupDescription();             // click away to close Catalog-items drop-down
           break;
-        case "oneItem":
-          _alertsPage.ClickFiltersCatalogComboxBox();               // SELECT 1 catalog item
-          _alertsPage.ClickCatalogsSelectAllButton();
-          _alertsPage.ClickAlertSetupDescription();
-          break;
-        case "multipleItems":
-          _alertsPage.ClickFiltersCatalogComboxBox();               // SELECT multiple catalog items
-          _alertsPage.ClickCatalogsSelectAllButton();
+        case "one":
+          _alertsPage.ClickFiltersCatalogComboxBox();           // SELECT 1 catalog item
+          _alertsPage.CatalogsSelectSecondItemCheckbox();
           _alertsPage.ClickAlertSetupDescription();
           break;
         case "oneItemGroup":
-          _alertsPage.ClickFiltersCatalogComboxBox();               // SELECT parent checkbox for 1 group of catalog items
-          _alertsPage.ClickCatalogsSelectAllButton();
-          _alertsPage.ClickAlertSetupDescription();
-          break;
-        case "multipleItemGroups":
-          _alertsPage.ClickFiltersCatalogComboxBox();               // SELECT parent checkbox for multiple groups of catalog items
-          _alertsPage.ClickCatalogsSelectAllButton();
+          _alertsPage.ClickFiltersCatalogComboxBox();           // SELECT parent checkbox for 1st group of catalog items
+          _alertsPage.CatalogsSelectFirstItemCheckbox();
           _alertsPage.ClickAlertSetupDescription();
           break;
         default:
@@ -223,10 +276,9 @@ namespace analyticsPortal_e2e.Helper
       }
     }
 
-    public string NotificationEnddate(string notifEnddate)
+    private string NotificationEnddate(string notifEnddate)
     {
       string newEndDate = "";
-
       switch (notifEnddate)
       {
         case "default":
@@ -242,10 +294,9 @@ namespace analyticsPortal_e2e.Helper
       return newEndDate;
     }
 
-    public string EmailAddresses(string email)
+    private string EmailAddresses(string email)
     {
       string newEmail = "";
-
       switch (email)
       {
         case "default":            
@@ -263,6 +314,5 @@ namespace analyticsPortal_e2e.Helper
     }
 
     #endregion
-
   }
 }

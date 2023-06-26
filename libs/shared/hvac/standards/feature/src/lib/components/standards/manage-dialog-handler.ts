@@ -11,10 +11,9 @@ export class ManageDialogHandler {
   readonly unsubscribe$ = new Subject();
 
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
     readonly isDialogVisible$: BehaviorSubject<boolean>,
-    readonly isSpinnerVisible$: BehaviorSubject<boolean>
   ) {
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$))
@@ -132,8 +131,6 @@ export class ManageDialogHandler {
   }
 
   addStandardDialogCallback(data: any): void {
-    this.isSpinnerVisible$.next(true);
-
     this.createStandard(data.inputField.input.trim());
     this.dialogHide(data);
   }
@@ -144,8 +141,6 @@ export class ManageDialogHandler {
   }
 
   addPressureDialogCallback(data: any): void {
-    this.isSpinnerVisible$.next(true);
-
     this.createPressure(data.inputField.input.trim());
     this.dialogHide(data);
   }

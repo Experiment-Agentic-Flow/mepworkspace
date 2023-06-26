@@ -1,5 +1,5 @@
 import { Component, Input, Output, OnChanges, SimpleChanges, EventEmitter, OnDestroy } from '@angular/core';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
@@ -70,8 +70,6 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
       });      
   }
   
-
-
   ngOnChanges(changes: SimpleChanges) {
     this.loadEntries();
   }
@@ -82,6 +80,10 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
 
     this.entries[0].transparency = this.activeDrawingTransparency ?? this.activeTransparencyDefault;
     this.entries[1].transparency =  this.overlayDrawingTransparency ?? this.overlayTransparencyDefault;
+
+    this.entries[0].isDisabled = false;
+    this.entries[1].isDisabled = false;
+
   }
 
   // if we prefer to deal with opacity in the canvas...
