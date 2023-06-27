@@ -116,6 +116,7 @@ export const environment = {
     internal: {
       trimbleConstructionContent: '55bcc5d3-1606-4e20-890c-adec04920a0a',
       trimbleComponents: '79dbcd0f-ddb1-48bc-a8ef-dad95f9f2b6f',
+      priceHistory: '74c2b069-e0ef-4e44-9c5c-3d2dd6c81a88',
       accountUtility: '7948db61-c093-4508-a657-fcd29e10511b',
       siteAnalytics: '23ea3b9d-827f-49e1-ba8e-6fd819fa5153',
       loginData: '5d6b24d7-4b18-4b97-a1ef-b1f2dd203b01',

@@ -272,8 +272,6 @@ namespace analyticsPortal_e2e.Helper
             _reportsPage.ClickReportTab("reportsTabTrimbleComponents");
             _waitHelper.WaitUntilUrlContains("trimbleComponents");
             break;
-          case "Price History":
-            break;
           case "Account Utility":
             _reportsPage.ClickReportTab("reportsTabAccountUtility");
             _waitHelper.WaitUntilUrlContains("accountUtility");
