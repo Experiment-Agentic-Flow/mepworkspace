@@ -7,7 +7,7 @@ import {
   CanvasCallback,
   CanvasCommand,
   TOOL_CATEGORY,
-} from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';

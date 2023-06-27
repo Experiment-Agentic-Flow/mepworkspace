@@ -175,6 +175,8 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
     this.countryControl.valueChanges.subscribe(val => {
       this.states = this.checkCountryControl(val);
     });
+
+    this.disableCivicAddressFields();
   }
 
   private formValueChanges() {
@@ -242,6 +244,17 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
         return StatesOfUS.map(x => x.name);
       default:
         return [ this.translocoService.translate(`${this.translationBaseSelector}.warning.noData`) ];
+    }
+  }
+
+  private disableCivicAddressFields() {
+    if(this.isReadonly) {
+      this.address1Control.disable();
+      this.address2Control.disable();
+      this.cityControl.disable();
+      this.stateProvinceControl.disable();
+      this.postalCodeControl.disable();
+      this.countryControl.disable();
     }
   }
 }
