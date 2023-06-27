@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DrawingAutoRenameSidePanelComponent } from './components/auto-rename-drawing-side-panel/auto-rename-drawing-side-panel.component';
+import { AutoRenameSnapshotSelectionPanelComponent } from './components/auto-rename-snapshot-selection-panel/auto-rename-snapshot-selection-panel.component';
 import { AutoRenameSelectionPreviewComponent } from './components/auto-rename-selection-preview/auto-rename-selection-preview.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -20,7 +20,7 @@ import { DxPopupModule } from 'devextreme-angular';
     TranslocoLocaleModule.forRoot(),
   ],
   declarations: [
-    DrawingAutoRenameSidePanelComponent,
+    AutoRenameSnapshotSelectionPanelComponent,
     AutoRenameSelectionPreviewComponent,
     AutoRenameDrawingsSelectionComponent,
     AutoRenameDrawingsContainerComponent,

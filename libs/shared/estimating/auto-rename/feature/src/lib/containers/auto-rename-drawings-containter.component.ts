@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import {
-  AutoRenameDrawingsSelectionFacade,
-  AutoRenameSnapshotSelectionFacade,
+  AutoRenameDrawingsContainerFacade,
 } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -10,38 +9,16 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-auto-rename-drawings-container',
   templateUrl: './auto-rename-drawings-container.component.html',
   styleUrls: ['./auto-rename-drawings-container.component.scss'],
+  providers: [AutoRenameDrawingsContainerFacade]
 })
 export class AutoRenameDrawingsContainerComponent {
-  @Output() drawingNameSnapshotAreaSelected = new EventEmitter();
-  @Output() snapshotSelectionPanelCancelled = new EventEmitter();
-
   isDrawingsSelectionPopupOpen$: Observable<boolean>;
 
-  private unsubscribe = new Subject();
-
   constructor(
-    private autoRenameSnapshotSelectionFacade: AutoRenameSnapshotSelectionFacade,
-    private autoRenameDrawingsSelectionFacade: AutoRenameDrawingsSelectionFacade
+    private autoRenameDrawingsContainerFacade: AutoRenameDrawingsContainerFacade,
   ) {}
 
   ngOnInit() {
-    this.isDrawingsSelectionPopupOpen$ = this.autoRenameDrawingsSelectionFacade.isPopupOpen$;
-    this.autoRenameSnapshotSelectionFacade.drawingNameSnapshotAreaSelected$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.drawingNameSnapshotAreaSelected.emit();
-      });
-
-    this.autoRenameSnapshotSelectionFacade.panelCancelClicked$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.snapshotSelectionPanelCancelled.emit();
-    });
-  }
-
-  onDrawingsSelectionCancelled() {
-    this.autoRenameDrawingsSelectionFacade.popupCancelled();
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe.next();
+    this.isDrawingsSelectionPopupOpen$ = this.autoRenameDrawingsContainerFacade.isDrawingsSelectionPopupOpen$;
   }
 }

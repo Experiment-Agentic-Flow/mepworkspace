@@ -1,4 +1,6 @@
-<mep-drawing-auto-rename-side-panel> </mep-drawing-auto-rename-side-panel>
+<ng-container id="autoRenameSnapshotSelectionPanel">
+  <mep-auto-rename-snapshot-selection-panel> </mep-auto-rename-snapshot-selection-panel>
+</ng-container>
 
 <div
   id="autoRenameSelectDrawingsDialogContainer"
@@ -20,7 +22,7 @@
       class: 'drawing-auto-rename-dialog graphical-takeoff-dialog'
     }"
   >
-    <mep-auto-rename-drawings-selection (selectionCancelled)="onDrawingsSelectionCancelled()">
+    <mep-auto-rename-drawings-selection>
     </mep-auto-rename-drawings-selection>
   </dx-popup>
 </div>

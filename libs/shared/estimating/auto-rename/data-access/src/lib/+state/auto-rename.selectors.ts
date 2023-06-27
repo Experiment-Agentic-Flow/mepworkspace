@@ -24,9 +24,9 @@ export const getIsDrawingNameSnapshotAreaSelected = createSelector(
   (state: AutoRenameState) => state.activeSnapshotMode === SnapshotMode.DrawingName
 );
 
-export const getIsSelectionPanelOpen = createSelector(
+export const getIsSnapshotSelectionPanelOpen = createSelector(
   getAutoRenameState,
-  (state: AutoRenameState) => state.isSelectionPanelOpen
+  (state: AutoRenameState) => state.isSnapshotSelectionPanelOpen
 );
 
 export const getDrawingNameSnapshotImageUrl = createSelector(

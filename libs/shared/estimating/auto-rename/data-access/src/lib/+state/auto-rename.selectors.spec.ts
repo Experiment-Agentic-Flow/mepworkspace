@@ -12,7 +12,7 @@ import {
   getDrawingNameSnapshotImageUrl,
   getIsDrawingNameSnapshotAreaSelected,
   getIsDrawingsSelectionPopupOpen,
-  getIsSelectionPanelOpen,
+  getIsSnapshotSelectionPanelOpen,
 } from './auto-rename.selectors';
 import { SnapshotMode } from '../models/snapshot-mode.enum';
 
@@ -68,10 +68,10 @@ describe('Auto Rename Selectors', () => {
     });
   });
 
-  describe('getIsSelectionPanelOpen', () => {
+  describe('getIsSnapshotSelectionPanelOpen', () => {
     it('should return the snapshot selection panel open', () => {
-      featureState.isSelectionPanelOpen = true;
-      const result = getIsSelectionPanelOpen(storeState);
+      featureState.isSnapshotSelectionPanelOpen = true;
+      const result = getIsSnapshotSelectionPanelOpen(storeState);
 
       expect(result).toBeTruthy();
     });

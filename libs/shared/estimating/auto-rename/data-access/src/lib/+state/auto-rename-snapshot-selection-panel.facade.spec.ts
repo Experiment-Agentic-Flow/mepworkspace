@@ -3,17 +3,17 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
 import * as AutoRenameActions from './auto-rename.actions';
 import * as AutoRenameSelectors from './auto-rename.selectors';
-import { AutoRenameSnapshotSelectionFacade } from './auto-rename-snapshot-selection.facade';
+import { AutoRenameSnapshotSelectionPanelFacade } from './auto-rename-snapshot-selection-panel.facade';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject } from 'rxjs';
 
-describe('AutoRenameSnapshotSelectionFacade', () => {
+describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [AutoRenameSnapshotSelectionFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [AutoRenameSnapshotSelectionPanelFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
   });
 
@@ -24,13 +24,13 @@ describe('AutoRenameSnapshotSelectionFacade', () => {
   describe('isPanelOpen$', () => {
     it('should provide the snapshot selection panel open from state', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(AutoRenameSelectors.getIsSelectionPanelOpen, true);
+      storeMock.overrideSelector(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen, true);
 
-      const subject = TestBed.inject(AutoRenameSnapshotSelectionFacade);
-      let isSelectionPanelOpen;
-      subject.isPanelOpen$.subscribe((isPanelOpen) => (isSelectionPanelOpen = isPanelOpen));
+      const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      let isSnapshotSelectionPanelOpen;
+      subject.isOpen$.subscribe((isOpen) => (isSnapshotSelectionPanelOpen = isOpen));
 
-      expect(isSelectionPanelOpen).toBeTruthy();
+      expect(isSnapshotSelectionPanelOpen).toBeTruthy();
     });
   });
 
@@ -39,7 +39,7 @@ describe('AutoRenameSnapshotSelectionFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AutoRenameSelectors.getIsDrawingNameSnapshotAreaSelected, true);
 
-      const subject = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       let isDrawingNameSnapshotAreaSelected;
       subject.isDrawingNameSnapshotAreaSelected$.subscribe(
         (selected) => (isDrawingNameSnapshotAreaSelected = selected)
@@ -54,35 +54,11 @@ describe('AutoRenameSnapshotSelectionFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AutoRenameSelectors.getDrawingNameSnapshotImageUrl, 'url');
 
-      const subject = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       let drawingNameSnapshotImageUrl;
       subject.drawingNameSnapshotImageUrl$.subscribe((url) => (drawingNameSnapshotImageUrl = url));
 
       expect(drawingNameSnapshotImageUrl).toEqual('url');
-    });
-  });
-
-  describe('drawingNameSnapshotAreaSelected$', () => {
-    it('should subscribe to drawing name snapshot area selected action', () => {
-      const subject = TestBed.inject(AutoRenameSnapshotSelectionFacade);
-      let emit;
-      subject.drawingNameSnapshotAreaSelected$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.drawingNameSnapshotAreaSelected());
-
-      expect(emit).toBeTruthy();
-    });
-  });
-
-  describe('panelCancelClicked$', () => {
-    it('should subscribe to snapshot selection panel cancel clicked', () => {
-      const subject = TestBed.inject(AutoRenameSnapshotSelectionFacade);
-      let emit;
-      subject.panelCancelClicked$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.snapshotSelectionPanelCancelClicked());
-
-      expect(emit).toBeTruthy();
     });
   });
 
@@ -91,7 +67,7 @@ describe('AutoRenameSnapshotSelectionFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       subject.continueClicked();
 
       expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.snapshotSelectionPanelContinueClicked());
@@ -103,7 +79,7 @@ describe('AutoRenameSnapshotSelectionFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       subject.cancelClicked();
 
       expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.snapshotSelectionPanelCancelClicked());
@@ -115,7 +91,7 @@ describe('AutoRenameSnapshotSelectionFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(AutoRenameSnapshotSelectionFacade);
+      const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       subject.drawingNameSnapshotAreaSelected();
 
       expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.drawingNameSnapshotAreaSelected());

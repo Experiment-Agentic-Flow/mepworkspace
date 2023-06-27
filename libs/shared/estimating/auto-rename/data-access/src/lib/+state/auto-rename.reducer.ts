@@ -12,7 +12,7 @@ export interface AutoRenameState {
   drawingNameSnapshotCoordinates: PatternSearchArea;
   drawingNameSnapshotImageUrl: string;
   isDrawingsSelectionPopupOpen: boolean;
-  isSelectionPanelOpen: boolean;
+  isSnapshotSelectionPanelOpen: boolean;
 }
 
 export interface AutoRenamePartialState {
@@ -25,14 +25,14 @@ export const initialAutoRenameState: AutoRenameState = {
   drawingNameSnapshotCoordinates: undefined,
   drawingNameSnapshotImageUrl: undefined,
   isDrawingsSelectionPopupOpen: false,
-  isSelectionPanelOpen: false,
+  isSnapshotSelectionPanelOpen: false,
 };
 
 const reducer = createReducer(
   initialAutoRenameState,
   on(AutoRenameActions.autoRenameStarted, (state, action) => ({
     ...state,
-    isSelectionPanelOpen: true,
+    isSnapshotSelectionPanelOpen: true,
     drawingImageUrl: action.drawingImageUrl,
   })),
   on(AutoRenameActions.drawingNameSnapshotAreaSelected, (state) => ({
@@ -49,11 +49,11 @@ const reducer = createReducer(
     ...state,
     activeSnapshotMode: undefined,
   })),
-  on(AutoRenameActions.drawingsSelectionPopupCancelled, (state) => ({
+  on(AutoRenameActions.drawingsSelectionCancelClicked, (state) => ({
     ...state,
     isDrawingsSelectionPopupOpen: false,
   })),
-  on(AutoRenameActions.snapshotCancelled, (state) => ({
+  on(AutoRenameActions.snapshotSelectionCancelled, (state) => ({
     ...state,
     activeSnapshotMode: undefined,
   })),
