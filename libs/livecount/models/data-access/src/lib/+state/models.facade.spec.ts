@@ -37,7 +37,7 @@ describe('ModelsFacade', () => {
       storeMock.overrideSelector(ModelsSelector.ModelsQuery.getAllModels, expectedModelDetails);
       const subject = TestBed.inject(ModelsFacade);
       let actualModelDetails;
-      subject.allModels$.subscribe((models) => (actualModelDetails = models));
+      subject.models$.subscribe((models) => (actualModelDetails = models));
 
       expect(actualModelDetails).toEqual(expectedModelDetails);
     });

@@ -24,7 +24,7 @@ export class ModelGridComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.modelsFacade.allModels$.subscribe((models) => {
+    this.modelsFacade.models$.subscribe((models) => {
       this.gridOptions.dataSource = models;
     });
   }
