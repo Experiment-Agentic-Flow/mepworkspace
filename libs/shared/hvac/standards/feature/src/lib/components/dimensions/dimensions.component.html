@@ -23,11 +23,11 @@
     <div #noSelectedDimensions *ngIf="!dimensions || dimensions.length <= 0">
       <div id="noItemsCardContainer">
         <div id="noItemsCard">
-          <div id="noItemsMessage">
+          <div id="noItemsMessage" *transloco="let d; read: 'hvacStandards.dimensions.noDataGraphic'">
             <div id="noItemsTitle">{{shape.toLowerCase() ==='rectangular'?
-              t('dimensions.noDataGraphic.dimension.title'):t('dimensions.noDataGraphic.diameter.title') }}</div>
-            <div id="noItemsBody">{{ shape.toLowerCase() ==='rectangular'? t('dimensions.noDataGraphic.dimension.body'):
-              t('dimensions.noDataGraphic.diameter.body') }}</div>
+              d('dimension.title'):d('diameter.title') }}</div>
+            <div id="noItemsBody">{{ shape.toLowerCase() ==='rectangular'? d('dimension.body'):
+              d('diameter.body') }}</div>
           </div>
         </div>
       </div>
