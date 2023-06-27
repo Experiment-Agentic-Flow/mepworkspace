@@ -28,7 +28,7 @@
   }
 }
 
-::ng-deep {
+:host ::ng-deep {
   .ng-value-container {
     padding-top: 2px !important;
   }

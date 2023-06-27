@@ -12,6 +12,8 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
   currency$: Observable<string>;
 
+  isAssemblyItemSearchVisible = false;
+
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade
@@ -23,6 +25,14 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
 
   onTakeoffCommitted() {
     this.assemblyTakeoffFacade.takeoffCommitted();
+  }
+
+  onAddAssemblyItemClicked() {
+    this.isAssemblyItemSearchVisible = true;
+  }
+
+  onAssemblyItemSearchClosed() {
+    this.isAssemblyItemSearchVisible = false;
   }
 
   ngOnDestroy() {

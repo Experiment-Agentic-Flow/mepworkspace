@@ -138,6 +138,9 @@ describe('EstimateTakeoffStateService', () => {
     disconnectTakeoffHub() { },
     get unlinkErrorInformation$(){
       return EMPTY;
+    },
+    get deleteErrorInformation$() {
+      return EMPTY;
     }
   };
 
@@ -1048,5 +1051,17 @@ describe('EstimateTakeoffStateService', () => {
     subject.unlinkErrorInformation$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(unlinkErrorInformation);
+  });
+
+  it('should set deleteErrorInformation$', () => {
+    const deleteErrorInformation = { errorMessage: 'error on delete' };
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOnProperty(takeoffOrchestratorFacade, 'deleteErrorInformation$').and.returnValue(of(deleteErrorInformation));
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.deleteErrorInformation$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(deleteErrorInformation);
   });
 });

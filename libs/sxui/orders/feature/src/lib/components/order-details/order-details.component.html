@@ -83,7 +83,7 @@
                   {{ t('glCode') }}
                 </label>
 
-              <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly ? true : undefined" />
+              <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" />
 
               <dx-tooltip *ngIf="isSyncSubmitted" [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
                 {{ t('orderItems.requiredWarning') }}
@@ -119,7 +119,7 @@
                   {{ t('vendorCode') }}
               </label>
 
-              <input id="vendorCode" class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
+              <input id="vendorCode" class="theme-input" name="vendorCode" formControlName="vendorCode"/>
 
               <dx-tooltip *ngIf="isSyncSubmitted" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
                 {{ t('orderItems.requiredWarning') }}
@@ -196,7 +196,6 @@
             name="internalNotes"
             formControlName="internalNotes"
             maxlength="500"
-            [attr.disabled]="isOrderReadonly ? true : undefined"
           ></textarea>
         </div>
       </div>
@@ -236,7 +235,6 @@
                   applyValueMode="useButtons"
                   cancelButtonText="{{ t('cancel') }}"
                   [showClearButton]="true"
-                  [disabled]="isOrderReadonly"
                 >
                 </dx-date-box>
 
@@ -262,19 +260,20 @@
                     </mat-panel-title>
                   </mat-expansion-panel-header>
 
-                  <mep-sxui-order-civic-address
+                  <mep-civic-address
                     #billing
                     id="billing"
                     [isDigital]="order.isDigital"
-                    [isOrderDraft]="isOrderDraft"
-                    [isOrderReadonly]="isOrderReadonly"
-                    [loadCivicAddressEvent]="loadBillingAddressEvent"
+                    [isDraft]="isOrderDraft"
+                    [isReadonly]="isOrderReadonly"
+                    [isRequired]="true"
+                    [loadEvent]="loadBillingAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
-                    [syncOrderEvent]="syncOrderEvent"
-                    [sendOrderEvent]="sendOrderEvent"
-                    [saveCivicAddressEvent]="saveBillingAddressEvent"
+                    [syncEvent]="syncOrderEvent"
+                    [sendEvent]="sendOrderEvent"
+                    [saveEvent]="saveBillingAddressEvent"
                     (civicAddressChanged)="onCivicAddressChanged($event, billing)">
-                  </mep-sxui-order-civic-address>
+                  </mep-civic-address>
                 </mat-expansion-panel>
               </div>
 
@@ -300,19 +299,21 @@
                     </mat-panel-title>
                   </mat-expansion-panel-header>
 
-                  <mep-sxui-order-civic-address
+                  <mep-civic-address
                     #shipping
                     id="shipping"
                     [isDigital]="order.isDigital"
-                    [isOrderDraft]="isOrderDraft"
-                    [isOrderReadonly]="isOrderReadonly"
-                    [loadCivicAddressEvent]="loadDeliveryAddressEvent"
+                    [isDraft]="isOrderDraft"
+                    [isReadonly]="isOrderReadonly"
+                    [isRequired]="false"
+                    [loadEvent]="loadDeliveryAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
+                    [syncEvent]="syncOrderEvent"
                     [sameAddressEvent]="sameAddressEvent"
-                    [sendOrderEvent]="sendOrderEvent"
-                    [saveCivicAddressEvent]="saveDeliveryAddressEvent"
+                    [sendEvent]="sendOrderEvent"
+                    [saveEvent]="saveDeliveryAddressEvent"
                     (civicAddressChanged)="onCivicAddressChanged($event, shipping)">
-                  </mep-sxui-order-civic-address>
+                  </mep-civic-address>
 
                 </mat-expansion-panel>
               </div>

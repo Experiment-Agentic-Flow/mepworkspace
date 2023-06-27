@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { switchMap, take } from 'rxjs/operators';
 
 /**
@@ -14,8 +14,9 @@ import { switchMap, take } from 'rxjs/operators';
  */
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFacade {
-  quantityTakeoffFinished$: Observable<void>;
-  quantityTakeoffStarted$: Observable<void>;
+  quantityTakeoffStarted$: Observable<QuantityTakeoffItem>;
+  quantityTakeoffCancelled$: Observable<void>;
+  quantityTakeoffCommitted$: Observable<void>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
   quantityTakeoffPanelOpened$:Observable<boolean>;
   constructor(private store: Store<any>, private actions$: Actions) {
@@ -23,11 +24,16 @@ export class QuantityTakeoffFacade {
     this.quantityTakeoffPanelOpened$ = this.store.select(QuantityTakeoffQuery.getPanelState);
 
     this.quantityTakeoffStarted$ = this.actions$.pipe(
-      ofType(QuantityTakeoffAction.activateQuantityTakeoffPanel)
+      ofType(QuantityTakeoffAction.activateQuantityTakeoffPanel),
+      switchMap(() => this.store.select(QuantityTakeoffQuery.getQuantityTakeoff).pipe(take(1))),
     );
 
-    this.quantityTakeoffFinished$ = this.actions$.pipe(
-      ofType(QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled, QuantityTakeoffPanelAction.quantityTakeoffPanelClosed, QuantityTakeoffAction.quantityTakeoffCommitSuccess)
+    this.quantityTakeoffCancelled$ = this.actions$.pipe(
+      ofType(QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled, QuantityTakeoffPanelAction.quantityTakeoffPanelClosed)
+    );
+
+    this.quantityTakeoffCommitted$ = this.actions$.pipe(
+      ofType(QuantityTakeoffAction.quantityTakeoffCommitSuccess)
     );
   }
 
@@ -45,5 +51,29 @@ export class QuantityTakeoffFacade {
 
   commitSuccess(value: QuantityTakeoffItem){
     this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: value }));
+  }
+
+  quantityResolved(quantityName: string) {
+    this.store.dispatch(QuantityTakeoffAction.quantityResolved({ quantityName }));
+  }
+
+  updateQuantityTakeoffCount(quantity: QuantityValue) {
+    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffCount({ quantity }));
+  }
+
+  updateQuantityTakeoffWidth(quantity: QuantityValue) {
+    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffWidth({ quantity }));
+  }
+
+  updateQuantityTakeoffHeight(quantity: QuantityValue) {
+    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffHeight({ quantity }));
+  }
+
+  updateQuantityTakeoffPerimeter(quantity: QuantityValue) {
+    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffPerimeter({ quantity }));
+  }
+
+  updateQuantityTakeoffElementSurfaceArea(quantity: QuantityValue) {
+    this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffElementSurfaceArea({ quantity }));
   }
 }

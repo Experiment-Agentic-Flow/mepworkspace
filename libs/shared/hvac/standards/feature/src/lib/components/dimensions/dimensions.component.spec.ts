@@ -185,7 +185,7 @@ describe('DimensionsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[0].gauge).toEqual(0);
+        expect(component.dimensions[0].gauge).toEqual(1);
       });
 
       it(`should set the dimension's gauge to a default if it is out of range`, () => {
@@ -193,7 +193,7 @@ describe('DimensionsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[1].gauge).toEqual(0);
+        expect(component.dimensions[1].gauge).toEqual(1);
       });
 
       it(`should set the gauge column's dataSource to the component's gauges object`, () => {
@@ -349,40 +349,15 @@ describe('DimensionsComponent', () => {
   });
 
   describe('onContentReady', () => {
-    it('should set the spinner visibility to false and call setFocusedCell if the dataSource is truthy and the data therein correlates to the selectedPressureClassId', () => {
-      component.isSpinnerVisible$.next(true);
+    it('should call setFocusedCell if the dataSource is truthy and the data therein correlates to the selectedPressureClassId', () => {
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassId = pressureClassId;
       component.gridOptions.dataSource = [{ pressureClassId }] as any;
-      const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
       const focusSpy = spyOn(component, 'setFocusedCell');
 
       component.onContentReady(null);
 
-      expect(spinnerSpy).toHaveBeenCalledWith(false);
       expect(focusSpy).toHaveBeenCalled();
-    });
-
-    it('should set the spinner visibility to false if the dataSource is falsy', () => {
-      component.isSpinnerVisible$.next(true);
-      component.gridOptions.dataSource = null;
-      const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
-
-      component.onContentReady(null);
-
-      expect(spinnerSpy).toHaveBeenCalledWith(false);
-    });
-
-    it('should not set the spinner visibility to false if the dataSource is truthy and the data therein does not correlate to the selectedPressureClassId', () => {
-      component.isSpinnerVisible$.next(true);
-      const pressureClassId = 'pressureClassId';
-      component.selectedPressureClassId = 'invalidId';
-      component.gridOptions.dataSource = [{ pressureClassId }] as any;
-      const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
-
-      component.onContentReady(null);
-
-      expect(spinnerSpy).not.toHaveBeenCalledWith(false);
     });
   });
 
@@ -462,16 +437,6 @@ describe('DimensionsComponent', () => {
       component.onPanelClosed();
 
       expect(emitSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onDimensionCreated', () => {
-    it('should set isSpinnerVisible$ to true', () => {
-      component.isSpinnerVisible$.next(false);
-
-      component.onDimensionCreated();
-
-      expect(component.isSpinnerVisible$.value).toEqual(true);
     });
   });
 
