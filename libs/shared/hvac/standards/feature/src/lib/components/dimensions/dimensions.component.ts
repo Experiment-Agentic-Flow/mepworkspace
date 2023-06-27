@@ -129,7 +129,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.dimensionId !== this.selectedDimensionId);
+         this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.dimensionId !== this.selectedDimensionId);
          this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
         this.setSelectedDimensionId(null);
       }
