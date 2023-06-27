@@ -23,6 +23,7 @@ export class ItemDescriptionComponent implements ControlValueAccessor, Validator
   @Input() isEditable = false;
   @Input() isMultiLine = false;
   @Input() isRequired = false;
+  @Input() isLineItemDescriptionUniqueError = false;
 
   validationErrorState;
   onTouched: any;
