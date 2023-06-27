@@ -102,4 +102,22 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
     expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
   });
+  it('should have whitespace validator on name in form control', () => {
+    component.takeoffItemForm.controls.takeoffItemDetails.patchValue({description: 'name',itemType: ''});
+    fixture.detectChanges();
+
+    const control = component.takeoffItemForm.controls.takeoffItemDetails['controls']['description'];
+    const nameValidator = control.validator(control);
+
+    expect(nameValidator).toEqual(null);
+  });
+  it('should have whitespace validator on empty name in form control', () => {
+    component.takeoffItemForm.controls.takeoffItemDetails.patchValue({description: '',itemType: ''});
+    fixture.detectChanges();
+
+    const control = component.takeoffItemForm.controls.takeoffItemDetails['controls']['description'];
+    const nameValidator = control.validator(control);
+
+    expect(nameValidator).toEqual({ whitespace: true });
+  });
 });
