@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -33,25 +33,27 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
       this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.license$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.featureDevWorkbenchDrilldowns$
+      this.licenseFacade.featureDevWorkbenchDrilldowns$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      switchMap(([customerRegion, isCraftTableAssembliesEnabled, license, selectedEstimate, isWorkbenchDrilldownEnabled]) => {
-        const configs: Observable<ContentSearchProviderConfig>[] = [
-          this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)),
-        ];
-        configs.push(
-          ...this.getAssembliesContentSearchProviderConfigs(
-            customerRegion,
-            isCraftTableAssembliesEnabled,
-            license.features,
-            selectedEstimate.industry,
-            isWorkbenchDrilldownEnabled
-          )
-        );
+      switchMap(
+        ([customerRegion, isCraftTableAssembliesEnabled, license, selectedEstimate, isWorkbenchDrilldownEnabled]) => {
+          const configs: Observable<ContentSearchProviderConfig>[] = [
+            this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)),
+          ];
+          configs.push(
+            ...this.getAssembliesContentSearchProviderConfigs(
+              customerRegion,
+              isCraftTableAssembliesEnabled,
+              license.features,
+              selectedEstimate.industry,
+              isWorkbenchDrilldownEnabled
+            )
+          );
 
-        return forkJoin(configs);
-      })
+          return forkJoin(configs);
+        }
+      )
     );
     return this.assembliesContentSearchProvidersConfigs$;
   }
@@ -61,7 +63,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     isCraftTableAssembliesEnabled: boolean,
     licenseFeatures: string[],
     estimateIndustry: DiscriminatorIndustry,
-    isWorkbenchDrilldownEnabled: boolean,
+    isWorkbenchDrilldownEnabled: boolean
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
     const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
@@ -75,11 +77,17 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     ) {
       if (estimateIndustry === DiscriminatorIndustry.Electrical) {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical, isWorkbenchDrilldownEnabled)
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(
+            WorkbenchAssembliesProvider.Electrical,
+            isWorkbenchDrilldownEnabled
+          )
         );
       } else {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, isWorkbenchDrilldownEnabled)
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(
+            WorkbenchAssembliesProvider.Mechanical,
+            isWorkbenchDrilldownEnabled
+          )
         );
       }
     }

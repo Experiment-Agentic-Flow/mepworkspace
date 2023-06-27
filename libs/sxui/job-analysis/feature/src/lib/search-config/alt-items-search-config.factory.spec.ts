@@ -1,10 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import {
-  TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
-  TRANSLOCO_SCOPE,
-} from '@ngneat/transloco';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
