@@ -1,5 +1,5 @@
 import { AuditTrailRecord } from "./takeoffObjects";
-import { CanvasObject } from '@hcworkspace/shared/canvas-framework/model'
+import { CanvasObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model'
 
 export interface TakeoffDataModel {
     groupId: string;
@@ -38,4 +38,3 @@ export interface UniqueTakeoffs
 export interface CustomSize{
   customSize: string
 }
-

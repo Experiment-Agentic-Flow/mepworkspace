@@ -3,13 +3,13 @@ import { Store } from '@ngrx/store';
 import { HvacStandardsPartialState } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { CreateDimensionRequest, CreatePressureClassRequest, CreateStandardRequest, Gauge, Shape, UpdateDimensionRequest, UpdateMetalRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, CreatePressureClassRequest, CreateStandardRequest, Gauge, Shape, UpdateDimensionRequest, UpdateMaterialRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacStandardsFacade {
   constructor(private store: Store<HvacStandardsPartialState>) { }
 
-  metals$ = this.store.select(hvacStandardsQuery.getMetals);
+  materials$ = this.store.select(hvacStandardsQuery.getMaterials);
   gauges$ = this.store.select(hvacStandardsQuery.getGauges);
   standards$ = this.store.select(hvacStandardsQuery.getStandards);
   dimensions$ = this.store.select(hvacStandardsQuery.getDimensions);
@@ -17,13 +17,14 @@ export class HvacStandardsFacade {
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);
   selectedStandardId$ = this.store.select(hvacStandardsQuery.getSelectedStandardId);
   selectedPressureClassId$ = this.store.select(hvacStandardsQuery.getSelectedPressureClassId);
+  isSpinnerVisible$ = this.store.select(hvacStandardsQuery.getIsSpinnerVisible);
 
   createStandard(request: CreateStandardRequest) {
     this.store.dispatch(hvacStandardsActions.createStandard({ createStandardRequest: request }));
   }
 
-  editMetal(metalId: string, request: UpdateMetalRequest) {
-    this.store.dispatch(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
+  editMaterial(materialId: string, request: UpdateMaterialRequest) {
+    this.store.dispatch(hvacStandardsActions.editMaterial({ payload: { materialId, request } }));
   }
 
   editStandard(standardId: string, request: UpdateStandardRequest) {
@@ -34,8 +35,8 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.initializeShop({ shopName }));
   }
 
-  loadMetals(shopId: string) {
-    this.store.dispatch(hvacStandardsActions.loadMetals({ shopId }));
+  loadMaterials(shopId: string) {
+    this.store.dispatch(hvacStandardsActions.loadMaterials({ shopId }));
   }
 
   loadStandards(shopId: string) {

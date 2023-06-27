@@ -9,7 +9,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ISignalRHub, SIGNALR_DISCONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr-core';
 import { createAction } from '@ngrx/store';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
@@ -66,23 +66,7 @@ describe('TakeoffOrchestratorEffects', () => {
           on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
             if (eventName === 'CreateLineItemsAnnotationCompleted') {
               return of(takeoffInformation);
-            }
-            if (eventName === 'CreateLineItemsAnnotationError') {
-              return EMPTY;
-            }
-            if (eventName === 'UnlinkLineItemAnnotationCompleted') {
-              return EMPTY;
-            }
-            if (eventName === 'UnlinkLineItemAnnotationError') {
-              return EMPTY;
-            }
-            if (eventName === 'DeleteTakeoffCompleted') {
-              return EMPTY;
-            }
-            if (eventName === 'LinkLineItemAnnotationCompleted') {
-              return EMPTY;
-            }
-            if (eventName === 'LinkLineItemAnnotationError') {
+            } else {
               return EMPTY;
             }
           }),
@@ -417,14 +401,6 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should start hub, handle "LinkLineItemAnnotationError" event and show a failed toast message', () => {
-      const message = 'Failed to link item to annotation';
-      const toastService: ToastService = TestBed.inject(ToastService);
-      toastService.error = jasmine.createSpy('error');
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoffFeature.linkAnnotation.failedLink')
-        .and.returnValue(message);
-
       const linkErrorInformation: {
         errorMessage?: string;
       } = {
@@ -465,8 +441,49 @@ describe('TakeoffOrchestratorEffects', () => {
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
-      expect(toastService.error).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith(message);
+    });
+
+    it('should start hub, handle "DeleteTakeoffError" event and show a failed toast message', () => {
+      const deleteErrorInformation: {
+        errorMessage?: string;
+      } = {
+        errorMessage: 'Error message',
+      };
+      const hub = {
+        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+          if (eventName === 'DeleteTakeoffError') {
+            return of(deleteErrorInformation);
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: createAction(SIGNALR_HUB_UNSTARTED),
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: TakeoffOrchestratorActions.deleteTakeoffFailed({
+            deleteErrorInformation: { errorMessage: deleteErrorInformation.errorMessage },
+          }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
     });
   });
 
@@ -631,7 +648,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.deleteTakeoff$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.deleteTakeoffFailed(),
+          a: TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: {errorMessage: errorMessage }}),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -704,6 +721,30 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
+  describe('deleteTakeoffFailed$', () => {
+    it('should show a failed toast message', () => {
+      const message = 'Failed to delete from Estimate';
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.deleteItem.failureDelete')
+        .and.returnValue(message);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: 'Server error' } }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      effect.deleteTakeoffFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(toastService.error).toHaveBeenCalledOnceWith(message);
+    });
+  });
+
   describe('linkLineItemAnnotation$', () => {
     it('should trigger the saga orchestration workflow by performing a request using linkLineItemAnnotation() method', () => {
       const item = {
@@ -751,6 +792,31 @@ describe('TakeoffOrchestratorEffects', () => {
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('linkLineItemAnnotationFailed$', () => {
+    it('should show a failed toast message', () => {
+      const message = 'Failed to link item to annotation';
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.linkAnnotation.failedLink')
+        .and.returnValue(message);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: "Server error" }}),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      effect.linkLineItemAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+      
+      expect(toastService.error).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith(message);
     });
   });
 });

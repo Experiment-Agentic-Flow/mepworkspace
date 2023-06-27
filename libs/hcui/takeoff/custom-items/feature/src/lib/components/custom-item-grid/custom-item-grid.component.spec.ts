@@ -11,8 +11,13 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
+import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { custom } from 'devextreme/ui/dialog';
+import { ComponentRef } from '@angular/core';
 
 describe('CustomItemGridComponent', () => {
+  let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
+
   beforeEach(() => {
     const mockGridOptions = (): Partial<MEPGridOptions> => {
       return {
@@ -45,6 +50,7 @@ describe('CustomItemGridComponent', () => {
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
       ],
     }).compileComponents();
   });
@@ -60,6 +66,22 @@ describe('CustomItemGridComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should use the CustomItemDataSourceBuilderService to get the data source', () => {
+      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
+      spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(customItemDataSourceBuilderService.getDataSourceConfiguration).toHaveBeenCalled();
+    });
   });
 
   describe('Custom Grid Configuration', () => {

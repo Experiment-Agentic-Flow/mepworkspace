@@ -28,4 +28,7 @@ export const quantityTakeoffItemDetailReducer = createReducer<QuantityTakeoffIte
     ...state,
     isItemDescriptionUniqueError: action.isError
   })),
+  on(quantityTakeoffItemDetailAction.clearItemDetails, () => ({
+    ...initialDetailState
+  })),
 );

@@ -1,7 +1,212 @@
 /**
  * Interface for the 'Cable' data
  */
+
+import { SelectionOptions, Phase } from "../../../../../common/data-access/src/lib/common.models";
+
 export interface CableEntity {
-  id: string | number; // Primary ID
-  name: string;
+  currentState?: ViewCable | null;
+  options?: CableOptions | null;
+}
+
+export interface ViewCable {
+  id?: string;
+  name?: string;
+  discriminator?: string;
+  description?: string;
+  phase?: Phase;
+  cableType?: CableType;
+  installationMethod?: InstallationMethod;
+  configuration?: CableConfig;
+  cableMaterial?: CableMaterial;
+  conduitTrunkingMaterial?: ConduitTrunkingMaterial;
+  grouping?: CableGrouping;
+  cableLength?: CableLength;
+  euroClassification?: CableEuroClassification;
+  complianceRules?: ComplianceRule;
+  deratingOverrides?: DeratingOverrides;
+  cableThermalSettings?: CableThermalProperties;
+  earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
+}
+
+export interface CableOptions {
+  euroClassification: CableEuroClassificationOptions;
+}
+
+export interface CableType {
+  id: number;
+}
+
+export interface InstallationMethod {
+  id: number;
+}
+
+export enum CableConfig {
+  Normal,
+  HorizontalFlatSpaced,
+  VerticalFlatSpaced,
+  Trefoil
+}
+
+export enum CableMaterial {
+  Copper,
+  Aluminium,
+  Steel
+}
+
+export enum ConduitTrunkingMaterial {
+  Plastic,
+  Metal
+}
+
+export interface CableGrouping {
+  noInParallel: number;
+  isSpacedMoreThanTwo: boolean;
+  noInGroup: number;
+  isSimulatedOverload: boolean;
+  deratingForXCables: number;
+  spacing: number;
+  noOfTrays: number;
+  noOfCablesPerTray: number;
+  inGroudDuctConfig: InGroudDuctConfig;
+  groupingArrangement: GroupingArrangement;
+}
+
+export interface InGroudDuctConfig {
+  noOfDucts: number;
+  noOfCircuitsPerDuct: number;
+  depthOfLay: number;
+}
+
+export enum GroupingArrangement {
+  HorizontalSpaced,
+  HorizontalTouching,
+  VerticalSpaced,
+  VerticalTouching,
+  HorizontalTrefoilSpaced,
+  VerticalTrefoilSpaced,
+  SingleLayer
+}
+
+export interface CableLength {
+  length: number;
+  distance: number;
+  overrideDesignAllowance: number;
+  overrideDesignAllowanceType: AllowanceType;
+  shouldOverrideDesignAllowance: boolean;
+}
+
+export enum AllowanceType {
+  Meters,
+  Percentage
+}
+
+export interface CableEuroClassification {
+  euroClass: EuroClass;
+  smokeProduction: SmokeProduction;
+  acidity: Acidity;
+  flamingDroplets: FlamingDroplets;
+}
+
+export enum EuroClass {
+  Undefined,
+  ClassAca,
+  ClassB1ca,
+  ClassB2ca,
+  ClassCca,
+  ClassDca,
+  ClassEca
+}
+
+export enum SmokeProduction {
+  Undefined,
+  S1,
+  S1a,
+  S1b,
+  S2,
+  S3
+}
+
+export enum Acidity {
+  Undefined,
+  A1,
+  A2,
+  A3
+}
+
+export enum FlamingDroplets {
+  Undefined,
+  D0,
+  D1,
+  D2
+}
+
+export interface ComplianceRule {
+  construction: Construction;
+  compliance: Compliance;
+  userDefinedProvision: string;
+  is30maRcdUsed: boolean;
+}
+
+export enum Construction {
+  NotMetallic,
+  Metallic
+}
+
+export enum Compliance {
+  MetalicCover,
+  CableGreaterthan50,
+  CableDeep,
+  EarthedConduit,
+  Protection_Nails,
+  Zone,
+  RCDOnly,
+  RCD_Cable,
+  RCD_Zone,
+  Protection_Construction,
+  Protection_Cable,
+  Non_Compliance,
+  UserDefined,
+  Compliant
+}
+
+export interface DeratingOverrides {
+  shouldOverrideCa: boolean;
+  overrideCa: number;
+  shouldOverrideCd: boolean;
+  overrideCd: number;
+  shouldOverrideCg: boolean;
+  overrideCg: number;
+  shouldOverrideCi: boolean;
+  overrideCi: number;
+  shouldOverrideCs: boolean;
+  overrideCs: number;
+}
+
+export interface CableThermalProperties {
+  temperatureMode: TemperatureMode;
+  temperature: number;
+  thermalResistivity: number;
+}
+
+export enum TemperatureMode {
+  Air = 1,
+  Ground
+}
+
+export interface EarthFaultDisconnectionTime {
+  maxDisconnectionTimeMode: MaxDisconnectionTimeMode;
+  disconnectionTime: number;
+}
+
+export enum MaxDisconnectionTimeMode {
+  Auto = 1,
+  Fixed
+}
+
+export interface CableEuroClassificationOptions {
+  euroClass: SelectionOptions<EuroClass>;
+  smokeProduction: SelectionOptions<SmokeProduction>;
+  acidity: SelectionOptions<Acidity>;
+  flamingDroplets: SelectionOptions<FlamingDroplets>;
 }

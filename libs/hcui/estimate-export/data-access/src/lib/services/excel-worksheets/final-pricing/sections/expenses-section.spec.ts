@@ -52,13 +52,12 @@ describe('ExpensesSection', () => {
       };
 
       const expensesData = expensesSection.getData(closeOutState, estimate);
-      const suffix1 = 'en.estimateExport.finalPricing.quantityAtRate';
-      const suffix2 = 'en.estimateExport.finalPricing.quantityAtRate';
+      const keyExpenses = 'en.estimateExport.finalPricing.generalExpenseHeader';
 
       expect(expensesData).toEqual(<any>{
         expenses: { translatedHeader: 'en.estimateExport.finalPricing.expenses', childRows: [
-          {cellValue: '100.00', translatedHeader: 'exp1 ' + suffix1 }, 
-          {cellValue: '200.00', translatedHeader: 'exp2 ' + suffix2 }], 
+          {cellValue: '100.00', translatedHeader: keyExpenses }, 
+          {cellValue: '200.00', translatedHeader: keyExpenses }], 
           deleteRow: false  },
         expenses_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):', deleteRow: false  },
         expenses_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):', deleteRow: false  },

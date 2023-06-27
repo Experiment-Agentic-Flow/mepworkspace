@@ -1,4 +1,4 @@
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   Annotation,
   AnnotationGroup,

@@ -14,29 +14,30 @@ import { MockService } from 'ng-mocks';
 describe('ProjectsFacade', () => {
   let store: MockStore<ProjectsPartialState>;
   let projectsService: ProjectsService;
-
-  const mockErpProjectsResponse = {
-    itemCount: 2,
-    items: [
-      {
-        id: 'erpProjectId-1',
-        name: 'erpProjectName-1',
-        erpJobCode: 'erpProjectCode-1',
-      },
-      {
-        id: 'erpProjectId-2',
-        name: 'erpProjectName-2',
-        erpJobCode: 'erpProjectCode-2',
-      },
-    ] as ErpProjectResponse[],
-    pageNumber: 1,
-    pageSize: 2,
-    totalItems: 2,
-    totalPages: 1,
-  } as Paginated<ErpProjectResponse>;
+  let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
 
   beforeEach(() => {
     projectsService = MockService(ProjectsService);
+
+    mockErpProjectsResponse = {
+      itemCount: 2,
+      items: [
+        {
+          id: 'erpProjectId-1',
+          name: 'erpProjectName-1',
+          erpJobCode: 'erpProjectCode-1',
+        },
+        {
+          id: 'erpProjectId-2',
+          name: 'erpProjectName-2',
+          erpJobCode: 'erpProjectCode-2',
+        },
+      ] as ErpProjectResponse[],
+      pageNumber: 1,
+      pageSize: 2,
+      totalItems: 2,
+      totalPages: 1,
+    } as Paginated<ErpProjectResponse>;
 
     TestBed.configureTestingModule({
       providers: [SxuiProjectsFacade, provideMockStore(), { provide: ProjectsService, useValue: projectsService }],
