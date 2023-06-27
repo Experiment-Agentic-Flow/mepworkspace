@@ -28,5 +28,14 @@ describe('Models Reducer', () => {
       expect(result.modelsLoaded).toBe(true);
       expect(result.modelsList.length).toBe(1);
     });
+    it('should set modelsLoad error state', () => {
+      const state = { modelsLoaded: false, modelsLoadError: undefined };
+      const action = ModelsActions.modelsLoadError({ error: 'load error' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsLoaded).toBe(false);
+      expect(result.modelsList.length).toBe(0);
+      expect(result.modelsLoadError).toEqual('load error');
+    });
   });
 });

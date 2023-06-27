@@ -1,4 +1,4 @@
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { ModelsEffects } from './models.effects';
 import { ModelsService } from '../services/models.service';
 import { EffectsModule } from '@ngrx/effects';
@@ -7,13 +7,14 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ModelsActions from './models.actions';
 import { MockService } from 'ng-mocks';
+import { hot, cold, getTestScheduler } from 'jasmine-marbles';
+
 describe(ModelsEffects.name, () => {
   let actions: Observable<any>;
   let effects: ModelsEffects;
   let service: ModelsService;
   beforeEach(() => {
     service = MockService(ModelsService);
-    spyOnAllFunctions(service);
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
@@ -26,24 +27,20 @@ describe(ModelsEffects.name, () => {
   });
   describe('loadModels$', () => {
     it('should work', () => {
-      actions = of(ModelsActions.loadModels({ estimateId: 'estimateId' }));
       const serviceStub = TestBed.inject(ModelsService);
-      let expectedRes: [
-        {
-          id: 'id2';
-          name: '3DModel2';
-          thumbnailPath: 'model.png';
-          status: 2;
-          createdDate: '21/06/23';
-          estimateId: 'estimateId';
-        }
-      ];
-      serviceStub.loadModels = () => of(expectedRes);
-      let res = [];
-      effects.loadModels$.subscribe((model) => {
-        res.push(model.models);
-      });
-      expect(res).toEqual([expectedRes]);
+      spyOn(serviceStub, 'loadModels').and.returnValue(of([]) as any);
+      actions = hot('-a-|', { a: ModelsActions.loadModels({estimateId:"ID"}) });
+      expect(effects.loadModels$).toBeObservable(hot('-a-|', { a: ModelsActions.modelsLoaded({ models: [] }) }));
+    });
+    it('should emit an error action when there has been error retrieving models', () => {
+      actions = hot('a', { a: ModelsActions.loadModels({estimateId:'ID'}) });
+
+      const serviceStub = TestBed.inject(ModelsService);
+      spyOn(serviceStub, 'loadModels').and.returnValue(throwError('test-error'));
+
+      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
+
+      subject.loadModels$.subscribe((result) => expect(result.type).toEqual(ModelsActions.modelsLoadError.type));
     });
   });
 });

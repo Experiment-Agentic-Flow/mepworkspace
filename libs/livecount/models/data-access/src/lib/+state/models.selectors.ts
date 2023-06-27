@@ -6,7 +6,9 @@ const getModelsState = createFeatureSelector<ModelsState>(MODELS_FEATURE_KEY);
 
 const getAllModels = createSelector(getModelsState,(state:ModelsState)=>state.modelsList);
 const getModelsLoaded = createSelector(getModelsState,(state:ModelsState)=>state.modelsLoaded);
+const getModelsLoadError = createSelector(getModelsState,(state:ModelsState)=>state.modelsLoadError);
 export const ModelsQuery = {
     getAllModels,
-    getModelsLoaded
+    getModelsLoaded,
+    getModelsLoadError
 }

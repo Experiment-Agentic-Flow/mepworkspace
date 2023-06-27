@@ -43,9 +43,15 @@ describe('models selectors', () => {
     const results = ModelsQuery.getAllModels(storeState);
     expect(results.length).toBe(3);
   });
-  it('getAllModels() should return the list of models', () => {
+  it('getModelsLoaded() should return the models load status', () => {
     modelsState.modelsLoaded = true;
     const results = ModelsQuery.getModelsLoaded(storeState);
     expect(results).toBe(true);
+  });
+  it('getModelsLoadError() should return the error message', () => {
+    let error = "error-exist";
+    modelsState.modelsLoadError = error;
+    const results = ModelsQuery.getModelsLoadError(storeState);
+    expect(results).toBe(error);
   });
 });
