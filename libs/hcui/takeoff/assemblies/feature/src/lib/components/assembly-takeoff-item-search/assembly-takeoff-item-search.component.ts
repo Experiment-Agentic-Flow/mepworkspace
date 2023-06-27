@@ -8,7 +8,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
-  selector: 'mep-takeoff-assembly-item-search',
+  selector: 'mep-assembly-takeoff-item-search',
   templateUrl: './assembly-takeoff-item-search.component.html',
   styleUrls: ['./assembly-takeoff-item-search.component.scss'],
 })
