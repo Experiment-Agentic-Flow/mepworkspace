@@ -1,4 +1,4 @@
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createReducer, on } from '@ngrx/store';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
@@ -108,6 +108,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
+      contentCatalog: Catalog.Custom,
       assemblyItems: items,
     };
   }),
@@ -126,6 +127,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
+      contentCatalog: Catalog.Custom,
       assemblyItems: items,
     };
   }),
@@ -152,6 +154,7 @@ export const assemblyTakeoffReducer = createReducer(
     return {
       ...state,
       assemblyItems: items,
+      contentCatalog: Catalog.Custom,
       assemblyType: recalculateAssemblyType(items)
     };
   }),
