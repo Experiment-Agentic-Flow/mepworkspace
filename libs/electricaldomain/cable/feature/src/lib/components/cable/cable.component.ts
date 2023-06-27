@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { CableEntity, ViewCable, CableEuroClassificationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
-import { getCableOptions } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
   selector: 'mep-cable',
@@ -14,12 +14,17 @@ import { getCableOptions } from "../../../../../data-access/src/lib/+state/cable
 export class CableComponent implements OnInit {
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, private route: ActivatedRoute) {
     this.isLoaded$ = of(false);
-    
+    this.projectId = "";
+    this.cableId = "";
+
     this.cable = {};
     this.cableEuroClassificationOptions = {} as CableEuroClassificationOptions;
   }
 
   isLoaded$: Observable<boolean>;
+  projectId: string;
+  cableId: string;
+
   cable: ViewCable;
   cableEuroClassificationOptions: CableEuroClassificationOptions | undefined;
 
@@ -27,10 +32,10 @@ export class CableComponent implements OnInit {
     this.route.params.subscribe(routeParams => {
       this.isLoaded$ = this.cableFacade.isLoaded$;
 
-      var projectId = routeParams['projectId'];
-      var cableId = routeParams['cableId'];
-      console.log('initializeCable Params:' + 'ProjectId: ' + projectId + ' CableId: ' + cableId);
-      this.initializeCable(projectId, cableId);
+      this.projectId = routeParams['projectId'];
+      this.cableId = routeParams['cableId'];
+      console.log('initializeCable Params:' + 'ProjectId: ' + this.projectId + ' CableId: ' + this.cableId);
+      this.initializeCable(this.projectId, this.cableId);
     });
   }
 
@@ -49,5 +54,15 @@ export class CableComponent implements OnInit {
 
       this.cableEuroClassificationOptions = cableEuroClassificationOpts
     });
+  }
+
+  saveCable(projectId: string, cableId: string, cable: ViewCable): void {
+    this.store.dispatch(applyCableChanges({projectId: projectId, cableId: cableId, cable: cable}));
+    console.log(cable);
+  }
+
+  isFormValid(): boolean {
+    var isFormValid = true;
+    return isFormValid;
   }
 }

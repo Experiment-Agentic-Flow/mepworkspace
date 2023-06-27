@@ -66,29 +66,10 @@ describe('ShellComponent', () => {
       initComponent();
 
       expect(component.customerAccountName).toBe('DummyAccountName');
-      expect(component.isSpinnerVisible).toBe(false);
     });
   });
 
   describe('ngOnInit', () => {
-    it('should stop the spinner if a valid shopId is returned', () => {
-      mockHvacStandardsFacade.selectedShopId$ = of('DummyShopId'),
-
-      initComponent();
-
-      expect(component.isSpinnerVisible).toBe(false);
-      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith('DummyCustomerAccountNameInit');
-    });
-
-    it('should keep the spinner running if the shop id is not valid', () => {
-      mockHvacStandardsFacade.selectedShopId$ = of(null),    
-      initComponent();
-
-      expect(component.isSpinnerVisible).toBe(true);
-      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith('DummyCustomerAccountNameInit');
-
-    });
-
     it('should limit the shop name if it exceeds the max length not valid', () => {
       const customerAccountNameLimited = 'a'.repeat(128);
       mockStateService.customer$ = of(<Customer>{

@@ -20,7 +20,6 @@ describe('ManageDialogHandler', () => {
     langChanges$: of(),
   };
   const isDialogVisible$ = new BehaviorSubject(false);
-  const isSpinnerVisible$ = new BehaviorSubject(true);
   let manageDialogHandler: ManageDialogHandler;
 
   const defaultStandards = [
@@ -35,7 +34,7 @@ describe('ManageDialogHandler', () => {
     hvacFacade.selectedStandardId$ = new Observable<string>();
     hvacFacade.standards$ = of(defaultStandards as Standard[]);
 
-    manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$, isSpinnerVisible$);
+    manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$);
   }));
 
   it('should create', () => {
@@ -44,7 +43,7 @@ describe('ManageDialogHandler', () => {
 
   describe('constructor', () => {
     it('should initialize the data source arrays with the values obtained from the hvacfacade', () => {
-      manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$, isSpinnerVisible$);
+      manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$);
 
       expect(manageDialogHandler).toBeTruthy();
       expect(manageDialogHandler.standardsDataSource.length).toBe(2);
@@ -200,7 +199,7 @@ describe('ManageDialogHandler', () => {
   });
 
   describe('addStandardDialogCallback', () => {
-    it('should call createStandard with the input string and call dialogHide and start the spinner', () => {
+    it('should call createStandard with the input string and call dialogHide', () => {
       const createSpy = spyOn(manageDialogHandler, 'createStandard');
       const hideSpy = spyOn(manageDialogHandler, 'dialogHide');
       const data = { inputField: { input: ' standardName  ' } };
@@ -209,12 +208,11 @@ describe('ManageDialogHandler', () => {
 
       expect(createSpy).toHaveBeenCalledWith('standardName');
       expect(hideSpy).toHaveBeenCalledTimes(1);
-      expect(manageDialogHandler.isSpinnerVisible$.value).toBe(true);
     });
   });
 
   describe('addPressureDialogCallback', () => {
-    it('should call createPressure with the input string and call dialogHide and start the spinner', () => {
+    it('should call createPressure with the input string and call dialogHide', () => {
       const createSpy = spyOn(manageDialogHandler, 'createPressure');
       const hideSpy = spyOn(manageDialogHandler, 'dialogHide');
       const data = { inputField: { input: ' pressureName  ' } };
@@ -223,7 +221,6 @@ describe('ManageDialogHandler', () => {
 
       expect(createSpy).toHaveBeenCalledWith('pressureName');
       expect(hideSpy).toHaveBeenCalledTimes(1);
-      expect(manageDialogHandler.isSpinnerVisible$.value).toBe(true);
     });
   });
 

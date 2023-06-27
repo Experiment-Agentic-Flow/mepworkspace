@@ -1,4 +1,5 @@
 export * from './lib/models/account';
+export * from './lib/models/file-upload-response';
 export * from './lib/models/license';
 export * from './lib/models/project-address';
 export * from './lib/models/project-constants';
