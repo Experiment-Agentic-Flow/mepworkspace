@@ -98,5 +98,16 @@ describe('AutoRenameDrawingsContainerComponent', () => {
         expect(drawingsSelectionPopupComponent.visible).toBeTruthy();
       });
     });
+
+    it('should not show drawings popup when snapshot selection is not completed', () => {
+      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
+      autoRenameDrawingsContainerFacade.isDrawingsSelectionPopupOpen$ = of(false);
+      const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+      fixture.detectChanges();
+
+      const drawingsSelectionPopupComponent = fixture.debugElement.query(By.directive(DxPopupComponent));
+
+      expect(drawingsSelectionPopupComponent).toBeNull();
+    });
   });
 });

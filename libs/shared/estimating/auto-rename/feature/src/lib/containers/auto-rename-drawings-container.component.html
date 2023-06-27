@@ -16,7 +16,8 @@
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="false"
-    [visible]="isDrawingsSelectionPopupOpen$ | async"
+    *ngIf="isDrawingsSelectionPopupOpen$ | async"
+    [visible]="true"
     [wrapperAttr]="{
       id: 'drawingAutoRenameSelectDrawingsItemDialog',
       class: 'drawing-auto-rename-dialog graphical-takeoff-dialog'
