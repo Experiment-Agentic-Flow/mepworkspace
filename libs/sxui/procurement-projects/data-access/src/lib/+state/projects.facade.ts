@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
@@ -9,8 +9,8 @@ import { projectsQuery } from './projects.selectors';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
-  constructor(protected store: Store<fromProjects.ProjectsPartialState>) {
-    super(store);
+  constructor(protected store: Store<fromProjects.ProjectsPartialState>, protected projectsService: ProjectsService) {
+    super(store, projectsService);
   }
   myDistributors$ = this.store.select(projectsQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(projectsQuery.getApprovedDistributors);

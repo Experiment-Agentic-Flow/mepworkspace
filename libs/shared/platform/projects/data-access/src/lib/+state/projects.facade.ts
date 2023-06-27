@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
+import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
@@ -9,7 +10,7 @@ import { projectsQuery } from './projects.selectors';
   providedIn: 'root',
 })
 export class ProjectsFacade {
-  constructor(protected store: Store<ProjectsPartialState>) {}
+  constructor(protected store: Store<ProjectsPartialState>, protected projectsService: ProjectsService) {}
 
   connectLicenseId$ = this.store.select(projectsQuery.getConnectLicenseId);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
@@ -57,5 +58,9 @@ export class ProjectsFacade {
 
   clearSelectedProjectUsers() {
     this.store.dispatch(ProjectsActions.clearSelectedProjectUsers());
+  }
+
+  getConnectLicenses() {
+    return this.projectsService.getConnectLicenses();
   }
 }

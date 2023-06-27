@@ -27,12 +27,12 @@ export class DrawingsResolver implements Resolve<boolean> {
       this.drawingsFacade.loadAll(estimateId);
     });
 
-    let featureFlagData: FeatureToggleData;
-    this.stateService.featureFlags$.pipe(take(1)).subscribe((featureFlags) => {
-      featureFlagData = featureFlags;
+    let enableTrimbleConnectProjects: boolean;
+    this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableProjectsFeature) => {
+      enableTrimbleConnectProjects = enableProjectsFeature;
     });
 
-    if (featureFlagData?.LC_TrimbleConnectProjects && this.stateService.setProjectOnEstimateRoute) {
+    if (enableTrimbleConnectProjects && this.stateService.setProjectOnEstimateRoute) {
       let selectedEstimate: Estimate;
       this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
         selectedEstimate = estimate;
