@@ -34,13 +34,14 @@ export class MenuDefinition {
     };
   }
 
-  projects(): Menu {
-    return {
-      id: 'menuProjects',
-      text: this.translocoService.translate('leftNavigation.projects'),
-      link: '/projects',
-      icon: 'icon-project.svg',
-      items: [],
-    };
-  }
+  // not yet implemented
+  // projects(): Menu {
+  //   return {
+  //     id: 'menuProjects',
+  //     text: this.translocoService.translate('leftNavigation.projects'),
+  //     link: '/projects',
+  //     icon: 'icon-project.svg',
+  //     items: [],
+  //   };
+  // }
 }

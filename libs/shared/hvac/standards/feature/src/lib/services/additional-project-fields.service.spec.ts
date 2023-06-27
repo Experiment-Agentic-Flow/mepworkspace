@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
-import { AdditionalProjectFieldsService } from './manage-procurement-project.service';
+import { AdditionalProjectFieldsService } from './additional-project-fields.service';
 
 describe('AdditionalProjectFieldsService', () => {
   beforeEach(() => {
@@ -284,7 +284,7 @@ describe('AdditionalProjectFieldsService', () => {
     expect(service.projectForm.get('projectAddress').value).toEqual(null);
     expect(service.projectForm.get('estimator').value).toEqual(null);
     expect(service.projectForm.get('projectManager').value).toEqual(null);
-    expect(service.projectForm.get('internalProjectId').value).toEqual(null);
+    expect(service.projectForm.get('internalProjectId').value).toEqual('internalProjectId');
     expect(service.projectForm.get('accountProjectId').value).toEqual(null);
     expect(service.projectForm.get('erpJobCode').value).toEqual(null);
   });

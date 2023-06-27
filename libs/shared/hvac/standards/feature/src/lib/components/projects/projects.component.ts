@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { combineLatest, withLatestFrom } from 'rxjs/operators';
+import { combineLatest } from 'rxjs/operators';
 import { SharedProjectsDesktopUiProjectsFacade as ProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 
 @Component({
@@ -42,19 +42,23 @@ export class ProjectsComponent implements OnInit {
 
   ngOnInit(): void {
     this.setProjectToolbarItems();
+    this.projectsGrid.toolbarItemDisabled$
+      .pipe(combineLatest(this.projectsFacade.selectedProjectId$, this.projectsFacade.allUserProjects$))
+      .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
+        this.toolbarItemDisabled$.next(isDisabled);
+        this.selectedProjectId = selectedProjectId;
+        this.isNoProjectSelected$.next(!selectedProjectId);
+        this.setTooltips();
 
-    this.projectsFacade.allUserProjects$.subscribe((projects) => {
-      this.hasProjects = projects.length > 0;
-      this.setTooltips();
-
-        if (this.hasProjects) {
+        if (allUserProjects.length < 1) {
           this.setEmptyGridToolbarItems();
         }
-    });
+      });
 
     this.projectsGrid.setToolbarOrder = () => {
       this.setToolbarOrder();
     };
+
     this.setupBreadcrumbs();
   }
 
@@ -125,6 +129,10 @@ export class ProjectsComponent implements OnInit {
     this.toolbarItems = this.projectsGrid.gridOptions.toolbarOptions.items;
   }
 
+  onChildGridRowDblClick = (e) => {
+    this.selectProject();
+  };
+
   onCloseManageProjectPopup() {
     this.projectsGrid.isManageProjectPopUpVisible = false;
     this.projectsFacade.clearSelectedProjectUsers();
@@ -143,7 +151,6 @@ export class ProjectsComponent implements OnInit {
   }
 
   selectProject() {
-    console.log('selectProject clicked!');
     // set selected project on facade
   }
 
