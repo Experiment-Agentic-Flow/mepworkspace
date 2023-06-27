@@ -6,14 +6,21 @@ import { By } from '@angular/platform-browser';
 import { Catalog, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ContentDataFacade, ContentDataService, SearchItemComponent } from '@hcworkspace/hcui/legacy/content-data';
 import {
-  CreateJobItemModel, CustomSizeData, FlatSystemsView, PicklistsFacade, TakeoffPartView
+  CreateJobItemModel,
+  CustomSizeData,
+  FlatSystemsView,
+  PicklistsFacade,
+  TakeoffPartView,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import {
-  CreateCustomItemService, StateService, TakeoffFacade, TakeoffService
+  CreateCustomItemService,
+  StateService,
+  TakeoffFacade,
+  TakeoffService,
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { AuditTrailRecord } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchService } from '@hcworkspace/shared/content/unified-search/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';

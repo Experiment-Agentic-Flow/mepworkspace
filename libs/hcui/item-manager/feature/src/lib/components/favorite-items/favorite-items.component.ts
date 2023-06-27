@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
