@@ -39,7 +39,7 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byNoAssemblyMessage = By.Id("noAssembliesMessage");
     private By _byNoDataMessage = By.CssSelector(".dx-treelist-nodata");
     private By _byNoSelectedFolderCard = By.Id("noSelectedFolderCard");
-    private By _byWarningAssemblyUniqueName = By.ClassName("theme-input-error-message");
+    private By _byWarningAssemblyUniqueName = By.CssSelector(".theme-input-error-message");
 
     #endregion By Locators
 
