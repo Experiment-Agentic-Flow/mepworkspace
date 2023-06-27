@@ -2,21 +2,19 @@ import { DxSelectBoxModule, DxFileUploaderModule } from 'devextreme-angular';
 import { FormBuilder } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
 /* tslint:disable:no-unused-variable */
-import { async, ComponentFixture, TestBed, tick } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateBomComponent } from './create-bom.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { BomConfig, CreateBomSignalrBuilderService, CreateBomSignalRReceiverService } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { HubConnection, HubConnectionBuilder, IHubProtocol, ILogger, LogLevel } from '@microsoft/signalr';
-import { BehaviorSubject, of } from 'rxjs';
+import { CreateBomSignalRReceiverService } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BehaviorSubject } from 'rxjs';
 import { MockService } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('CreateBomComponent', () => {
   let component: CreateBomComponent;
   let fixture: ComponentFixture<CreateBomComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
-  const pricingRequestIdSubject = new BehaviorSubject(undefined);
-  let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
 
   const dialogRefStub = {
     close() {}
@@ -26,10 +24,11 @@ describe('CreateBomComponent', () => {
     createBomRequest: new BehaviorSubject<string>('aaaa'),
   });
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     TestBed.configureTestingModule({
       imports: [DxSelectBoxModule, DxFileUploaderModule, TranslocoTestingModule],
       declarations: [ CreateBomComponent ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: FormBuilder, useFactory: () => formBuilder},{
@@ -40,7 +39,7 @@ describe('CreateBomComponent', () => {
       ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateBomComponent);

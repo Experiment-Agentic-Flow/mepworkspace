@@ -9,7 +9,7 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-} from '@hcworkspace/shared/canvas-framework/util';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';

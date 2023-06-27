@@ -1,15 +1,15 @@
 import { Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
-import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, filter, skipWhile, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { StateService } from '../../application-services/state.service';
+import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 
 @Component({
   selector: 'mep-takeoff-container',

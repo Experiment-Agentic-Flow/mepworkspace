@@ -3,8 +3,8 @@ import { Observable } from "rxjs";
 import {map} from "rxjs/operators";
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SupplyDataAccessConfig } from "../config/supply.config";
-import { ApplyResponse, SupplyEntity, ViewSupply, GetFaultLevelsRequest } from "./supply.models";
-import { FaultLevels, ElectrodeType, Phase, RodLayout, SystemEarthing, TnEarthingSupply, TnEarthingSettings, OptionsWrapper, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { SupplyEntity, ViewSupply, GetFaultLevelsRequest } from "./supply.models";
+import { ApplyResponse, FaultLevels, ElectrodeType, Phase, RodLayout, SystemEarthing, TnEarthingSupply, TnEarthingSettings, OptionsWrapper, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 import { throwErrorObservableWithAlertMessage } from "libs/electricaldomain/common/data-access/src/lib/common.functions";
 const SUPPLY_ENDPOINT = 'supply';
 const CALC_ENDPOINT = "calculation"
