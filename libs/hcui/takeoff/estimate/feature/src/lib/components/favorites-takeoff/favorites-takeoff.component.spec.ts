@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { FavoritesTakeoffComponent } from './favorites-takeoff.component';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
