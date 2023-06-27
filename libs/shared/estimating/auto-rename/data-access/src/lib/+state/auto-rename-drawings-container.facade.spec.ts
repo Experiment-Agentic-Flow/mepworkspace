@@ -1,0 +1,28 @@
+import { TestBed } from '@angular/core/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { ReplaySubject } from 'rxjs';
+
+import * as AutoRenameSelectors from './auto-rename.selectors';
+import { AutoRenameDrawingsContainerFacade } from './auto-rename-drawings-container.facade';
+
+describe('AutoRenameDrawingsContainerFacade', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [AutoRenameDrawingsContainerFacade, provideMockStore({})],
+    });
+  });
+
+  describe('isDrawingsSelectionPopupOpen$', () => {
+    it('should provide the drawings selection popup open from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AutoRenameSelectors.getIsDrawingsSelectionPopupOpen, true);
+
+      const subject = TestBed.inject(AutoRenameDrawingsContainerFacade);
+      let isDrawingsSelectionPopupOpen;
+      subject.isDrawingsSelectionPopupOpen$.subscribe((isOpen) => (isDrawingsSelectionPopupOpen = isOpen));
+
+      expect(isDrawingsSelectionPopupOpen).toBeTruthy();
+    });
+  });
+});

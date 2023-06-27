@@ -1,18 +1,16 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component } from '@angular/core';
+import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 
 @Component({
   selector: 'mep-auto-rename-drawings-selection',
   templateUrl: './auto-rename-drawings-selection.component.html',
   styleUrls: ['./auto-rename-drawings-selection.component.scss'],
+  providers: [AutoRenameDrawingsSelectionFacade],
 })
 export class AutoRenameDrawingsSelectionComponent {
-  @Output() selectionCancelled = new EventEmitter();
-
-  constructor() {}
-
-  ngOnInit(): void {}
+  constructor(private autoRenameDrawingsSelectionFacade: AutoRenameDrawingsSelectionFacade) {}
 
   onCancelButtonClicked() {
-    this.selectionCancelled.emit();
+    this.autoRenameDrawingsSelectionFacade.cancelClicked();
   }
 }

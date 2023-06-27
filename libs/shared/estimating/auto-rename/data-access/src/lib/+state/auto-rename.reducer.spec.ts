@@ -27,7 +27,7 @@ describe('AutoRename Reducer', () => {
     it('should open the auto rename selection panel', () => {
       const result = autoRenameReducer(state, AutoRenameActions.autoRenameStarted({ drawingImageUrl: 'url' }));
 
-      expect(result.isSelectionPanelOpen).toBeTruthy();
+      expect(result.isSnapshotSelectionPanelOpen).toBeTruthy();
     });
     it('should set drawing image url when auto rename started', () => {
       const result = autoRenameReducer(state, AutoRenameActions.autoRenameStarted({ drawingImageUrl: 'url' }));
@@ -88,18 +88,18 @@ describe('AutoRename Reducer', () => {
     it('should close drawings selection panel when drawings selection panel cancelled', () => {
       const result = autoRenameReducer(
         { ...state, isDrawingsSelectionPopupOpen: true },
-        AutoRenameActions.drawingsSelectionPopupCancelled()
+        AutoRenameActions.drawingsSelectionCancelClicked()
       );
 
       expect(result.isDrawingsSelectionPopupOpen).toBeFalsy();
     });
   });
 
-  describe('snapshotCancelled', () => {
-    it('should set undefined as active snapshot mode when auto rename taking snapshot cancelled', () => {
+  describe('snapshotSelectionCancelled', () => {
+    it('should set undefined as active snapshot mode when auto rename taking snapshot selection cancelled', () => {
       const result = autoRenameReducer(
         { ...state, activeSnapshotMode: SnapshotMode.DrawingName },
-        AutoRenameActions.snapshotCancelled()
+        AutoRenameActions.snapshotSelectionCancelled()
       );
 
       expect(result.activeSnapshotMode).toBeUndefined();
@@ -120,7 +120,7 @@ describe('AutoRename Reducer', () => {
         {
           ...state,
           isDrawingsSelectionPopupOpen: true,
-          isSelectionPanelOpen: true,
+          isSnapshotSelectionPanelOpen: true,
           activeSnapshotMode: SnapshotMode.DrawingName,
           drawingImageUrl: 'url',
           drawingNameSnapshotCoordinates: {} as PatternSearchArea,

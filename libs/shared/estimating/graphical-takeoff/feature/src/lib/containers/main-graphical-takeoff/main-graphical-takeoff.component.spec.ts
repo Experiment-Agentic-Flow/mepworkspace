@@ -359,7 +359,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       toggleCreateStyleDialog: () => {},
     });
 
-    autoRenameFacade = MockService(AutoRenameFacade);
+    autoRenameFacade = MockService(AutoRenameFacade, {
+      snapshotAreaSelected$: EMPTY,
+      snapshotSelectionCancelled$: EMPTY,
+    });
     spyOnAllFunctions(autoRenameFacade);
 
     annotationFiltersService = MockService(AnnotationFiltersService, {
@@ -416,7 +419,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockDirective(AutoSelectDirective),
         MockDirective(SpinnerDirective),
         MockComponent(AutoRenameDrawingsContainerComponent),
-        MockComponent(SnackbarComponent)
+        MockComponent(SnackbarComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
@@ -5513,12 +5516,16 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should toggle the rename drawing form on panel cancelled', () => {
-      const autoRenameDrawingsContainerComponent = fixture.debugElement
-        .query(By.directive(AutoRenameDrawingsContainerComponent))
-        .injector.get(AutoRenameDrawingsContainerComponent);
-      autoRenameDrawingsContainerComponent.snapshotSelectionPanelCancelled.emit();
+      const snapshotSelectionCancelledSubject = new Subject<any>();
+      const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+      autoRenameFacade.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-      expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      snapshotSelectionCancelledSubject.next({});
+
+      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
     });
 
     describe('Drawing snapshot', () => {
@@ -5531,7 +5538,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         };
         fixture.detectChanges();
 
-        const autoRenameSnapshotSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
+        const autoRenameSnapshotSnackbar = fixture.debugElement
+          .query(By.directive(SnackbarComponent))
+          .injector.get(SnackbarComponent);
         expect(autoRenameSnapshotSnackbar.config).toEqual(drawingCanvasSnackbarService.autoRenameSelectSnapshotConfig);
       });
 
@@ -5544,19 +5553,24 @@ describe('MainGraphicalTakeoffComponent', () => {
         };
         fixture.detectChanges();
 
-        const autoRenameSnapshotSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
+        const autoRenameSnapshotSnackbar = fixture.debugElement
+          .query(By.directive(SnackbarComponent))
+          .injector.get(SnackbarComponent);
         autoRenameSnapshotSnackbar.snackbarCancel.emit();
 
-        expect(autoRenameFacade.snapshotCancelled).toHaveBeenCalled();
+        expect(autoRenameFacade.snapshotSelectionCancelled).toHaveBeenCalled();
       });
 
       it('should place the canvas into pattern search mode', () => {
+        const snapshotAreaSelectedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.snapshotAreaSelected$ = snapshotAreaSelectedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
         const canvasCommandSpy = spyOn(component.canvasComponent, 'processCommand');
 
-        const autoRenameDrawingsContainerComponent = fixture.debugElement
-          .query(By.directive(AutoRenameDrawingsContainerComponent))
-          .injector.get(AutoRenameDrawingsContainerComponent);
-        autoRenameDrawingsContainerComponent.drawingNameSnapshotAreaSelected.emit();
+        snapshotAreaSelectedSubject.next({});
 
         expect(canvasCommandSpy).toHaveBeenCalledWith(
           jasmine.objectContaining({ id: toolsProvider.autoRenameDrawing.id })

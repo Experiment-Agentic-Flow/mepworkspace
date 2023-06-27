@@ -13,9 +13,9 @@ export const drawingNameSnapshotCropSuccess = createAction(
 
 export const drawingNameSnapshotCropFailure = createAction('[AutoRename] Drawing Name Snapshot Crop Failure');
 
-export const drawingsSelectionPopupCancelled = createAction('[AutoRename] Drawings Selection Popup Cancelled');
+export const drawingsSelectionCancelClicked = createAction('[AutoRename] Drawings Selection Cancel Clicked');
 
-export const snapshotCancelled = createAction('[AutoRename] Snapshot Cancelled');
+export const snapshotSelectionCancelled = createAction('[AutoRename] Snapshot Cancelled');
 
 export const snapshotTaken = createAction(
   '[AutoRename] Snapshot Taken',
