@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   DiscoverySearchAdapter,
   DiscoverySearchAdapterFactory,

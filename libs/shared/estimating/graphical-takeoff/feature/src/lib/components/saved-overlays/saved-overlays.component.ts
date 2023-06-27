@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 
@@ -7,19 +7,14 @@ import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
 })
-export class SavedOverlaysComponent {
+export class SavedOverlaysComponent implements OnChanges {
   @Input() overlaysForDrawing: DrawingOverlay[];
-  @Output() selectedItemChanged = new EventEmitter();
+  @Output() selectedItemChanged = new EventEmitter<DrawingOverlay>();
   @Output() compareDrawingClicked = new EventEmitter();
-  @Output() deleteClicked = new EventEmitter();
-  @Output() showOverlayClicked = new EventEmitter<{
-    show: boolean;
-    overlayId: string;
-  }>();
-  @Output() exportOverlayClicked = new EventEmitter();
-
-  selectedItem;
-  selectedKeys = [];
+  @Output() showOverlayClicked = new EventEmitter<{ show: boolean; overlayId: string }>();
+  
+  selectedItem: DrawingOverlay;
+  selectedKeys: DrawingOverlay[] = [];
   toggleInProgress = false;
   currentOverlayToggleComponent: { component?: {id: string}, option?: (key: string, value?: boolean) => boolean};
   lastItemClicked : string;
@@ -29,12 +24,36 @@ export class SavedOverlaysComponent {
 
     // this gets invoked, at minimum, when the user clicks the Close Overlay button on the Alert that appears above the drawing window
     this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
-      if (this.getCurrentOverlayToggleState()) {
-        this.setCurrentOverlayToggleState(false);
-        this.showOverlayClicked.emit({ show: false, overlayId: this.currentToggledOnId });
-        this.currentToggledOnId = undefined;
-      }
+      this.resetActiveOverlay();  
     })
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    const nameof = <T>(name: keyof T) => name as string;
+    const fieldName = nameof<SavedOverlaysComponent>("overlaysForDrawing");
+    const change = changes[fieldName];
+
+    if (change && ! change.firstChange) {
+      const previousValue = change.previousValue as DrawingOverlay[];
+      const currentValue = change.currentValue as DrawingOverlay[];
+      const idsPrevious = previousValue ? previousValue.map(ol => ol.id).join() : "";
+      const idsCurrent = currentValue ? currentValue.map(ol => ol.id).join(): "";
+
+      if (idsPrevious != idsCurrent) {
+        this.resetActiveOverlay();
+      }
+    }
+  }
+
+  resetActiveOverlay() {
+    if (this.getCurrentOverlayToggleState()) {
+      // make sure we know that this is not a user click
+      this.lastItemClicked = undefined;
+      
+      this.setCurrentOverlayToggleState(false);
+      this.showOverlayClicked.emit({ show: false, overlayId: this.currentToggledOnId });
+      this.currentToggledOnId = undefined;
+    }  
   }
 
   // DevExtreme 'switch' does seem to initialize from a value property binding, but it does not seem to respond to 
@@ -74,7 +93,7 @@ export class SavedOverlaysComponent {
     }
   }
 
-  onSelectionChanged(e) {
+  onSelectionChanged(e: { addedItems: DrawingOverlay[], removedItems: DrawingOverlay[]}) {
     if (this.toggleInProgress) {
       this.selectedKeys = this.selectedItem ? [this.selectedItem] : [];
     } else {
@@ -90,26 +109,30 @@ export class SavedOverlaysComponent {
       if (e.removedItems.length > 0) {
         this.deselectItem(e.removedItems[0]);
       }
+      
       this.selectedItemChanged.emit(this.selectedKeys.length > 0 ? this.selectedKeys[0] : null);
     }
   }
 
-  selectItem(key) {
+  selectItem(key: DrawingOverlay) {
     this.selectedKeys = [key];
   }
 
-  deselectItem(key) {
+  deselectItem(key: DrawingOverlay) {
     this.selectedKeys = this.selectedKeys.filter((data) => {
       return data !== key;
     });
   }
 
-  onToggleClick(e, itemId) {
+  onToggleClick(e, itemId: string) {
     this.toggleInProgress = true;
     this.lastItemClicked = itemId;
   }
 
   deselectAll(){
+    this.lastItemClicked = undefined;
+    this.currentToggledOnId = undefined;
+    
     this.selectedKeys = [];
     this.selectedItem = null;
     this.setCurrentOverlayToggleState(false);
