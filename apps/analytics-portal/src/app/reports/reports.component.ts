@@ -310,7 +310,6 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
         title: 'Trimble Components', name: 'trimbleComponents', disabled: null, report: null, element: null,
       	tooltip: 'Click to go to Trimble Components', dormant: null
       },
-      // TEST:
       {
         title: 'Price History', name: 'priceHistory', disabled: null, report: null, element: null,
       	tooltip: 'Click to go to Price History', dormant: null
