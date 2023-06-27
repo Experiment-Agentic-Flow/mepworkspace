@@ -7,10 +7,10 @@ import {
     defaultCreateToolbarItem,
     defaultSelectToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest, withLatestFrom } from 'rxjs/operators';
+import { SharedProjectsDesktopUiProjectsFacade as ProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 
 @Component({
   selector: 'mep-csui-projects',
