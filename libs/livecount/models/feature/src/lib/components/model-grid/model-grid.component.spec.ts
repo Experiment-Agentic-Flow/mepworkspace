@@ -41,7 +41,7 @@ describe('ModelGridComponent', () => {
   };
   beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade, {
-      allModels$: of([
+      models$: of([
         {
           id: 'id2',
           name: '3DModel2',
