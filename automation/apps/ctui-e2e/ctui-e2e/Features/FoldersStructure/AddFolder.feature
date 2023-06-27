@@ -41,7 +41,7 @@ Scenario: Create top folder in the structure
   And the estimator adds a folder
   And the estimator selects a folder
   When the estimator adds a top folder
-  Then the folder is present in the folders structure 
+  Then the top folder is present in the folders structure 
 
   Examples:
 		| regionIndustry |
