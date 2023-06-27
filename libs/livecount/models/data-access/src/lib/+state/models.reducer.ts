@@ -7,10 +7,12 @@ export const MODELS_FEATURE_KEY = 'models';
 export interface ModelsState {
   modelsList: Model[];
   modelsLoaded: boolean;
+  modelsLoadError?:any;
 }
 export const initialState: ModelsState = {
   modelsList: [],
   modelsLoaded: false,
+  modelsLoadError:undefined
 };
 
 export const modelsReducer = createReducer<ModelsState>(
@@ -24,5 +26,11 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     modelsList: action.models,
     modelsLoaded: true,
+  })),
+  on(ModelsActions.modelsLoadError, (state, action) => ({
+    ...state,
+    modelsList: [],
+    modelsLoaded: false,
+    modelsLoadError:action.error
   }))
 );

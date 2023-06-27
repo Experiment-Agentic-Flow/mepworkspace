@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Injectable() //implements OnInitEffects
 export class ModelsEffects {
@@ -14,6 +15,9 @@ export class ModelsEffects {
           map((data) => {
             return ModelsActions.modelsLoaded({ models: data });
           }),
+          catchError((error)=>{
+            return of(ModelsActions.modelsLoadError(error));
+          })
         );
       })
     )
