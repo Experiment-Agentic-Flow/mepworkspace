@@ -4,7 +4,7 @@ import { Observable, forkJoin } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
   WorkbenchAssembliesProvider,
@@ -26,10 +26,13 @@ export class WorkbenchAssembliesSearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(provider: WorkbenchAssembliesProvider, categorySearchEnabled: boolean): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(
+    provider: WorkbenchAssembliesProvider,
+    categorySearchEnabled: boolean
+  ): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
-      this.columnFactory.getColumns()
+      this.columnFactory.getColumns(),
     ]).pipe(
       map(([providerName, columns]) => {
         const config = {

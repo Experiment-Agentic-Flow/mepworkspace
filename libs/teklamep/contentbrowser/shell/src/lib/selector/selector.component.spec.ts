@@ -9,7 +9,7 @@ import { SelectorComponent } from './selector.component';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TreeViewState } from '../+state/content-browser.reducer';
 import { RouterTestingModule } from '@angular/router/testing';
-import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
+import { SharedContentUnifiedSearchUiModule } from '@hcworkspace/shared/content/unified-search/ui';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { GridSelectionListComponent } from '../grid-selection-list/grid-selection-list.component';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
@@ -117,7 +117,7 @@ describe('SelectorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectorComponent, GridSelectionListComponent],
-      imports: [RouterTestingModule, SharedContentSearchUiModule, TeklamepSharedGainsightModule],
+      imports: [RouterTestingModule, SharedContentUnifiedSearchUiModule, TeklamepSharedGainsightModule],
       providers: [
         provideMockStore({ initialState: mockedState }),
         {
