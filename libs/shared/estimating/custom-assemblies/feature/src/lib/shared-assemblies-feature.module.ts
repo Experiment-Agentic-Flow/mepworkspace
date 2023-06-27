@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, ModuleWithProviders, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedAssembliesModelModule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
@@ -48,7 +48,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedLegacyUiCommonModule,
     SharedLegacyUiModule,
     SharedAssembliesModelModule,
-    SharedContentSearchFeatureModule,
+    SharedContentUnifiedSearchFeatureModule,
     DxToolbarModule,
     AngularSvgIconModule.forRoot(),
     DxTooltipModule,
@@ -75,7 +75,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
       multi: true,
     },
     AssembliesGuard,
-    AssemblyItemsUpdateMonitor
+    AssemblyItemsUpdateMonitor,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
