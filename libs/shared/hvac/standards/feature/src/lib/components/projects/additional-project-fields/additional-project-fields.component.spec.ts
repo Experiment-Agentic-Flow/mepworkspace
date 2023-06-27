@@ -1,8 +1,8 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 
-import { AdditionalProjectFieldsComponent } from './manage-procurement-project.component';
-import { AdditionalProjectFieldsService } from '../../services/manage-procurement-project.service';
+import { AdditionalProjectFieldsComponent } from './additional-project-fields.component';
+import { AdditionalProjectFieldsService } from '../../../services/additional-project-fields.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
