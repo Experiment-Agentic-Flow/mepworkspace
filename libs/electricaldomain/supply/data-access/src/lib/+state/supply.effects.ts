@@ -5,8 +5,8 @@ import { Observable, of } from 'rxjs';
 import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as SupplyActions from './supply.actions';
-import {ApplyResponse, SupplyEntity, GetFaultLevelsRequest} from './supply.models';
-import { FaultLevels, FaultLevelsResponse, OptionsWrapper, TnEarthingSettings, TnEarthingSettingsOptions, TnFaultLevelRequest } from '../../../../../common/data-access/src/lib/common.models';
+import { SupplyEntity, GetFaultLevelsRequest} from './supply.models';
+import { ApplyResponse, FaultLevels, FaultLevelsResponse, OptionsWrapper, TnEarthingSettings, TnEarthingSettingsOptions, TnFaultLevelRequest } from '../../../../../common/data-access/src/lib/common.models';
 import { isThreePhase, isTnSystemEarthing } from '../../../../../common/data-access/src/lib/common.functions';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';

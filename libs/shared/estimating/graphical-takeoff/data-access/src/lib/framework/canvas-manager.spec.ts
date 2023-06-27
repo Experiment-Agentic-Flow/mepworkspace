@@ -1866,6 +1866,17 @@ describe('CanvasManager', () => {
       expect(canvasManager.setDrawingId).toHaveBeenCalledBefore(CallbackInvoker.invokeNotify);
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
     });
+
+    it('should call loadDrawing and call setDrawingScale before loadBackground', async() => {
+      let drawing = { scale: {name: 'Scale'} } as Drawing;
+
+      spyOn(canvasManager, 'setDrawingScale');
+      (canvasBackgroundManager.loadBackground as jasmine.Spy).and.callFake(() => {});
+
+      await canvasManager.loadDrawing(drawing);
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(drawing.scale);
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledBefore(canvasBackgroundManager.loadBackground);
+    });
   });
 
   describe('setDrawingScale', () => {

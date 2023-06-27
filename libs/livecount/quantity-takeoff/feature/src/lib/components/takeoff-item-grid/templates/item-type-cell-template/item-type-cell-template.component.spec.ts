@@ -53,4 +53,12 @@ describe('ItemTypeCellTemplateComponent', () => {
     component.itemTypeChanged({ value: 1 });
     expect(facadeSpy).toHaveBeenCalledWith(1);
   });
+
+  it('hasAnnotation() should return true if any of the quantities have annotation', () => {
+    createComponent();
+
+    const data = { count: { value: 1, annotationId: 'a-1' } };
+    const result = component.hasAnnotation(data);
+    expect(result).toBeTruthy();
+  });
 });
