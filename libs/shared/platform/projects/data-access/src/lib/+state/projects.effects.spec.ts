@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
-import { StateService, ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { FSObject } from 'trimble-connect-sdk';
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsFacade } from './projects.facade';
-import { FSObject } from 'trimble-connect-sdk';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -224,7 +224,7 @@ describe('ProjectsEffects', () => {
           sku: 'TEST_SKU',
         },
       ];
-      service.getUsersConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
+      service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -232,7 +232,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'TEST_SKU' }));
 
       //Assert
-      expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setCustomersConnectLicenseIdSuccess({ licenseId: '123456' }));
     });
 
@@ -265,7 +265,7 @@ describe('ProjectsEffects', () => {
           ],
         },
       ];
-      service.getUsersConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
+      service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -273,7 +273,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'TEST-SKU' }));
 
       //Assert
-      expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(
         ProjectsActions.setCustomersConnectLicenseIdFailure({ errorMessage: 'Unable to find license Id' })
       );
@@ -283,9 +283,7 @@ describe('ProjectsEffects', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectsData = [{ name: 'Project 1' }];
-      service.getUsersConnectLicenses = jasmine
-        .createSpy('getUsersConnectLicenses')
-        .and.returnValue(throwError('failed'));
+      service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(throwError('failed'));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -293,7 +291,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'TEST-SKU' }));
 
       //Assert
-      expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setCustomersConnectLicenseIdFailure({ errorMessage: 'failed' }));
     });
   });
@@ -725,7 +723,7 @@ describe('ProjectsEffects', () => {
     it('should dispatch getFilesAndFoldersFailure action when error is thrown', (done) => {
       projectsFacade.selectedProjectId$ = of('selected-project-id');
       const service = TestBed.inject(ProjectsService);
-      service.getFilesAndFolders = jasmine.createSpy('getProject').and.returnValue(throwError('error'));
+      service.getFilesAndFolders = jasmine.createSpy('ProjectsService.getFilesAndFolders').and.returnValue(throwError('error'));
 
       effects = TestBed.inject(ProjectsEffects);
       effects.getFilesAndFolders$.subscribe((result) => {

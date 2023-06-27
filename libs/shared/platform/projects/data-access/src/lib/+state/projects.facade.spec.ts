@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
 import { ProjectsPartialState, ProjectsState } from './projects.reducer';
@@ -20,10 +22,18 @@ describe('ProjectsFacade', () => {
   };
 
   let store: MockStore<ProjectsPartialState>;
+  let projectsService: ProjectsService;
 
   beforeEach(() => {
+    projectsService = MockService(ProjectsService);
+    spyOnAllFunctions(projectsService);
+
     TestBed.configureTestingModule({
-      providers: [ProjectsFacade, provideMockStore({ initialState })],
+      providers: [
+        ProjectsFacade,
+        provideMockStore({ initialState }),
+        { provide: ProjectsService, useValue: projectsService },
+      ],
     });
 
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
@@ -142,6 +152,16 @@ describe('ProjectsFacade', () => {
       subject.getFilesAndFolders();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.getFilesAndFolders());
+    });
+  });
+
+  describe('getConnectLicenses', () => {
+    it('should call getConnectLicenses method from projects service', () => {
+      const subject = TestBed.inject(ProjectsFacade);
+
+      subject.getConnectLicenses();
+
+      expect(projectsService.getConnectLicenses).toHaveBeenCalled();
     });
   });
 

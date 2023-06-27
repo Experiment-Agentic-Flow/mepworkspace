@@ -1,16 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 
 describe('ProjectsFacade', () => {
   let store: MockStore<ProjectsPartialState>;
+  let projectsService: ProjectsService;
 
   beforeEach(() => {
+    projectsService = MockService(ProjectsService);
+
     TestBed.configureTestingModule({
-      providers: [SharedProjectsDesktopUiProjectsFacade, provideMockStore()],
+      providers: [
+        SharedProjectsDesktopUiProjectsFacade,
+        provideMockStore(),
+        { provide: ProjectsService, useValue: projectsService },
+      ],
     });
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });
