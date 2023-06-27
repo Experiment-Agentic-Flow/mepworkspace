@@ -26,13 +26,13 @@ describe(ModelsEffects.name, () => {
   });
   describe('loadModels$', () => {
     it('should work', () => {
-      actions = of(ModelsActions.loadModels({ payload: 'estimateId' }));
+      actions = of(ModelsActions.loadModels({ estimateId: 'estimateId' }));
       const serviceStub = TestBed.inject(ModelsService);
       let expectedRes: [
         {
           id: 'id2';
           name: '3DModel2';
-          thumbnailPath: 'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png';
+          thumbnailPath: 'model.png';
           status: 2;
           createdDate: '21/06/23';
           estimateId: 'estimateId';
@@ -41,7 +41,7 @@ describe(ModelsEffects.name, () => {
       serviceStub.loadModels = () => of(expectedRes);
       let res = [];
       effects.loadModels$.subscribe((model) => {
-        res.push(model.payload);
+        res.push(model.models);
       });
       expect(res).toEqual([expectedRes]);
     });

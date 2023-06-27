@@ -45,11 +45,10 @@ describe('ModelGridComponent', () => {
         {
           id: 'id2',
           name: '3DModel2',
-          thumbnailPath:
-            'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png',
+          thumbnailPath: 'model.png',
           status: 2,
           createdDate: '21/06/23',
-          estimateId: "estimateId",
+          estimateId: 'estimateId',
         },
       ]),
       modelsLoaded$: of(true),
@@ -152,5 +151,4 @@ describe('ModelGridComponent', () => {
       expect(component.selectAll).toBe(undefined);
     });
   });
-
 });

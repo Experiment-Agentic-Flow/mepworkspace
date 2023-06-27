@@ -19,8 +19,7 @@ describe('ModelsResolver', () => {
         {
           id: 'id1',
           name: '3DModel1',
-          thumbnailPath:
-            'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png',
+          thumbnailPath: 'model.png',
           status: 1,
           createdDate: '21/06/23',
           estimateId: 'estimateId',
@@ -50,11 +49,11 @@ describe('ModelsResolver', () => {
     expect(subject).toBeTruthy();
   });
   it('should load all models', fakeAsync(() => {
-    const modelsLoadedMock = modelsLoaded({ payload: [] });
+    const modelsLoadedMock = modelsLoaded({ models: [] });
     actions$ = hot('(a)', { a: modelsLoadedMock });
     const modelsFacade = TestBed.inject(ModelsFacade);
     const loadAllModelsSpy = spyOn(modelsFacade, 'loadEstimateModels');
-    spyOnProperty(modelsFacade, 'modelsLoaded$').and.returnValue(hot('a',{a:true}));
+    spyOnProperty(modelsFacade, 'modelsLoaded$').and.returnValue(hot('a', { a: true }));
     flush();
     subject.resolve();
     expect(loadAllModelsSpy).toHaveBeenCalled();

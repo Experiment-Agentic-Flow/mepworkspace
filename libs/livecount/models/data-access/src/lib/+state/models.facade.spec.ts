@@ -22,15 +22,14 @@ describe('ModelsFacade', () => {
 
   describe('allModels$', () => {
     it('should fetch the models list from state', () => {
-      const expectedModelDetails:Model[] = [
+      const expectedModelDetails: Model[] = [
         {
           id: 'id1',
           name: '3DModel1',
-          thumbnailPath:
-            'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png',
+          thumbnailPath: 'model.png',
           status: 1,
           createdDate: '21/06/23',
-          estimateId:"estimateid"
+          estimateId: 'estimateid',
         },
       ];
       const storeMock = TestBed.inject(MockStore);
@@ -44,7 +43,7 @@ describe('ModelsFacade', () => {
   });
   describe('modelsLoaded$', () => {
     it('should fetch the models load status from state', () => {
-      const expectedModelstatus = true; 
+      const expectedModelstatus = true;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModelsLoaded, expectedModelstatus);
       const subject = TestBed.inject(ModelsFacade);
@@ -62,7 +61,7 @@ describe('ModelsFacade', () => {
       const subject = TestBed.inject(ModelsFacade);
       subject.loadEstimateModels('estimateid');
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(ModelsAction.loadModels({payload:'estimateid'}));
+      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateid' }));
     });
   });
 });

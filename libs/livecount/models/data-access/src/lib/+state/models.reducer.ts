@@ -22,7 +22,7 @@ export const modelsReducer = createReducer<ModelsState>(
   })),
   on(ModelsActions.modelsLoaded, (state, action) => ({
     ...state,
-    modelsList: action.payload,
+    modelsList: action.models,
     modelsLoaded: true,
   }))
 );
