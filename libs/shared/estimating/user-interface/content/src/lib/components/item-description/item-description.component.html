@@ -45,4 +45,8 @@
   >
     {{ t('descriptionRequired') }}
   </div>
+
+  <div class="theme-input-error-message" *ngIf="isLineItemDescriptionUniqueError$ | async">
+    {{ "TEST unique name required" }}
+  </div>
 </div>

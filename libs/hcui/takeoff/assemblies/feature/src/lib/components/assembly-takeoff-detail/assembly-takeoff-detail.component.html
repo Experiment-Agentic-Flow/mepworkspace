@@ -5,6 +5,8 @@
       [isEditable]="true"
       [isMultiLine]="true"
       [isRequired]="true"
+      [isLineItemDescriptionUniqueError]="isLineItemDescriptionUniqueError$ | async"
+      (focusout)="descriptionChanged()"
     ></mep-item-description>
   </div>
   <div class="theme-form-group">
