@@ -98,9 +98,6 @@ export class TakeoffOrchestratorEffects {
 
         const onUnlinkAnnotationError$ = hub.on<{ errorMessage?: string }>('UnlinkLineItemAnnotationError').pipe(
           map((unlinkErrorInformation) => {
-            this.toastService.error(
-              this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.failedUnlink')
-            );
             return TakeoffOrchestratorActions.unlinkAnnotationFailed({
               unlinkErrorInformation: unlinkErrorInformation,
             });
@@ -255,6 +252,17 @@ export class TakeoffOrchestratorEffects {
         ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
         tap(() => {
           this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
+        })
+      ),
+    { dispatch: false }
+  );
+
+  unlinkAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.unlinkAnnotationFailed),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.failedUnlink'));
         })
       ),
     { dispatch: false }
