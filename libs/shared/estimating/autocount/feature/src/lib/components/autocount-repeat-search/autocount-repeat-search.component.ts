@@ -3,7 +3,7 @@ import { Annotation, AnnotationGroup, WorkspaceAnnotation } from '@hcworkspace/s
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { PatternUtils } from 'libs/shared/canvas-framework/util/src/lib/core/utilities.pattern';
+import { PatternUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';

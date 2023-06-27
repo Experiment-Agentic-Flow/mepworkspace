@@ -59,8 +59,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       },
     });
 
-    this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => {
-      //if the selectedItems input is not defined,the lastUsedWorkBreakdowns from state will be used
+    this.wbsFacade.selectedNodesExtended$.pipe(take(1)).subscribe((items) => {
+      //if the selectedItems input is not defined,the selectedNodesExtended from state will be used
       if (this.selectedItems == null && !this.isSimpleMode) {
         this.selectedItems = items;
       }
@@ -202,9 +202,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
+    } else{
+       this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended);
     }
-
-    this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended);
   }
 
   getSelectedNodeKeys() {

@@ -1,4 +1,4 @@
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 
 import { MEPColumnOptions, MEPToolbarOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AltItemsAdapter } from '@hcworkspace/sxui/job-analysis/data-access';

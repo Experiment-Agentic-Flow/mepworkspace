@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -122,7 +122,9 @@ describe('HvacTakeoffComponent', () => {
     it('should configure the search add button text for takeoff', () => {
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('sharedTakeoffFeatureEn.takeoff.addTakeoffButton');
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
+        'sharedTakeoffFeatureEn.takeoff.addTakeoffButton'
+      );
     });
   });
 
@@ -134,10 +136,12 @@ describe('HvacTakeoffComponent', () => {
         api: {
           events: {
             searchItemsAdded$: of({
-              data: [{
-                catalog: Catalog.Topaz,
-                itemId: 'item-id',
-              }],
+              data: [
+                {
+                  catalog: Catalog.Topaz,
+                  itemId: 'item-id',
+                },
+              ],
             }),
           },
         },

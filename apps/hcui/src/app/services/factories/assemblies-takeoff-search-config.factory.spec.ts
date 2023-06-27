@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -50,7 +50,10 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       imports: [TranslocoTestingModule],
       providers: [
         AssembliesTakeoffSearchConfigFactory,
-        { provide: TopazAssembliesSearchConfigFactory, useFactory: () => MockService(TopazAssembliesSearchConfigFactory) },
+        {
+          provide: TopazAssembliesSearchConfigFactory,
+          useFactory: () => MockService(TopazAssembliesSearchConfigFactory),
+        },
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
@@ -105,8 +108,8 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
       const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
       const emits = [];
-      
-      subject.getSearchConfigs().subscribe(providerConfigs => emits.push(providerConfigs));
+
+      subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
 
       expect(emits[0]).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
     });
@@ -144,7 +147,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
       const emits = [];
 
-      subject.getSearchConfigs().subscribe(providerConfigs => emits.push(providerConfigs));
+      subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
 
       expect(emits[0]).toEqual([topazAssembliesSearchConfig]);
     });
