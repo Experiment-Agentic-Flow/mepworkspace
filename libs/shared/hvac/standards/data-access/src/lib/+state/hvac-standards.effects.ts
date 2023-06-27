@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ProjectsActions, ProjectsFacade, ProjectsEffects, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import { map, switchMap, catchError, filter } from 'rxjs/operators';
@@ -12,18 +11,14 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable()
-export class HvacStandardsEffects extends ProjectsEffects {
+export class HvacStandardsEffects {
   constructor(
     protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     protected translocoService: TranslocoService,
     protected router: Router,
     protected hvacShopDataService: HvacShopDataService,
     protected toastService: MepToastService,
-    protected projectsService: ProjectsService,
-    protected projectsFacade: ProjectsFacade,
-  ) {
-    super(actions$, toastService, translocoService, projectsService, projectsFacade);
-  }
+  ) { }
 
   createShop$ = createEffect(() =>
     this.actions$.pipe(

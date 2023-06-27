@@ -95,8 +95,9 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
 import { ProjectsConfig, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { projectsConfig } from './module-configs/projects.config';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
-import { SharedProjectsDesktopUiProjectsDataAccessModule } from '@hcworkspace/spdui/projects/data-access';
+import { ProjectsService, SharedProjectsDesktopUiProjectsDataAccessModule } from '@hcworkspace/spdui/projects/data-access';
 import { ManageProjectService as ManageProjectServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
+import { ProjectsService as ProjectsServiceInterface } from '@hcworkspace/shared/platform/projects/data-access';
 
 
 
@@ -134,6 +135,7 @@ import { ManageProjectService as ManageProjectServiceInterface } from '@hcworksp
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
     { provide: SharedProjectsStateServiceInterface, useExisting: ProjectsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: ProjectsServiceInterface, useExisting: ProjectsService },
     { provide: ManageProjectServiceInterface, useExisting: AdditionalProjectFieldsService },
   ],
   imports: [
