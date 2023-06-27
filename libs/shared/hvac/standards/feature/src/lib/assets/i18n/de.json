@@ -17,10 +17,6 @@
     "link": "Manage Standards",
     "selectAStandard": "Select a Standard",
     "noItemsBody": "Select a standard in the left panel to see its settings.",
-    "noDimensionsTitle":"You Don't Have a Dimension!", 
-    "noDiametersTitle":"You Don't Have a Diameter!",
-    "noDimensionsBody": "Click on the + icon to add a dimension.",
-    "noDiametersBody":"Click on the + icon to add a diameter.",
     "loadStandardsError": "Failed to load standards.",
     "loadStandardError": "Failed to load standard.",
     "createStandardError": "Failed to create standard.",
@@ -94,6 +90,16 @@
     "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
     "deleteDimensionError": "Failed to delete dimension.",
+    "noDataGraphic": {
+      "dimension": {
+        "title": "You Don't Have a Dimension!",
+        "body": "Click on the + icon to add a dimension."
+      },
+      "diameter": {
+        "title": "You Don't Have a Diameter!",
+        "body": "Click on the + icon to add a diameter."
+      }
+    },
     "panel" : {
       "title": {
         "rectangular": "Add Dimension",

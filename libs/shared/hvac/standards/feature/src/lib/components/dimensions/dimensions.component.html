@@ -1,42 +1,42 @@
-<div
-  class="dimensions"
-  *transloco="let t; read: 'hvacStandards.standards'"
+<div 
+  class="dimensions" 
+  *transloco="let t; read: 'hvacStandards'"
   [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
   mepSpinnerSize="medium"
->
+  >
   <div [id]="shape.toLowerCase() + 'DimensionsDescription'" class="dimensions-description">
-    {{ t('pressureClass.' + shape.toLowerCase() + '.description') }}
+    {{ t('standards.pressureClass.' + shape.toLowerCase() + '.description') }}
   </div>
 
   <div 
     [id]="shape.toLowerCase() + 'DimensionsGridContainer'"
     class="mep-grid mep-grid-compact dimensions-grid-container"
-    [ngClass]="{'shape':true, 'dimensionsHeight': dimensions  && dimensions.length > 0}"
-  >
-    <mep-grid 
-      [id]="shape.toLowerCase() + 'DimensionsGrid'"
-      class="dimensions-grid"
+    [ngClass]="{'shape':true, 'dimensions-height': dimensions  && dimensions.length > 0}">
+    <mep-grid  
+      [id]="shape.toLowerCase() + 'DimensionsGrid'" 
+      class="dimensions-grid" 
       [gridOptions]="gridOptions"
       [isLoadPanelDisabled]="true"
-    
-      #mepGrid
-    ></mep-grid>
+       #mepGrid
+       ></mep-grid>
 
-    <ng-template #noSelectedDimensions   [ngIf]="!dimensions || dimensions.length <= 0"   >
+    <div #noSelectedDimensions *ngIf="!dimensions || dimensions.length <= 0">
       <div id="noItemsCardContainer">
         <div id="noItemsCard">
           <div id="noItemsMessage">
-            <div id="noItemsTitle">{{shape.toLowerCase() ==='rectangular'? t('noDimensionsTitle'):t('noDiametersTitle') }}</div>
-            <div id="noItemsBody">{{ shape.toLowerCase() ==='rectangular'? t('noDimensionsBody'): t('noDiametersBody') }}</div>
+            <div id="noItemsTitle">{{shape.toLowerCase() ==='rectangular'?
+              t('dimensions.noDataGraphic.dimension.title'):t('dimensions.noDataGraphic.diameter.title') }}</div>
+            <div id="noItemsBody">{{ shape.toLowerCase() ==='rectangular'? t('dimensions.noDataGraphic.dimension.body'):
+              t('dimensions.noDataGraphic.diameter.body') }}</div>
           </div>
         </div>
       </div>
-    </ng-template>
+    </div>
   </div>
 
-  <mep-hvac-dimension-panel
-    #dimensionPanel
-    [shape]="shape"
+  <mep-hvac-dimension-panel 
+    #dimensionPanel 
+    [shape]="shape" 
     (openPanelEvent)="onPanelOpened()"
     (closePanelEvent)="onPanelClosed()"></mep-hvac-dimension-panel>
 </div>

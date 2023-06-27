@@ -78,12 +78,12 @@ export class DimensionsComponent implements OnInit, OnDestroy {
             return dimension;
           }).sort((a, b) => a.dimension - b.dimension);
 
-          // if this.gridOptions.dataSource is set with empty array([]), gridOptions will crash and anoter options can not be set
+          // if this.gridOptions.dataSource is set with empty array([]), gridOptions will crash and subsequent options cannot be set
           this.gridOptions.dataSource = this.dimensions && this.dimensions.length > 0 ? this.dimensions : null;
         }
 
         if (this.dimensionsGrid && this.dimensionsGrid.dxGrid) {
-          this.dimensionsGrid.dxGrid.showColumnHeaders = this.dimensions && this.dimensions.length > 0 ? true : false;
+          this.dimensionsGrid.dxGrid.showColumnHeaders = this.dimensions && this.dimensions.length > 0;
         }
       });
   }
@@ -106,7 +106,6 @@ export class DimensionsComponent implements OnInit, OnDestroy {
     this.gridOptions.onFocusedCellChanged = (event) => this.onFocusedCellChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.showColumnHeaders= false;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -186,7 +185,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
     }
   }
 
-  onContentReady(event): void {  
+  onContentReady(event): void {
     if (this.gridOptions.dataSource?.[0]?.pressureClassId === this.selectedPressureClassId) {
       this.setFocusedCell();
     }
