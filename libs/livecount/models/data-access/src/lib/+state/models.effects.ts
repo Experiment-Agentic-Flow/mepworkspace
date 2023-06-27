@@ -10,9 +10,9 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.loadModels),
       switchMap((_action) => {
-        return this.modelsService.loadModels(_action.payload).pipe(
+        return this.modelsService.loadModels(_action.estimateId).pipe(
           map((data) => {
-            return ModelsActions.modelsLoaded({ payload: data });
+            return ModelsActions.modelsLoaded({ models: data });
           }),
         );
       })

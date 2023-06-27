@@ -18,8 +18,7 @@ describe('models selectors', () => {
       {
         id: 'id1',
         name: '3DModel1',
-        thumbnailPath:
-          'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png',
+        thumbnailPath: 'model1.png',
         status: 1,
         createdDate: '21/06/23',
         estimateId: 'estimateid',
@@ -27,8 +26,7 @@ describe('models selectors', () => {
       {
         id: 'id2',
         name: '3DModel2',
-        thumbnailPath:
-          'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png',
+        thumbnailPath: 'model2.png',
         status: 2,
         createdDate: '21/06/23',
         estimateId: 'estimateid',
@@ -36,8 +34,7 @@ describe('models selectors', () => {
       {
         id: 'id3',
         name: '3DModel3',
-        thumbnailPath:
-          'https://dev-content.mepdevelopment.com/mep-300000321148167-a0072d9772184dc6b95333f4bdee7022-thumb.png',
+        thumbnailPath: 'model3.png',
         status: 0,
         createdDate: '21/06/23',
         estimateId: 'estimateid',

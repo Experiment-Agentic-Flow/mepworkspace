@@ -10,7 +10,7 @@ export class ModelsFacade {
   models$ = this.store.pipe(select(ModelsQuery.getAllModels));
   modelsLoaded$ = this.store.pipe(select(ModelsQuery.getModelsLoaded));
   loadEstimateModels(estimateId: string) {
-    this.store.dispatch(ModelsActions.loadModels({ payload: estimateId }));
+    this.store.dispatch(ModelsActions.loadModels({ estimateId: estimateId }));
   }
 
   constructor(private store: Store<any>) {}
