@@ -12,7 +12,7 @@ import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { WorkbenchAssembliesSearchConfigFactory } from './workbench-assemblies-search-config.factory';
 import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
   WorkbenchAssembliesProvider,
@@ -55,7 +55,9 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig(WorkbenchAssembliesProvider.Electrical, false).subscribe((result) => (searchConfig = result));
+      subject
+        .getSearchConfig(WorkbenchAssembliesProvider.Electrical, false)
+        .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerName).toEqual(expectedProviderName);
     });
@@ -63,7 +65,9 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     it('should return configuration with the provider key', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, true).subscribe((result) => (searchConfig = result));
+      subject
+        .getSearchConfig(WorkbenchAssembliesProvider.Mechanical, true)
+        .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
     });
@@ -71,9 +75,13 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     it('should return configuration with search adapter', () => {
       let searchConfig: ContentSearchProviderConfig;
       const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
-      spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter').withArgs(DiscriminatorIndustry.Mechanical, true).and.returnValue(<any>{});
+      spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter')
+        .withArgs(DiscriminatorIndustry.Mechanical, true)
+        .and.returnValue(<any>{});
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, true).subscribe((result) => (searchConfig = result));
+      subject
+        .getSearchConfig(WorkbenchAssembliesProvider.Mechanical, true)
+        .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.searchAdapter).toEqual(<any>{});
     });
@@ -87,7 +95,9 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, false).subscribe((result) => (searchConfig = result));
+      subject
+        .getSearchConfig(WorkbenchAssembliesProvider.Mechanical, false)
+        .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });

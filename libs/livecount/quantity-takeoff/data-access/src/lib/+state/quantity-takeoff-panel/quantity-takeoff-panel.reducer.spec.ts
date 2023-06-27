@@ -32,6 +32,13 @@ describe('QunatityTakeoffPanelReducer', () => {
 
       expect(result.isQuantityTakeoffPanelOpen).toBeFalse();
     });
+    it('should commit and cancel the takeoff side panel', () => {
+      state.isQuantityTakeoffPanelOpen = true;
+
+      const result = quantityTakeoffPanelReducer(state, TakeoffPanelAction.quantityTakeoffPanelCommitted());
+
+      expect(result.isQuantityTakeoffPanelOpen).toBeFalse();
+    });
   });
 
   describe('takeoffPanelOpened', () => {
