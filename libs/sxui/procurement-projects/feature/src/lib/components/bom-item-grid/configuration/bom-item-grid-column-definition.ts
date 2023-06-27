@@ -59,6 +59,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.estimatePrice'),
     dataField: 'sourcePrice',
     name: 'sourcePrice',
+    alignment: 'right',
     customCellTemplate: {
       templateName: 'supplierPriceCellTemplate',
       component: SupplierPriceCellTemplateComponent,
