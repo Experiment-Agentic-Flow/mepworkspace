@@ -2,12 +2,11 @@ using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
-namespace sxui_e2e.Pages
+namespace MEP.automation.pricing.Pages
 {
   public class PricingResultsPage : BasePageModel
-
   {
-    public PricingResultsPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    public PricingResultsPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
 
@@ -28,8 +27,8 @@ namespace sxui_e2e.Pages
     private By _bySelectLowestPriceButton = By.Id("selectLowestPriceButton");
     private By _bySizeColumnHeader = By.CssSelector("[data-test-header='size']");
     private By _byStatusContainer = By.Id("statusContainer");
-    private By _byTotalAcceptedPrice = By.Id("totalAcceptedPrice");
-    private By _byTotalBudget = By.Id("totalBudget");
+    private By _byTotalAcceptedPrice = By.Id("acceptedPrice");
+    private By _byTotalBudget = By.Id("budget");
 
     #endregion By Locators
 
