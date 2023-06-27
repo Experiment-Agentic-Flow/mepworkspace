@@ -14,10 +14,13 @@ export class CellValidationEditTemplateComponent extends BaseCellTemplateCompone
 
   constructor() {
     super();
+
   }
 
   onDataChange($event, cellInfo) {
     cellInfo.setValue($event.value);
+    let quantity = {value: $event.value, annotationId: null};
+    cellInfo.setValue(quantity);
   }
 
 }

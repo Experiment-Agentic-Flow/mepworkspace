@@ -38,7 +38,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           key: 'id',
           data: [...this.takeoffItems?.items(), takeoffItem],
         }),
-        pageSize: 100
+        pageSize: 500
       });
       dataSource.load();
       this.takeoffItems = dataSource;
@@ -129,10 +129,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   readOnlyCellLookupData = (cell) => {
     let dataField = cell.column.dataField;
+    let fieldName = cell.column.name;
     let itemType = cell.row.data.itemType;
     let isReadOnlyCell = false;
 
-    let validatedResult = this.validateIsReadOnlyField(dataField, itemType);
+    let validatedResult = this.validateIsReadOnlyField(fieldName, itemType);
 
     if (!validatedResult) {
       isReadOnlyCell = true;
@@ -154,6 +155,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.selection.mode = 'single';
     this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.stateStoring.type = 'localStorage';
+    this.gridOptions.stateStoring.enabled = true;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
       readOnlyCellLookupData: this.readOnlyCellLookupData,
@@ -166,7 +169,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.onSelectionChanged = (e) => this.onGridRowSelectionChange(e);
-    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
   }
@@ -175,22 +177,22 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.mepGrid.dxGrid?.instance?.refresh();
   }
 
-  onEditorPreparing(e) {
-    let dataField = e.dataField;
-    let itemType = e.row?.data.itemType;
+  // onEditorPreparing(e) {
+  //   let fieldName = e.name;
+  //   let itemType = e.row?.data.itemType;
 
-    let validatedResult = this.validateIsReadOnlyField(dataField, itemType);
-    if (!validatedResult) {
-      e.component.cancelEditData();
-    }
-  }
+  //   let validatedResult = this.validateIsReadOnlyField(fieldName, itemType);
+  //   if (!validatedResult) {
+  //     e.component.cancelEditData();
+  //   }
+  // }
 
-  validateIsReadOnlyField(dataField, itemType) {
-    if (dataField !== 'itemDescription' && dataField !== 'itemType') {
+  validateIsReadOnlyField(fieldName, itemType) {
+    if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
       let appropriateTakeoffQuantities = this.gridConfig.getValues(itemType);
       let isExists;
       if (appropriateTakeoffQuantities) {
-        isExists = appropriateTakeoffQuantities.find((tq) => tq === dataField);
+        isExists = appropriateTakeoffQuantities.find((tq) => tq === fieldName);
       }
       return isExists;
     }
@@ -212,7 +214,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           key: 'id',
           data: [...takeoffItemsList],
         }),
-        pageSize: 100
+        pageSize: 500
       });
       dataSource.load();
       this.takeoffItems = dataSource;
@@ -228,7 +230,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     //after grid initialization, update directly on grid on item type change or on new item addition
     let columnsToShow = this.loadColumnsByRowsItemType(this.takeoffItems.items());
     if (this.mepGrid?.dxGrid) {
-      const allColumns = this.gridOptions.columns.map((col) => col.dataField) as string[];
+      const allColumns = this.gridOptions.columns.map((col) => col.name) as string[];
       allColumns.forEach((columnName) => {
         if (columnName !== 'itemDescription' && columnName !== 'itemType') {
           this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', columnsToShow.indexOf(columnName) > -1);
