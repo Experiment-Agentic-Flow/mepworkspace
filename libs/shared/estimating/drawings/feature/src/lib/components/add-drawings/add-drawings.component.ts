@@ -5,6 +5,7 @@ import {
   ConnectFileOrFolderItem,
   FILE_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import * as cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -31,7 +32,8 @@ export class AddDrawingsComponent implements OnDestroy {
     this.stateService.selectedProject$,
   ]).pipe(
     map(([filesAndFolders, selectedProject]) => {
-      const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = filesAndFolders.map((fileOrFolder) => {
+      const filesAndFoldersItems = cloneDeep(filesAndFolders);
+      const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = filesAndFoldersItems.map((fileOrFolder) => {
         return {
           id: fileOrFolder.id,
           name: fileOrFolder.nm,

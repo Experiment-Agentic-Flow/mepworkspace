@@ -29,7 +29,7 @@ import { DrawingGridConfig } from './configuration/drawing-grid.config';
   templateUrl: './drawing-grid.component.html',
   styleUrls: ['./drawing-grid.component.scss'],
 })
-export class DrawingGridComponent implements OnInit, OnDestroy, AfterContentInit {
+export class DrawingGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
 
@@ -62,6 +62,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterContentInit
   enableOrganizeDrawings: boolean;
   enableTrimbleConnectProjects: boolean;
   isAddDrawingsModalVisible = false;
+
+  private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -137,9 +139,14 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterContentInit
       ])
     );
 
-    combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$])
+    combineLatest([
+      this.drawings$,
+      this.drawingsFacade.allScales$,
+      this.drawingsFacade.connectSelectedDrawingFiles$,
+      this.scalesService.scales$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([allDrawings, oldScales, allScales]) => {
+      .subscribe(([allDrawings, oldScales, includedFiles, allScales]) => {
         this.drawings = allDrawings.map((drawing) => {
           const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find((x) => x.id === oldScale?.id);
@@ -159,7 +166,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterContentInit
 
           return drawing;
         });
-        this.filteredDrawings = this.drawings;
+        this.filteredDrawings = includedFiles
+          ? this.drawings.filter((drawing) => includedFiles.some((file) => file.id === drawing.connectFileId))
+          : this.drawings;
         this.scalesData = [...this.oldScales, ...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.filteredDrawings);
@@ -179,18 +188,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterContentInit
       this.selectedEstimateId = selectedEstimate.id;
       this.selectedEstimateName = selectedEstimate.name;
     });
-  }
-
-  ngAfterContentInit() {
-    this.gridOptions.toolbarOptions.items = [
-      ...this.gridOptions.toolbarOptions.items,
-      {
-        ...defaultCustomHtmlToolbarItem,
-        location: 'before',
-        htmlTemplateRef: this.connectFoldersDropdown,
-        id: 'connectFoldersDropdown',
-      },
-    ];
   }
 
   private configureGridOptions() {
@@ -232,6 +229,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterContentInit
     };
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.connectDropdownToolbarItemId,
+      },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
@@ -284,9 +286,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterContentInit
 
   onToolbarPreparing(e) {
     const { items } = e.toolbarOptions;
-    const index = items.findIndex((item) => item.name === 'searchPanel');
-    items[index].location = 'before';
-    items.unshift(items.splice(index, 1)[0]);
+    const searchPanelIndex = items.findIndex((item) => item.name === 'searchPanel');
+    items[searchPanelIndex].location = 'before';
+    items.unshift(items.splice(searchPanelIndex, 1)[0]);
+
+    const connectDropdownIndex = items.findIndex((item) => item.id === this.connectDropdownToolbarItemId);
+    items[connectDropdownIndex].htmlTemplateRef = this.connectFoldersDropdown;
   }
 
   onOptionChanged(e) {
@@ -604,13 +609,5 @@ export class DrawingGridComponent implements OnInit, OnDestroy, AfterContentInit
 
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
-  }
-
-  onDropdownFolderSelection(includedFiles: ConnectFileOrFolderItem[]) {
-    this.filteredDrawings = includedFiles
-      ? this.drawings.filter((drawing) => includedFiles.some((file) => file.id === drawing.connectFileId))
-      : this.drawings;
-
-    this.mepGrid?.dxGrid?.instance?.option('dataSource', this.filteredDrawings);
   }
 }

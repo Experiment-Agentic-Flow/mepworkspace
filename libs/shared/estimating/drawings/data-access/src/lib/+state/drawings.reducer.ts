@@ -44,6 +44,7 @@ export interface DrawingsState {
   //Overlays
   drawingOverlayList: DrawingOverlay[];
   connectFolderDropdownSelectedValue: ConnectFileOrFolderItem;
+  connectSelectedDrawingFiles: ConnectFileOrFolderItem[];
 }
 
 export const initialState: DrawingsState = {
@@ -73,6 +74,7 @@ export const initialState: DrawingsState = {
 
   drawingOverlayList: [],
   connectFolderDropdownSelectedValue: null,
+  connectSelectedDrawingFiles: null,
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -770,6 +772,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         connectFolderDropdownSelectedValue: action.connectFolderDropdownSelectedValue,
+      };
+      break;
+    }
+    case DrawingsActionTypes.SetConnectSelectedDrawingFiles: {
+      state = {
+        ...state,
+        connectSelectedDrawingFiles: action.connectSelectedDrawingFiles,
       };
       break;
     }

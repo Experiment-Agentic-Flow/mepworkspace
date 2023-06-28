@@ -155,6 +155,8 @@ const getConnectFolderDropdownSelectedValue = createSelector(
   (state) => state.connectFolderDropdownSelectedValue
 );
 
+const getConnectSelectedDrawingFiles = createSelector(getDrawingsState, (state) => state.connectSelectedDrawingFiles);
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -189,5 +191,7 @@ export const drawingsQuery = {
   getDrawingsListFilterText,
 
   getDrawingOverlayList,
+
   getConnectFolderDropdownSelectedValue,
+  getConnectSelectedDrawingFiles,
 };
