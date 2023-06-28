@@ -287,6 +287,15 @@ export class ProjectsEffects {
     )
   );
 
+  createAddressSuccess$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(ProjectsActions.createAddressSuccess),
+    map((action) => {
+      return ProjectsActions.loadAddress({ uuid: action.uuid });
+    })
+  )
+);
+
   getAddress$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.loadAddress),
