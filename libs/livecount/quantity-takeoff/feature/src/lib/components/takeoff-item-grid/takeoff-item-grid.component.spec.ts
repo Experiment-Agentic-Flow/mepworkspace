@@ -116,7 +116,6 @@ describe('TakeoffItemGridComponent', () => {
 
   it('should create', () => {
     createComponent();
-    tick(1000);
     
     fixture.detectChanges();
     expect(component).toBeTruthy();
