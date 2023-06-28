@@ -40,8 +40,8 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.loadMaterials({ shopId }));
   }
 
-  loadStandards(shopId: string) {
-    this.store.dispatch(hvacStandardsActions.loadStandards({ shopId }));
+  loadStandards(shopId: string, projectId: string = null) {
+    this.store.dispatch(hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }));
   }
 
   loadStandard(standardId: string) {

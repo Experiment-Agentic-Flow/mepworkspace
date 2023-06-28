@@ -85,7 +85,7 @@ export const shopSelectedFailure = createAction(
 );
 export const loadStandards = createAction(
   '[HvacStandards] Load Standards',
-  props<{ shopId: string }>()
+  props<{ payload: { shopId: string, projectId: string } }>()
 );
 export const loadStandardsSuccess = createAction(
   '[HvacStandards] Load Standards Success',
@@ -122,7 +122,7 @@ export const setSelectedPressureClass = createAction(
 );
 export const loadDimensions = createAction(
   '[HvacStandards] Load Dimensions',
-  props<{ pressureClassId: string}>()
+  props<{ pressureClassId: string }>()
 );
 export const loadDimensionsSuccess = createAction(
   '[HvacStandards] Load Dimensions Success',

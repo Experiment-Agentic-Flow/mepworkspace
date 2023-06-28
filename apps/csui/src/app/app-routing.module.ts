@@ -93,6 +93,22 @@ const routes: Routes = [
     },
   },
   {
+    path: 'projects/:projectId/standards',
+    component: StandardsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuStandards'],
+    },
+  },
+  {
     path: 'underconstruction',
     component: UnderConstructionComponent,
     data: {
