@@ -18,7 +18,6 @@ import { takeWhile, map, take } from 'rxjs/operators';
 import { Observable, combineLatest } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 @Component({
@@ -120,7 +119,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     private config: NgSelectConfig,
     private translation: TranslocoService,
     private stateService: StateService,
-    public takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade
   ) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
@@ -137,15 +135,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnInit() {
-    this.takeoffFacade.customSizeCreated$.pipe(takeWhile(() => this.alive)).subscribe((customSizeCreated) => {
-      if (customSizeCreated != null) {
-        if (this.newRun != null) {
-          this.newTakeoff.sizeId = customSizeCreated.customSize;
-          this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
-        }
-      }
-    });
-
     this.draws = this.getDrawSelectOptions('');
 
     this.stateService.customItem$.pipe(takeWhile(() => this.alive)).subscribe((customItem) => {
