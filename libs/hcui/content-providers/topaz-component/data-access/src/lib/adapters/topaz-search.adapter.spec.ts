@@ -6,7 +6,7 @@ import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazSearchService } from '../services/topaz-search.service';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazSearchAdapter } from './topaz-search.adapter';
-import { SearchParams } from '@hcworkspace/shared/content-search/data-access';
+import { SearchParams } from '@hcworkspace/shared/content/unified-search/data-access';
 
 describe('TopazSearchAdapter', () => {
   const config: TopazDataAccessConfig = <any>{ topazURI: 'testTopaz' };

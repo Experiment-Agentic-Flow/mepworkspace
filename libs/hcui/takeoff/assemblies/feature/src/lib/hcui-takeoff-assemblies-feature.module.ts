@@ -4,7 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { AssemblyTakeoffDetailComponent } from './components/assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './components/assembly-takeoff-panel/assembly-takeoff-panel.component';
@@ -32,7 +32,7 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
-    SharedContentSearchFeatureModule,
+    SharedContentUnifiedSearchFeatureModule,
     HcuiTakeoffSharedFeatureModule,
     HcuiTakeoffAssembliesDataAccessModule,
     SharedEstimatingUserInterfaceContentModule,
@@ -41,7 +41,7 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
     HcuiTakeoffEstimateUiModule,
-    HcuiTakeoffCustomItemsFeatureModule
+    HcuiTakeoffCustomItemsFeatureModule,
   ],
   declarations: [
     AssemblyTakeoffComponent,

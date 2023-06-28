@@ -7,7 +7,7 @@ import {
   PagedSearchParams,
   ResultFilterCategory,
   SearchFilterCategory,
-} from '@hcworkspace/shared/content-search/data-access';
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import {
   DiscoveryItem,

@@ -2,7 +2,7 @@ import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -50,10 +50,7 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.subscribe((e) => {
       const searchedItem = e.data[0] as any;
-      this.hvacTakeoffFacade.takeoffContentSelected(
-        searchedItem.catalog,
-        searchedItem.itemId
-      );
+      this.hvacTakeoffFacade.takeoffContentSelected(searchedItem.catalog, searchedItem.itemId);
     });
   }
 
