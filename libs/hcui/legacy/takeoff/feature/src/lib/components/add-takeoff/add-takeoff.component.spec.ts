@@ -5,7 +5,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/hcui/legacy/takeoff/model';
+import { AuditTrailRecord } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of, EMPTY } from 'rxjs';
 import { TakeoffFacade, StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
@@ -44,14 +44,6 @@ const mockNewTakeoff: AuditTrailRecord = {
   sortOrder: null,
   version: 0,
   catalog: null,
-};
-
-const mockNewRun: TakeoffViewModel = {
-  groupId: '',
-  itemId: '',
-  auditType: '',
-  primaryPayload: null,
-  secondaryPayload: mockNewTakeoff,
 };
 
 const stateServiceStub = <any>{
