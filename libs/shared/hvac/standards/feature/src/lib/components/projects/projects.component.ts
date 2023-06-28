@@ -156,7 +156,7 @@ export class ProjectsComponent implements OnInit {
 
   selectProject() {
     this.hvacStandardsFacade.setSelectedProject(this.selectedProjectId);
-    this.router.navigateByUrl('/projects#');
+    this.router.navigate(['projects', this.selectedProjectId, 'standards']);
   }
 
   setProjectToolbarItems() {
