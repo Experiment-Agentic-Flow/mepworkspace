@@ -8,7 +8,7 @@ import { HcuiLegacyContentDataModule } from '@hcworkspace/hcui/legacy/content-da
 import { HcuiLegacyLuckinsModule } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { SettingsService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -68,13 +68,13 @@ export const ticksheetRoutes: Route[] = [
     NgSelectModule,
     HcuiLegacyLuckinsModule,
     HcuiLegacyContentDataModule,
-    SharedContentSearchFeatureModule,
+    SharedContentUnifiedSearchFeatureModule,
     TranslocoModule,
     FeatureToggleModule,
     TranslocoLocaleModule.forRoot(),
     HcuiContentProvidersFeatureModule,
     SharedDrawingsFeatureModule,
-    SharedLegacyUiModule
+    SharedLegacyUiModule,
   ],
   declarations: [
     ContentSearchDialogComponent,

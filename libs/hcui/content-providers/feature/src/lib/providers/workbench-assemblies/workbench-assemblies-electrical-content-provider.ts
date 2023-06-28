@@ -11,7 +11,7 @@ import {
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
@@ -35,9 +35,11 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
     private translocoService: TranslocoService,
     private toastService: MepToastService
   ) {
-    this.searchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical, this.getCategorySearchEnabled()).subscribe((config) => {
-      this.contentSearchConfig = config;
-    });
+    this.searchConfigFactory
+      .getSearchConfig(WorkbenchAssembliesProvider.Electrical, this.getCategorySearchEnabled())
+      .subscribe((config) => {
+        this.contentSearchConfig = config;
+      });
   }
 
   getCategorySearchEnabled() {
@@ -104,7 +106,7 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
       }),
       catchError((error) => {
         this.toastService.error('', 'toastError', 5000, [
-            this.translocoService.translate('takeoff.assemblyLibraryUnavailable'),
+          this.translocoService.translate('takeoff.assemblyLibraryUnavailable'),
         ]);
         return throwError(error);
       })

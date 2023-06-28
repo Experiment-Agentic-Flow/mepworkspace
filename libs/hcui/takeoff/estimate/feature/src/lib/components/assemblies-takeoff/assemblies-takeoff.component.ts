@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
@@ -53,8 +53,9 @@ export class AssembliesTakeoffComponent {
   }
 
   ngOnInit() {
-    this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('estimateTakeoffFeature.addTakeoffButton');
+    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'estimateTakeoffFeature.addTakeoffButton'
+    );
     this.stateService.assembliesContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });

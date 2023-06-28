@@ -4,7 +4,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -13,7 +13,6 @@ import { LibraryTakeoffPanelComponent } from '../library-takeoff-panel/library-t
 import { LibraryTakeoffComponent } from './library-takeoff.component';
 
 describe('LibraryTakeoffComponent', () => {
-
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(HcuiTakeoffLibraryFeatureStateService, {
       searchProviderConfigs$: EMPTY,
@@ -23,7 +22,11 @@ describe('LibraryTakeoffComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [LibraryTakeoffComponent, MockComponent(ContentSearchComponent), MockComponent(LibraryTakeoffPanelComponent)],
+      declarations: [
+        LibraryTakeoffComponent,
+        MockComponent(ContentSearchComponent),
+        MockComponent(LibraryTakeoffPanelComponent),
+      ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
@@ -64,7 +67,9 @@ describe('LibraryTakeoffComponent', () => {
     it('should configure the search add button text for takeoff', () => {
       const fixture = TestBed.createComponent(LibraryTakeoffComponent);
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('sharedTakeoffFeatureEn.takeoff.addTakeoffButton');
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
+        'sharedTakeoffFeatureEn.takeoff.addTakeoffButton'
+      );
     });
   });
 
@@ -77,9 +82,11 @@ describe('LibraryTakeoffComponent', () => {
           events: {
             searchItemsAdded$: of({
               providerKey: Catalog.Topaz,
-              data: [{
-                id: 'item-id',
-              }],
+              data: [
+                {
+                  id: 'item-id',
+                },
+              ],
             }),
           },
         },
@@ -99,8 +106,8 @@ describe('LibraryTakeoffComponent', () => {
       fixture.detectChanges();
 
       const panelComponent = fixture.debugElement
-      .query(By.directive(LibraryTakeoffPanelComponent))
-      .injector.get(LibraryTakeoffPanelComponent);
+        .query(By.directive(LibraryTakeoffPanelComponent))
+        .injector.get(LibraryTakeoffPanelComponent);
 
       expect(panelComponent.isAutoFittingsEnabled).toBeTrue();
     });
