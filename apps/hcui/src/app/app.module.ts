@@ -221,6 +221,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
   ProjectsConfig,
+  ProfilesConfig,
   ProjectsStateService as ProjectsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
@@ -292,6 +293,7 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { sharedFeatureConfig } from './module-configs/shared-feature.config';
 import { sitesConfig } from './module-configs/sites.config';
@@ -502,6 +504,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     {
       provide: ProjectsConfig,
       useValue: projectsConfig,
+    },
+    {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
     },
     {
       provide: MepEmailConfig,
