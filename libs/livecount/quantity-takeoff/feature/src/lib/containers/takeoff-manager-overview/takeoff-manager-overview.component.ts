@@ -3,14 +3,10 @@ import {
   FilterOptions,
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
-  QuantityTakeoffService,
-  RequestOptions,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
-import DataSource from 'devextreme/data/data_source';
 import { Subject } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-takeoff-manager-overview',
@@ -26,9 +22,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
-    private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private stateService: StateService
   ) {
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
   }

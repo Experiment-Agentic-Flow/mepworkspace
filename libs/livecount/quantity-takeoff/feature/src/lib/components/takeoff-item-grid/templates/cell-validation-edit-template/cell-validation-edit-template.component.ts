@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, Input } from '@angular/core';
+import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 
 @Component({
@@ -19,8 +19,6 @@ export class CellValidationEditTemplateComponent extends BaseCellTemplateCompone
 
   onDataChange($event, cellInfo) {
     cellInfo.setValue($event.value);
-    let quantity = {value: $event.value, annotationId: null};
-    cellInfo.setValue(quantity);
   }
 
 }
