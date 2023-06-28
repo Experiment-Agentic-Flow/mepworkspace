@@ -105,7 +105,7 @@ const routes: Routes = [
       } as TopBarElements,
       featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuStandards'],
+      menuItemIds: ['menuProjects'],
     },
   },
   {
