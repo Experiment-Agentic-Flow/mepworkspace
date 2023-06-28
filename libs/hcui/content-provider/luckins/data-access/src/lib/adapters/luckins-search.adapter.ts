@@ -6,7 +6,7 @@ import {
   PagedSearchParams,
   PagedSearchResults,
   SearchFilterCategory,
-} from '@hcworkspace/shared/content-search/data-access';
+} from '@hcworkspace/shared/content/unified-search/data-access';
 
 import { CategoryFilterKeys } from '../models/category-filter-keys';
 import { Guid } from 'guid-typescript';
