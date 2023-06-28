@@ -262,7 +262,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999 });
+      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999, component: {}, element: {} });
 
       expect(component.duplicateDisabled).toBeTruthy();
     });
@@ -271,7 +271,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: null });
+      quantityNumberBox.onValueChanged.emit({ value: null, component: {}, element: {}  });
 
       expect(component.duplicateDisabled).toBeTruthy();
     });
@@ -280,7 +280,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
+      quantityNumberBox.onValueChanged.emit({ value: 123, component: {}, element: {}  });
 
       expect(component.duplicateDisabled).toBeFalsy();
     });
@@ -289,7 +289,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
+      quantityNumberBox.onValueChanged.emit({ value: 123, component: {}, element: {}  });
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
         .createSpy('duplicateEstimateLineItem')
@@ -314,7 +314,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
+      quantityNumberBox.onValueChanged.emit({ value: 123, component: {}, element: {}  });
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemDuplicated$ = of(true);
       estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
@@ -343,7 +343,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
+      quantityNumberBox.onValueChanged.emit({ value: 123, component: {}, element: {}  });
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemDuplicated$ = of(true);
       estimateTakeoffFacade.duplicateEstimateLineItem = jasmine
@@ -372,7 +372,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
+      quantityNumberBox.onValueChanged.emit({ value: 123, component: {}, element: {}  });
       const errorMessage = { message: 'Server error' };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemError$ = of(true);
@@ -402,7 +402,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
+      quantityNumberBox.onValueChanged.emit({ value: 123, component: {}, element: {}  });
 
       const errorMessage = { message: 'Server error' };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -432,7 +432,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
+      quantityNumberBox.onValueChanged.emit({ value: 123, component: {}, element: {}  });
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemDuplicated$ = of(true);
@@ -650,7 +650,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 1234 });
+      quantityNumberBox.onValueChanged.emit({ value: 1234, component: {}, element: {}  });
 
       expect(component.quantity.setValue).toHaveBeenCalledWith(1234);
     });
@@ -666,7 +666,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999 });
+      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999, component: {}, element: {}  });
       fixture.detectChanges();
 
       const quantityErrorDiv = fixture.debugElement.query(By.css('#duplicateQuantityValidationRangeError'))
@@ -681,7 +681,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999 });
+      quantityNumberBox.onValueChanged.emit({ value: 99999999999999999999999, component: {}, element: {}  });
       fixture.detectChanges();
 
       const quantityNumberBoxDiv = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLElement;
@@ -702,7 +702,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantity = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantity.onValueChanged.emit({ value: 2 });
+      quantity.onValueChanged.emit({ value: 2, component: {}, element: {}  });
       fixture.detectChanges();
 
       const priceLabor = fixture.debugElement
@@ -725,7 +725,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
       const itemChangeSpy = spyOn(component.itemChange$, 'next');
-      quantity.onValueChanged.emit({ value: 2 });
+      quantity.onValueChanged.emit({ value: 2, component: {}, element: {}  });
       fixture.detectChanges();
 
       expect(itemChangeSpy).toHaveBeenCalledWith(component.duplicateItem);
@@ -1118,7 +1118,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
         .injector.get(DxNumberBoxComponent);
-      quantityNumberBox.onValueChanged.emit({ value: 123 });
+      quantityNumberBox.onValueChanged.emit({ value: 123, component: {}, element: {}  });
 
       Guid.create = jasmine.createSpy('create').and.returnValue('new id');
 

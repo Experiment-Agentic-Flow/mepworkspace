@@ -3,14 +3,16 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssemblyTakeoffItemSearchComponent } from './assembly-takeoff-item-search.component';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-
+import {
+  SliderPanelComponent,
+  SliderPanelTestDoubleComponent,
+} from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -56,25 +58,27 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should set the translated text for the add button', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      
+
       fixture.detectChanges();
 
-      expect(component.libraryContentSearchOptions.actions.addSearchItem.text).toEqual('en.assembliesTakeoffFeature.assemblyItemSearch.add');
+      expect(component.libraryContentSearchOptions.actions.addSearchItem.text).toEqual(
+        'en.assembliesTakeoffFeature.assemblyItemSearch.add'
+      );
     });
 
     it('should set the providers for libraryContentSearchOptions', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      
+
       fixture.detectChanges();
 
-      expect(component.libraryContentSearchOptions.providers).toEqual(<any>[ { provideName: 'library' }]);
+      expect(component.libraryContentSearchOptions.providers).toEqual(<any>[{ provideName: 'library' }]);
     });
 
     it('should set the providers for favoritesContentSearchOptions', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      
+
       fixture.detectChanges();
 
       expect(component.favoritesContentSearchOptions.providers).toEqual(<any>[
@@ -88,7 +92,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should emit closeAssemblyItemSearch', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(component.closeAssemblyItemSearch,"emit");
+      spyOn(component.closeAssemblyItemSearch, 'emit');
 
       component.onCloseAssemblyItemSearch();
 
@@ -146,10 +150,10 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should emit the current toolbar option and clear the selected custom items', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      component.selectedCustomItems = [<any>{id: "1234"}]
+      component.selectedCustomItems = [<any>{ id: '1234' }];
 
       const emits = [];
-      component.activeToolbarItem$.subscribe(option => emits.push(option));
+      component.activeToolbarItem$.subscribe((option) => emits.push(option));
 
       component.onTakeoffToolbarItemClick(ToolbarOptions.Favorites);
 
@@ -161,9 +165,9 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should call onCloseAssemblyItemSearch if the mouse event current target is equal to the target', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(component,"onCloseAssemblyItemSearch");
+      spyOn(component, 'onCloseAssemblyItemSearch');
 
-      component.clickOnOutsideOfSliderPanel(<any>{currentTarget: 1, target: 1});
+      component.clickOnOutsideOfSliderPanel(<any>{ currentTarget: 1, target: 1 });
 
       expect(component.onCloseAssemblyItemSearch).toHaveBeenCalled();
     });
@@ -171,9 +175,9 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should not call onCloseAssemblyItemSearch if the mouse event current target is not equal to the target', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(component,"onCloseAssemblyItemSearch");
+      spyOn(component, 'onCloseAssemblyItemSearch');
 
-      component.clickOnOutsideOfSliderPanel(<any>{currentTarget: 1, target: 2});
+      component.clickOnOutsideOfSliderPanel(<any>{ currentTarget: 1, target: 2 });
 
       expect(component.onCloseAssemblyItemSearch).not.toHaveBeenCalled();
     });
@@ -183,12 +187,11 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should display a not implement yet console message', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(console,"log");
-
+      spyOn(console, 'log');
 
       component.addCustomItemToAssembly();
 
-      expect(console.log).toHaveBeenCalledWith("Not implemented yet!");
+      expect(console.log).toHaveBeenCalledWith('Not implemented yet!');
     });
   });
 
@@ -196,18 +199,11 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should emit when a item is added to the assembly', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(console,"log");
+      spyOn(console, 'log');
 
+      component.onLibraryContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of(null) } } });
 
-      component.onLibraryContentSearchReady(
-        <any>{api: 
-          <any>{events: 
-            <any>{searchItemsAdded$: of(null)}
-          }
-        }
-      );
-
-      expect(console.log).toHaveBeenCalledWith("Not implemented yet!");
+      expect(console.log).toHaveBeenCalledWith('Not implemented yet!');
     });
   });
 
@@ -215,17 +211,11 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should emit when a item is added to the assembly', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(console,"log");
+      spyOn(console, 'log');
 
-      component.onFavoritesContentSearchReady(
-        <any>{api: 
-          <any>{events: 
-            <any>{searchItemsAdded$: of(null)}
-          }
-        }
-      );
+      component.onFavoritesContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of(null) } } });
 
-      expect(console.log).toHaveBeenCalledWith("Not implemented yet!");
+      expect(console.log).toHaveBeenCalledWith('Not implemented yet!');
     });
   });
 
@@ -234,10 +224,10 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
       component.selectedCustomItems = null;
-     
-      component.onCustomItemSelectionChanged(<any>["test", "test2"]);
 
-      expect(component.selectedCustomItems).toEqual(<any>["test", "test2"]);
+      component.onCustomItemSelectionChanged(<any>['test', 'test2']);
+
+      expect(component.selectedCustomItems).toEqual(<any>['test', 'test2']);
     });
   });
 
@@ -321,7 +311,4 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       expect(fixture.componentInstance.closeAssemblyItemSearch.emit).not.toHaveBeenCalled();
     });
   });
-  
-  
- 
 });

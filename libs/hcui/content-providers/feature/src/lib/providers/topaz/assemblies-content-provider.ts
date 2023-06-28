@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, filter, map, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { GridColumn } from '@hcworkspace/shared/content/unified-search/ui';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
   AssemblyType,

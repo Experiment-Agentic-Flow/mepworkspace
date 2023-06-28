@@ -10,17 +10,12 @@
           [class.invalid]="(description.errors && isFormSubmitted) || (isItemDescriptionUniqueError && !isFormSubmitted)"
           mepClearButton trim="blur" (change)="onDescriptionChange($event)" />
       </div>
-      <div class="theme-input-error-message" *ngIf="(description.errors && isFormSubmitted)">
-        {{ t('validations.itemDescription.isRequired') }}
-      </div>
-      <div class="theme-input-error-message" *ngIf="isItemDescriptionUniqueError && isFormSubmitted">
-        {{ t('validations.itemDescription.mustBeUnique') }}
-      </div>
     </div>
 
     <!--Item type-->
     <div class="form-group" [formGroup]="itemDetailsForm">
-      <label for="txtItemType">{{ t('addTakeoff.addTakeoffPanel.itemType') }}</label>
+      <label for="txtItemType">{{ t('addTakeoff.addTakeoffPanel.itemType') }}<span
+        class="item-required-mark">&nbsp;*</span></label>
       <ng-select id="itemTypeSelect" formControlName="itemType" [clearable]="false" [searchable]="false"
         placeholder="{{t('addTakeoff.addTakeoffPanel.itemTypePlaceHolder')}}" bindLabel="name" bindValue="id"
         (change)="onItemTypeChange($event)">
@@ -28,9 +23,6 @@
           {{type.name}}
         </ng-option>
       </ng-select>
-      <div class="theme-input-error-message" *ngIf="(itemType.errors && isFormSubmitted)">
-        {{ t('validations.itemType.isRequired') }}
-      </div>
     </div>
   </div>
 </form>
