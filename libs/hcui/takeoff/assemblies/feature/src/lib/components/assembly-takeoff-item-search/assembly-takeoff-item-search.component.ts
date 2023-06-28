@@ -1,10 +1,10 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service'
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
@@ -12,7 +12,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   templateUrl: './assembly-takeoff-item-search.component.html',
   styleUrls: ['./assembly-takeoff-item-search.component.scss'],
 })
-export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {  
+export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   selectedCustomItems: EstimateLineItem[] = [];
   isAlive = true;
   FAVORITES_PROVIDER_KEY = 'favorites';
@@ -34,7 +34,7 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
 
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit() {
@@ -49,12 +49,11 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
     this.stateService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
-   
   }
 
   //To be completed in later story
-  addCustomItemToAssembly() { 
-    console.log("Not implemented yet!");
+  addCustomItemToAssembly() {
+    console.log('Not implemented yet!');
   }
 
   onCloseAssemblyItemSearch() {
@@ -73,14 +72,14 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   }
 
   onLibraryContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {     
-      console.log("Not implemented yet!");
+    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
+      console.log('Not implemented yet!');
     });
   }
 
   onFavoritesContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {    
-      console.log("Not implemented yet!");
+    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
+      console.log('Not implemented yet!');
     });
   }
 

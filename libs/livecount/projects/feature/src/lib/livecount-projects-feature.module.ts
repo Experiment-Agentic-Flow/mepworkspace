@@ -21,11 +21,13 @@ import { ManageProjectComponent } from './components/manage-project/manage-proje
 import { ProjectsComponent } from './components/projects/projects.component';
 import { SetProjectComponent } from './components/set-project/set-project.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent, canActivate: [MepAuthenticateGuard] }];
 
 @NgModule({
   imports: [
+    BrowserAnimationsModule,
     CommonModule,
     SharedLegacyUiModule,
     SharedPlatformProjectsFeatureModule,

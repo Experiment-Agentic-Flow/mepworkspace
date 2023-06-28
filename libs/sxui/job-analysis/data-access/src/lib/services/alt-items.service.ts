@@ -4,7 +4,7 @@ import { AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Observable, of } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { ProductClassification } from '@hcworkspace/sxui/job-analysis/model';
-import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 @Injectable({
   providedIn: 'root',
