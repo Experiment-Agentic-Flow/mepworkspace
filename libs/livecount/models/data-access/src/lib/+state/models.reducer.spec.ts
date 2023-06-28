@@ -5,11 +5,13 @@ import { ModelsState, initialState, modelsReducer } from './models.reducer';
 describe('Models Reducer', () => {
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
-      const state = { modelsLoaded: true };
+      const state = { modelsLoaded: true,modelsLoadError: 'error' };
       const action = ModelsActions.loadModels({ estimateId: 'estimateId' });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
+      expect(result.modelsLoadError).toBeUndefined();
+
     });
     it('should return list of models', () => {
       const models: Model3D[] = [
