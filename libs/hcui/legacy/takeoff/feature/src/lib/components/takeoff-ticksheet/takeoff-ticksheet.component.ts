@@ -33,7 +33,7 @@ import {
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   PicklistsFacade,
   TakeoffPartView,

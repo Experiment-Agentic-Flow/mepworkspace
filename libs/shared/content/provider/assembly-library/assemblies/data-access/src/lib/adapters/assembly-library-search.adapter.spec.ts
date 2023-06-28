@@ -5,7 +5,7 @@ import { of, throwError } from 'rxjs';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
 describe('AssemblyLibrarySearchAdapter', () => {
