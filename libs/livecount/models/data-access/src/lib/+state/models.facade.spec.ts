@@ -5,7 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
-import { Model } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFacade', () => {
   let actions$ = new ReplaySubject(1);
@@ -22,7 +22,7 @@ describe('ModelsFacade', () => {
 
   describe('allModels$', () => {
     it('should fetch the models list from state', () => {
-      const expectedModelDetails: Model[] = [
+      const expectedModelDetails: Model3D[] = [
         {
           id: 'id1',
           name: '3DModel1',

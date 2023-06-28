@@ -1,4 +1,4 @@
-import { Model } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
@@ -12,7 +12,7 @@ describe('Models Reducer', () => {
       expect(result.modelsLoaded).toBe(false);
     });
     it('should return list of models', () => {
-      const models: Model[] = [
+      const models: Model3D[] = [
         {
           id: 'id1',
           name: '3DModel1',

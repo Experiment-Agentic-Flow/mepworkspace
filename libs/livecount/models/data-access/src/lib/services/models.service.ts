@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { Model } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 @Injectable({
   providedIn: 'root',
 })
 export class ModelsService {
   constructor() {}
 
-  loadModels(estimateId: string): Observable<Model[]> {
+  loadModels(estimateId: string): Observable<Model3D[]> {
     let models = of(this.mockData(estimateId));
     return models;
   }
 
-  private mockData(estimateId: string): Model[] {
-    let models: Model[] = [
+  private mockData(estimateId: string): Model3D[] {
+    let models: Model3D[] = [
       {
         id: 'id1',
         name: '3DModel1',

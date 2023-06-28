@@ -1,4 +1,4 @@
-export interface Model {
+export interface Model3D {
     id: string;
     name: string;
     thumbnailPath: string;

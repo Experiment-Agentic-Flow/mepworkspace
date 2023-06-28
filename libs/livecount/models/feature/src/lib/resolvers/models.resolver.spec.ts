@@ -1,6 +1,6 @@
 import { EMPTY, Observable, of } from 'rxjs';
 import { ModelsResolver } from './models.resolver';
-import { ModelsFacade, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade, modelsLoadError, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
 import { TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StateService } from '../application-services/state.service';
@@ -15,7 +15,8 @@ describe('ModelsResolver', () => {
   beforeEach(() => {
     const modelsFacadeStub: ModelsFacade = <any>{
       loadEstimateModels() {},
-      allModels$: of([
+     get models$(){
+      return of([
         {
           id: 'id1',
           name: '3DModel1',
@@ -24,8 +25,8 @@ describe('ModelsResolver', () => {
           createdDate: '21/06/23',
           estimateId: 'estimateId',
         },
-      ]),
-      // modelsLoaded$: of(true),
+      ]);
+     }, 
       get modelsLoaded$() {
         return true;
       },
