@@ -24,6 +24,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import * as $ from 'jquery';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
@@ -98,7 +99,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
         this.setUpColumnsByRowsItemType();
         //on grid setup, all collumns are not available so do this after populating columns
-        this.mepGrid.dxGrid._setOption('filterRow.visible', true);
+        this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
       });
 
     this.quantityTakeoffManagerFacade.getUpdatedItemType$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
@@ -172,10 +173,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onOptionChanged = this.onOptionChanged;
   }
 
-  refreshGrid() {
-    this.mepGrid.dxGrid?.instance?.refresh();
-  }
-
   validateIsReadOnlyField(fieldName, itemType) {
     if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
       let appropriateTakeoffQuantities = this.gridConfig.getValues(itemType);
@@ -217,7 +214,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   setUpColumnsByRowsItemType() {
     //set up the grid's visible columns based on the data
     //after grid initialization, update directly on grid on item type change or on new item addition
-    let columnsToShow = this.loadColumnsByRowsItemType(this.takeoffItems.items());
+    let columnsToShow = this.loadColumnsByRowsItemType(this.takeoffItems?.items());
     if (this.mepGrid?.dxGrid) {
       const allColumns = this.gridOptions.columns.map((col) => col.name) as string[];
       allColumns.forEach((columnName) => {
@@ -228,9 +225,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
      //before grid initialization, update the grid option
     else {
-      this.gridOptions.columns.map(column => {
-        let columnName = column.name;
-        if (columnName !== 'itemDescription' && columnName !== 'itemType') {
+      this.gridOptions.columns?.map(column => {
+        let columnName = column?.name;
+        if (columnName !== 'itemDescription' && columnName !== 'itemType' && columnsToShow) {
           column.visible = columnsToShow.indexOf(columnName) > -1;
         }
       });
@@ -245,17 +242,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
    */
   private loadColumnsByRowsItemType(rows: QuantityTakeoffItem[]) {
     //Remove the below filter line once all the item types implementations are done.
-    rows = rows.filter(row => row.itemType === QuantityTakeoffItemType.pipeFitting || row.itemType === QuantityTakeoffItemType.window);
+    if(rows){
+      rows = rows.filter(row => row.itemType === QuantityTakeoffItemType.pipeFitting || row.itemType === QuantityTakeoffItemType.window);
 
-    const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))];
-    let tempCol = [];
-    uniqueItemTypes.forEach((itemType) => {
-      let columnNames = this.gridConfig.getValues(itemType);
-      tempCol.push(...columnNames);
-    });
-
-    let result = this.removeDuplicateColumns(tempCol);
-    return result;
+      const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))];
+      let tempCol = [];
+      uniqueItemTypes.forEach((itemType) => {
+        let columnNames = this.gridConfig.getValues(itemType);
+        tempCol.push(...columnNames);
+      });
+  
+      let result = this.removeDuplicateColumns(tempCol);
+      return result;
+    }
   }
 
   private removeDuplicateColumns(tempCol: any[]) {

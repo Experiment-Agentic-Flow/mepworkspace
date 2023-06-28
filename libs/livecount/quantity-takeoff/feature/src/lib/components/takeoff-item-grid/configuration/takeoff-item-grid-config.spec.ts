@@ -3,8 +3,15 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, isNumber } from '@ngneat/tran
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { EMPTY } from 'rxjs';
+import { MockService } from 'ng-mocks';
 
 describe('TakeoffItemGridConfig', () => {
+  const stateServiceStub = MockService(StateService, {
+    userId$: EMPTY,
+  })
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -12,6 +19,7 @@ describe('TakeoffItemGridConfig', () => {
         TakeoffItemGridConfig,
         TakeoffItemGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -56,7 +64,7 @@ describe('TakeoffItemGridConfig', () => {
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
+      expect(config.options.columns[index].name).toEqual(dataField);
     });
   });
 
