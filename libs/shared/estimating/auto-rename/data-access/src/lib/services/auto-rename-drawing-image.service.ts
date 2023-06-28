@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 
 @Injectable({
@@ -10,9 +10,7 @@ export class AutoRenameDrawingImageService {
 
   async getCroppedImageDataURLs(
     patternSearchAreas: PatternSearchArea[],
-    url: string,
-    padding: number,
-    rotation: number = 0
+    url: string
   ): Promise<string[]> {
     const areas = patternSearchAreas.map((patternSearchArea) => ({
       width: patternSearchArea.patternWidth,
@@ -21,6 +19,6 @@ export class AutoRenameDrawingImageService {
       y: patternSearchArea.patternY,
     }));
 
-    return await this.imageService.getCroppedImageDataURLs(areas, url, padding, rotation);
+    return await this.imageService.getCroppedImageDataURLs(areas, url, 0);
   }
 }
