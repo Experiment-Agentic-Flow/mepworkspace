@@ -46,6 +46,7 @@ import {
   AssembliesComponent,
   AssembliesGuard,
   AssembliesResolver,
+  AssembliesTakeoffResolver,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
@@ -371,7 +372,7 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver },
+    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver, AssembliesTakeoffResolver },
   },
   {
     path: 'graphical-takeoff',
@@ -399,6 +400,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesTakeoffResolver,
     },
   },
   {
