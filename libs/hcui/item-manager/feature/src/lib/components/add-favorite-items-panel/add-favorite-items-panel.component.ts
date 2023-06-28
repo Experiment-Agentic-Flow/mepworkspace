@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { FavoritesService } from '@hcworkspace/hcui/item-manager/data-access';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -10,10 +10,9 @@ import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
 @Component({
   selector: 'mep-add-favorite-items-panel',
   templateUrl: './add-favorite-items-panel.component.html',
-  styleUrls: ['./add-favorite-items-panel.component.scss']
+  styleUrls: ['./add-favorite-items-panel.component.scss'],
 })
 export class AddFavoriteItemsPanelComponent implements OnInit {
-
   contentSearchOptions = new ContentSearchOptions();
   showLibrarySearch = false;
   showAssembliesSearch = false;
@@ -21,7 +20,7 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
   @Input() selectedFavorite: FavoriteViewModel;
 
   _activeFavoriteToolbarOption: FavoriteToolbarOptions;
-  @Input() set activeFavoriteToolbarOption(value: FavoriteToolbarOptions){
+  @Input() set activeFavoriteToolbarOption(value: FavoriteToolbarOptions) {
     this._activeFavoriteToolbarOption = value;
     this.onActiveToolbarOptionChanged(value);
   }
@@ -29,8 +28,8 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
   constructor(
     private favoritesService: FavoritesService,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-  ) { }
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
@@ -38,7 +37,7 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
     );
   }
 
-  onActiveToolbarOptionChanged(toolbarOption: FavoriteToolbarOptions){
+  onActiveToolbarOptionChanged(toolbarOption: FavoriteToolbarOptions) {
     switch (toolbarOption) {
       case FavoriteToolbarOptions.Library:
         this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
@@ -68,5 +67,4 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
   get favoriteToolbarOptionsType() {
     return FavoriteToolbarOptions;
   }
-
 }

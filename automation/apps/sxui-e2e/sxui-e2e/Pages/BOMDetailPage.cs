@@ -12,6 +12,7 @@ namespace sxui_e2e.Pages
     #region By Locators
 
     private By _byBOMComponentIdGouping = By.Id("bomComponentIdGrouping");
+    private By _byButtonDisabled = By.CssSelector(".btn-disabled");
     private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byColumnGrouping = By.Id("columnGrouping");
     private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
@@ -46,6 +47,8 @@ namespace sxui_e2e.Pages
     public string ReturnSupplierPrice() => ActionsHelper.ReturnText(_bySupplierPrice);
 
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byBOMComponentIdGouping);
+
+    public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byButtonDisabled);
 
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 
