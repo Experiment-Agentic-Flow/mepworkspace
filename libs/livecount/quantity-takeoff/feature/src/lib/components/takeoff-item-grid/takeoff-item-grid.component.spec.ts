@@ -23,7 +23,7 @@ describe('TakeoffItemGridComponent', () => {
   let dataSource: DataSource;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-    getUpdatedItemType$: of(1),
+    getUpdatedItemType$: EMPTY,
     selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' }),
     isTakeoffManagerLoaded$: EMPTY,
     clearItemTypeSelection: () => {
@@ -413,5 +413,27 @@ describe('TakeoffItemGridComponent', () => {
     fixture.detectChanges();
 
     expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
+  });
+
+  it('should update takeoff item type when the store is updated', () => {
+    let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.manual);
+    createComponent();
+
+    let updateTakeoffItemOnItemTypeChangeSpy = spyOn(component, 'updateTakeoffItemOnItemTypeChange');
+    fixture.detectChanges();
+
+    expect(updateTakeoffItemOnItemTypeChangeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.manual);
+  });
+
+  it('should select the row item when the store is updated', () => {
+    const rows = [{ id: '1' }];
+    let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>rows);
+    createComponent();
+
+    fixture.detectChanges();
+
+    expect(component.selectedRow).toBe(<any>rows[0]);
   });
 });

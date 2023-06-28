@@ -137,4 +137,31 @@ describe('AssembliesStateService', () => {
       });
     });
   });
+
+  [
+    { featureFlag: true, checkRegionWithIndustries: true, isAssembliesTakeoffEnabled: true },
+    { featureFlag: true, checkRegionWithIndustries: false, isAssembliesTakeoffEnabled: false },
+    { featureFlag: false, checkRegionWithIndustries: true, isAssembliesTakeoffEnabled: false },
+    { featureFlag: false, checkRegionWithIndustries: false, isAssembliesTakeoffEnabled: false },
+  ].forEach((testCase) => {
+    describe('isAssembliesTakeoffEnabled', () => {
+      it(`should provide value ${testCase.isAssembliesTakeoffEnabled} when CraftTableAssemblyTakeoff when
+          feature flag is ${testCase.featureFlag},          
+          checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
+        licenseFacade.featureFlagData$ = of({
+          TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag,
+        } as FeatureToggleData);
+
+        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+          testCase.checkRegionWithIndustries
+        );
+
+        const subject = TestBed.inject(AssembliesStateService);
+        subject.isAssembliesTakeoffEnabled$.subscribe((isAssembliesTakeoffEnabled) => {
+          expect(isAssembliesTakeoffEnabled).toEqual(testCase.isAssembliesTakeoffEnabled);
+          done();
+        });
+      });
+    });
+  });
 });
