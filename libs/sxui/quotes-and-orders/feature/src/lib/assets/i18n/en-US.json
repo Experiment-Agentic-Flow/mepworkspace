@@ -46,7 +46,7 @@
       "catalogNumber": "Catalog Number",
       "upc": "UPC",
       "description": "Description",
-      "qty": "Qty",
+      "qty": "Quantity",
       "uom": "UOM",
       "price": "Price",
       "availableDate": "Available Date",

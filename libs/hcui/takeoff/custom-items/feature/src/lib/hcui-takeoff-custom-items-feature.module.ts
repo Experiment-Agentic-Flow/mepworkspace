@@ -21,7 +21,7 @@ import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/tak
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
-    path: 'takeoff',
+    path: 'customtakeoff',
     component: CustomItemsTakeoffComponent,
   },
 ];

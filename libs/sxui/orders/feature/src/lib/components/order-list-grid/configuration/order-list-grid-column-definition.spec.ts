@@ -76,7 +76,8 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'totalCost',
           name: 'totalOrderAmount',
-          allowResizing: true
+          allowResizing: true,
+          alignment: 'right'
         }
       },
       {
@@ -84,7 +85,8 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'totalQuantity',
           name: 'totalOfItems',
-          allowResizing: true
+          allowResizing: true,
+          alignment: 'right'
         }
       },
       {

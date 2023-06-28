@@ -8,7 +8,7 @@ import {
 } from '@ngneat/transloco';
 import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { GridColumn } from '@hcworkspace/shared/content/unified-search/ui';
 import { featureScopeName } from '../../transloco.scope';
 
 describe('ColumnFactory', () => {

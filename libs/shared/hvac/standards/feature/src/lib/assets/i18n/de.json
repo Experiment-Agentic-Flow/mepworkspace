@@ -90,6 +90,16 @@
     "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
     "deleteDimensionError": "Failed to delete dimension.",
+    "noDataGraphic": {
+      "dimension": {
+        "title": "You Don't Have a Dimension!",
+        "body": "Click on the + icon to add a dimension."
+      },
+      "diameter": {
+        "title": "You Don't Have a Diameter!",
+        "body": "Click on the + icon to add a diameter."
+      }
+    },
     "panel" : {
       "title": {
         "rectangular": "Add Dimension",

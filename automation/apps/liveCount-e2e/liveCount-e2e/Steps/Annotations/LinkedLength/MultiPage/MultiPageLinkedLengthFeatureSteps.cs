@@ -91,14 +91,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     [Given(@"the estimator uploads a multi page drawing and sets (.*) scale")]
     public void GivenTheEstimatorUploadsAMultiPageDrawingAndSetsScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAnyDrawings(new List<(string fileName, FileExtension)>
+      _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension)>
       {
         (canvasDrawingPages.multiPageDrawing1, FileExtension.Png),
         (canvasDrawingPages.multiPageDrawing2, FileExtension.Png),
         (canvasDrawingPages.multiPageDrawing3, FileExtension.Png),
         (canvasDrawingPages.multiPageDrawing4, FileExtension.Png),
       });
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded("MultiPageDrawings");
 
       switch (unitOfMeasure)
       {
