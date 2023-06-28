@@ -13,7 +13,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 
@@ -43,12 +43,12 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
-  featureDevRefactorCustomTakeoff$:  Observable<boolean>;
+  featureDevRefactorCustomTakeoff$: Observable<boolean>;
   featureLinkUnlinkAnnotation$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
-  linkErrorInformation$: Observable<{ errorMessage?: string; }>;
+  linkErrorInformation$: Observable<{ errorMessage?: string }>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
-  deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
+  deleteErrorInformation$: Observable<{ errorMessage?: string }>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -67,7 +67,8 @@ export class GraphicalTakeoffStateService extends StateService {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private assembliesHelper: AssembliesHelper,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
-    private notifyDetachedWindowService: NotifyDetachedWindowService
+    private notifyDetachedWindowService: NotifyDetachedWindowService,
+    private assembliesFacade: AssembliesFacade
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -77,16 +78,16 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.license$,
+      this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimateIndustry$,
       featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
         const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
-        if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
+        if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
           return this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             regionsIndustriesConfig,
             applicationSettings.region,
@@ -138,9 +139,15 @@ export class GraphicalTakeoffStateService extends StateService {
     this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
   }
 
-  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; }) {
+  linkLineItemAnnotation(linkItem: {
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    estimateId: string;
+    count: number;
+    length: number;
+  }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
-  };
+  }
 
   ngOnDestroy() {
     this.alive = false;
