@@ -131,6 +131,24 @@ describe('HvacShopDataService', () => {
 
       expect(emissions[0].startsWith('New Standard ')).toBeTrue();
     }));
+
+    it('should create a new project standard', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const projectId = 'projectId';
+      const createStandardRequest: CreateStandardRequest = {
+        name: 'New Dummy Standard',
+        projectId
+      };
+
+      const emissions = [];
+      service.createStandard(createStandardRequest).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0].startsWith('New Standard ')).toBeTrue();
+      expect(service.standards.find(s => s.projectId == projectId)).toBeDefined();
+    }));
   });
 
   describe('editMaterial', () => {
@@ -409,12 +427,13 @@ describe('HvacShopDataService', () => {
   });
 
   describe('getStandards', () => {
-    it('should get all standards if there is no projectId', fakeAsync(() => {
+    it('should get all standards without a non-"mockProject" projectId if there is no projectId', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testStandards: Standard[] = [
-        { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId 1' }] },
-        { "standardId": "GalvanizedSteel SMACNA", "name": "Galvanized Steel SMACNA (Mock)", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId 2' }] },
+        { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", projectId: "mockProject",  pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId 1' }] },
+        { "standardId": "GalvanizedSteel SMACNA", "name": "Galvanized Steel SMACNA (Mock)", projectId: "projectId", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId 2' }] },
+        { "standardId": "Galvanized SMACNA Low Pressure", "name": "Galvanized SMACNA Low Pressure (Mock)", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId 3' }] },
       ];
       const getStandardsSpy = spyOn(service, 'getMockStandards').and.returnValue(testStandards);
       const emissions = [];
@@ -424,7 +443,8 @@ describe('HvacShopDataService', () => {
       tick(1501);
 
       expect(getStandardsSpy).toHaveBeenCalledTimes(1);
-      expect(emissions[0]).toEqual(testStandards);
+      expect(emissions[0].length).toBe(2);
+      expect(emissions[0]).toEqual([testStandards[0], testStandards[2]]);
     }));
 
     it('should get standards with projectId or "mockProject" if there is a projectId', fakeAsync(() => {

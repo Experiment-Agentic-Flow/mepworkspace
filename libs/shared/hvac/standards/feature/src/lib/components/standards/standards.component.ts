@@ -63,6 +63,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
     this.selectedProjectId = this.route.snapshot.paramMap.get('projectId');
+    this.hvacStandardsFacade.setSelectedProject(this.selectedProjectId);
 
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
       this.hvacStandardsFacade.loadStandards(shopId, this.selectedProjectId);
