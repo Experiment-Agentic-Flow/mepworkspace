@@ -12,6 +12,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 import { SharedProjectsDesktopUiProjectsFacade as ProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-csui-projects',
@@ -39,7 +40,8 @@ export class ProjectsComponent implements OnInit {
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
     private projectsFacade: ProjectsFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -154,6 +156,7 @@ export class ProjectsComponent implements OnInit {
 
   selectProject() {
     this.hvacStandardsFacade.setSelectedProject(this.selectedProjectId);
+    this.router.navigateByUrl('/projects#');
   }
 
   setProjectToolbarItems() {
