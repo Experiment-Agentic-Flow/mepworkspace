@@ -1,27 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import {
-  TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
-  TRANSLOCO_SCOPE,
-} from '@ngneat/transloco';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { EditComponentSearchConfigFactory } from './edit-component-search-config.factory';
-import { ContentToolsFacade, EditComponentAdapter } from '@hcworkspace/construction-content-portal/content-tools/data-access';
+import {
+  ContentToolsFacade,
+  EditComponentAdapter,
+} from '@hcworkspace/construction-content-portal/content-tools/data-access';
 
 describe('EditComponentSearchConfigFactory', () => {
   beforeEach(() => {
     const mockeditComponentAdapter = MockService(EditComponentAdapter, { filterCategoriesSupported: true });
     const mockColumnFactory = MockService(ColumnFactory, { getColumns: () => of([{} as any]) });
     const contentToolsFacadeStub = MockService(ContentToolsFacade, {
-      rowClicked:()=> {},
+      rowClicked: () => {},
       isRowClicked$: of({
         flag: false,
-        productName: ""
-      })
+        productName: '',
+      }),
     });
 
     TestBed.configureTestingModule({
@@ -38,7 +37,7 @@ describe('EditComponentSearchConfigFactory', () => {
           multi: true,
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub }
+        { provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub },
       ],
     });
   });
