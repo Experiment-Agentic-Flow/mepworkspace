@@ -7,7 +7,7 @@ import { StandardsComponent } from './standards.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -31,6 +31,7 @@ describe('StandardsComponent', () => {
     hvacFacade.selectedStandardId$ = new Observable<string>();
     hvacFacade.selectedPressureClassId$ = new Observable<string>();
     hvacFacade.standards$ = new Observable<Standard[]>();
+    hvacFacade.isSpinnerVisible$ = new Observable<boolean>();
 
     TestBed.configureTestingModule({
       providers: [
@@ -104,6 +105,23 @@ describe('StandardsComponent', () => {
 
       expect(toolbarSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should set isSpinnerVisible to the value of hvacStandardsFacade.isSpinnerVisible$', fakeAsync(() => {
+      component.isSpinnerVisible = false;
+      const spinnerSubject = new BehaviorSubject(true);
+      hvacFacade.isSpinnerVisible$ = spinnerSubject;
+
+      component.ngOnInit();
+      tick(6);
+
+      expect(component.isSpinnerVisible).toBe(true);
+
+      spinnerSubject.next(false);
+
+      tick(6);
+
+      expect(component.isSpinnerVisible).toBe(false);
+    }));
 
     describe('selectedShopId$', () => {
       it('should call hvacStandardsFacade.loadStandards with shopId', () => {
@@ -260,17 +278,14 @@ describe('StandardsComponent', () => {
     describe('selectedPressureClassId$', () => {
       it('should set the behaviorSubjects if selectedPressureClassId is truthy', () => {
         hvacFacade.selectedPressureClassId$ = of('pressureClassId');
-        component.isSpinnerVisible$.next(true);
         component.isEditDisabled$.next(false);
         component.isPressureClassSelected$.next(false);
-        const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
         const editSpy = spyOn(component.isEditDisabled$, 'next');
         const selectedSpy = spyOn(component.isPressureClassSelected$, 'next');
         spyOn(component, 'setSelectedPressureClass');
 
         component.ngOnInit();
 
-        expect(spinnerSpy).toHaveBeenCalledWith(false);
         expect(editSpy).toHaveBeenCalledWith(false);
         expect(selectedSpy).toHaveBeenCalledWith(true);
       });

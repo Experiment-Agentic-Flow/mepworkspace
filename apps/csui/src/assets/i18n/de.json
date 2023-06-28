@@ -37,6 +37,7 @@
   "calendar": {
     "today": "Heute"
   },
+  "allText": "Alle",
   "contacts": {
     "oneOrMoreContactsHasInvalidEmail": "Eine oder mehrere E-Mail-Adressen sind ungültig"
   },

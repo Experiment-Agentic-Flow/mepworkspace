@@ -11,7 +11,7 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
-import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { delay, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
@@ -23,7 +23,7 @@ import { PressureClassesComponent } from '../pressure-classes/pressure-classes.c
 @Component({
   selector: 'mep-hvac-standards',
   templateUrl: './standards.component.html',
-  styleUrls: ['./standards.component.scss']
+  styleUrls: ['./standards.component.scss'],
 })
 export class StandardsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
@@ -35,7 +35,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   standardsDataSource: Standard[];
   dialogParameters = undefined;
   toolbarItems = [];
-  isSpinnerVisible$ = new BehaviorSubject(false);
+  isSpinnerVisible = false;
   selectedStandardItem: Standard = undefined;
   selectedPressureClassItem: PressureClass = undefined;
   treeView: dxTreeView;
@@ -50,16 +50,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
   breadcrumbs: Breadcrumb[] = [];
 
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService
   ) {
-    this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$, this.isSpinnerVisible$);
+    this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
   }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
-    this.isSpinnerVisible$.next(true);
 
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
       this.hvacStandardsFacade.loadStandards(shopId);
@@ -69,13 +68,11 @@ export class StandardsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
       .subscribe(([standards, selectedStandardId]) => {
         if (standards) {
-          this.isSpinnerVisible$.next(false);
-
           standards.forEach((standard) => {
             if (standard.pressureClasses) {
               this.standardsDataSource?.map((dataSourceStandard) => {
                 // this only needs to happen if a pressure is added
-                if (dataSourceStandard.standardId === standard.standardId && dataSourceStandard.pressureClasses.length < standard.pressureClasses.length) {
+                if (dataSourceStandard.standardId === standard.standardId && dataSourceStandard.pressureClasses?.length < standard.pressureClasses?.length) {
                   standard.pressureClasses.forEach((pressureClass) => {
                     // this is needed to stop dx from showing the wrong item as selected after sort
                     pressureClass['selected'] = false;
@@ -128,7 +125,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       .subscribe((selectedPressureClassId) => {
         if (selectedPressureClassId) {
           this.setSelectedPressureClass(selectedPressureClassId);
-          this.isSpinnerVisible$.next(false);
           this.isEditDisabled$.next(false);
           this.isDeleteDisabled$.next(false);
           this.isPressureClassSelected$.next(true);
@@ -137,6 +133,11 @@ export class StandardsComponent implements OnInit, OnDestroy {
           this.isPressureClassSelected$.next(false);
         }
       });
+
+    // this delay is used to ensure the value is not in conflict with the store
+    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$), delay(5)).subscribe((isSpinnerVisible) => {
+      this.isSpinnerVisible = isSpinnerVisible;
+    });
 
     this.setupBreadcrumbs();
     this.setToolbarItems();

@@ -30,7 +30,7 @@
         {{ t('cancel') }}
       </button>
       <button id="submitButton" type="submit" class="theme-button-primary submit-button" form="takeoffPanelForm"
-        (click)="onFormSubmit($event)">
+        (click)="onFormSubmit($event)" [disabled]="!takeoffPanelForm.valid">
         {{ t('addTakeoff') }}
       </button>
     </ng-template>
