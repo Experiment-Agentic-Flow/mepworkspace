@@ -34,7 +34,7 @@ import {
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
-import { TreeViewFoldersComponent } from './components/add-drawings/tree-view-folders.component';
+import { FoldersTreeViewComponent } from './components/folders-tree-view/folders-tree-view.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
@@ -103,7 +103,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
-    TreeViewFoldersComponent,
+    FoldersTreeViewComponent,
     ConnectDrawingsDropdownFoldersComponent,
   ],
   exports: [
@@ -121,7 +121,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
-    TreeViewFoldersComponent,
+    FoldersTreeViewComponent,
   ],
   providers: [
     {

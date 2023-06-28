@@ -1,23 +1,23 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxTreeViewModule } from 'devextreme-angular';
-import { DrawingFileOrFolder, FILE_TYPE, FOLDER_TYPE } from '../../models/drawing-file-or-folder';
-import { TreeViewFoldersComponent } from './tree-view-folders.component';
+import { FoldersTreeViewComponent } from './folders-tree-view.component';
 
 describe('TreeViewFoldersComponent', () => {
-  let component: TreeViewFoldersComponent;
-  let fixture: ComponentFixture<TreeViewFoldersComponent>;
+  let component: FoldersTreeViewComponent;
+  let fixture: ComponentFixture<FoldersTreeViewComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TreeViewFoldersComponent],
+      declarations: [FoldersTreeViewComponent],
       imports: [DxTreeViewModule],
       providers: [],
     });
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(TreeViewFoldersComponent);
+    fixture = TestBed.createComponent(FoldersTreeViewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -31,7 +31,7 @@ describe('TreeViewFoldersComponent', () => {
         { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
         { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
         { id: 'File_3_Id', name: 'File_3.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
-      ] as DrawingFileOrFolder[];
+      ] as ConnectFileOrFolderItem[];
       component.treeView = {
         instance: {
           selectItem: jasmine.createSpy('selectItem'),
@@ -57,7 +57,7 @@ describe('TreeViewFoldersComponent', () => {
         { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
         { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
         { id: 'File_3_Id', name: 'File_3.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
-      ] as DrawingFileOrFolder[];
+      ] as ConnectFileOrFolderItem[];
       component.treeView = {
         instance: {
           selectItem: jasmine.createSpy('selectItem'),
@@ -83,7 +83,7 @@ describe('TreeViewFoldersComponent', () => {
         { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
         { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
         { id: 'File_3_Id', name: 'File_3.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
-      ] as DrawingFileOrFolder[];
+      ] as ConnectFileOrFolderItem[];
       component.treeView = undefined;
       component.selectedFileIds = ['File_1_Id', 'File_2_Id'];
 
@@ -100,7 +100,7 @@ describe('TreeViewFoldersComponent', () => {
       createComponent();
 
       const onFolderIdActivatedEmit = spyOn(component.onFolderIdActivated, 'emit');
-      const folderToEmit = { itemData: { id: 'Folder_id_to_emit' } as DrawingFileOrFolder };
+      const folderToEmit = { itemData: { id: 'Folder_id_to_emit' } as ConnectFileOrFolderItem };
 
       component.onItemClick(folderToEmit);
 
@@ -113,7 +113,7 @@ describe('TreeViewFoldersComponent', () => {
       createComponent();
 
       const onFolderSelectedEmit = spyOn(component.onFolderSelected, 'emit');
-      const folderToEmit = { itemData: { id: 'Folder_id_to_emit', type: FOLDER_TYPE } as DrawingFileOrFolder };
+      const folderToEmit = { itemData: { id: 'Folder_id_to_emit', type: FOLDER_TYPE } as ConnectFileOrFolderItem };
 
       component.onItemSelectionChanged(folderToEmit);
 
@@ -124,7 +124,7 @@ describe('TreeViewFoldersComponent', () => {
       createComponent();
 
       const onFolderSelectedEmit = spyOn(component.onFolderSelected, 'emit');
-      const folderToEmit = { itemData: { id: 'Folder_id_to_emit', type: FILE_TYPE } as DrawingFileOrFolder };
+      const folderToEmit = { itemData: { id: 'Folder_id_to_emit', type: FILE_TYPE } as ConnectFileOrFolderItem };
 
       component.onItemSelectionChanged(folderToEmit);
 
@@ -138,7 +138,7 @@ describe('TreeViewFoldersComponent', () => {
 
       const elementToNotDisplay = {
         itemElement: { parentElement: { style: { display: '' } } },
-        itemData: { type: FILE_TYPE } as DrawingFileOrFolder,
+        itemData: { type: FILE_TYPE } as ConnectFileOrFolderItem,
       };
 
       component.onItemRendered(elementToNotDisplay);
@@ -151,7 +151,7 @@ describe('TreeViewFoldersComponent', () => {
 
       const elementToNotDisplay = {
         itemElement: { parentElement: { style: { display: '' } } },
-        itemData: { type: FOLDER_TYPE } as DrawingFileOrFolder,
+        itemData: { type: FOLDER_TYPE } as ConnectFileOrFolderItem,
       };
 
       component.onItemRendered(elementToNotDisplay);

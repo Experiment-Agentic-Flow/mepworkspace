@@ -4,10 +4,10 @@ import { DxTreeViewComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-tree-view-folders',
-  templateUrl: './tree-view-folders.component.html',
-  styleUrls: ['./tree-view-folders.component.scss'],
+  templateUrl: './folders-tree-view.component.html',
+  styleUrls: ['./folders-tree-view.component.scss'],
 })
-export class TreeViewFoldersComponent implements OnChanges {
+export class FoldersTreeViewComponent implements OnChanges {
   @Input() drawingsFilesOrFolders: ConnectFileOrFolderItem[];
   @Input() selectedFileIds: string[];
   @Input() selectedFolderId: string;
