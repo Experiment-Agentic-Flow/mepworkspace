@@ -48,7 +48,7 @@ export class OrderDetailsComponent implements OnInit {
   isChecked: boolean;
   isBillingValid: boolean;
   isDeliveryValid: boolean;
-  options: string[];
+  deliveryMethods: string[];
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -179,7 +179,7 @@ export class OrderDetailsComponent implements OnInit {
         );
         this.setupToolbar();
 
-        this.options=[
+        this.deliveryMethods=[
             this.translocoService.translate('orders.delivery'),
             this.translocoService.translate('orders.pickup')
           ]
