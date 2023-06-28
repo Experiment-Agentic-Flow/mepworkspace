@@ -28,8 +28,8 @@ import {
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';

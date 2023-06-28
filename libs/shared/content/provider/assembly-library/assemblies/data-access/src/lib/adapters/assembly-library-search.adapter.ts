@@ -5,7 +5,7 @@ import {
   PagedSearchParams,
   PagedSearchResults,
   SearchFilterCategory,
-} from '@hcworkspace/shared/content-search/data-access';
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';

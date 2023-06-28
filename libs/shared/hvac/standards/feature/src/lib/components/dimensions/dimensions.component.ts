@@ -56,7 +56,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
             this.dimensionPanel.closePanel();
           }
           setTimeout(() => {
-            this.dimensionsGrid.dxGrid.instance.deselectAll();
+            this.dimensionsGrid?.dxGrid.instance.deselectAll();
             this.toolbarItemDisabled$.next(true);
             this.focusedCell = null;
           });
@@ -78,7 +78,12 @@ export class DimensionsComponent implements OnInit, OnDestroy {
             return dimension;
           }).sort((a, b) => a.dimension - b.dimension);
 
-          this.gridOptions.dataSource = this.dimensions;
+          // if this.gridOptions.dataSource is set with empty array([]), gridOptions will crash and subsequent options cannot be set
+          this.gridOptions.dataSource = this.dimensions && this.dimensions.length > 0 ? this.dimensions : null;
+        }
+
+        if (this.dimensionsGrid && this.dimensionsGrid.dxGrid) {
+          this.dimensionsGrid.dxGrid.showColumnHeaders = this.dimensions && this.dimensions.length > 0;
         }
       });
   }
@@ -124,8 +129,8 @@ export class DimensionsComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.dimensionId !== this.selectedDimensionId);
-        this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
+         this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.dimensionId !== this.selectedDimensionId);
+         this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
         this.setSelectedDimensionId(null);
       }
     });
@@ -176,7 +181,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   setFocusedCell(): void {
     // this is used to re-select the focused cell after dropdown edit
     if (this.focusedCell?.row !== undefined) {
-      this.dimensionsGrid.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
+      this.dimensionsGrid?.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
     }
   }
 

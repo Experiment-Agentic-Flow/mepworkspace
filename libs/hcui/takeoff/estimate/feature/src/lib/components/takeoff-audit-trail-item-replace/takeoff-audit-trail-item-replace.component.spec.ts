@@ -3,11 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent
+  SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -217,7 +217,7 @@ describe('TakeoffReplaceItemComponent', () => {
         const component = fixture.componentInstance;
 
         fixture.detectChanges();
-    
+
         expect(component.estimateId).toEqual('1234');
       });
     });
@@ -305,7 +305,7 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
     expect(replaceItem.disabled).toEqual(true);
   });
- 
+
   it('should set addSearchItem.isVisible on false in constructor', () => {
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;

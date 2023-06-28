@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -46,8 +46,16 @@ export class AssemblyContentSearchComponent implements OnInit {
         size: item.data[0].size,
         price: item.data[0].unitPrice ?? 0,
         labor: item.data[0].laborHours ?? 0,
-        priceUnit: item.data[0].priceQuantity ? item.data[0].priceQuantity : (item.data[0].laborQuantity ? item.data[0].laborQuantity : 1),
-        laborUnit: item.data[0].laborQuantity ? item.data[0].laborQuantity : (item.data[0].priceQuantity ? item.data[0].priceQuantity : 1),
+        priceUnit: item.data[0].priceQuantity
+          ? item.data[0].priceQuantity
+          : item.data[0].laborQuantity
+          ? item.data[0].laborQuantity
+          : 1,
+        laborUnit: item.data[0].laborQuantity
+          ? item.data[0].laborQuantity
+          : item.data[0].priceQuantity
+          ? item.data[0].priceQuantity
+          : 1,
         measureType: item.data[0].measureType,
         hasMateria3DImage: item.data[0].modelSources?.find((cont) => cont === 'materia') !== undefined,
       };

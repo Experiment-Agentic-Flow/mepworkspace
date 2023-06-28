@@ -5,7 +5,7 @@ import {
   PagedSearchParams,
   PagedSearchResults,
   SearchFilterCategory,
-} from '@hcworkspace/shared/content-search/data-access';
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { catchError, map, tap } from 'rxjs/operators';
 import { AssemblyDetail, LengthCountAssemblyDetail, SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
