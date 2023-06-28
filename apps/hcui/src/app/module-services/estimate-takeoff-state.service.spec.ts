@@ -22,12 +22,13 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { MockService } from 'ng-mocks';
-import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('EstimateTakeoffStateService', () => {
+  let assembliesFacade: AssembliesFacade;
+
   const contentProviderFactoryStub = <any>{
     get takeoffAssemblyFavoritesContentProviders$() {
       return EMPTY;
@@ -125,23 +126,23 @@ describe('EstimateTakeoffStateService', () => {
     get isUnlinkedSuccessfully$() {
       return EMPTY;
     },
-    saveTakeoff() { },
-    unlinkLineItemAnnotation() { },
+    saveTakeoff() {},
+    unlinkLineItemAnnotation() {},
     get isDeleteTakeoffSuccessfully$() {
       return EMPTY;
     },
-    startDeleteTakeoff() { },
+    startDeleteTakeoff() {},
     get isLinkedSuccessfully$() {
       return EMPTY;
     },
-    createTakeoffHubConnection() { },
-    disconnectTakeoffHub() { },
-    get unlinkErrorInformation$(){
+    createTakeoffHubConnection() {},
+    disconnectTakeoffHub() {},
+    get unlinkErrorInformation$() {
       return EMPTY;
     },
     get deleteErrorInformation$() {
       return EMPTY;
-    }
+    },
   };
 
   const projectsFacadeStub = <any>{
@@ -164,7 +165,11 @@ describe('EstimateTakeoffStateService', () => {
     },
   };
 
-  beforeEach(() =>
+  beforeEach(() => {
+    assembliesFacade = MockService(AssembliesFacade);
+    spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.isRootFoldersLoaded$ = of(false);
+
     TestBed.configureTestingModule({
       providers: [
         EstimateTakeoffStateService,
@@ -220,9 +225,10 @@ describe('EstimateTakeoffStateService', () => {
           provide: AssembliesHelper,
           useFactory: () => MockService(AssembliesHelper, assembliesHelperMock),
         },
+        { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
-    })
-  );
+    });
+  });
 
   describe('estimateReferenceTrees$', () => {
     it('should set estimateReferenceTrees$ with the object returned from wbsTreeList selector and allReferenceData', () => {
@@ -540,7 +546,7 @@ describe('EstimateTakeoffStateService', () => {
     [
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
@@ -549,7 +555,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
@@ -558,7 +564,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
@@ -567,7 +573,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
@@ -576,7 +582,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
@@ -585,7 +591,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
@@ -594,7 +600,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
@@ -603,7 +609,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
@@ -612,7 +618,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: false,
@@ -621,7 +627,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: false,
@@ -630,7 +636,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: false,
@@ -639,7 +645,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CORE',
+        isRootFoldersLoaded: false,
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: false,
@@ -648,7 +654,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
@@ -657,7 +663,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
@@ -666,7 +672,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
@@ -675,7 +681,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
@@ -684,7 +690,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
@@ -693,7 +699,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
@@ -702,7 +708,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
@@ -711,7 +717,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
@@ -720,7 +726,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: false,
@@ -729,7 +735,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: false,
@@ -738,7 +744,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: true,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: false,
@@ -747,7 +753,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       {
         featureFlag: false,
-        feature: 'FEA-MEP-CRAFTTABLE',
+        isRootFoldersLoaded: true,
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: false,
@@ -755,19 +761,21 @@ describe('EstimateTakeoffStateService', () => {
         expected: false,
       },
     ].forEach((testCase) => {
-      it('should emit to true if is a North America License and an Electrical estimate', () => {
-        const trimbleLicense = {
-          features: [testCase.feature],
-        } as TrimbleLicense;
+      it(`should emit ${testCase.expected} based on 
+        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag}, 
+        load rooted folders is ${testCase.isRootFoldersLoaded}, 
+        region ${testCase.region}, 
+        estimate industry ${testCase.estimateIndustry} 
+        and isNaLicenseFlag ${testCase.isNaLicenseFlag}`, () => {
 
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
         const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
 
-        licenseFacade.license$ = of(trimbleLicense);
+        assembliesFacade.isRootFoldersLoaded$ = of (testCase.isRootFoldersLoaded);
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(testCase.estimateIndustry));
-        licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
+        licenseFacade.featureFlagData$ = of({ TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
         spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
