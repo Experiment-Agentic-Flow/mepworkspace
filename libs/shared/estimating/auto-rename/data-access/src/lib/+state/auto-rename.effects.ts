@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { from, of } from 'rxjs';
-import { catchError, filter, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as AutoRenameActions from './auto-rename.actions';
 import * as AutoRenameSelectors from './auto-rename.selectors';
