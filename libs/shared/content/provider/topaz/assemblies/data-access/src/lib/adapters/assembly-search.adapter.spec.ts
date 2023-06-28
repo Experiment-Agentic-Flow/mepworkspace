@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
