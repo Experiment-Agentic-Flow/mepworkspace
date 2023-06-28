@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-
-import { AutoRenameDrawingImageService } from './auto-rename-drawing-image.service';
 import { MockService } from 'ng-mocks';
+
 import { ImageService } from '@hcworkspace/shared/utilities/image';
+import { AutoRenameDrawingImageService } from './auto-rename-drawing-image.service';
 
 describe('AutoRenameDrawingImageService', () => {
   let service: AutoRenameDrawingImageService;
@@ -28,8 +28,7 @@ describe('AutoRenameDrawingImageService', () => {
     it('should call image service to get the cropped image data urls', async () => {
       const croppedImageDataURLs = await service.getCroppedImageDataURLs(
         [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
-        'url',
-        0
+        'url'
       );
 
       expect(croppedImageDataURLs).toEqual([dataUrl]);

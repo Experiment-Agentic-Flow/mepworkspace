@@ -43,7 +43,6 @@ import {
   AnnotationsConstants,
   AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { DrawingAutoRenameSidePanelComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import {
   AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
@@ -84,7 +83,6 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -120,6 +118,10 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -138,7 +140,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
-  let toastService: ToastService;
+  let toastService: MepToastService;
   let stylesFacade: StylesFacade;
   let linkedViewService: LinkedViewService;
   let annotationFiltersService: AnnotationFiltersService;
@@ -147,6 +149,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationsService: AnnotationsService;
   let savedOverlaysService: SavedOverlaysService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let autoRenameFacade: AutoRenameFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -348,13 +351,19 @@ describe('MainGraphicalTakeoffComponent', () => {
       selectedSubJob$: EMPTY,
     });
 
-    toastService = MockService(ToastService);
+    toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
     stylesFacade = MockService(StylesFacade, {
       jobStyles$: EMPTY,
       toggleCreateStyleDialog: () => {},
     });
+
+    autoRenameFacade = MockService(AutoRenameFacade, {
+      snapshotAreaSelected$: EMPTY,
+      snapshotSelectionCancelled$: EMPTY,
+    });
+    spyOnAllFunctions(autoRenameFacade);
 
     annotationFiltersService = MockService(AnnotationFiltersService, {
       baseFilters$: NEVER,
@@ -396,7 +405,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(CompareDrawingsListComponent),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(DebugToolsPanelComponent),
-        MockComponent(DrawingAutoRenameSidePanelComponent),
         MockComponent(DrawingCompareSidePanelComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(CanvasNavigationToolbarComponent),
@@ -410,7 +418,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SliderPanelComponent),
         MockDirective(AutoSelectDirective),
         MockDirective(SpinnerDirective),
-        MockComponent(AutoRenameDrawingsSelectionComponent),
+        MockComponent(AutoRenameDrawingsContainerComponent),
+        MockComponent(SnackbarComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
@@ -429,7 +438,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: ToastService, useFactory: () => toastService },
+        { provide: MepToastService, useFactory: () => toastService },
         { provide: StylesFacade, useFactory: () => stylesFacade },
         { provide: LinkedViewService, useFactory: () => linkedViewService },
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
@@ -438,6 +447,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
         { provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade },
+        { provide: AutoRenameFacade, useFactory: () => autoRenameFacade },
       ],
     }).compileComponents();
 
@@ -5491,37 +5501,77 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('AutoRenamePanel', () => {
-      it('should show the auto rename panel when the auto-rename menu option is selected', () => {
-        component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
+    it('should show the auto rename panel when the auto-rename menu option is selected', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
 
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        expect(component.showAutoRenameDrawingPanel).toBeTrue();
-      });
-
-      it('should toggle the rename drawing form on panel cancelled', () => {
-        component.onDrawingAutoRenamePanelCancelled();
-        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
-      });
+      expect(component.showAutoRenameDrawingPanel).toBeTrue();
     });
 
-    describe('AutoRenameSelectDrawingsDialog', () => {
-      it('should show the dialog when the continue button is pressed', () => {
-        component.onDrawingAutoRenamePanelContinue();
-        expect(component.isAutoRenameSelectDrawingsVisible).toBeTrue();
-      });
+    it('should start auto rename process when auto rename option is selected', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
 
-      it('should close the dialog when the cancel button is pressed', () => {
-        component.onDrawingAutoRenameCancelSelectionDialog();
-        expect(component.isAutoRenameSelectDrawingsVisible).toBeFalse();
-      });
+      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith(component.activeDrawing.pngPath);
+    });
+
+    it('should toggle the rename drawing form on panel cancelled', () => {
+      const snapshotSelectionCancelledSubject = new Subject<any>();
+      const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+      autoRenameFacade.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      snapshotSelectionCancelledSubject.next({});
+
+      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
     });
 
     describe('Drawing snapshot', () => {
+      it('should show snackbar notification when taking snapshot for auto rename', () => {
+        drawingCanvasSnackbarService.autoRenameSelectSnapshotConfig = {
+          id: 'auto-rename-id',
+          content: 'auto-rename',
+          type: 'snack-info',
+          cancelBtnText: 'cancel',
+        };
+        fixture.detectChanges();
+
+        const autoRenameSnapshotSnackbar = fixture.debugElement
+          .query(By.directive(SnackbarComponent))
+          .injector.get(SnackbarComponent);
+        expect(autoRenameSnapshotSnackbar.config).toEqual(drawingCanvasSnackbarService.autoRenameSelectSnapshotConfig);
+      });
+
+      it('should emit snapshot called event when auto rename snapshot snackbar cancel clicked', () => {
+        drawingCanvasSnackbarService.autoRenameSelectSnapshotConfig = {
+          id: 'auto-rename-id',
+          content: 'auto-rename',
+          type: 'snack-info',
+          cancelBtnText: 'cancel',
+        };
+        fixture.detectChanges();
+
+        const autoRenameSnapshotSnackbar = fixture.debugElement
+          .query(By.directive(SnackbarComponent))
+          .injector.get(SnackbarComponent);
+        autoRenameSnapshotSnackbar.snackbarCancel.emit();
+
+        expect(autoRenameFacade.snapshotSelectionCancelled).toHaveBeenCalled();
+      });
+
       it('should place the canvas into pattern search mode', () => {
+        const snapshotAreaSelectedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.snapshotAreaSelected$ = snapshotAreaSelectedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
         const canvasCommandSpy = spyOn(component.canvasComponent, 'processCommand');
-        component.onAutoRenameSelectDrawingNameSnapshot();
+
+        snapshotAreaSelectedSubject.next({});
+
         expect(canvasCommandSpy).toHaveBeenCalledWith(
           jasmine.objectContaining({ id: toolsProvider.autoRenameDrawing.id })
         );
@@ -5543,7 +5593,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
       });
 
-      it('should provide drawing snapshot data to the panel when pattern search for auto rename completes', () => {
+      it('should emit action when pattern search for auto rename completes', () => {
         const patternArgs = {
           patternWidth: 100,
           patternHeight: 200,
@@ -5556,21 +5606,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
           data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id },
         } as any);
-        expect(component.drawingNameSnapshotData).toEqual(
+        expect(autoRenameFacade.snapshotTaken).toHaveBeenCalledWith(
           jasmine.objectContaining({
-            url: 'png-path',
-            rotation: 180,
-            area: jasmine.objectContaining(patternArgs),
+            ...patternArgs,
           })
         );
-      });
-
-      it('should NOT provide drawing snapshot data to the panel when pattern search for another tools completes', () => {
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: { source: toolsProvider.autoCountSearch.id },
-        } as any);
-        expect(component.drawingNameSnapshotData).toBeUndefined();
       });
     });
   });
