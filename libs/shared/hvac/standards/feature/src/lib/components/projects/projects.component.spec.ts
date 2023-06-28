@@ -361,6 +361,8 @@ describe('ProjectsComponent', () => {
 
   describe('selectProject', () => {
     it('should dispatch an action from the facade to select the project', () => {
+      const routerStub = <Router>TestBed.inject(Router);
+      const routeSpy = spyOn(routerStub, 'navigateByUrl');
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
       component.selectedProjectId = 'test';
@@ -368,6 +370,7 @@ describe('ProjectsComponent', () => {
       component.selectProject();
 
       expect(hvacFacade.setSelectedProject).toHaveBeenCalledWith('test');
+      expect(routeSpy).toHaveBeenCalledWith('/projects#');
     });
   });
 
