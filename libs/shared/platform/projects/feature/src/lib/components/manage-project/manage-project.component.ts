@@ -48,7 +48,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   selectedProjectUsers: UserDetailsResponse[] = [];
   selectedProject: ProjectModel;
   currentUserId: string;
-  isPojectAddressVisible = false;
+  isProjectAddressVisible = false;
   addressUuid: string;
   selectedTab: number;
 
@@ -62,10 +62,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
   ) {
     this.stateService.isPojectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-      this.isPojectAddressVisible = data;
+      this.isProjectAddressVisible = data;
     });
 
-    if(this.isPojectAddressVisible) {
+    if(this.isProjectAddressVisible) {
       this.matIconRegistry.addSvgIcon(
         'project-details',
         this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/project-details.svg')
@@ -93,10 +93,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       if (!this.isNewProject) {
         this.setEditValues();
       }
-
-      // if(this.isPojectAddressVisible) {
-      //   this.loadAddressInformation();
-      // }
     });
 
     this.projectsFacade.selectedProjectUsers$.pipe(takeUntil(this.unsubscribe)).subscribe((projectUsers) => {
@@ -115,7 +111,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
     this.showSpinner = true;
 
-    if (this.isPojectAddressVisible) {
+    if (this.isProjectAddressVisible) {
       //the below code from this if block is used on the Supplier Exchange project to create address/project
       let civicAddressForm = this.civicAddressComponent.civicAddressForm;
 
@@ -152,7 +148,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
     this.showSpinner = true;
 
-    if(this.isPojectAddressVisible) {
+    if(this.isProjectAddressVisible) {
       //the below code from this if block is used on the Supplier Exchange project to update address/project
       let civicAddressForm = this.civicAddressComponent.civicAddressForm;
 
@@ -189,7 +185,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       this.projectsFacade.loadUsersForProject(this.selectedProject.id);
       this.setEditValues();
 
-      if(this.isPojectAddressVisible) {
+      if(this.isProjectAddressVisible) {
         this.loadAddressInformation();
       }
     } else {
@@ -202,8 +198,9 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     this.emailInput?.reset();
     this.selectedProjectUsers = [];
 
-    if(this.isPojectAddressVisible) {
+    if(this.isProjectAddressVisible) {
       this.civicAddressComponent?.civicAddressForm?.reset();
+      this.selectedTab = 0;
     }
   }
 
@@ -294,7 +291,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       address: civicAddressForm.value.address1,
       addressLine2: civicAddressForm.value.address2,
       city: civicAddressForm.value.city,
-      state: civicAddressForm.value.state,
+      state: civicAddressForm.value.stateProvince,
       country: civicAddressForm.value.country,
       postalCode: civicAddressForm.value.postalCode
     } as AddressRequest;

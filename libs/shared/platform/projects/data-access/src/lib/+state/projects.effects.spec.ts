@@ -901,6 +901,18 @@ describe('ProjectsEffects', () => {
     });
   });
 
+  describe('createAddressSuccess$', () => {
+    it('should dispatch loadAddress action when address was successfully created', () => {
+      effects = TestBed.inject(ProjectsEffects);
+
+      let result;
+      effects.createAddressSuccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.createAddressSuccess({ uuid: 'uuid' }));
+
+      expect(result).toEqual(ProjectsActions.loadAddress({ uuid: 'uuid' }));
+    });
+  });
+
   describe('deleteAddress$', () => {
     it('should delete the address and dispatch the deleteAddressSucess action', () => {
       effects = TestBed.inject(ProjectsEffects);
@@ -943,7 +955,7 @@ describe('ProjectsEffects', () => {
       effects.deleteAddress$.subscribe((action) => (result = action));
       actions$.next(ProjectsActions.deleteAddress({ uuid: 'address-id' }));
 
-      expect(service.updateAddress).toHaveBeenCalledTimes(1);
+      expect(service.deleteAddress).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.deleteAddressFailure({ errorMessage: { error: 'error' } }));
     });
 

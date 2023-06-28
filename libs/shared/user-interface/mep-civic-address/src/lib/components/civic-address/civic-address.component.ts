@@ -37,8 +37,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   capitalizedId: string;
   isEmailToSupplierCheck = false;
   isSyncSubmitted = false;
-  isSendSubmitted = false;
-  isFormInvalid = false;
+  isSubmitted = false;
   translationBaseSelector = "mepCivicAddress";
 
   private unsubscribe$ = new Subject();
@@ -98,7 +97,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
 
   submitSendEvent() {
     this.sendEvent.subscribe((event) => {
-      this.isSendSubmitted = event;
+      this.isSubmitted = event;
       this.isRequired = true;
     });
   }
@@ -112,7 +111,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
 
   submitSaveEvent() {
     this.saveEvent.subscribe((event) => {
-      this.isFormInvalid = !(event);
+      this.isSubmitted = event;
     });
   }
 
@@ -140,7 +139,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   }
 
   displayErrorMessage() {
-    return this.isSendSubmitted && (this.isEmailToSupplierCheck || this.isDigital);
+    return this.isSubmitted && (this.isEmailToSupplierCheck || this.isDigital);
   }
 
   displaySyncError() {
@@ -214,7 +213,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
     let result = ProvincesOfCA.find(x => x.abbreviation === abbreviation)?.name ??
                  StatesOfUS.find(x => x.abbreviation === abbreviation)?.name;
 
-    return result ?? null;
+    return result ?? abbreviation;
   }
 
   private addressIsEmpty(civicAddress: CivicAddress): boolean {
