@@ -6,6 +6,7 @@ import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { DrawingsService, UploadDocument } from './drawings.service';
+import { FileUploadResponse, PARENT_TYPE, STATUS, TYPE } from '@hcworkspace/shared/platform/projects/model';
 
 describe('DrawingService', () => {
   let drawingsDataAccessConfig: DrawingsDataAccessConfig;
@@ -595,7 +596,7 @@ describe('DrawingService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
-      subject.downloadTrimbleConnectFile(fileId);
+      subject.downloadConnectFile(fileId);
 
       const req = httpTestingController.expectOne(
         `${drawingsDataAccessConfig.connectURI}/files/fs/${fileId}/downloadurl`
@@ -611,5 +612,88 @@ describe('DrawingService', () => {
       expect(window.fetch).toHaveBeenCalledOnceWith('file-download-url');
       expect(okResponse.blob).toHaveBeenCalled();
     }));
+  });
+
+  describe('uploadTrimbleConnectFile()', () => {
+    it('should upload a file to Trimble Connect', (done) => {
+      const parentId = 'parent-id';
+      const okResponse = new Response(JSON.stringify({}), { status: 200, statusText: 'OK' });
+
+      // Create a mock File object
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+
+      // Define the expected response data from POST
+      const fileUploadResponse: FileUploadResponse = {
+        contents: [
+          {
+            fileset: true,
+            multipart: false,
+            status: STATUS.uploadable,
+            type: TYPE.singlepart,
+            url: 'put-url-example',
+          },
+        ],
+        created: '',
+        createdBy: {
+          id: 'userId',
+          tiduuid: 'tid',
+        },
+        name: 'test_file.pdf',
+        parentId: 'parent-id',
+        parentType: PARENT_TYPE.folder,
+        projectId: 'project-id',
+        status: STATUS.uploadable,
+        uploadId: 'upload-id',
+      };
+
+      const service: DrawingsService = TestBed.inject(DrawingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      // Call the method that uploads to TC and chains the requests
+      service.uploadFileToConnect(mockFile, parentId).then((result) => {
+        // Assert the success of the chain
+        expect(result).toEqual(okResponse);
+        done();
+      });
+
+      // Expect the POST request
+      const postRequest = httpTestingController.expectOne(
+        `${drawingsDataAccessConfig.connectURI}/files/fs/upload?parentId=${parentId}&parentType=FOLDER`
+      );
+      expect(postRequest.request.method).toEqual('POST');
+
+      // Respond to the POST request with the expected response data
+      postRequest.flush(fileUploadResponse);
+
+      // Expect the PUT request with the URL from the response and the file to be uploaded
+      const putRequest = httpTestingController.expectOne('put-url-example');
+      expect(putRequest.request.method).toEqual('PUT');
+      expect(putRequest.request.body).toBeInstanceOf(FormData);
+      expect(putRequest.request.body.has('file')).toBeTrue();
+
+      // Get the file from the FormData object in the PUT request
+      const formData = putRequest.request.body as FormData;
+      const uploadedFile = formData.get('file') as File;
+
+      //Assert the file details
+      expect(uploadedFile.name).toEqual(fileName);
+      expect(uploadedFile.type).toEqual(fileType);
+
+      // Assert the file content
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        expect(reader.result).toEqual(fileContent);
+      };
+      reader.readAsText(uploadedFile);
+
+      // Respond to the PUT request
+      putRequest.flush(okResponse);
+
+      // Flush any remaining requests
+      httpTestingController.verify();
+    });
   });
 });

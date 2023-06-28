@@ -7,7 +7,7 @@ namespace analyticsPortal_e2e.Pages
   class ReportsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
-    
+
     public ReportsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
