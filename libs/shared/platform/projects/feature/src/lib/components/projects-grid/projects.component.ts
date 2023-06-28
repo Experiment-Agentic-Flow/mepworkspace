@@ -44,7 +44,7 @@ export class ProjectsComponent implements OnInit {
   initialLoadDone = false;
   deleteTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');
-  isPojectAddressVisible = false;
+  isProjectAddressVisible = false;
   addressUuid: string;
 
   constructor(
@@ -59,7 +59,7 @@ export class ProjectsComponent implements OnInit {
     });
 
     this.stateService.isPojectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-      this.isPojectAddressVisible = data;
+      this.isProjectAddressVisible = data;
     });
   }
 
@@ -203,7 +203,7 @@ export class ProjectsComponent implements OnInit {
         this.projectIdDeleting = project.id;
         this.projectsFacade.deleteProject(project.id);
 
-        if(this.isPojectAddressVisible) {
+        if(this.isProjectAddressVisible) {
           this.projectsFacade.deleteAddress(this.addressUuid);
         }
 
@@ -221,7 +221,7 @@ export class ProjectsComponent implements OnInit {
         this.addressUuid = project.address?.text;
       })
 
-      if(this.isPojectAddressVisible) {
+      if(this.isProjectAddressVisible) {
         this.projectsFacade.loadAddress(this.addressUuid);
       }
 
