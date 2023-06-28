@@ -193,6 +193,9 @@ export class HvacShopDataService {
     if(projectId) {
       mockStandards = mockStandards.filter(standard => standard.projectId === projectId || standard.projectId === 'mockProject');
     }
+    else {
+      mockStandards = mockStandards.filter(standard => !standard.projectId || standard.projectId === 'mockProject');
+    }
 
     return of(mockStandards).pipe(
       delay(1500),
