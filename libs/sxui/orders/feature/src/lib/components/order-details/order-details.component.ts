@@ -48,6 +48,7 @@ export class OrderDetailsComponent implements OnInit {
   isChecked: boolean;
   isBillingValid: boolean;
   isDeliveryValid: boolean;
+  options: string[];
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -132,7 +133,6 @@ export class OrderDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupOrderForm();
-
     this.orderContacts$ = this.ordersFacade.order$.pipe(
       filter((order) => !!order),
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
@@ -178,6 +178,11 @@ export class OrderDetailsComponent implements OnInit {
           { emitEvent: false }
         );
         this.setupToolbar();
+
+        this.options=[
+            this.translocoService.translate('orders.delivery'),
+            this.translocoService.translate('orders.pickup')
+          ]
       });
 
     const changeOrder$ = this.ordersFacade.order$.pipe(

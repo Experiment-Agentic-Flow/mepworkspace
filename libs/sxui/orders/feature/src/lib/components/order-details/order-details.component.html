@@ -211,8 +211,8 @@
         <div class="order-details margin-top-22">
           <div class="delivery-details-header-container">
             <h3 id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</h3>
-
-              <div class="margin-bottom-10">
+              <div class="fx-layout-row">
+                <div class="margin-bottom-10 ">
                 <label
                   class="theme-input-label margin-bottom-8"
                   data-test-label="required-date"
@@ -250,6 +250,22 @@
                    class="theme-input-error-message" data-test-error="required-future-date">
                   {{ t('requiredByDateFutureDateWarning') }}
                 </label>
+                </div>
+
+                <div class="margin-bottom-10 ">
+                <label
+                  class="theme-input-label margin-bottom-8"
+                >
+                  {{ t('deliveryMethod') }}
+                </label>
+
+                <dx-select-box
+                  class=" fx-flex-50"
+                  id="deliveryMethod"
+                  name="deliveryMethod"
+                  [dataSource] = "options">
+                </dx-select-box>
+                </div>
               </div>
 
               <div class="margin-top-10">
