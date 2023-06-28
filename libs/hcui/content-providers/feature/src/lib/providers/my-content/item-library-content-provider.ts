@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { filter, map, take } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   ItemLibrarySearchAdapter,
   ItemLibrarySearchService,

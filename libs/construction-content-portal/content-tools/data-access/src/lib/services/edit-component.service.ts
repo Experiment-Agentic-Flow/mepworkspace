@@ -3,7 +3,7 @@ import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { Observable, of } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { EditComponent, ProductClassificationEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
-import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +28,7 @@ export class EditComponentService {
     const testData: Array<EditComponent> = [];
 
     for (let i = 0; i < pageSize; i++) {
-      const id = (pageNumber * pageSize) + (i + 1);
+      const id = pageNumber * pageSize + (i + 1);
       const size = this.getRandomInt(1, 4);
       testData.push({
         id,
@@ -40,7 +40,7 @@ export class EditComponentService {
         componentGroup: `componentGroup-${pageNumber}-${i + 1}`,
         continentCode: `continentCode-${pageNumber}-${i + 1}`,
         countryCode: `countryCode-${pageNumber}-${i + 1}`,
-        tradeDiscipline: `tradeDiscipline-${pageNumber}-${i + 1}`
+        tradeDiscipline: `tradeDiscipline-${pageNumber}-${i + 1}`,
       } as EditComponent);
     }
 
@@ -83,8 +83,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Drain Add-ons'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -106,8 +106,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Temperature Control Valve'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -129,8 +129,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Wall Hydrant'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -161,8 +161,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Box Gasket'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -184,8 +184,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Telephone Cabinet 2'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -207,8 +207,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Utility Box Cover'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -239,8 +239,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['EB / DB Coupling'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -262,8 +262,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Short 45 Elbow Female to Male'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -285,8 +285,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Grounding Bushing'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -317,8 +317,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['ENT Cement'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -340,8 +340,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['SWire Pulling Lubricant'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -363,8 +363,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Surface Raceway Touch-Up Paint'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -395,8 +395,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Solar Power Inverter'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -418,8 +418,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Miniature - Bolt-On'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -441,8 +441,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Fusible'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -473,8 +473,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Remote Test Station'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -496,8 +496,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Annunciator'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -519,8 +519,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Beam Detector'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -551,8 +551,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Gold Bare Wire'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -574,9 +574,9 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Ground Rod Coupling'],
                 hasChildren: false,
-              }
-            ]
-          }
+              },
+            ],
+          },
         ],
       },
       {
@@ -606,8 +606,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Bridle Ring Cable Support'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -629,9 +629,9 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['2-Piece Strut Clamp'],
                 hasChildren: false,
-              }
-            ]
-          }
+              },
+            ],
+          },
         ],
       },
       {
@@ -661,8 +661,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Civil Work By Depth or Height'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -684,8 +684,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Demolition Square Foot'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -707,8 +707,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Spot / Tack Weld'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -739,8 +739,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Test Cap'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -762,8 +762,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Elbow with Inlets'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -785,8 +785,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Swage Nipple'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -817,8 +817,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Aluminum Raceway Wire Clip'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -840,8 +840,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Steel Raceway Base & Cover'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -863,8 +863,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Aluminum 90 Flat Elbow'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -895,8 +895,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Access Device'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -918,8 +918,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Camera Only'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -941,8 +941,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Receiver'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -966,8 +966,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Pipe Marker'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -989,8 +989,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Power Tools, Drills & Bits'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -1021,8 +1021,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Gear Locking Device'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -1044,8 +1044,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Shut-Off Valve'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -1067,8 +1067,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Angle Valve'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -1099,8 +1099,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Copper Building Wire'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -1122,8 +1122,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['MC Cable Oversized Neutral'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -1145,8 +1145,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Fire Alarm Cable'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -1177,8 +1177,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Specification Grade Connector'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -1200,8 +1200,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Decorator Dimmer'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
@@ -1223,8 +1223,8 @@ export class EditComponentService {
                 filterKey: 'componentGroup',
                 filterValue: ['Hazardous Location Receptacle Back Box'],
                 hasChildren: false,
-              }
-            ]
+              },
+            ],
           },
         ],
       },
@@ -1237,17 +1237,17 @@ export class EditComponentService {
       {
         filterKey: 'manufacturerName',
         filterTitle: 'Manufacturer',
-        filterItems: ['List Value', 'American Pipe', 'Custom Pipe', 'Test Value', 'Test Value1']
+        filterItems: ['List Value', 'American Pipe', 'Custom Pipe', 'Test Value', 'Test Value1'],
       },
       {
         filterKey: 'productClass',
         filterTitle: 'Item Type',
-        filterItems: ['item-type-1', 'item-type-2', 'item-type-3', 'item-type-4']
+        filterItems: ['item-type-1', 'item-type-2', 'item-type-3', 'item-type-4'],
       },
       {
         filterKey: 'componentName',
         filterTitle: 'Size',
-        filterItems: ['size-1', 'size-2', 'size-3', 'size-4']
+        filterItems: ['size-1', 'size-2', 'size-3', 'size-4'],
       },
     ];
     return of(filterData);

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SearchParams, SearchResults } from '@hcworkspace/shared/content-search/data-access';
+import { SearchParams, SearchResults } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { FavoritesSearchService } from '../services/favorites-search.service';
