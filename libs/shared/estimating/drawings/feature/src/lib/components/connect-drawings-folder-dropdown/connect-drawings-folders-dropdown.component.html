@@ -1,6 +1,6 @@
 <dx-drop-down-box
   width="auto"
-  [disabled]="!drawings"
+  [disabled]="!((drawingsFilesOrFolders$ | async)?.length > 0)"
   [acceptCustomValue]="true"
   [value]="activeDrawingsConnectFolder ? activeDrawingsConnectFolder.name : 'All drawings'"
   fieldTemplate="field"
@@ -10,14 +10,15 @@
     <dx-text-box class="input-textbox" [value]="data" [readOnly]="true" [disabled]="true"></dx-text-box>
   </div>
   <div *dxTemplate="let data of 'content'">
-    <div class="all-drawings-button" (click)="onFolderSelectionChanged(undefined)">
+    <div class="all-drawings-button" (click)="onFolderSelectionChanged(null)">
       <span>All drawings</span>
       <i *ngIf="!activeDrawingsConnectFolder" class="ticons ticons-check check-icon"></i>
     </div>
     <div class="tree-view-container">
       <mep-tree-view-folders
-        [drawingsFilesOrFolders]="drawingsFilesOrFolders"
+        [drawingsFilesOrFolders]="drawingsFilesOrFolders$ | async"
         [showCheckboxes]="false"
+        [selectedFolderId]="activeDrawingsConnectFolder"
         (onFolderSelected)="onFolderSelectionChanged($event)"
       ></mep-tree-view-folders>
     </div>

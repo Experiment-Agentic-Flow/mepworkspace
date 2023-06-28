@@ -10,6 +10,7 @@ import { DxTreeViewComponent } from 'devextreme-angular';
 export class TreeViewFoldersComponent implements OnChanges {
   @Input() drawingsFilesOrFolders: ConnectFileOrFolderItem[];
   @Input() selectedFileIds: string[];
+  @Input() selectedFolderId: string;
   @Input() showCheckboxes: boolean = true;
   @Output() onFolderIdActivated = new EventEmitter<string>();
   @Output() onFolderSelected = new EventEmitter<ConnectFileOrFolderItem>();
@@ -19,6 +20,22 @@ export class TreeViewFoldersComponent implements OnChanges {
     if (changes.selectedFileIds) {
       this.refreshTreeSelectionFromSelectedFileIds();
     }
+    if (!this.showCheckboxes && changes.selectedFolderId) {
+      if (
+        !changes.selectedFolderId.firstChange &&
+        changes.selectedFolderId.previousValue &&
+        !changes.selectedFolderId.currentValue
+      ) {
+        this.unselectFolder(changes.selectedFolderId.previousValue.id);
+      }
+    }
+  }
+
+  private unselectFolder(selectedFolderId: string) {
+    if (!this.treeView) {
+      return;
+    }
+    this.treeView.instance.unselectItem(selectedFolderId);
   }
 
   private refreshTreeSelectionFromSelectedFileIds() {
