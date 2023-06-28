@@ -128,7 +128,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   };
 
   readOnlyCellLookupData = (cell) => {
-    let dataField = cell.column.dataField;
     let fieldName = cell.column.name;
     let itemType = cell.row.data.itemType;
     let isReadOnlyCell = false;
@@ -176,16 +175,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   refreshGrid() {
     this.mepGrid.dxGrid?.instance?.refresh();
   }
-
-  // onEditorPreparing(e) {
-  //   let fieldName = e.name;
-  //   let itemType = e.row?.data.itemType;
-
-  //   let validatedResult = this.validateIsReadOnlyField(fieldName, itemType);
-  //   if (!validatedResult) {
-  //     e.component.cancelEditData();
-  //   }
-  // }
 
   validateIsReadOnlyField(fieldName, itemType) {
     if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
