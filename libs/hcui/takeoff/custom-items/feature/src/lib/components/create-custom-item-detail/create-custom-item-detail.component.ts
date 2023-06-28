@@ -68,16 +68,14 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
     this.takeoffForm.addControl('sizeDimensions', new FormControl<string[]>([], []));
     this.takeoffForm.addControl('manufacturer', new FormControl('', []));
 
-    this.takeoffForm
-      .get('description')
-      .addAsyncValidators(
-        this.isValidItemDescriptionSizeUniquePair(this.takeoffForm, this.customItemValidationService, this.estimationId)
-      );
-    this.takeoffForm
-      .get('sizeDimensions')
-      .addAsyncValidators(
-        this.isValidItemDescriptionSizeUniquePair(this.takeoffForm, this.customItemValidationService, this.estimationId)
-      );
+    this.setUniqueDescriptionSizeValidator(this.takeoffForm.controls.description);
+    this.setUniqueDescriptionSizeValidator(this.takeoffForm.controls.sizeDimensions);
+  }
+
+  private setUniqueDescriptionSizeValidator(control: AbstractControl) {
+    control.addAsyncValidators(
+      this.isUniqueItemDescriptionSizePair(this.takeoffForm, this.customItemValidationService, this.estimationId)
+    );
   }
 
   private updateTakeoffOnFormEdit() {
@@ -106,12 +104,15 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  isValidItemDescriptionSizeUniquePair(
+  isUniqueItemDescriptionSizePair(
     form: FormGroup,
     validationService: CustomItemValidationService,
     estimateId: string
   ): AsyncValidatorFn {
-    return (control: AbstractControl): Observable<ValidationErrors | null> => {
+    return (): Observable<ValidationErrors | null> => {
+      form.controls.description.setErrors(null);
+      form.controls.sizeDimensions.setErrors(null);
+
       const description = form.controls.description.value;
       const sizeString = form.controls.sizeDimensions.value.filter(Boolean).join('x');
 
