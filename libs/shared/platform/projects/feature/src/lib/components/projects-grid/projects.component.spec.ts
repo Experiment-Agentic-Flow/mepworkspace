@@ -434,7 +434,7 @@ describe('ProjectsComponent', () => {
       const addressFacadeSpy = spyOn(projectsFacade, 'deleteAddress');
 
       component.addressUuid = '1';
-      component.isDataLoaded = component.isPojectAddressVisible = true;
+      component.isDataLoaded = component.isProjectAddressVisible = true;
       component.deleteProject(<any>{ id: '123456' });
       await fixture.whenStable();
 
@@ -499,7 +499,7 @@ describe('ProjectsComponent', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       const addressFacadeSpy = spyOn(projectsFacade, 'loadAddress');
 
-      component.isPojectAddressVisible = true;
+      component.isProjectAddressVisible = true;
       component.addressUuid = '123';
 
       const testProjectArray = [
