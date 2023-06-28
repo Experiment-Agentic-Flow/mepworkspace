@@ -201,3 +201,7 @@ export const createDimensionFailure = createAction(
   '[HvacStandards] Create Dimension Failure',
   props<{ payload: any }>()
 );
+export const setSelectedProject = createAction(
+  '[HvacStandards] Set Selected Project',
+  props<({ projectId: string })>()
+);

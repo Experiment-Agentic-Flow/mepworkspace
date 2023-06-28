@@ -11,6 +11,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 import { SharedProjectsDesktopUiProjectsFacade as ProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
+import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 
 @Component({
   selector: 'mep-csui-projects',
@@ -36,6 +37,7 @@ export class ProjectsComponent implements OnInit {
   token: string;
 
   constructor(
+    private readonly hvacStandardsFacade: HvacStandardsFacade,
     private projectsFacade: ProjectsFacade,
     private translocoService: TranslocoService
   ) {}
@@ -151,7 +153,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   selectProject() {
-    // set selected project on facade
+    this.hvacStandardsFacade.setSelectedProject(this.selectedProjectId);
   }
 
   setProjectToolbarItems() {

@@ -12,6 +12,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
+import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
@@ -42,8 +43,13 @@ describe('ProjectsComponent', () => {
     selectedProjectId$: of('selectedProjectId'),
     allUserProjects$: of(['allUserProjects']),
   };
+  
+  let hvacFacade: HvacStandardsFacade;
 
   beforeEach(async () => {
+    hvacFacade = MockService(HvacStandardsFacade);
+    spyOnAllFunctions(hvacFacade);
+
     const routerStub: Router = <any>{
       navigateByUrl() { },
     };
@@ -78,6 +84,7 @@ describe('ProjectsComponent', () => {
           provide: SharedProjectsDesktopUiProjectsFacade,
           useFactory: () => MockService(SharedProjectsDesktopUiProjectsFacade, projectsFacadeStub),
         },
+        { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
@@ -222,7 +229,7 @@ describe('ProjectsComponent', () => {
     it('should call selectProject when select project button is clicked', () => {
       fixture.detectChanges();
 
-      const selectSpy = spyOn(component, 'selectProject').and.callThrough();
+      const selectSpy = spyOn(component, 'selectProject');
 
       component.setProjectToolbarItems();
       component.setToolbarOrder();
@@ -261,23 +268,22 @@ describe('ProjectsComponent', () => {
       expect(createSpy).toHaveBeenCalled();
     });
 
-    // not yet implemented
-    // [
-    //   true,
-    //   false
-    // ].forEach((scenario) => {
-    //   it(`should set selectProject to ${scenario} when isNoProjectSelected$ is ${scenario}`, () => {
-    //     fixture.detectChanges();
-    //     component.isNoProjectSelected$.next(scenario);
+    [
+      true,
+      false
+    ].forEach((scenario) => {
+      it(`should set selectProject to ${scenario} when isNoProjectSelected$ is ${scenario}`, () => {
+        fixture.detectChanges();
+        component.isNoProjectSelected$.next(scenario);
 
-    //     component.setProjectToolbarItems();
-    //     component.setToolbarOrder();
+        component.setProjectToolbarItems();
+        component.setToolbarOrder();
 
-    //     const item = component.toolbarItems.find((x) => x.template === 'selectAction');
+        const item = component.toolbarItems.find((x) => x.template === 'selectAction');
 
-    //     expect(item.disableItem$.value).toBe(scenario);
-    //   });
-    // })
+        expect(item.disableItem$.value).toBe(scenario);
+      });
+    })
 
     it('should set the tooltipText for editItem and selectItem', () => {
       component.projectsGrid = projectsGridStub;
@@ -351,7 +357,18 @@ describe('ProjectsComponent', () => {
 
       expect(createProjectSpy).toHaveBeenCalled();
     });
+  });
 
+  describe('selectProject', () => {
+    it('should dispatch an action from the facade to select the project', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      component.selectedProjectId = 'test';
+
+      component.selectProject();
+
+      expect(hvacFacade.setSelectedProject).toHaveBeenCalledWith('test');
+    });
   });
 
   describe('setTooltips', () => {
