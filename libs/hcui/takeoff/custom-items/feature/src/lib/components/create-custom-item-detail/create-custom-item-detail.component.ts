@@ -1,9 +1,20 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import {
+  AbstractControl,
+  AsyncValidatorFn,
+  FormControl,
+  FormGroup,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
+import {
+  CustomItemValidationService,
+  CustomItemsTakeoffFacade,
+  StateService,
+} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { Observable, Subject, of } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-create-custom-item-detail',
@@ -14,12 +25,23 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   @Input() isAutoFittingsEnabled = false;
 
+  private estimationId: string = null;
+  private validationErrorState;
   private unsubscribe$ = new Subject<void>();
   readonly withoutEmit = { emitEvent: false };
 
-  constructor(private sharedTakeoffFacade: SharedTakeoffFacade,  private customItemsTakeoffFacade: CustomItemsTakeoffFacade) {}
+  constructor(
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
+    private customItemValidationService: CustomItemValidationService,
+    private stateService: StateService
+  ) {}
 
   ngOnInit(): void {
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimationId) => {
+      this.estimationId = estimationId;
+    });
+
     this.setupTakeoffForm();
     this.updateFormOnTakeoffChange();
     this.updateTakeoffOnFormEdit();
@@ -45,6 +67,17 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
     this.takeoffForm.addControl('itemType', new FormControl('', []));
     this.takeoffForm.addControl('sizeDimensions', new FormControl<string[]>([], []));
     this.takeoffForm.addControl('manufacturer', new FormControl('', []));
+
+    this.takeoffForm
+      .get('description')
+      .addAsyncValidators(
+        this.isValidItemDescriptionSizeUniquePair(this.takeoffForm, this.customItemValidationService, this.estimationId)
+      );
+    this.takeoffForm
+      .get('sizeDimensions')
+      .addAsyncValidators(
+        this.isValidItemDescriptionSizeUniquePair(this.takeoffForm, this.customItemValidationService, this.estimationId)
+      );
   }
 
   private updateTakeoffOnFormEdit() {
@@ -58,19 +91,41 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
         this.sharedTakeoffFacade.updateTakeoffCatalogNumber(catalogNumber);
       });
 
-      this.takeoffForm.controls.itemType.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
-        this.sharedTakeoffFacade.updateTakeoffItemType(itemType);
+    this.takeoffForm.controls.itemType.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
+      this.sharedTakeoffFacade.updateTakeoffItemType(itemType);
+    });
+
+    this.takeoffForm.controls.sizeDimensions.valueChanges
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((sizeDimensions) => {
+        this.customItemsTakeoffFacade.updateSizeDimensions(sizeDimensions);
       });
 
-      this.takeoffForm.controls.sizeDimensions.valueChanges
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe((sizeDimensions) => {
-          this.customItemsTakeoffFacade.updateSizeDimensions(sizeDimensions);
-        });
+    this.takeoffForm.controls.manufacturer.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((manufacturer) => {
+      this.sharedTakeoffFacade.updateTakeoffManufacturer(manufacturer);
+    });
+  }
 
-      this.takeoffForm.controls.manufacturer.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((manufacturer) => {
-        this.sharedTakeoffFacade.updateTakeoffManufacturer(manufacturer);
-      });
+  isValidItemDescriptionSizeUniquePair(
+    form: FormGroup,
+    validationService: CustomItemValidationService,
+    estimateId: string
+  ): AsyncValidatorFn {
+    return (control: AbstractControl): Observable<ValidationErrors | null> => {
+      const description = form.controls.description.value;
+      const sizeString = form.controls.sizeDimensions.value.filter(Boolean).join('x');
+
+      if (description === '' || sizeString === '') {
+        return of(null);
+      }
+
+      return validationService.customItemExists('_', estimateId, description, sizeString).pipe(
+        map((result: boolean) => {
+          this.validationErrorState = result ? { notUniqueDescriptionSize: true } : null;
+          return this.validationErrorState;
+        })
+      );
+    };
   }
 
   ngOnDestroy() {
