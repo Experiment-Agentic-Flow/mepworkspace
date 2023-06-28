@@ -5,7 +5,7 @@
       [isEditable]="true"
       [isMultiLine]="true"
       [isRequired]="true"
-      [isLineItemDescriptionUniqueError]="isLineItemDescriptionUniqueError$ | async"
+      [isLineItemDescriptionUniqueError]="takeoffForm?.controls['description']?.errors?.duplicate"
       (focusout)="descriptionChanged()"
     ></mep-item-description>
   </div>

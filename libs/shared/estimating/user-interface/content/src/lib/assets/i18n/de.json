@@ -2,6 +2,7 @@
   "itemDescription": {
     "itemDescription": "Bezeichnung",
     "descriptionRequired": "Die Bezeichnung ist erforderlich",
+    "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
     "placeholder": "Beschreibung eingeben"
   },
   "itemCatalogNumber": {

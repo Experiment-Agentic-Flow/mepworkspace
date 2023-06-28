@@ -2,6 +2,7 @@
   "itemDescription": {
     "itemDescription": "Description",
     "descriptionRequired": "Description is required",
+    "assemblyDescriptionNotUnique": "Assembly Description must be unique",
     "placeholder": "Enter Description"
   },
   "itemCatalogNumber": {
