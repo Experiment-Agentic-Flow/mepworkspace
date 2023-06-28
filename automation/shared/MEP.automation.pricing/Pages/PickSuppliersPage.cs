@@ -1,7 +1,7 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
 
-namespace sxui_e2e.Pages
+namespace MEP.automation.pricing.Pages
 {
   public class PickSuppliersPage : BasePageModel
   {
