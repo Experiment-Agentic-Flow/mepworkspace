@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'mep-model',
+  selector: 'mep-modelslist',
   templateUrl: './model.component.html',
   styleUrls: ['./model.component.scss'],
 })

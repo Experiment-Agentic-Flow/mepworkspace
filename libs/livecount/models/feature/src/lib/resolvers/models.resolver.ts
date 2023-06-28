@@ -22,11 +22,6 @@ export class ModelsResolver implements Resolve<boolean> {
       filter((loaded) => loaded === true),
       mapTo(true)
     );
-    const error$ = this.actions$.pipe(
-      ofType(ModelsActions.modelsLoadError),
-      switchMap((modelsLoadError) => throwError(modelsLoadError))
-    );
-    //return merge(success$, error$).pipe(take(1));
     return true;
   }
 }

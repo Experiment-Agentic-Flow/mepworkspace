@@ -42,7 +42,7 @@ export class ModelGridComponent implements OnInit {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/no-overlays.svg',
+      imageSrc: '',//to add the respective img
       title: this.translocoService.translate(`${featureScopeName}.noModelList.title`),
       message: this.translocoService.translate(`${featureScopeName}.noModelList.message`),
       showOnlyOnInitialLoad: false,
