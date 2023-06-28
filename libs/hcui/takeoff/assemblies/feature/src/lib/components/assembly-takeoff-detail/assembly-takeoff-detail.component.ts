@@ -16,8 +16,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   isDestroyed$ = new Subject<void>();
 
-  isLineItemDescriptionUniqueError$: Observable<any>;
-
   isCountDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
   );
@@ -32,7 +30,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupTakeoffForm();
     this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
-    this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
 
     this.sharedTakeoffFacade.activeTakeoff$
       .pipe(
@@ -45,9 +42,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private setupTakeoffForm() {
-    this.takeoffForm.addControl('description', new FormControl('', []));
-    // this.takeoffForm.addControl('description', new FormControl('', {validators: Validators.required,
-    //   asyncValidators: this.isLineItemUnique, updateOn: 'submit'}));
+    this.takeoffForm.addControl('description', new FormControl('', {
+        validators: Validators.required,
+        asyncValidators: this.isLineItemDescriptionUnique
+    }));
   }
 
   countChanged(count) {
@@ -61,13 +59,14 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   descriptionChanged() {
     const trimmedDescription = this.takeoffForm.controls.description.value.trim();
     this.sharedTakeoffFacade.updateTakeoffDescription(trimmedDescription)
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
   }
 
   ngOnDestroy() {
     this.isDestroyed$.next();
   }
 
-  isLineItemUnique = (control: AbstractControl): Observable<Boolean | ValidationErrors | null> => {
+  isLineItemDescriptionUnique = (control: AbstractControl): Observable<Boolean | ValidationErrors | null> => {
     return this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$.pipe(
       take(1),
       map((description) => {
