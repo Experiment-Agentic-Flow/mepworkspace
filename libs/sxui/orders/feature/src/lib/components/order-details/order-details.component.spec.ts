@@ -7,7 +7,7 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -177,7 +177,8 @@ describe('OrderDetailsComponent', () => {
         MockModule(SharedContactsUiModule),
         MockModule(MatTabsModule),
         MockModule(MatExpansionModule),
-        MockModule(DxTooltipModule)
+        MockModule(DxTooltipModule),
+        MockModule(DxSelectBoxModule)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
