@@ -38,6 +38,10 @@ export class AutoRenameSnapshotSelectionPanelComponent {
     this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotAreaSelected();
   }
 
+  onDrawingNameSnapshotEditSelectionClicked() {
+    this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotEditSelectionClicked();
+  }
+
   private closePanel() {
     this.autoRenameSnapshotSelectionPanelFacade.cancelClicked();
   }

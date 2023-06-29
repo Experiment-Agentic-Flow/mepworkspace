@@ -68,6 +68,16 @@ describe('AutoRenameFacade', () => {
 
       expect(emit).toBeTruthy();
     });
+
+    it('should subscribe to drawing name snapshot edit selection clicked action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
+
+      expect(emit).toBeTruthy();
+    });
   });
 
   describe('snapshotSelectionPanelCancelClicked$', () => {
