@@ -82,7 +82,7 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/s
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProfilesConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -126,6 +126,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
@@ -301,6 +302,10 @@ import { ModelsFeatureStateService } from './module-services/models-feature-stat
     {
       provide: ProjectsConfig,
       useValue: projectsConfig,
+    },
+    {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
     },
     {
       provide: HcuiEstimatesConfig,
