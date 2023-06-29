@@ -357,7 +357,7 @@ describe('EstimateGridComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
       stateService.applicationId$ = of(ApplicationType.LiveCount);
-      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: true } as FeatureToggleData);
+      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
             
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
