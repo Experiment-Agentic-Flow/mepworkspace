@@ -5,6 +5,7 @@ export const autoRenameStarted = createAction('[AutoRename] Auto Rename Started'
 
 export const drawingNameSnapshotAreaSelected = createAction('[AutoRename] Drawing Name Snapshot Area Selected');
 
+export const drawingNameSnapshotEditSelectionClicked = createAction('[AutoRename] Drawing Name Snapshot Edit Selection Clicked');
 
 export const drawingNameSnapshotCropSuccess = createAction(
   '[AutoRename] Drawing Name Snapshot Crop Success',

@@ -126,10 +126,10 @@ describe('AssembliesEffects', () => {
       a: AssembliesActions.createFolderStructure(),
     });
 
-      expect(subject.createFolderStructure$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderStructureFailure({ error: errorResponse }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
+    expect(subject.createFolderStructure$).toBeObservable(
+      hot('-a', { a: AssembliesActions.createFolderStructureFailure({ error: errorResponse }) })
+    );
+    expect(serviceSpy).toHaveBeenCalled();
   });
 
   describe('loadFolders$', () => {
@@ -644,7 +644,7 @@ describe('AssembliesEffects', () => {
           componentGroup: 'Hardware',
           contributors: [
             { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
-            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', uomQuantity: 2, currency: 'USD' } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
           ],
         },
       ] as DiscoveryItemResponse[];
@@ -688,7 +688,7 @@ describe('AssembliesEffects', () => {
           componentGroup: 'Hardware',
           contributors: [
             { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
-            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', uomQuantity: 2, currency: 'USD' } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
             { provider: 'materia' },
           ],
         },
@@ -733,7 +733,7 @@ describe('AssembliesEffects', () => {
           componentGroup: 'Hardware',
           contributors: [
             { provider: 'accubid', data: { uom: 'C', uomQuantity: 3 } },
-            { provider: 'traser', data: { uom: '9BX9', uomQuantity: 2 } },
+            { provider: 'traser', data: {}, pricing: { uom: '9BX9', uomQuantity: 2 } },
           ],
         },
       ] as DiscoveryItemResponse[];
@@ -777,7 +777,7 @@ describe('AssembliesEffects', () => {
           componentGroup: 'Hardware',
           contributors: [
             { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
-            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', uomQuantity: 2, currency: 'USD' } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', uomQuantity: 2, currencyCode: 'USD' } },
           ],
         },
       ] as DiscoveryItemResponse[];
@@ -821,7 +821,11 @@ describe('AssembliesEffects', () => {
           componentGroup: 'Hardware',
           contributors: [
             { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
-            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', currency: 'USD' } },
+            {
+              provider: 'traser',
+              data: {},
+              pricing: { list: 20.2, uom: 'C', currencyCode: 'USD' },
+            },
           ],
         },
       ] as DiscoveryItemResponse[];
@@ -865,7 +869,7 @@ describe('AssembliesEffects', () => {
           componentGroup: 'Hardware',
           contributors: [
             { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
-            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', currency: 'USD' } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uom: 'C', currencyCode: 'USD' } },
           ],
         },
       ] as DiscoveryItemResponse[];
