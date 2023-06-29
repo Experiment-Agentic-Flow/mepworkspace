@@ -4,13 +4,16 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
+import { ReplaySubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ProjectsFacade', () => {
+  let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [SharedProjectsDesktopUiProjectsFacade, provideMockStore()],
+      providers: [SharedProjectsDesktopUiProjectsFacade, provideMockStore(),  provideMockActions(() => actions$)],
     });
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });

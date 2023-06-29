@@ -308,7 +308,16 @@ describe('AssemblyLibrarySearchService', () => {
             unitPrice: 0,
             contributors: [
               { provider: 'accubid', data: { accubidLabor: 5.1, uom: 'C', uomQuantity: 100 } },
-              { provider: 'traser', data: { column3Price: 172.62, uom: 'C', uomQuantity: 100, currency: 'USD' } },
+              {
+                provider: 'traser',
+                data: {},
+                pricing: {
+                  list: 172.62,
+                  uomQuantity: 100,
+                  uom: 'C',
+                  currencyCode: 'USD',
+                },
+              },
             ],
           },
           {
@@ -328,7 +337,16 @@ describe('AssemblyLibrarySearchService', () => {
             componentGroup: 'Hardware',
             contributors: [
               { provider: 'accubid', data: { accubidLabor: 10.0, uom: 'C', uomQuantity: 100 } },
-              { provider: 'traser', data: { column3Price: 488.0, uom: 'C', uomQuantity: 100, currency: 'USD' } },
+              {
+                provider: 'traser',
+                data: {},
+                pricing: {
+                  list: 488.0,
+                  uomQuantity: 100,
+                  uom: 'C',
+                  currencyCode: 'USD',
+                },
+              },
             ],
           },
           {
@@ -348,7 +366,16 @@ describe('AssemblyLibrarySearchService', () => {
             componentGroup: 'Hardware',
             contributors: [
               { provider: 'accubid', data: { accubidLabor: 12.0, uom: 'C', uomQuantity: 100 } },
-              { provider: 'traser', data: { column3Price: 53.5754, uom: 'C', uomQuantity: 100, currency: 'USD' } },
+              {
+                provider: 'traser',
+                data: {},
+                pricing: {
+                  list: 53.5754,
+                  uom: 'C',
+                  uomQuantity: 100,
+                  currencyCode: 'USD',
+                },
+              },
             ],
           },
           {
@@ -367,7 +394,16 @@ describe('AssemblyLibrarySearchService', () => {
             componentGroup: 'Hardware',
             contributors: [
               { provider: 'accubid', data: { accubidLabor: 12.0, uom: 'C', uomQuantity: 100 } },
-              { provider: 'traser', data: { column3Price: 53.5754, uom: 'C', uomQuantity: 100, currency: 'USD' } },
+              {
+                provider: 'traser',
+                data: {},
+                pricing: {
+                  list: 53.5754,
+                  uom: 'C',
+                  uomQuantity: 100,
+                  currencyCode: 'USD',
+                },
+              },
             ],
           },
         ] as DiscoveryItemResponse[])
@@ -542,7 +578,16 @@ describe('AssemblyLibrarySearchService', () => {
           attributes: { measureType: 'Length' } as any,
           references: { catalogNumber: 'SCH16B' } as any,
           contributors: [
-            { provider: 'traser', data: { column3Price: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
+            {
+              provider: 'traser',
+              data: {},
+              pricing: {
+                list: 123,
+                uom: '456',
+                uomQuantity: 789,
+                currencyCode: 'USD',
+              },
+            },
           ] as any,
           componentName: 'string',
           componentGroup: '',
@@ -619,7 +664,16 @@ describe('AssemblyLibrarySearchService', () => {
           manufacturerName: 'topaz item manufacturer name',
         } as DiscoveryProduct,
         contributors: [
-          { provider: 'traser', data: { column3Price: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
+          {
+            provider: 'traser',
+            data: {},
+            pricing: {
+              list: 123,
+              uom: '456',
+              uomQuantity: 789,
+              currencyCode: 'USD',
+            },
+          },
           { provider: 'accubid', data: { accubidLabor: 123, uom: '456', uomQuantity: 789, currency: 'USD' } },
         ] as DiscoveryContributor[],
       };

@@ -44,6 +44,32 @@ describe('AutoRename Reducer', () => {
     });
   });
 
+  describe('drawingNameSnapshotEditSelectionClicked', () => {
+    it('should set drawing name as active snapshot mode', () => {
+      const result = autoRenameReducer(state, AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
+
+      expect(result.activeSnapshotMode).toEqual(SnapshotMode.DrawingName);
+    });
+
+    it('should reset drawing name snapshot image when drawing name snapshot edit selection is clicked', () => {
+      const result = autoRenameReducer(
+        { ...state, drawingNameSnapshotImageUrl: 'drawing-name-snapshot-image-url' },
+        AutoRenameActions.drawingNameSnapshotEditSelectionClicked()
+      );
+
+      expect(result.drawingNameSnapshotImageUrl).toBeUndefined;
+    });
+
+    it('should reset drawing name snapshot coordinates when drawing name snapshot edit selection is clicked', () => {
+      const result = autoRenameReducer(
+        { ...state, drawingNameSnapshotCoordinates: {} as PatternSearchArea },
+        AutoRenameActions.drawingNameSnapshotEditSelectionClicked()
+      );
+
+      expect(result.drawingNameSnapshotCoordinates).toBeUndefined;
+    });
+  });
+
   describe('drawingNameSnapshotCropSuccess', () => {
     it('should set drawing name snapshot image url when drawing name snapshot crop success', () => {
       const result = autoRenameReducer(
