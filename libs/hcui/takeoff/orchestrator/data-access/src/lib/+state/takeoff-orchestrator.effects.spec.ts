@@ -257,15 +257,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.success).toHaveBeenCalledWith(message);
     });
 
-    it('should start hub, handle "UnlinkLineItemAnnotationError" event and show a error toast message', () => {
-      const message = 'Failed to unlink item from annotation';
-      const toastService: ToastService = TestBed.inject(ToastService);
-      toastService.error = jasmine.createSpy('error');
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoffFeature.unlinkAnnotation.failedUnlink')
-        .and.returnValue(message);
-
+    it('should start hub and handle "UnlinkLineItemAnnotationError" event', () => {
       const unlinkErrorInformation = { errorMessage: 'My error' };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
@@ -301,7 +293,6 @@ describe('TakeoffOrchestratorEffects', () => {
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
-      expect(toastService.error).toHaveBeenCalledOnceWith(message);
     });
 
     it('should start hub, handle "DeleteTakeoffCompleted" event and show a success toast message', () => {
@@ -607,6 +598,29 @@ describe('TakeoffOrchestratorEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledOnceWith(item);
     });
+
+    it('should show a failed toast message when unlinkAnnotationFailed action is dispatched', () => {
+      const message = 'Failed to unlink item from annotation';
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.unlinkAnnotation.failedUnlink')
+        .and.returnValue(message);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.unlinkAnnotationFailed({
+          unlinkErrorInformation: { errorMessage: 'Server error' },
+        }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      effect.unlinkAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(toastService.error).toHaveBeenCalledOnceWith(message);
+    });
   });
 
   describe('delete takeoff', () => {
@@ -814,7 +828,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       effect.linkLineItemAnnotationFailed$.subscribe();
       getTestScheduler().flush();
-      
+
       expect(toastService.error).toHaveBeenCalledTimes(1);
       expect(toastService.error).toHaveBeenCalledWith(message);
     });
