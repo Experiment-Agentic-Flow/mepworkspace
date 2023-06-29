@@ -14,16 +14,19 @@ import { filter, map, takeUntil } from 'rxjs/operators';
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   isDestroyed$ = new Subject<void>();
+  isCountDisabled = true;
+  isLengthDisabled = true;
 
-  isCountDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
-    map((assemblyType) => assemblyType === AssemblyType.Length)
-  );
+  // isCountDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
+  //   map((assemblyType) => assemblyType === AssemblyType.Length)
+  // );
 
-  isLengthDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
-    map((assemblyType) => assemblyType === AssemblyType.Count)
-  );
+  // isLengthDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
+  //   map((assemblyType) => assemblyType === AssemblyType.Count)
+  // );
 
-  constructor(private assemblyTakeoffFacade: AssemblyTakeoffFacade, private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor(private assemblyTakeoffFacade: AssemblyTakeoffFacade, private sharedTakeoffFacade: SharedTakeoffFacade) 
+  { }
 
   ngOnInit(): void {
     this.setupTakeoffForm();
@@ -36,6 +39,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       .subscribe((takeoff) => {
         this.takeoffForm.controls.description.setValue(takeoff.description, { emitEvent: false });
       });
+
+    this.assemblyTakeoffFacade.assemblyType$.pipe(takeUntil(this.isDestroyed$)).subscribe((assemblyType) => {
+      this.isCountDisabled = assemblyType === AssemblyType.Length;
+      this.isLengthDisabled = assemblyType === AssemblyType.Count;
+    });
   }
 
   private setupTakeoffForm() {

@@ -52,8 +52,10 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   }
 
   //To be completed in later story
-  addCustomItemToAssembly() {
-    console.log('Not implemented yet!');
+  addCustomItemToAssembly() { 
+    if (this.selectedCustomItems.length) {
+      this.addAssemblyItem.emit(this.selectedCustomItems[0]);
+    }
   }
 
   onCloseAssemblyItemSearch() {
@@ -73,13 +75,13 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
 
   onLibraryContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
-      console.log('Not implemented yet!');
+      this.addAssemblyItem.emit(e.data[0] as EstimateLineItem);
     });
   }
 
   onFavoritesContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
-      console.log('Not implemented yet!');
+    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {    
+      this.addAssemblyItem.emit(e.data[0] as EstimateLineItem);
     });
   }
 

@@ -1,5 +1,6 @@
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props } from '@ngrx/store';
 
 export const takeoffCommitted = createAction('[Assembly Takeoff] Committed');
@@ -35,6 +36,11 @@ export const calculateAssemblyPriceLaborSuccess = createAction(
 
 export const calculateAssemblyPriceLaborError = createAction('[Assembly Takeoff] Calculate Assembly Price Labor Error');
 
+export const addAssemblyComponentItem = createAction(
+  '[Assembly Takeoff] Add an Assembly Component Item',
+  props<{ updates: { assemblyItem: EstimateLineItem, assemblyType: AssemblyType } }>()
+);
+
 export const assemblyItemHowOftenChanged = createAction(
   '[Assembly Takeoff] Assembly Item How Often Changed',
   props<{ itemId: string; frequency: number }>()
@@ -48,6 +54,11 @@ export const assemblyItemHowManyChanged = createAction(
 export const assemblyItemMeasureTypeChanged = createAction(
   '[Assembly Takeoff] Assembly Item Measure Type Changed',
   props<{ itemId: string; measureType: ItemMeasureType }>()
+);
+
+export const assemblyTypeChanged = createAction(
+  '[Assembly Takeoff] Assembly Type Changed',
+  props<{ assemblyType: AssemblyType }>()
 );
 
 export const assemblyItemDeleted = createAction(
