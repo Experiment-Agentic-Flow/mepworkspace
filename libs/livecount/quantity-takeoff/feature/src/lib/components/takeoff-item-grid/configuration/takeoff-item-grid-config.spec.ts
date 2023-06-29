@@ -4,7 +4,7 @@ import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-defi
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
 describe('TakeoffItemGridConfig', () => {
@@ -66,6 +66,16 @@ describe('TakeoffItemGridConfig', () => {
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].name).toEqual(dataField);
     });
+  });
+
+  it('should set grid state key with user id',()=>{
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.userId$ = of('1');
+
+    const config = TestBed.inject(TakeoffItemGridConfig);
+    expect(config.options).toBeDefined();
+    expect(config.options.stateStoring.storageKey).toEqual("takeoff-manager-grid-user-state-1")
+
   });
 
   it('should get quantity values for the item types', () => {
