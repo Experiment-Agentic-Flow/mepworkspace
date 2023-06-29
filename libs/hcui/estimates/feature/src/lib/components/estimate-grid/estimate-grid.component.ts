@@ -99,11 +99,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       this.autoCreateEstimateQueryParams = { 
         estimateId: params['id'],
         estimateNumber: params['number'],
-        estimateName: params['name'],
-        estimateType: params['type']
+        estimateName: params['name']
       }; 
       if (this.autoCreateEstimateMode) {
-        console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName}, type=${this.autoCreateEstimateQueryParams.estimateType}` );
+        console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName} }` );
       }
     });   
   }
