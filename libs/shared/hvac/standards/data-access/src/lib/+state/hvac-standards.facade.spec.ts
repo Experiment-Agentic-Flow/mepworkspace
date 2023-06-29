@@ -150,7 +150,19 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadDimensions({ pressureClassId }));
   });
 
-  it('should dispatch an action to load the standards', () => {
+  it('should dispatch an action to load the standards with a projectId', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const shopId = 'shopId';
+    const projectId = 'projectId';
+
+    subject.loadStandards(shopId, projectId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }));
+  });
+
+  it('should dispatch an action to load the standards without a projectId', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
@@ -158,7 +170,7 @@ describe('HvacStandardsFacade', () => {
 
     subject.loadStandards(shopId);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ shopId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ payload: { shopId, projectId: null } }));
   });
 
   it('should dispatch an action to load the standard', () => {
@@ -315,6 +327,24 @@ describe('HvacStandardsFacade', () => {
     expect(emits[0]).toEqual(standards);
   });
 
+  it('should return the selected project id', () => {
+    const mockStore = TestBed.inject(Store);
+    const projectId = 'projectId';
+
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getSelectedProjectId) {
+        return of(projectId);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.selectedProjectId$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(projectId);
+  });
+
   it('should dispatch an action to create the pressure class', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
@@ -370,5 +400,16 @@ describe('HvacStandardsFacade', () => {
     subject.createDimension(request);
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createDimension({ request }));
+  });
+
+  it('should dispatch an action to set the selected project', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const projectId = 'projectId';
+
+    subject.setSelectedProject(projectId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedProject({ projectId }));
   });
 });

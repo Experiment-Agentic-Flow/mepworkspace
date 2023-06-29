@@ -36,10 +36,10 @@
   object-fit: contain;
   height: 200px;
   width: 293px;
-}
 
-.image-content-clickable {
-  cursor: pointer;
+  &.clickable {
+    cursor: pointer;
+  }
 }
 
 .green-circle-check {
