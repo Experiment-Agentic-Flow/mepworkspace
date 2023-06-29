@@ -40,7 +40,11 @@ describe('CreateCustomItemDetailComponent', () => {
     const stateServiceSpy = {
       selectedEstimateId$: EMPTY,
     };
-
+    const customItemValidationServiceSpy = {
+      customItemExists() {
+        return EMPTY;
+      },
+    };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
       declarations: [
@@ -57,7 +61,7 @@ describe('CreateCustomItemDetailComponent', () => {
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
-        { provide: CustomItemValidationService, useValue: MockService(CustomItemValidationService) },
+        { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -303,7 +307,7 @@ describe('CreateCustomItemDetailComponent', () => {
       {
         description: 'custom item',
         sizesDimensions: ['', ''],
-        customItemExistsSpyReturn: EMPTY,
+        customItemExistsSpyReturn: of(false),
         customItemExistsSpyCallExpected: false,
       },
       {
@@ -353,33 +357,46 @@ describe('CreateCustomItemDetailComponent', () => {
       });
     });
 
-    it('should set validationErrorState when customItemExists with same description and size', () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      const estimateId = '123estimateId';
-      stateServiceStub.selectedEstimateId$ = of(estimateId);
-      const validationServiceStub = TestBed.inject(CustomItemValidationService);
-      const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.callFake(() => {
-        return of(true);
-      });
-      initComponent();
+    [
+      {
+        description: 'custom item',
+        sizesDimensions: ['1', '', ''],
+        customItemExistsSpyReturn: of(false),
+        customItemExistsSpyCallExpected: true,
+      },
+      {
+        description: 'custom item',
+        sizesDimensions: ['', ''],
+        customItemExistsSpyReturn: of(false),
+        customItemExistsSpyCallExpected: true,
+      },
+    ].forEach((testCase) => {
+      it('should set validationErrorState when customItemExists with same description and size', () => {
+        const stateServiceStub = TestBed.inject(StateService);
+        const estimateId = '123estimateId';
+        stateServiceStub.selectedEstimateId$ = of(estimateId);
+        const validationServiceStub = TestBed.inject(CustomItemValidationService);
+        const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.callFake(() => {
+          return of(true);
+        });
+        initComponent();
 
-      const description = 'custom item';
-      const sizesDimensions = ['1', '', ''];
-      component.takeoffForm.patchValue({
-        ['description']: description,
-        ['sizeDimensions']: sizesDimensions,
-      });
-      fixture.detectChanges();
+        component.takeoffForm.patchValue({
+          ['description']: testCase.description,
+          ['sizeDimensions']: testCase.sizesDimensions,
+        });
+        fixture.detectChanges();
 
-      expect(customItemExistsSpy).toHaveBeenCalledWith(
-        '_',
-        estimateId,
-        description,
-        sizesDimensions.filter(Boolean).join('x')
-      );
-      const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`))
-        .nativeElement as HTMLInputElement;
-      expect(inputElement).toBeDefined();
+        expect(customItemExistsSpy).toHaveBeenCalledWith(
+          '_',
+          estimateId,
+          testCase.description,
+          testCase.sizesDimensions.filter(Boolean).join('x')
+        );
+        const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`))
+          .nativeElement as HTMLInputElement;
+        expect(inputElement).toBeDefined();
+      });
     });
   });
 });
