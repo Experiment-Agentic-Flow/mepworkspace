@@ -373,6 +373,17 @@ describe('EstimateGridComponent', () => {
       expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
       expect(component.autoCreateEstimateQueryParams.estimateType).toBe('changeOrder');
     });    
+
+    it('should check isValidGuid', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.isValidGuid("1")).toBe(false);
+      expect(component.isValidGuid("ABCD12345678901234")).toBe(true);
+      expect(component.isValidGuid("ABCD12345678901234*")).toBe(false);
+      expect(component.isValidGuid("df137761-46f7-491a-bff5-ee762b129a95")).toBe(true);
+      expect(component.isValidGuid("zf137761-46f7-491a-bff5-ee762b129a95")).toBe(false);
+    });    
   });
 
   describe('Edit estimate', () => {
