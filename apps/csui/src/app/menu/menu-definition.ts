@@ -34,7 +34,7 @@ export class MenuDefinition {
     };
   }
 
-  // Enable when projects are added
+  // not yet implemented
   // projects(): Menu {
   //   return {
   //     id: 'menuProjects',
