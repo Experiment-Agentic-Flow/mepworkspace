@@ -56,7 +56,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     estimateId: string;
     estimateNumber: string;
     estimateName: string;
-    estimateType: string;
     };
 
   autoCreateEstimateMode = false;
