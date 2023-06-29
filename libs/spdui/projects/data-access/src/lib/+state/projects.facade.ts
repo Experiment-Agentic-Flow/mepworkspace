@@ -5,11 +5,16 @@ import { Store } from '@ngrx/store';
 import * as DesktopProjectsAction from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
+import { Actions } from '@ngrx/effects';
 
 @Injectable()
 export class SharedProjectsDesktopUiProjectsFacade extends ProjectsFacade {
-  constructor(protected store: Store<fromProjects.ProjectsPartialState>, protected projectsService: ProjectsService) {
-    super(store, projectsService);
+  constructor(
+    protected store: Store<fromProjects.ProjectsPartialState>,
+    protected actions$: Actions,
+    protected projectsService: ProjectsService
+  ) {
+    super(store, actions$, projectsService);
   }
 
   selectedProjectEvent$ = this.store.select(projectsQuery.getSelectedProjectEvent);

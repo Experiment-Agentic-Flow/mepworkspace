@@ -1,13 +1,15 @@
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
+import { AddressRequest, AddressResponse, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
 import { ProjectsConfig } from '../config/projectsConfig';
+import { ProfilesService } from '../services/profiles.service';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
@@ -18,6 +20,7 @@ describe('ProjectsEffects', () => {
   let projectsFacade: ProjectsFacade;
   let effects: ProjectsEffects;
   let projectsServiceStub = {};
+  let profilesServiceStub = {};
 
   const projectsConfig: ProjectsConfig = <any>{
     connectURI: 'https://projects.service',
@@ -35,6 +38,7 @@ describe('ProjectsEffects', () => {
       providers: [
         ProjectsEffects,
         { provide: ProjectsService, useFactory: () => projectsServiceStub },
+        { provide: ProfilesService, useFactory: () => profilesServiceStub },
         { provide: ProjectsConfig, useFactory: () => projectsConfig },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
@@ -733,6 +737,237 @@ describe('ProjectsEffects', () => {
       });
 
       actions$.next(ProjectsActions.getFilesAndFolders());
+    });
+  });
+
+  describe('createAddress$', () => {
+    it('should create the address and dispatch the createAddressSuccess action', () => {
+      effects = TestBed.inject(ProjectsEffects);
+
+      const response = {
+        status: 201,
+        statusText: 'Created',
+        ok: true,
+        type: HttpEventType.Response,
+        body: {
+          uuid: 'address-id'
+        } as any
+      } as HttpResponse<Object>;
+
+      const service = TestBed.inject(ProfilesService);
+      service.createAddress = jasmine.createSpy('createAddress').and.returnValue(of(response));
+
+      let result;
+      effects.createAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.createAddress({ createAddressRequest: { address: 'address' } as AddressRequest }));
+
+      expect(service.createAddress).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.createAddressSuccess({ uuid: 'address-id' }));
+    });
+
+    it('should dispatch createAddressError action when error is thrown', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProfilesService);
+      service.createAddress = jasmine.createSpy('createAddress').and.returnValue(throwError('error'));
+
+      let result;
+      effects.createAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.createAddress({ createAddressRequest: { address: 'address' } as AddressRequest }));
+
+      expect(service.createAddress).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.createAddressFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('loadAddress$', () => {
+    it('should load the address and dispatch the loadAddressSucess action', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const mockAddress = {
+        uuid: 'uuid',
+        address: 'address',
+        addressLine2: 'addressLine2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'postalCode',
+        state: 'state',
+      } as AddressResponse;
+      const service = TestBed.inject(ProfilesService);
+      service.getAddressByUuid = jasmine.createSpy('getAddressByUuid').and.returnValue(of(mockAddress));
+
+      let result;
+      effects.getAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.loadAddress({ uuid: 'uuid' }));
+
+      expect(service.getAddressByUuid).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadAddressSuccess({ addressResponse: mockAddress }));
+    });
+
+    it('should dispatch loadAddressError action when error is thrown', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProfilesService);
+      service.getAddressByUuid = jasmine.createSpy('getAddressByUuid').and.returnValue(throwError('error'));
+
+      let result;
+      effects.getAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.loadAddress({ uuid: 'uuid' }));
+
+      expect(service.getAddressByUuid).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadAddressFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('updateAddress$', () => {
+    it('should update the address and dispatch the updateAddressSucess action', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const mockAddress = {
+        address: 'address',
+        addressLine2: 'addressLine2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'postalCode',
+        state: 'state',
+      } as AddressRequest;
+
+      const response = {
+        status: 202,
+        statusText: 'Accepted',
+        ok: true,
+        type: HttpEventType.Response,
+        body: {
+          uuid: 'address-id'
+        } as any
+      } as HttpResponse<Object>;
+
+      const service = TestBed.inject(ProfilesService);
+      service.updateAddress = jasmine.createSpy('updateAddress').and.returnValue(of(response));
+
+      let result;
+      effects.updateAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.updateAddress({ uuid: 'address-id', updateAddressRequest: mockAddress }));
+
+      expect(service.updateAddress).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.updateAddressSuccess({ uuid: 'address-id' }));
+    });
+
+    it('should dispatch updateAddressError action when status code is not 202', () => {
+      effects = TestBed.inject(ProjectsEffects);
+
+      const response = {
+        status: 400,
+        statusText: 'Bad Request',
+        ok: false,
+        type: HttpEventType.Response,
+        body: {
+          error: 'error'
+        } as any
+      } as HttpResponse<Object>;
+
+      const service = TestBed.inject(ProfilesService);
+      service.updateAddress = jasmine.createSpy('updateAddress').and.returnValue(of(response));
+
+      let result;
+      effects.updateAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.updateAddress({ uuid: 'address-id', updateAddressRequest: undefined }));
+
+      expect(service.updateAddress).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.updateAddressFailure({ errorMessage: { error: 'error' } }));
+    });
+
+    it('should dispatch updateAddressError action when error is thrown', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProfilesService);
+      service.updateAddress = jasmine.createSpy('updateAddress').and.returnValue(throwError('error'));
+
+      let result;
+      effects.updateAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.updateAddress({ uuid: 'uuid', updateAddressRequest: undefined }));
+
+      expect(service.updateAddress).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.updateAddressFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('updateAddressSuccess$', () => {
+    it('should dispatch loadAddress action when address was successfully updated', () => {
+      effects = TestBed.inject(ProjectsEffects);
+
+      let result;
+      effects.updateAddressSuccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.updateAddressSuccess({ uuid: 'uuid' }));
+
+      expect(result).toEqual(ProjectsActions.loadAddress({ uuid: 'uuid' }));
+    });
+  });
+
+  describe('createAddressSuccess$', () => {
+    it('should dispatch loadAddress action when address was successfully created', () => {
+      effects = TestBed.inject(ProjectsEffects);
+
+      let result;
+      effects.createAddressSuccess$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.createAddressSuccess({ uuid: 'uuid' }));
+
+      expect(result).toEqual(ProjectsActions.loadAddress({ uuid: 'uuid' }));
+    });
+  });
+
+  describe('deleteAddress$', () => {
+    it('should delete the address and dispatch the deleteAddressSucess action', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const response = {
+        status: 202,
+        statusText: 'Accepted',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      const service = TestBed.inject(ProfilesService);
+      service.deleteAddress = jasmine.createSpy('deleteAddress').and.returnValue(of(response));
+
+      let result;
+      effects.deleteAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.deleteAddress({ uuid: 'uuid' }));
+
+      expect(service.deleteAddress).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.deleteAddressSuccess({ uuid: 'uuid' }));
+    });
+
+
+    it('should dispatch deleteAddressError action when status code is not 202', () => {
+      effects = TestBed.inject(ProjectsEffects);
+
+      const response = {
+        status: 400,
+        statusText: 'Bad Request',
+        ok: false,
+        type: HttpEventType.Response,
+        body: {
+          error: 'error'
+        } as any
+      } as HttpResponse<Object>;
+
+      const service = TestBed.inject(ProfilesService);
+      service.deleteAddress = jasmine.createSpy('deleteAddress').and.returnValue(of(response));
+
+      let result;
+      effects.deleteAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.deleteAddress({ uuid: 'address-id' }));
+
+      expect(service.deleteAddress).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.deleteAddressFailure({ errorMessage: { error: 'error' } }));
+    });
+
+    it('should dispatch deleteAddressError action when error is thrown', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProfilesService);
+      service.deleteAddress = jasmine.createSpy('deleteAddress').and.returnValue(throwError('error'));
+
+      let result;
+      effects.deleteAddress$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.deleteAddress({ uuid: 'uuid' }));
+
+      expect(service.deleteAddress).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.deleteAddressFailure({ errorMessage: 'error' }));
     });
   });
 });

@@ -3,10 +3,15 @@ import { ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/pr
 import { Store } from '@ngrx/store';
 
 import * as fromProjects from './projects.reducer';
+import { Actions } from '@ngrx/effects';
 
 @Injectable()
 export class HcuiProjectsFacade extends ProjectsFacade {
-  constructor(protected store: Store<fromProjects.ProjectsPartialState>, protected projectsService: ProjectsService) {
-    super(store, projectsService);
+  constructor(
+    protected store: Store<fromProjects.ProjectsPartialState>,
+    protected actions$: Actions,
+    protected projectsService: ProjectsService
+  ) {
+    super(store, actions$, projectsService);
   }
 }

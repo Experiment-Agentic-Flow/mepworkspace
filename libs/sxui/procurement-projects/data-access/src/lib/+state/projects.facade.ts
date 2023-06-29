@@ -6,12 +6,18 @@ import { MyDistributor } from 'libs/shared/content/distributor/management/model/
 import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
+import { Actions } from '@ngrx/effects';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
-  constructor(protected store: Store<fromProjects.ProjectsPartialState>, protected projectsService: ProjectsService) {
-    super(store, projectsService);
+  constructor(
+    protected store: Store<fromProjects.ProjectsPartialState>,
+    protected actions$: Actions,
+    protected projectsService: ProjectsService
+  ) {
+    super(store, actions$, projectsService);
   }
+
   myDistributors$ = this.store.select(projectsQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(projectsQuery.getApprovedDistributors);
   boms$ = this.store.select(projectsQuery.getBoms);
