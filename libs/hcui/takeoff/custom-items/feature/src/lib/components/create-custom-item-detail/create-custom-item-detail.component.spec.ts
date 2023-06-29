@@ -1,7 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import {
+  CustomItemValidationService,
+  CustomItemsTakeoffFacade,
+} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import {
   ItemCatalogNumberComponent,
@@ -11,14 +17,12 @@ import {
 } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { MockComponent, MockDirective, MockRender, MockService } from 'ng-mocks';
-import { Subject, of } from 'rxjs';
-import { CreateCustomItemDetailComponent } from './create-custom-item-detail.component';
-import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
-import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
+import { MockComponent, MockDirective, MockRender, MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { CreateCustomItemDetailComponent } from './create-custom-item-detail.component';
 
 describe('CreateCustomItemDetailComponent', () => {
   let component: CreateCustomItemDetailComponent;
@@ -33,6 +37,9 @@ describe('CreateCustomItemDetailComponent', () => {
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
     spyOnAllFunctions(customItemsTakeoffFacade);
+    const stateServiceSpy = {
+      selectedEstimateId$: EMPTY,
+    };
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
@@ -50,6 +57,8 @@ describe('CreateCustomItemDetailComponent', () => {
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
+        { provide: CustomItemValidationService, useValue: MockService(CustomItemValidationService) },
+        { provide: StateService, useValue: stateServiceSpy },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -168,7 +177,7 @@ describe('CreateCustomItemDetailComponent', () => {
     });
   });
 
-  it('should unsubcribe takeoff data subscription', () => {
+  it('should unsubscribe takeoff data subscription', () => {
     const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
     const takeoffSubject = new Subject<any>();
     sharedTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
@@ -283,9 +292,94 @@ describe('CreateCustomItemDetailComponent', () => {
 
       const fixture = MockRender(CreateCustomItemDetailComponent, params);
       fixture.detectChanges();
-      
+
       let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
       expect(toggle).toBeNull();
+    });
+  });
+
+  describe('isUniqueItemDescriptionSizePair', () => {
+    [
+      {
+        description: 'custom item',
+        sizesDimensions: ['', ''],
+        customItemExistsSpyReturn: EMPTY,
+        customItemExistsSpyCallExpected: false,
+      },
+      {
+        description: '',
+        sizesDimensions: ['1', '', ''],
+        customItemExistsSpyReturn: EMPTY,
+        customItemExistsSpyCallExpected: false,
+      },
+      {
+        description: 'custom item',
+        sizesDimensions: ['1', '', ''],
+        customItemExistsSpyReturn: EMPTY,
+        customItemExistsSpyCallExpected: true,
+      },
+      {
+        description: 'custom item',
+        sizesDimensions: ['1', '', ''],
+        customItemExistsSpyReturn: of(false),
+        customItemExistsSpyCallExpected: true,
+      },
+    ].forEach((testCase) => {
+      it('should call custom validation with different parameters, all cases are valid.', () => {
+        const stateServiceStub = TestBed.inject(StateService);
+        const estimateId = '123estimateId';
+        stateServiceStub.selectedEstimateId$ = of(estimateId);
+        const validationServiceStub = TestBed.inject(CustomItemValidationService);
+        const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.callFake(() => {
+          return testCase.customItemExistsSpyReturn;
+        });
+        initComponent();
+
+        component.takeoffForm.patchValue({
+          ['description']: testCase.description,
+          ['sizeDimensions']: testCase.sizesDimensions,
+        });
+
+        const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`));
+        expect(inputElement).toBeNull();
+        if (testCase.customItemExistsSpyCallExpected) {
+          expect(customItemExistsSpy).toHaveBeenCalledWith(
+            '_',
+            estimateId,
+            testCase.description,
+            testCase.sizesDimensions.filter(Boolean).join('x')
+          );
+        }
+      });
+    });
+
+    it('should set validationErrorState when customItemExists with same description and size', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const estimateId = '123estimateId';
+      stateServiceStub.selectedEstimateId$ = of(estimateId);
+      const validationServiceStub = TestBed.inject(CustomItemValidationService);
+      const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.callFake(() => {
+        return of(true);
+      });
+      initComponent();
+
+      const description = 'custom item';
+      const sizesDimensions = ['1', '', ''];
+      component.takeoffForm.patchValue({
+        ['description']: description,
+        ['sizeDimensions']: sizesDimensions,
+      });
+      fixture.detectChanges();
+
+      expect(customItemExistsSpy).toHaveBeenCalledWith(
+        '_',
+        estimateId,
+        description,
+        sizesDimensions.filter(Boolean).join('x')
+      );
+      const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`))
+        .nativeElement as HTMLInputElement;
+      expect(inputElement).toBeDefined();
     });
   });
 });
