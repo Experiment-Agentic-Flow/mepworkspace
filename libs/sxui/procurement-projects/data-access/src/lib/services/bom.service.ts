@@ -64,7 +64,7 @@ export class BomService {
       contentType = 'application/json'
     }
 
-    return this.httpClient.patch(url, file, {
+    return this.httpClient.put(url, file, {
       headers: { 
         'x-ms-blob-type': 'BlockBlob',
         'x-ms-meta-filedata': JSON.stringify(metadata),
