@@ -109,17 +109,19 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           return this.bomService.createBomDefinition(action.createBomDefinitionRequest).pipe(
             switchMap((bomDefinitionId) => {
 
-              return this.bomService.uploadBomFile(uploadResponse.fileUrn, uploadResponse.metadata, action.file).pipe((uploadBomResponse) =>{
+              return this.bomService.uploadBomFile(uploadResponse.fileUrn, uploadResponse.metadata, action.file).pipe(() =>{
                 return of(bomDefinitionId);
               });
               
           }))
         }),
-        catchError((error: string) => of(error)),
-        mergeMap((success) => {
-          if (success) {
-            return of(SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: success}));
-          } 
+        catchError((error: string) => of('Error: ' + error )),
+        mergeMap((x) => {
+          if (x.includes('Error: ')) {
+            return of(SxuiProjectsActions.createBomDefinitionFailed({errorMessage: x}));
+          } else {
+            return of(SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: x}));
+          }
         })
       )
     })

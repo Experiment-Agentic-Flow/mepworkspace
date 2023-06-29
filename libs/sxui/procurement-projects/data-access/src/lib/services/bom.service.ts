@@ -41,7 +41,7 @@ export class BomService {
   }
 
   getBomFileUploadUri(applicationName: string): Observable<UploadBomFileResponse> {
-    return this.httpClient.get<UploadBomFileResponse>(`${this.jobContentsConfig.jobContentURI}/UploadRequest?application-name=${applicationName}`)
+    return this.httpClient.get<UploadBomFileResponse>(`${this.jobContentsConfig.jobContentURI}/UploadRequest?application-name=${applicationName}`);
   }
 
   uploadBomFile(url: string, metadata: BomMetaData, file: File) {
@@ -51,11 +51,11 @@ export class BomService {
     if (file.name.includes('.csv')) {
       contentType = 'text/csv';
     }
-    else if (file.name.includes('.xls')) {
-      contentType = 'application/vnd.ms-excel';
-    }
     else if (file.name.includes('.xlsx')) {
       contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    }
+    else if (file.name.includes('.xls')) {
+      contentType = 'application/vnd.ms-excel';
     }
     else if (file.name.includes('.txt')) {
       contentType = 'text/plain';
@@ -64,7 +64,7 @@ export class BomService {
       contentType = 'application/json'
     }
 
-    return this.httpClient.put(url, file, {
+    return this.httpClient.patch(url, file, {
       headers: { 
         'x-ms-blob-type': 'BlockBlob',
         'x-ms-meta-filedata': JSON.stringify(metadata),

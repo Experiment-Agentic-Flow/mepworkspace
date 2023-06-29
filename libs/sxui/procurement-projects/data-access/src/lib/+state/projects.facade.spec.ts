@@ -279,4 +279,17 @@ describe('ProjectsFacade', () => {
       expect(expectedErpProjects).toEqual(mockErpProjectsResponse);
     });
   });
+
+  describe('createBomDefinitions', () => {
+    it('should dispatch an action to create Bom definition and upload file', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
+      new File([], ''));
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
+      new File([], '')));
+    });
+  });
 });
