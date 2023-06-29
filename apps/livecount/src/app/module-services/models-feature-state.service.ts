@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/livecount/models/feature';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 
 @Injectable({
@@ -8,7 +8,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 })
 export class ModelsFeatureStateService extends StateService {
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-  constructor(private estimatesFacade: HcuiEstimatesFacade) {
+  constructor(private estimatesFacade: EstimatesFacade) {
     super();
   }
 }
