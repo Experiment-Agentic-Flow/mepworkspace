@@ -12,6 +12,8 @@ export * from './lib/models/project-user-status';
 export * from './lib/models/save-project-config';
 export * from './lib/models/user-details-response';
 export * from './lib/models/user-response';
+export * from './lib/models/connect-project-account';
+export * from './lib/models/connect-license';
 export * from './lib/shared-platform-projects-model.module';
 export * from './lib/models/address/address-request';
 export * from './lib/models/address/address-response';
