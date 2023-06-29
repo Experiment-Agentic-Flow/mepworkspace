@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { ReplaySubject } from 'rxjs';
@@ -10,11 +11,20 @@ import { provideMockActions } from '@ngrx/effects/testing';
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
+  let projectsService: ProjectsService;
 
   beforeEach(() => {
+    projectsService = MockService(ProjectsService);
+
     TestBed.configureTestingModule({
-      providers: [SharedProjectsDesktopUiProjectsFacade, provideMockStore(),  provideMockActions(() => actions$)],
+      providers: [
+        SharedProjectsDesktopUiProjectsFacade,
+        provideMockStore(),
+        provideMockActions(() => actions$),
+        { provide: ProjectsService, useValue: projectsService },
+      ],
     });
+
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { SelectedProject } from '@hcworkspace/spdui/projects/model';
 import { Store } from '@ngrx/store';
 import * as DesktopProjectsAction from './projects.actions';
@@ -9,8 +9,12 @@ import { Actions } from '@ngrx/effects';
 
 @Injectable()
 export class SharedProjectsDesktopUiProjectsFacade extends ProjectsFacade {
-  constructor(protected store: Store<fromProjects.ProjectsPartialState>, protected actions$: Actions) {
-    super(store, actions$);
+  constructor(
+    protected store: Store<fromProjects.ProjectsPartialState>,
+    protected actions$: Actions,
+    protected projectsService: ProjectsService
+  ) {
+    super(store, actions$, projectsService);
   }
 
   selectedProjectEvent$ = this.store.select(projectsQuery.getSelectedProjectEvent);
