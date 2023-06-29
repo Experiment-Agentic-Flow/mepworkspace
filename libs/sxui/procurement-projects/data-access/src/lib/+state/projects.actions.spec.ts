@@ -56,4 +56,22 @@ describe('Projects Actions', () => {
   it('should return loadErpProjectsFailure action', () => {
     expect(fromProjects.loadErpProjectsFailure({ errorMessage: 'failure' }).type).toBe('[Contrator Integration] Load Erp Projects Failure');
   });
+
+  it('should return createBomDefinitions action', () => {
+    expect(fromProjects.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
+     new File([], '')).type).toBe('[Procurement Projects] Create Bom Definition');
+  });
+
+  it('should return createBomDefinitions action', () => {
+    expect(fromProjects.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
+     new File([], '')).type).toBe('[Procurement Projects] Create Bom Definition');
+  });
+
+  it('should return createBomDefinitionsSuccess action', () => {
+    expect(fromProjects.createBomDefinitionSuccess({bomDefinitionId: ''}).type).toBe('[Procurement Projects] Create Bom Definition Success');
+  });
+
+  it('should return createBomDefinitionsFailed action', () => {
+    expect(fromProjects.createBomDefinitionFailed({errorMessage: ''}).type).toBe('[Procurement Projects] Create Bom Definition Failed');
+  });
 });

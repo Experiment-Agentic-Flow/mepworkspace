@@ -63,7 +63,7 @@ export class CreateBomComponent implements OnInit {
     private formBuilder: FormBuilder, 
     private dialogRef: DialogRef, 
     public signalRService: CreateBomSignalRReceiverService,
-    private projectsFacade: SxuiProjectsFacade,
+    public projectsFacade: SxuiProjectsFacade,
     private mepAuthFacade: MepAuthenticateFacade
     ) {
    }
@@ -71,7 +71,7 @@ export class CreateBomComponent implements OnInit {
   ngOnInit(): void {
     this.setupBomForm();
     this.bomDisplayList = this.bomFormatList.map(x => x.displayName);
-    this.projectsFacade.allUserProjects$.subscribe(
+    this.projectsFacade.allUserProjects$.pipe(take(1)).subscribe(
       (projects) => {
         this.projectList = projects;
         this.projectDisplayList = projects.map(x => x.name);
