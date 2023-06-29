@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { ReplaySubject, of } from 'rxjs';
+import { of } from 'rxjs';
 
 import * as AutoRenameSelectors from './auto-rename.selectors';
 import { AutoRenameDrawingsContainerFacade } from './auto-rename-drawings-container.facade';

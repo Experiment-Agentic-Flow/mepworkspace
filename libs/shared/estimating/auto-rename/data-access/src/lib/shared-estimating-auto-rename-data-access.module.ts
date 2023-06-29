@@ -13,7 +13,6 @@ import { AutoRenameDrawingsSelectionFacade } from './+state/auto-rename-drawings
     CommonModule,
     StoreModule.forFeature(fromAutoRename.AUTO_RENAME_FEATURE_KEY, fromAutoRename.autoRenameReducer),
     EffectsModule.forFeature([AutoRenameEffects]),
-  ],
-  providers: [AutoRenameFacade],
+  ]
 })
 export class SharedEstimatingAutoRenameDataAccessModule {}
