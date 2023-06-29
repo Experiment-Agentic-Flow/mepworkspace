@@ -237,7 +237,7 @@ describe('BomService', () => {
   
         const httpTestingController = TestBed.inject(HttpTestingController);
         const req = httpTestingController.expectOne('url');
-        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.method).toEqual('PUT');
       });
     });
   });

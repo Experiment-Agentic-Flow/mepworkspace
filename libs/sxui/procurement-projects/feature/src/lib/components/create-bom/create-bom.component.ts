@@ -77,7 +77,6 @@ export class CreateBomComponent implements OnInit {
         this.projectDisplayList = projects.map(x => x.name);
       });
       this.createBomForm.get('bomFormat').valueChanges.subscribe(val => {
-        console.log(val);
         this.costCodeRequired = val === 'Accubid Classic';
         if (this.costCodeRequired) {
           this.createBomForm.controls['costCode'].setValidators([Validators.required]);
@@ -119,7 +118,6 @@ export class CreateBomComponent implements OnInit {
     this.fileName = e.value[0].name;
     this.file = e.value[0];
     this.createBomForm.patchValue({bomFile: this.file});
-    console.log(this.file)
     this.textVisible = false;
   }
 
