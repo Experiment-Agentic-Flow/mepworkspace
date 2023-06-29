@@ -41,6 +41,14 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void CancelCreateAssembly()
+    {
+      _assemblybuilderpage.ClickCloseAssembly();
+      _assemblybuilderpage.ClickLeaveButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void ChangeQuantity(string newQuantity)
     {
       _assemblybuilderpage.ClickQuantityInput();
@@ -54,6 +62,12 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _assemblybuilderpage.ClickCloseAssembly();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void CloseAssemblyDialog()
+    {
+      _assemblybuilderpage.ClickCloseAssembly();
+      _assemblybuilderpage.ClickCloseDialogAssemblyButton();
     }
 
     public void DeleteItem()
@@ -76,6 +90,12 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _waitHelper.PowerNap("large");
       _assemblybuilderpage.ClickSaveAssembly();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void StayOnAssembly()
+    {
+      _assemblybuilderpage.ClickCloseAssembly();
+      _assemblybuilderpage.ClickStayButton();
     }
   }
 }
