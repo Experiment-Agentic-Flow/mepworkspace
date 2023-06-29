@@ -17,7 +17,7 @@ import { StateService } from '../../application-services/state.service';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { OrderCivicAddressComponent } from '../order-civic-address/order-civic-address.component';
+import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -166,7 +166,7 @@ describe('OrderDetailsComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [OrderDetailsComponent, MockComponent(OrderCivicAddressComponent)],
+      declarations: [OrderDetailsComponent, MockComponent(CivicAddressComponent)],
       imports: [
         FormsModule,
         TranslocoTestingModule,
@@ -1768,11 +1768,6 @@ describe('OrderDetailsComponent', () => {
         expect(vendorCode.disabled).toBeTruthy();
       });
 
-      it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredByDate`)).injector.get(DxDateBoxComponent);
-        expect(requiredDate.disabled).toBeTruthy();
-      });
-
       it('should disable interanal notes input', () => {
         const internalNotes = fixture.debugElement.query(By.css(`textarea[name='internalNotes']`))
           .nativeElement as HTMLTextAreaElement;
@@ -1816,11 +1811,6 @@ describe('OrderDetailsComponent', () => {
         const vendorCode = fixture.debugElement.query(By.css(`input[name='vendorCode']`))
           .nativeElement as HTMLInputElement;
         expect(vendorCode.disabled).toBeTruthy();
-      });
-
-      it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredByDate`)).injector.get(DxDateBoxComponent);
-        expect(requiredDate.disabled).toBeTruthy();
       });
 
       it('should disable interanal notes input', () => {

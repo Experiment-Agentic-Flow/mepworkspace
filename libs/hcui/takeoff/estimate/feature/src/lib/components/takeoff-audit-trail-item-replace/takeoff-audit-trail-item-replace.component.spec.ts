@@ -3,11 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent
+  SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -209,6 +209,19 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(takeoffToolbarComponent.showFavoritesTakeoff).toEqual(true);
     });
 
+    describe('constructor', () => {
+      it('should set the estimate Id', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimateId$ = of('1234');
+        const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+
+        expect(component.estimateId).toEqual('1234');
+      });
+    });
+
     it('should not show the audit trail tab', () => {
       expect(takeoffToolbarComponent.showAuditTrail).toEqual(false);
     });
@@ -291,19 +304,6 @@ describe('TakeoffReplaceItemComponent', () => {
 
     expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
     expect(replaceItem.disabled).toEqual(true);
-  });
-
-  it('constructor should set itemsDataSource', () => {
-    const dataSource: DataSource = <any>{};
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('id');
-    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-    spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource);
-    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.itemsDataSource).toEqual(dataSource);
   });
 
   it('should set addSearchItem.isVisible on false in constructor', () => {

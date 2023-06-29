@@ -6,7 +6,7 @@ import {
   SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssembliesPartialState, ASSEMBLIES_FEATURE_KEY, initialState } from './assemblies.reducer';
+import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -308,6 +308,22 @@ describe('Assemblies Selectors', () => {
         const result = assembliesQuery.getIsSavingAssembly(storeState);
         expect(result).toEqual(value);
       });
+    });
+  });
+
+  describe('getSelectedRootFolderName', () => {
+    it('should get the selected root folder name based on the selected root folder', () => {
+      const expectedIndustry = 'Mechanical';
+      const mockSelectedFolderId = '1234';
+      const mockRootFolders = [
+        { id: '123', path: 'Folder1', folderName: 'Electrical' },
+        { id: '1234', path: 'Folder2', folderName: 'Mechanical' },
+      ] as AssemblyFolder[];
+      storeState.assemblies.selectedRootFolderId = mockSelectedFolderId;
+      storeState.assemblies.folders = mockRootFolders;
+
+      const result = assembliesQuery.getSelectedRootFolderName(storeState);
+      expect(result).toEqual(expectedIndustry);
     });
   });
 });

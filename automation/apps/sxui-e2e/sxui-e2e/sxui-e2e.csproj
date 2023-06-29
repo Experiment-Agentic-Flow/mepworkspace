@@ -31,6 +31,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.pricing\MEP.automation.pricing.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.project\MEP.automation.project.csproj" />
   </ItemGroup>
 
@@ -38,22 +39,16 @@
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="DefaultEnv.json">
+    <None Update="appsettings.dev.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="DevEnv.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="LocalEnv.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="StgEnv.json">
+    <None Update="appsettings.stg.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\BOMFieldsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Eastern Order_SX2264.xlsx">
+    <None Update="TestData\EasternOrder_SX2264.xlsx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\OrderFieldsData.json">

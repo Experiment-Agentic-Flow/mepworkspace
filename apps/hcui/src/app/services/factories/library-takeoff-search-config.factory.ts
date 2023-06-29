@@ -3,7 +3,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { BuildingDataSearchConfigFactory } from '@hcworkspace/hcui/content-provider/building-data/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -59,7 +59,6 @@ export class LibraryTakeoffSearchConfigFactory {
           } else {
             if (isTopazDiscoveryNAMechEnabled) {
               configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
-
             } else {
               configs.push(this.buildingDataSearchConfigFactory.getSearchConfig());
             }

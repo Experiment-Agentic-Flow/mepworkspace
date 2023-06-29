@@ -8,6 +8,8 @@ export interface QuantityTakeoffItemQuantitiesState {
     height: QuantityValue;
     perimeter: QuantityValue;
     elementSurfaceArea: QuantityValue;
+    activeQuantity: {name: string, annotationType: string};
+    inActiveQuantityName: string;
  }
 
 export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
@@ -16,32 +18,63 @@ export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
   height: undefined,
   perimeter: undefined,
   elementSurfaceArea: undefined,
+  activeQuantity: undefined,
+  inActiveQuantityName: undefined,
 };
 
 export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeoffItemQuantitiesState>(
   initialQuantitiesState,
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated, (state, action) => ({
     ...state,
-    count: action.value
+    count: {
+      value: action.value.value,
+      annotationId: action.value.annotationId,
+    },
   })),
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated, (state, action) => ({
     ...state,
-    width: action.value
+    width: {
+      value: action.value.value,
+      annotationId: action.value.annotationId,
+    },
   })),
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated, (state, action) => ({
     ...state,
-    height: action.value
+    height: {
+      value: action.value.value,
+      annotationId: action.value.annotationId,
+    },
   })),
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated, (state, action) => ({
     ...state,
-    perimeter: action.value
+    perimeter: {
+      value: action.value.value,
+      annotationId: action.value.annotationId,
+    },
   })),
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated, (state, action) => ({
     ...state,
-    elementSurfaceArea: action.value
+    elementSurfaceArea: {
+      value: action.value.value,
+      annotationId: action.value.annotationId,
+    },
   })),
-  on(quantityTakeoffItemQuantitiesAction.clearState,(state,action)=>({
-    ...state,
+  on(quantityTakeoffItemQuantitiesAction.clearState,()=>({
     ...initialQuantitiesState
-  }))
+  })),
+  on(quantityTakeoffItemQuantitiesAction.setActiveQuantity, (state, action) => ({
+    ...state,
+    activeQuantity: action.quantity,
+    inActiveQuantityName: undefined
+  })),
+  on(quantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId, (state, action) => {
+    let clonedState = { ...state };
+    Object.entries(clonedState).forEach(([key, value]) => {
+      if (clonedState[key]?.annotationId === action.annotationId) {
+        clonedState.inActiveQuantityName = key;
+        clonedState[key] = undefined;
+      }
+    });
+    return { ...clonedState };
+  })
 );

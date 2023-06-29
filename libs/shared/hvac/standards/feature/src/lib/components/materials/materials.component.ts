@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Material, UpdateMaterialRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   createToolbarItem,
@@ -18,7 +18,7 @@ import dxTreeView from 'devextreme/ui/tree_view';
 @Component({
   selector: 'mep-hvac-materials',
   templateUrl: './materials.component.html',
-  styleUrls: ['./materials.component.scss']
+  styleUrls: ['./materials.component.scss'],
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
@@ -26,38 +26,34 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
 
   private readonly unsubscribe$ = new Subject();
-  // update this to include non-metal materials as necessary
-  materialsDataSource: Metal[];
+  // update this to include non-material materials as necessary
+  materialsDataSource: Material[];
   dialogParameters = undefined;
   toolbarItems = [];
-  isSpinnerVisible = false;
   selectedMaterialItem = undefined;
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
   breadcrumbs: Breadcrumb[] = [];
 
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService
   ) { }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedMaterial(undefined);
-    this.isSpinnerVisible = true;
 
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
-      this.hvacStandardsFacade.loadMetals(shopId);
+      this.hvacStandardsFacade.loadMaterials(shopId);
     });
 
-    this.hvacStandardsFacade.metals$
+    this.hvacStandardsFacade.materials$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedMaterialId$))
-      .subscribe(([metals, selectedMaterialId]) => {
-        if (metals) {
-          this.isSpinnerVisible = false;
-
-          this.materialsDataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
+      .subscribe(([materials, selectedMaterialId]) => {
+        if (materials) {
+          this.materialsDataSource = materials.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId && this.selectedMaterialItem) {
-            this.selectedMaterialItem.name = metals.find((metal) => metal.metalId === this.selectedMaterialItem.metalId).name;
+            this.selectedMaterialItem.name = materials.find((material) => material.materialId === this.selectedMaterialItem.materialId).name;
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
               this.mepTree.treeView.instance.selectItem(selectedMaterialId);
@@ -118,7 +114,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         input: this.selectedMaterialItem.name,
         label: this.translocoService.translate('hvacStandards.materials.manageMaterialDialog.materialName'),
         maxLength: 50,
-        list$: this.getMetalsForUniqueNameCheck(),
+        list$: this.getMaterialsForUniqueNameCheck(),
         duplicateNameErrorMessage: this.translocoService.translate(
           'hvacStandards.materials.manageMaterialDialog.duplicateNameMessage'
         ),
@@ -135,7 +131,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   dialogCallback(data: any): void {
-    this.editMetal(data.inputField.input.trim());
+    this.editMaterial(data.inputField.input.trim());
     this.dialogHide();
   }
 
@@ -147,15 +143,15 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     this.dialogParameters.inputField.input = null;
   }
 
-  getMetalsForUniqueNameCheck(): Observable<Metal[]> {
-    return this.hvacStandardsFacade.metals$.pipe(
-      map((metals) => metals.filter((metal) => metal.metalId !== this.selectedMaterialItem.metalId))
+  getMaterialsForUniqueNameCheck(): Observable<Material[]> {
+    return this.hvacStandardsFacade.materials$.pipe(
+      map((materials) => materials.filter((material) => material.materialId !== this.selectedMaterialItem.materialId))
     );
   }
 
-  editMetal(metalName: string): void {
-    const metalReplaceRequest = { name: metalName } as UpdateMetalRequest;
-    this.hvacStandardsFacade.editMetal(this.selectedMaterialItem.metalId, metalReplaceRequest);
+  editMaterial(materialName: string): void {
+    const materialReplaceRequest = { name: materialName } as UpdateMaterialRequest;
+    this.hvacStandardsFacade.editMaterial(this.selectedMaterialItem.materialId, materialReplaceRequest);
   }
 
   getEditItemTooltip(): string {
@@ -168,12 +164,12 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
-      if (this.selectedMaterialItem?.metalId === event.itemData.metalId) {
+      if (this.selectedMaterialItem?.materialId === event.itemData.materialId) {
         // Same item selected, nothing to do
         return;
       }
       this.selectedMaterialItem = event.itemData;
-      this.hvacStandardsFacade.setSelectedMaterial(this.selectedMaterialItem.metalId);
+      this.hvacStandardsFacade.setSelectedMaterial(this.selectedMaterialItem.materialId);
       this.isEditDisabled$.next(false);
     });
   }

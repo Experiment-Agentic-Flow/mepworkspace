@@ -10,6 +10,19 @@
   },
   "itemSize": {
     "size": "Size",
-    "placeHolder": "Select size"
+    "placeHolder": "Select size",
+    "sizePlaceholder": "Enter Size",
+    "sizeOneLabel" :"Size One",
+    "sizeTwoLabel": "Size Two",
+    "sizeThreeLabel": "Size Three",
+    "sizeInvalidFormatError": "Invalid format, previous size values required"
+  },
+  "itemType": {
+    "itemType": "Item Type",
+    "placeholder": "Enter Item Type"
+  },
+  "itemManufacturer": {
+    "itemManufacturer": "Manufacturer",
+    "placeholder": "Enter Manufacturer"
   }
 }

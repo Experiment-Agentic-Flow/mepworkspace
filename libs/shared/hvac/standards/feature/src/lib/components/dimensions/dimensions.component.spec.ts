@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { DimensionsComponent } from './dimensions.component';
@@ -100,16 +100,69 @@ describe('DimensionsComponent', () => {
       });
     });
 
-    it('should call hvacFacade.loadDimensions with pressureClassId and shape', () => {
+    describe('selectedPressureClassId', () => {
       const pressureClassId = 'pressureClassId';
-      hvacFacade.selectedPressureClassId$ = of(pressureClassId);
-      hvacFacade.loadDimensions = (pressureClassId) => { };
-      spyOn(hvacFacade, 'loadDimensions');
+      let dimensionsGrid;
 
-      component.ngOnInit();
+      beforeEach(() => {
+        dimensionsGrid = {
+          dxGrid: {
+            instance: {
+              deselectAll: () => { },
+            },
+          },
+        };
+        component.dimensionsGrid = dimensionsGrid;
+        component.dimensionPanel = null;
 
-      expect(hvacFacade.loadDimensions).toHaveBeenCalledTimes(1);
-      expect(hvacFacade.loadDimensions).toHaveBeenCalledWith(pressureClassId);
+        hvacFacade.selectedPressureClassId$ = of(pressureClassId);
+        hvacFacade.loadDimensions = (pressureClassId) => { };
+        spyOn(hvacFacade, 'loadDimensions');
+      });
+
+      it('should call hvacFacade.loadDimensions with pressureClassId and shape', () => {
+        component.ngOnInit();
+
+        expect(hvacFacade.loadDimensions).toHaveBeenCalledTimes(1);
+        expect(hvacFacade.loadDimensions).toHaveBeenCalledWith(pressureClassId);
+      });
+
+      it('should call deselectAll on dimensionsGrid.dxGrid.instance', fakeAsync(() => {
+        const deselectSpy = spyOn(component.dimensionsGrid.dxGrid.instance, 'deselectAll');
+
+        component.ngOnInit();
+        tick();
+
+        expect(deselectSpy).toHaveBeenCalled();
+      }));
+
+      it('should set toolbarItemDisabled$ to true', fakeAsync(() => {
+        component.toolbarItemDisabled$.next(false);
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.toolbarItemDisabled$.value).toBeTruthy();
+      }));
+
+      it('should set focusedCell to null', fakeAsync(() => {
+        component.focusedCell = 'test' as any;
+
+        component.ngOnInit();
+        tick();
+
+        expect(component.focusedCell).toBeNull();
+      }));
+
+      it('should call dimensionPanel.closePanel if dimensionPanel is defined', () => {
+        component.dimensionPanel = { closePanel() { } } as any;
+
+        spyOn(component.dimensionPanel, 'closePanel');
+
+        component.ngOnInit();
+
+        expect(component.dimensionPanel.closePanel).toHaveBeenCalledTimes(1);
+      });
     });
 
     describe('dimensions', () => {
@@ -132,7 +185,7 @@ describe('DimensionsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[0].gauge).toEqual(0);
+        expect(component.dimensions[0].gauge).toEqual(1);
       });
 
       it(`should set the dimension's gauge to a default if it is out of range`, () => {
@@ -140,7 +193,7 @@ describe('DimensionsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[1].gauge).toEqual(0);
+        expect(component.dimensions[1].gauge).toEqual(1);
       });
 
       it(`should set the gauge column's dataSource to the component's gauges object`, () => {
@@ -150,6 +203,24 @@ describe('DimensionsComponent', () => {
         component.ngOnInit();
 
         expect(component.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource).toEqual(component.gauges);
+      });
+
+      it(`should set the gridOptions.showColumnHeaders to false if dimensions list is empty`, () => {
+        component.dimensionsGrid = { dxGrid: { showColumnHeaders: true } } as any;
+        hvacFacade.dimensions$ = of([]);
+
+        component.ngOnInit();
+
+        expect(component.dimensionsGrid.dxGrid.showColumnHeaders).toBeFalse();
+      });
+
+      it(`should set the gridOptions.showColumnHeaders to true if dimensions list is not empty`, () => {
+        component.dimensionsGrid = { dxGrid: { showColumnHeaders: false } } as any;
+        hvacFacade.dimensions$ = of(dimensions);
+
+        component.ngOnInit();
+
+        expect(component.dimensionsGrid.dxGrid.showColumnHeaders).toBeTrue();
       });
     });
   });
@@ -162,6 +233,16 @@ describe('DimensionsComponent', () => {
       item.itemClicked({} as any);
 
       expect(deleteSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call dimensionPanel.openPanel if the add button is clicked', () => {
+      component.dimensionPanel = { openPanel() { } } as any;
+      const openSpy = spyOn(component.dimensionPanel, 'openPanel');
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'addAction');
+      item.itemClicked({} as any);
+
+      expect(openSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -286,40 +367,15 @@ describe('DimensionsComponent', () => {
   });
 
   describe('onContentReady', () => {
-    it('should set the spinner visibility to false and call setFocusedCell if the dataSource is truthy and the data therein correlates to the selectedPressureClassId', () => {
-      component.isSpinnerVisible$.next(true);
+    it('should call setFocusedCell if the dataSource is truthy and the data therein correlates to the selectedPressureClassId', () => {
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassId = pressureClassId;
       component.gridOptions.dataSource = [{ pressureClassId }] as any;
-      const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
       const focusSpy = spyOn(component, 'setFocusedCell');
 
       component.onContentReady(null);
 
-      expect(spinnerSpy).toHaveBeenCalledWith(false);
       expect(focusSpy).toHaveBeenCalled();
-    });
-
-    it('should set the spinner visibility to false if the dataSource is falsy', () => {
-      component.isSpinnerVisible$.next(true);
-      component.gridOptions.dataSource = null;
-      const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
-
-      component.onContentReady(null);
-
-      expect(spinnerSpy).toHaveBeenCalledWith(false);
-    });
-
-    it('should not set the spinner visibility to false if the dataSource is truthy and the data therein does not correlate to the selectedPressureClassId', () => {
-      component.isSpinnerVisible$.next(true);
-      const pressureClassId = 'pressureClassId';
-      component.selectedPressureClassId = 'invalidId';
-      component.gridOptions.dataSource = [{ pressureClassId }] as any;
-      const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
-
-      component.onContentReady(null);
-
-      expect(spinnerSpy).not.toHaveBeenCalledWith(false);
     });
   });
 
@@ -379,6 +435,26 @@ describe('DimensionsComponent', () => {
       component.setFocusedCell();
 
       expect(component.dimensionsGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onPanelOpened', () => {
+    it('should emit openPanelEvent', () => {
+      const emitSpy = spyOn(component.openPanelEvent, 'emit');
+
+      component.onPanelOpened();
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onPanelClosed', () => {
+    it('should emit closePanelEvent', () => {
+      const emitSpy = spyOn(component.closePanelEvent, 'emit');
+
+      component.onPanelClosed();
+
+      expect(emitSpy).toHaveBeenCalled();
     });
   });
 

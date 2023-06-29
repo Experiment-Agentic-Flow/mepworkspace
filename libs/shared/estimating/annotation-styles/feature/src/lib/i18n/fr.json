@@ -70,7 +70,6 @@
     "duplicateName": "Veuillez entrer un nom de style unique",
     "pointPreviewText": "Aperçu de la puce",
     "deleteJobStyleDescription": "Cette action supprimera ce style de ce job. Voulez-vous confirmer la suppression?",
-    "deleteGeneralStyleDescription": "Les styles sont à l'échelle globale. Cette action supprimera ce style dans tous les projets de toute votre organisation. Voulez-vous confirmer la suppression?",
     "deleteCompanyStyleDescription": "Les styles d'entreprise sont une configuration globale. Cette action supprimera ce style pour tous les utilisateurs. Voulez-vous confirmer la suppression?",
     "fontStyle": "Police de caractère",
     "fontSize": "Taille de police",

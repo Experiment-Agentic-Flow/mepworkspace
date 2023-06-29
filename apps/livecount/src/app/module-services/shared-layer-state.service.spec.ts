@@ -6,10 +6,6 @@ import { of } from 'rxjs';
 import { SharedLayerStateService } from './shared-layer-state.service';
 
 describe('SharedLayerStateService', () => {
-  const licenseFacadeStub = <any>{
-    featureDevDiffLevelsStyles$: of(),
-  };
-
   const stylesFacadeStub = <any>{
     companyStyles$: of([]),
     jobStyles$: of([]),
@@ -54,7 +50,6 @@ describe('SharedLayerStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedLayerStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
       ],
@@ -86,10 +81,7 @@ describe('SharedLayerStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should return job styles if style industry selection is enabled', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevDiffLevelsStyles$ = of(true);
-
+  it('should return job styles', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
     stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
@@ -98,19 +90,5 @@ describe('SharedLayerStateService', () => {
     const subject = TestBed.inject(SharedLayerStateService);
     subject.styles$.subscribe((e) => emits.push(e));
     expect(emits[0]).toEqual(JOB_STYLES_MOCK);
-  });
-
-  it('should return company styles if style industry selection is not enabled', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevDiffLevelsStyles$ = of(false);
-
-    const stylesFacade = TestBed.inject(StylesFacade);
-    stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
-    stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
-
-    const emits = [];
-    const subject = TestBed.inject(SharedLayerStateService);
-    subject.styles$.subscribe((e) => emits.push(e));
-    expect(emits[0]).toEqual(COMPANY_STYLES_MOCK);
   });
 });

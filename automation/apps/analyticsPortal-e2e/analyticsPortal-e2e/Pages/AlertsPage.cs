@@ -1,9 +1,11 @@
+using iText.StyledXmlParser.Jsoup.Select;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using SeleniumExtras.WaitHelpers;
 using System;
+using System.Collections.Generic;
 
 namespace analyticsPortal_e2e.Pages
 {
@@ -18,16 +20,17 @@ namespace analyticsPortal_e2e.Pages
     #region By Locators
 
     private By _byGettingAlertsModal = By.CssSelector("div.progress-container > img[alt='Loading Animation']");
-    private By _byTextElementGettingAlertsModal = By.CssSelector("p.card-caption");
+    private By _byTextElementGettingAlertsModal = By.CssSelector("p.card-caption");     
     private By _bySubmittingAlertModal = By.CssSelector("app-spinner > div.modal-progress");                    // text= 'Submitting alert...'
     private By _byAlertCreatedToastMsg = By.CssSelector("div.hot-toast-message > div > dynamic-view > div");    // text= 'Alert Successfully created!'
     private By _byAlertsPageTitleTextMFG = By.CssSelector("div > h4");                        
     private By _byAlertsPageTitleTextMFGbasic = By.CssSelector("div > h1");                   
-    private By _byAlertsRightPanelTitle = By.Id("alerts-default-header");
+    private By _byAlertsRightPanelTitle = By.Id("alertsHeader");
     private By _byAddNewButton = By.Id("alertsButtonAddNew");
     private By _byAlertSetupDescription = By.Id("alertSetupDescription");                                       // ~~~~~~~~~ Page 1
-    private By _byPageNumberText = By.CssSelector("#alertSetupStep > em");    
-    private By _byPage4NumberText = By.CssSelector("#alertSetupStep");
+    private By _byPageNumberText = By.CssSelector("#alertSetupStep > em");
+    private By _byAdImpressionRadioButton = By.Id("alertSetupMonitorAdImpressions");
+    private By _byAdClickRadioButton = By.Id("alertSetupMonitorAdClicks");
     private By _byItemSearchRadioButton = By.Id("alertSetupMonitorSearch");
     private By _byDailyRadioButton = By.Id("alertSetupTriggerDaily");
     private By _byWeeklyRadioButton = By.Id("alertSetupTriggerWeekly");
@@ -41,7 +44,15 @@ namespace analyticsPortal_e2e.Pages
     private By _byAlertState = By.Id("alertSetupInputState");
     private By _byFiltersStatePage2 = By.CssSelector("#step-2 div:nth-child(3) > ng-select div.ng-value-container");  
     private By _byFiltersCountiesPage2 = By.CssSelector("#step-2 div:nth-child(5) > ng-select div.ng-value-container"); 
-    private By _byFiltersCatalogPage2 = By.CssSelector("#step-2 div:nth-child(7) > ng-select div.ng-value-container"); 
+    private By _byFiltersCatalogPage2 = By.CssSelector("#step-2 div:nth-child(7) > ng-select div.ng-value-container");
+    private By _byCatalogFirstItemCheckbox = By.Id("item-0");
+    private By _byCatalogSecondItemCheckbox = By.Id("item-1");
+    private By _byCatalogFieldAllItems = By.CssSelector("#alertSetupInputCatalogs > div > div");
+    private By _byAdPageAllAds = By.Id("alertSetupAdsPage");
+    private By _byAdsFirstCheckbox = By.Id("alertSetupAdsCheckbox0");
+    private By _byAdsSecondCheckbox = By.Id("alertSetupAdsCheckbox1");
+    private By _byAdsFirstImage = By.Id("alertSetupAdImage0");
+    private By _byAdsSecondImage = By.Id("alertSetupAdImage1");
 
     private By _byPage2NextButton = By.Id("alertSetupNext2");
     private By _byAlertNameTextPg3 = By.Id("alertSetupInputName");                                           // ~~~~~~~~~~~~  Page 3
@@ -50,19 +61,27 @@ namespace analyticsPortal_e2e.Pages
     private By _byEmailNotificationTextBox = By.Id("alertSetupSelectEmailSharing");
     private By _byEmailNotificationAddEmail = By.CssSelector("#alertSetupSelectEmailSharing > div > div > div.ng-input > input");
     private By _byPage3NextButton = By.Id("alertSetupNext3");
-    private By _bySummaryItemSearchRadioButton = By.Id("alertSetupSummaryMonitorSearch");                    // ~~~~~~~~~~~~  Page 4
-    private By _bySummaryAdClickRadioButton = By.Id("alertSetupSummaryMonitorAdClicks");
+    private By _byPage4NumberText = By.CssSelector("#alertSetupStep");                                  // ~~~~~~~~~~~~  Page 4
+    private By _bySummaryAdImpressionsRadioButton = By.Id("alertSetupSummaryMonitorAdImpressions");
+    private By _bySummaryAdClicksRadioButton = By.Id("alertSetupSummaryMonitorAdClicks");
+    private By _bySummaryItemSearchRadioButton = By.Id("alertSetupSummaryMonitorSearch");
     private By _bySummaryDailyRadioButton = By.Id("alertSetupSummaryTriggerDaily");
     private By _bySummaryWeeklyRadioButton = By.Id("alertSetupSummaryTriggerWeekly");
     private By _bySummaryFiltersStates = By.Id("alertSetupSummaryStates");
     private By _bySummaryFiltersCatalogs = By.Id("alertSetupSummaryCatalogs");
     private By _bySummaryFiltersCounties = By.Id("alertSetupSummaryCounties");
+    private By _bySummaryNumberOfAds = By.Id("ads-selection");
     private By _bySummaryAlertName = By.Id("alertSetupSummaryName");
     private By _bySummaryEndDate = By.Id("alertSetupSummaryEndDate");
     private By _bySummaryEmail = By.Id("alertSetupSummaryEmail");
     private By _byPage4CancelButton = By.Id("alertSetupCancel4");
     private By _byPage4BackButton = By.Id("alertSetupBack4");
-    private By _bySubmitButton = By.Id("alertSetupSubmit"); 
+    private By _bySubmitButton = By.Id("alertSetupSubmit");
+
+
+    private By _byItemRows = By.ClassName("item-row-container");
+    private IReadOnlyCollection<IWebElement> _itemRow => WebDriver.FindElements(_byItemRows);
+    public int GetCountOfItemRows() => ActionsHelper.ReturnCount(_itemRow, _byItemRows);
 
     #endregion
 
@@ -85,7 +104,9 @@ namespace analyticsPortal_e2e.Pages
     public bool Page3TextAtTop() => ActionsHelper.IsElementTextPresent(_byPageNumberText, "Step 3 of 4");
     public bool Page4TextAtTop() => ActionsHelper.IsElementTextPresent(_byPage4NumberText, "Step 4 of 4");
     public void ClickAddNewButton() => ActionsHelper.Click(_byAddNewButton);
-    public void SelectItemSearchRadioButton() => ActionsHelper.Click(_byItemSearchRadioButton);             // ~~~~~~~~~~ Page 1
+    public void SelectAdImpressionRadioButton() => ActionsHelper.Click(_byAdImpressionRadioButton);               // ~~~~~~~~~~ Page 1
+    public void SelectAdClickRadioButton() => ActionsHelper.Click(_byAdClickRadioButton);
+    public void SelectItemSearchRadioButton() => ActionsHelper.Click(_byItemSearchRadioButton);
     public void SelectDailyRadioButton() => ActionsHelper.Click(_byDailyRadioButton);
     public void SelectWeeklyRadioButton() => ActionsHelper.Click(_byWeeklyRadioButton);
     public void SelectMonthlyRadioButton() => ActionsHelper.Click(_byMonthlyRadioButton);
@@ -102,13 +123,23 @@ namespace analyticsPortal_e2e.Pages
     public string ReturnFiltersCountiesText() => ActionsHelper.ReturnText(_byFiltersCountiesPage2);
     public string ReturnFiltersCatalogText() => ActionsHelper.ReturnText(_byFiltersCatalogPage2);
     public void ClickCatalogsSelectAllButton() => ActionsHelper.Click(_byFiltersSelectAllButton);
+    public void CatalogsSelectFirstItemCheckbox() => ActionsHelper.Click(_byCatalogFirstItemCheckbox);
+    public void CatalogsSelectSecondItemCheckbox() => ActionsHelper.Click(_byCatalogSecondItemCheckbox);
+    public string ReturnSelectedCatalogItems() => ActionsHelper.ReturnText(_byCatalogFieldAllItems);
+    public void SelectAdsFirstCheckbox() => ActionsHelper.Click(_byAdsFirstCheckbox);
+    public void SelectAdsSecondCheckbox() => ActionsHelper.Click(_byAdsSecondCheckbox);
+    public string ReturnCountAllAds() => ActionsHelper.ReturnText(_byAdPageAllAds);
+
     public void ClickPage2NextButton() => ActionsHelper.Click(_byPage2NextButton);
     public string ReturnAlertNamePg3() => ActionsHelper.ReturnAttributeValue(_byAlertNameTextPg3, "value");             //  ~~~~~  Page 3
     public string ReturnNotificationEndDatePg3() => ActionsHelper.ReturnAttributeValue(_byNotificationEnddatePg3, "value");     
     public string ReturnNotificationEndDate2() => ActionsHelper.ReturnText(_byNotificationEnddateTextBox);
     public string ReturnNotificationEmailAddresses() => ActionsHelper.ReturnText(_byEmailNotificationTextBox);
     public void ClickPage3NextButton() => ActionsHelper.Click(_byPage3NextButton);
-    public bool SummaryMonitorItemSearch() => ActionsHelper.ReturnIsElementSelected(_bySummaryItemSearchRadioButton);   //  ~~~~ Page 4
+    public bool SummaryMonitorItemSearch() => ActionsHelper.ReturnIsElementSelected(_bySummaryItemSearchRadioButton);      //  ~~~~ Page 4
+    public bool SummaryMonitorAdImpressions() => ActionsHelper.ReturnIsElementSelected(_bySummaryAdImpressionsRadioButton);
+    public bool SummaryMonitorAdClick() => ActionsHelper.ReturnIsElementSelected(_bySummaryAdClicksRadioButton);
+    public string GetSummaryNumberOfAds() => ActionsHelper.ReturnAttributeValue(_bySummaryNumberOfAds, "value");
     public bool SummaryTriggerDaily() => ActionsHelper.ReturnIsElementSelected(_bySummaryDailyRadioButton);
     public bool SummaryTriggerWeekly() => ActionsHelper.ReturnIsElementSelected(_bySummaryWeeklyRadioButton);
     public string GetSummaryCountiesText() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersCounties, "value");

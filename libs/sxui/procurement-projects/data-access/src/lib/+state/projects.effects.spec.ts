@@ -1,6 +1,6 @@
 import { HttpEventType } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProfilesService, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
@@ -11,7 +11,7 @@ import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsEffects } from './projects.effects';
 import { SxuiProjectsFacade } from './projects.facade';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
-import { BomMetaData, ErpProjectResponse, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomMetaData, BomModel, ErpProjectResponse, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
@@ -21,48 +21,6 @@ import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxuiProjectsEffects;
-
-  const mockBom1 = {
-    id: '1',
-    name: 'test BOM',
-    description: 'Description of the test BOM',
-    applicationName: 'MEP',
-    createDate: new Date(),
-    createdBy: 'John',
-    lastUpdatedDate: new Date(),
-    projectId: 'id',
-  };
-
-  const mockBom2 = {
-    id: '2',
-    name: 'BOM 1234',
-    description: 'wonderful serenity',
-    applicationName: 'MEP',
-    createDate: new Date(),
-    createdBy: 'Caroline',
-    lastUpdatedDate: new Date(),
-    projectId: 'id',
-  };
-
-  const mockErpProjectsResponse = {
-    itemCount: 2,
-    items: [
-      {
-        id: 'erpProjectId-1',
-        name: 'erpProjectName-1',
-        erpJobCode: 'erpProjectCode-1'
-      },
-      {
-        id: 'erpProjectId-2',
-        name: 'erpProjectName-2',
-        erpJobCode: 'erpProjectCode-2'
-      }
-  ] as ErpProjectResponse[],
-    pageNumber: 1,
-    pageSize: 2,
-    totalItems: 2,
-    totalPages: 1
-  } as Paginated<ErpProjectResponse>;
 
   const mockMetaDataResonse = { 
     applicationName: '', 
@@ -80,8 +38,52 @@ describe('ProjectsEffects', () => {
     withUrl: (url: string) => <HubConnectionBuilder>{},
     configureLogging: (logLevel: LogLevel) => <HubConnectionBuilder>{},
   };
+  let mockBom1, mockBom2: BomModel;
+  let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
 
   beforeEach(() => {
+    mockBom1 = {
+      id: '1',
+      name: 'test BOM',
+      description: 'Description of the test BOM',
+      applicationName: 'MEP',
+      createDate: new Date(),
+      createdBy: 'John',
+      lastUpdatedDate: new Date(),
+      projectId: 'id',
+    } as BomModel;
+
+    mockBom2 = {
+      id: '2',
+      name: 'BOM 1234',
+      description: 'wonderful serenity',
+      applicationName: 'MEP',
+      createDate: new Date(),
+      createdBy: 'Caroline',
+      lastUpdatedDate: new Date(),
+      projectId: 'id',
+    } as BomModel;
+
+    mockErpProjectsResponse = {
+      itemCount: 2,
+      items: [
+        {
+          id: 'erpProjectId-1',
+          name: 'erpProjectName-1',
+          erpJobCode: 'erpProjectCode-1'
+        },
+        {
+          id: 'erpProjectId-2',
+          name: 'erpProjectName-2',
+          erpJobCode: 'erpProjectCode-2'
+        }
+    ] as ErpProjectResponse[],
+      pageNumber: 1,
+      pageSize: 2,
+      totalItems: 2,
+      totalPages: 1
+    } as Paginated<ErpProjectResponse>;
+
     const translocoServiceStub: TranslocoService = {
       translate: () => {},
       config: {
@@ -100,6 +102,7 @@ describe('ProjectsEffects', () => {
       providers: [
         SxuiProjectsEffects,
         { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
+        { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: BomService, useFactory: () => MockService(BomService) },
         { provide: BomConfig, useValue: {} },
         { provide: JobContentsConfig, useValue: {}},

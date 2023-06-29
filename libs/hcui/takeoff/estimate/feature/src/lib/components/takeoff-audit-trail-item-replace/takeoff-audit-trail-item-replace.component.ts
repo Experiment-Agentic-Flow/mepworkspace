@@ -7,7 +7,7 @@ import {
   RequestOptions,
 } from '@hcworkspace/takeoff/estimate/data-access';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
 import { map, switchMap, takeUntil } from 'rxjs/operators';
@@ -35,7 +35,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   readonly FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
-  itemsDataSource: DataSource;
   selectedLineItem$: Observable<EstimateLineItem>;
   numberOfLineItems$: Observable<number>;
   selectedReplacementItem: EstimateLineItem;
@@ -50,7 +49,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   isTooltipVisible = false;
   isReplaceAllEnabled = false;
-  filter: FilterOptions;
+  estimateId = '';
 
   constructor(
     private stateService: StateService,
@@ -65,14 +64,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.configureSearchProviders();
 
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
-      this.filter = {
-        estimateId: selectedEstimateId,
-        catalog: Catalog.Custom,
-      };
-      const requestOptions: RequestOptions = {
-        filterOptions: this.filter,
-      };
-      this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(this.itemsDataSource, requestOptions);
+      this.estimateId = selectedEstimateId;
     });
   }
 
@@ -98,7 +90,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     });
 
     this.numberOfLineItems$ = this.estimateItemService
-      .getItemsCount(this.filter.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
+      .getItemsCount(this.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
       .pipe(
         map((numberOfLineItems) => numberOfLineItems - 1),
         filter((numberOfLineItems) => numberOfLineItems > 0)
@@ -177,7 +169,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   onReplaceItemClicked() {
     const isReplaceAllEnabled = this.isReplaceOnCustomItem ? true : this.isReplaceAllEnabled;
     this.estimateTakeoffFacade.replaceEstimateLineItem(
-      this.filter.estimateId,
+      this.estimateId,
       this.itemToReplace,
       this.selectedReplacementItem,
       isReplaceAllEnabled

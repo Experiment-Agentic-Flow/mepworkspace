@@ -1,6 +1,8 @@
-import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import * as stylesActions from './styles.actions';
 import { initialState, reducer, StylesState } from './styles.reducer';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('styles Reducer', () => {
   beforeEach(() => {});
@@ -9,7 +11,7 @@ describe('styles Reducer', () => {
     {
       id: 'some-id',
       name: 'some-name',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       linePattern: LinePatternType.Solid,
       pointSize: 3,
       strokeWidth: 3,
@@ -25,7 +27,7 @@ describe('styles Reducer', () => {
   const DEFAULT_COMPANY_STYLE_MOCK: Style = {
     id: 'default',
     name: 'Default',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     linePattern: LinePatternType.Solid,
     pointSize: 3,
     strokeWidth: 3,
@@ -41,7 +43,7 @@ describe('styles Reducer', () => {
   const COMPANY_STYLE_WITH_DEFAULT_NAME_MOCK: Style = {
     id: 'some-id',
     name: 'Default',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     linePattern: LinePatternType.Solid,
     pointSize: 3,
     strokeWidth: 3,
@@ -179,7 +181,7 @@ describe('styles Reducer', () => {
       id: 'some-id',
       jobId: 'job-id',
       name: 'some-name',
-      pointStyle: CIRCLE_STYLES.circle,
+      pointStyle: CircleStyle.circle,
       linePattern: LinePatternType.Solid,
       pointSize: 3,
       strokeWidth: 3,
@@ -196,7 +198,7 @@ describe('styles Reducer', () => {
     id: 'default',
     jobId: 'default',
     name: 'Default',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     linePattern: LinePatternType.Solid,
     pointSize: 3,
     strokeWidth: 3,
@@ -213,7 +215,7 @@ describe('styles Reducer', () => {
     id: 'some-id',
     jobId: 'job-id',
     name: 'Default',
-    pointStyle: CIRCLE_STYLES.circle,
+    pointStyle: CircleStyle.circle,
     linePattern: LinePatternType.Solid,
     pointSize: 3,
     strokeWidth: 3,
@@ -375,6 +377,15 @@ describe('styles Reducer', () => {
     },
   ];
 
+  describe('stylesEffectsInit',()=>{
+    it('should set popupVisible to false',()=>{
+      const action = stylesActions.stylesEffectsInit();
+      const result = reducer({ ...initialState, popupVisible: true }, action);
+
+      expect(result.popupVisible).toEqual(false);
+    })
+  })
+
   describe('loadCompanyStyles', () => {
     it('should unset stylesLoaded flag indicating progress', () => {
       const action = stylesActions.loadCompanyStyles();
@@ -391,8 +402,9 @@ describe('styles Reducer', () => {
     it('should unset stylesLoaded flag indicating progress', () => {
       const stateWithStylesAlreadyLoaded = { ...initialState, stylesLoaded: true };
       const stateIndicatingProgress = { ...initialState, stylesLoaded: false };
+      const JOB_ID = 'job-id';
 
-      const action = stylesActions.loadJobStyles({ jobId: 'job-id' });
+      const action = stylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
       const result = reducer(stateWithStylesAlreadyLoaded, action);
 
       expect(result).toEqual(stateIndicatingProgress);
@@ -446,7 +458,7 @@ describe('styles Reducer', () => {
             id: 'some-id',
             jobId: null,
             name: 'Default',
-            pointStyle: CIRCLE_STYLES.circle,
+            pointStyle: CircleStyle.circle,
             linePattern: LinePatternType.Solid,
             pointSize: 3,
             strokeWidth: 3,
@@ -463,7 +475,7 @@ describe('styles Reducer', () => {
             id: 'some-id',
             jobId: null,
             name: 'Default',
-            pointStyle: CIRCLE_STYLES.circle,
+            pointStyle: CircleStyle.circle,
             linePattern: LinePatternType.Solid,
             pointSize: 3,
             strokeWidth: 3,
@@ -502,8 +514,9 @@ describe('styles Reducer', () => {
       const jobStylesIncludingDefaultStyle = [DEFAULT_JOB_STYLE_MOCK, ...JOB_STYLES_MOCK].sort((a, b) =>
         ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z')
       );
+      const JOB_ID = 'job-id';
 
-      const action = stylesActions.loadJobStylesSuccess({ payload: JOB_STYLES_MOCK });
+      const action = stylesActions.loadJobStylesSuccess({ payload: JOB_STYLES_MOCK, jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
@@ -513,8 +526,9 @@ describe('styles Reducer', () => {
     it('should set the job styles and active style when default style already exists', () => {
       const jobStylesIncludingDefaultStyle = [JOB_STYLE_WITH_DEFAULT_NAME_MOCK, ...JOB_STYLES_MOCK];
       const jobStylesIncludingDoubleDefaultStyle = [DEFAULT_JOB_STYLE_MOCK, ...jobStylesIncludingDefaultStyle];
+      const JOB_ID = 'job-id';
 
-      const action = stylesActions.loadJobStylesSuccess({ payload: jobStylesIncludingDefaultStyle });
+      const action = stylesActions.loadJobStylesSuccess({ payload: jobStylesIncludingDefaultStyle, jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
@@ -529,7 +543,7 @@ describe('styles Reducer', () => {
             id: 'some-id',
             jobId: 'job-id',
             name: 'Default',
-            pointStyle: CIRCLE_STYLES.circle,
+            pointStyle: CircleStyle.circle,
             linePattern: LinePatternType.Solid,
             pointSize: 3,
             strokeWidth: 3,
@@ -546,7 +560,7 @@ describe('styles Reducer', () => {
             id: 'some-id',
             jobId: 'job-id',
             name: 'Default',
-            pointStyle: CIRCLE_STYLES.circle,
+            pointStyle: CircleStyle.circle,
             linePattern: LinePatternType.Solid,
             pointSize: 3,
             strokeWidth: 3,
@@ -559,7 +573,9 @@ describe('styles Reducer', () => {
             opacity: testCase.expectedOpacity,
           },
         ];
-        const action = stylesActions.loadJobStylesSuccess({ payload: JOB_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK });
+        const JOB_ID = 'job-id';
+
+        const action = stylesActions.loadJobStylesSuccess({ payload: JOB_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK, jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
         const result: StylesState = reducer(initialState, action);
 
         expect(result).toBeDefined();
@@ -569,7 +585,8 @@ describe('styles Reducer', () => {
     });
 
     it('should order job styles based on the style name', () => {
-      const action = stylesActions.loadJobStylesSuccess({ payload: JOB_STYLES_MOCK_UNORDERED });
+      const JOB_ID = 'job-id';
+      const action = stylesActions.loadJobStylesSuccess({ payload: JOB_STYLES_MOCK_UNORDERED, jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
 
       const result: StylesState = reducer(initialState, action);
 

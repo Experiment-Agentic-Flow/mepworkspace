@@ -9,11 +9,13 @@ import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
+  let livecountConnectLicenseService: LivecountConnectLicenseService;
 
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
@@ -40,6 +42,10 @@ describe('SharedDrawingsStateService', () => {
     });
     spyOnAllFunctions(projectsFacade);
 
+    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
+      enableTrimbleConnectProjects$: EMPTY,
+    });
+
     exportService = MockService(ExportService);
     spyOnAllFunctions(exportService);
 
@@ -50,6 +56,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
         { provide: ExportService, useValue: exportService },
         { provide: LicenseFacade, useValue: licenseFacadeStub },
+        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeStub },
         { provide: ProjectsFacade, useValue: projectsFacade },
       ],
@@ -239,6 +246,20 @@ describe('SharedDrawingsStateService', () => {
     );
   });
 
+  describe('enableTrimbleConnectProjects$', () => {
+    [true, false].forEach((featureFlagValue) =>
+      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
+        livecountConnectLicenseService.enableTrimbleConnectProjects$ = hot('a', {
+          a: featureFlagValue,
+        });
+
+        const subject = TestBed.inject(SharedDrawingsStateService);
+
+        expect(subject.enableTrimbleConnectProjects$).toBeObservable(hot('a', { a: featureFlagValue }));
+      })
+    );
+  });
+
   describe('getProject()', () => {
     it('should get and select the project', () => {
       const projectId = 'projectId';
@@ -247,6 +268,16 @@ describe('SharedDrawingsStateService', () => {
       subject.getProject(projectId);
 
       expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
+    });
+  });
+
+  describe('getFilesAndFolders()', () => {
+    it('should get the files and folders', () => {
+      const subject = TestBed.inject(SharedDrawingsStateService);
+
+      subject.getFilesAndFolders();
+
+      expect(projectsFacade.getFilesAndFolders).toHaveBeenCalled();
     });
   });
 });

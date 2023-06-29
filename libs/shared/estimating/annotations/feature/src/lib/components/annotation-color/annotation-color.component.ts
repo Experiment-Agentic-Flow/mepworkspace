@@ -1,7 +1,11 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroupType,
+  AnnotationPropertiesToUpdate,
+  AnnotationType,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { combineLatest, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
@@ -62,8 +66,8 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
         if (selectedAnnotationIds.length > 1) {
           if (
             selectedAnnotation &&
-            selectedAnnotation.groupType === CANVAS_OBJECT_GROUP_TYPE.highlighterLine &&
-            selectedAnnotation.type === CANVAS_OBJECT_TYPE.circle
+            selectedAnnotation.groupType === AnnotationGroupType.lineHighlighter &&
+            selectedAnnotation.type === AnnotationType.circle
           ) {
             const lineId = selectedAnnotation.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
 

@@ -8,6 +8,7 @@
     "InternalUser": {
       "DefaultPage": "ReportsINT",
       "SecondPage": "HomeINT",
+      "ThirdPage":  "Forecast",
       "HelpPage": "HelpINT"
     },
     "Manufacturer": {

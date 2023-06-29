@@ -10,7 +10,8 @@
   "navigation": {
     "landing": "Company HVAC Settings",
     "materials": "Materials",
-    "standards": "Standards"
+    "standards": "Standards",
+    "projects": "Projects"
   },
   "standards": {
     "title": "Standards",
@@ -29,7 +30,7 @@
       "editDisabledTooltip": "To edit an item, select a Standard or Pressure first",
       "editStandardTooltip": "Edit Standard",
       "editPressureTooltip": "Edit Pressure"
-    }, 
+    },
     "deleteTooltip": {
       "deleteDisabledTooltip":"To delete an item, select a Standard or Pressure first",
       "deleteStandardTooltip":"Delete Standard",
@@ -87,8 +88,40 @@
   },
   "dimensions": {
     "loadDimensionsError": "Failed to load dimensions.",
+    "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
-    "deleteDimensionError": "Failed to delete dimension."
+    "deleteDimensionError": "Failed to delete dimension.",
+    "noDataGraphic": {
+      "dimension": {
+        "title": "You Don't Have a Dimension!",
+        "body": "Click on the + icon to add a dimension."
+      },
+      "diameter": {
+        "title": "You Don't Have a Diameter!",
+        "body": "Click on the + icon to add a diameter."
+      }
+    },
+    "panel" : {
+      "title": {
+        "rectangular": "Add Dimension",
+        "round": "Add Diameter"
+      },
+      "dimension": {
+        "label": {
+          "rectangular": "Dimension",
+          "round": "Diameter"
+        },
+        "placeholder": {
+          "rectangular": "Enter a dimension",
+          "round": "Enter a diameter"
+        }
+      },
+      "gauge": {
+        "label": "Gauge",
+        "placeholder": "Select a gauge",
+        "notFound": "No data to display"
+      }
+    }
   },
   "underConstruction" : {
     "title": "Site Under Construction",
@@ -100,8 +133,8 @@
     "selectAMaterial": "Select a Material",
     "noItemsBody": "Select a material in the left panel to see its settings.",
     "loadGaugesError": "Failed to load gauges.",
-    "loadMetalsError": "Failed to load metals.",
-    "editMetalError": "Failed to edit metal.",
+    "loadMaterialsError": "Failed to load materials.",
+    "editMaterialError": "Failed to edit material.",
     "editMaterialTooltip": "Edit Material",
     "manageMaterialDialog": {
       "editMaterial": "Edit Material",
@@ -126,6 +159,16 @@
   },
   "projects": {
     "title": "Project Standards",
-    "link": "Manage Project Standards"
+    "link": "Manage Project Standards",
+    "internalProjectId": {
+      "label": "Internal Project ID",
+      "placeholder": "Enter internal project ID"
+    },
+    "tooltips": {
+      "editProject": "Edit Project",
+      "editProjectDisabled": "To edit a project, select a project",
+      "selectProject": "Select Project",
+      "selectProjectDisabled": "To select a project, select a row"
+    }
   }
 }

@@ -21,6 +21,14 @@ export class AddDrawingsComponent implements OnDestroy {
   selectedFileIds$ = new BehaviorSubject<string[]>([]);
   activeFolderId$ = new BehaviorSubject<string>('');
   FILE_TYPE = FILE_TYPE;
+  isDropZoneActive = false;
+  selectedProject = null;
+  uploadInProgress = false;
+  uploadMoreEnabled = false;
+  filesToUpload: {
+    name: string;
+    uploadInProgress: boolean;
+  }[] = [];
 
   drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -216,7 +224,7 @@ export class AddDrawingsComponent implements OnDestroy {
       )
       .subscribe((selectedFiles) => {
         const downloadAllFilesPromises = selectedFiles.map((file) => {
-          const downloadFilePromise = this.drawingsService.downloadTrimbleConnectFile(file.id).then((blob) => {
+          const downloadFilePromise = this.drawingsService.downloadConnectFile(file.id).then((blob) => {
             return { blob, fileName: file.name };
           });
           return downloadFilePromise;
@@ -232,5 +240,47 @@ export class AddDrawingsComponent implements OnDestroy {
             console.log(error);
           });
       });
+  }
+
+  onDropZoneEnter(e) {
+    if (e.dropZoneElement.id === 'dropzone-external') {
+      this.isDropZoneActive = true;
+    }
+  }
+
+  onDropZoneLeave(e) {
+    if (e.dropZoneElement.id === 'dropzone-external') {
+      this.isDropZoneActive = false;
+    }
+  }
+
+  uploadDrawings = async (file: File) => {
+    this.isDropZoneActive = false;
+    this.uploadInProgress = true;
+
+    const fileToUpload = { name: file.name, uploadInProgress: true };
+    this.filesToUpload.push(fileToUpload);
+
+    try {
+      const selectedProject = await this.stateService.selectedProject$.pipe(take(1)).toPromise();
+
+      await this.drawingsService.uploadFileToConnect(file, selectedProject.rootId);
+      await this.drawingsFacade.uploadDrawings(
+        [{ blob: file, fileName: file.name /* TODO: pass file id from Connect*/ }],
+        this.selectedEstimateId
+      );
+
+      this.uploadMoreEnabled = true;
+
+      fileToUpload.uploadInProgress = false;
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  addMoreDrawings() {
+    this.uploadInProgress = false;
+    this.uploadMoreEnabled = false;
+    this.filesToUpload = [];
   }
 }
