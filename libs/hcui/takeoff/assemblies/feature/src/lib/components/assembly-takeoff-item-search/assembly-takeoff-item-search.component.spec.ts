@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -184,14 +184,25 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('addCustomItemToAssembly', () => {
-    it('should display a not implement yet console message', () => {
+    it('should not emit', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(console, 'log');
+      spyOn(component.addAssemblyItem, 'emit');
 
       component.addCustomItemToAssembly();
 
-      expect(console.log).toHaveBeenCalledWith('Not implemented yet!');
+      expect(component.addAssemblyItem.emit).not.toHaveBeenCalledWith();
+    });
+
+    it('should emit', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
+      const component = fixture.componentInstance;
+      component.selectedCustomItems.push(<any>{itemId: "abc"});
+      spyOn(component.addAssemblyItem, 'emit');
+
+      component.addCustomItemToAssembly();
+
+      expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(<any>{itemId: "abc"});
     });
   });
 
@@ -199,11 +210,11 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should emit when a item is added to the assembly', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(console, 'log');
+      spyOn(component.addAssemblyItem, 'emit');
 
-      component.onLibraryContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of(null) } } });
+      component.onLibraryContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of({data: [{itemId: 'abc123'}]}) } } });
 
-      expect(console.log).toHaveBeenCalledWith('Not implemented yet!');
+      expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(<any>{itemId: 'abc123'});
     });
   });
 
@@ -211,11 +222,11 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should emit when a item is added to the assembly', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(console, 'log');
+      spyOn(component.addAssemblyItem, 'emit');
 
-      component.onFavoritesContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of(null) } } });
+      component.onFavoritesContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of({data: [{itemId: 'abc456'}]}) } } });
 
-      expect(console.log).toHaveBeenCalledWith('Not implemented yet!');
+      expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(<any>{itemId: 'abc456'});
     });
   });
 

@@ -90,4 +90,28 @@ describe('AssemblyTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyLengthChanged({ length: 111 }));
     });
   });
+
+  describe('typeChanged', () => {
+    it('should dispatch the assemblyTypeChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      subject.typeChanged(AssemblyType.Count);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyTypeChanged({ assemblyType: AssemblyType.Count }));
+    });
+  });
+
+  describe('addAssemblyComponentItem', () => {
+    it('should dispatch the addAssemblyComponentItem action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      subject.addAssemblyComponentItem(<any>{itemId:'abc'}, AssemblyType.Count);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.addAssemblyComponentItem({ updates: {assemblyItem: <any>{itemId:'abc'}, assemblyType: AssemblyType.Count}}));
+    });
+  });
 });

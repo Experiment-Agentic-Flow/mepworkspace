@@ -8,9 +8,17 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { of } from 'rxjs'
+import { AssemblyType, ItemMeasureType} from '@hcworkspace/data-models/estimate-models'
 
 describe('AssemblyTakeoffPanelComponent', () => {
-  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { takeoffCommitted: () => {} });
+  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { 
+    takeoffCommitted: () => {}, 
+    assemblyType$: of(AssemblyType.Length),
+    assemblyCount$: of(0),
+    assemblyLength$: of(0),
+    assemblyItems$: of([])
+  });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -62,6 +70,52 @@ describe('AssemblyTakeoffPanelComponent', () => {
       component.onAddAssemblyItemClicked();
 
       expect(component.isAssemblyItemSearchVisible).toEqual(true);
+    });
+  });
+
+  describe('onAssemblyItemAdded', () => {
+    it('should add a length item to a count assembly', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchVisible = true;
+      component.assemblyType = AssemblyType.Count;
+
+      component.onAssemblyItemAdded(<any>{itemId: "abc123", measureType: ItemMeasureType.Length});
+
+      expect(component.isAssemblyItemSearchVisible).toBeFalse();
+    });
+
+    it('should add a Length item to a count assembly', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchVisible = true;
+      component.assemblyType = AssemblyType.Count;
+
+      component.onAssemblyItemAdded(<any>{itemId: "abc123", measureType: "Length"});
+
+      expect(component.isAssemblyItemSearchVisible).toBeFalse();
+    });
+
+    it('should add a Length item to a length assembly', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchVisible = true;
+      component.assemblyType = AssemblyType.Length;
+
+      component.onAssemblyItemAdded(<any>{itemId: "abc123", measureType: "Length"});
+
+      expect(component.isAssemblyItemSearchVisible).toBeFalse();
+    });
+
+    it('should add a count item to a length assembly', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isAssemblyItemSearchVisible = true;
+      component.assemblyType = AssemblyType.Length;
+
+      component.onAssemblyItemAdded(<any>{itemId: "abc123", measureType: "Count"});
+
+      expect(component.isAssemblyItemSearchVisible).toBeFalse();
     });
   });
 

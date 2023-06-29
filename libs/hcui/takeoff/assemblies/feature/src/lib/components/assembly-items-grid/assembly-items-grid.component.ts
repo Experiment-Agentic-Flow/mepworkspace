@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyItemsFacade, AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -35,9 +35,12 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   itemsLoaded = false;
   private selectedRow = new BehaviorSubject<AssemblyContentItem>(undefined);
   selectedRow$ = this.selectedRow.asObservable();
+  count: number;
+  length: number;
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
+    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
@@ -70,6 +73,14 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
     this.sharedTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
       this.handleIsMeasureReadonlyChanged(result);
+    });
+
+    this.assemblyTakeoffFacade.assemblyCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
+      this.count = count;
+    });
+
+    this.assemblyTakeoffFacade.assemblyLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
+      this.length = length;
     });
   }
 
@@ -157,6 +168,9 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   };
 
   deleteSelectedAssemblyItem(itemId: string) {
+    if (this.count || this.length)
+      return;
+      
     const deleteDialog = this.dialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {

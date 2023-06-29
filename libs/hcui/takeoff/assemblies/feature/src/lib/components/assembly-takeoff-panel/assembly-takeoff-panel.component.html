@@ -38,4 +38,5 @@
 <mep-assembly-takeoff-item-search
   *ngIf="isAssemblyItemSearchVisible"
   (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
+  (addAssemblyItem)="onAssemblyItemAdded($event)"
 ></mep-assembly-takeoff-item-search>

@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable({ providedIn: 'any' })
 export class AssemblyTakeoffFacade {
@@ -34,5 +35,13 @@ export class AssemblyTakeoffFacade {
 
   lengthChanged(length: number) {
     this.store.dispatch(AssemblyTakeoffAction.assemblyLengthChanged({ length: length }));
+  }
+
+  typeChanged(assemblyType: AssemblyType) {
+    this.store.dispatch(AssemblyTakeoffAction.assemblyTypeChanged({ assemblyType: assemblyType }));
+  }
+
+  addAssemblyComponentItem(assemblyItem: EstimateLineItem, assemblyType) {
+    this.store.dispatch(AssemblyTakeoffAction.addAssemblyComponentItem({ updates: { assemblyItem: assemblyItem, assemblyType: assemblyType } }));
   }
 }

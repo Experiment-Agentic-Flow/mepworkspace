@@ -39,8 +39,8 @@ function calculateCountBasedTotalQuantity(quantity: number, count: number): numb
 }
 
 function recalculateAssemblyType(items: AssemblyContentItem[]) {
-  const countEnabled = items.some((item) => item.measureType === ItemMeasureType.Count);
-  const lengthEnabled = items.some((item) => item.measureType === ItemMeasureType.Length);
+  const countEnabled = items.some((item) => item.measureType === ItemMeasureType.Count || item.measureType as string === "Count");
+  const lengthEnabled = items.some((item) => item.measureType === ItemMeasureType.Length || item.measureType as string === "Length");
 
   if (countEnabled && lengthEnabled) {
     return AssemblyType.LengthAndCount;
@@ -49,6 +49,7 @@ function recalculateAssemblyType(items: AssemblyContentItem[]) {
   if (countEnabled) {
     return AssemblyType.Count;
   }
+  
   return AssemblyType.Length;
 }
 
@@ -153,6 +154,69 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       assemblyItems: items,
       assemblyType: recalculateAssemblyType(items)
+    };
+  }),
+  on(AssemblyTakeoffAction.assemblyTypeChanged, (state, action) => {
+    return {
+      ...state,
+      assemblyType: action.assemblyType,
+    };
+  }),
+  on(AssemblyTakeoffAction.addAssemblyComponentItem, (state, action) => {
+    const items = cloneDeep(state.assemblyItems);
+    const assemblyItem = cloneDeep(action.updates.assemblyItem);
+
+    // Since library items, custom items and favorite items vary from AssemblyContentItem,
+    // each in their own ways, here we make them adhere to standards so they can be added to the estimate later.
+    // Other stuff may be in assemblyItem, such as size, itemType, manufacturerName, materialName, etc., which we want to keep.
+
+    if (!assemblyItem.itemId) {
+      if (typeof assemblyItem.id === "string")
+        assemblyItem.itemId = assemblyItem.id;
+      else if (typeof assemblyItem.id === "object" && assemblyItem.id.length)
+        assemblyItem.itemId = assemblyItem.id[0];
+    }
+
+    assemblyItem.assemblyItemFrequency = 1;
+    
+    if (!assemblyItem.itemDescription && assemblyItem.description)
+      assemblyItem.itemDescription = assemblyItem.description;
+
+    if (typeof assemblyItem.laborHours === 'string')
+      assemblyItem.laborHours = parseFloat(assemblyItem.laborHours);
+
+    if (typeof assemblyItem.laborQuantity === 'string')
+      assemblyItem.laborQuantity = parseFloat(assemblyItem.laborQuantity);
+
+    if (typeof assemblyItem.unitPrice === 'string')
+      assemblyItem.unitPrice = parseFloat(assemblyItem.unitPrice);
+
+    if (typeof assemblyItem.quantity === 'string')
+      assemblyItem.quantity = parseFloat(assemblyItem.quantity);
+
+    if (typeof assemblyItem.priceQuantity === 'string')
+      assemblyItem.priceQuantity = parseFloat(assemblyItem.priceQuantity);
+
+    if (typeof assemblyItem.totalQuantity === 'string')
+      assemblyItem.totalQuantity = parseFloat(assemblyItem.totalQuantity);
+
+    assemblyItem.catalog = assemblyItem.catalog ? assemblyItem.catalog : "";
+    assemblyItem.catalogNumber = assemblyItem.catalogNumber ? assemblyItem.catalogNumber : "";
+    assemblyItem.laborHours = assemblyItem.laborHours ? assemblyItem.laborHours : 0;
+    assemblyItem.laborQuantity = assemblyItem.laborQuantity ? assemblyItem.laborQuantity : 1;
+    assemblyItem.unitPrice = assemblyItem.unitPrice ? assemblyItem.unitPrice : 0;
+    assemblyItem.quantity = assemblyItem.quantity ? assemblyItem.quantity : 1;
+    assemblyItem.priceQuantity = assemblyItem.priceQuantity ? assemblyItem.priceQuantity : 1;
+    assemblyItem.totalQuantity = assemblyItem.totalQuantity ? assemblyItem.totalQuantity : 0;
+
+    assemblyItem.measureType = assemblyItem.measureType === "Count" || assemblyItem.measureType === "count" ? "count" : "length";
+
+    items.unshift(assemblyItem);
+
+    return {
+      ...state,
+      assemblyItems: items,
+      assemblyType: action.updates.assemblyType,
     };
   }),
   on(AssemblyTakeoffAction.assemblyItemDeleted, (state, action) => {
