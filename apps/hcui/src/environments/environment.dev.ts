@@ -108,6 +108,7 @@ export const environment: IEnvironment = {
   estimateLineItemURIV2: 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
+  profilesURI:'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   favoriteURI: 'https://dev-services.trimbleplatform.ninja/inventories/favorite',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',

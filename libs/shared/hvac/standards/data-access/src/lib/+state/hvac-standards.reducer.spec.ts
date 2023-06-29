@@ -781,6 +781,21 @@ describe('HvacStandards Reducer', () => {
     });
   });
 
+  describe('setSelectedProject', () => {
+    it('should set selectedProject', () => {
+      const previousState: HvacStandardsState = <any>{
+        selectedProject: null,
+      };
+
+      const projectId = 'projectId';
+
+      const action = hvacStandardsActions.setSelectedProject({ projectId });
+      const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+      expect(result.selectedProjectId).toEqual(projectId);
+    });
+  });
+
   it('should return the previous state', () => {
     const action = {} as any;
     const result = reducer(undefined, action);
