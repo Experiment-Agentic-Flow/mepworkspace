@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
@@ -195,7 +195,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     FormsModule,
     ReactiveFormsModule,
     HcuiTakeoffEstimateUiModule.forRoot(),
-    SharedContentSearchFeatureModule,
+    SharedContentUnifiedSearchFeatureModule,
     DxDataGridModule,
     NgSelectModule,
     FeatureToggleModule,
@@ -220,7 +220,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedUserInterfaceMepDialogModule,
     DxSelectBoxModule,
     SharedUserInterfaceToggleButtonModule,
-    HcuiTakeoffCustomItemsFeatureModule
+    HcuiTakeoffCustomItemsFeatureModule,
   ],
   declarations: [
     EstimateTakeoffComponent,

@@ -1,16 +1,15 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 
 describe('MenuHomeConfig', () => {
   let mepAuthenticateFacade;
-  let licenseFacade: LicenseFacade;
+  let livecountConnectLicenseService: LivecountConnectLicenseService;
 
   const menuDefinitionStub = {
     settings() {
@@ -28,15 +27,16 @@ describe('MenuHomeConfig', () => {
     spyOnAllFunctions(mepAuthenticateFacade);
     mepAuthenticateFacade.hasIdToken$ = of();
 
-    licenseFacade = MockService(LicenseFacade);
-    licenseFacade.featureFlagData$ = EMPTY;
+    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
+      enableTrimbleConnectProjects$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       providers: [
         MenuHomeConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
       ],
     });
   });
@@ -50,8 +50,8 @@ describe('MenuHomeConfig', () => {
     const emissions = [];
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.hasIdToken$ = of(true);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
+    livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
     const menuOptions = subject.getMenuItems();
     menuOptions.subscribe((v) => {
@@ -61,15 +61,14 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(2);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
   });
- 
 
   it('should get the home menu with settings', () => {
     const subject = TestBed.inject(MenuHomeConfig);
     const emissions = [];
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.hasIdToken$ = of(true);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
+    livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
     const menuOptions = subject.getMenuItems();
     menuOptions.subscribe((v) => {

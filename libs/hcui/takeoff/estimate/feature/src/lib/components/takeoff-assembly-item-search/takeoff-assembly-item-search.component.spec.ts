@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { TakeoffAssemblyItemSearchComponent } from './takeoff-assembly-item-search.component';
 import { StateService } from '../../application-services/state.service';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
@@ -72,7 +72,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
@@ -550,36 +549,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
   });
 
   describe('Custom Items', () => {
-    it('getDataSourceConfiguration() should be called with catalog="Custom"', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const estimateId = '88877434532432';
-      stateService.selectedEstimateId$ = of(estimateId);
-
-      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const dataSource = <DataSource>{
-        store() {},
-        reload() {},
-      };
-      const getDataSourceConfigurationSpy = spyOn(
-        estimateLineItemService,
-        'getDataSourceConfiguration'
-      ).and.returnValue(dataSource);
-
-      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
-      const component = fixture.componentInstance;
-      component.itemsDataSource = dataSource;
-      fixture.detectChanges();
-
-      const expectedRequestOptions = <RequestOptions>{
-        filterOptions: <FilterOptions>{
-          estimateId: estimateId,
-          catalog: 'Custom',
-        },
-      };
-
-      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(dataSource, expectedRequestOptions);
-    });
-
     it('should set selectedCustomItems with event data', () => {
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
       const component = fixture.componentInstance;

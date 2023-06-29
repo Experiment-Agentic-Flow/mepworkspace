@@ -1,4 +1,10 @@
 import { Component, OnInit } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { Observable, of } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { CableEntity, ViewCable, CableEuroClassificationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
+import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
   selector: 'mep-cable',
@@ -6,7 +12,57 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./cable.component.scss'],
 })
 export class CableComponent implements OnInit {
-  constructor() {}
+  constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, private route: ActivatedRoute) {
+    this.isLoaded$ = of(false);
+    this.projectId = "";
+    this.cableId = "";
 
-  ngOnInit(): void {}
+    this.cable = {};
+    this.cableEuroClassificationOptions = {} as CableEuroClassificationOptions;
+  }
+
+  isLoaded$: Observable<boolean>;
+  projectId: string;
+  cableId: string;
+
+  cable: ViewCable;
+  cableEuroClassificationOptions: CableEuroClassificationOptions | undefined;
+
+  ngOnInit(): void {
+    this.route.params.subscribe(routeParams => {
+      this.isLoaded$ = this.cableFacade.isLoaded$;
+
+      this.projectId = routeParams['projectId'];
+      this.cableId = routeParams['cableId'];
+      console.log('initializeCable Params:' + 'ProjectId: ' + this.projectId + ' CableId: ' + this.cableId);
+      this.initializeCable(this.projectId, this.cableId);
+    });
+  }
+
+  initializeCable(projectId: string, cableId: string): void {
+    this.store.dispatch(getCableOptions({projectId: projectId, cableId: cableId}));
+    this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
+      console.log('%cIn onFetchedCable$.pipe()', 'background: black; color: LightGreen');
+
+      if(cable !== null && cable !== undefined){
+        this.cable = cable;
+      }
+    }));
+
+    this.cableFacade.fetchedEuroClassificationOptions$.pipe().subscribe(cableEuroClassificationOpts => {
+      console.log('%cIn fetchedEuroClassificationOptions$.pipe()', 'background: black; color: LightGreen');
+
+      this.cableEuroClassificationOptions = cableEuroClassificationOpts
+    });
+  }
+
+  saveCable(projectId: string, cableId: string, cable: ViewCable): void {
+    this.store.dispatch(applyCableChanges({projectId: projectId, cableId: cableId, cable: cable}));
+    console.log(cable);
+  }
+
+  isFormValid(): boolean {
+    var isFormValid = true;
+    return isFormValid;
+  }
 }

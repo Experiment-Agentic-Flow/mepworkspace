@@ -11,6 +11,7 @@ import { SxuiProjectsFacade } from './projects.facade';
 import { DistributorIntegrationService } from '../services/distributor-integration.service';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
+import { ProfilesService } from 'libs/shared/platform/projects/data-access/src/lib/services/profiles.service';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -19,13 +20,14 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected projectsService: ProjectsService,
+    protected profilesService: ProfilesService,
     protected projectsFacade: SxuiProjectsFacade,
     private bomService: BomService,
     private distributorIntegrationService: DistributorIntegrationService,
     private contractorIntegrationService: ContractorIntegrationService, 
     public signalRService: CreateBomSignalRReceiverService,
   ) {
-    super(actions$, toastService, translocoService, projectsService, projectsFacade);
+    super(actions$, toastService, translocoService, projectsService, profilesService, projectsFacade);
   }
 
   loadBoms$ = createEffect(() =>

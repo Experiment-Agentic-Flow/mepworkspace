@@ -13,6 +13,7 @@ namespace sxui_e2e.TestData
     public string ContactEmail { get; set; }
     public string DigitalSupplierName { get; set; }
     public string FileName { get; set; }
+    public string Folder { get; set; }
     public string ManualSupplierName { get; set; }
     public string NewTotalCost { get; set; }
     public string NewTotalQuantity { get; set; }

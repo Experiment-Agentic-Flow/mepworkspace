@@ -12,6 +12,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
+  profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   consumerKey: '',
   contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',
@@ -47,6 +48,8 @@ export const environment: IEnvironment = {
   requestSupplierToName: 'Tod Moore',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    isPojectAddressVisible: true,
+    showDistributorStock: true
   }
 };

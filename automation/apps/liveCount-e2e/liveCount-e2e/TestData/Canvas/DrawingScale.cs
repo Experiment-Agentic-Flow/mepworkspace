@@ -9,5 +9,6 @@ namespace liveCount_e2e.TestData.Canvas
     // Metric Drawing Scales
     public string oneTo500 { get; set; } // 1cm : 500cm , 1cm : 5M
     public string oneTo75 { get; set; }
+    public string oneTo1000 { get; set; }
   }
 }

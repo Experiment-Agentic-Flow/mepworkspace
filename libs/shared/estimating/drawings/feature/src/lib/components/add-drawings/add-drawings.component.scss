@@ -3,7 +3,8 @@
 #addDrawingsAndUploadContainer {
   height: 100%;
 
-  #addDrawingsDescription {
+  #addDrawingsDescription,
+  #uploadDrawingsDescription {
     font-size: $font-size-14;
     margin: 18px 0px;
   }
@@ -81,5 +82,96 @@
   #selected-drawings-counter {
     font-size: $font-size-12;
     margin-right: 10px;
+  }
+
+  #uploadContainer {
+    height: 390px;
+
+    .upload-area {
+      cursor: pointer;
+    }
+
+    #dropzone-external {
+      height: 390px;
+      background-color: rgba(183, 183, 183, 0.1);
+      border-width: 2px;
+      border-style: dashed;
+      padding: 10px;
+    }
+
+    #dropzone-external > * {
+      pointer-events: none;
+    }
+
+    #dropzone-external.dropzone-active {
+      border-style: solid;
+    }
+
+    .widget-container {
+      span {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 16px;
+      }
+    }
+
+    .uploadIcon {
+      height: 40px;
+      opacity: 0.6;
+    }
+
+    #dropzone-text {
+      span {
+        font-size: 24px;
+        font-weight: 200;
+        opacity: 0.9;
+      }
+    }
+
+    .upload-status {
+      max-height: 100%;
+      overflow-y: auto;
+      font-size: 14px;
+
+      .file-to-upload {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 25px;
+
+        .uploadInProgressSpinner {
+          height: 25px;
+        }
+
+        .uploadCompletedIcon {
+          font-size: 25px;
+          color: $col_green;
+        }
+      }
+    }
+
+    #upload-progress {
+      display: flex;
+      margin-top: 10px;
+    }
+
+    .flex-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #dropzone-text {
+      margin-bottom: 30px;
+
+      .browse-button {
+        color: $col_blue;
+      }
+    }
+  }
+
+  .collapse-scroll-view {
+    display: none;
   }
 }

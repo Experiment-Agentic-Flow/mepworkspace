@@ -38,6 +38,20 @@ function calculateCountBasedTotalQuantity(quantity: number, count: number): numb
   return quantity * (count ? count : 0);
 }
 
+function recalculateAssemblyType(items: AssemblyContentItem[]) {
+  const countEnabled = items.some((item) => item.measureType === ItemMeasureType.Count);
+  const lengthEnabled = items.some((item) => item.measureType === ItemMeasureType.Length);
+
+  if (countEnabled && lengthEnabled) {
+    return AssemblyType.LengthAndCount;
+  }
+
+  if (countEnabled) {
+    return AssemblyType.Count;
+  }
+  return AssemblyType.Length;
+}
+
 export const assemblyTakeoffReducer = createReducer(
   initialState,
   on(AssemblyTakeoffAction.contentSelected, (state, action) => ({
@@ -60,7 +74,7 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     assemblyCount: action.count,
     assemblyItems: state.assemblyItems.map((item) => {
-      if (action.count && item.measureType === ItemMeasureType.Count)
+      if (!Number.isNaN(action.count) && item.measureType === ItemMeasureType.Count)
         return { ...item, totalQuantity: item.quantity * action.count };
       return { ...item, totalQuantity: item.totalQuantity ?? 0 };
     }),
@@ -69,7 +83,7 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     assemblyLength: action.length,
     assemblyItems: state.assemblyItems.map((item) => {
-      if (action.length && item.measureType === ItemMeasureType.Length)
+      if (!Number.isNaN(action.length) && item.measureType === ItemMeasureType.Length)
         return { ...item, totalQuantity: (item.quantity * action.length) / item.assemblyItemFrequency };
       return { ...item, totalQuantity: item.totalQuantity ?? 0 };
     }),
@@ -138,6 +152,7 @@ export const assemblyTakeoffReducer = createReducer(
     return {
       ...state,
       assemblyItems: items,
+      assemblyType: recalculateAssemblyType(items)
     };
   }),
   on(AssemblyTakeoffAction.assemblyItemDeleted, (state, action) => {
@@ -145,7 +160,8 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      assemblyItems: [...assemblyItems]
+      assemblyItems: [...assemblyItems],
+      assemblyType: recalculateAssemblyType(assemblyItems)
     }
   })
 );

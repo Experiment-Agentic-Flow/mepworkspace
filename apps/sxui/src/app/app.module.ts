@@ -51,7 +51,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProjectsService, ProfilesConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
   StateService as ProjectSharedFeatureStateServiceInterface,
@@ -86,6 +86,7 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
 import { termsConfig } from './module-configs/terms.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
@@ -157,6 +158,10 @@ import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price
     {
       provide: ProjectsConfig,
       useValue: projectsConfig,
+    },
+    {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
     },
     {
       provide: ProjectsService,

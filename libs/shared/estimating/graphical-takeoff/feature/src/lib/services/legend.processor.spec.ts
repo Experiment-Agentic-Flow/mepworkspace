@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Annotation, LegacyAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
-import { LEGEND_CONSTANTS, LegendProcessor } from './legend.processor';
+import { LegendProcessor, LEGEND_CONSTANTS } from './legend.processor';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('LegendProcessor', () => {
@@ -72,11 +72,11 @@ describe('LegendProcessor', () => {
     legendProcessor = TestBed.inject(LegendProcessor);
   });
 
-  let annotations: Annotation[] = [];
+  let annotations: UngroupedAnnotation[] = [];
   let activeDrawing: Drawing;
 
   beforeEach(() => {
-    annotations = [{} as Annotation];
+    annotations = [{} as UngroupedAnnotation];
 
     activeDrawing = {
       id: 'drawingId',
@@ -128,7 +128,7 @@ describe('LegendProcessor', () => {
       });
 
       describe('happy', () => {
-        let legendObject: fabric.Group & Annotation;
+        let legendObject: fabric.Group & LegacyAnnotation;
 
         beforeEach(() => {
           activeDrawing.legend = {
@@ -332,8 +332,8 @@ describe('LegendProcessor', () => {
               Object.assign(this, props);
               return this;
             },
-            setCoords: jasmine.createSpy('legend.setCoords'),
-          } as any as fabric.Group & Annotation;
+            setCoords: jasmine.createSpy('legend.setCoords') as any,
+          } as fabric.Group & LegacyAnnotation;
           spyOn(fabric.util, 'groupSVGElements').and.callFake((elements, options) => legendObject);
         });
 

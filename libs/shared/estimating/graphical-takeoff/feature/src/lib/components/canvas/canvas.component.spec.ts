@@ -1,16 +1,15 @@
 import { Component, Input, SimpleChange } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import {
+  CanvasCallback,
+  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
-  CanvasCallback,
-  CanvasCommand,
   TOOL_CATEGORY,
   TOOL_TYPE,
-} from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -19,10 +18,15 @@ import {
   PolarSettings,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  NextTakeoff,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, Subject, of } from 'rxjs';
+import { EMPTY, NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -197,7 +201,7 @@ describe('CanvasComponent', () => {
   });
 
   describe('ngOnChanges()', () => {
-    it('should handle canvas command changes', () => {
+    it('should handle canvas command changes', fakeAsync(() => {
       const mockModeCommand: CanvasCommand = {
         type: TOOL_TYPE.annotation,
         command: COMMAND.changeTool,
@@ -211,9 +215,11 @@ describe('CanvasComponent', () => {
       component.ngOnChanges({
         canvasCommand: new SimpleChange(null, component.canvasCommand, true),
       });
+      flush();
+
       fixture.detectChanges();
       expect(component.processCommand).toHaveBeenCalled();
-    });
+    }));
 
     it('should handle appSettings changes', () => {
       component.appSettings = {};
@@ -271,7 +277,7 @@ describe('CanvasComponent', () => {
           callback();
         });
         component.activeDrawing = { id: 'test-drawing' } as Drawing;
-        component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
+        component.activeAnnotations = { objects: [{ id: 'test-aid' } as UngroupedAnnotation] };
 
         const oldAnnotations = { objects: [{ id: 'foo' }] };
         const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] as Annotation[] };
@@ -284,7 +290,7 @@ describe('CanvasComponent', () => {
         expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
         expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
           { id: 'test-drawing' } as Drawing,
-          [{ id: 'test-aid' }] as Annotation[]
+          [{ id: 'test-aid' }] as UngroupedAnnotation[]
         );
       }));
 
@@ -298,7 +304,7 @@ describe('CanvasComponent', () => {
             callback();
           });
           component.activeDrawing = { id: 'test-drawing' } as Drawing;
-          component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
+          component.activeAnnotations = { objects: [{ id: 'test-aid' } as UngroupedAnnotation] };
 
           const oldAnnotations = { objects: [{ id: 'foo' }] };
           const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] as Annotation[] };
@@ -688,7 +694,7 @@ describe('CanvasComponent', () => {
 
   it('should call legend sort', () => {
     component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-    component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as Annotation] };
+    component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as UngroupedAnnotation] };
 
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.legend,
@@ -701,7 +707,7 @@ describe('CanvasComponent', () => {
       {
         id: 'test-drawing-id',
       } as Drawing,
-      [{ id: 'test-annotation-id' }] as Annotation[]
+      [{ id: 'test-annotation-id' }] as UngroupedAnnotation[]
     );
   });
 
@@ -881,7 +887,7 @@ describe('CanvasComponent', () => {
     it('should toggle legend with active drawing and annotation objects', () => {
       (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
       component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-      component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as Annotation] };
+      component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as UngroupedAnnotation] };
 
       component.processCommand({
         type: TOOL_TYPE.toggle,
@@ -893,7 +899,7 @@ describe('CanvasComponent', () => {
         {
           id: 'test-drawing-id',
         } as Drawing,
-        [{ id: 'test-annotation-id' }] as Annotation[]
+        [{ id: 'test-annotation-id' }] as UngroupedAnnotation[]
       );
     });
 

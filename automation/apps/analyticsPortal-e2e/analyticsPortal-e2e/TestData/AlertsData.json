@@ -1,5 +1,5 @@
 {
-  "ItemSearch": {
+  "ItemSearchCount": {
     "DailyDefaultAll": {
       "Monitor": "ItemSearchCount",
       "Trigger": "Daily",
@@ -10,12 +10,56 @@
       "NotifEndDate": "default",
       "NotifEmail": "default"
     },
-    "WeeklyDefaultAll": {
+    "WeeklyOneCatalogItem": {
       "Monitor": "ItemSearchCount",
       "Trigger": "Weekly",
       "FilterStates": "All",
       "FilterCounties": "All",
-      "FilterCatalogs": "All",
+      "FilterCatalogs": "oneItem",
+      "AlertName": "default",
+      "NotifEndDate": "default",
+      "NotifEmail": "default"
+    }
+  },
+  "AdClick": {
+    "ACDailyDefaultAdsOne": {
+      "Monitor": "AdClick",
+      "Trigger": "Daily",
+      "Ads": "One",
+      "TriggerCount": "",
+      "TriggerDates": "",
+      "AlertName": "default",
+      "NotifEndDate": "default",
+      "NotifEmail": "default"
+    },
+    "ACWeeklyDefaultAdsAll": {
+      "Monitor": "AdClick",
+      "Trigger": "Weekly",
+      "Ads": "All",
+      "TriggerCount": "",
+      "TriggerDates": "",
+      "AlertName": "default",
+      "NotifEndDate": "default",
+      "NotifEmail": "default"
+    }
+  },
+  "AdImpression": {
+    "AIDailyDefaultAdsOne": {
+      "Monitor": "AdImpression",
+      "Trigger": "Daily",
+      "Ads": "one",
+      "TriggerCount": "",
+      "TriggerDates": "",
+      "AlertName": "default",
+      "NotifEndDate": "default",
+      "NotifEmail": "default"
+    },
+    "AIWeeklyDefaultAdsAll": {
+      "Monitor": "AdImpression",
+      "Trigger": "Weekly",
+      "Ads": "All",
+      "TriggerCount": "",
+      "TriggerDates": "",
       "AlertName": "default",
       "NotifEndDate": "default",
       "NotifEmail": "default"

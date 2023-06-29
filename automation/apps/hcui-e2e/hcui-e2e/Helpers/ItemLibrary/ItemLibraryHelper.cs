@@ -33,6 +33,16 @@ namespace hcui_e2e.Helpers.ItemLibrary
       WaitForAllThreeSpinnersToBeInvisible();
     }
 
+    public void CancelAddNewFolder(string folderName)
+    {
+      _itemLibraryPage.WaitForNoItemsCardToBeVisible();
+      _itemLibraryPage.ClickAddNewButton();
+      _itemLibraryPage.ClickAddNewFolder();
+      _itemLibraryPage.EnterFolderName(folderName);
+      _itemLibraryPage.ClickCancelButton();
+      WaitForAllThreeSpinnersToBeInvisible();
+    }
+
     public void CreateFolder(string folderName)
     {
       WaitForAllThreeSpinnersToBeInvisible();
