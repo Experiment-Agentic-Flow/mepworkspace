@@ -2,7 +2,7 @@
  * Interface for the 'Cable' data
  */
 
-import { SelectionOptions, Phase } from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, NumberOptions, SelectionOptions, Phase } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface CableEntity {
   currentState?: ViewCable | null;
@@ -31,6 +31,7 @@ export interface ViewCable {
 
 export interface CableOptions {
   euroClassification: CableEuroClassificationOptions;
+  length: CableLengthOptions;
 }
 
 export interface CableType {
@@ -209,4 +210,12 @@ export interface CableEuroClassificationOptions {
   smokeProduction: SelectionOptions<SmokeProduction>;
   acidity: SelectionOptions<Acidity>;
   flamingDroplets: SelectionOptions<FlamingDroplets>;
+}
+
+export interface CableLengthOptions {
+  length: NumberOptions;
+  // distance: number;
+  overrideDesignAllowance: NumberOptions;
+  overrideDesignAllowanceType: SelectionOptions<AllowanceType>;
+  shouldOverrideDesignAllowance: BooleanOptions;
 }

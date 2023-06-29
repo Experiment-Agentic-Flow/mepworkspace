@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { CableEntity, ViewCable, CableEuroClassificationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+import { CableEntity, ViewCable, CableEuroClassificationOptions, CableLengthOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 
@@ -19,6 +19,7 @@ export class CableComponent implements OnInit {
 
     this.cable = {};
     this.cableEuroClassificationOptions = {} as CableEuroClassificationOptions;
+    this.cableLengthOptions = {} as CableLengthOptions;
   }
 
   isLoaded$: Observable<boolean>;
@@ -27,6 +28,7 @@ export class CableComponent implements OnInit {
 
   cable: ViewCable;
   cableEuroClassificationOptions: CableEuroClassificationOptions | undefined;
+  cableLengthOptions: CableLengthOptions | undefined;
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -41,6 +43,7 @@ export class CableComponent implements OnInit {
 
   initializeCable(projectId: string, cableId: string): void {
     this.store.dispatch(getCableOptions({projectId: projectId, cableId: cableId}));
+
     this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
       console.log('%cIn onFetchedCable$.pipe()', 'background: black; color: LightGreen');
 
@@ -53,6 +56,12 @@ export class CableComponent implements OnInit {
       console.log('%cIn fetchedEuroClassificationOptions$.pipe()', 'background: black; color: LightGreen');
 
       this.cableEuroClassificationOptions = cableEuroClassificationOpts
+    });
+
+    this.cableFacade.fetchedLengthOptions$.pipe().subscribe(options => {
+      console.log('%cIn fetchedLengthOptions$.pipe()', 'background: black; color: LightBlue');
+
+      this.cableLengthOptions = options
     });
   }
 
