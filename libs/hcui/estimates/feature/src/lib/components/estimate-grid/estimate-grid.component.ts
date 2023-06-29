@@ -19,7 +19,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 
@@ -50,6 +50,13 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   hasEstimates: boolean;
 
+  autoCreateEstimateQueryParams: { 
+    estimateId: string;
+    estimateNumber: string;
+    estimateName: string;
+    estimateType: string;
+    };
+
   @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
   constructor(
@@ -70,6 +77,25 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.stateService.featureCreateJobs$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
       this.isCreateJobsFeatureEnabled = flag;
     });
+
+    this.route.url.pipe(take(1)).subscribe(urlSegments => {
+      if (urlSegments && urlSegments.length > 1) {
+        const pathParts = urlSegments.map(segment => segment.path);
+        const projectIdIndex = 0;
+        const projectId = pathParts[projectIdIndex];
+        console.log('Browser projectId=' + projectId);
+      }
+    });  
+
+    this.route.queryParams.pipe(take(1)).subscribe(params => {
+      this.autoCreateEstimateQueryParams = { 
+        estimateId: params['id'],
+        estimateNumber: params['number'],
+        estimateName: params['name'],
+        estimateType: params['type']
+      }; 
+      console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName}, type=${this.autoCreateEstimateQueryParams.estimateType}` );
+    });   
   }
 
   ngOnInit(): void {
