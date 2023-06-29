@@ -9,7 +9,6 @@ import {
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
 import { StateService as JobsFeatureStateServiceInterface } from '@hcworkspace/livecount/jobs/feature';
-import { LivecountModelsFeatureModule } from '@hcworkspace/livecount/models/feature';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
 import {
   MepAuthenticateEffects,
@@ -169,7 +168,12 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-
+import {
+  LivecountModelsFeatureModule,
+  StateService as ModelsFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/models/feature';
+import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -239,6 +243,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
+    LivecountModelsDataAccessModule,
   ],
   providers: [
     JobsGuard,
@@ -321,6 +326,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     {
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
+    },
+    {
+      provide: ModelsFeatureStateServiceInterface,
+      useExisting: ModelsFeatureStateService,
     },
     LivecountConnectLicenseService,
   ],
