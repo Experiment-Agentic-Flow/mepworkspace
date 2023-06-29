@@ -4,13 +4,15 @@ import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-proj
 import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ProjectsFacade', () => {
+  let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
 
@@ -36,7 +38,7 @@ describe('ProjectsFacade', () => {
     } as Paginated<ErpProjectResponse>
 
     TestBed.configureTestingModule({
-      providers: [SxuiProjectsFacade, provideMockStore()],
+      providers: [SxuiProjectsFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });
@@ -70,7 +72,7 @@ describe('ProjectsFacade', () => {
         return EMPTY;
       });
 
-      const facade = new SxuiProjectsFacade(store);
+      const facade = TestBed.inject(SxuiProjectsFacade);
       let myDistributors = [];
       facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
 
@@ -127,7 +129,7 @@ describe('ProjectsFacade', () => {
         }
         return EMPTY;
       });
-      const facade = new SxuiProjectsFacade(store);
+      const facade = TestBed.inject(SxuiProjectsFacade);
       let expectedBoms = [];
 
       facade.boms$.subscribe((boms) => (expectedBoms = boms));
@@ -164,7 +166,7 @@ describe('ProjectsFacade', () => {
         }
         return EMPTY;
       });
-      const facade = new SxuiProjectsFacade(store);
+      const facade = TestBed.inject(SxuiProjectsFacade);
       let expectedBom = null;
 
       facade.bom$.subscribe((bom) => (expectedBom = bom));
@@ -272,7 +274,7 @@ describe('ProjectsFacade', () => {
         }
         return EMPTY;
       });
-      const facade = new SxuiProjectsFacade(store);
+      const facade = TestBed.inject(SxuiProjectsFacade);
       let expectedErpProjects: Paginated<ErpProjectResponse> = undefined;
 
       facade.erpProjects$.subscribe((erpProjects) => (expectedErpProjects = erpProjects));
