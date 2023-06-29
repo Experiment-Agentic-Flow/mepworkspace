@@ -115,7 +115,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator selects a custom item and click on takeoff button enters quantity to retakeoff item")]
     public void WhenTheEstimatorSelectsACustomItemAndClickOnTakeoffButtonEntersQuantityToRetakeoffItem()
     {
-      _customItemHelper.RetakeoffCustomItem(_scenarioRegionIndustry, 0, _reTakeoffCustomItem.itemDescription, _reTakeoffCustomItem.quantity);
+      _customItemHelper.RetakeoffCustomItem( 1, _reTakeoffCustomItem.itemDescription, _reTakeoffCustomItem.quantity);
     }
 
     [When(@"the estimator selects the custom item and click on delete icon")]
