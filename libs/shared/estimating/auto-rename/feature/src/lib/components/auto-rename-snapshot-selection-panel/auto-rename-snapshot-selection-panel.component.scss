@@ -1,6 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep .drawingAutoRenameSidePanelContainer #drawingAutoRenameSlider {
+:host ::ng-deep .autoRenameSnapshotSelectionComponent #autoRenameSnapshotSelectionSlider {
   #sidePanel {
     .header {
       background-color: $col_gray_light;
