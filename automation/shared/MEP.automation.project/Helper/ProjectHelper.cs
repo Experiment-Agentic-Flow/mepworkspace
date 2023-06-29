@@ -119,7 +119,7 @@ namespace MEP.automation.project.Helper
         _projectsPage.WaitUntilInviteEmailIsVisible();
         _waitHelper.PowerNap("medium");
         _projectsPage.ClickInviteEmailClear();
-        _waitHelper.PowerNap("medium");
+        _projectsPage.WaitUntilInviteEmailIsInvisible();
         _projectsPage.EditInviteEmail(projectFields.InviteEmail);
       }
       _waitHelper.PowerNap("medium");
