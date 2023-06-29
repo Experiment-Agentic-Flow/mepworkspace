@@ -13,9 +13,11 @@ import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
+import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 describe('EstimatesStateService', () => {
   let projectsFacade: ProjectsFacade;
+  let livecountConnectLicenseService: LivecountConnectLicenseService;
 
   beforeEach(() => {
     const appSettingsConfig: ApplicationSettingsConfig = <any>{
@@ -47,6 +49,11 @@ describe('EstimatesStateService', () => {
     });
     spyOnAllFunctions(projectsFacade);
 
+    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
+      enableTrimbleConnectProjects$: EMPTY,
+    });
+    spyOnAllFunctions(livecountConnectLicenseService);
+
     TestBed.configureTestingModule({
       providers: [
         EstimatesStateService,
@@ -56,6 +63,7 @@ describe('EstimatesStateService', () => {
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
+        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
       ],
     });
   });

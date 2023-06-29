@@ -74,7 +74,7 @@ export class ProjectsEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.setCustomersConnectLicenseId),
       switchMap((action) => {
-        return this.projectsService.getUsersConnectLicenses().pipe(
+        return this.projectsService.getConnectLicenses().pipe(
           map((result) => {
             let licenseId = '';
             result.forEach((license) => {
