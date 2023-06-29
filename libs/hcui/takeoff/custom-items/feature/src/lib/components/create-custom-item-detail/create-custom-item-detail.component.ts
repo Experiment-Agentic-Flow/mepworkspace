@@ -116,7 +116,7 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
       const description = form.controls.description.value;
       const sizeString = form.controls.sizeDimensions.value.filter(Boolean).join('x');
 
-      if (description === '' || sizeString === '') {
+      if (description === '') {
         return of(null);
       }
 
