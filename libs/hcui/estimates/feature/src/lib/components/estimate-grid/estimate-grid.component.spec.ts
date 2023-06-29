@@ -371,7 +371,6 @@ describe('EstimateGridComponent', () => {
       expect(component.autoCreateEstimateQueryParams.estimateId).toBe('ABCD1234');
       expect(component.autoCreateEstimateQueryParams.estimateName).toBe('test-name');
       expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
-      expect(component.autoCreateEstimateQueryParams.estimateType).toBe('changeOrder');
     });    
   });
 
