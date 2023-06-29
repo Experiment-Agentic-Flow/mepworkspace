@@ -189,7 +189,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   updateTakeoffItemOnItemTypeChange(itemType: QuantityTakeoffItemType) {
-    if (this.selectedRow) {
+    if (this.selectedRow && this.takeoffItems) {
       let takeoffItemsList: QuantityTakeoffItem[] = cloneDeep(this.takeoffItems.items());
       let index = takeoffItemsList.findIndex((item) => item.id === this.selectedRow.id);
       takeoffItemsList[index].itemType = itemType;

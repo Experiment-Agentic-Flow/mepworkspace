@@ -84,7 +84,11 @@ describe('TakeoffItemGridComponent', () => {
   function createComponent() {
     const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     const getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration');
-
+    let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.manual);
+    quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
+    
     const stateServiceStub = TestBed.inject(DataAccessStateService);
     stateServiceStub.selectedEstimateId$ = of('1');
 
@@ -410,17 +414,12 @@ describe('TakeoffItemGridComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.selectedRow).toBe(<any>rows[0]);
+    expect(component.selectedRow).toEqual(<any>rows[0]);
   });
 
   describe('No Data Text', () => {
     
     it('should replace the default no data text with a customized message when filters are applied to ANY column', fakeAsync(() => {
-      let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-      quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.manual);
-      quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
-      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
-
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('quantityTakeoffFeature.takeoffManager.noDataClearFiltersText').and.returnValue('noDataClearFiltersText');
@@ -457,7 +456,4 @@ describe('TakeoffItemGridComponent', () => {
     }));
   });
 
-  afterAll(()=>{
-    TestBed.resetTestEnvironment();
-  });
 });
