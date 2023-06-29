@@ -10,11 +10,11 @@ import {
 import {
   CustomItemValidationService,
   CustomItemsTakeoffFacade,
-  StateService,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Observable, Subject, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-create-custom-item-detail',
@@ -104,7 +104,7 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  isUniqueItemDescriptionSizePair(
+  private isUniqueItemDescriptionSizePair(
     form: FormGroup,
     validationService: CustomItemValidationService,
     estimateId: string
