@@ -41,7 +41,7 @@ export class AssemblyTakeoffFacade {
     this.store.dispatch(AssemblyTakeoffAction.assemblyTypeChanged({ assemblyType: assemblyType }));
   }
 
-  addAssemblyComponentItem(assemblyItem: EstimateLineItem, assemblyType) {
-    this.store.dispatch(AssemblyTakeoffAction.addAssemblyComponentItem({ updates: { assemblyItem: assemblyItem, assemblyType: assemblyType } }));
+  addAssemblyComponentItem(assemblyItem: EstimateLineItem) {
+    this.store.dispatch(AssemblyTakeoffAction.addAssemblyComponentItem({ assemblyItem: assemblyItem }));
   }
 }

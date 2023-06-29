@@ -38,7 +38,7 @@ export const calculateAssemblyPriceLaborError = createAction('[Assembly Takeoff]
 
 export const addAssemblyComponentItem = createAction(
   '[Assembly Takeoff] Add an Assembly Component Item',
-  props<{ updates: { assemblyItem: EstimateLineItem, assemblyType: AssemblyType } }>()
+  props<{ assemblyItem: EstimateLineItem }>()
 );
 
 export const assemblyItemHowOftenChanged = createAction(

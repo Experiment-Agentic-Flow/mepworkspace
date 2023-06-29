@@ -199,6 +199,12 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       'cssClass',
       addOrRemoveReadOnlyCSS(!readonly, measureTypeColumn.cssClass)
     );
+
+    if (this.gridOptions?.toolbarOptions?.items) {
+      this.gridOptions.toolbarOptions.items.forEach((toolbarItem) => {
+        toolbarItem.disabled = readonly;
+      });
+    }
   }
 
   ngOnDestroy(): void {
