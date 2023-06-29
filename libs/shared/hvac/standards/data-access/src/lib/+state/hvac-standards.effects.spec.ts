@@ -528,6 +528,7 @@ describe('HvacStandardsEffects', () => {
   describe('loadStandards$', () => {
     it('should return loadStandardsSuccess action when it is called', () => {
       const shopId = 'shopId';
+      const projectId = 'projectId';
       const standards: Standard[] = [
         {
           standardId: 'standardId1',
@@ -540,7 +541,7 @@ describe('HvacStandardsEffects', () => {
           pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }],
         },
       ];
-      actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ shopId }) });
+      actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getStandards').and.returnValue(of(standards));
@@ -559,7 +560,7 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ shopId: 'shopId' }) });
+      actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId: 'shopId', projectId: 'projectId' }}) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getStandards').and.returnValue(cold('#', {}, 'error!'));

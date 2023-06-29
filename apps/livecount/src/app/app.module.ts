@@ -9,7 +9,6 @@ import {
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
 import { StateService as JobsFeatureStateServiceInterface } from '@hcworkspace/livecount/jobs/feature';
-import { LivecountModelsFeatureModule } from '@hcworkspace/livecount/models/feature';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
 import {
   MepAuthenticateEffects,
@@ -83,7 +82,7 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/s
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProfilesConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -127,6 +126,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
@@ -168,7 +168,12 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-
+import{LivecountModelsFeatureModule,
+  StateService as ModelsFeatureStateServiceInterface} from "@hcworkspace/livecount/models/feature"
+import {
+  LivecountModelsDataAccessModule,
+} from '@hcworkspace/livecount/models/data-access';
+import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -238,6 +243,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
+    LivecountModelsDataAccessModule,
   ],
   providers: [
     JobsGuard,
@@ -298,6 +304,10 @@ import { SetJobComponent } from './set-job/set-job.component';
       useValue: projectsConfig,
     },
     {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
+    },
+    {
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig as HcuiEstimatesConfig,
     },
@@ -320,6 +330,10 @@ import { SetJobComponent } from './set-job/set-job.component';
     {
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
+    },
+    {
+      provide: ModelsFeatureStateServiceInterface,
+      useExisting: ModelsFeatureStateService,
     },
   ],
   bootstrap: [AppComponent],
