@@ -84,7 +84,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _customItemPage.ClickCreateButton();
     }
 
-    public void RetakeoffCustomItem(string regionIndustry, int lineItemIndex,string itemDescription,string quantity)
+    public void RetakeoffCustomItem(int lineItemIndex,string itemDescription,string quantity)
     {
       _customItemPage.ClickOnLineItem(lineItemIndex);
       _customItemPage.WaitForTakeoffButtonToBeClickableAndVisible();
