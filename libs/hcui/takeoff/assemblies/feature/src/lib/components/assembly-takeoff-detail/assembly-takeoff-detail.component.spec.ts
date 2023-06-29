@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed, fakeAsync, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
@@ -11,6 +11,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('AssemblyTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -93,6 +94,14 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent)).injector.get(ItemDescriptionComponent);
   
       expect(descriptionComponent.isEditable).toBeTrue();
+    });
+
+    it('should configure the description unique error as undefined', () => {
+      const fixture = setupFixture();
+  
+      const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent)).injector.get(ItemDescriptionComponent);
+  
+      expect(descriptionComponent.isLineItemDescriptionUniqueError).toBeUndefined();
     });
   })
 
@@ -200,5 +209,47 @@ describe('AssemblyTakeoffDetailComponent', () => {
   
       expect(assemblyTakeoffFacade.lengthChanged).toHaveBeenCalledWith(7.77);
     });
+  });
+
+  describe('descriptionChanged', () => {
+    it('should trim the description and call updateTakeoffDescription and setIsLineItemDescriptionUniqueError', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const updateTakeoffDescriptionSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffDescription');
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const estimateTakeoffFacadeSpy = spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError');
+      
+      const fixture = setupFixture();
+      const component = fixture.componentInstance;
+      component.takeoffForm.controls.description.setValue(' test123 ');
+  
+      component.descriptionChanged();
+
+      expect(updateTakeoffDescriptionSpy).toHaveBeenCalledWith('test123');
+      expect(estimateTakeoffFacadeSpy).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('isLineItemDescriptionUnique', () => {
+    it('should return async validator {duplicate: true} if description is not unique', fakeAsync(() => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(true);
+      
+      const fixture = setupFixture();
+      const component = fixture.componentInstance;
+      component.takeoffForm.controls.description.setValue('test123');
+      
+      expect(component.takeoffForm.controls.description.errors).toEqual({duplicate: true});
+    }));
+
+    it('should return null if description is unique', fakeAsync(() => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(false);
+      
+      const fixture = setupFixture();
+      const component = fixture.componentInstance;
+      component.takeoffForm.controls.description.setValue('test123');
+      
+      expect(component.takeoffForm.controls.description.errors).toEqual(null);
+    }));
   });
 });
