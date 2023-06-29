@@ -29,6 +29,8 @@ import { EstimateGridConfig } from './configuration/estimate-grid-config';
   styleUrls: ['./estimate-grid.component.scss'],
 })
 export class EstimateGridComponent implements OnInit, OnDestroy {
+  private readonly createEstimateUrlFragmentPath = 'create-estimate';
+
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   applicationId: string;
   isAlive = true;
@@ -57,6 +59,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     estimateType: string;
     };
 
+  autoCreateEstimateMode = false;
+
   @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
   constructor(
@@ -81,9 +85,13 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.route.url.pipe(take(1)).subscribe(urlSegments => {
       if (urlSegments && urlSegments.length > 1) {
         const pathParts = urlSegments.map(segment => segment.path);
+        const createEstimatePartIndex = pathParts.length-1;
         const projectIdIndex = 0;
         const projectId = pathParts[projectIdIndex];
+    
         console.log('Browser projectId=' + projectId);
+
+        this.autoCreateEstimateMode = pathParts[createEstimatePartIndex] === this.createEstimateUrlFragmentPath;
       }
     });  
 
@@ -94,7 +102,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         estimateName: params['name'],
         estimateType: params['type']
       }; 
-      console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName}, type=${this.autoCreateEstimateQueryParams.estimateType}` );
+      if (this.autoCreateEstimateMode) {
+        console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName}, type=${this.autoCreateEstimateQueryParams.estimateType}` );
+      }
     });   
   }
 
