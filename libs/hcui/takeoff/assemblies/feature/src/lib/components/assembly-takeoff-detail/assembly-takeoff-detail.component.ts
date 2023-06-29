@@ -3,7 +3,7 @@ import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators }
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { Observable, Subject, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
 
@@ -24,8 +24,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
-  constructor(private assemblyTakeoffFacade: AssemblyTakeoffFacade, private sharedTakeoffFacade: SharedTakeoffFacade,
-    private estimateTakeoffFacade: EstimateTakeoffFacade, private estimateLineItemService: EstimateLineItemService) {}
+  constructor(
+    private assemblyTakeoffFacade: AssemblyTakeoffFacade, 
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
@@ -58,7 +61,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   descriptionChanged() {
     const trimmedDescription = this.takeoffForm.controls.description.value.trim();
-    this.sharedTakeoffFacade.updateTakeoffDescription(trimmedDescription)
+    this.sharedTakeoffFacade.updateTakeoffDescription(trimmedDescription);
     this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
   }
 
