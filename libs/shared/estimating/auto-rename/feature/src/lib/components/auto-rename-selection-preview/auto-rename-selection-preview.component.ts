@@ -19,7 +19,7 @@ export class AutoRenameSelectionPreviewComponent {
   ngOnInit(): void {}
 
   onSelectSnapshotBoxArea() {
-    if (this.isSnapshotAreaSelected) {
+    if (this.isSnapshotAreaSelected || this.isSnapshotImageSelected) {
       return;
     }
 

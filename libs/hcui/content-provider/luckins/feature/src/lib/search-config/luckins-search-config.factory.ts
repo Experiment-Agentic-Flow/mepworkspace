@@ -5,7 +5,7 @@ import {
   LUCKINS_IGH_PROVIDER_KEY,
 } from '@hcworkspace/hcui/content-provider/luckins/model';
 import { LuckinsIghSearchAdapter, LuckinsSearchAdapter } from '@hcworkspace/hcui/content-provider/luckins/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -28,10 +28,7 @@ export class LuckinsSearchConfigFactory {
   }
 
   getSearchConfig(provider: LuckinsComponentProvider): Observable<ContentSearchProviderConfig> {
-    return forkJoin([
-      this.getProviderName(provider),
-      this.columnFactory.getColumns(provider),
-    ]).pipe(
+    return forkJoin([this.getProviderName(provider), this.columnFactory.getColumns(provider)]).pipe(
       map(([providerName, columns]) => {
         const config = {
           searchAdapter: undefined,
