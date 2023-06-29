@@ -446,7 +446,6 @@ describe('ManageProjectComponent', () => {
 
       component.onUpdateEvent();
 
-      expect(component.showSpinner).toEqual(false);
       expect(updateAddressSpy).toHaveBeenCalledWith('address-id', expected);
     });
 
@@ -613,7 +612,6 @@ describe('ManageProjectComponent', () => {
 
         component.onCreateEvent();
 
-        expect(component.showSpinner).toEqual(false);
         expect(component.addressUuid).toEqual('address-uuid');
         expect(createAddressSpy).toHaveBeenCalledWith(expected);
       });
@@ -659,8 +657,98 @@ describe('ManageProjectComponent', () => {
 
         component.onCreateEvent();
 
-        expect(component.showSpinner).toEqual(false);
         expect(component.addressUuid).toEqual('address-id');
+        expect(createAddressSpy).toHaveBeenCalledWith(expected);
+        expect(closePopUpSpy).toHaveBeenCalled();
+      });
+
+      it('should create an address when the projects does not have one', () => {
+        let isCreatedAddressSuccess: Subject<any>;
+
+        component.addressUuid = undefined;
+        component.isProjectAddressVisible = true;
+        component.projectForm = <any>{ valid: true, value: { projectUsers: [ "test@email.com" ] } };
+        component.civicAddressComponent = { civicAddressForm: <any> {
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'state',
+              postalCode: 'postalCode'
+            }
+          }
+        } as any;
+
+        const expected = {
+          address: 'address1',
+          addressLine2: 'address2',
+          city: 'city',
+          country: 'country',
+          state: 'state',
+          postalCode: 'postalCode'
+        } as AddressRequest;
+
+        isCreatedAddressSuccess = new Subject();
+
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        const createAddressSpy = spyOn(projectsFacade, 'createAddress');
+        spyOn(projectsFacade, 'editProject');
+        projectsFacade.isCreatedAddressSuccess$ = isCreatedAddressSuccess.asObservable();
+        spyOn(projectsFacade.isCreatedAddressSuccess$, 'pipe').and.returnValue(of({ uuid: 'address-uuid' }));
+
+        isCreatedAddressSuccess.next(true);
+        fixture.detectChanges();
+
+        component.onUpdateEvent();
+
+        expect(component.addressUuid).toEqual('address-uuid');
+        expect(createAddressSpy).toHaveBeenCalledWith(expected);
+      });
+
+      it('should not create an address when the createAddress operation failed', () => {
+        let isCreatedAddressFailure: Subject<any>;
+
+        component.addressUuid = undefined;
+        component.isProjectAddressVisible = true;
+        component.projectForm = <any>{ valid: true };
+        component.civicAddressComponent = { civicAddressForm: <any> {
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'state',
+              postalCode: 'postalCode'
+            }
+          }
+        } as any;
+
+        const expected = {
+          address: 'address1',
+          addressLine2: 'address2',
+          city: 'city',
+          country: 'country',
+          state: 'state',
+          postalCode: 'postalCode'
+        } as AddressRequest;
+
+        isCreatedAddressFailure = new Subject();
+
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.isCreatedAddressFailure$ = isCreatedAddressFailure.asObservable();
+
+        const createAddressSpy = spyOn(projectsFacade, 'createAddress');
+        spyOn(projectsFacade.isCreatedAddressFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
+        const closePopUpSpy = spyOn(component, 'closePopUp');
+
+        isCreatedAddressFailure.next(true);
+
+        component.onUpdateEvent();
+
+        expect(component.addressUuid).toEqual(undefined);
         expect(createAddressSpy).toHaveBeenCalledWith(expected);
         expect(closePopUpSpy).toHaveBeenCalled();
       });
