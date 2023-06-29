@@ -251,6 +251,8 @@ namespace MEP.automation.project.Pages
 
     public void WaitUntilInternalProjectIdIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byInternalProjectId);
 
+    public void WaitUntilInviteEmailIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byInviteEmail);
+
     public void WaitUntilInviteEmailIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byInviteEmail);
 
     public void WaitUntilNameExists() => WaitHelper.WaitUntilElementExists(_byName);
