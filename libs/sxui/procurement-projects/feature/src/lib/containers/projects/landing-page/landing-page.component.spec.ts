@@ -13,6 +13,7 @@ import { ProjectDetailsComponent } from '../../../components/project-details/pro
 import { LandingPageComponent } from './landing-page.component';
 import { StateService } from '../../../application-services/state.service';
 import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
@@ -104,7 +105,8 @@ describe('LandingPageComponent', () => {
         langChanges$: of(),
       };
       const stateServiceStub = MockService(StateService, {
-        orderSummaries$: EMPTY
+        orderSummaries$: EMPTY,
+        address$: EMPTY
       });
 
       TestBed.configureTestingModule({
@@ -154,6 +156,26 @@ describe('LandingPageComponent', () => {
 
       expect(component.projectDetails).not.toBeNull();
       expect(functionSpy).toHaveBeenCalledWith(currentProject as any);
+    });
+
+    it('should populate the addressResponse with the infromation from state', () => {
+      const addressMock = {
+        address: 'address',
+        city: 'city',
+        country: 'country',
+        state: 'state',
+        postalCode: 'postalCode'
+      } as AddressResponse;
+
+      const fixture = TestBed.createComponent(LandingPageComponent);
+      const component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      stateService.address$ = of(addressMock);
+
+      fixture.detectChanges();
+
+      expect(component.addressResponse).toEqual(addressMock);
     });
 
     using
