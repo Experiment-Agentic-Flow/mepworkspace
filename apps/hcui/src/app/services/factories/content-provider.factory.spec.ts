@@ -28,9 +28,8 @@ import {
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
 import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -42,6 +41,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
   let discoveryAssembliesContentProvider;
+  let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
     const licenseFacadeStub = {
@@ -89,6 +89,10 @@ describe('ContentProviderFactory ', () => {
       },
     };
 
+    assembliesFacade = MockService(AssembliesFacade);
+    spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.isRootFoldersLoaded$ = of(false);
+
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactory,
@@ -127,6 +131,7 @@ describe('ContentProviderFactory ', () => {
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
+        { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
     });
 
@@ -171,15 +176,11 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('assembliesContentProviders$', () => {
-    it('should return both of the assemblies content providers if customer has Workbench access and NA Electrical', () => {
+    it('should return both of the assemblies content providers if customer has root folders loaded and NA Electrical', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
-
-      const trimbleLicense = {
-        features: [FEA_MEP_CRAFTTABLE],
-      } as TrimbleLicense;
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -188,7 +189,7 @@ describe('ContentProviderFactory ', () => {
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
-      licenseFacade.license$ = of(trimbleLicense);
+      assembliesFacade.isRootFoldersLoaded$ = of(true);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
@@ -200,17 +201,13 @@ describe('ContentProviderFactory ', () => {
       expect(assembliesProviders).toEqual([assembliesContentProvider, workbenchAssembliesElectricalContentProvider]);
     });
 
-    it('should return both of the assemblies content providers if customer has Workbench access with category search and NA Electrical with drilldown', () => {
+    it('should return both of the assemblies content providers if customer has root folders loaded with category search and NA Electrical with drilldown', () => {
       const assembliesContentProviderWithDrillDown = TestBed.inject(AssembliesContentProviderWithDrillDown);
       assembliesContentProviderWithDrillDown.providerKey = Catalog.Assemblies;
       const workbenchAssembliesElectricalContentProviderWithCategorySearch = TestBed.inject(
         WorkbenchAssembliesElectricalContentProviderWithCategorySearch
       );
       workbenchAssembliesElectricalContentProviderWithCategorySearch.providerKey = Catalog.AssemblyLibrary;
-
-      const trimbleLicense = {
-        features: [FEA_MEP_CRAFTTABLE],
-      } as TrimbleLicense;
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -219,7 +216,8 @@ describe('ContentProviderFactory ', () => {
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
-      licenseFacade.license$ = of(trimbleLicense);
+
+      assembliesFacade.isRootFoldersLoaded$ = of(true);
       licenseFacade.featureFlagData$ = of({ TruEst_AssembliesDrilldowns: true } as FeatureToggleData);
       licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
@@ -236,15 +234,11 @@ describe('ContentProviderFactory ', () => {
       ]);
     });
 
-    it('should return none of the assemblies content providers if customer has Workbench access and NA Mechanical', () => {
+    it('should return none of the assemblies content providers if customer has root folders loaded and NA Mechanical', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesMechanicalContentProvider = TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
       workbenchAssembliesMechanicalContentProvider.providerKey = Catalog.AssemblyLibrary;
-
-      const trimbleLicense = {
-        features: [FEA_MEP_CRAFTTABLE],
-      } as TrimbleLicense;
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -253,7 +247,7 @@ describe('ContentProviderFactory ', () => {
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
-      licenseFacade.license$ = of(trimbleLicense);
+      assembliesFacade.isRootFoldersLoaded$ = of(true);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
       spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(false);
 
@@ -265,15 +259,11 @@ describe('ContentProviderFactory ', () => {
       expect(assembliesProviders).toEqual([]);
     });
 
-    it('should only return Trimble assemblies content provider if customer does not have access to Workbench and is NA Electrical', () => {
+    it('should only return Trimble assemblies content provider if customer does not have root folders loaded and is NA Electrical', () => {
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
-
-      const trimbleLicense = {
-        features: ['FEA-MEP-CORE'],
-      } as TrimbleLicense;
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -282,7 +272,7 @@ describe('ContentProviderFactory ', () => {
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(false);
-      licenseFacade.license$ = of(trimbleLicense);
+      assembliesFacade.isRootFoldersLoaded$ = of(false);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
@@ -298,7 +288,7 @@ describe('ContentProviderFactory ', () => {
       { estimateIndustry: DiscriminatorIndustry.Electrical },
       { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
-      it('should return Workbench assemblies content provider if customer have access to Workbench and is UK region', () => {
+      it('should return Workbench assemblies content provider if customer has root folders loaded and is UK region', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = Catalog.Assemblies;
         const workbenchAssembliesProvider =
@@ -307,10 +297,6 @@ describe('ContentProviderFactory ', () => {
             : TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
         workbenchAssembliesProvider.providerKey = Catalog.AssemblyLibrary;
 
-        const trimbleLicense = {
-          features: [FEA_MEP_CRAFTTABLE],
-        } as TrimbleLicense;
-
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -318,7 +304,7 @@ describe('ContentProviderFactory ', () => {
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(true);
-        licenseFacade.license$ = of(trimbleLicense);
+        assembliesFacade.isRootFoldersLoaded$ = of(true);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
         spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
@@ -335,7 +321,7 @@ describe('ContentProviderFactory ', () => {
       { estimateIndustry: DiscriminatorIndustry.Electrical },
       { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
-      it('should return Workbench assemblies content provider with category search if customer have access to Workbench and is UK region', () => {
+      it('should return Workbench assemblies content provider with category search if customer has root folders loaded and is UK region', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = Catalog.Assemblies;
         const workbenchAssembliesProviderWithCategory =
@@ -344,10 +330,6 @@ describe('ContentProviderFactory ', () => {
             : TestBed.inject(WorkbenchAssembliesMechanicalContentProviderWithCategorySearch);
         workbenchAssembliesProviderWithCategory.providerKey = Catalog.AssemblyLibrary;
 
-        const trimbleLicense = {
-          features: [FEA_MEP_CRAFTTABLE],
-        } as TrimbleLicense;
-
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -355,7 +337,7 @@ describe('ContentProviderFactory ', () => {
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(true);
-        licenseFacade.license$ = of(trimbleLicense);
+        assembliesFacade.isRootFoldersLoaded$ = of(true);
         licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
         spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
@@ -373,7 +355,7 @@ describe('ContentProviderFactory ', () => {
       { estimateIndustry: DiscriminatorIndustry.Electrical },
       { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
-      it('should return no assemblies content provider if customer does not have access to Workbench and is UK region', () => {
+      it('should return no assemblies content provider if customer does not have root folders loaded and is UK region', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = Catalog.Assemblies;
         const workbenchAssembliesProvider =
@@ -382,10 +364,6 @@ describe('ContentProviderFactory ', () => {
             : TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
         workbenchAssembliesProvider.providerKey = Catalog.AssemblyLibrary;
 
-        const trimbleLicense = {
-          features: ['FEA-MEP-CORE'],
-        } as TrimbleLicense;
-
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -393,7 +371,7 @@ describe('ContentProviderFactory ', () => {
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(false);
-        licenseFacade.license$ = of(trimbleLicense);
+        assembliesFacade.isRootFoldersLoaded$ = of(false);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
         spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
