@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
 import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge, of, throwError, zip } from 'rxjs';
 import { filter, map, mapTo, switchMap, switchMapTo, take } from 'rxjs/operators';
@@ -20,34 +19,20 @@ export class DrawingsResolver implements Resolve<boolean> {
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+    if (this.stateService.setProjectOnEstimateRoute) {
+      return this.resolveOrRedirectToSetProject();
+    }
+
+    return this._resolve();
+  }
+
+  private _resolve() {
     let selectedEstimateId;
 
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       selectedEstimateId = estimateId;
       this.drawingsFacade.loadAll(estimateId);
     });
-
-    let enableTrimbleConnectProjects: boolean;
-    this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableProjectsFeature) => {
-      enableTrimbleConnectProjects = enableProjectsFeature;
-    });
-
-    if (enableTrimbleConnectProjects && this.stateService.setProjectOnEstimateRoute) {
-      let selectedEstimate: Estimate;
-      this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
-        selectedEstimate = estimate;
-      });
-
-      if (!selectedEstimate?.projectId) {
-        this.router.navigate([this.stateService.setProjectOnEstimateRoute]);
-      } else {
-        this.stateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
-          if (selectedEstimate && selectedEstimate.projectId !== selectedProject?.id) {
-            this.stateService.getProject(selectedEstimate.projectId);
-          }
-        });
-      }
-    }
 
     this.drawingsFacade.loaded$
       .pipe(
@@ -59,10 +44,10 @@ export class DrawingsResolver implements Resolve<boolean> {
         this.drawingsFacade.getDrawingsWithAnnotations(selectedEstimateId);
       });
 
-    const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
-      this.router.getCurrentNavigation();
-
-    if (!waitForResolver) return of(true);
+    const waitForResolver = this.router.getCurrentNavigation().extras?.state?.waitForResolver ?? false;
+    if (!waitForResolver) {
+      return of(true);
+    }
 
     const success$ = zip(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
@@ -87,5 +72,30 @@ export class DrawingsResolver implements Resolve<boolean> {
     ).pipe(switchMap((drawingsError, scaleError) => throwError(drawingsError ? drawingsError : scaleError)));
 
     return merge(success$, error$).pipe(take(1));
+  }
+
+  private resolveOrRedirectToSetProject() {
+    return this.stateService.enableTrimbleConnectProjects$.pipe(
+      take(1),
+      switchMap((enableProjectsFeature) => {
+        if (enableProjectsFeature) {
+          let selectedEstimate: Estimate;
+          this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
+            selectedEstimate = estimate;
+          });
+
+          if (!selectedEstimate?.projectId) {
+            this.router.navigate([this.stateService.setProjectOnEstimateRoute]);
+          } else {
+            this.stateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
+              if (selectedEstimate && selectedEstimate.projectId !== selectedProject?.id) {
+                this.stateService.getProject(selectedEstimate.projectId);
+              }
+            });
+          }
+        }
+        return this._resolve();
+      })
+    );
   }
 }
