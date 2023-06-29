@@ -81,7 +81,7 @@ export const environment = {
 
   // 3rd Party Keys
   gainsightTagKey: 'AP-M7YDAYZDRIWI-2-2',
-  googleAnalyticsKey: 'G-K0HB39XR85',
+  googleAnalyticsKey: 'G-0YCV9FRF5L',
   logRocketKey: '60xrnx/trimble-analytics-stage',
 
   // Report IDs for Home Components
