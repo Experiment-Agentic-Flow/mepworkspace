@@ -43,8 +43,8 @@ describe('AdditionalProjectFieldsComponent', () => {
   });
 
   it('should get the project form', () => {
-    const mangeProcurementProjectService = TestBed.inject(AdditionalProjectFieldsService);
-    const getProjectFormSpy = spyOn(mangeProcurementProjectService, 'getProjectForm').and.callThrough();
+    const additionalProjectFieldsService = TestBed.inject(AdditionalProjectFieldsService);
+    const getProjectFormSpy = spyOn(additionalProjectFieldsService, 'getProjectForm').and.callThrough();
 
     const fixture = TestBed.createComponent(AdditionalProjectFieldsComponent);
     const component = fixture.componentInstance;
