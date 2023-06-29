@@ -17,6 +17,7 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
+import { ActivatedRoute, UrlSegment } from "@angular/router";
 
 describe('EstimateGridComponent', () => {
   let estimates: HcuiEstimate[];
@@ -341,6 +342,37 @@ describe('EstimateGridComponent', () => {
 
       expect(createSpy).toHaveBeenCalled();
     });
+
+    it('should process query params', () => {
+      const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;  
+      let params = {};
+      params['id'] = 'ABCD1234';
+      params['name'] = 'test-name';
+      params['number'] = 'POC-345';
+      params['type'] = 'changeOrder';
+   
+      activatedRouteSub.queryParams = of(params);
+      activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of('test1');
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+            
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.autoCreateEstimateQueryParams.estimateId).toBe('ABCD1234');
+      expect(component.autoCreateEstimateQueryParams.estimateName).toBe('test-name');
+      expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
+      expect(component.autoCreateEstimateQueryParams.estimateType).toBe('changeOrder');
+    });    
   });
 
   describe('Edit estimate', () => {
