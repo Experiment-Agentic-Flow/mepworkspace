@@ -1,4 +1,7 @@
 import cloneDeep from 'lodash/cloneDeep';
+
+import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+
 import {
   AUTO_RENAME_FEATURE_KEY,
   AutoRenamePartialState,
@@ -8,13 +11,13 @@ import {
 import {
   getActiveSnapshotMode,
   getAutoRenameState,
-  getDrawingImageUrl,
+  getActiveDrawingImage,
   getDrawingNameSnapshotImageUrl,
   getIsDrawingNameSnapshotAreaSelected,
   getIsDrawingsSelectionPopupOpen,
   getIsSnapshotSelectionPanelOpen,
+  getSelectedDrawingImages,
 } from './auto-rename.selectors';
-import { SnapshotMode } from '../models/snapshot-mode.enum';
 
 describe('Auto Rename Selectors', () => {
   let storeState: AutoRenamePartialState;
@@ -43,10 +46,10 @@ describe('Auto Rename Selectors', () => {
 
   describe('getDrawingImageUrl', () => {
     it('should return the drawing image url', () => {
-      featureState.drawingImageUrl = 'url';
-      const result = getDrawingImageUrl(storeState);
+      featureState.activeDrawingImage = {} as DrawingImage;
+      const result = getActiveDrawingImage(storeState);
 
-      expect(result).toEqual('url');
+      expect(result).toEqual({} as DrawingImage);
     });
   });
 
@@ -83,6 +86,15 @@ describe('Auto Rename Selectors', () => {
       const result = getDrawingNameSnapshotImageUrl(storeState);
 
       expect(result).toEqual('url');
+    });
+  });
+
+  describe('getSelectedDrawingImages', () => {
+    it('should return the selected drawing images', () => {
+      featureState.selectedDrawingImages = [{} as DrawingImage];
+      const result = getSelectedDrawingImages(storeState);
+
+      expect(result).toEqual([{} as DrawingImage]);
     });
   });
 });

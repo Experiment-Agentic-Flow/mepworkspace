@@ -22,6 +22,10 @@
     "instructionalTextDescription": "Choisissez les dossiers ou dessins pour lesquels vous souhaitez exécuter la fonction Renommer automatiquement.",
     "instructionalTextNote": "*Remarque: tous les dessins sélectionnés doivent avoir le même emplacement pour les noms de dessin et les numéros de feuille.",
     "continue": "Continuer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "grid": {
+      "drawingName": "Nom du dessin",
+      "currentDrawing": "Dessin actuel"
+    }
   }
 }

@@ -1,18 +1,20 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+
 import * as AutoRenameActions from './auto-rename.actions';
-import { SnapshotMode } from '../models/snapshot-mode.enum';
 
 export const AUTO_RENAME_FEATURE_KEY = 'autoRename';
 
 export interface AutoRenameState {
   activeSnapshotMode: SnapshotMode;
-  drawingImageUrl: string;
+  activeDrawingImage: DrawingImage;
   drawingNameSnapshotCoordinates: PatternSearchArea;
   drawingNameSnapshotImageUrl: string;
   isDrawingsSelectionPopupOpen: boolean;
   isSnapshotSelectionPanelOpen: boolean;
+  selectedDrawingImages: DrawingImage[];
 }
 
 export interface AutoRenamePartialState {
@@ -21,11 +23,12 @@ export interface AutoRenamePartialState {
 
 export const initialAutoRenameState: AutoRenameState = {
   activeSnapshotMode: undefined,
-  drawingImageUrl: undefined,
+  activeDrawingImage: undefined,
   drawingNameSnapshotCoordinates: undefined,
   drawingNameSnapshotImageUrl: undefined,
   isDrawingsSelectionPopupOpen: false,
   isSnapshotSelectionPanelOpen: false,
+  selectedDrawingImages: [],
 };
 
 const reducer = createReducer(
@@ -33,7 +36,8 @@ const reducer = createReducer(
   on(AutoRenameActions.autoRenameStarted, (state, action) => ({
     ...state,
     isSnapshotSelectionPanelOpen: true,
-    drawingImageUrl: action.drawingImageUrl,
+    activeDrawingImage: action.activeDrawingImage,
+    selectedDrawingImages: [action.activeDrawingImage],
   })),
   on(AutoRenameActions.drawingNameSnapshotAreaSelected, (state) => ({
     ...state,
@@ -43,7 +47,7 @@ const reducer = createReducer(
     ...state,
     activeSnapshotMode: SnapshotMode.DrawingName,
     drawingNameSnapshotImageUrl: undefined,
-    drawingNameSnapshotCoordinates: undefined
+    drawingNameSnapshotCoordinates: undefined,
   })),
   on(AutoRenameActions.drawingNameSnapshotCropSuccess, (state, action) => ({
     ...state,
@@ -59,13 +63,17 @@ const reducer = createReducer(
     ...state,
     isDrawingsSelectionPopupOpen: false,
   })),
+  on(AutoRenameActions.drawingImagesSelected, (state, action) => ({
+    ...state,
+    selectedDrawingImages: action.selectedDrawingImages,
+  })),
   on(AutoRenameActions.snapshotSelectionCancelled, (state) => ({
     ...state,
     activeSnapshotMode: undefined,
   })),
   on(AutoRenameActions.snapshotSelectionPanelContinueClicked, (state) => ({
     ...state,
-    isDrawingsSelectionPopupOpen: true
+    isDrawingsSelectionPopupOpen: true,
   })),
   on(AutoRenameActions.snapshotSelectionPanelCancelClicked, () => ({
     ...initialAutoRenameState,

@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component } from '@angular/core';
+import { Observable } from 'rxjs';
+
 import {
   AutoRenameDrawingsContainerFacade,
 } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-auto-rename-drawings-container',

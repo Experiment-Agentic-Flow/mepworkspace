@@ -1,10 +1,11 @@
 import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+
 import * as AutoRenameActions from './auto-rename.actions';
 import { AutoRenameState, initialAutoRenameState, autoRenameReducer } from './auto-rename.reducer';
-import { SnapshotMode } from '../models/snapshot-mode.enum';
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 
 describe('AutoRename Reducer', () => {
   let state: AutoRenameState;
@@ -25,14 +26,28 @@ describe('AutoRename Reducer', () => {
 
   describe('autoRenameStarted', () => {
     it('should open the auto rename selection panel', () => {
-      const result = autoRenameReducer(state, AutoRenameActions.autoRenameStarted({ drawingImageUrl: 'url' }));
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
+      );
 
       expect(result.isSnapshotSelectionPanelOpen).toBeTruthy();
     });
-    it('should set drawing image url when auto rename started', () => {
-      const result = autoRenameReducer(state, AutoRenameActions.autoRenameStarted({ drawingImageUrl: 'url' }));
+    it('should set active drawing image when auto rename started', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
+      );
 
-      expect(result.drawingImageUrl).toEqual('url');
+      expect(result.activeDrawingImage).toEqual({} as DrawingImage);
+    });
+    it('should select active drawing image as defult', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
+      );
+
+      expect(result.selectedDrawingImages).toEqual([{} as DrawingImage]);
     });
   });
 
@@ -110,14 +125,25 @@ describe('AutoRename Reducer', () => {
     });
   });
 
-  describe('drawingsSelectionPanelCancelled', () => {
-    it('should close drawings selection panel when drawings selection panel cancelled', () => {
+  describe('drawingsSelectionCancelClicked', () => {
+    it('should close drawings selection panel when drawings selection cancel clicked', () => {
       const result = autoRenameReducer(
         { ...state, isDrawingsSelectionPopupOpen: true },
         AutoRenameActions.drawingsSelectionCancelClicked()
       );
 
       expect(result.isDrawingsSelectionPopupOpen).toBeFalsy();
+    });
+  });
+
+  describe('drawingImagesSelected', () => {
+    it('should set selected drawing images', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.drawingImagesSelected({ selectedDrawingImages: [{} as DrawingImage] })
+      );
+
+      expect(result.selectedDrawingImages).toEqual([{} as DrawingImage]);
     });
   });
 
@@ -145,12 +171,13 @@ describe('AutoRename Reducer', () => {
       const result = autoRenameReducer(
         {
           ...state,
+          activeSnapshotMode: SnapshotMode.DrawingName,
+          activeDrawingImage: {} as DrawingImage,
           isDrawingsSelectionPopupOpen: true,
           isSnapshotSelectionPanelOpen: true,
-          activeSnapshotMode: SnapshotMode.DrawingName,
-          drawingImageUrl: 'url',
           drawingNameSnapshotCoordinates: {} as PatternSearchArea,
           drawingNameSnapshotImageUrl: 'url',
+          selectedDrawingImages: [{} as DrawingImage],
         },
         AutoRenameActions.snapshotSelectionPanelCancelClicked()
       );

@@ -5512,7 +5512,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should start auto rename process when auto rename option is selected', () => {
       component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
 
-      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith(component.activeDrawing.pngPath);
+      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith({
+        id: component.activeDrawing.id,
+        name: component.activeDrawing.name,
+        imageUrl: component.activeDrawing.pngPath,
+      });
     });
 
     it('should toggle the rename drawing form on panel cancelled', () => {
