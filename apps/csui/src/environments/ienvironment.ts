@@ -12,6 +12,7 @@ export interface IEnvironment {
   readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly connectURI: string;
+  readonly connectLicensesURI: string;
   readonly extendedProjectsURI: string;
   readonly consumerKey: string;
   readonly hvacShopDataURI: string;
@@ -47,6 +48,7 @@ export class IEnvironmentTest implements IEnvironment {
   authorizationURI = null;
   clientIdQ = null;
   connectURI = null;
+  connectLicensesURI = null;
   extendedProjectsURI = null;
   consumerKey = null;
   hvacShopDataURI = null;
