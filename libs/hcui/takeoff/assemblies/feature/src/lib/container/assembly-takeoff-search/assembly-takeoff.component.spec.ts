@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -114,9 +114,11 @@ describe('AssemblyTakeoffComponent', () => {
           events: {
             searchItemsAdded$: of({
               providerKey: Catalog.Topaz,
-              data: [{
-                id: 'item-id',
-              }],
+              data: [
+                {
+                  id: 'item-id',
+                },
+              ],
             }),
           },
         },

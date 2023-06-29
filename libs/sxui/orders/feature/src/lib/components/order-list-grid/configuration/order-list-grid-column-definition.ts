@@ -93,6 +93,7 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOrderAmount`),
       dataField: 'totalCost',
+      alignment: 'right',
       name: 'totalOrderAmount',
       format: 'currency'
     });
@@ -103,6 +104,7 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOfItems`),
       dataField: 'totalQuantity',
+      alignment: 'right',
       name: 'totalOfItems'
     });
   }

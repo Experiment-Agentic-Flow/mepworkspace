@@ -4,7 +4,7 @@ import {
   PagedSearchResults,
   ResultFilterCategory,
   SearchFilterCategory,
-} from '@hcworkspace/shared/content-search/data-access';
+} from '@hcworkspace/shared/content/unified-search/data-access';
 
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { Guid } from 'guid-typescript';

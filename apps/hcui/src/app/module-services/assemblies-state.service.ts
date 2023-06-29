@@ -17,6 +17,7 @@ export class AssembliesStateService extends StateService {
   applicationSettings$: Observable<ApplicationSettings>;
   access3DViewer$: Observable<boolean>;
   accessCraftTableEnabled$: Observable<boolean>;
+  isAssembliesTakeoffEnabled$: Observable<boolean>;
   constructor(
     private contentProviderFactory: AssembliesContentProviderFactory,
     private customerFacade: CustomerFacade,
@@ -37,6 +38,20 @@ export class AssembliesStateService extends StateService {
         return (
           featureFlagData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
+          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+            environment.workbenchRegionsIndustriesConfig.regionsIndustries,
+            applicationSettings.region,
+            applicationSettings.selectedIndustries
+          )
+        );
+      })
+    );
+
+    this.isAssembliesTakeoffEnabled$ = this.licenseFacade.featureFlagData$.pipe(
+      withLatestFrom(this.applicationSettingsFacade.applicationSettings$),
+      map(([featureFlagData, applicationSettings]) => {
+        return (
+          featureFlagData.TruEst_CraftTableAssemblyTakeoff &&
           this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             applicationSettings.region,

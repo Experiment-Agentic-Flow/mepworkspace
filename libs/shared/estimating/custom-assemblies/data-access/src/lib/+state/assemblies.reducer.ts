@@ -153,7 +153,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.getRootFoldersSuccess, (state, action) => {
     return {
       ...state,
-      isRootFoldersLoaded: true,
+      isRootFoldersLoaded: action.folders.length > 0,
       folders: action.folders,
     };
   }),
