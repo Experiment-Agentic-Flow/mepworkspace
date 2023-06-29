@@ -92,8 +92,9 @@ import {
   StateService as UtilsCommonStateServiceInterface,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
-import { ProjectsConfig, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProfilesConfig, ProjectsConfig, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsService, SharedProjectsDesktopUiProjectsDataAccessModule } from '@hcworkspace/spdui/projects/data-access';
 import { ManageProjectService as ManageProjectServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
@@ -130,6 +131,10 @@ import { ProjectsService as ProjectsServiceInterface } from '@hcworkspace/shared
     {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
+    },
+    {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
     },
     { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
