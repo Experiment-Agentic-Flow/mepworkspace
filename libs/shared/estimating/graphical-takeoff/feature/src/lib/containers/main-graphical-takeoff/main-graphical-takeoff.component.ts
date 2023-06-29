@@ -976,7 +976,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.showManualRenameDrawing = true;
         break;
       case RenameMenuOptions.AutoRename:
-        this.autoRenameFacade.autoRenameStarted(this.activeDrawing.pngPath);
+        this.autoRenameFacade.autoRenameStarted({
+          id: this.activeDrawing.id,
+          name: this.activeDrawing.name,
+          imageUrl: this.activeDrawing.pngPath,
+        });
         this.showAutoRenameDrawingPanel = true;
         break;
       default:
@@ -1508,10 +1512,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private prepareAutoRenameSnapshotSelectionCancel(): void {
-    this.autoRenameFacade.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(()=>{
+    this.autoRenameFacade.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.cancelAutoRenameSelectSnapshot();
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
-    })
+    });
   }
 
   private prepareAutoRenameSnapshotSelection(): void {

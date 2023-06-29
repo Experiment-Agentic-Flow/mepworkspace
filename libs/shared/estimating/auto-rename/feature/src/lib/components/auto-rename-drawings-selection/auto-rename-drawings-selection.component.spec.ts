@@ -1,23 +1,39 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
 import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+
 import { AutoRenameDrawingsSelectionComponent } from './auto-rename-drawings-selection.component';
+import { DrawingsSelectionGridComponent } from '../drawings-selection-grid/drawings-selection-grid.component';
+import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('AutoRenameDrawingsSelectionComponent', () => {
   beforeEach(waitForAsync(() => {
-    const autoRenameDrawingsSelectionFacadeStub = MockService(AutoRenameDrawingsSelectionFacade);
+    const autoRenameDrawingsSelectionFacadeStub = MockService(AutoRenameDrawingsSelectionFacade, {
+      activeDrawingImage$: EMPTY,
+      selectedDrawingImages$: of([]),
+    });
+
+    const stateServiceStub = MockService(StateService, {
+      drawingImages$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [AutoRenameDrawingsSelectionComponent],
+      declarations: [AutoRenameDrawingsSelectionComponent, MockComponent(DrawingsSelectionGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: AutoRenameDrawingsSelectionFacade,
           useFactory: () => autoRenameDrawingsSelectionFacadeStub,
+        },
+        {
+          provide: StateService,
+          useFactory: () => stateServiceStub,
         },
       ],
     })
@@ -42,16 +58,158 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit selectionCancelled when the cancel button is pressed', () => {
-    const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
-    spyOn(autoRenameDrawingsSelectionFacade, 'cancelClicked');
-    const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
-    fixture.detectChanges();
+  describe('Drawings selection grid', () => {
+    it('should show drawings on grid for auto rename', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      autoRenameDrawingsSelectionFacade.activeDrawingImage$ = new BehaviorSubject({
+        id: 'id-1',
+        name: 'name-1',
+        imageUrl: 'image-url-1',
+      }).asObservable();
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingImages$ = new BehaviorSubject([
+        {
+          id: 'id-1',
+          name: 'name-1',
+          imageUrl: 'image-url-1',
+        },
+        {
+          id: 'id-2',
+          name: 'name-2',
+          imageUrl: 'image-url-2',
+        },
+      ]).asObservable();
 
-    const cancelButton = fixture.debugElement.query(By.css('.theme-button-secondary'))
-      .nativeElement as HTMLButtonElement;
-    cancelButton.click();
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
 
-    expect(autoRenameDrawingsSelectionFacade.cancelClicked).toHaveBeenCalled();
+      const drawingsSelectionGridComponent = fixture.debugElement
+        .query(By.directive(DrawingsSelectionGridComponent))
+        .injector.get(DrawingsSelectionGridComponent);
+      expect(drawingsSelectionGridComponent.drawingImages).toEqual([
+        {
+          id: 'id-1',
+          name: 'name-1',
+          imageUrl: 'image-url-1',
+          isActive: true,
+        },
+        {
+          id: 'id-2',
+          name: 'name-2',
+          imageUrl: 'image-url-2',
+          isActive: false,
+        },
+      ]);
+    });
+
+    it('should show selected drawings on grid for auto rename', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([
+        {
+          id: 'id-1',
+          name: 'name-1',
+          imageUrl: 'image-url-1',
+        },
+        {
+          id: 'id-2',
+          name: 'name-2',
+          imageUrl: 'image-url-2',
+        },
+      ]);
+
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
+
+      const drawingsSelectionGridComponent = fixture.debugElement
+        .query(By.directive(DrawingsSelectionGridComponent))
+        .injector.get(DrawingsSelectionGridComponent);
+      expect(drawingsSelectionGridComponent.selectedDrawingImages).toEqual([
+        {
+          id: 'id-1',
+          name: 'name-1',
+          imageUrl: 'image-url-1',
+        },
+        {
+          id: 'id-2',
+          name: 'name-2',
+          imageUrl: 'image-url-2',
+        },
+      ]);
+    });
+
+    it('should emit an event when drawings are selected for auto rename', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      spyOn(autoRenameDrawingsSelectionFacade, 'drawingImagesSelected');
+
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
+      const drawingsSelectionGridComponent = fixture.debugElement
+        .query(By.directive(DrawingsSelectionGridComponent))
+        .injector.get(DrawingsSelectionGridComponent);
+      drawingsSelectionGridComponent.drawingImagesSelected.emit([
+        {
+          id: 'id-1',
+          name: 'name-1',
+          imageUrl: 'image-url-1',
+        },
+        {
+          id: 'id-2',
+          name: 'name-2',
+          imageUrl: 'image-url-2',
+        },
+      ]);
+
+      expect(autoRenameDrawingsSelectionFacade.drawingImagesSelected).toHaveBeenCalledWith([
+        {
+          id: 'id-1',
+          name: 'name-1',
+          imageUrl: 'image-url-1',
+        },
+        {
+          id: 'id-2',
+          name: 'name-2',
+          imageUrl: 'image-url-2',
+        },
+      ]);
+    });
+  });
+
+  describe('Continue Button', () => {
+    it('should enable the continue button when drawings are selected', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([{} as DrawingImage]);
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      expect(continueButton.disabled).toBeFalsy();
+    });
+
+    it('should disable the continue button when drawings are not selected', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([]);
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      expect(continueButton.disabled).toBeTruthy();
+    });
+  });
+
+  describe('Cancel Button', () => {
+    it('should emit selectionCancelled when the cancel button is pressed', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      spyOn(autoRenameDrawingsSelectionFacade, 'cancelClicked');
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
+
+      const cancelButton = fixture.debugElement.query(By.css('.theme-button-secondary'))
+        .nativeElement as HTMLButtonElement;
+      cancelButton.click();
+
+      expect(autoRenameDrawingsSelectionFacade.cancelClicked).toHaveBeenCalled();
+    });
   });
 });
