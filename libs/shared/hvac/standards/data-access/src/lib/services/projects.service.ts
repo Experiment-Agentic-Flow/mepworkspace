@@ -15,7 +15,7 @@ export class ProjectsService {
   }
 
   getCurrentUserRoleForAllProjects() {
-    // This API call is required at the moment because the ExtendedProjectsService 
+    // This API call is required at the moment because the ExtendedProjectsService
     // doesn't have an efficient way of returning the user roles for all the projects
     return this.httpClient.get<any[]>(`${this.projectConfig.connectURI}/projects/me`);
   }
@@ -52,5 +52,9 @@ export class ProjectsService {
     return this.httpClient.delete<any>(
       `${this.projectConfig.extendedProjectsURI}/project/${projectId}/users/${userId}`
     );
+  }
+
+  getUsersConnectLicenses() {
+    return this.httpClient.get<any>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
   }
 }

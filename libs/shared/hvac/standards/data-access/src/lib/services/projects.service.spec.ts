@@ -222,4 +222,33 @@ describe('ProjectsService', () => {
       expect(request.request.url).toEqual(expectedURI);
     });
   });
+
+  describe('getUsersConnectLicenses', () => {
+    it('should return the licenses associated with the currrent user', () => {
+      const licenses = [
+        { id: '564798', accounts: [{ accountId: 'ACC_248' }] },
+        { id: '123456', accounts: [{ accountId: 'ACC_WRONG' }] },
+        { id: '65121', accounts: [{ accountId: 'ACC_789' }] },
+      ];
+
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+      config.connectLicensesURI = 'http://licenses.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+
+      const results = [];
+      subject.getUsersConnectLicenses().subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://licenses.service/users/licenses');
+      request.flush(licenses);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(licenses);
+
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual('http://licenses.service/users/licenses');
+    });
+  });
 });
