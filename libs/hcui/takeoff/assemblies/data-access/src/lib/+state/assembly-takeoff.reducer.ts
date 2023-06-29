@@ -164,7 +164,7 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyTakeoffAction.addAssemblyComponentItem, (state, action) => {
     const items = cloneDeep(state.assemblyItems);
-    const assemblyItem = cloneDeep(action.updates.assemblyItem);
+    const assemblyItem = cloneDeep(action.assemblyItem);
 
     // Since library items, custom items and favorite items vary from AssemblyContentItem,
     // each in their own ways, here we make them adhere to standards so they can be added to the estimate later.
@@ -216,7 +216,7 @@ export const assemblyTakeoffReducer = createReducer(
     return {
       ...state,
       assemblyItems: items,
-      assemblyType: action.updates.assemblyType,
+      assemblyType: recalculateAssemblyType(items)
     };
   }),
   on(AssemblyTakeoffAction.assemblyItemDeleted, (state, action) => {

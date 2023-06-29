@@ -109,9 +109,9 @@ describe('AssemblyTakeoffFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AssemblyTakeoffFacade);
-      subject.addAssemblyComponentItem(<any>{itemId:'abc'}, AssemblyType.Count);
+      subject.addAssemblyComponentItem(<any>{itemId:'abc'});
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.addAssemblyComponentItem({ updates: {assemblyItem: <any>{itemId:'abc'}, assemblyType: AssemblyType.Count}}));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.addAssemblyComponentItem({ assemblyItem: <any>{itemId:'abc'} }));
     });
   });
 });

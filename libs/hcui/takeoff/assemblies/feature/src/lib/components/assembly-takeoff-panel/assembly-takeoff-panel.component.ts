@@ -1,9 +1,9 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
 import { takeUntil } from 'rxjs/operators';
 
@@ -13,8 +13,6 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
 })
 export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject<void>();
-
   isDestroyed$ = new Subject<void>();
   currency$: Observable<string>;
 
@@ -33,15 +31,15 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.currency$ = this.stateService.currency$;
-    this.assemblyTakeoffFacade.assemblyType$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyType) => {
+    this.assemblyTakeoffFacade.assemblyType$.pipe(takeUntil(this.isDestroyed$)).subscribe((assemblyType) => {
       this.assemblyType = assemblyType;
     });
 
-    this.assemblyTakeoffFacade.assemblyCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
+    this.assemblyTakeoffFacade.assemblyCount$.pipe(takeUntil(this.isDestroyed$)).subscribe((count) => {
       this.count = count;
     });
 
-    this.assemblyTakeoffFacade.assemblyLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
+    this.assemblyTakeoffFacade.assemblyLength$.pipe(takeUntil(this.isDestroyed$)).subscribe((length) => {
       this.length = length;
     });
   }
@@ -58,20 +56,7 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   onAssemblyItemAdded(assemblyItem: EstimateLineItem) {
     this.isAssemblyItemSearchVisible = false;
     const newAssemblyItem = cloneDeep(assemblyItem);
-
-    //update assemblyType
-    let assemblyType: AssemblyType = this.assemblyType;
-    //when measureType of newAssemblyItem is different from the parent assembly assemblyType, the assemblyType has to be changed to LengthAndCount
-    if (((newAssemblyItem.measureType === ItemMeasureType.Count || newAssemblyItem.measureType as string === "Count") && this.assemblyType !== AssemblyType.Count) ||
-        ((newAssemblyItem.measureType === ItemMeasureType.Length || newAssemblyItem.measureType as string === "Length") && this.assemblyType !== AssemblyType.Length)) {
-      //when measureType is different and parent assemblyType is not LengthAndCount, set assemblyType to LengthAndCount and do the required changes after assemblyType changes
-      if (this.assemblyType !== AssemblyType.LengthAndCount) {
-        assemblyType = AssemblyType.LengthAndCount;
-        this.assemblyTakeoffFacade.typeChanged(assemblyType);
-      }
-    }
-    
-    this.assemblyTakeoffFacade.addAssemblyComponentItem(newAssemblyItem, assemblyType);
+    this.assemblyTakeoffFacade.addAssemblyComponentItem(newAssemblyItem);
   }
 
   onAssemblyItemSearchClosed() {
@@ -80,6 +65,5 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.isDestroyed$.next();
-    this.unsubscribe$.next();
   }
 }
