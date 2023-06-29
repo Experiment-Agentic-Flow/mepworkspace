@@ -20,6 +20,11 @@
                 [inputCableEuroClassification]="cable.euroClassification"
                 [cableEuroClassificationOptions]="cableEuroClassificationOptions">
             </mep-cable-euro-class>
+            <mep-cable-length
+                    [cableLength]="cable.cableLength"
+                    [cableLengthOptions]="cableLengthOptions"
+                    (isValid)="isValidPhase=$event">
+            </mep-cable-length>
         </section>
         <br><br><br>
         <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>

@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
 
-interface OverrideDesignAllowanceType {
-  name: string;
-  value: string;
-}
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { CableEntity, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { SelectionOptions, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+
 
 @Component({
   selector: 'mep-cable-length',
@@ -13,15 +13,33 @@ interface OverrideDesignAllowanceType {
 export class CableLengthComponent implements OnInit {
 
   public overriding: boolean = true;
+
   public OverrideDesignAllowanceTypes: OverrideDesignAllowanceType[] = [
-    { name: "Percentage", value: "not ngrx - %" },
-    { name: "Metres", value: "not ngrx - m" }
+    { name: "%", value: "not ngrx - %" },
+    { name: "m", value: "not ngrx - m" }
   ];
 
+  @Input() cableLength: CableLength | undefined;
 
-  title = 'CableLength';
+  @Input() cableLengthOptions: CableLengthOptions | undefined;
 
-  constructor() {}
+  @Output() isValid = new EventEmitter();
 
-  ngOnInit(): void {}
+  isValidCableLength : boolean;
+
+  constructor(private readonly store: Store<CableEntity>) {
+    this.isValidCableLength = true;
+  }
+
+  ngOnInit(): void {
+    this.isValidCableLength = this.isPhasePresentInPhaseOptions();
+
+    // Update the isValid output
+    this.isValid.emit(this.isValidCableLength);
+  }
+}
+
+interface OverrideDesignAllowanceType {
+  name: string;
+  value: string;
 }

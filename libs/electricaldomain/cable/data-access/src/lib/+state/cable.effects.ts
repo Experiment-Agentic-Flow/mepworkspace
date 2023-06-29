@@ -6,7 +6,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
-import { CableEntity, CableEuroClassificationOptions } from './cable.models';
+import { CableEntity, CableEuroClassificationOptions, CableLengthOptions } from './cable.models';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -21,7 +21,34 @@ this.actions$.pipe(
     action => {
       return this.cableService$.getCableOptions(action.projectId, action.cableId).pipe(
         map(
-          (response: CableEntity) => CableActions.getCableOptionsSuccess({cable: response})
+          (response: CableEntity) => {
+            let response2 = {...response};
+            response2.options.length = {
+               length: {
+                available: true, notAvailableReason: "",
+                minValue: 0, minValueInclusive: false,
+                maxValue: 99, maxValueInclusive: true,
+                decimalPlaces: 3
+                },
+                overrideDesignAllowance: { 
+                  available: true, notAvailableReason: "",
+                  minValue: 0, minValueInclusive: false,
+                  maxValue: 99, maxValueInclusive: true,
+                  decimalPlaces: 3
+                  },
+                  shouldOverrideDesignAllowance: {
+                    available: true, notAvailableReason: ""
+                  },
+                  overrideDesignAllowanceType: {
+                    available: true, notAvailableReason: "",
+                    availableOptions: { 
+                      []
+                    }
+                  }
+              };
+
+            return CableActions.getCableOptionsSuccess({ cable: response2 });
+          }
         ),
         catchError((error) => of(CableActions.getCableOptionsFailure({error})))
       )

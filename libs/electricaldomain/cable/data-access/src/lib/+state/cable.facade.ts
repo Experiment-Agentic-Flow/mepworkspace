@@ -15,4 +15,5 @@ export class CableFacade {
   isLoaded$ = this.store.pipe(select(CableSelectors.isLoaded));
   fetchedCable$ = this.store.pipe(select(CableSelectors.fetchedCable));
   fetchedEuroClassificationOptions$ = this.store.pipe(select(CableSelectors.fetchedEuroClassificationOptions));
+  fetchedLengthOptions$ = this.store.pipe(select(CableSelectors.fetchedLengthOptions));
 }
