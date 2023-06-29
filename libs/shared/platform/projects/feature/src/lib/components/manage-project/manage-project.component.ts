@@ -132,8 +132,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       } else {
         this.changeTab(this.projectForm.valid, civicAddressForm.valid);
       }
-
-      this.showSpinner = false;
     } else {
       //the below code from this if block is used on the MEPEstimation project to create only project
       if (this.projectForm.invalid) {
@@ -153,15 +151,27 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       let civicAddressForm = this.civicAddressComponent.civicAddressForm;
 
       if(civicAddressForm.valid && this.projectForm.valid) {
-        const updatedAddress = this.getAddressFromForm(civicAddressForm);
+        const addressRequest = this.getAddressFromForm(civicAddressForm);
 
-        this.projectsFacade.updateAddress(this.addressUuid, updatedAddress);
-        this.updatePorject();
+        if(this.addressUuid) {
+          this.projectsFacade.updateAddress(this.addressUuid, addressRequest);
+          this.updatePorject(this.addressUuid);
+        } else {
+          this.projectsFacade.createAddress(addressRequest);
+
+          this.projectsFacade.isCreatedAddressSuccess$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((response) => {
+            this.addressUuid = response.uuid;
+            this.updatePorject(this.addressUuid);
+          });
+
+          this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
+            this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
+            this.closePopUp();
+          });
+        }
       } else {
         this.changeTab(this.projectForm.valid, civicAddressForm.valid);
       }
-
-      this.showSpinner = false;
     } else {
       //the below code from this if block is used on the MEPEstimation project to update only project
       this.updatePorject();
@@ -264,17 +274,23 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       };
       this.projectsFacade.createProject(config);
     });
+
+    this.handleProjectStatusChange();
   }
 
-  private updatePorject() {
+  private updatePorject(addressUuid: string = null) {
     const config: SaveProjectConfig = {
-      project: this.manageProjectService.getProjectFromForm(null, this.projectForm, this.addressUuid),
+      project: this.manageProjectService.getProjectFromForm(null, this.projectForm, addressUuid),
       usersToAdd: this.getUsersToAdd(false),
       usersToRemove: this.getUsersToRemove(),
       currentUserRole: this.selectedProject.currentUserRole,
     };
     this.projectsFacade.editProject(config);
 
+    this.handleProjectStatusChange();
+  }
+
+  private handleProjectStatusChange() {
     this.projectsFacade.projectStatus$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
       if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess) {
         this.isFormSubmitted = false;
