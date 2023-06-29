@@ -303,10 +303,26 @@ describe('ManageDialogHandler', () => {
 
   describe('createStandard', () => {
     it('should call createStandard on the facade with the standardId and a CreateStandardRequest', () => {
+      hvacFacade.selectedProjectId$ = of(null);
       const standardId = 'standardId';
       const standardName = 'standardName';
       const pressureClasses = [{ name: 'pressureClass', pressureClassId: 'pressureClassId' }];
       const request = { name: standardName }; // The pressure classes are not available when a standard is created
+
+      manageDialogHandler.standardsDataSource = [{ standardId, name: standardName, pressureClasses: pressureClasses }];
+
+      manageDialogHandler.createStandard(standardName);
+
+      expect(hvacFacade.createStandard).toHaveBeenCalledWith(request);
+    });
+
+    it('should call createStandard on the facade with the standardId and a CreateStandardRequest containing the projectId if it is available', () => {
+      const projectId = 'projectId';
+      const standardId = 'standardId';
+      const standardName = 'standardName';
+      const pressureClasses = [{ name: 'pressureClass', pressureClassId: 'pressureClassId' }];
+      const request = { name: standardName, projectId }; // The pressure classes are not available when a standard is created
+      hvacFacade.selectedProjectId$ = of(projectId);
 
       manageDialogHandler.standardsDataSource = [{ standardId, name: standardName, pressureClasses: pressureClasses }];
 

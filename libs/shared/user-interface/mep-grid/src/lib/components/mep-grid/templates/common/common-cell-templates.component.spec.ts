@@ -636,4 +636,26 @@ describe('CommonCellTemplatesComponent', () => {
       expect(cellTemplate.attributes.getNamedItem('data-test-group-value').value).toEqual('Item Description');
     }));
   });
+
+  describe('imageCell', () => {
+    it('should have cell value as image src for image cell template', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = [
+        {
+          thumbnailPath: 'thumbnailImage.png',
+        },
+      ];
+      component.columns = [
+        {
+          dataField: 'thumbnailPath',
+          cellTemplate: 'imageCell',
+        },
+      ];
+      fixture.detectChanges();
+      tick(100);
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('img');
+      expect(cellTemplate.src).toContain('thumbnailImage.png');
+    }));
+  });
 });
