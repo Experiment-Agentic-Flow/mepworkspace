@@ -88,6 +88,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         const createEstimatePartIndex = pathParts.length-1;
         const projectIdIndex = 0;
         const projectId = pathParts[projectIdIndex];
+    
         console.log('Browser projectId=' + projectId);
 
         this.autoCreateEstimateMode = pathParts[createEstimatePartIndex] === this.createEstimateUrlFragmentPath;
@@ -107,7 +108,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         estimateNumber: params['number'],
         estimateName: params['name']
       }; 
-      console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName}`);
+      if (this.autoCreateEstimateMode) {
+        console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName} }` );
+      }
     });   
   }
 
