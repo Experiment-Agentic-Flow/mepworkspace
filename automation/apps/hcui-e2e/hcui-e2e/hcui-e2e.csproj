@@ -54,9 +54,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.canvas\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.company\MEP.automation.company.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.project\MEP.automation.project.csproj" />
+    <ProjectReference Include="..\..\liveCount-e2e\liveCount-e2e\liveCount-e2e.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -76,6 +79,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\EditAuditTrail.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\GraphicalTakeOff\ContentSearch.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\ItemLibrary.json">
