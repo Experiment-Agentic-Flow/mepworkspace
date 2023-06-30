@@ -13,6 +13,9 @@ describe('MenuHomeConfig', () => {
     myOrders() {
       return <any>{ id: 'menuMyOrders' };
     },
+    search() {
+      return <any>{ id: "menuSearch" };
+    },
     myDistributors() {
       return <any>{ id: 'menuMyDistributors' };
     },
@@ -89,7 +92,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
+    expect(emissions[0].menuTop.length).toEqual(7);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
   });
 
@@ -101,7 +104,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
+    expect(emissions[0].menuTop.length).toEqual(7);
     expect(emissions[0].menuTop[1].id).toEqual('menuMyOrders');
   });
 
@@ -125,8 +128,8 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
-    expect(emissions[0].menuTop[2].id).toEqual('menuContractorManagement');
+    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop[3].id).toEqual('menuContractorManagement');
   });
 
   it('should allow to push in array ', () => {
@@ -155,8 +158,8 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
-    expect(emissions[0].menuTop[3].id).toEqual('menujobAnalysis');
+    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop[4].id).toEqual('menujobAnalysis');
   });
 
   it('should get the home menu with quotes and orders', () => {
@@ -167,8 +170,8 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
-    expect(emissions[0].menuTop[4].id).toEqual('menuQuotesAndOrders');
+    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop[5].id).toEqual('menuQuotesAndOrders');
   });
 
   it('should get the home menu with price file processing', () => {
@@ -179,8 +182,8 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
-    expect(emissions[0].menuTop[5].id).toEqual('menuPriceFileProcessing');
+    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop[6].id).toEqual('menuPriceFileProcessing');
   });
 
   it('should allow to push in array ', () => {
