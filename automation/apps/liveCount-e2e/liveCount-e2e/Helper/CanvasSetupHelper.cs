@@ -105,7 +105,7 @@ namespace liveCount_e2e.Helper
       _jobsPage.ClickFirstJobDisplayed();
       _jobsPage.DoubleClickFirstJobDisplayed();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawingName);
+      _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
       SetScale(scale, "drawingsPage");
       LaunchCanvasSetActualSize();
     }

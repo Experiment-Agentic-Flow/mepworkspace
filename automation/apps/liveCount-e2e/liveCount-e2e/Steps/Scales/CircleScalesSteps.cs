@@ -25,40 +25,42 @@ namespace liveCount_e2e.Steps.Scales
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
-
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+    private static CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy450CanvasCoordinates = coordinates[15];
     private CanvasCoordinates xy700CanvasCoordinates = coordinates[16];
     private CanvasCoordinates xy900CanvasCoordinates = coordinates[17];
     private DrawingScale _imperialScales = scales[0];
     private DrawingScale _metricScales = scales[1];
+    private int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
     #endregion
 
     #region Private Variables
-    private AssertHelper _assertHelper;
+    private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasScaleHelper _canvasScaleHelper;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private static ScaleChangeCircleData _imperialScaleChange;
-    private static ScaleChangeCircleData _imperialScaleCalibrated;
-    private static ScaleChangeCircleData _metricScaleChange;
-    private static ScaleChangeCircleData _metricScaleCalibrated;
-    private static List<ScaleChangeCircleData> _circleScaleChangeDataAll;
+    private static CircleAreaPerimeter _imperialAreaPerimeter;
+    private static CircleAreaPerimeter _imperialCalibratedAreaPerimeter;
+    private static CircleAreaPerimeter _metricAreaPerimeter;
+    private static CircleAreaPerimeter _metricCalibratedAreaPerimeter;
+    private static List<CircleAreaPerimeter> _circleScaleChangeDataAll;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private WaitHelper _waitHelper;
+    private static CircleAreaPerimeter _globalExpectedAreaPerimeter;
+    private static CircleAreaPerimeter _globalCalibratedExpectedAreaPerimeter;
 
     #endregion
 
     #region Constructor
     public CircleScalesSteps
       (
-      AssertHelper assertHelper,
+      LC_AssertHelper assertHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasScaleHelper canvasScaleHelper,
       CanvasSetupHelper canvasSetupHelper,
@@ -66,20 +68,21 @@ namespace liveCount_e2e.Steps.Scales
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       ScenarioContext scenarioContext,
-      WaitHelper waitHelper)
+      WaitHelper waitHelper
+      )
     {
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasScaleHelper = canvasScaleHelper;
-      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<ScaleChangeCircleData>>(File.ReadAllText(@"TestData/Circle/ScaleChangeCircleData.json"));
+      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleAreaPerimeter>>(File.ReadAllText(@"TestData/Circle/CircleAreaPerimeter.json"));
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _imperialScaleChange = _circleScaleChangeDataAll[0];
-      _imperialScaleCalibrated = _circleScaleChangeDataAll[1];
+      _imperialAreaPerimeter = _circleScaleChangeDataAll[0];
+      _imperialCalibratedAreaPerimeter = _circleScaleChangeDataAll[1];
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _metricScaleChange = _circleScaleChangeDataAll[2];
-      _metricScaleCalibrated = _circleScaleChangeDataAll[3];
+      _metricAreaPerimeter = _circleScaleChangeDataAll[2];
+      _metricCalibratedAreaPerimeter = _circleScaleChangeDataAll[3];
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _waitHelper = waitHelper;
@@ -90,9 +93,8 @@ namespace liveCount_e2e.Steps.Scales
     [When(@"the estimator updates annotation scale on canvas")]
     public void WhenTheEstimatorUpdatesAnnotationScaleOnCanvas()
     {
-      int[] xyCoords = { 85, 88 };
+      var updatedScale = CreateJobDrawCircle();
 
-      var updatedScale = CreateJobDrawCircleDefaultLayer();
       _canvasSetupHelper.SetScale(updatedScale, "canvas");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
@@ -100,25 +102,21 @@ namespace liveCount_e2e.Steps.Scales
     [When(@"the estimator updates annotation scale on drawings page")]
     public void WhenTheEstimatorUpdatesAnnotationScaleOnDrawingsPage()
     {
-      int[] xyCoords1 = { 85, 88 };
-
-      var updatedScale = CreateJobDrawCircleDefaultLayer();
+      var updatedScale = CreateJobDrawCircle();
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsHelper.ClickScaleDropdownUpdateScale(0, updatedScale);
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [When(@"the estimator updates annotation scale via calibration")]
     public void WhenTheEstimatorUpdatesAnnotationScaleViaCalibration()
     {
-      int[] xyCoords = { 85, 88 };
       int[] xyCoords1 = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
-
-      var updatedScale = CreateJobDrawCircleDefaultLayer();
-
+ 
+      _ = CreateJobDrawCircle();
       _canvasScaleHelper.CalibrateDrawingScale(xyCoords1, "100");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
@@ -126,28 +124,16 @@ namespace liveCount_e2e.Steps.Scales
     [Then(@"the estimator validates the circle quantities updated by scale change")]
     public void ThenTheEstimatorValidatesTheCircleQuantitiesUpdatedByScaleChange()
     {
-      var scaleChangeCircleData = _imperialScaleChange;
-
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
-      {
-        scaleChangeCircleData = _metricScaleChange;
-      }
-      _assertHelper.CircleAssertHelper(scaleChangeCircleData);
+      _assertHelper.CircleAssertHelper(_globalExpectedAreaPerimeter);
     }
 
     [Then(@"the estimator validates the circle quantities updated by calibration")]
     public void ThenTheEstimatorValidatesTheCircleQuantitiesUpdatedByCalibration()
     {
-      var scaleChangeCircleData = _imperialScaleCalibrated;
-
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
-      {
-        scaleChangeCircleData = _metricScaleCalibrated;
-      }
-      _assertHelper.CircleAssertHelper(scaleChangeCircleData);
+      _assertHelper.CircleAssertHelper(_globalCalibratedExpectedAreaPerimeter);
     }
 
-    private string CreateJobDrawCircleDefaultLayer()
+    private string CreateJobDrawCircle()
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
@@ -155,10 +141,14 @@ namespace liveCount_e2e.Steps.Scales
       };
 
       var updatedScale = _imperialScales.threeSixteenthToOne;
+      _globalExpectedAreaPerimeter = _imperialAreaPerimeter;
+      _globalCalibratedExpectedAreaPerimeter = _imperialCalibratedAreaPerimeter;
 
       if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
         updatedScale = _metricScales.oneTo1000;
+        _globalExpectedAreaPerimeter = _metricAreaPerimeter;
+        _globalCalibratedExpectedAreaPerimeter = _metricCalibratedAreaPerimeter;
       }
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
