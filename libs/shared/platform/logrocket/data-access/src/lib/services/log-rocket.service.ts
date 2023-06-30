@@ -9,6 +9,7 @@ import { LogRocketDataAccessConfig } from '../config/log-rocket-data-access.conf
 })
 export class LogRocketService {
   public logRocketKey: string;
+  public logRocketInitOptions = { network: { requestSanitizer: (request) => this.requestSanitizer(request)}};
 
   constructor(
     @Inject(LogRocketDataAccessConfig) private env: LogRocketDataAccessConfig,
@@ -28,11 +29,7 @@ export class LogRocketService {
           const userName = x.name;
           const userEmail = x.email;
 
-          LogRocket.init(this.logRocketKey, {
-            network: {
-              requestSanitizer: (request) => this.requestSanitizer(request)
-            },
-          });
+          LogRocket.init(this.logRocketKey, this.logRocketInitOptions);
 
           LogRocket.identify(userName, { name: userName, email: userEmail });
         }

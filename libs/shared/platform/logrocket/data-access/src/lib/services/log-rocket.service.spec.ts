@@ -74,6 +74,9 @@ describe('LogRocketService', () => {
 
     const service: LogRocketService = TestBed.inject(LogRocketService);
 
+    // coverage
+    expect(service.logRocketInitOptions.network.requestSanitizer({url:"test"})).toBeTruthy();
+
     const initSpy = spyOn(LogRocket, 'init').and.callThrough();
     const identifySpy = spyOn(LogRocket, 'identify').and.callThrough();
     service.initLogRocket();
