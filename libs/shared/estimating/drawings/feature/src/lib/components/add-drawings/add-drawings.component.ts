@@ -96,7 +96,7 @@ export class AddDrawingsComponent implements OnDestroy {
       filesOrFolders.forEach((fileOrFolder) => {
         if (
           fileOrFolder.type === FILE_TYPE &&
-          this.foldersTreeViewService.isFileOrFolderInFolderOrNestedFolder(fileOrFolder, folder.id, filesOrFolders)
+          FoldersTreeViewService.isFileOrFolderInFolderOrNestedFolder(fileOrFolder, folder.id, filesOrFolders)
         ) {
           if (folder.selected) {
             uniqueSelectedFileIds.add(fileOrFolder.id);

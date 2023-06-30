@@ -73,10 +73,7 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
     this.drawingsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
       const selectedFiles: ConnectFileOrFolderItem[] = [];
       filesOrFolders.forEach((fileOrFolder) => {
-        if (
-          fileOrFolder.type === FILE_TYPE &&
-          this.foldersTreeViewService.isFileOrFolderInFolder(fileOrFolder, folder.id)
-        ) {
+        if (fileOrFolder.type === FILE_TYPE && FoldersTreeViewService.isFileOrFolderInFolder(fileOrFolder, folder.id)) {
           selectedFiles.push(fileOrFolder);
         }
       });
