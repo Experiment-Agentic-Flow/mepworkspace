@@ -1,15 +1,15 @@
 
-<div class="modal-header">
-  <h5 class="modal-title" id="profile-title">
+<div class="modal-header" id="profileModal">
+  <h5 class="modal-title" id="profileTitle">
     <em class="modus-icon material-icons">person</em>
     <span *ngIf="isSelectingCustomer">
       <a target="_blank" (click)="hideChooseCompany(false, true)">
         My Profile
       </a>
       &gt;
-      <em class="modus-icon material-icons">business</em>
+      <em class="modus-icon material-icons" id="profileChooseCompanyModal">business</em>
       Choose a Company
-  </span>
+    </span>
     <span *ngIf="!isSelectingCustomer">
       My Profile
     </span>
@@ -35,7 +35,7 @@
 </div>
 <div *ngIf="!busyMessage && !isSelectingCustomer" class="modal-body">
   <button *ngIf="hasChildren" type="button" class="btn btn-outline-primary btn-sm"
-    id="chooseCustomerButton" (click)="showChooseCompany()">
+    id="profileChooseCustomerModal" (click)="showChooseCompany()">
     Choose Customer...
   </button>
     <h4>{{ user.firstName + " " + user.lastName }}</h4>

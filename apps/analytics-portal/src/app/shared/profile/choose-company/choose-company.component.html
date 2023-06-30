@@ -1,5 +1,5 @@
 
-<div class="modal-body">
+<div class="modal-body" id="chooseCompanyModal">
   <form [formGroup]="formGroup">
     <div class="form-group" *ngIf="!isUserExternal">
       <label for="roleFriendlyName">Report Type</label>
@@ -7,7 +7,7 @@
         <select
           class="custom-select form-control"
           formControlName="roleFriendlyName"
-          id="roleFriendlyName"
+          id="reportTypeModal"
           (change)="handleRoleChange()"
         >
           >
@@ -86,12 +86,13 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-outline-dark" (click)="close(true)">
+  <button type="button" class="btn btn-outline-dark" id="chooseCompanyCloseModal" (click)="close(true)">
     Cancel
   </button>
   <button
     type="button"
     class="btn btn-primary"
+    id="chooseCompanyButtonModal"
     [disabled]="!isDirty() || !isValid() || isLoading"
     (click)="save()"
   >
