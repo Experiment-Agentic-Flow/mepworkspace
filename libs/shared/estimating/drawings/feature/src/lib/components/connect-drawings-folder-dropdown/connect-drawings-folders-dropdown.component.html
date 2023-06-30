@@ -1,8 +1,9 @@
 <dx-drop-down-box
+  *transloco="let t; read: 'drawingsFeature'"
   width="auto"
   [disabled]="!((drawingsFilesOrFolders$ | async)?.length > 0)"
   [acceptCustomValue]="true"
-  [value]="activeDrawingsConnectFolder ? activeDrawingsConnectFolder.name : 'All drawings'"
+  [value]="activeDrawingsConnectFolder ? activeDrawingsConnectFolder.name : t('newDrawingList.allDrawings')"
   fieldTemplate="field"
   [dropDownOptions]="{ wrapperAttr: { id: 'dropdown-pop-up' } }"
 >
@@ -11,7 +12,7 @@
   </div>
   <div *dxTemplate="let data of 'content'">
     <div class="all-drawings-button" (click)="onFolderSelectionChanged(null)">
-      <span>All drawings</span>
+      <span>{{ t('newDrawingList.allDrawings') }}</span>
       <i *ngIf="!activeDrawingsConnectFolder" class="ticons ticons-check check-icon"></i>
     </div>
     <div class="tree-view-container">

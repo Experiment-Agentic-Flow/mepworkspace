@@ -291,7 +291,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     items.unshift(items.splice(searchPanelIndex, 1)[0]);
 
     const connectDropdownIndex = items.findIndex((item) => item.id === this.connectDropdownToolbarItemId);
-    items[connectDropdownIndex].htmlTemplateRef = this.connectFoldersDropdown;
+    if (connectDropdownIndex != -1) {
+      items[connectDropdownIndex].htmlTemplateRef = this.connectFoldersDropdown;
+    }
   }
 
   onOptionChanged(e) {

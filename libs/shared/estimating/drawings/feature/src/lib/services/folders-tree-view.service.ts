@@ -1,20 +1,18 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   ACCEPTED_FILE_EXTENSIONS,
   ConnectFileOrFolderItem,
   FILE_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import * as cloneDeep from 'lodash/cloneDeep';
-import { combineLatest, Subject } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class FoldersTreeViewService implements OnDestroy {
-  private unsubscribe$ = new Subject();
-
+export class FoldersTreeViewService {
   drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
     this.stateService.selectedProject$,
@@ -45,11 +43,11 @@ export class FoldersTreeViewService implements OnDestroy {
 
   constructor(private stateService: StateService) {}
 
-  isFileOrFolderInFolder(fileOrFolder: ConnectFileOrFolderItem, folderId: string): boolean {
+  static isFileOrFolderInFolder(fileOrFolder: ConnectFileOrFolderItem, folderId: string): boolean {
     return fileOrFolder.parentId === folderId;
   }
 
-  isFileOrFolderInFolderOrNestedFolder(
+  static isFileOrFolderInFolderOrNestedFolder(
     fileOrFolder: ConnectFileOrFolderItem,
     folderId: string,
     allFilesOrFolders: ConnectFileOrFolderItem[]
@@ -99,9 +97,5 @@ export class FoldersTreeViewService implements OnDestroy {
 
     filteredFolderItems.push(parentFolder);
     this.addParentFolderRecursive(allFoldersAndFiles, filteredFolderItems, parentFolder);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }

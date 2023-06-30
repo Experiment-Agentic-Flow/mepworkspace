@@ -1,5 +1,11 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConnectFileOrFolderItem,
+  Drawing,
+  DrawingOverlay,
+  Legend,
+  Page,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import {
   BeginConversionError,
   CalibratedScaleSaved,
@@ -49,6 +55,8 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
+  SetConnectFolderDropdownSelectedValue,
+  SetConnectSelectedDrawingFiles,
   SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
@@ -1479,5 +1487,23 @@ describe('Drawings Reducer', () => {
 
       expect(result.drawingOverlayList).toEqual([<any>{ id: '123', name: 'fake' }]);
     });
+  });
+
+  it('SetConnectFolderDropdownSelectedValue - should set the connect folder dropdown selected value', () => {
+    const state = { connectFolderDropdownSelectedValue: { id: 'abc' } };
+    const action = new SetConnectFolderDropdownSelectedValue(<ConnectFileOrFolderItem>{
+      id: 'connect-file-folder-item',
+    });
+    const result: DrawingsState = drawingsReducer(<any>state, action);
+
+    expect(result.connectFolderDropdownSelectedValue.id).toEqual('connect-file-folder-item');
+  });
+
+  it('SetConnectSelectedDrawingFiles - should set the connect selected drawing files', () => {
+    const state = { connectSelectedDrawingFiles: { id: 'abc' } };
+    const action = new SetConnectSelectedDrawingFiles(<ConnectFileOrFolderItem[]>[{ id: 'connect-file-folder-item' }]);
+    const result: DrawingsState = drawingsReducer(<any>state, action);
+
+    expect(result.connectSelectedDrawingFiles[0].id).toEqual('connect-file-folder-item');
   });
 });

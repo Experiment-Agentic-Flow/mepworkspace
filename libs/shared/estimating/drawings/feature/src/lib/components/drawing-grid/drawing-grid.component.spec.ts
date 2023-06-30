@@ -23,6 +23,7 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
+import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { DrawingGridComponent } from './drawing-grid.component';
 
@@ -130,6 +131,7 @@ describe('DrawingGridComponent', () => {
       allScales$: EMPTY,
       busy$: of(false),
       convertingDrawings$: EMPTY,
+      connectSelectedDrawingFiles$: EMPTY,
     });
 
     stateService = MockService(StateService, {
@@ -157,6 +159,7 @@ describe('DrawingGridComponent', () => {
         DrawingGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(AddDrawingsComponent),
+        MockComponent(ConnectDrawingsDropdownFoldersComponent),
         DxPopupTestDoubleComponent,
         DevExtremeFileUploaderStubComponent,
         DxContextMenuDoubleComponent,
@@ -470,6 +473,28 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       expect(seacrhPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
     });
+
+    it('should add the template ref to folders dropdown', () => {
+      createComponent();
+
+      component.gridOptions.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }],
+        },
+      });
+      fixture.detectChanges();
+      const seacrhPanelItem = { location: 'before', name: 'searchPanel' };
+      const folderDropdownItem = { location: 'before', id: 'connect-folders-dropdown', htmlTemplateRef: undefined };
+      const args = <any>{ toolbarOptions: { items: [seacrhPanelItem, folderDropdownItem] } };
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onToolbarPreparing(args);
+      fixture.detectChanges();
+      expect(seacrhPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(folderDropdownItem).toBeDefined();
+    });
   });
 
   describe('No Data Infographic', () => {
@@ -745,6 +770,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.connectSelectedDrawingFiles$ = of(null);
     drawingsFacade.allDrawings$ = of([
       <any>{
         id: '1',
@@ -774,6 +800,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.connectSelectedDrawingFiles$ = of(null);
     drawingsFacade.allDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
     ]);
@@ -792,6 +819,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[]);
     drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.connectSelectedDrawingFiles$ = of(null);
     drawingsFacade.allDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
       { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
@@ -1570,6 +1598,7 @@ describe('DrawingGridComponent', () => {
       drawingsFacade.allDrawings$ = of(drawings);
       drawingsFacade.convertingDrawings$ = of([]);
       drawingsFacade.allScales$ = of(allScales);
+      drawingsFacade.connectSelectedDrawingFiles$ = of(null);
       scalesServiceStub.scales$ = of(scales);
 
       createComponent();
