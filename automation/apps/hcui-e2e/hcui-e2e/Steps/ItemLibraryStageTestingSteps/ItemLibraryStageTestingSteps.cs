@@ -69,6 +69,18 @@ namespace hcui_e2e.Steps.ItemLibraryStageTestingSteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
+    [When(@"navigates to another page and back to My Content > Item Library")]
+    public void WhenNavigatesToAnotherPageAndBackToMyContentItemLibrary()
+    {
+      _itemLibraryHelper.NavigateAwayAndBack();
+    }
+
+    [Then(@"the folder is displayed in the list")]
+    public void ThenTheFolderIsDisplayedInTheList()
+    {
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.FolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
   }
 }
-
