@@ -20,6 +20,13 @@ getCableOptions(projectId: string, cableId: string): Observable<CableEntity> {
     return this.httpClient.get<CableEntity>(url);
 }
 
+getCableOptionsWithCurrentState(projectId: string, cableId: string, currentState: ViewCable ): Observable<CableEntity> {
+    console.log('%cGetCableOptionsWithCurrentState URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/${projectId}/${cableId}`;
+    console.log(url);
+    return this.httpClient.post<CableEntity>(url, currentState);
+}
+
 applyCableChanges(projectId: string, cableId: string, proposedState: ViewCable): Observable<ApplyResponse> {
     console.log('%cApplyCableChanges URL:', 'background: black; color: Orange');
     var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/apply/${projectId}/${cableId}`;

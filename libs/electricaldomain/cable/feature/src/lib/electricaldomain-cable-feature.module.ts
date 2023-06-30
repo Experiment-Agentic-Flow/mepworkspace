@@ -8,6 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
+import { CableTypeComponent } from './components/cable-type/cable-type.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -19,16 +20,13 @@ export const cableRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(cableRoutes), 
+    RouterModule.forChild(cableRoutes),
     FormsModule,
     MatIconModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
   ],
-  declarations: [
-    CableComponent,
-    CableEuroClassComponent
-  ],
+  declarations: [CableComponent, CableEuroClassComponent, CableTypeComponent],
   exports: [CableComponent],
 })
 export class ElectricaldomainCableFeatureModule {}
