@@ -2,7 +2,6 @@
   "itemDescription": {
     "itemDescription": "Description",
     "descriptionRequired": "La description est requise",
-    "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
     "placeholder": "Entrer la description"
   },
   "itemCatalogNumber": {

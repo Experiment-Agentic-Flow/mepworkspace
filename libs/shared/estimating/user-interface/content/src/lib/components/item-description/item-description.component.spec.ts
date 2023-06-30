@@ -259,27 +259,6 @@ describe('ItemDescriptionComponent', () => {
 
       expect(errorElement).toBeNull();
     });
-
-    it('should show duplicate error when isLineItemDescriptionUniqueError is true', () => {
-      const fixture = setupFixture();
-      fixture.componentInstance.isLineItemDescriptionUniqueError = true;
-      fixture.detectChanges();
-
-      const errorElement = fixture.debugElement.query(By.css(`[data-test-error='duplicate']`))
-      .nativeElement as HTMLDivElement;
-
-      expect(errorElement).not.toBeNull();
-    });
-
-    it('should NOT show duplicate error when isLineItemDescriptionUniqueError is false', () => {
-      const fixture = setupFixture();
-      fixture.componentInstance.isLineItemDescriptionUniqueError = false;
-      fixture.detectChanges();
-
-      const errorElement = fixture.debugElement.query(By.css(`[data-test-error='duplicate']`))
-
-      expect(errorElement).toBeNull();
-    });
   });
 
   describe('Control Value Accessor', () => {
