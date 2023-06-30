@@ -20,7 +20,7 @@ getCableOptions(projectId: string, cableId: string): Observable<CableEntity> {
     return this.httpClient.get<CableEntity>(url);
 }
 
-getCableOptionsWithCurrentState(projectId: string, cableId: string, currentState: ViewCable ): Observable<CableEntity> {
+getCableOptionsWithCurrentState(projectId: string, cableId: string, currentState: ViewCable): Observable<CableEntity> {
     console.log('%cGetCableOptionsWithCurrentState URL:', 'background: black; color: Orange');
     var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/${projectId}/${cableId}`;
     console.log(url);
