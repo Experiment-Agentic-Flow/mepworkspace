@@ -25,8 +25,6 @@ export class ProjectsFacade {
   isCreatedAddressFailure$ = this.actions$.pipe(ofType(ProjectsActions.createAddressFailure));
 
   loadCustomerProjects() {
-    console.log('ProjectsFacade', 'loadCustomerProjects'); //TODO logging
-
     this.store.dispatch(ProjectsActions.loadProjects());
   }
 

@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/platform/projects/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 
-import { ProjectsComponent } from './projects.component';
+import { HvacProjectsComponent } from './hvac-projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
@@ -74,7 +74,7 @@ describe('ProjectsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        ProjectsComponent,
+        HvacProjectsComponent,
         MockComponent(SharedProjectsComponent),
         MockComponent(SharedManageProjectComponent),
         MockComponent(AdditionalProjectFieldsComponent),
@@ -94,7 +94,7 @@ describe('ProjectsComponent', () => {
   });
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(ProjectsComponent);
+    const fixture = TestBed.createComponent(HvacProjectsComponent);
     const component = fixture.componentInstance;
     component.projectsGrid = projectsGridStub;
     fixture.detectChanges();
@@ -111,7 +111,7 @@ describe('ProjectsComponent', () => {
     beforeEach(() => {
       projectsFacade = TestBed.inject(ProjectsFacade);
       projectsGrid = TestBed.inject(SharedProjectsComponent);
-      fixture = TestBed.createComponent(ProjectsComponent);
+      fixture = TestBed.createComponent(HvacProjectsComponent);
       component = fixture.componentInstance;
       component.projectsGrid = projectsGrid;
       component.projectsFacade = projectsFacade;
@@ -206,7 +206,7 @@ describe('ProjectsComponent', () => {
     beforeEach(() => {
       projectsFacade = TestBed.inject(ProjectsFacade);
       projectsGrid = TestBed.inject(SharedProjectsComponent);
-      fixture = TestBed.createComponent(ProjectsComponent);
+      fixture = TestBed.createComponent(HvacProjectsComponent);
       component = fixture.componentInstance;
       component.projectsGrid = projectsGrid;
       component.projectsFacade = projectsFacade;
@@ -304,7 +304,7 @@ describe('ProjectsComponent', () => {
 
   describe('onChildGridRowDblClick', () => {
     it('should call selectProject on the component', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const selectSpy = spyOn(component, 'selectProject');
 
@@ -319,7 +319,7 @@ describe('ProjectsComponent', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => { });
 
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       component.projectsGrid = <any>{ isManageProjectPopUpVisible: true };
 
@@ -334,7 +334,7 @@ describe('ProjectsComponent', () => {
     it('should dispatch an action from the facade to get the project', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => { });
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
 
       const clickEvent = { projectId: 'test' };
@@ -349,7 +349,7 @@ describe('ProjectsComponent', () => {
     it('should dispatch an action from the grid to create the project', () => {
       const projectsGrid = TestBed.inject(SharedProjectsComponent);
       const createProjectSpy = spyOn(projectsGrid, 'createProject');
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       component.projectsGrid = projectsGrid;
 
@@ -363,7 +363,7 @@ describe('ProjectsComponent', () => {
     it('should dispatch an action from the facade to select the project', () => {
       const routerStub = <Router>TestBed.inject(Router);
       const routeSpy = spyOn(routerStub, 'navigate');
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       component.selectedProjectId = 'test';
 
@@ -376,7 +376,7 @@ describe('ProjectsComponent', () => {
 
   describe('setTooltips', () => {
     it('should translate the strings as expected if toolbarItemDisabled and isNoProjectSelected are true', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
@@ -397,7 +397,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should translate the strings as expected if toolbarItemDisabled and isNoProjectSelected are false', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
@@ -418,7 +418,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should translate the strings as expected if toolbarItemDisabled is true and isNoProjectSelected is false', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
@@ -439,7 +439,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should translate the strings as expected if toolbarItemDisabled is false and isNoProjectSelected is true', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
