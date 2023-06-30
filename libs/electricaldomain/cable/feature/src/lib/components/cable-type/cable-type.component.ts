@@ -54,27 +54,18 @@ export class CableTypeComponent implements OnInit {
   }
 
   cableTypeSelectionOptionFullDescription(cableTypeSelectionOption: CableTypeSelectionOption): string {
-    var cableTypeSelectionOptionFullDescription = cableTypeSelectionOption.description + " - " +  this.cableTypeSelectionOptionMaterialAbbreviation(cableTypeSelectionOption.material);
+    var cableTypeSelectionOptionFullDescription = cableTypeSelectionOption.description + " - " +  cableTypeSelectionOption.material;
 
     cableTypeSelectionOption.codes.forEach(code => {
       cableTypeSelectionOptionFullDescription +=  " " + code + ","
     });
 
-    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last code)
-    cableTypeSelectionOptionFullDescription = cableTypeSelectionOptionFullDescription.slice(0,-1);
+    if(cableTypeSelectionOption.codes.length >= 1){
+      // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last code)
+      cableTypeSelectionOptionFullDescription = cableTypeSelectionOptionFullDescription.slice(0,-1);
+    }
 
     return cableTypeSelectionOptionFullDescription;
-  }
-
-  cableTypeSelectionOptionMaterialAbbreviation(material: string): string {
-    switch (material) {
-      case "Copper":
-        return "Cu";
-      case "Aluminium":
-        return "Al";
-      default:
-        return material;
-    }
   }
 
   // The Cable Type Select Title, acts as a Tooltip.
