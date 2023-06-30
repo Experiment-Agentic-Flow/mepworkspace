@@ -155,6 +155,21 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
       expect(autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotAreaSelected).toHaveBeenCalled();
     });
+
+    it('should emit event when drawing name preview panel edit selection is clicked', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      spyOn(autoRenameSnapshotSelectionPanelFacade, 'drawingNameSnapshotEditSelectionClicked');
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const drawingNameSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[0];
+      drawingNameSnapshotSelectionPreview.editSelectionClicked.emit();
+
+      expect(autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotEditSelectionClicked).toHaveBeenCalled();
+    });
   });
 
   describe('Snapshot Selection Side Panel Footer', () => {
