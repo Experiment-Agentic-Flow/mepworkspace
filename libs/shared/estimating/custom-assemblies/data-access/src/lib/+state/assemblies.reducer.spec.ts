@@ -970,6 +970,18 @@ describe('Assemblies Reducer', () => {
       const newState = reducer(state, loadFoldersAction);
       expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: true });
     });
+
+    it('should set is root folders loaded on false if no root folders are loaded', () => {
+      initialState.isRootFoldersLoaded = true;
+      const state = Object.freeze({ ...initialState });
+      const expectedFolders = [] as AssemblyFolder[];
+      const loadFoldersAction = AssembliesActions.getRootFoldersSuccess({
+        folders: expectedFolders,
+      });
+
+      const newState = reducer(state, loadFoldersAction);
+      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: false });
+    });
   });
 
   describe('moveFolderSuccess', () => {
@@ -1574,6 +1586,38 @@ describe('Assemblies Reducer', () => {
         expect(newState).toEqual({
           ...state,
           splitterConfigurations: expanded,
+        });
+      });
+    });
+
+    describe('setIsEditingAssemblyItem', () => {
+      [true, false].forEach((value) => {
+        it('should set isEditingAssemblyItem', () => {
+          initialState.isEditingAssemblyItem = !value;
+          const state = Object.freeze({ ...initialState });
+          const action = AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem: value });
+          const newState = reducer(state, action);
+
+          expect(newState).toEqual({
+            ...state,
+            isEditingAssemblyItem: value,
+          });
+        });
+      });
+    });
+
+    describe('setIsSavingAssembly', () => {
+      [true, false].forEach((value) => {
+        it('should set isSavingAssembly', () => {
+          initialState.isSavingAssembly = !value;
+          const state = Object.freeze({ ...initialState });
+          const action = AssembliesActions.setIsSavingAssembly({ isSavingAssembly: value });
+          const newState = reducer(state, action);
+
+          expect(newState).toEqual({
+            ...state,
+            isSavingAssembly: value,
+          });
         });
       });
     });

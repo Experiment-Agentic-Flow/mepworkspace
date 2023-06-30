@@ -1,17 +1,16 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuProjectsConfig } from './menu-projects-config';
 
 describe('MenuProjectsConfig', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
-  let licenseFacade: LicenseFacade;
+  let livecountConnectLicenseService: LivecountConnectLicenseService;
 
   const menuDefinitionStub = {
     jobs() {
@@ -37,8 +36,8 @@ describe('MenuProjectsConfig', () => {
     });
     spyOnAllFunctions(mepAuthenticateFacade);
 
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: EMPTY,
+    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
+      enableTrimbleConnectProjects$: of(false),
     });
 
     TestBed.configureTestingModule({
@@ -46,7 +45,7 @@ describe('MenuProjectsConfig', () => {
         MenuHomeConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
       ],
     });
   });
@@ -64,8 +63,8 @@ describe('MenuProjectsConfig', () => {
     it('should get the top menu with Projects, Jobs and Document Manager if feature flag for Projects is on', () => {
       const subject = TestBed.inject(MenuProjectsConfig);
       const emissions = [];
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
       const menuOptions = subject.getMenuItems();
       menuOptions.subscribe((v) => {
@@ -82,23 +81,8 @@ describe('MenuProjectsConfig', () => {
     it('should get the top menu with Jobs if feature flag for Projects is off', () => {
       const subject = TestBed.inject(MenuProjectsConfig);
       const emissions = [];
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: false } as FeatureToggleData);
-
-      const menuOptions = subject.getMenuItems();
-      menuOptions.subscribe((v) => {
-        emissions.push(v);
-      });
-
-      expect(emissions[0].menuTop.length).toEqual(1);
-      expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
-    });
-
-    it(`should get the top menu with only Jobs if feature flags for Projects and Document Manager are not set`, () => {
-      const subject = TestBed.inject(MenuProjectsConfig);
-      const emissions = [];
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
+      const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(false);
 
       const menuOptions = subject.getMenuItems();
       menuOptions.subscribe((v) => {
@@ -119,8 +103,8 @@ describe('MenuProjectsConfig', () => {
     it('should get the top menu with Projects, Jobs and Document Manager if feature flag for Projects is on', () => {
       const subject = TestBed.inject(MenuProjectsConfig);
       const emissions = [];
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
       const menuOptions = subject.getMenuItems();
       menuOptions.subscribe((v) => {
@@ -134,8 +118,8 @@ describe('MenuProjectsConfig', () => {
     it('should get the top menu with Jobs if feature flag for Projects is off', () => {
       const subject = TestBed.inject(MenuProjectsConfig);
       const emissions = [];
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: false } as FeatureToggleData);
+      const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(false);
 
       const menuOptions = subject.getMenuItems();
       menuOptions.subscribe((v) => {
@@ -151,8 +135,8 @@ describe('MenuProjectsConfig', () => {
     const emissions = [];
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.hasIdToken$ = of(true);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+    const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
+    livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
     const menuOptions = subject.getMenuItems();
     menuOptions.subscribe((v) => {

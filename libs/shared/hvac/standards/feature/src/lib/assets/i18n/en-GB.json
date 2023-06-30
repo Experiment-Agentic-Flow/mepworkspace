@@ -1,4 +1,4 @@
-﻿{
+{
   "companySettings": {
     "title": "Company HVAC Settings",
     "text": "Here you can set your company wide HVAC settings. These can be used as starting points to be copied down to your project HVAC Standards."
@@ -10,7 +10,8 @@
   "navigation": {
     "landing": "Company HVAC Settings",
     "materials": "Materials",
-    "standards": "Standards"
+    "standards": "Standards",
+    "projects": "Projects"
   },
   "standards": {
     "title": "Standards",
@@ -25,15 +26,15 @@
     "addStandard": "Add Standard",
     "addPressure": "Add Pressure",
     "addTooltip": "Add a new Standard or Pressure",
-    "editTooltip":{
+    "editTooltip": {
       "editDisabledTooltip": "To edit an item, select a Standard or Pressure first",
       "editStandardTooltip": "Edit Standard",
       "editPressureTooltip": "Edit Pressure"
     },
     "deleteTooltip": {
-      "deleteDisabledTooltip":"To delete an item, select a Standard or Pressure first",
-      "deleteStandardTooltip":"Delete Standard",
-      "deletePressureTooltip":"Delete Pressure"
+      "deleteDisabledTooltip": "To delete an item, select a Standard or Pressure first",
+      "deleteStandardTooltip": "Delete Standard",
+      "deletePressureTooltip": "Delete Pressure"
     },
     "editStandardDialog": {
       "editStandard": "Edit Standard",
@@ -90,6 +91,16 @@
     "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
     "deleteDimensionError": "Failed to delete dimension.",
+    "noDataGraphic": {
+      "dimension": {
+        "title": "You Don't Have a Dimension!",
+        "body": "Click on the + icon to add a dimension."
+      },
+      "diameter": {
+        "title": "You Don't Have a Diameter!",
+        "body": "Click on the + icon to add a diameter."
+      }
+    },
     "panel" : {
       "title": {
         "rectangular": "Add Dimension",
@@ -112,7 +123,7 @@
       }
     }
   },
-  "underConstruction" : {
+  "underConstruction": {
     "title": "Site Under Construction",
     "text": "This application is currently under construction. Thank you for your patience!"
   },
@@ -122,8 +133,8 @@
     "selectAMaterial": "Select a Material",
     "noItemsBody": "Select a material in the left panel to see its settings.",
     "loadGaugesError": "Failed to load gauges.",
-    "loadMetalsError": "Failed to load metals.",
-    "editMetalError": "Failed to edit metal.",
+    "loadMaterialsError": "Failed to load materials.",
+    "editMaterialError": "Failed to edit material.",
     "editMaterialTooltip": "Edit Material",
     "manageMaterialDialog": {
       "editMaterial": "Edit Material",
@@ -148,6 +159,16 @@
   },
   "projects": {
     "title": "Project Standards",
-    "link": "Manage Project Standards"
+    "link": "Manage Project Standards",
+    "internalProjectId": {
+      "label": "Internal Project ID",
+      "placeholder": "Enter internal project ID"
+    },
+    "tooltips": {
+      "editProject": "Edit Project",
+      "editProjectDisabled": "To edit a project, select a project",
+      "selectProject": "Select Project",
+      "selectProjectDisabled": "To select a project, select a row"
+    }
   }
 }

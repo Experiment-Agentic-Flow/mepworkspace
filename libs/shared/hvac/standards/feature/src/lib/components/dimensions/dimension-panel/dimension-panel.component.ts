@@ -14,7 +14,6 @@ export class DimensionPanelComponent implements OnInit {
 
   @Output() openPanelEvent = new EventEmitter();
   @Output() closePanelEvent = new EventEmitter();
-  @Output() createDimensionEvent = new EventEmitter();
 
   dimensionForm: FormGroup;
   isAddDimensionDisabled = true;
@@ -22,7 +21,7 @@ export class DimensionPanelComponent implements OnInit {
   gaugeList = [...Array(40).keys()].map((num) => num + 1);
 
   constructor(private formBuilder: FormBuilder,
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
   ) { }
 
   ngOnInit(): void {
@@ -66,7 +65,6 @@ export class DimensionPanelComponent implements OnInit {
     };
 
     this.hvacStandardsFacade.createDimension(createDimensionRequest);
-    this.createDimensionEvent.emit();
   }
 
   checkEnableAddDimension(): void {

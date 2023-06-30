@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { Shape } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({

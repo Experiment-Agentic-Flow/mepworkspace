@@ -8,7 +8,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com monika_tutunea@trimble.com raluca_lapusneanu@trimble.com luminita_bobu@trimble.com dragosmihai_stancioi@trimble.com
 @@@Panthers               alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com dragos_dumitriu@trimble.com viorel_samoila@trimble.com matthew_dexter@trimble.com
 @@@Phoenix                christopher_s_johnson@trimble.com neil_clayton@trimble.com william_peck@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
-@@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
+@@@Willow                 alex_neacsu@trimble.com anca_handaric@trimble.com danut_iarca@trimble.com matthew_dexter@trimble.com mugurel_cinjauionut@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com vijayabaskar_e@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com matthew_dexter@trimble.com
 @@@Galaxy                 vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
 @@@Analytics              nolan_brown@trimble.com michael_wermert@trimble.com rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
@@ -17,8 +17,8 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Clams                  gabriel_dianu@trimble.com florin_minecuta@trimble.com ana_pantelemon@trimble.com mike_riley@trimble.com paul_walton@trimble.com kim_leach@trimble.com
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
-@@@Blaze                  alexandra_teleanu@trimble.com andrew_rutter@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com mark_nylander@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
-@@@BlackPanthers		   thyagarajan_nithyanandam@trimble.com gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com sivakumar_seenivasan@trimble.com 
+@@@Blaze                  alexandra_teleanu@trimble.com andrew_rutter@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com mark_nylander@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
+@@@BlackPanthers		   thyagarajan_nithyanandam@trimble.com gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com sivakumar_seenivasan@trimble.com
 
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
@@ -46,6 +46,7 @@ apps/sxui/                           @@Blaze
 apps/systemmanager/			         @@TeklaMEP
 apps/systemmanager-e2e/		         @@TeklaMEP
 apps/fmsconnect/                     @@A-Team
+apps/viconext/                       @@BlackPanthers
 
 automation/                          @@EstimationQAGroup
 
@@ -98,7 +99,10 @@ libs/hcui/takeoff/	                                                @@EstimationG
 libs/hcui/takeoff/orchestrator                                      @@Quantum
 libs/hcui/wbs/	                                                    @@Quantum
 libs/fmsconnect/                                                    @@A-Team
+
 libs/livecount/	                                                    @@Panthers @@Phoenix @@Galaxy
+libs/livecount/quantity-takeoff/                                    @@BlackPanthers
+libs/livecount/models/                                              @@BlackPanthers
 
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/platform/mep-license/	                                @@EstimationGroup
@@ -111,7 +115,7 @@ libs/shared/canvas-framework/	                                    @@Panthers @@P
 libs/shared/platform/mep-contacts/	                                @@EstimationGroup
 libs/shared/content/                                                @@Willow
 libs/shared/content-providers/                                      @@Willow
-libs/shared/content-search/	                                        @@Willow
+libs/shared/content/unified-search/	                                @@Willow
 libs/shared/feature-flags/                             	            @@Beethoven
 libs/shared/gainsight/                                              @@EstimationGroup
 libs/shared/hvac/hvac-settings/                                     @@Atom
@@ -128,5 +132,3 @@ libs/spdui/                                                         @@Atom
 libs/shared/legacy/	                                                @@EstimationGroup
 libs/shared/data-sharing/                                           @@Analytics
 libs/shared/estimating/custom-assemblies/	                        @@Beethoven
-
-libs/livecount/quantity-takeoff                                     @@BlackPanthers

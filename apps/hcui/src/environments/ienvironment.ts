@@ -58,6 +58,7 @@ export interface IEnvironment {
   readonly estimateLineItemURIV2: string;
   readonly estimateURI: string;
   readonly extendedProjectsURI: string;
+  readonly profilesURI: string;
   readonly favoriteURI: string;
   readonly featureFlagURI: string;
   readonly ipServiceURI: string;
@@ -124,6 +125,7 @@ interface IEnvironmentFeatures {
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
   isPojectAddressVisible: boolean;
+  showDistributorStock: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -177,6 +179,7 @@ export class IEnvironmentTest implements IEnvironment {
   estimateLineItemURIV2 = null;
   estimateURI = null;
   extendedProjectsURI = null;
+  profilesURI = null;
   favoriteURI = null;
   featureFlagURI = null;
   ipServiceURI = null;

@@ -1,10 +1,12 @@
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { ContentToolsFacade, EditComponentAdapter } from '@hcworkspace/construction-content-portal/content-tools/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import {
+  ContentToolsFacade,
+  EditComponentAdapter,
+} from '@hcworkspace/construction-content-portal/content-tools/data-access';
 import { EditComponentDetailsModel } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { MEPColumnOptions, createGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export class EditComponentSearchConfig implements ContentSearchProviderConfig {
-
   components = {
     resultsComponent: {
       componentConfig: {
@@ -22,14 +24,14 @@ export class EditComponentSearchConfig implements ContentSearchProviderConfig {
     this.components.resultsComponent.componentConfig.gridOptions = createGridOptions({
       columns: this.columns,
       toolbarOptions: this.createToolbarOptions(),
-      onRowClick: this.onRowClick
+      onRowClick: this.onRowClick,
     });
   }
 
   public onRowClick = (event) => {
-    let editComponentDetails:EditComponentDetailsModel = {
+    let editComponentDetails: EditComponentDetailsModel = {
       flag: true,
-      productName: event.data?.productName
+      productName: event.data?.productName,
     };
     this.contentToolsFacade.rowClicked(editComponentDetails);
   };
@@ -39,8 +41,8 @@ export class EditComponentSearchConfig implements ContentSearchProviderConfig {
       visible: true,
       showColumnPicker: true,
       items: [],
-      showColumnGrouping: false
-    }
+      showColumnGrouping: false,
+    };
     return toolBarOptions;
   }
 }

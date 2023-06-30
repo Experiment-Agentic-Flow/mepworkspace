@@ -1,31 +1,42 @@
-<div
-  class="dimensions"
+<div 
+  class="dimensions" 
   *transloco="let t; read: 'hvacStandards'"
-  [mepSpinner]="isSpinnerVisible$ | async"
+  [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
   mepSpinnerSize="medium"
->
+  >
   <div [id]="shape.toLowerCase() + 'DimensionsDescription'" class="dimensions-description">
     {{ t('standards.pressureClass.' + shape.toLowerCase() + '.description') }}
   </div>
 
-  <div
+  <div 
     [id]="shape.toLowerCase() + 'DimensionsGridContainer'"
     class="mep-grid mep-grid-compact dimensions-grid-container"
-    [ngClass]="shape"
-  >
-    <mep-grid
-      [id]="shape.toLowerCase() + 'DimensionsGrid'"
-      class="dimensions-grid"
+    [ngClass]="{'shape':true, 'dimensions-height': dimensions  && dimensions.length > 0}">
+    <mep-grid  
+      [id]="shape.toLowerCase() + 'DimensionsGrid'" 
+      class="dimensions-grid" 
       [gridOptions]="gridOptions"
       [isLoadPanelDisabled]="true"
-      #mepGrid
-    ></mep-grid>
+       #mepGrid
+       ></mep-grid>
+
+    <div #noSelectedDimensions *ngIf="!dimensions || dimensions.length <= 0">
+      <div id="noItemsCardContainer">
+        <div id="noItemsCard">
+          <div id="noItemsMessage" *transloco="let d; read: 'hvacStandards.dimensions.noDataGraphic'">
+            <div id="noItemsTitle">{{shape.toLowerCase() ==='rectangular'?
+              d('dimension.title'):d('diameter.title') }}</div>
+            <div id="noItemsBody">{{ shape.toLowerCase() ==='rectangular'? d('dimension.body'):
+              d('diameter.body') }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <mep-hvac-dimension-panel
-    #dimensionPanel
-    [shape]="shape"
+  <mep-hvac-dimension-panel 
+    #dimensionPanel 
+    [shape]="shape" 
     (openPanelEvent)="onPanelOpened()"
-    (closePanelEvent)="onPanelClosed()"
-    (createDimensionEvent)="onDimensionCreated()"></mep-hvac-dimension-panel>
+    (closePanelEvent)="onPanelClosed()"></mep-hvac-dimension-panel>
 </div>

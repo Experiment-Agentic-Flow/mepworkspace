@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Hotkey, HotkeysService } from 'angular2-hotkeys';
 
