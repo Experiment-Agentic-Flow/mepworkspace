@@ -23,6 +23,7 @@ import { from, NEVER, Observable, of } from 'rxjs';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;
@@ -70,13 +71,14 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
   describe('migrateCompanyStyles$', () => {
     it('should dispatch an action to migrate company styles when no job styles are present', () => {
-      actions = hot('-a-|', { a: StyleActions.loadJobStylesSuccess({ payload: [] }) });
+      const JOB_ID = 'job-id';
+      actions = hot('-a-|', { a: StyleActions.loadJobStylesSuccess({ payload: [], jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
 
       expect(effects.migrateCompanyStyles$).toBeObservable(
         hot('-a-|', {
-          a: SharedGraphicalTakeoffActions.migrateCompanyStyles(),
+          a: SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }),
         })
       );
     });
@@ -84,10 +86,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
   describe('copyCompanyStylesToJob$', () => {
     it('should dispatch an action to copy company styles to job when styles migration started', () => {
+      const JOB_ID = 'job-id';
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{ id: 'job-id', industry: IndustryType.Electrical });
+      estimatesFacade.selectedEstimate$ = of(<any>{ id: JOB_ID, industry: IndustryType.Electrical });
 
-      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.migrateCompanyStyles() });
+      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
 

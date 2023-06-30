@@ -21,3 +21,13 @@ Then the Pricing Results page is valid
 Examples:
       | user           |
       | ProjectOwner   |
+
+@BOMPricing
+Scenario: Apply Price Selections
+Given the <user> has logged in
+When price selections are applied
+Then the BOM Detail page is valid
+
+Examples:
+      | user           |
+      | ProjectOwner   |

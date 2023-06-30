@@ -169,6 +169,56 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void SearchForAssemblyInGraphicalTakeOff(string contentSource, string searchString)
+    {
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
+    }
+
+    public void CommonStepsToSearchForAssembliesInGraphicalTakeOff(string contentSource, string searchString)
+    {
+      _contentSearchPage.ClickAssembliesLink();
+      _waitHelper.WaitUntilUrlContains("/graphical-takeoff");
+      _contentSearchPage.ClickAssemblySourcesDropdownArrow();
+      _contentSearchPage.SelectAssemblySource(contentSource);
+      _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void SearchForLibraryInGraphicalTakeOff(string contentSource, string catalogNumber)
+    {
+      CommonStepsToSearchForLibrariesInGraphicalTakeOff(contentSource);
+      _contentSearchPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CommonStepsToSearchForLibrariesInGraphicalTakeOff(string contentSource)
+    {
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _contentSearchPage.ClickLibraryLink();
+      _waitHelper.WaitUntilUrlContains("/graphical-takeoff");
+      _contentSearchPage.ClickContentSourcesDropdownArrow();
+      _contentSearchPage.SelectContentSource(contentSource);
+    }
+
+    public void TakeOffAssemblyContentInGraphicalTakeOff()
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void TakeOffLibraryContentInGraphicalTakeOff()
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickFirstDataRowForGraphicalLibrary();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     //To do : change the references to new TakeOffContent method
     public void TakeoffContent(string quantity, bool takeoffAssembly = false)
     {
@@ -325,6 +375,7 @@ namespace hcui_e2e.Helpers.Content
     {
       _contentSearchPage.ClickCommitButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickColumnPicker();

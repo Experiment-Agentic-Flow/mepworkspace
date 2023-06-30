@@ -264,4 +264,9 @@ export interface FaultLevelsResponse{
     earthFaultLevels: FaultLevels | null;
 }
 
+export interface ApplyResponse{
+    success: boolean
+    errors: Array<string>
+}
+
 export const accessTokenConstant = 'accessToken';

@@ -17,6 +17,8 @@ export class HvacStandardsFacade {
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);
   selectedStandardId$ = this.store.select(hvacStandardsQuery.getSelectedStandardId);
   selectedPressureClassId$ = this.store.select(hvacStandardsQuery.getSelectedPressureClassId);
+  selectedProjectId$ = this.store.select(hvacStandardsQuery.getSelectedProjectId);
+  isSpinnerVisible$ = this.store.select(hvacStandardsQuery.getIsSpinnerVisible);
 
   createStandard(request: CreateStandardRequest) {
     this.store.dispatch(hvacStandardsActions.createStandard({ createStandardRequest: request }));
@@ -38,8 +40,8 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.loadMaterials({ shopId }));
   }
 
-  loadStandards(shopId: string) {
-    this.store.dispatch(hvacStandardsActions.loadStandards({ shopId }));
+  loadStandards(shopId: string, projectId: string = null) {
+    this.store.dispatch(hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }));
   }
 
   loadStandard(standardId: string) {
@@ -92,5 +94,9 @@ export class HvacStandardsFacade {
 
   createDimension(request: CreateDimensionRequest) {
     this.store.dispatch(hvacStandardsActions.createDimension({ request }));
+  }
+
+  setSelectedProject(projectId: string) {
+    this.store.dispatch(hvacStandardsActions.setSelectedProject({ projectId }));
   }
 }

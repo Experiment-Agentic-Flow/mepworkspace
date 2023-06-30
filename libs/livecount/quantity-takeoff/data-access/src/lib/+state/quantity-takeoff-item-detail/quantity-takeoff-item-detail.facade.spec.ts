@@ -100,4 +100,16 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
     });
   });  
   
+  describe('clearItemDetails', () => {
+    it('should dispatch a clearItemDetails action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+      subject.clearItemDetails();
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(QuantityTakeoffItemDetailsAction.clearItemDetails());
+    });
+  });
 });

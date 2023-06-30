@@ -1,0 +1,94 @@
+import { TestBed } from '@angular/core/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ReplaySubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
+
+import * as AutoRenameActions from './auto-rename.actions';
+import { AutoRenameFacade } from './auto-rename.facade';
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+
+describe('AutoRenameFacade', () => {
+  let actions$: ReplaySubject<any>;
+  beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+    TestBed.configureTestingModule({
+      providers: [AutoRenameFacade, provideMockStore({}), provideMockActions(() => actions$)],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('autoRenameStarted', () => {
+    it('should dispatch the auto rename started action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AutoRenameFacade);
+      subject.autoRenameStarted('url');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.autoRenameStarted({ drawingImageUrl: 'url' }));
+    });
+  });
+
+  describe('snapshotTaken', () => {
+    it('should dispatch the auto rename snapshot taken action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AutoRenameFacade);
+      subject.snapshotTaken({} as PatternSearchArea);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AutoRenameActions.snapshotTaken({ coordinates: {} as PatternSearchArea })
+      );
+    });
+  });
+
+  describe('snapshotSelectionCancelled', () => {
+    it('should dispatch the auto rename snapshot selection cancelled action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AutoRenameFacade);
+      subject.snapshotSelectionCancelled();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.snapshotSelectionCancelled());
+    });
+  });
+
+  describe('drawingNameSnapshotAreaSelected$', () => {
+    it('should subscribe to drawing name snapshot area selected action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.drawingNameSnapshotAreaSelected());
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should subscribe to drawing name snapshot edit selection clicked action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('snapshotSelectionPanelCancelClicked$', () => {
+    it('should subscribe to snapshot selection panel cancel clicked', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotSelectionCancelled$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.snapshotSelectionPanelCancelClicked());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+});

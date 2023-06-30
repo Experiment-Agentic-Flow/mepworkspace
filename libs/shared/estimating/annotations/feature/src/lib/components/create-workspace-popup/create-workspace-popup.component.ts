@@ -2,7 +2,7 @@ import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
-import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoService } from '@ngneat/transloco';

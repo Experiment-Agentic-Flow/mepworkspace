@@ -20,24 +20,19 @@ namespace sxui_e2e.Helper
     private OrderDetailPage _orderDetailPage;
     private OrderFieldsData _orderFieldsData;
     private OrderFieldsData _orderFieldsDataEdits;
-    private PickSuppliersPage _pickSuppliersPage;
-    private PricingResultsPage _pricingResultsPage;
     private ProjectDetailPage _projectDetailPage;
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
     public OrderHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, BOMListPage bOMListPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage,
-                      PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, ProjectDetailPage projectDetailPage,
-                      ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
+                       ProjectDetailPage projectDetailPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
       _bOMDetailPage = bOMDetailPage;
       _bOMHelper = bOMHelper;
       _bOMListPage = bOMListPage;
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
-      _pickSuppliersPage = pickSuppliersPage;
-      _pricingResultsPage = pricingResultsPage;
       _projectDetailPage = projectDetailPage;
       _projectsPage = projectsPage;
       _spinner = spinner;
@@ -58,6 +53,7 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickBOMCancelButton();
       _bOMListPage.DoubleClickFirstBOM();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _bOMDetailPage.WaitUntilBOMGroupingVisible();
     }
 
     public void DeleteAllItems()
@@ -172,47 +168,10 @@ namespace sxui_e2e.Helper
       _myOrdersPage.EnterOrderNumber(expectedOrder);
     }
 
-    public void GetPrices(string ordertype)
-    {
-      PickSuppliers(ordertype);
-      SelectLowestPrice();
-
-      _pricingResultsPage.ClickApplySelectionsButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _bOMDetailPage.WaitUntilCheckBoxVisible();
-    }
-
     public void GoToOrders()
     {
       _orderDetailPage.ClickMyOrdersButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    }
-
-    public void PickSuppliers(string ordertype)
-    {
-      _bOMDetailPage.WaitUntilBOMGroupingVisible();
-      _bOMDetailPage.ClickCheckbox();
-      _bOMDetailPage.ClickGetPricesButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      var supplierCount = _pickSuppliersPage.ReturnNumberOfSuppliers();
-      string supplierChoice;
-
-      if (ordertype == "manual") supplierChoice = _orderFieldsData.ManualSupplierName;
-      else supplierChoice = _orderFieldsData.DigitalSupplierName;
-
-      for (int i = 0; i < supplierCount; i++)
-      {
-        var supplierName = _pickSuppliersPage.ReturnSupplierName(i);
-
-        if (supplierName == supplierChoice)
-        {
-          var checkboxIndex = i + 1;
-          _pickSuppliersPage.ClickSupplierCheckbox(checkboxIndex);
-          break;
-        }
-      }
     }
 
     public void SaveAndFindOrder(string expectedOrder)
@@ -237,31 +196,12 @@ namespace sxui_e2e.Helper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
-    public void SelectLowestPrice()
-    {
-      _pickSuppliersPage.ClickGetPrices();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _pricingResultsPage.WaitUntilStatusContainerVisible();
-      _pricingResultsPage.WaitUntilStatusContainerInvisible();
-      _pricingResultsPage.WaitUntilItemDescriptionVisible();
-      _pricingResultsPage.ClickSelectLowestPriceButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
-
     public void SendOrder()
     {
       _orderDetailPage.ClickSendOrderButton();
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    }
-
-    public void SetupOrder(string ordertype)
-    {
-      CreateBOM();
-      GetPrices(ordertype);
-      FillOutOrder(ordertype);
     }
   }
 }

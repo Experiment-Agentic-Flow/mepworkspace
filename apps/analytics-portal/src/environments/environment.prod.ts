@@ -77,7 +77,7 @@ export const environment = {
 
   // 3rd Party Keys
   gainsightTagKey: 'AP-M7YDAYZDRIWI-2',
-  googleAnalyticsKey: 'UA-164176717-1',
+  googleAnalyticsKey: 'G-K0HB39XR85',
   logRocketKey: '60xrnx/trimble-analytics-prod',
 
   // Report IDs for Home Components
@@ -112,6 +112,7 @@ export const environment = {
     internal: {
       trimbleConstructionContent: '7feb83fc-9384-433b-88f8-d7ebe79810cf',
       trimbleComponents: 'b6ad9f4b-76f5-48f8-9721-f0b0d8ab2004',
+      priceHistory: '855132a6-58ae-4a45-949b-31507d969507',
       accountUtility: 'fcb4e11c-e0dc-4a46-8d5e-5ddb54034c63',
       siteAnalytics: 'f01366fc-5829-41dd-bf39-49a2c8f73dc6',
       loginData: '159e5f7a-89ef-45c5-b72c-fb3806f91aa1',

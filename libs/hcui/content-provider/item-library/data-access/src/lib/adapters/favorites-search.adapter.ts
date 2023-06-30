@@ -4,7 +4,7 @@ import {
   SearchFilterCategory,
   SearchParams,
   SearchResults,
-} from '@hcworkspace/shared/content-search/data-access';
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { Observable, of } from 'rxjs';
 import { filter, map, mergeMap, toArray, withLatestFrom } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';

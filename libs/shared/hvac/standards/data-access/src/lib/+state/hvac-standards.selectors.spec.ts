@@ -107,6 +107,19 @@ describe('Hvac standards Selectors', () => {
     });
   });
 
+  describe('getIsSpinnerVisible', () => {
+    it('should return isSpinnerVisible', () => {
+      const isSpinnerVisible = true;
+      const storeState = {
+        'hvac-standards': {
+          isSpinnerVisible: isSpinnerVisible
+        }
+      };
+      const result = hvacStandardsQuery.getIsSpinnerVisible(storeState);
+      expect(result).toEqual(isSpinnerVisible);
+    });
+  });
+
   describe('getStandards', () => {
     it('should return the standards', () => {
       const standards: Standard[] = [
@@ -120,6 +133,19 @@ describe('Hvac standards Selectors', () => {
       };
       const result = hvacStandardsQuery.getStandards(storeState);
       expect(result).toEqual(standards);
+    });
+  });
+
+  describe('getSelectedProjectId', () => {
+    it('should return the selected project id', () => {
+      const selectedProjectId = 'selectedProjectId';
+      const storeState = {
+        'hvac-standards': {
+          selectedProjectId: selectedProjectId
+        }
+      };
+      const result = hvacStandardsQuery.getSelectedProjectId(storeState);
+      expect(result).toEqual(selectedProjectId);
     });
   });
 });

@@ -17,6 +17,8 @@ export interface HvacStandardsState {
   selectedShopId: string;
   selectedStandardId: string;
   selectedPressureClassId: string;
+  selectedProjectId: string;
+  isSpinnerVisible: boolean;
 }
 
 export const initialState: HvacStandardsState = {
@@ -28,60 +30,141 @@ export const initialState: HvacStandardsState = {
   selectedShopId: null,
   selectedStandardId: null,
   selectedPressureClassId: null,
+  selectedProjectId: null,
+  isSpinnerVisible: false,
 };
 
 export const hvacStandardsReducer = createReducer(
   initialState,
+  on(hvacStandardsActions.createStandard, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
   on(hvacStandardsActions.createStandardSuccess, (state, action) => ({
     ...state,
     standards: [...state.standards, action.standard],
     selectedStandardId: action.standard.standardId,
-    selectedPressureClassId: null
+    selectedPressureClassId: null,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.createStandardFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.editMaterial, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.editMaterialSuccess, (state, action) => ({
     ...state,
     materials: [...state.materials.filter((material) => material.materialId !== action.payload.materialId), action.payload],
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.editMaterialFailure, (state) => ({
+    ...state,
+    materials: [...state.materials],
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.editStandard, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.editStandardSuccess, (state, action) => ({
     ...state,
     standards: [...state.standards.filter((standard) => standard.standardId !== action.payload.standardId), action.payload],
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.editStandardFailure, (state) => ({
+    ...state,
+    standards: [...state.standards],
+    isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.loadGaugesSuccess, (state, action) => ({
     ...state,
     gauges: action.gauges,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.loadGaugesFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.loadMaterials, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.loadMaterialsSuccess, (state, action) => ({
     ...state,
     materials: action.materials,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.loadMaterialsFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.loadStandards, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.loadStandardsSuccess, (state, action) => ({
     ...state,
     standards: action.standards,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.loadStandardsFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.loadStandard, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.loadStandardSuccess, (state, action) => ({
     ...state,
     standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.loadStandardFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.loadDimensions, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.loadDimensionsSuccess, (state, action) => ({
     ...state,
     dimensions: action.dimensions,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.loadDimensionsFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.editDimensionSuccess, (state, action) => ({
     ...state,
     dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.payload.dimensionId), action.payload],
   })),
+  on(hvacStandardsActions.editDimensionFailure, (state) => ({
+    ...state,
+    dimensions: [...state.dimensions],
+    isSpinnerVisible: false,
+  })),
   on(hvacStandardsActions.setGauges, (state, action) => ({
     ...state,
     gauges: action.gauges,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.setSelectedMaterial, (state, action) => ({
     ...state,
     selectedMaterialId: action.materialId,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.setSelectedStandard, (state, action) => ({
     ...state,
     selectedStandardId: action.standardId,
-    selectedPressureClassId: null
+    selectedPressureClassId: null,
+    // don't show the spinner if the standardId is falsy, as this is indicative of something like a delete
+    isSpinnerVisible: !!action.standardId,
   })),
   on(hvacStandardsActions.setSelectedPressureClass, (state, action) => ({
     ...state,
@@ -96,9 +179,26 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     standards: [...state.standards],
   })),
+  on(hvacStandardsActions.createShop, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(hvacStandardsActions.initializeShop, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
   on(hvacStandardsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
     selectedShopId: updatedValue.selectedShopId,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.shopSelectedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.createPressureClass, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.createPressureClassSuccess, (state, action) => ({
     ...state,
@@ -112,7 +212,12 @@ export const hvacStandardsReducer = createReducer(
       return standard;
     }),
     selectedPressureClassId: action.payload.pressureClassId,
-    selectedStandardId: null
+    selectedStandardId: null,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.createPressureClassFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.deletePressureClassSuccess, (state, action) => ({
     ...state,
@@ -125,6 +230,14 @@ export const hvacStandardsReducer = createReducer(
       }
       return standard;
     }),
+  })),
+  on(hvacStandardsActions.deletePressureClassFailure, (state) => ({
+    ...state,
+    standards: [...state.standards],
+  })),
+  on(hvacStandardsActions.editPressureClass, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.editPressureClassSuccess, (state, action) => ({
     ...state,
@@ -141,14 +254,37 @@ export const hvacStandardsReducer = createReducer(
       }
       return standard;
     }),
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.editPressureClassFailure, (state) => ({
+    ...state,
+    standards: [...state.standards],
+    isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.deleteDimensionSuccess, (state, action) => ({
     ...state,
     dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.dimensionId)],
   })),
+  on(hvacStandardsActions.deleteDimensionFailure, (state) => ({
+    ...state,
+    dimensions: [...state.dimensions],
+  })),
+  on(hvacStandardsActions.createDimension, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
   on(hvacStandardsActions.createDimensionSuccess, (state, action) => ({
     ...state,
     dimensions: [...state.dimensions, action.payload],
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.createDimensionFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.setSelectedProject, (state, action) => ({
+    ...state,
+    selectedProjectId: action.projectId,
   })),
 );
 

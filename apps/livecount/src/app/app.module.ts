@@ -1,10 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import {
-  HcuiEstimatesConfig,
-  HcuiEstimatesDataAccessModule,
-} from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,
   StateService as EstimatesStateServiceInterface,
@@ -33,7 +30,6 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
-import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import {
   LayersStateService as layersStateServiceInterface,
   SharedLayersDataAccessModule,
@@ -71,6 +67,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
+import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import {
@@ -85,7 +82,7 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/s
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProfilesConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -129,6 +126,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
@@ -153,9 +151,10 @@ import { SharedAnnotationStateService } from './module-services/shared-annotatio
 import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
-import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -170,7 +169,12 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-import{LivecountModelsFeatureModule} from "@hcworkspace/livecount/models/feature"
+import {
+  LivecountModelsFeatureModule,
+  StateService as ModelsFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/models/feature';
+import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -239,7 +243,8 @@ import{LivecountModelsFeatureModule} from "@hcworkspace/livecount/models/feature
     ]),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
-    LivecountModelsFeatureModule
+    LivecountModelsFeatureModule,
+    LivecountModelsDataAccessModule,
   ],
   providers: [
     JobsGuard,
@@ -271,8 +276,8 @@ import{LivecountModelsFeatureModule} from "@hcworkspace/livecount/models/feature
       useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
-      provide: SharedCanvasFrameworkUtilStateServiceInterface,
-      useExisting: SharedCanvasFrameworkUtilStateService,
+      provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
     },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
@@ -300,6 +305,10 @@ import{LivecountModelsFeatureModule} from "@hcworkspace/livecount/models/feature
       useValue: projectsConfig,
     },
     {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
+    },
+    {
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig as HcuiEstimatesConfig,
     },
@@ -323,6 +332,11 @@ import{LivecountModelsFeatureModule} from "@hcworkspace/livecount/models/feature
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
     },
+    {
+      provide: ModelsFeatureStateServiceInterface,
+      useExisting: ModelsFeatureStateService,
+    },
+    LivecountConnectLicenseService,
   ],
   bootstrap: [AppComponent],
 })

@@ -162,14 +162,6 @@ describe('DimensionPanelComponent', () => {
 
       expect(hvacFacade.createDimension).toHaveBeenCalledWith(createDimensionRequest);
     });
-
-    it('should emit createDimensionEvent', () => {
-      spyOn(component.createDimensionEvent, 'emit');
-
-      component.createDimension('pressureClassId');
-
-      expect(component.createDimensionEvent.emit).toHaveBeenCalled();
-    });
   });
 
   describe('checkEnableAddDimension', () => {

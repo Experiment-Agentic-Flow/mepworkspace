@@ -12,8 +12,8 @@ namespace hcui_e2e.Pages.ContentSearch
 
     #region By locators
 
-    private By _byAllAssemblySourcesDisplayed = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byAllContentSourcesDisplayed = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byAllAssemblySourcesDisplayed = By.CssSelector(".ng-option-label");
+    private By _byAllContentSourcesDisplayed = By.CssSelector(".ng-option-label");
     private By _byAssemblyLink = By.Id("assembliesTakeoff");
     private By _byAssemblySearchInput = By.Id("contentSearchInput");
     private By _byAssemblySources = By.Id("content-sources");
@@ -26,6 +26,8 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFavoritesFirstItem = By.ClassName("dx-treelist-text-content");
     private By _byFavoritesTakeoff = By.Id("favoritesTakeoff");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
+    private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field=\"itemDescription\"]");
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
@@ -58,6 +60,10 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesTakeoff);
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
+
+    public void ClickFirstDataRowForGraphicalAssembly() => ActionsHelper.Click(_byFirstDataTestRowGraphicalAssembly);
+
+    public void ClickFirstDataRowForGraphicalLibrary() => ActionsHelper.Click(_byFirstDataTestRowGraphicalLibrary);
 
     public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
 

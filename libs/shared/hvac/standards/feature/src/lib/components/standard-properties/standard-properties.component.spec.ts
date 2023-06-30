@@ -53,16 +53,6 @@ describe('StandardPropertiesComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set isSpinnerVisible$ to true if selectedStandardId and selectedShopId are truthy', () => {
-      component.isSpinnerVisible$.next(false);
-      hvacFacade.selectedStandardId$ = of('standardId');
-      hvacFacade.selectedShopId$ = of('shopId');
-
-      component.ngOnInit();
-
-      expect(component.isSpinnerVisible$.value).toBeTruthy();
-    });
-
     it('should call loadStandard if selectedStandardId and selectedShopId are truthy', () => {
       hvacFacade.selectedStandardId$ = of('standardId');
       hvacFacade.selectedShopId$ = of('shopId');
@@ -70,25 +60,6 @@ describe('StandardPropertiesComponent', () => {
       component.ngOnInit();
 
       expect(hvacFacade.loadStandard).toHaveBeenCalled();
-    });
-
-    it('should set isSpinnerVisible$ to false if a standard is loaded', () => {
-      const standards = [{
-        standardId: 'standardId',
-        pressureClasses: [{ pressureClassId: 'pressureClassId', name: 'pressureClass' }]
-      }] as Standard[];
-      const standardsSubject$ = new BehaviorSubject(null);
-      hvacFacade.selectedStandardId$ = of('standardId');
-      hvacFacade.selectedShopId$ = of('shopId');
-      hvacFacade.standards$ = standardsSubject$;
-
-      component.ngOnInit();
-
-      expect(component.isSpinnerVisible$.value).toBeTrue();
-
-      standardsSubject$.next(standards);
-
-      expect(component.isSpinnerVisible$.value).toBeFalse();
     });
 
     it('should set component.standard when a standard is loaded', () => {
