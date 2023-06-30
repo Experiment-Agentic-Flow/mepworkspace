@@ -49,7 +49,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private Spinners _spinner;
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     private int[] xyCoords = { 85, 85, 200, 200 };
 
     public GraphicalTakeOff_ContentSearchSteps(AssertHelper assertHelper, ContentSearchPage contentSearchPage,
@@ -121,7 +121,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"the estimator cancels take off for a count based Assembly")]
+    [When(@"the estimator cancels takeoff for a count based Assembly")]
     public void WhenTheEstimatorCancelsTakeOffForACountBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
@@ -133,7 +133,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _contentsearchPage.ClickAuditTrailLink();
     }
 
-    [When(@"the estimator cancels take off for a count based Trade Service")]
+    [When(@"the estimator cancels takeoff for a count based Trade Service")]
     public void WhenTheEstimatorCancelsTakeOffForACountBasedTradeService()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
@@ -145,7 +145,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _contentsearchPage.ClickAuditTrailLink();
     }
 
-    [When(@"the estimator take off a count based assembly")]
+    [When(@"the estimator takeoff a count based assembly")]
     public void WhenTheEstimatorTakeOffACountBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
@@ -156,7 +156,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       SelectCountAndCommitInCanvas();
     }
 
-    [When(@"the estimator take off a count based Trade Service")]
+    [When(@"the estimator takeoff a count based Trade Service")]
     public void WhenTheEstimatorTakeOffACountBasedTradeService()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
@@ -167,8 +167,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       SelectCountAndCommitInCanvas();
     }
 
-    [When(@"the estimator undo take off for a count based Assembly")]
-    public void WhenTheEstimatorUndoTakeOffForACountBasedAssembly()
+    [When(@"the estimator selects the count for a count based Assembly, undo once and then takeoff")]
+    public void WhenTheEstimatorSelectsTheCountForACountBasedAssemblyUndoOnceAndThenTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
 
@@ -178,8 +178,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       SelectCountAndUndoThenCommitInCanvas();
     }
 
-    [When(@"the estimator undo take off for a count based Trade Service")]
-    public void WhenTheEstimatorUndoTakeOffForACountBasedTradeService()
+    [When(@"the estimator selects the count for a count based Trade Service, undo once and then takeoff")]
+    public void WhenTheEstimatorSelectsTheCountForACountBasedTradeServiceUndoOnceAndThenTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
 
@@ -192,7 +192,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private void SelectCountAndCancelInCanvas()
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _graphicalTakeOffHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "cancel");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "cancel");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -200,7 +200,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private void SelectCountAndCommitInCanvas()
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _graphicalTakeOffHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "commit");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -208,8 +208,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private void SelectCountAndUndoThenCommitInCanvas()
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _graphicalTakeOffHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
-      _graphicalTakeOffHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "commit");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

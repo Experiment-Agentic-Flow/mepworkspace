@@ -18,7 +18,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _graphicalTakeOffPage = graphicalTakeOffPage;
     }
 
-    public void RightClickXyCoordClickContextMenuOption(int xCoord, int yCoord, string menuOption)
+    public void RightClickMenuOptionsInTheCanvas(int xCoord, int yCoord, string menuOption)
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(xCoord, yCoord);
       _canvasContextMenuPage.WaitForVisibilityOfCanvasContextMenu();

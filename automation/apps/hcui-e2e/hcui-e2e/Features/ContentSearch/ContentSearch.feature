@@ -3,7 +3,7 @@ Feature: ContentSearch
 	Tests for Content Search
 
 @contentSearch
-Scenario: Search and Take Off a count based Trade Service item in full screen
+Scenario: Search and Takeoff a count based Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
   When the estimator searches for a count based Trade Service
@@ -15,7 +15,7 @@ Examples:
   | USElec         |
 
 @contentSearch
-Scenario: Cancel full screen take off for a count based Trade Service item 
+Scenario: Cancel full screen Takeoff for a count based Trade Service item 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
   When the estimator searches for a count based Trade Service
@@ -27,7 +27,7 @@ Examples:
   | USElec         |
 
 @contentSearch
-Scenario: Search and Take Off a count based assembly in full screen
+Scenario: Search and Takeoff a count based assembly in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
   When the estimator searches for a count based assembly
@@ -39,7 +39,7 @@ Examples:
   | USElec         |
   
 @contentSearch
-Scenario: Cancel full screen take off for a count based Assembly
+Scenario: Cancel full screen Takeoff for a count based Assembly
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
   When the estimator searches for a count based assembly
