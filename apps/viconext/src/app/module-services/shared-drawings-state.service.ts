@@ -3,7 +3,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, of } from 'rxjs';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -28,14 +27,12 @@ export class SharedDrawingsStateService extends StateService {
   setProjectOnEstimateRoute = null;
   enableOrganizeDrawings$: Observable<boolean>;
   enableTrimbleConnectProjects$: Observable<boolean>;
-  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
-  filesAndFolders$ = this.projectsFacade.filesAndFolders$;
-
+  selectedProject$: Observable<ProjectResponse> = of(<any>{});
+  filesAndFolders$ = of([]);
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private exportService: ExportService,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private projectsFacade: ProjectsFacade,
     private mockService: MockService,
   ) {
     super();
@@ -93,11 +90,7 @@ export class SharedDrawingsStateService extends StateService {
    //  this.estimatesFacade.selectPhysicalDrawing(drawingId);
   }
 
-  getProject(projectId: string) {
-    this.projectsFacade.getProject(projectId);
-  }
+  getProject(projectId: string) {}
 
-  getFilesAndFolders() {
-    this.projectsFacade.getFilesAndFolders();
-  }
+  getFilesAndFolders() {}
 }
