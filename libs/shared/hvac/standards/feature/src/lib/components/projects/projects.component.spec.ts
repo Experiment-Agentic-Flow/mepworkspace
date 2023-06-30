@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import {
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
@@ -13,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
@@ -81,8 +81,8 @@ describe('ProjectsComponent', () => {
       ],
       providers: [
         {
-          provide: SharedProjectsDesktopUiProjectsFacade,
-          useFactory: () => MockService(SharedProjectsDesktopUiProjectsFacade, projectsFacadeStub),
+          provide: ProjectsFacade,
+          useFactory: () => MockService(ProjectsFacade, projectsFacadeStub),
         },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
@@ -109,7 +109,7 @@ describe('ProjectsComponent', () => {
     let projectsGrid;
 
     beforeEach(() => {
-      projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      projectsFacade = TestBed.inject(ProjectsFacade);
       projectsGrid = TestBed.inject(SharedProjectsComponent);
       fixture = TestBed.createComponent(ProjectsComponent);
       component = fixture.componentInstance;
@@ -204,7 +204,7 @@ describe('ProjectsComponent', () => {
     let projectsGrid;
 
     beforeEach(() => {
-      projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      projectsFacade = TestBed.inject(ProjectsFacade);
       projectsGrid = TestBed.inject(SharedProjectsComponent);
       fixture = TestBed.createComponent(ProjectsComponent);
       component = fixture.componentInstance;
@@ -316,7 +316,7 @@ describe('ProjectsComponent', () => {
 
   describe('onCloseManageProjectPopup', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
-      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      const projectsFacade = TestBed.inject(ProjectsFacade);
       const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => { });
 
       const fixture = TestBed.createComponent(ProjectsComponent);
@@ -332,7 +332,7 @@ describe('ProjectsComponent', () => {
 
   describe('onEditClick', () => {
     it('should dispatch an action from the facade to get the project', () => {
-      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      const projectsFacade = TestBed.inject(ProjectsFacade);
       const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => { });
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
