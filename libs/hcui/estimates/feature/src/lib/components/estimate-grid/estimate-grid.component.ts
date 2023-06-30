@@ -151,11 +151,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
           this.autoCreateEstimateMode = false;
         }
 
-        // the current design is that if the guid passed in matches an existing estimate, we do not do autoCreateEstimate
-        if (this.autoCreateEstimateMode && estimateId && allEstimates.find(e => e.id === estimateId)) {
-          this.autoCreateEstimateMode = false;
-        }
-
         if ( ! estimateId) {
           // current Acceptance Criteria is that the sender of data must specify a GUID, although no other code actually assumes or requires this
           this.autoCreateEstimateMode = false;

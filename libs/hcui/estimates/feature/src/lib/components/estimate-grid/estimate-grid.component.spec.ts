@@ -110,6 +110,7 @@ describe('EstimateGridComponent', () => {
       resetUsedWorkBreakdowns: () => {},
       featureFlagData$: of({
         LC_DebugTools: true,
+        TruEst_OpenFromProjectSight: true,
       }),
     };
 
@@ -343,13 +344,12 @@ describe('EstimateGridComponent', () => {
       expect(createSpy).toHaveBeenCalled();
     });
 
-    it('should process query params', () => {
+    it('should call createEstimate when create-estimate path invoked', () => {
       const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;  
       let params = {};
-      params['id'] = 'ABCD1234';
+      params['id'] = 'ABCDEF123456';
       params['name'] = 'test-name';
       params['number'] = 'POC-345';
-      params['type'] = 'changeOrder';
    
       activatedRouteSub.queryParams = of(params);
       activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
@@ -357,7 +357,7 @@ describe('EstimateGridComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
       stateService.applicationId$ = of(ApplicationType.LiveCount);
-      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: true } as FeatureToggleData);
             
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
@@ -366,9 +366,12 @@ describe('EstimateGridComponent', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
 
+      const createSpy = spyOn(component, 'createEstimate').and.callThrough();
+
       fixture.detectChanges();
 
-      expect(component.autoCreateEstimateQueryParams.estimateId).toBe('ABCD1234');
+      expect(createSpy).toHaveBeenCalled();
+      expect(component.autoCreateEstimateQueryParams.estimateId).toBe('ABCDEF123456');
       expect(component.autoCreateEstimateQueryParams.estimateName).toBe('test-name');
       expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
     });    
