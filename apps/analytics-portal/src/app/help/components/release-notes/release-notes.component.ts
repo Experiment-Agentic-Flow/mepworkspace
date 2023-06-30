@@ -20,18 +20,10 @@ export class ReleaseNotesComponent implements OnInit {
   constructor(
     private releaseNotesService: ReleaseNotesService,
     public stateService: StateService,
-    // TEST:
-    private elementRef: ElementRef
   ) { }
 
   ngOnInit(): void {
     this.getReleaseNotes();
-  }
-
-  // TEST:
-  ngAfterViewInit() {
-    const componentRoot = this.elementRef.nativeElement;
-    componentRoot.id = 'releaseNotesModal';
   }
 
   public close(): void {
