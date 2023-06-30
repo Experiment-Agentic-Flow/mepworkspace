@@ -90,10 +90,6 @@ export class HvacProjectsComponent implements OnInit {
     }
   }
 
-  getCreateText(): string {
-    return this.translocoService.translate('projects.createProject');
-  }
-
   setToolbarOrder() {
     let items = this.projectsGrid.gridOptions.toolbarOptions.items;
     const additional = this.additionalToolbarItems;
