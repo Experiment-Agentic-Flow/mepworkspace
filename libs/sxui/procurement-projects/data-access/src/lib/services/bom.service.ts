@@ -46,22 +46,28 @@ export class BomService {
 
   uploadBomFile(url: string, metadata: BomMetaData, file: File) {
     var contentType = '';
+    var fileName = file.name.toLowerCase()
 
-
-    if (file.name.includes('.csv')) {
-      contentType = 'text/csv';
-    }
-    else if (file.name.includes('.xlsx')) {
-      contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-    }
-    else if (file.name.includes('.xls')) {
-      contentType = 'application/vnd.ms-excel';
-    }
-    else if (file.name.includes('.txt')) {
-      contentType = 'text/plain';
-    }
-    else {
-      contentType = 'application/json'
+    switch(true) {
+      case fileName.includes('.csv'): {
+        contentType = 'text/csv';
+        break;
+      }
+      case fileName.includes('.xlsx'): {
+        contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        break;
+      }
+      case file.name.includes('.xls'): {
+        contentType = 'application/vnd.ms-excel';
+        break;
+      }
+      case file.name.includes('.txt'): {
+        contentType = 'text/plain';
+        break;
+      }
+      default: {
+        contentType = 'application/json'
+      }
     }
 
     return this.httpClient.put(url, file, {

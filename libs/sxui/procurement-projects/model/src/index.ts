@@ -10,3 +10,4 @@ export * from './lib/models/custom-grid-options-model';
 export * from './lib/models/erp-project-response';
 export * from './lib/models/create-bom-definition-request-model';
 export * from './lib/models/upload-bom-file-response.model';
+export * from './lib/models/bom-metadata-model';

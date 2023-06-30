@@ -1,14 +1,10 @@
 import { DialogRef } from '@ngneat/dialog';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import {  CreateBomSignalRReceiverService, SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ToastService } from '@hcworkspace/ecui/utils-common';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { catchError, map, mapTo, switchMap, take, takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
-import { Actions, ofType } from '@ngrx/effects';
+import {  CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { take } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CreateBomConstants } from '../../assets/constants/create-bom-constants';
 
 @Component({
   selector: 'mep-app-create-bom',
@@ -31,29 +27,8 @@ export class CreateBomComponent implements OnInit {
 
   searchModeOption = 'contains'
 
-  costCodes = [
-    'Sort Code 1',
-    'Sort Code 2',
-    'Sort Code 3',
-    'Sort Code 4',
-    'Sort Code 5',
-    'Sort Code 6',
-    'Sort Code 7',
-    'Sort Code 8',
-    'Sort Code 9',
-  ];
-
-  bomFormatList = [
-    {displayName: 'Accubid Anywhere', applicationName: 'AccubidAnywhere'},
-    {displayName: 'Accubid Classic', applicationName: 'AccubidClassic'},
-    {displayName: 'Autobid', applicationName: 'Autobid'},
-    {displayName: 'Excel Estimating Download Template', applicationName: 'ExcelEstimatingDownloadTemplate'},
-    {displayName: 'Contract Master', applicationName: 'ContractMaster'},
-    {displayName: 'Conest', applicationName: 'Conest'},
-    {displayName: 'McCormick', applicationName: 'McCormick'},
-    {displayName: 'Sysque/Fabrication', applicationName: 'Sysque'},
-    {displayName: 'Excel Model Template', applicationName: 'ExcelModelTemplate'},
-  ];
+  costCodes = [];
+  bomFormatList = [];
   bomDisplayList = [];
   projectList = [];
   projectDisplayList = [];
@@ -70,6 +45,8 @@ export class CreateBomComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupBomForm();
+    this.bomFormatList = CreateBomConstants.bomFormatList;
+    this.costCodes = CreateBomConstants.costCodes;
     this.bomDisplayList = this.bomFormatList.map(x => x.displayName);
     this.projectsFacade.allUserProjects$.pipe(take(1)).subscribe(
       (projects) => {

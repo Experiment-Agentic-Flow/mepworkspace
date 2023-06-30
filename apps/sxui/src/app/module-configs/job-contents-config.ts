@@ -1,4 +1,4 @@
-import { JobContentsConfig } from '../../../../../libs/sxui/procurement-projects/data-access/src/lib/config/job-contents.config';
+import { JobContentsConfig } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { environment } from '../../environments/environment';
 
 export const jobContentsConfig: JobContentsConfig = {
