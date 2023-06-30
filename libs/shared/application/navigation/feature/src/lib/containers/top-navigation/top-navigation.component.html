@@ -14,6 +14,12 @@
           </div>
         </dx-tooltip>
       </div>
+      <img
+        *ngIf="!currentTopBarElements.isApplicationIconInteractive"
+        id="logoImg"
+        class="appIcon"
+        [src]="headerIcon"
+      />
       <div class="app-logo">
         <a id="goToHomeLink" *ngIf="currentTopBarElements.isApplicationIconInteractive" (click)="goToHome($event)"
           ><img id="logo" class="appIcon" [src]="headerIcon"
