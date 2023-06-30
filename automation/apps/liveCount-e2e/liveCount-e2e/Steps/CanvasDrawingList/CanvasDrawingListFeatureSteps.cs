@@ -107,19 +107,6 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
       _waitHelper.PowerNap("medium");
     }
 
-    [Then(@"the estimator validates the circle updated quantities via scale change")]
-    public void ThenTheEstimatorValidatesTheCircleUpdatedQuantitiesViaScaleChange()
-    {
-      CircleChangeScaleAssertHelper();
-    }
-
-    //private void CircleChangeScaleAssertHelper(ScaleChangeCircleData scaleChangeData)
-     public void CircleChangeScaleAssertHelper()
-    { 
-      Assert.Equal(global.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(global.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-    }
-
     [Then(@"the estimator validates the updated drawing scale on canvas drawing list for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheUpdatedDrawingScaleOnCanvasDrawingListFor(string unitOfMeasure)
     {
