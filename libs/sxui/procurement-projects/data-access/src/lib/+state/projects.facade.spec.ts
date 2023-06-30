@@ -1,4 +1,4 @@
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TestBed } from '@angular/core/testing';
 import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
@@ -9,37 +9,42 @@ import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
+import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
+  let projectsService: ProjectsService;
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
 
   beforeEach(() => {
+    projectsService = MockService(ProjectsService);
+
     mockErpProjectsResponse = {
       itemCount: 2,
       items: [
         {
           id: 'erpProjectId-1',
           name: 'erpProjectName-1',
-          erpJobCode: 'erpProjectCode-1'
+          erpJobCode: 'erpProjectCode-1',
         },
         {
           id: 'erpProjectId-2',
           name: 'erpProjectName-2',
-          erpJobCode: 'erpProjectCode-2'
-        }
-    ] as ErpProjectResponse[],
+          erpJobCode: 'erpProjectCode-2',
+        },
+      ] as ErpProjectResponse[],
       pageNumber: 1,
       pageSize: 2,
       totalItems: 2,
-      totalPages: 1
-    } as Paginated<ErpProjectResponse>
+      totalPages: 1,
+    } as Paginated<ErpProjectResponse>;
 
     TestBed.configureTestingModule({
-      providers: [SxuiProjectsFacade, provideMockStore(), provideMockActions(() => actions$)],
+      providers: [SxuiProjectsFacade, provideMockStore(), provideMockActions(() => actions$), { provide: ProjectsService, useValue: projectsService }],
     });
+    
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });
 
@@ -158,7 +163,7 @@ describe('ProjectsFacade', () => {
         createdBy: 'John',
         lastUpdatedDate: new Date(),
         projectId: null,
-      } as BomModel
+      } as BomModel;
 
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === projectsQuery.getBom) {
@@ -242,7 +247,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.loadErpRegistrations('distributorId', 'queryType');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType'));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType')
+      );
     });
   });
 
@@ -254,7 +261,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.loadErpProjects(1, 2);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 2 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 2 })
+      );
     });
 
     it('should dispatch an action to load erpProjects with default pageNumber and pageSize', () => {
@@ -264,7 +273,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.loadErpProjects();
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 100 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 100 })
+      );
     });
 
     it('should return erpProjectsResponse', () => {

@@ -1,14 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { AddressRequest, AddressResponse, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
+import {
+  AddressRequest,
+  AddressResponse,
+  ProjectStatus,
+  SaveProjectConfig,
+} from '@hcworkspace/shared/platform/projects/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, ReplaySubject, of } from 'rxjs';
-import * as ProjectsSelectors from './projects.selectors';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
+import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
 import { ProjectsPartialState, ProjectsState } from './projects.reducer';
+import * as ProjectsSelectors from './projects.selectors';
 import { projectsQuery } from './projects.selectors';
-import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ProjectsFacade', () => {
   const initialState: ProjectsState = {
@@ -19,19 +26,28 @@ describe('ProjectsFacade', () => {
     selectedProjectUsers: undefined,
     selectedProject: undefined,
     filesAndFolders: [],
-    address: undefined
+    address: undefined,
   };
 
   let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
+  let projectsService: ProjectsService;
 
   beforeEach(() => {
+    projectsService = MockService(ProjectsService);
+    spyOnAllFunctions(projectsService);
+
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      providers: [ProjectsFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+      providers: [
+        ProjectsFacade,
+        provideMockStore({ initialState }),
+        provideMockActions(() => actions$),
+        { provide: ProjectsService, useValue: projectsService },
+      ],
     });
-
+    
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });
 
@@ -147,12 +163,14 @@ describe('ProjectsFacade', () => {
       address: 'address',
       city: 'city',
       country: 'country',
-      postalCode: 'postal-code'
+      postalCode: 'postal-code',
     } as AddressRequest;
 
     subject.createAddress(mockCreateAddress);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.createAddress({ createAddressRequest: mockCreateAddress }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ProjectsActions.createAddress({ createAddressRequest: mockCreateAddress })
+    );
   });
 
   it('loadAddress should dispatch a loadAddress action', () => {
@@ -175,12 +193,14 @@ describe('ProjectsFacade', () => {
       address: 'address',
       city: 'city',
       country: 'country',
-      postalCode: 'postal-code'
+      postalCode: 'postal-code',
     } as AddressRequest;
 
     subject.updateAddress(uuid, mockUpdateAddress);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.updateAddress({ uuid: uuid,  updateAddressRequest: mockUpdateAddress }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ProjectsActions.updateAddress({ uuid: uuid, updateAddressRequest: mockUpdateAddress })
+    );
   });
 
   it('deleteAddress should dispatch an updateAddress action', () => {
@@ -203,6 +223,16 @@ describe('ProjectsFacade', () => {
       subject.getFilesAndFolders();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.getFilesAndFolders());
+    });
+  });
+
+  describe('getConnectLicenses', () => {
+    it('should call getConnectLicenses method from projects service', () => {
+      const subject = TestBed.inject(ProjectsFacade);
+
+      subject.getConnectLicenses();
+
+      expect(projectsService.getConnectLicenses).toHaveBeenCalled();
     });
   });
 
@@ -254,8 +284,8 @@ describe('ProjectsFacade', () => {
         address: 'address',
         city: 'city',
         country: 'country',
-        postalCode: 'postalCode'
-      } as AddressResponse
+        postalCode: 'postalCode',
+      } as AddressResponse;
 
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === ProjectsSelectors.projectsQuery.getAddress) {
