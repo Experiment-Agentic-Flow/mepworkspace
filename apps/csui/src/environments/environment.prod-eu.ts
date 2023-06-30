@@ -11,7 +11,9 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
+  connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   consumerKey: '4fcfde90-3d97-4ed6-8025-de3449236c45',
+  extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   hvacShopDataURI: '',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
@@ -32,6 +34,7 @@ export const environment: IEnvironment = {
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
-  }
+    useLicenseV4: LicenseV4Using.Off,
+    isPojectAddressVisible: false,
+  },
 };
