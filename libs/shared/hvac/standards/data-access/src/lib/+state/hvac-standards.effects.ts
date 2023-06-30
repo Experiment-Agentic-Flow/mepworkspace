@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import { map, switchMap, catchError, filter } from 'rxjs/operators';
@@ -12,12 +13,12 @@ import { Standard } from '@hcworkspace/shared/hvac/standards/model';
 @Injectable()
 export class HvacStandardsEffects {
   constructor(
-    private actions$: Actions,
-    private translocoService: TranslocoService,
-    private router: Router,
-    private hvacShopDataService: HvacShopDataService,
-    private toastService: MepToastService
-  ) {}
+    protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
+    protected translocoService: TranslocoService,
+    protected router: Router,
+    protected hvacShopDataService: HvacShopDataService,
+    protected toastService: MepToastService,
+  ) { }
 
   createShop$ = createEffect(() =>
     this.actions$.pipe(
@@ -140,7 +141,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadStandards),
       switchMap((action) => {
-        return this.hvacShopDataService.getStandards(action.shopId).pipe(
+        return this.hvacShopDataService.getStandards(action.payload.shopId, action.payload.projectId).pipe(
           map((standards) => {
             return hvacStandardsActions.loadStandardsSuccess({ standards });
           }),

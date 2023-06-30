@@ -63,3 +63,8 @@
 >
   &nbsp; {{ cell.text }}
 </div>
+
+<!-- image -->
+<div *dxTemplate="let cell of 'imageCell'">
+  <img  [src]="cell.value" />
+</div>
