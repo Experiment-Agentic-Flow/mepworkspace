@@ -17,6 +17,7 @@ import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.comp
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
 import { ActivatedRoute, UrlSegment } from "@angular/router";
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('EstimateGridComponent', () => {
   let estimates: HcuiEstimate[];
