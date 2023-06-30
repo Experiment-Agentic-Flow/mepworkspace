@@ -95,14 +95,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
   
       expect(descriptionComponent.isEditable).toBeTrue();
     });
-
-    it('should configure the description unique error as undefined', () => {
-      const fixture = setupFixture();
-  
-      const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent)).injector.get(ItemDescriptionComponent);
-  
-      expect(descriptionComponent.isLineItemDescriptionUniqueError).toBeUndefined();
-    });
   })
 
   describe('takeoff measure', () => {
@@ -244,7 +236,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should return null if description is unique', fakeAsync(() => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(false);
-      
+
       const fixture = setupFixture();
       const component = fixture.componentInstance;
       component.takeoffForm.controls.description.setValue('test123');
@@ -252,4 +244,35 @@ describe('AssemblyTakeoffDetailComponent', () => {
       expect(component.takeoffForm.controls.description.errors).toEqual(null);
     }));
   });
+
+  describe('Validation', () => {
+    it('should show duplicate error message when description errors are {duplicate: true}', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(true);
+
+      const fixture = setupFixture();
+      const component = fixture.componentInstance;
+      component.takeoffForm.controls.description.setValue('test123');
+      fixture.detectChanges();
+
+      const errorElement = fixture.debugElement.query(By.css(`[data-test-error='duplicate']`))
+      .nativeElement as HTMLDivElement;
+
+      expect(errorElement).not.toBeNull();
+    });
+
+    it('should NOT show duplicate error message when description is unique', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(false);
+
+      const fixture = setupFixture();
+      const component = fixture.componentInstance;
+      component.takeoffForm.controls.description.setValue('test123');
+      fixture.detectChanges();
+
+      const errorElement = fixture.debugElement.query(By.css(`[data-test-error='duplicate']`))
+
+      expect(errorElement).toBeNull();
+    });
+  })
 });

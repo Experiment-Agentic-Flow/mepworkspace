@@ -5,9 +5,15 @@
       [isEditable]="true"
       [isMultiLine]="true"
       [isRequired]="true"
-      [isLineItemDescriptionUniqueError]="takeoffForm?.controls['description']?.errors?.duplicate"
       (focusout)="descriptionChanged()"
     ></mep-item-description>
+    <div 
+      class="theme-input-error-message" 
+      data-test-error="duplicate"
+      *ngIf="takeoffForm?.controls['description']?.errors?.duplicate"
+    >
+      {{ 'assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique' | transloco }}
+    </div>
   </div>
   <div class="theme-form-group">
     <mep-takeoff-measure
