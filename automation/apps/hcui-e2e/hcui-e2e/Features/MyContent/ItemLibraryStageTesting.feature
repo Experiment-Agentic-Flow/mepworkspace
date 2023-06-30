@@ -49,3 +49,19 @@ Scenario: User Cancels New Folder Creation
 		| USElec         |
 #		| USMech         |
 
+Scenario: Folder persists after navigating away
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator creates a folder
+  And navigates to another page and back to My Content > Item Library
+	Then the folder is displayed in the list
+
+	Examples:
+		| regionIndustry |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
+		| USElec         |
+#		| USMech         |
