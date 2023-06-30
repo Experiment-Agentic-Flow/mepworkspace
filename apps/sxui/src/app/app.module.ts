@@ -22,6 +22,8 @@ import {
 
 import { StateService as OrdersFeatureStateServiceInterface } from '@hcworkspace/sxui/orders/feature';
 import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
+import { SearchStateService as SearchFeatureStateServiceInterface } from '@hcworkspace/sxui/search/feature';
+import { SearchFeatureStateService } from './module-services/search-feature-state.service';
 import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
@@ -185,6 +187,10 @@ import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-s
     {
       provide: OrdersFeatureStateServiceInterface,
       useExisting: OrdersFeatureStateService,
+    },
+    {
+      provide: SearchFeatureStateServiceInterface,
+      useExisting: SearchFeatureStateService,
     },
     {
       provide: MepEmailConfig,

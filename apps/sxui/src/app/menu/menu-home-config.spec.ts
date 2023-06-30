@@ -3,6 +3,7 @@ import { MockService } from 'ng-mocks';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 import { StateService } from '@hcworkspace/sxui/manage-contractors/feature';
+import { SearchStateService } from '@hcworkspace/sxui/search/feature';
 import { of } from 'rxjs';
 
 describe('MenuHomeConfig', () => {
@@ -40,8 +41,19 @@ describe('MenuHomeConfig', () => {
     isDistributorPortalEnabled$: of(true),
   };
 
+   const SearchStateServiceStub: any = <any>{
+    isSearchItemEnabled$: of(true),
+  };
+
   const mockMenuObj = {
     id: 'menuContractorManagement',
+    text: '',
+    link: '',
+    icon: '',
+    items: [],
+  };
+  const searchMockData = {
+    id: 'menuSearch',
     text: '',
     link: '',
     icon: '',
@@ -75,6 +87,7 @@ describe('MenuHomeConfig', () => {
       providers: [
         MenuHomeConfig,
         { provide: StateService, useFactory: () => StateServiceStub },
+        { provide: SearchStateService, useFactory: () => SearchStateServiceStub },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
       ],
     });
@@ -130,6 +143,24 @@ describe('MenuHomeConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(7);
     expect(emissions[0].menuTop[3].id).toEqual('menuContractorManagement');
+  });
+
+it('should allow to push in array ', () => {
+    const mockData = [];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(searchMockData);
+    expect(results).toBeTruthy();
+  });
+
+  it('should not allow to push in array', () => {
+    const mockData = [searchMockData];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(searchMockData);
+    expect(results).toBeFalsy();
   });
 
   it('should allow to push in array ', () => {
