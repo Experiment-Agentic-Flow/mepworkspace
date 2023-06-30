@@ -122,7 +122,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
     {
       int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
       _canvasScaleHelper.CalibrateDrawingScale(xyCoords, "100");
-      //global = calibrated
     }
 
     [Then(@"the estimator validates the three segment length calibrated scale quantities via Annotation Properties Side Panel for '([^']*)'")]

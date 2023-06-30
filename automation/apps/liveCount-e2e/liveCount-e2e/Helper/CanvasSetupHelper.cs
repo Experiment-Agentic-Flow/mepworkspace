@@ -1,7 +1,6 @@
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.Canvas;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -10,7 +9,6 @@ using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections;
@@ -25,9 +23,7 @@ namespace liveCount_e2e.Helper
   {
     #region Data
 
-    //private static List<CanvasDrawings> canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"));
     private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
-    //private CanvasDrawings _canvasDrawings = canvasDrawings[0];
     private DrawingScale _imperialScales = scales[0];
     private DrawingScale _metricScales = scales[1];
 
@@ -39,7 +35,6 @@ namespace liveCount_e2e.Helper
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private DrawingsHelper _drawingsHelper;
-    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private HeaderPage _headerPage;
     private JobsPage _jobsPage; 
     private JobsHelper _jobsHelper;
@@ -59,7 +54,6 @@ namespace liveCount_e2e.Helper
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasScaleDropdownPage canvasScaleDropdownPage,
       DrawingsHelper drawingsHelper,
-      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       HeaderPage headerPage,
       JobsPage jobsPage,
       JobsHelper jobsHelper,
@@ -73,9 +67,7 @@ namespace liveCount_e2e.Helper
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasScaleDropdownPage = canvasScaleDropdownPage;
-
       _drawingsHelper = drawingsHelper;
-      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _headerPage = headerPage;
       _jobsPage = jobsPage;
       _jobsHelper = jobsHelper;

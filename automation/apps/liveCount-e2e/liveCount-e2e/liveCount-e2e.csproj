@@ -79,12 +79,6 @@
     <Compile Update="TestData\Dimension\BasicDraw\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="TestData\Dimension\ScaleChange\Imperial.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\Dimension\ScaleChange\Metric.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
     <Compile Update="TestData\DrawingCompare\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -98,12 +92,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\LineHighlighter\Common.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\LinkedArea\ScaleChange\Imperial.cs">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\LinkedArea\ScaleChange\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\LinkedLength\AddToRun\Imperial.cs">
@@ -361,12 +349,6 @@
     <None Update="TestData\Dimension\BasicDraw\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Dimension\ScaleChange\Imperial.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\Dimension\ScaleChange\Metric.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <None Update="TestData\DrawingCompare\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -383,12 +365,6 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LineHighlighter\Common.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\LinkedArea\ScaleChange\Imperial.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\LinkedArea\ScaleChange\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedLength\AddToRun\Imperial.json">
@@ -613,21 +589,17 @@
     <Folder Include="Features\Annotations\Circle\Delete\" />
     <Folder Include="Features\Annotations\Circle\ScaleChange\" />
     <Folder Include="Features\Annotations\Dimension\Modify\" />
-    <Folder Include="Features\Annotations\Dimension\ScaleChange\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\CopyPaste\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\Delete\" />
     <Folder Include="Features\Annotations\LineHighlighter\Basic Draw\" />
     <Folder Include="Features\Annotations\LineHighlighter\Delete\" />
     <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
-    <Folder Include="Features\Annotations\LinkedArea\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\CopyPaste\" />
-    <Folder Include="Features\Annotations\Polygon\ScaleChange\" />
-    <Folder Include="Features\Annotations\UnlinkedArea\ScaleChange\" />
     <Folder Include="Features\Annotations\UnlinkedLength\Isometric\" />
     <Folder Include="Features\Annotations\UnlinkedLength\ScaleChange\" />
     <Folder Include="Features\DrawingRename\Canvas\" />
