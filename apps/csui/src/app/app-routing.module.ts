@@ -16,12 +16,12 @@ import {
   ProjectsComponent,
   ShellComponent,
   UnderConstructionComponent, 
-  StandardsComponent, 
-  ProjectsResolverService
+  StandardsComponent,
 } from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

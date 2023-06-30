@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectsService } from '../services/projects.service';
+import { HvacProjectsService } from './hvac-projects.service';
 
 describe('ProjectsService', () => {
   beforeEach(() => {
@@ -9,12 +9,12 @@ describe('ProjectsService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ProjectsService, { provide: ProjectsConfig, useFactory: () => config }],
+      providers: [HvacProjectsService, { provide: ProjectsConfig, useFactory: () => config }],
     });
   });
 
   it('should be created', () => {
-    const projectsService: ProjectsService = TestBed.inject(ProjectsService);
+    const projectsService: HvacProjectsService = TestBed.inject(HvacProjectsService);
     expect(projectsService).toBeTruthy();
   });
 
@@ -23,7 +23,7 @@ describe('ProjectsService', () => {
     config.extendedProjectsURI = 'http://projects.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: ProjectsService = TestBed.inject(ProjectsService);
+    const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
 
     subject.getAllProjects().subscribe();
 
@@ -42,7 +42,7 @@ describe('ProjectsService', () => {
       config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
 
       const results = [];
       subject.createProject({ name: 'new project' }).subscribe((result) => results.push(result));
@@ -69,7 +69,7 @@ describe('ProjectsService', () => {
     config.extendedProjectsURI = 'http://projects.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: ProjectsService = TestBed.inject(ProjectsService);
+    const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
 
     const results = [];
     subject.getProject('123456').subscribe((result) => results.push(result));
@@ -95,7 +95,7 @@ describe('ProjectsService', () => {
       config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
 
       const results = [];
       subject
@@ -125,7 +125,7 @@ describe('ProjectsService', () => {
       config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
 
       const results = [];
       subject.editProject({ name: 'edited project', id: '123456' }).subscribe((result) => results.push(result));
@@ -150,7 +150,7 @@ describe('ProjectsService', () => {
       config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
       const expectedProjectId = 'asdf42';
       const expectedURI = `http://projects.service/project/${expectedProjectId}/users`;
 
@@ -180,7 +180,7 @@ describe('ProjectsService', () => {
       config.connectURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
       const expectedProjectId = 'asdf42';
       const expectedURI = `http://projects.service/projects/me`;
 
@@ -204,7 +204,7 @@ describe('ProjectsService', () => {
       config.extendedProjectsURI = 'http://projects.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
       const expectedProjectId = 'asdf42';
       const expectedUserId = 'qwerty43';
       const expectedURI = `http://projects.service/project/${expectedProjectId}/users/${expectedUserId}`;
@@ -236,7 +236,7 @@ describe('ProjectsService', () => {
       config.connectLicensesURI = 'http://licenses.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
 
       const results = [];
       subject.getUsersConnectLicenses().subscribe((result) => results.push(result));

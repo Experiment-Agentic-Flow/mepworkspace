@@ -13,6 +13,8 @@ export class ProjectsResolverService implements Resolve<boolean> {
   constructor(private actions$: Actions, private projectsFacade: ProjectsFacade, private stateService: StateService) {}
 
   resolve() {
+    console.log('ProjectsResolverService', 'resolve'); //TODO logging
+
     this.stateService.license$.pipe(take(1)).subscribe((license) => {
       this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
       this.projectsFacade.loadCustomerProjects();

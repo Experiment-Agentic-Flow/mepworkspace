@@ -10,4 +10,3 @@ export * from './lib/components/dimensions/dimensions.component';
 export * from './lib/components/dimensions/dimension-panel/dimension-panel.component';
 export * from './lib/shared-hvac-standards-feature.module';
 export * from './lib/services/additional-project-fields.service';
-export * from './lib/services/projects-resolver.service';

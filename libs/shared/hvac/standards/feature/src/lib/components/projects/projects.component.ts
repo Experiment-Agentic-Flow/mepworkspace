@@ -10,9 +10,9 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
-import { SharedProjectsDesktopUiProjectsFacade as ProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Router } from '@angular/router';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
   selector: 'mep-csui-projects',
