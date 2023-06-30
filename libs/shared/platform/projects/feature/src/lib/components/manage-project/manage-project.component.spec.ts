@@ -457,6 +457,7 @@ describe('ManageProjectComponent', () => {
       component.onUpdateEvent();
 
       expect(component.selectedTab).toEqual(1);
+      expect(component.showSpinner).toEqual(false);
     });
 
     it('should change tab to projectForm when it is invalid and civicAddressForm is valid', () => {
@@ -467,6 +468,7 @@ describe('ManageProjectComponent', () => {
       component.onUpdateEvent();
 
       expect(component.selectedTab).toEqual(0);
+      expect(component.showSpinner).toEqual(false);
     });
   });
 
@@ -517,6 +519,7 @@ describe('ManageProjectComponent', () => {
       component.onCreateEvent();
 
       expect(component.selectedTab).toEqual(1);
+      expect(component.showSpinner).toEqual(false);
     });
 
     it('should change tab to projectForm when it is invalid and civicAddressForm is valid', () => {
@@ -527,6 +530,7 @@ describe('ManageProjectComponent', () => {
       component.onCreateEvent();
 
       expect(component.selectedTab).toEqual(0);
+      expect(component.showSpinner).toEqual(false);
     });
 
     describe('isNewProject', () => {

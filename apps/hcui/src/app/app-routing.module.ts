@@ -235,6 +235,26 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: ':projectId/estimates/create-estimate',
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      menuType: menuType.projects,
+      menuItemIds: ['menuEstimates'],
+    },
+    pathMatch: 'full',
+    component: EstimatesComponent,
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService,
+      breadcrumbData: ProjectNameBreadcrumbResolver,
+    },
+  },
+  {
     path: 'projects',
     component: ProjectsComponent,
     pathMatch: 'full',

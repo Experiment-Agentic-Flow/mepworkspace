@@ -1,5 +1,5 @@
-import { OnChanges, SimpleChanges } from '@angular/core';
-import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OnChanges } from '@angular/core';
+import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
@@ -20,7 +20,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
 
-  @Input() orderSummaries: OrderViewModel[];
+  @Input() orderSummaries: OrderSummaryResponse[];
   @Input() isProjectNameVisible = true;
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
