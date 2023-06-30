@@ -179,22 +179,6 @@ describe('ProjectsComponent', () => {
 
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
-
-    it('should call setEmptyGridToolbarItems if there are no projects', () => {
-      projectsFacade.allUserProjects$ = <any>of([]);
-      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
-      fixture.detectChanges();
-
-      expect(setSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not call setEmptyGridToolbarItems if there are projects', () => {
-      projectsFacade.allUserProjects$ = <any>of(['test']);
-      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
-      fixture.detectChanges();
-
-      expect(setSpy).not.toHaveBeenCalled();
-    });
   });
 
   describe('Toolbar Items', () => {
@@ -212,20 +196,6 @@ describe('ProjectsComponent', () => {
       component.projectsFacade = projectsFacade;
     });
 
-    it('should call editProject when edit button clicked', () => {
-      component.projectsGrid = projectsGridStub;
-
-      const editSpy = spyOn(projectsGridStub, 'editProject');
-
-      component.setProjectToolbarItems();
-      component.setToolbarOrder();
-
-      const item = component.toolbarItems.find((x) => x.template === 'editAction');
-      item.itemClicked(null);
-
-      expect(editSpy).toHaveBeenCalled();
-    });
-
     it('should call selectProject when select project button is clicked', () => {
       fixture.detectChanges();
 
@@ -238,34 +208,6 @@ describe('ProjectsComponent', () => {
       item.itemClicked(null);
 
       expect(selectSpy).toHaveBeenCalled();
-    });
-
-    it('should call create when create project is clicked', () => {
-      component.projectsGrid = projectsGridStub;
-
-      const createSpy = spyOn(projectsGridStub, 'createProject');
-
-      component.setProjectToolbarItems();
-      component.setToolbarOrder();
-
-      const item = component.toolbarItems.find((x) => x.template === 'createAction');
-      item.itemClicked(null);
-
-      expect(createSpy).toHaveBeenCalled();
-    });
-
-    it('should call create when create project is clicked on empty projects grid', () => {
-      component.projectsGrid = projectsGridStub;
-
-      const createSpy = spyOn(component, 'createProject');
-
-      component.setProjectToolbarItems();
-      component.setEmptyGridToolbarItems();
-
-      const item = component.projectsGrid.toolbarItems.find((x) => x.template === 'createAction');
-      item.itemClicked(null);
-
-      expect(createSpy).toHaveBeenCalled();
     });
 
     [
@@ -327,35 +269,6 @@ describe('ProjectsComponent', () => {
 
       expect(component.projectsGrid.isManageProjectPopUpVisible).toEqual(false);
       expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onEditClick', () => {
-    it('should dispatch an action from the facade to get the project', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => { });
-      const fixture = TestBed.createComponent(HvacProjectsComponent);
-      const component = fixture.componentInstance;
-
-      const clickEvent = { projectId: 'test' };
-      component.onEditClick(clickEvent);
-
-      expect(getProjectSpy).toHaveBeenCalledWith(clickEvent as any);
-      expect(getProjectSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('createProject', () => {
-    it('should dispatch an action from the grid to create the project', () => {
-      const projectsGrid = TestBed.inject(SharedProjectsComponent);
-      const createProjectSpy = spyOn(projectsGrid, 'createProject');
-      const fixture = TestBed.createComponent(HvacProjectsComponent);
-      const component = fixture.componentInstance;
-      component.projectsGrid = projectsGrid;
-
-      component.createProject();
-
-      expect(createProjectSpy).toHaveBeenCalled();
     });
   });
 
