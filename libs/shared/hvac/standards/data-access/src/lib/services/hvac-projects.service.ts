@@ -6,7 +6,7 @@ import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-acces
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectsService {
+export class HvacProjectsService {
   constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
 
   getAllProjects() {
