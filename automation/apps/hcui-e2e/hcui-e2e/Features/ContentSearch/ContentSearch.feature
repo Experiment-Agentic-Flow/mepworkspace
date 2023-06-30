@@ -3,7 +3,7 @@ Feature: ContentSearch
 	Tests for Content Search
 
 @contentSearch
-Scenario: Search and Take Off a count based Trade Service item in full screen
+Scenario: Search and Takeoff a count based Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
   When the estimator searches for a count based Trade Service
@@ -15,19 +15,19 @@ Examples:
   | USElec         |
 
 @contentSearch
-Scenario: Cancel content search in Trade Service, Luckins and IGH
+Scenario: Cancel full screen Takeoff for a count based Trade Service item 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
   When the estimator searches for a count based Trade Service
-  And the estimator cancels take off
-  Then the content is not displayed in the audit trail
+  And the estimator cancels take off 
+  Then the Audit Trail Grid does not contain any item
 
 Examples:
   | regionIndustry |
   | USElec         |
 
 @contentSearch
-Scenario: Search and Take Off a count based assembly in full screen
+Scenario: Search and Takeoff a count based assembly in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
   When the estimator searches for a count based assembly
@@ -37,14 +37,14 @@ Scenario: Search and Take Off a count based assembly in full screen
 Examples:
   | regionIndustry |
   | USElec         |
-
+  
 @contentSearch
-Scenario: Cancel Content Search for NA Elec Assemblies
+Scenario: Cancel full screen Takeoff for a count based Assembly
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
   When the estimator searches for a count based assembly
   And the estimator cancels assembly take off
-  Then the content is not displayed in the audit trail
+  Then the Audit Trail Grid does not contain any item
 
 Examples:
   | regionIndustry |
