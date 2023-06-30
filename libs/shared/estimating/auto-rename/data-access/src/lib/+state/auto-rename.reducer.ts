@@ -39,6 +39,12 @@ const reducer = createReducer(
     ...state,
     activeSnapshotMode: SnapshotMode.DrawingName,
   })),
+  on(AutoRenameActions.drawingNameSnapshotEditSelectionClicked, (state) => ({
+    ...state,
+    activeSnapshotMode: SnapshotMode.DrawingName,
+    drawingNameSnapshotImageUrl: undefined,
+    drawingNameSnapshotCoordinates: undefined
+  })),
   on(AutoRenameActions.drawingNameSnapshotCropSuccess, (state, action) => ({
     ...state,
     drawingNameSnapshotImageUrl: action.imageUrl,

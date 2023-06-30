@@ -30,6 +30,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
+  hasProjectsFeatureOnLC$ = of(false);
   region$: Observable<Region>;
   industry$: Observable<DiscriminatorIndustry>;
   userName$: Observable<string>;
