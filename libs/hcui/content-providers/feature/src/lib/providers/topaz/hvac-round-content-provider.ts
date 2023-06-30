@@ -3,8 +3,8 @@ import { combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { scopeName } from '../../transloco.scope';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { GridColumn } from '@hcworkspace/shared/content/unified-search/ui';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
   DiscoverySearchRoundAdapter,

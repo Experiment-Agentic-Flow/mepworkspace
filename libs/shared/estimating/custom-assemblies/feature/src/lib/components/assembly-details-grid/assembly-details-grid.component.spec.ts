@@ -225,6 +225,30 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([]);
     });
 
+    it('should reselect the dataGrid current selection', () => {
+      const expectedSelection = [{ data: 'Some' }];
+      const topazItems = new Subject<TopazItem[]>();
+      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
+
+      assembliesFacadeStub.assemblyItems$ = of([
+        { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+      ]);
+      assembliesFacadeStub.topazItems$ = topazItems;
+
+      initComponent();
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          selectRows: (param1: any[], param2: any) => Promise.resolve([]),
+        },
+      };
+      spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+      component.onSelectionChanged({ selectedRowsData: expectedSelection });
+
+      topazItems.next([{} as TopazItem]);
+
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledOnceWith(expectedSelection, true);
+    });
+
     describe('Update status Assembly Items Grid', () => {
       it('should stop editing and put status on updateCompleted if no data in the grid has changed', () => {
         assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);

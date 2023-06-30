@@ -93,5 +93,8 @@
         "elementSurfaceArea": "Element surface area"
       }
     }
+  },
+  "takeoffManager":{
+    "noDataClearFiltersText": "There are no items to display. Clear the filters."
   }
 }

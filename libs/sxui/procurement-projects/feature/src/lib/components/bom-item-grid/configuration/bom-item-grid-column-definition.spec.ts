@@ -81,6 +81,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'sourcePrice',
           name: 'sourcePrice',
+          alignment: 'right',
         },
       },
       {

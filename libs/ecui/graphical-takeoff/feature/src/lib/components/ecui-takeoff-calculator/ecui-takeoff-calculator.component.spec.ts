@@ -12,7 +12,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';

@@ -26,6 +26,8 @@ import { CustomerSelectionGuard } from './services/guards/customer-selection.gua
 import { JobsGuard } from './services/guards/jobs.guard';
 import { ProjectGuard } from './services/guards/project.guard';
 import { SetJobComponent } from './set-job/set-job.component';
+import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
@@ -121,12 +123,14 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.MODELS,
     loadChildren: () =>
-      import('@hcworkspace/livecount/models/feature').then((m) => m.LivecountModelsFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard],
+    import('@hcworkspace/livecount/models/feature').then((m) => m.LivecountModelsFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard,FeatureFlagGuard],
+    resolve: [ModelsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuModels'],
+      featureFlagGuard: { name: 'LiveCount_Models', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
     },
   },
   {

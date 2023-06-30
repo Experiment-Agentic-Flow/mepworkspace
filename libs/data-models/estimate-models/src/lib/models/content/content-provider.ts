@@ -1,4 +1,4 @@
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable } from 'rxjs';
 import { ContentItem } from './content-item.model';
 

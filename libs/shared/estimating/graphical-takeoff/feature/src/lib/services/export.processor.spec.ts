@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActiveCanvas, CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvas, CanvasManager, Connection } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';

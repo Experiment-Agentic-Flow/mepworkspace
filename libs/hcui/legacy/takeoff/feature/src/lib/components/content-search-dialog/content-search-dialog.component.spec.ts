@@ -9,7 +9,7 @@ import {
   ContentSearchComponent,
   ContentSearchOptions,
   ContentSearchService,
-} from '@hcworkspace/shared/content-search/feature';
+} from '@hcworkspace/shared/content/unified-search/feature';
 import { MockComponent, MockPipe } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';

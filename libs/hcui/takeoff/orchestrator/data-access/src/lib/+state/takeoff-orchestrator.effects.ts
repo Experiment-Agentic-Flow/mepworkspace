@@ -14,7 +14,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
@@ -98,9 +98,6 @@ export class TakeoffOrchestratorEffects {
 
         const onUnlinkAnnotationError$ = hub.on<{ errorMessage?: string }>('UnlinkLineItemAnnotationError').pipe(
           map((unlinkErrorInformation) => {
-            this.toastService.error(
-              this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.failedUnlink')
-            );
             return TakeoffOrchestratorActions.unlinkAnnotationFailed({
               unlinkErrorInformation: unlinkErrorInformation,
             });
@@ -122,7 +119,6 @@ export class TakeoffOrchestratorEffects {
           .on<{ errorMessage?: string }>('LinkLineItemAnnotationError')
           .pipe(
             map( (linkErrorInformation) => {
-              this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.failedLink'));
               return TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: linkErrorInformation });
             })
           );
@@ -144,9 +140,6 @@ export class TakeoffOrchestratorEffects {
           .on<{ errorMessage: string }>('DeleteTakeoffError')
           .pipe(
             map((deleteErrorInformation) => {
-              this.toastService.error(
-                this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete')
-              );
               return TakeoffOrchestratorActions.deleteTakeoffFailed({
                 deleteErrorInformation: { errorMessage: deleteErrorInformation.errorMessage }
               });
@@ -253,6 +246,28 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
+  deleteTakeoffFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
+        })
+      ),
+    { dispatch: false }
+  );
+
+  unlinkAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.unlinkAnnotationFailed),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.failedUnlink'));
+        })
+      ),
+    { dispatch: false }
+  );
+
   linkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotation),
@@ -267,6 +282,17 @@ export class TakeoffOrchestratorEffects {
         )
       )
     )
+  );
+
+  linkLineItemAnnotationFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.linkLineItemAnnotationFailed),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.failedLink'));
+        })
+      ),
+    { dispatch: false }
   );
 
   hubDisconnected$ = createEffect(() =>

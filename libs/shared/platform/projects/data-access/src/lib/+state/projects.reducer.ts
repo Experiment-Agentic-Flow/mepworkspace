@@ -1,4 +1,4 @@
-import { ProjectResponse, ProjectStatus, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
+import { AddressResponse, ProjectResponse, ProjectStatus, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
 
@@ -14,6 +14,7 @@ export interface ProjectsState {
   connectLicenseId: string;
   selectedProjectUsers: UserDetailsResponse[];
   filesAndFolders: FSObject[];
+  address: AddressResponse;
 }
 
 export interface ProjectsPartialState {
@@ -28,6 +29,7 @@ export const initialState: ProjectsState = {
   connectLicenseId: '',
   selectedProjectUsers: undefined,
   filesAndFolders: [],
+  address: undefined
 };
 
 export const reducer = createReducer(
@@ -110,6 +112,15 @@ export const reducer = createReducer(
     selectedProjectId: action.project.id,
     selectedProject: { ...state.projects.find((p) => p.id === action.project.id), ...action.project },
     filesAndFolders: [],
+  })),
+  on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({
+    ...state,
+    address: addressResponse
+  })),
+  on(ProjectsActions.loadAddressFailure, (state) => ({ ...state, address: undefined })),
+  on(ProjectsActions.deleteAddressSuccess, (state) => ({
+    ...state,
+    address: undefined,
   }))
 );
 

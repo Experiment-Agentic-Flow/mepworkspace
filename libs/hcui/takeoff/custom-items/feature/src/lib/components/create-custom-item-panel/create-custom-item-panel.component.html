@@ -4,13 +4,6 @@
   [title]="'takeoffCustomItemsFeature.customItem.customItemTitle' | transloco"
 >
   <div *mepFormTemplate="let form of 'details'">
-    <mep-create-custom-item-detail [takeoffForm]="form"></mep-create-custom-item-detail>
-
-    <div class="theme-form-group" *ngIf="isAutoFittingsEnabled">
-      <mep-takeoff-auto-fittings></mep-takeoff-auto-fittings>
-    </div>
-  </div>
-  <div *mepFormTemplate="let form of 'extendedDetails'">
-    <mep-create-custom-item-extended-detail [takeoffForm]="form"></mep-create-custom-item-extended-detail>
+    <mep-create-custom-item-detail [isAutoFittingsEnabled]="isAutoFittingsEnabled" [takeoffForm]="form"></mep-create-custom-item-detail>
   </div>
 </mep-takeoff-panel>

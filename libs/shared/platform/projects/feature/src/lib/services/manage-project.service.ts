@@ -27,7 +27,7 @@ export class ManageProjectService {
     return this.projectForm;
   }
 
-  getProjectFromForm(licenseId: string, projectForm: FormGroup): ProjectModel {
+  getProjectFromForm(licenseId: string, projectForm: FormGroup, addressUuid: string): ProjectModel {
     return {
       id: projectForm.value.id,
       name: projectForm.value.projectName,
