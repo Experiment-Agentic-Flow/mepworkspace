@@ -6,8 +6,8 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
-import { CableEntity, CableEuroClassificationOptions, CableLengthOptions } from './cable.models';
-import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
+import { AllowanceType, CableEntity, CableEuroClassificationOptions, CableLengthOptions } from './cable.models';
+import { SelectionOption, SelectionOptions, ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 @Injectable()
 export class CableEffects {
@@ -22,8 +22,30 @@ this.actions$.pipe(
       return this.cableService$.getCableOptions(action.projectId, action.cableId).pipe(
         map(
           (response: CableEntity) => {
-            let response2 = {...response};
-            response2.options.length = {
+
+            // Test code - remove before PR: -->
+            let response2 = structuredClone(response);
+
+            // if (response2.options == null){return CableActions.getCableOptionsSuccess({ cable: response });}
+
+            let meters: SelectionOption<AllowanceType> = {
+              value: AllowanceType.Meters,
+               displayValue: "rx-m",
+                available: true,
+                 notAvailableReason: ""
+            };
+            let percentage: SelectionOption<AllowanceType> = {
+              value: AllowanceType.Percentage,
+               displayValue: "rx-%",
+                available: true,
+                 notAvailableReason: ""
+            };
+            let allowanceTypes: SelectionOptions<AllowanceType> = {
+              availableOptions: [meters, percentage],
+              available: true,
+              notAvailableReason: ""
+         }
+            response2.options!.length = {
                length: {
                 available: true, notAvailableReason: "",
                 minValue: 0, minValueInclusive: false,
@@ -39,14 +61,9 @@ this.actions$.pipe(
                   shouldOverrideDesignAllowance: {
                     available: true, notAvailableReason: ""
                   },
-                  overrideDesignAllowanceType: {
-                    available: true, notAvailableReason: "",
-                    availableOptions: { 
-                      []
-                    }
-                  }
+                  overrideDesignAllowanceType: allowanceTypes
               };
-
+            //  ^--<-- Test code - remove before PR
             return CableActions.getCableOptionsSuccess({ cable: response2 });
           }
         ),

@@ -21,9 +21,12 @@ export class CableLengthComponent implements OnInit {
 
   @Input() cableLength: CableLength | undefined;
 
-  @Input() cableLengthOptions: CableLengthOptions | undefined;
+  @Input() cableLengthOptions: CableLengthOptions | undefined = undefined;
 
   @Output() isValid = new EventEmitter();
+
+  public designLengthStep: number = 1;
+  public overrideLengthStep: number = 1;
 
   isValidCableLength : boolean;
 
@@ -32,10 +35,13 @@ export class CableLengthComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.isValidCableLength = this.isPhasePresentInPhaseOptions();
+    this.designLengthStep = Math.pow(10, ((this.cableLengthOptions?.length?.decimalPlaces ?? 0) * -1));
+    this.overrideLengthStep = Math.pow(10, ((this.cableLengthOptions?.overrideDesignAllowance?.decimalPlaces ?? 0) * -1));
+    console.log('%cdesignLengthStep = ' + this.designLengthStep, 'background: black; color: LightBlue');
+    // this.isValidCableLength = this.isPhasePresentInPhaseOptions();
 
-    // Update the isValid output
-    this.isValid.emit(this.isValidCableLength);
+    // // Update the isValid output
+    // this.isValid.emit(this.isValidCableLength);
   }
 }
 

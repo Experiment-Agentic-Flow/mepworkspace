@@ -41,14 +41,18 @@ on(CableActions.applyCableChangesFailure, (state, {error}) => ({...state, error:
 // and then set it to true when the action is successful, because this action is called inside the "cable-euro-class" component
 // and we don't want this component to call its constructor every time it calls the getCableEuroClassificationOptions action. 
 on(CableActions.getCableEuroClassificationOptions, (state) => ({...state, error: null})),
-on(CableActions.getCableEuroClassificationOptionsSuccess, (state, {cableEuroClassificationOptions}) => ({...state,
-  cableEntity: 
-    {...state.cableEntity, 
-      options : 
-      {...state.cableEntity?.options, euroClassification: cableEuroClassificationOptions
+on(CableActions.getCableEuroClassificationOptionsSuccess,
+   (state, {cableEuroClassificationOptions}) => ({
+    ...state,
+    cableEntity: {
+      currentState: {...state.cableEntity?.currentState}, 
+      options : {
+        euroClassification: cableEuroClassificationOptions,
+        length: { ...state.cableEntity?.options?.length! }
       }
     }
-  })),
+  }
+  )),
 on(CableActions.getCableEuroClassificationOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
 
 on(CableActions.setCableEuroClassification, (state, {cableEuroClassification}) => ({...state, 
