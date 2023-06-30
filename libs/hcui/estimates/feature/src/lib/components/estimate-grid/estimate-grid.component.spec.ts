@@ -4,7 +4,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationType, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -112,6 +111,7 @@ describe('EstimateGridComponent', () => {
         LC_DebugTools: true,
         TruEst_OpenFromProjectSight: true,
       }),
+      hasProjectsFeatureOnLC$: of(false),
     };
 
     const estimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -548,7 +548,7 @@ describe('EstimateGridComponent', () => {
       expect(component.hasEstimates).toBeTruthy();
     });
 
-    it(`should filter allEstimates if projectId is set on "${ApplicationType.LiveCount}" application and LC_TrimbleConnectProjects = true`, () => {
+    it(`should filter allEstimates if projectId is set on "${ApplicationType.LiveCount}" application and projects feature is available`, () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimates[0].projectId = 'test0';
       estimates[1].projectId = 'test1';
@@ -557,7 +557,7 @@ describe('EstimateGridComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
       stateService.applicationId$ = of(ApplicationType.LiveCount);
-      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      stateService.hasProjectsFeatureOnLC$ = of(true);
       const testFixture = TestBed.createComponent(EstimateGridComponent);
       const component = testFixture.componentInstance;
       component.hasEstimates = false;
@@ -567,7 +567,7 @@ describe('EstimateGridComponent', () => {
       expect(component.hasEstimates).toBeTruthy();
     });
 
-    it(`should filter allEstimates by non projectId on "${ApplicationType.LiveCount}" application when projectId = ${NO_PROJECT} and LC_TrimbleConnectProjects = true`, () => {
+    it(`should filter allEstimates by non projectId on "${ApplicationType.LiveCount}" application when projectId = ${NO_PROJECT} and projects feature is available`, () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimates[0].projectId = 'test0';
       estimates[1].projectId = 'test1';
@@ -576,7 +576,7 @@ describe('EstimateGridComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of(NO_PROJECT);
       stateService.applicationId$ = of(ApplicationType.LiveCount);
-      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      stateService.hasProjectsFeatureOnLC$ = of(true);
       const testFixture = TestBed.createComponent(EstimateGridComponent);
       const component = testFixture.componentInstance;
       component.hasEstimates = false;

@@ -76,8 +76,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineResponse[]>([]);
   isSendToERPEnabled$: Observable<boolean>;
-  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalCost.dataField);
-  orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
+  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalCost.name);
+  orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.name);
   isGridInitialized$ = new BehaviorSubject(false);
   isAcceptAllChangesEnabled$: Observable<boolean>;
 
@@ -249,7 +249,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private showQuantityCellNotification = (cell) => {
     const notification = redCellNotificationOptions;
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
-    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    notification.visible = !(cell.data.requestPricing[cell.column.name] > 0);
     return notification;
   };
 
@@ -287,8 +287,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private onRowUpdating = (event) => {
-    if (event.newData.quantity != undefined) {
-      this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
+    if (event.newData.requestPricing.quantity != undefined) {
+      this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.requestPricing.quantity);
       this.orderLineChanged.emit(event.oldData.id);
       this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
         this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
@@ -582,7 +582,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.quantity) &&
+      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.requestPricing.quantity) &&
       orderLine.supplierQuantity > 0
     );
   }
@@ -592,7 +592,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       switchMap((orderLines) => {
         if (orderLines?.length === 0) return of(0);
         return of(
-          orderLines?.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2)
+          orderLines?.map((orderLine) => orderLine[field] ?? orderLine.requestPricing[field] as number).reduce((value1, value2) => value1 + value2)
         );
       })
     );
