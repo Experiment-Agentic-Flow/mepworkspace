@@ -134,6 +134,7 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
+  SX_SearchItemForBoms: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
@@ -214,6 +215,7 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_CreateBOM: false,
   TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
+  SX_SearchItemForBoms: false,
   TruEst_DEV_RefactorTakeoff: false,
   TruEst_DEV_RefactorAssemblyTakeoff: false,
   LC_TrimbleConnectProjects: false,
