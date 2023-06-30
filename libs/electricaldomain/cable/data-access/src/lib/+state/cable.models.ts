@@ -30,7 +30,8 @@ export interface ViewCable {
 }
 
 export interface CableOptions {
-  euroClassification: CableEuroClassificationOptions;
+  cableType?: CableTypeOptions;
+  euroClassification?: CableEuroClassificationOptions;
 }
 
 export interface CableType {
@@ -202,6 +203,22 @@ export interface EarthFaultDisconnectionTime {
 export enum MaxDisconnectionTimeMode {
   Auto = 1,
   Fixed
+}
+
+export interface CableTypeOptions {
+  id: CableTypeSelectionOptions;
+}
+
+export interface CableTypeSelectionOptions {
+  availableOptions: Array<CableTypeSelectionOption>;
+}
+
+export interface CableTypeSelectionOption {
+  value: number;
+  description: string;
+  material: string;
+  codes: Array<string>;
+  available: boolean;
 }
 
 export interface CableEuroClassificationOptions {
