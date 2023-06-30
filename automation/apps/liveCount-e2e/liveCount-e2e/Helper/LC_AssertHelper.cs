@@ -8,16 +8,16 @@ using Xunit;
 
 namespace liveCount_e2e.Helper
 {
-  public class AssertHelper
+  public class LC_AssertHelper
   {
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
 
-    public AssertHelper(GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage, ScenarioContext scenarioContext)
+    public LC_AssertHelper(GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage, ScenarioContext scenarioContext)
     {
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
-    public void CircleAssertHelper(ScaleChangeCircleData scaleChangeData)
+    public void CircleAssertHelper(CircleAreaPerimeter scaleChangeData)
     {
       Assert.Equal(scaleChangeData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(scaleChangeData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());

@@ -25,10 +25,10 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
 
     #region Global / Private Variables
 
-    public ScaleChangeCircleData global;
-    private static List<ScaleChangeCircleData> _circleScaleChangeDataAll;
-    private static ScaleChangeCircleData _imperialScaleChange;
-    private static ScaleChangeCircleData _metricScaleChange;
+    public CircleAreaPerimeter global;
+    private static List<CircleAreaPerimeter> _circleScaleChangeDataAll;
+    private static CircleAreaPerimeter _imperialScaleChange;
+    private static CircleAreaPerimeter _metricScaleChange;
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
@@ -57,7 +57,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
-      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<ScaleChangeCircleData>>(File.ReadAllText(@"TestData/Circle/ScaleChangeCircleData.json"));
+      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleAreaPerimeter>>(File.ReadAllText(@"TestData/Circle/ScaleChangeCircleData.json"));
       _imperialScaleChange = _circleScaleChangeDataAll[0];
       _metricScaleChange = _circleScaleChangeDataAll[2];
     }
