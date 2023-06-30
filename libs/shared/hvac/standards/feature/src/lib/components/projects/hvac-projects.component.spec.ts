@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import {
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
 } from '@hcworkspace/shared/platform/projects/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 
-import { ProjectsComponent } from './projects.component';
+import { HvacProjectsComponent } from './hvac-projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
@@ -74,15 +74,15 @@ describe('ProjectsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        ProjectsComponent,
+        HvacProjectsComponent,
         MockComponent(SharedProjectsComponent),
         MockComponent(SharedManageProjectComponent),
         MockComponent(AdditionalProjectFieldsComponent),
       ],
       providers: [
         {
-          provide: SharedProjectsDesktopUiProjectsFacade,
-          useFactory: () => MockService(SharedProjectsDesktopUiProjectsFacade, projectsFacadeStub),
+          provide: ProjectsFacade,
+          useFactory: () => MockService(ProjectsFacade, projectsFacadeStub),
         },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
@@ -94,7 +94,7 @@ describe('ProjectsComponent', () => {
   });
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(ProjectsComponent);
+    const fixture = TestBed.createComponent(HvacProjectsComponent);
     const component = fixture.componentInstance;
     component.projectsGrid = projectsGridStub;
     fixture.detectChanges();
@@ -109,9 +109,9 @@ describe('ProjectsComponent', () => {
     let projectsGrid;
 
     beforeEach(() => {
-      projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      projectsFacade = TestBed.inject(ProjectsFacade);
       projectsGrid = TestBed.inject(SharedProjectsComponent);
-      fixture = TestBed.createComponent(ProjectsComponent);
+      fixture = TestBed.createComponent(HvacProjectsComponent);
       component = fixture.componentInstance;
       component.projectsGrid = projectsGrid;
       component.projectsFacade = projectsFacade;
@@ -179,22 +179,6 @@ describe('ProjectsComponent', () => {
 
       expect(setSpy).toHaveBeenCalledTimes(1);
     });
-
-    it('should call setEmptyGridToolbarItems if there are no projects', () => {
-      projectsFacade.allUserProjects$ = <any>of([]);
-      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
-      fixture.detectChanges();
-
-      expect(setSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not call setEmptyGridToolbarItems if there are projects', () => {
-      projectsFacade.allUserProjects$ = <any>of(['test']);
-      const setSpy = spyOn(component, 'setEmptyGridToolbarItems');
-      fixture.detectChanges();
-
-      expect(setSpy).not.toHaveBeenCalled();
-    });
   });
 
   describe('Toolbar Items', () => {
@@ -204,26 +188,12 @@ describe('ProjectsComponent', () => {
     let projectsGrid;
 
     beforeEach(() => {
-      projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      projectsFacade = TestBed.inject(ProjectsFacade);
       projectsGrid = TestBed.inject(SharedProjectsComponent);
-      fixture = TestBed.createComponent(ProjectsComponent);
+      fixture = TestBed.createComponent(HvacProjectsComponent);
       component = fixture.componentInstance;
       component.projectsGrid = projectsGrid;
       component.projectsFacade = projectsFacade;
-    });
-
-    it('should call editProject when edit button clicked', () => {
-      component.projectsGrid = projectsGridStub;
-
-      const editSpy = spyOn(projectsGridStub, 'editProject');
-
-      component.setProjectToolbarItems();
-      component.setToolbarOrder();
-
-      const item = component.toolbarItems.find((x) => x.template === 'editAction');
-      item.itemClicked(null);
-
-      expect(editSpy).toHaveBeenCalled();
     });
 
     it('should call selectProject when select project button is clicked', () => {
@@ -238,34 +208,6 @@ describe('ProjectsComponent', () => {
       item.itemClicked(null);
 
       expect(selectSpy).toHaveBeenCalled();
-    });
-
-    it('should call create when create project is clicked', () => {
-      component.projectsGrid = projectsGridStub;
-
-      const createSpy = spyOn(projectsGridStub, 'createProject');
-
-      component.setProjectToolbarItems();
-      component.setToolbarOrder();
-
-      const item = component.toolbarItems.find((x) => x.template === 'createAction');
-      item.itemClicked(null);
-
-      expect(createSpy).toHaveBeenCalled();
-    });
-
-    it('should call create when create project is clicked on empty projects grid', () => {
-      component.projectsGrid = projectsGridStub;
-
-      const createSpy = spyOn(component, 'createProject');
-
-      component.setProjectToolbarItems();
-      component.setEmptyGridToolbarItems();
-
-      const item = component.projectsGrid.toolbarItems.find((x) => x.template === 'createAction');
-      item.itemClicked(null);
-
-      expect(createSpy).toHaveBeenCalled();
     });
 
     [
@@ -304,7 +246,7 @@ describe('ProjectsComponent', () => {
 
   describe('onChildGridRowDblClick', () => {
     it('should call selectProject on the component', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const selectSpy = spyOn(component, 'selectProject');
 
@@ -316,10 +258,10 @@ describe('ProjectsComponent', () => {
 
   describe('onCloseManageProjectPopup', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
-      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      const projectsFacade = TestBed.inject(ProjectsFacade);
       const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => { });
 
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       component.projectsGrid = <any>{ isManageProjectPopUpVisible: true };
 
@@ -330,40 +272,11 @@ describe('ProjectsComponent', () => {
     });
   });
 
-  describe('onEditClick', () => {
-    it('should dispatch an action from the facade to get the project', () => {
-      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-      const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => { });
-      const fixture = TestBed.createComponent(ProjectsComponent);
-      const component = fixture.componentInstance;
-
-      const clickEvent = { projectId: 'test' };
-      component.onEditClick(clickEvent);
-
-      expect(getProjectSpy).toHaveBeenCalledWith(clickEvent as any);
-      expect(getProjectSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('createProject', () => {
-    it('should dispatch an action from the grid to create the project', () => {
-      const projectsGrid = TestBed.inject(SharedProjectsComponent);
-      const createProjectSpy = spyOn(projectsGrid, 'createProject');
-      const fixture = TestBed.createComponent(ProjectsComponent);
-      const component = fixture.componentInstance;
-      component.projectsGrid = projectsGrid;
-
-      component.createProject();
-
-      expect(createProjectSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('selectProject', () => {
     it('should dispatch an action from the facade to select the project', () => {
       const routerStub = <Router>TestBed.inject(Router);
       const routeSpy = spyOn(routerStub, 'navigate');
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       component.selectedProjectId = 'test';
 
@@ -376,7 +289,7 @@ describe('ProjectsComponent', () => {
 
   describe('setTooltips', () => {
     it('should translate the strings as expected if toolbarItemDisabled and isNoProjectSelected are true', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
@@ -397,7 +310,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should translate the strings as expected if toolbarItemDisabled and isNoProjectSelected are false', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
@@ -418,7 +331,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should translate the strings as expected if toolbarItemDisabled is true and isNoProjectSelected is false', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
@@ -439,7 +352,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should translate the strings as expected if toolbarItemDisabled is false and isNoProjectSelected is true', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
       const component = fixture.componentInstance;
       const translateService = TestBed.inject(TranslocoService);
       let counter = 0;
