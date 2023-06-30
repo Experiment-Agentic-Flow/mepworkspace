@@ -97,7 +97,6 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',
@@ -764,6 +763,9 @@ export class CanvasManager {
 
   setTextureSize(size: number) {
     fabric.textureSize = size;
+    if (!fabric.isWebglSupported(size)) {
+      console.error(`Unsupported textureSize, failed with size ${size}`);
+    }
   }
 
   loadAnnotations(annotations: { objects: Annotation[] }) {

@@ -1867,8 +1867,8 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
     });
 
-    it('should call loadDrawing and call setDrawingScale before loadBackground', async() => {
-      let drawing = { scale: {name: 'Scale'} } as Drawing;
+    it('should call loadDrawing and call setDrawingScale before loadBackground', async () => {
+      let drawing = { scale: { name: 'Scale' } } as Drawing;
 
       spyOn(canvasManager, 'setDrawingScale');
       (canvasBackgroundManager.loadBackground as jasmine.Spy).and.callFake(() => {});
@@ -4239,6 +4239,15 @@ describe('CanvasManager', () => {
       canvasManager.setTextureSize(42);
 
       expect(fabric.textureSize).toBe(42);
+    });
+
+    it('should throw error if textureSize is to large', () => {
+      const consoleErrorSpy = spyOn(console, 'error');
+      spyOn(fabric, 'isWebglSupported').and.returnValue(false);
+
+      canvasManager.setTextureSize(60000);
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Unsupported textureSize, failed with size 60000');
     });
   });
 
