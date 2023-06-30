@@ -1,49 +1,66 @@
 
 <br />
+<br />
 <!-- <form method="get"> -->
-  <fieldset class="cable-length-fieldset">
-    <legend>Cable Length:</legend>
-    <div class="grid-container">
-      <div class="design-length-label-area">Design Length</div>
-      <div class="design-length-value-area">
-        <input type="number" id="DesignLength" name="Length" step="any" class="design-length-value">
-        <div class="length-unit">m</div>
-      </div>
-      <div class="design-allowance-label-area">Design Allowance</div>
-      <div class="design-allowance-value-area">
-        <div class="design-allowance-value">0</div>
-        <div class="length-unit">m</div>
-      </div>
-      <div class="override-value-area">
-        <div *ngIf="overriding; else overrideValueReadOnlyTemplate">
-          <input type="number" id="OverrideLength" name="OverrideDesignAllowance" step="any" class="override-value-writeable">
-        </div>
-        <ng-template #overrideValueReadOnlyTemplate>
-          <span class="override-value-readonly">0</span>
-        </ng-template>
-      </div>
-      <div class="override-type-area">
-        <div *ngIf="overriding; else overrideValueTypeReadOnlyTemplate">
-          <select id="OverrideLengthType" name="OverrideDesignAllowanceType">
-            <option *ngFor="let type of OverrideDesignAllowanceTypes;" [value]="type.value">{{type.name}}</option>
-          </select>
-        </div>
-        <ng-template #overrideValueTypeReadOnlyTemplate>
-          <span class="override-value-type-readonly">%</span>
-        </ng-template>
-      </div>
-      <div class="override-flag-area">
-        <input type="checkbox" id="ShouldOverride" name="ShouldOverrideDesignAllowance" value="true">
-        <label for="ShouldOverride" class="checkbox-label">Override</label>
-      </div>
-      <div class="total-length-label-area">Total Length</div>
-      <div class="total-length-value-area">
-        <div class="total-length-value">0</div>
-        <div class="length-unit">m</div>
-      </div>
+<fieldset class="cable-length-fieldset">
+  <legend class="cable-length-fieldset-legend">Cable Length</legend>
+  <div class="grid-container">
+    <div class="design-length-label-area">Design Length</div>
+    <div class="design-length-value-area">
+      <input type="number"
+             id="DesignLength"
+             name="Length"
+             [max]="cableLengthOptions?.length?.maxValue ?? 0"
+             [min]="cableLengthOptions?.length?.minValue ?? 0"
+             [step]="designLengthStep"
+             [value]="cableLength?.length ?? 0"
+             class="design-length-value"
+             />
+      <div class="length-unit">m</div>
     </div>
-  </fieldset>
-  <br />
+    <div class="design-allowance-label-area">Design Allowance</div>
+    <div class="design-allowance-value-area">
+      <div class="design-allowance-value">{{cableLength?.overrideDesignAllowance ?? 0}}</div>
+      <div class="length-unit">m</div>
+    </div>
+    <div class="override-value-area">
+      <div *ngIf="overriding; else overrideValueReadOnlyTemplate">
+        <input type="number"
+               id="OverrideLength"
+               name="OverrideDesignAllowance"
+               [max]="cableLengthOptions?.overrideDesignAllowance?.maxValue ?? 0"
+               [min]="cableLengthOptions?.overrideDesignAllowance?.minValue ?? 0"
+               [step]="overrideLengthStep"
+               [value]="cableLength?.overrideDesignAllowance ?? 0"
+               class="override-value-writeable"
+               />
+      </div>
+      <ng-template #overrideValueReadOnlyTemplate>
+        <span class="override-value-readonly">0</span>
+      </ng-template>
+    </div>
+    <div class="override-type-area">
+      <div *ngIf="overriding; else overrideValueTypeReadOnlyTemplate">
+        <select id="OverrideLengthType" name="OverrideDesignAllowanceType">
+          <option *ngFor="let type of OverrideDesignAllowanceTypes;" [value]="type.value">{{type.name}}</option>
+        </select>
+      </div>
+      <ng-template #overrideValueTypeReadOnlyTemplate>
+        <span class="override-value-type-readonly">%</span>
+      </ng-template>
+    </div>
+    <div class="override-flag-area">
+      <input type="checkbox" id="ShouldOverride" name="ShouldOverrideDesignAllowance" value="true" />
+      <label for="ShouldOverride" class="checkbox-label">Override</label>
+    </div>
+    <div class="total-length-label-area">Total Length</div>
+    <div class="total-length-value-area">
+      <div class="total-length-value">0</div>
+      <div class="length-unit">m</div>
+    </div>
+  </div>
+</fieldset>
+<br />
 <!--   <input type="submit" value="Submit">
 </form>
  -->
