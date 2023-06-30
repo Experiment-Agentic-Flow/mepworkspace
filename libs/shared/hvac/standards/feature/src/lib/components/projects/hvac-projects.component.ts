@@ -16,10 +16,10 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 
 @Component({
   selector: 'mep-csui-projects',
-  templateUrl: './projects.component.html',
-  styleUrls: ['./projects.component.scss'],
+  templateUrl: './hvac-projects.component.html',
+  styleUrls: ['./hvac-projects.component.scss'],
 })
-export class ProjectsComponent implements OnInit {
+export class HvacProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Output() editClickEvent = new EventEmitter();

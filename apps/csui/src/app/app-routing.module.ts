@@ -13,7 +13,7 @@ import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
   MaterialsComponent,
-  ProjectsComponent,
+  HvacProjectsComponent,
   ShellComponent,
   UnderConstructionComponent, 
   StandardsComponent,
@@ -77,7 +77,7 @@ const routes: Routes = [
   },
   {
     path: 'projects',
-    component: ProjectsComponent,
+    component: HvacProjectsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     resolve: { data: ProjectsResolverService },
     data: {

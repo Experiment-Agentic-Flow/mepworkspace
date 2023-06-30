@@ -10,7 +10,6 @@ export class HvacProjectsService {
   constructor(@Inject(ProjectsConfig) private projectConfig: ProjectsConfig, private httpClient: HttpClient) {}
 
   getAllProjects() {
-    console.log('getAllProjects()', this.projectConfig);
     return this.httpClient.get<ProjectResponse[]>(`${this.projectConfig.extendedProjectsURI}/procurementprojects`);
   }
 
