@@ -29,7 +29,7 @@ export class CableTypeComponent implements OnInit {
 
   showCableTypeForm(): boolean {
       return this.cableType !== undefined && 
-        this.cableTypeOptions !== undefined && this.cableTypeOptions.id !== undefined &&
+        this.cableTypeOptions !== undefined && this.cableTypeOptions.id !== undefined && this.cableTypeOptions.id.availableOptions !== undefined &&
         this.cableTypeOptions.id.availableOptions.some(cableTypeSelectionOption => cableTypeSelectionOption.available);
   }
 

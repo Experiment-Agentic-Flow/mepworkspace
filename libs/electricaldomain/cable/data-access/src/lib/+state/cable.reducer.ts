@@ -51,7 +51,6 @@ on(CableActions.applyCableChangesFailure, (state, {error}) => ({...state, error:
 
 
 
-
 // For the getCableEuroClassificationOptions action, we don't initially set the "loaded" member to false
 // and then set it to true when the action is successful, because this action is called inside the "cable-euro-class" component
 // and we don't want this component to call its constructor every time it calls the getCableEuroClassificationOptions action. 

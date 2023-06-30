@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { CableEntity, ViewCable, CableTypeOptions, CableTypeSelectionOption, CableEuroClassificationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 
