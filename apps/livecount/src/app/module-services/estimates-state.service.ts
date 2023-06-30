@@ -13,6 +13,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
@@ -23,6 +24,7 @@ export class EstimatesStateService extends StateService {
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
+  hasProjectsFeatureOnLC$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
   region$: Observable<Region>;
   userName$: Observable<string>;
   isAuthenticated$: Observable<boolean>;
@@ -41,7 +43,8 @@ export class EstimatesStateService extends StateService {
     mepAuthenticateFacade: MepAuthenticateFacade,
     appSettingsFacade: ApplicationSettingsFacade,
     private drawingFacade: DrawingsFacade,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {
     super();
     const environmentFeatures = environment.features;
