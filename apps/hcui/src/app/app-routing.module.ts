@@ -46,6 +46,7 @@ import {
   AssembliesComponent,
   AssembliesGuard,
   AssembliesResolver,
+  AssembliesTakeoffResolver,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
@@ -234,6 +235,26 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: ':projectId/estimates/create-estimate',
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      menuType: menuType.projects,
+      menuItemIds: ['menuEstimates'],
+    },
+    pathMatch: 'full',
+    component: EstimatesComponent,
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService,
+      breadcrumbData: ProjectNameBreadcrumbResolver,
+    },
+  },
+  {
     path: 'projects',
     component: ProjectsComponent,
     pathMatch: 'full',
@@ -371,7 +392,7 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver },
+    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver, AssembliesTakeoffResolver },
   },
   {
     path: 'graphical-takeoff',
@@ -399,6 +420,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesTakeoffResolver,
     },
   },
   {

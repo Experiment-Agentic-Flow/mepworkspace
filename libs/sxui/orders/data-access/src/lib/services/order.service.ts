@@ -5,10 +5,8 @@ import { Observable, of } from 'rxjs';
 import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
-  OrderLineViewModel,
   CreateOrderResponse,
   OrderSummaryResponse,
-  OrderViewModel,
   Paginated,
   SendOrderRequest,
   OrderResponse,
@@ -123,7 +121,7 @@ export class OrderService {
     orderLines.forEach((item) => {
       let orderLine: UpdateOrderLineView = {
         orderLineId: item.id,
-        quantity: item.quantity,
+        quantity: item.requestPricing.quantity,
         totalCost: item.totalCost,
         costCode: item.costCode
       }

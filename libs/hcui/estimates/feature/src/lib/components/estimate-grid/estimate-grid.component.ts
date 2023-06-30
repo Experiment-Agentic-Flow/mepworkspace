@@ -19,7 +19,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 
@@ -29,6 +29,8 @@ import { EstimateGridConfig } from './configuration/estimate-grid-config';
   styleUrls: ['./estimate-grid.component.scss'],
 })
 export class EstimateGridComponent implements OnInit, OnDestroy {
+  private readonly createEstimateUrlFragmentPath = 'create-estimate';
+
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   applicationId: string;
   isAlive = true;
@@ -50,6 +52,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   hasEstimates: boolean;
 
+  autoCreateEstimateQueryParams: { 
+    estimateId: string;
+    estimateNumber: string;
+    estimateName: string;
+    };
+
+  autoCreateEstimateMode = false;
+
   @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
   constructor(
@@ -70,6 +80,30 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.stateService.featureCreateJobs$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
       this.isCreateJobsFeatureEnabled = flag;
     });
+
+    this.route.url.pipe(take(1)).subscribe(urlSegments => {
+      if (urlSegments && urlSegments.length > 1) {
+        const pathParts = urlSegments.map(segment => segment.path);
+        const createEstimatePartIndex = pathParts.length-1;
+        const projectIdIndex = 0;
+        const projectId = pathParts[projectIdIndex];
+    
+        console.log('Browser projectId=' + projectId);
+
+        this.autoCreateEstimateMode = pathParts[createEstimatePartIndex] === this.createEstimateUrlFragmentPath;
+      }
+    });  
+
+    this.route.queryParams.pipe(take(1)).subscribe(params => {
+      this.autoCreateEstimateQueryParams = { 
+        estimateId: params['id'],
+        estimateNumber: params['number'],
+        estimateName: params['name']
+      }; 
+      if (this.autoCreateEstimateMode) {
+        console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName} }` );
+      }
+    });   
   }
 
   ngOnInit(): void {
@@ -78,16 +112,17 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         withLatestFrom(
           this.estimatesFacade.loaded$,
           this.stateService.selectedProjectId$,
-          this.stateService.featureFlagData$
+          this.stateService.featureFlagData$,
+          this.stateService.hasProjectsFeatureOnLC$
         ),
         filter(
-          ([, , selectedProjectId, featureFlagData]) =>
-            (this.applicationId === ApplicationType.LiveCount && !featureFlagData.LC_TrimbleConnectProjects) ||
+          ([, , selectedProjectId, , hasProjectsFeatureOnLC]) =>
+            (this.applicationId === ApplicationType.LiveCount && !hasProjectsFeatureOnLC) ||
             selectedProjectId !== undefined
         ),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([allEstimates, loaded, projectId, ffData]) => {
+      .subscribe(([allEstimates, loaded, projectId, ffData, hasProjectsFeatureOnLC]) => {
         this.projectId = projectId;
         if (loaded) {
           if (this.applicationId === ApplicationType.Mep && this.projectId) {
@@ -101,7 +136,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
             allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != null && e.version != 1);
           }
           if (this.applicationId === ApplicationType.LiveCount) {
-            if (ffData.LC_TrimbleConnectProjects) {
+            if (hasProjectsFeatureOnLC) {
               if (this.projectId === NO_PROJECT) {
                 allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
               } else {

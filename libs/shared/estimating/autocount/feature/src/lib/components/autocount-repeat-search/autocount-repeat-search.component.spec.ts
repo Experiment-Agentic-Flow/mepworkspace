@@ -3,10 +3,10 @@ import { Annotation, AnnotationGroup, WorkspaceAnnotation } from '@hcworkspace/s
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { RepeatSearchTarget, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { PatternUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
-import { PatternUtils } from 'libs/shared/canvas-framework/util/src/lib/core/utilities.pattern';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';

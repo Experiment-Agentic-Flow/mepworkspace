@@ -1,9 +1,9 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
-import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, Subject, combineLatest, forkJoin } from 'rxjs';
@@ -24,34 +24,43 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
-    private assembliesHelper: AssembliesHelper
+    private assembliesHelper: AssembliesHelper,
+    private assembliesFacade: AssembliesFacade
   ) {}
 
   getSearchConfigs() {
     this.assembliesContentSearchProvidersConfigs$ = combineLatest([
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureCraftTableAssembly$,
-      this.licenseFacade.license$,
+      this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.featureDevWorkbenchDrilldowns$
+      this.licenseFacade.featureDevWorkbenchDrilldowns$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      switchMap(([customerRegion, isCraftTableAssembliesEnabled, license, selectedEstimate, isWorkbenchDrilldownEnabled]) => {
-        const configs: Observable<ContentSearchProviderConfig>[] = [
-          this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)),
-        ];
-        configs.push(
-          ...this.getAssembliesContentSearchProviderConfigs(
-            customerRegion,
-            isCraftTableAssembliesEnabled,
-            license.features,
-            selectedEstimate.industry,
-            isWorkbenchDrilldownEnabled
-          )
-        );
+      switchMap(
+        ([
+          customerRegion,
+          isCraftTableAssembliesEnabled,
+          isRootFoldersLoaded,
+          selectedEstimate,
+          isWorkbenchDrilldownEnabled,
+        ]) => {
+          const configs: Observable<ContentSearchProviderConfig>[] = [
+            this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)),
+          ];
+          configs.push(
+            ...this.getAssembliesContentSearchProviderConfigs(
+              customerRegion,
+              isCraftTableAssembliesEnabled,
+              isRootFoldersLoaded,
+              selectedEstimate.industry,
+              isWorkbenchDrilldownEnabled
+            )
+          );
 
-        return forkJoin(configs);
-      })
+          return forkJoin(configs);
+        }
+      )
     );
     return this.assembliesContentSearchProvidersConfigs$;
   }
@@ -59,27 +68,33 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
   private getAssembliesContentSearchProviderConfigs(
     customerRegion: string,
     isCraftTableAssembliesEnabled: boolean,
-    licenseFeatures: string[],
+    isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
-    isWorkbenchDrilldownEnabled: boolean,
+    isWorkbenchDrilldownEnabled: boolean
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
     const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
 
     if (
       isCraftTableAssembliesEnabled &&
-      licenseFeatures.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
+      isRootFoldersLoaded &&
       this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustriesConfig, customerRegion, [
         estimateIndustry,
       ])
     ) {
       if (estimateIndustry === DiscriminatorIndustry.Electrical) {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Electrical, isWorkbenchDrilldownEnabled)
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(
+            WorkbenchAssembliesProvider.Electrical,
+            isWorkbenchDrilldownEnabled
+          )
         );
       } else {
         contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(WorkbenchAssembliesProvider.Mechanical, isWorkbenchDrilldownEnabled)
+          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(
+            WorkbenchAssembliesProvider.Mechanical,
+            isWorkbenchDrilldownEnabled
+          )
         );
       }
     }

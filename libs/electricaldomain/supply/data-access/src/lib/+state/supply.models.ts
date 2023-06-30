@@ -55,11 +55,6 @@ export interface ViewSupply{
     phaseConductorSizingMode?: PhaseConductorSizingMode
 }
 
-export interface ApplyResponse{
-  success: boolean
-  errors: Array<string>
-}
-
 // Class used for the [FromBody] request of the GetFaultLevels service.
 export interface GetFaultLevelsRequest extends FaultLevels{
   // The type: "Earth" for earth type or "Phase" for phase (line) type.

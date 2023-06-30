@@ -185,11 +185,17 @@ export class HvacShopDataService {
     );
   }
 
-  getStandards(shopId: string): Observable<Standard[]> {
+  getStandards(shopId: string, projectId: string = null): Observable<Standard[]> {
     this.debugLogger('getStandards start', arguments);
     //return this.httpClient.get<Standard[]>(`${this.config.hvacShopDataURI}/standards/${shopId}`);
 
-    const mockStandards = this.getMockStandards();
+    let mockStandards = this.getMockStandards();
+    if(projectId) {
+      mockStandards = mockStandards.filter(standard => standard.projectId === projectId || standard.projectId === 'mockProject');
+    }
+    else {
+      mockStandards = mockStandards.filter(standard => !standard.projectId || standard.projectId === 'mockProject');
+    }
 
     return of(mockStandards).pipe(
       delay(1500),
@@ -280,7 +286,7 @@ export class HvacShopDataService {
     this.debugLogger('editDimension start', arguments);
     //return this.httpClient.put<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`, request);
 
-    const dimension = this.dimensions.find(standard => standard.dimensionId === dimensionId);
+    const dimension = this.dimensions.find(dimension => dimension.dimensionId === dimensionId);
     dimension.dimension = request.dimension;
     dimension.gauge = request.gauge;
 

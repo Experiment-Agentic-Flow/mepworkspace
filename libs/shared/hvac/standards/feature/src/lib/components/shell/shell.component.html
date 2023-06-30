@@ -1,5 +1,5 @@
 <div class="shell" *transloco="let t; read: 'hvacStandards'"
-  [mepSpinner]="isSpinnerVisible"
+  [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
   mepSpinnerSize="medium"
 >
   <div class="company-settings hvac-section">
@@ -75,7 +75,7 @@
         id="projectsCard"
         [showBorders]="true"
         [navOnClick]="true"
-        [route]="'#'"
+        [route]="'/projects'"
       >
 
         <ng-template #headerTemplate>
