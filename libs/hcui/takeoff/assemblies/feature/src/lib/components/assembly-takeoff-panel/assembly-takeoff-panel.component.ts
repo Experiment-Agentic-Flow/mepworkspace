@@ -53,12 +53,6 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
       this.isAssemblyItemSearchVisible = true;
   }
 
-  onAssemblyItemAdded(assemblyItem: EstimateLineItem) {
-    this.isAssemblyItemSearchVisible = false;
-    const newAssemblyItem = cloneDeep(assemblyItem);
-    this.assemblyTakeoffFacade.addAssemblyComponentItem(newAssemblyItem);
-  }
-
   onAssemblyItemSearchClosed() {
     this.isAssemblyItemSearchVisible = false;
   }

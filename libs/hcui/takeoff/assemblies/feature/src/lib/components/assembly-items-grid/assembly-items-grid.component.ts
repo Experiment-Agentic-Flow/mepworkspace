@@ -35,8 +35,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   itemsLoaded = false;
   private selectedRow = new BehaviorSubject<AssemblyContentItem>(undefined);
   selectedRow$ = this.selectedRow.asObservable();
-  count: number;
-  length: number;
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
@@ -73,14 +71,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
     this.sharedTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
       this.handleIsMeasureReadonlyChanged(result);
-    });
-
-    this.assemblyTakeoffFacade.assemblyCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
-      this.count = count;
-    });
-
-    this.assemblyTakeoffFacade.assemblyLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
-      this.length = length;
     });
   }
 
@@ -168,9 +158,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   };
 
   deleteSelectedAssemblyItem(itemId: string) {
-    if (this.count || this.length)
-      return;
-      
     const deleteDialog = this.dialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
