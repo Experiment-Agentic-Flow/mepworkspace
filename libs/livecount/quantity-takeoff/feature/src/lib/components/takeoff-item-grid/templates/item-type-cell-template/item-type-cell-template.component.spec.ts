@@ -36,14 +36,15 @@ describe('ItemTypeCellTemplateComponent', () => {
     createComponent();
 
     const rowData = { column: { dataField: 'itemType' }, data: { key: '1234' } };
-    const cellLookupData = [{ id: '1234', name: 'Manual' }];
+    const itemTypes = [{ id: '1234', name: 'Manual' }];
+    const cellLookupData = { itemTypes };
 
     spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
 
     const result = component.getLookupDataSource(rowData);
 
     expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalled();
-    expect(result).toEqual(cellLookupData);
+    expect(result).toEqual(itemTypes);
   });
 
   it('should update state on Item manager itemType Change', () => {
@@ -54,11 +55,24 @@ describe('ItemTypeCellTemplateComponent', () => {
     expect(facadeSpy).toHaveBeenCalledWith(1);
   });
 
-  it('hasAnnotation() should return true if any of the quantities have annotation', () => {
+  it('isDisabled() should return true if any of the quantities have annotation', () => {
     createComponent();
 
-    const data = { count: { value: 1, annotationId: 'a-1' } };
-    const result = component.hasAnnotation(data);
+    const rowData = { data: { count: { value: 1, annotationId: 'a-1' } } } ;
+    const result = component.isDisabled(rowData);
+    expect(result).toBeTruthy();
+  });
+
+  it('isDisabled() should return true if row data is not valid', () => {
+    createComponent();
+
+    const rowData = { column: { dataField: 'itemType' }, data: { key: '1234' } };
+    const itemTypes = [{ id: '1234', name: 'Manual' }];
+    const cellLookupData = { itemTypes, isRowDataValid: false };
+    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+
+    const result = component.isDisabled(rowData);
+
     expect(result).toBeTruthy();
   });
 });

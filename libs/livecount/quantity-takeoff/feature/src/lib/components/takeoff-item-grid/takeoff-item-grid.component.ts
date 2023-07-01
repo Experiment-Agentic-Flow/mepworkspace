@@ -16,7 +16,7 @@ import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-gr
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffManagerFacade, QuantityTakeoffService, RequestOptions, StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffManagerFacade, QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
@@ -24,6 +24,7 @@ import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-ta
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import * as $ from 'jquery';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
