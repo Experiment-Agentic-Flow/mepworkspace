@@ -6,6 +6,8 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblySearchItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-assembly-takeoff-item-search',
@@ -20,7 +22,6 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
 
   @Output() closeAssemblyItemSearch = new EventEmitter();
-  @Output() addAssemblyItem = new EventEmitter<EstimateLineItem>();
 
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
@@ -33,6 +34,7 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   }
 
   constructor(
+    private assemblySearchItemsFacade: AssemblySearchItemsFacade,
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
     private translocoService: TranslocoService
   ) {}
@@ -49,13 +51,6 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
     this.stateService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
-  }
-
-  //To be completed in later story
-  addCustomItemToAssembly() { 
-    if (this.selectedCustomItems.length) {
-      this.addAssemblyItem.emit(this.selectedCustomItems[0]);
-    }
   }
 
   onCloseAssemblyItemSearch() {
@@ -75,16 +70,27 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
 
   onLibraryContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
-      this.addAssemblyItem.emit(e.data[0] as EstimateLineItem);
+      //this.addAssemblyItem.emit(e.data[0] as EstimateLineItem);
+      const content = e.data[0] as any;
+      const catalog = e.providerKey;  //TODO: is this the catalog?
+      this.assemblySearchItemsFacade.assemblyLibraryItemAdded(content.id, catalog);
     });
   }
 
   onFavoritesContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {    
-      this.addAssemblyItem.emit(e.data[0] as EstimateLineItem);
+      //this.addAssemblyItem.emit(e.data[0] as EstimateLineItem);
+      const content = e.data[0] as any;
+      const catalog = e.providerKey;  //TODO: is this the catalog?
+      this.assemblySearchItemsFacade.assemblyFavoriteItemAdded(content.id, catalog);
     });
   }
 
+  addCustomItemToAssembly() { 
+    if (this.selectedCustomItems.length) {
+      this.assemblySearchItemsFacade.assemblyCustomItemAdded(<any>this.selectedCustomItems[0] as AssemblyContentItem);
+    }
+  }
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
     this.selectedCustomItems = selectedItems;
   }

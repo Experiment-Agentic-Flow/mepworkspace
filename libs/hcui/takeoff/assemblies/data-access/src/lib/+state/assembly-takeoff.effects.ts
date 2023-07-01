@@ -20,13 +20,48 @@ export class AssemblyTakeoffEffects {
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
-    private store: Store,
+    private store: Store
   ) {}
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.contentSelected),
       map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
+    )
+  );
+
+  //TODO: why is this effect not getting called while the similar one below for assemblyLibraryItemAdded is getting called?
+  loadAssemblyFavoriteItemDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblyFavoriteItemAdded),
+      withLatestFrom(this.stateService.favoritesContentProviders$),
+      switchMap(([action, providers]) =>
+        providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
+          map((content) => {
+            return AssemblyTakeoffAction.assemblyItemDetailsLoaded({ item: content })
+          }),
+          catchError((error) => {
+            return of(SharedTakeoffActions.takeoffContentLoadingFailure({ error }));
+          })
+        )
+      ),
+    )
+  );
+
+  loadAssemblyLibraryItemDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblyLibraryItemAdded),
+      withLatestFrom(this.stateService.libraryContentProviders$),
+      switchMap(([action, providers]) =>
+        providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
+          map((content) => {
+            return AssemblyTakeoffAction.assemblyItemDetailsLoaded({ item: content })
+          }),
+          catchError((error) => {
+            return of(SharedTakeoffActions.takeoffContentLoadingFailure({ error }));
+          })
+        )
+      ),
     )
   );
 
