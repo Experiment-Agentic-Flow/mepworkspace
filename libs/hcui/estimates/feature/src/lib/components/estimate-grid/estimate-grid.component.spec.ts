@@ -377,6 +377,35 @@ describe('EstimateGridComponent', () => {
       expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
     });    
 
+    it('should not call createEstimate when create-estimate path invoked and GUID is invalie', () => {
+      const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;  
+      let params = {};
+      params['id'] = '!@<>ABCDEF';
+      params['name'] = 'test-name';
+      params['number'] = 'POC-345';
+   
+      activatedRouteSub.queryParams = of(params);
+      activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of('test1');
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: true } as FeatureToggleData);
+            
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+
+      const createSpy = spyOn(component, 'createEstimate').and.callThrough();
+
+      fixture.detectChanges();
+
+      expect(createSpy).not.toHaveBeenCalled();
+    });    
+
     it('should check isValidGuid', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
@@ -692,6 +721,16 @@ describe('EstimateGridComponent', () => {
 
       expect(component.isCreateEstimatePopUpVisible).toBeFalsy();
     });
+
+    it('onClosePopup should clear autoCreateEstimateMode', () => {
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
+      component.autoCreateEstimateMode = true;
+      component.onClosePopup();
+
+      expect(component.autoCreateEstimateMode).toBeFalsy();
+    });    
+
   });
 
   describe('onActionItemClicked()', () => {
