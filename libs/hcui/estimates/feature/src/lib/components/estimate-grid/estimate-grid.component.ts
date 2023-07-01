@@ -59,6 +59,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     };
 
   autoCreateEstimateMode = false;
+  autoCreateBasePath = ''
 
   @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
@@ -91,6 +92,13 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         console.log('Browser projectId=' + projectId);
 
         this.autoCreateEstimateMode = pathParts[createEstimatePartIndex] === this.createEstimateUrlFragmentPath;
+        if (this.autoCreateEstimateMode) {
+
+          // remove 'create-estimate'
+          pathParts.splice(createEstimatePartIndex, 1);
+          
+          this.autoCreateBasePath = pathParts.join('/');
+        }
       }
     });  
 
@@ -104,6 +112,19 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName} }` );
       }
     });   
+  }
+
+  isValidGuid(text: string) {
+    const patternStandardGuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const patternShortGuid = /^[0-9a-f_\-]*$/i;
+
+    if (patternStandardGuid.test(text))
+      return true;
+
+    if (text.length > 9 && patternShortGuid.test(text))
+      return true;
+
+    return false
   }
 
   ngOnInit(): void {
@@ -123,7 +144,22 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId, ffData, hasProjectsFeatureOnLC]) => {
+        let allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
+        const estimateId = this.autoCreateEstimateQueryParams.estimateId;
         this.projectId = projectId;
+
+        if ( ! allowAutoCreate) {
+          this.autoCreateEstimateMode = false;
+        }
+
+        if ( ! estimateId) {
+          // current Acceptance Criteria is that the sender of data must specify a GUID, although no other code actually assumes or requires this
+          this.autoCreateEstimateMode = false;
+        } else if ( ! this.isValidGuid(estimateId)) {
+          // malformed GUID is a no go
+          this.autoCreateEstimateMode = false;
+        }
+
         if (loaded) {
           if (this.applicationId === ApplicationType.Mep && this.projectId) {
             if (this.projectId === NO_PROJECT) {
@@ -166,6 +202,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
             }),
           });
           this.gridOptions.dataSource = this.estimates;
+        }
+
+        if (this.autoCreateEstimateMode) {
+          this.createEstimate();
         }
       });
 
