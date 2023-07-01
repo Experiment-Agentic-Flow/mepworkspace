@@ -6,6 +6,8 @@ import { CableEntity } from './cable.models';
 export const CABLE_FEATURE_KEY = 'cable';
 
 export interface CableState extends CableEntity {
+  projectId?: string| undefined;
+  cableId?: string | undefined;
   loaded: boolean; // has the Cable list been loaded
   error?: string | null; // last known error (if any)
   cableEntity?: CableEntity
@@ -24,11 +26,20 @@ const reducer = createReducer(
 initialCableState,
 
 on(CableActions.getCableOptions, (state) => ({...state, loaded: false, error: null})),
-on(CableActions.getCableOptionsSuccess, (state, {cable}) => ({...state, 
+on(CableActions.getCableOptionsSuccess, (state, {projectId, cableId, cable}) => ({...state,
+  projectId: projectId, 
+  cableId: cableId,  
   loaded: true,
   cableEntity: cable
   })),
 on(CableActions.getCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
+
+on(CableActions.updateCableOptions, (state) => ({...state, loaded: false, error: null})),
+on(CableActions.updateCableOptionsSuccess, (state, {cable}) => ({...state,
+  loaded: true,
+  cableEntity: cable
+  })),
+on(CableActions.updateCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
 
 on(CableActions.applyCableChanges, (state) => ({...state, loaded: false, error: null})),
 on(CableActions.applyCableChangesSuccess,(state, {applyResponse}) => ({...state, 
@@ -36,6 +47,9 @@ on(CableActions.applyCableChangesSuccess,(state, {applyResponse}) => ({...state,
   applySuccess: applyResponse.success,
   applyErrors: applyResponse.errors})),
 on(CableActions.applyCableChangesFailure, (state, {error}) => ({...state, error: error, loaded: true})),
+
+
+
 
 // For the getCableEuroClassificationOptions action, we don't initially set the "loaded" member to false
 // and then set it to true when the action is successful, because this action is called inside the "cable-euro-class" component
@@ -50,6 +64,18 @@ on(CableActions.getCableEuroClassificationOptionsSuccess, (state, {cableEuroClas
     }
   })),
 on(CableActions.getCableEuroClassificationOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
+
+
+
+
+on(CableActions.setCableType, (state, {cableType}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, cableType: cableType
+      }
+    }
+  })),
 
 on(CableActions.setCableEuroClassification, (state, {cableEuroClassification}) => ({...state, 
   cableEntity: 
