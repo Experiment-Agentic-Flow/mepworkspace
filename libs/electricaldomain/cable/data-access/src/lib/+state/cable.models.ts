@@ -32,6 +32,7 @@ export interface ViewCable {
 export interface CableOptions {
   cableType?: CableTypeOptions;
   euroClassification?: CableEuroClassificationOptions;
+  installationMethod?: InstallationMethodOptions;
 }
 
 export interface CableType {
@@ -226,4 +227,17 @@ export interface CableEuroClassificationOptions {
   smokeProduction: SelectionOptions<SmokeProduction>;
   acidity: SelectionOptions<Acidity>;
   flamingDroplets: SelectionOptions<FlamingDroplets>;
+}
+
+export interface InstallationMethodOptions {
+  id: InstallationMethodSelectionOptions;
+}
+
+export interface InstallationMethodSelectionOptions {
+  availableOptions: Array<InstallationMethodSelectionOption>;
+}
+
+export interface InstallationMethodSelectionOption {
+  value: number;
+  description: string;
 }
