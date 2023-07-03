@@ -134,6 +134,22 @@ describe('AutoRename Reducer', () => {
 
       expect(result.isDrawingsSelectionPopupOpen).toBeFalsy();
     });
+
+    it('should reset selected drawing images only to have active drawing image when drawings selection cancel clicked', () => {
+      const result = autoRenameReducer(
+        {
+          ...state,
+          selectedDrawingImages: [
+            { id: 'id-1', name: 'name-1', imageUrl: 'image-url-1' },
+            { id: 'id-2', name: 'name-2', imageUrl: 'image-url-2' },
+          ],
+          activeDrawingImage: { id: 'id-1', name: 'name-1', imageUrl: 'image-url-1' },
+        },
+        AutoRenameActions.drawingsSelectionCancelClicked()
+      );
+
+      expect(result.selectedDrawingImages).toEqual([{ id: 'id-1', name: 'name-1', imageUrl: 'image-url-1' }]);
+    });
   });
 
   describe('drawingImagesSelected', () => {

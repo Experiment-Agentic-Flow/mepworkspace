@@ -51,6 +51,16 @@ describe('DrawingsSelectionGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should assign the grid datasource', () => {
+    const fixture = TestBed.createComponent(DrawingsSelectionGridComponent);
+    const component = fixture.componentInstance;
+    component.selectedDrawingImageKeys = ['1'];
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    expect(mepGrid.gridOptions.selectedRowKeys).toEqual(['1']);
+  })
+
   describe('Grid Configuration', () => {
     let fixture: ComponentFixture<DrawingsSelectionGridComponent>;
     let component: DrawingsSelectionGridComponent;
@@ -103,9 +113,9 @@ describe('DrawingsSelectionGridComponent', () => {
     it('should emit an event when grid selection changed', () => {
       spyOn(component.drawingImagesSelected, 'emit');
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{} as DrawingImage] } as any);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowKeys: ['id-1'] } as any);
 
-      expect(component.drawingImagesSelected.emit).toHaveBeenCalledWith([{} as DrawingImage]);
+      expect(component.drawingImagesSelected.emit).toHaveBeenCalledWith( ['id-1']);
     });
   });
 
@@ -127,41 +137,6 @@ describe('DrawingsSelectionGridComponent', () => {
       component.ngOnChanges({ drawingImages: { previousValue: [], currentValue: component.drawingImages } } as any);
 
       expect(mepGrid.gridOptions.dataSource).toEqual([{} as DrawingImage]);
-    });
-
-    it('should show checkbox as selected when drawings are selected', () => {
-      component.mepGrid.dxGrid = {
-        instance: {
-          selectRows() {},
-        },
-      } as any;
-      spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
-      component.selectedDrawingImages = [{ id: 'id-1' } as DrawingImage];
-
-      component.ngOnChanges({
-        selectedDrawingImages: { previousValue: [], currentValue: component.selectedDrawingImages },
-      } as any);
-
-      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['id-1'], true);
-    });
-
-    it('should clear checkbox selection when no drawings are selected', () => {
-      component.mepGrid.dxGrid = {
-        instance: {
-          clearSelection() {},
-        },
-      } as any;
-      spyOn(component.mepGrid.dxGrid.instance, 'clearSelection');
-      component.selectedDrawingImages = [];
-
-      component.ngOnChanges({
-        selectedDrawingImages: {
-          previousValue: [{ id: 'id-1' } as DrawingImage],
-          currentValue: component.selectedDrawingImages,
-        },
-      } as any);
-
-      expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalled();
     });
   });
 });
