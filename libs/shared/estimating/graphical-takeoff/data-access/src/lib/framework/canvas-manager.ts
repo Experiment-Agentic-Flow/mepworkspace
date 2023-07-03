@@ -172,17 +172,17 @@ export class CanvasManager {
 
   restoreAnnotationGroup(annotationGroup: AnnotationGroup) {
     const groupId = annotationGroup.id;
-    var group = this.utilities.selectObjectsByGroup(groupId);
-    if (group.length < 1) {
+    var objectsGroup = this.utilities.selectObjectsByGroup(groupId);
+    if (objectsGroup.length < 1) {
       this.annotationObjectLoader.load([annotationGroup], {
         canvas: ActiveCanvas.canvas,
         clearCanvas: false,
       });
-      group = this.utilities.selectObjectsByGroup(groupId);
+      objectsGroup = this.utilities.selectObjectsByGroup(groupId);
       this.bindConnectedObjects();
       this.bindObjectDecorations();
     }
-    this.selectObjects(group, undefined);
+    this.selectObjects(objectsGroup, undefined);
 
     ActiveCanvas.canvas.requestRenderAll();
   }
