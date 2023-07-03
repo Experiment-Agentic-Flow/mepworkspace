@@ -1,7 +1,7 @@
 
 <br />
 <br />
-<!-- <form method="get"> -->
+<form [formGroup]="cableLengthForm">
 <fieldset class="cable-length-fieldset">
   <legend class="cable-length-fieldset-legend">Cable Length</legend>
   <div class="grid-container">
@@ -9,9 +9,9 @@
     <div class="design-length-value-area">
       <input type="number"
              id="DesignLength"
-             name="Length"
-             [max]="cableLengthOptions?.length?.maxValue ?? 0"
-             [min]="cableLengthOptions?.length?.minValue ?? 0"
+             formControlName="length"
+             [min]="minDesignLength"
+             [max]="maxDesignLength"
              [step]="designLengthStep"
              [value]="cableLength?.length ?? 0"
              class="design-length-value"
@@ -27,9 +27,9 @@
       <div *ngIf="overriding; else overrideValueReadOnlyTemplate">
         <input type="number"
                id="OverrideLength"
-               name="OverrideDesignAllowance"
-               [max]="cableLengthOptions?.overrideDesignAllowance?.maxValue ?? 0"
-               [min]="cableLengthOptions?.overrideDesignAllowance?.minValue ?? 0"
+               formControlName="overrideDesignAllowance"
+               [min]="minOverrideDesignAllowance"
+               [max]="maxOverrideDesignAllowance"
                [step]="overrideLengthStep"
                [value]="cableLength?.overrideDesignAllowance ?? 0"
                class="override-value-writeable"
@@ -50,7 +50,12 @@
       </ng-template>
     </div>
     <div class="override-flag-area">
-      <input type="checkbox" id="ShouldOverride" name="ShouldOverrideDesignAllowance" value="true" />
+      <input type="checkbox"
+             id="ShouldOverride"
+             formControlName="shouldOverrideDesignAllowance"
+             [value]="overriding"
+             (click)="toggleOverrideDesignAllowance()"
+             />
       <label for="ShouldOverride" class="checkbox-label">Override</label>
     </div>
     <div class="total-length-label-area">Total Length</div>
@@ -61,6 +66,6 @@
   </div>
 </fieldset>
 <br />
-<!--   <input type="submit" value="Submit">
+<button (click)="myPostIt()">Print Form</button>
 </form>
- -->
+ 
