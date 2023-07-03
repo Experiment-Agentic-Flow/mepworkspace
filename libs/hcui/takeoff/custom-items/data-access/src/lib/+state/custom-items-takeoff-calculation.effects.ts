@@ -41,14 +41,14 @@ export class CustomItemsTakeoffCalculationEffects {
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
+          contentCatalog === activeTakeoff.catalog 
       ),
       switchMap(([action, takeoff]) => {
         return of(
           takeoffLaborCalculated({
             laborTotal: PriceAndLaborTotals.calculateTotalLabor(
               takeoff.labor.labor,
-              action.updatedValue,
+              takeoff.count || takeoff.length,
               takeoff.labor.laborQuantity
             ),
           })

@@ -30,7 +30,7 @@ export class BroadcastEffects {
     this.actions$.pipe(
       ofType(updateLabor),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
-      map(([action, activeTakeoff]) => broadcastEvents.takeoffLaborChanged({ updatedValue: (activeTakeoff.count ||activeTakeoff.length )}))
+      map(([action, activeTakeoff]) => broadcastEvents.takeoffLaborChanged({ updatedValue: action.labor }))
     )
   );
 
@@ -38,7 +38,7 @@ export class BroadcastEffects {
     this.actions$.pipe(
       ofType(updateLaborUnit),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
-      map(([action, activeTakeoff]) => broadcastEvents.takeoffLaborUnitChanged({ updatedValue: (activeTakeoff.count||activeTakeoff.length) }))
+      map(([action, activeTakeoff]) => broadcastEvents.takeoffLaborUnitChanged({ updatedValue: action.laborUnit  }))
     )
   );
 
