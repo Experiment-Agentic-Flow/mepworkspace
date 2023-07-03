@@ -87,10 +87,17 @@
   
   .design-allowance-value,
   .override-value-readonly,
-  .override-value-type-readonly,
   .total-length-value {
     display: inline-block;
     width: 100px;
+    height: 18px;
+    background-color: rgb(240, 240, 240);
+    border: 1px solid darkgrey;
+    padding: 1px 2px;
+  }
+  .override-value-type-readonly {
+    display: inline-block;
+    width: 34px;
     height: 18px;
     background-color: rgb(240, 240, 240);
     border: 1px solid darkgrey;

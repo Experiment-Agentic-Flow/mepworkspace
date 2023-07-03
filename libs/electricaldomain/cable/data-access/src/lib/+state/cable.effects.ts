@@ -54,12 +54,12 @@ this.actions$.pipe(
                 },
                 overrideDesignAllowance: { 
                   available: true, notAvailableReason: "",
-                  minValue: 0, minValueInclusive: false,
-                  maxValue: 99, maxValueInclusive: true,
+                  minValue: 0, minValueInclusive: true,
+                  maxValue: 88, maxValueInclusive: true,
                   decimalPlaces: 3
                   },
                   shouldOverrideDesignAllowance: {
-                    available: true, notAvailableReason: ""
+                    available: true, notAvailableReason: "zzz"
                   },
                   overrideDesignAllowanceType: allowanceTypes
               };
