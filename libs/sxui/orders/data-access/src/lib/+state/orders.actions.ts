@@ -2,7 +2,6 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
-  OrderLineViewModel,
   OrderSummaryResponse,
   Paginated,
   ResolutionEnum,
