@@ -111,6 +111,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     }
 
     [Then(@"the item list is created")]
+    [Then(@"the item list is displayed in the list")]
     public void ThenTheItemListIsCreated()
     {
       Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _itemLibrary.ItemListName);
