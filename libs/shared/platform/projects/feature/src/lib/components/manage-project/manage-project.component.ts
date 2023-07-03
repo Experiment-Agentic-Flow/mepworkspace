@@ -130,6 +130,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
           this.closePopUp();
         });
       } else {
+        this.showSpinner = false;
         this.changeTab(this.projectForm.valid, civicAddressForm.valid);
       }
     } else {
@@ -170,6 +171,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
           });
         }
       } else {
+        this.showSpinner = false;
         this.changeTab(this.projectForm.valid, civicAddressForm.valid);
       }
     } else {
