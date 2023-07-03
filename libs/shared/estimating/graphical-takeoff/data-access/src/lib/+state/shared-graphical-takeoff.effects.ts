@@ -1,4 +1,3 @@
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Injectable, OnDestroy } from '@angular/core';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -15,7 +14,7 @@ import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
 import { Observable, of, Subject, zip } from 'rxjs';
-import { filter, map, skip, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -115,7 +114,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
       this.actions$.pipe(
         ofType(SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas),
         withLatestFrom(this.annotationsFacade.annotationGroups$),
-        tap(([action, annotationGroups]) => {
+        map(([action, annotationGroups]) => {
           const group = annotationGroups.find((group) => group.id === action.groupId);
 
           this.canvasManager.restoreAnnotationGroup(group);
@@ -140,7 +139,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     private store: Store<any>,
     private readonly annotationsFacade: AnnotationsFacade,
     private readonly canvasManager: CanvasManager,
-    private readonly annotationSerializer: AnnotationSerializer,
     private readonly drawingsFacade: DrawingsFacade,
     private readonly estimatesFacade: EstimatesFacade,
     private readonly toastService: MepToastService,
