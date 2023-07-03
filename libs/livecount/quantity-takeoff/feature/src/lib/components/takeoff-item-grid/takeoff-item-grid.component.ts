@@ -157,6 +157,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.stateStoring.type = 'localStorage';
     this.gridOptions.stateStoring.enabled = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
       readOnlyCellLookupData: this.readOnlyCellLookupData,
@@ -220,6 +221,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       allColumns.forEach((columnName) => {
         if (columnName !== 'itemDescription' && columnName !== 'itemType') {
           this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', columnsToShow.indexOf(columnName) > -1);
+          let column = this.gridOptions.columns?.find(column => column.name === columnName);
+          if(column){
+            column.visible = columnsToShow.indexOf(columnName) > -1;
+          }
         }
       });
     }
