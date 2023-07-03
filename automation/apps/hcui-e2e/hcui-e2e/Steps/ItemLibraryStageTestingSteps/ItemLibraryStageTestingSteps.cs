@@ -72,7 +72,7 @@ namespace hcui_e2e.Steps.ItemLibraryStageTestingSteps
     [When(@"navigates to another page and back to My Content > Item Library")]
     public void WhenNavigatesToAnotherPageAndBackToMyContentItemLibrary()
     {
-      _itemLibraryHelper.NavigateAwayAndBack();
+      _itemLibraryHelper.FirstCommonStepsBeforeAddEditDeleteMyContent();
     }
 
     [Then(@"the folder is displayed in the list")]
