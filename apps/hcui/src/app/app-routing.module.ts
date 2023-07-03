@@ -9,6 +9,7 @@ import {
   estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
+  DummyEstimatesComponent,
   EstimateV1Guard,
   EstimatesComponent,
   EstimatesGuard,
@@ -22,12 +23,6 @@ import {
   SystemSetupEstimateResolver,
   picklistRoutes,
 } from '@hcworkspace/hcui/legacy/picklist/feature';
-import {
-  TakeoffGuard,
-  TakeoffResolverService,
-  takeoffRoutes,
-  ticksheetRoutes,
-} from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import {
@@ -319,9 +314,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'takeoff',
-    children: [...takeoffRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard, TakeoffGuard],
-    resolve: { TakeoffResolverService },
+    component: DummyEstimatesComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
     data: {
       breadcrumb: { skip: true },
       estimateV1Guard: {
@@ -329,16 +323,14 @@ const appRoutes: Routes = [
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       estimatesGuard: { redirectTo: 'estimates' },
-      takeoffGuard: { redirectTo: 'ticksheet' },
       menuType: menuType.estimates,
       menuItemIds: ['menuTakeoff'],
     },
   },
   {
     path: 'ticksheet',
-    children: [...ticksheetRoutes],
+    component: DummyEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
-    resolve: { TakeoffResolverService },
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },

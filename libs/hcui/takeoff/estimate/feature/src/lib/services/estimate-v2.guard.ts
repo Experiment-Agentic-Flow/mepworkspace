@@ -28,10 +28,10 @@ export class EstimateV2Guard implements CanActivate {
         const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
 
         // If estimate version is not set or is not V2, redirect to old takeoff/ticksheet
-        if (selectedEstimate?.version !== 2) {
-          const routePath = hasDigitalDrawing ? 'routeOldTakeoff' : 'routeOldTicksheet';
-          return this.buildTree(next.data?.estimateV2Guard?.[routePath]);
-        }
+        // if (selectedEstimate?.version !== 2) {
+        //   const routePath = hasDigitalDrawing ? 'routeOldTakeoff' : 'routeOldTicksheet';
+        //   return this.buildTree(next.data?.estimateV2Guard?.[routePath]);
+        // }
 
         // Else: redirect to new graphical or new estimate takeoff
         if (next.routeConfig.path.includes('graphical-takeoff')) {

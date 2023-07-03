@@ -6,6 +6,15 @@ import { filter, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
+  selector: 'mep-dummy-estimates',
+  template: `<div>dummy estimate</div>`,
+})
+export class DummyEstimatesComponent {
+
+}
+
+
+@Component({
   selector: 'mep-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.scss'],
