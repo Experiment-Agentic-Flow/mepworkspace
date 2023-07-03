@@ -123,7 +123,14 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
       const drawingsSelectionGridComponent = fixture.debugElement
         .query(By.directive(DrawingsSelectionGridComponent))
         .injector.get(DrawingsSelectionGridComponent);
-      expect(drawingsSelectionGridComponent.selectedDrawingImages).toEqual([
+      expect(drawingsSelectionGridComponent.selectedDrawingImageKeys).toEqual(['id-1', 'id-2']);
+    });
+
+    it('should emit an event when drawings are selected for auto rename', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      spyOn(autoRenameDrawingsSelectionFacade, 'drawingImagesSelected');
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingImages$ = of([
         {
           id: 'id-1',
           name: 'name-1',
@@ -134,30 +141,19 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
           name: 'name-2',
           imageUrl: 'image-url-2',
         },
+        {
+          id: 'id-3',
+          name: 'name-3',
+          imageUrl: 'image-url-3',
+        },
       ]);
-    });
-
-    it('should emit an event when drawings are selected for auto rename', () => {
-      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
-      spyOn(autoRenameDrawingsSelectionFacade, 'drawingImagesSelected');
 
       const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
       fixture.detectChanges();
       const drawingsSelectionGridComponent = fixture.debugElement
         .query(By.directive(DrawingsSelectionGridComponent))
         .injector.get(DrawingsSelectionGridComponent);
-      drawingsSelectionGridComponent.drawingImagesSelected.emit([
-        {
-          id: 'id-1',
-          name: 'name-1',
-          imageUrl: 'image-url-1',
-        },
-        {
-          id: 'id-2',
-          name: 'name-2',
-          imageUrl: 'image-url-2',
-        },
-      ]);
+      drawingsSelectionGridComponent.drawingImagesSelected.emit(['id-1', 'id-2']);
 
       expect(autoRenameDrawingsSelectionFacade.drawingImagesSelected).toHaveBeenCalledWith([
         {

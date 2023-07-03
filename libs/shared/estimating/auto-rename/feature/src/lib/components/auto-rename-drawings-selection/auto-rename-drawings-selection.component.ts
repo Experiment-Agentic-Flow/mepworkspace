@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 
 import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -15,7 +15,7 @@ import { StateService } from '../../application-services/state.service';
 })
 export class AutoRenameDrawingsSelectionComponent {
   drawingImages$: Observable<DrawingImage[]>;
-  selectedDrawingImages$: Observable<DrawingImage[]>;
+  selectedDrawingImageKeys$: Observable<string[]>;
 
   constructor(
     private stateService: StateService,
@@ -23,6 +23,10 @@ export class AutoRenameDrawingsSelectionComponent {
   ) {}
 
   ngOnInit() {
+    this.selectedDrawingImageKeys$ = this.autoRenameDrawingsSelectionFacade.selectedDrawingImages$.pipe(
+      map((selectedDrawingImages) => selectedDrawingImages.map((selectedDrawingImage) => selectedDrawingImage.id))
+    );
+
     this.drawingImages$ = combineLatest([
       this.stateService.drawingImages$,
       this.autoRenameDrawingsSelectionFacade.activeDrawingImage$,
@@ -37,14 +41,19 @@ export class AutoRenameDrawingsSelectionComponent {
         );
       })
     );
-    this.selectedDrawingImages$ = this.autoRenameDrawingsSelectionFacade.selectedDrawingImages$;
   }
 
   onCancelButtonClicked() {
     this.autoRenameDrawingsSelectionFacade.cancelClicked();
   }
 
-  onDrawingImagesSelected(selectedDrawingImages: DrawingImage[]) {
-    this.autoRenameDrawingsSelectionFacade.drawingImagesSelected(selectedDrawingImages);
+  onDrawingImagesSelected(selectedDrawingImageKeys: string[]) {
+    this.stateService.drawingImages$.pipe(take(1)).subscribe((drawingImages) => {
+      const selectedDrawingImages = drawingImages.filter(
+        (drawingImage) => selectedDrawingImageKeys.indexOf(drawingImage.id) > -1
+      );
+
+      this.autoRenameDrawingsSelectionFacade.drawingImagesSelected(selectedDrawingImages);
+    });
   }
 }

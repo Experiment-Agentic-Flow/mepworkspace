@@ -21,62 +21,45 @@ import { DrawingsSelectionGridColumnDefinition } from './configuration/drawings-
   styleUrls: ['./drawings-selection-grid.component.scss'],
   providers: [DrawingsSelectionGridColumnDefinition, DrawingsSelectionGridConfig],
 })
-export class DrawingsSelectionGridComponent implements AfterViewInit, OnChanges {
+export class DrawingsSelectionGridComponent implements OnChanges {
   @Input() drawingImages: DrawingImage[];
-  @Input() selectedDrawingImages: DrawingImage[];
+  @Input() selectedDrawingImageKeys: string[];
 
-  @Output() drawingImagesSelected = new EventEmitter<DrawingImage[]>();
+  @Output() drawingImagesSelected = new EventEmitter<string[]>();
 
   gridOptions: MEPGridOptions;
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
-  constructor(private gridConfig: DrawingsSelectionGridConfig) {
-    this.configureGridOptions();
-  }
+  constructor(private gridConfig: DrawingsSelectionGridConfig) {}
 
-  ngAfterViewInit(): void {
-    this.selectRow();
+  ngOnInit() {
+    this.configureGridOptions();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.drawingImages?.previousValue !== changes.drawingImages?.currentValue) {
       this.gridOptions.dataSource = this.drawingImages;
     }
-
-    if (changes.selectedDrawingImages?.previousValue !== changes.selectedDrawingImages?.currentValue) {
-      this.selectRow();
-    }
-  }
-
-  private selectRow() {
-    if (this.mepGrid.dxGrid) {
-      if (this.selectedDrawingImages.length > 0) {
-        this.mepGrid.dxGrid.instance.selectRows(
-          this.selectedDrawingImages.map((image) => image.id),
-          true
-        );
-      } else {
-        this.mepGrid.dxGrid.instance.clearSelection();
-      }
-    }
   }
 
   private configureGridOptions() {
     this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.dataSource = this.drawingImages;
+    this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.height = '100%';
     this.gridOptions.keyExpr = 'id';
-    this.gridOptions.showColumnLines = false;
-    this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.selection.mode = 'multiple';
     this.gridOptions.selection.selectAll = true;
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showCheckBoxesMode = 'always';
+    this.gridOptions.selectedRowKeys = this.selectedDrawingImageKeys;
+    this.gridOptions.showColumnLines = false;
     this.gridOptions.onSelectionChanged = this.onSelectionChanges.bind(this);
   }
 
-  private onSelectionChanges(e: { selectedRowsData: DrawingImage[] }) {
-    this.drawingImagesSelected.emit(e.selectedRowsData);
+  private onSelectionChanges(e: { selectedRowKeys: string[] }) {
+    this.drawingImagesSelected.emit(e.selectedRowKeys);
   }
 }
