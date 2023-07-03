@@ -37,7 +37,7 @@ export class CableInstallationMethodComponent implements OnInit {
   }
 
   isInstallationMethodPresentInInstallationMethodOptions(): boolean {
-    return this.installationMethodOptions!.id.availableOptions.some(installationMethodSelectionOption => installationMethodSelectionOption.value === this.installationMethod!.id)!;
+    return this.installationMethodOptions!.id.availableOptions.some(installationMethodSelectionOption => installationMethodSelectionOption.value === this.installationMethod!.id);
   }
 
   setInstallationMethodToTheFirstOptionInInstallationMethodOptions(): void {
