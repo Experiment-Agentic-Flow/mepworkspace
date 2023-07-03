@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
 
 import * as CableActions from './cable.actions';
 import { CableEffects } from './cable.effects';
+import { CableFacade } from './cable.facade';
 import { HttpClientModule } from '@angular/common/http';
 import { CableDataAccessConfig } from '../config/cable.config';
 
@@ -17,7 +18,7 @@ describe('CableEffects', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
-      providers: [CableEffects, provideMockActions(() => actions), provideMockStore(), CableDataAccessConfig],
+      providers: [CableFacade, CableEffects, provideMockActions(() => actions), provideMockStore(), CableDataAccessConfig],
     });
 
     effects = TestBed.inject(CableEffects);

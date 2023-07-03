@@ -1,0 +1,43 @@
+import { Model3D } from '@hcworkspace/livecount/models/model';
+import * as ModelsActions from './models.actions';
+import { ModelsState, initialState, modelsReducer } from './models.reducer';
+
+describe('Models Reducer', () => {
+  describe('valid models Actions', () => {
+    it('should set modelsLoaded as true', () => {
+      const state = { modelsLoaded: true,modelsLoadError: 'error' };
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsLoaded).toBe(false);
+      expect(result.modelsLoadError).toBeUndefined();
+
+    });
+    it('should return list of models', () => {
+      const models: Model3D[] = [
+        {
+          id: 'id1',
+          name: '3DModel1',
+          thumbnailPath: 'model.png',
+          status: 1,
+          createdDate: '21/06/23',
+          estimateId: 'estimateId',
+        },
+      ];
+      const action = ModelsActions.modelsLoaded({ models: models });
+      const result: ModelsState = modelsReducer(initialState, action);
+
+      expect(result.modelsLoaded).toBe(true);
+      expect(result.modelsList.length).toBe(1);
+    });
+    it('should set modelsLoad error state', () => {
+      const state = { modelsLoaded: false, modelsLoadError: undefined };
+      const action = ModelsActions.modelsLoadError({ error: 'load error' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsLoaded).toBe(false);
+      expect(result.modelsList.length).toBe(0);
+      expect(result.modelsLoadError).toEqual('load error');
+    });
+  });
+});
