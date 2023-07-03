@@ -52,13 +52,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   hasEstimates: boolean;
 
-  autoCreateEstimateQueryParams: { 
+  autoCreateEstimateQueryParams: {
     estimateId: string;
     estimateNumber: string;
     estimateName: string;
-    };
+  };
 
   autoCreateEstimateMode = false;
+  autoCreateBasePath = '';
 
   @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
@@ -81,29 +82,48 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       this.isCreateJobsFeatureEnabled = flag;
     });
 
-    this.route.url.pipe(take(1)).subscribe(urlSegments => {
+    this.route.url.pipe(take(1)).subscribe((urlSegments) => {
       if (urlSegments && urlSegments.length > 1) {
-        const pathParts = urlSegments.map(segment => segment.path);
-        const createEstimatePartIndex = pathParts.length-1;
+        const pathParts = urlSegments.map((segment) => segment.path);
+        const createEstimatePartIndex = pathParts.length - 1;
         const projectIdIndex = 0;
         const projectId = pathParts[projectIdIndex];
-    
+
         console.log('Browser projectId=' + projectId);
 
         this.autoCreateEstimateMode = pathParts[createEstimatePartIndex] === this.createEstimateUrlFragmentPath;
-      }
-    });  
+        if (this.autoCreateEstimateMode) {
+          // remove 'create-estimate'
+          pathParts.splice(createEstimatePartIndex, 1);
 
-    this.route.queryParams.pipe(take(1)).subscribe(params => {
-      this.autoCreateEstimateQueryParams = { 
+          this.autoCreateBasePath = pathParts.join('/');
+        }
+      }
+    });
+
+    this.route.queryParams.pipe(take(1)).subscribe((params) => {
+      this.autoCreateEstimateQueryParams = {
         estimateId: params['id'],
         estimateNumber: params['number'],
-        estimateName: params['name']
-      }; 
+        estimateName: params['name'],
+      };
       if (this.autoCreateEstimateMode) {
-        console.log(`Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName} }` );
+        console.log(
+          `Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName} }`
+        );
       }
-    });   
+    });
+  }
+
+  isValidGuid(text: string) {
+    const patternStandardGuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const patternShortGuid = /^[0-9a-f_\-]*$/i;
+
+    if (patternStandardGuid.test(text)) return true;
+
+    if (text.length > 9 && patternShortGuid.test(text)) return true;
+
+    return false;
   }
 
   ngOnInit(): void {
@@ -123,7 +143,19 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId, ffData, hasProjectsFeatureOnLC]) => {
+        let allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
+        const estimateId = this.autoCreateEstimateQueryParams.estimateId;
         this.projectId = projectId;
+
+        if (!allowAutoCreate) {
+          this.autoCreateEstimateMode = false;
+        }
+
+        //check to see if an estimate id in the correct format has beeen included in the url
+        if (!estimateId || !this.isValidGuid(estimateId)) {
+          this.autoCreateEstimateMode = false;
+        }
+
         if (loaded) {
           if (this.applicationId === ApplicationType.Mep && this.projectId) {
             if (this.projectId === NO_PROJECT) {
@@ -166,6 +198,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
             }),
           });
           this.gridOptions.dataSource = this.estimates;
+        }
+
+        if (this.autoCreateEstimateMode) {
+          this.createEstimate();
         }
       });
 
