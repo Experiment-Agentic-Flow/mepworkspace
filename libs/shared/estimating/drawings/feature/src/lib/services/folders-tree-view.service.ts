@@ -32,12 +32,7 @@ export class FoldersTreeViewService {
 
       const filteredFoldersWithoutDrawings = this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
 
-      return filteredFoldersWithoutDrawings.sort((a, b) => {
-        return a.name.localeCompare(b.name, undefined, {
-          numeric: true,
-          sensitivity: 'base',
-        });
-      });
+      return filteredFoldersWithoutDrawings;
     })
   );
 
@@ -81,7 +76,12 @@ export class FoldersTreeViewService {
       filteredFolderItems.push(fileFolderItem);
     }
 
-    return filteredFolderItems;
+    return filteredFolderItems.sort((a, b) => {
+      return a.name.localeCompare(b.name, undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      });
+    });
   }
 
   private addParentFolderRecursive(
