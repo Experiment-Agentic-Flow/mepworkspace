@@ -1,4 +1,4 @@
-import { createReducer, on, Action } from '@ngrx/store';
+import { createReducer, on, Action, ActionReducer, INIT } from '@ngrx/store';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -75,12 +75,22 @@ const reducer = createReducer(
   on(AutoRenameActions.snapshotSelectionPanelContinueClicked, (state) => ({
     ...state,
     isDrawingsSelectionPopupOpen: true,
-  })),
-  on(AutoRenameActions.snapshotSelectionPanelCancelClicked, () => ({
-    ...initialAutoRenameState,
   }))
 );
 
 export function autoRenameReducer(state: AutoRenameState | undefined, action: Action) {
   return reducer(state, action);
 }
+
+const clearStateActionTypes = [
+  AutoRenameActions.snapshotSelectionPanelCancelClicked.type,
+  AutoRenameActions.autoRenameContainerDestroyed.type,
+] as string[];
+export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
+  return (state: T, action: Action) => {
+    if (clearStateActionTypes.includes(action?.type)) {
+      return reducer(undefined, { type: INIT });
+    }
+    return reducer(state, action);
+  };
+};

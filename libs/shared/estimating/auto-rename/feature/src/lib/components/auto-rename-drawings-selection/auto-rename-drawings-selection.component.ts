@@ -23,10 +23,6 @@ export class AutoRenameDrawingsSelectionComponent {
   ) {}
 
   ngOnInit() {
-    this.selectedDrawingImageKeys$ = this.autoRenameDrawingsSelectionFacade.selectedDrawingImages$.pipe(
-      map((selectedDrawingImages) => selectedDrawingImages.map((selectedDrawingImage) => selectedDrawingImage.id))
-    );
-
     this.drawingImages$ = combineLatest([
       this.stateService.drawingImages$,
       this.autoRenameDrawingsSelectionFacade.activeDrawingImage$,
@@ -40,6 +36,10 @@ export class AutoRenameDrawingsSelectionComponent {
             } as DrawingImage)
         );
       })
+    );
+    
+    this.selectedDrawingImageKeys$ = this.autoRenameDrawingsSelectionFacade.selectedDrawingImages$.pipe(
+      map((selectedDrawingImages) => selectedDrawingImages.map((selectedDrawingImage) => selectedDrawingImage.id))
     );
   }
 

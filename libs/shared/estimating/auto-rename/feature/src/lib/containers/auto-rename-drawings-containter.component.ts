@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
@@ -11,14 +11,18 @@ import {
   styleUrls: ['./auto-rename-drawings-container.component.scss'],
   providers: [AutoRenameDrawingsContainerFacade]
 })
-export class AutoRenameDrawingsContainerComponent {
+export class AutoRenameDrawingsContainerComponent implements OnInit, OnDestroy {
   isDrawingsSelectionPopupOpen$: Observable<boolean>;
 
   constructor(
     private autoRenameDrawingsContainerFacade: AutoRenameDrawingsContainerFacade,
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.isDrawingsSelectionPopupOpen$ = this.autoRenameDrawingsContainerFacade.isDrawingsSelectionPopupOpen$;
+  }
+
+  ngOnDestroy(): void {
+      this.autoRenameDrawingsContainerFacade.destroyed();
   }
 }
