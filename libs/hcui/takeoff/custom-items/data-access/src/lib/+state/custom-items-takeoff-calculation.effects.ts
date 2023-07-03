@@ -37,7 +37,7 @@ export class CustomItemsTakeoffCalculationEffects {
 
   recalculateLabor$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
+      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged, broadcastEvents.takeoffLaborChanged,broadcastEvents.takeoffLaborUnitChanged),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
