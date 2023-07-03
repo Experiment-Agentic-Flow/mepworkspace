@@ -14,6 +14,7 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
@@ -437,8 +438,10 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should start hub, handle "DeleteTakeoffError" event and show a failed toast message', () => {
       const deleteErrorInformation: {
         errorMessage?: string;
+        annotationGroupId?: string;
       } = {
         errorMessage: 'Error message',
+        annotationGroupId: 'annotationGroupId'
       };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
@@ -470,7 +473,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
           a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-            deleteErrorInformation: { errorMessage: deleteErrorInformation.errorMessage },
+            deleteErrorInformation: { errorMessage: deleteErrorInformation.errorMessage, annotationGroupId: deleteErrorInformation.annotationGroupId },
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
@@ -662,7 +665,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.deleteTakeoff$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: {errorMessage: errorMessage }}),
+          a: TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: {errorMessage: errorMessage, annotationGroupId: item.annotationGroupId }}),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -746,15 +749,18 @@ describe('TakeoffOrchestratorEffects', () => {
         .withArgs('estimateTakeoffFeature.deleteItem.failureDelete')
         .and.returnValue(message);
 
+      const annotationGroupId = 'groupId';
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: 'Server error' } }),
+        a: TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: annotationGroupId } }),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
-      effect.deleteTakeoffFailed$.subscribe();
-      getTestScheduler().flush();
-
+      expect(effect.deleteTakeoffFailed$).toBeObservable(
+        hot('a', {
+          a: SharedGraphicalActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
+        })
+      );
       expect(toastService.error).toHaveBeenCalledOnceWith(message);
     });
   });
