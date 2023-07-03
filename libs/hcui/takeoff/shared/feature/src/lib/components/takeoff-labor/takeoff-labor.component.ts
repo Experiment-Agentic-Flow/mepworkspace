@@ -7,14 +7,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  AbstractControl,
-  FormGroup,
-  NG_VALIDATORS,
-  ValidationErrors,
-  Validator,
-  ValidatorFn,
-} from '@angular/forms';
+import { AbstractControl, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 
 import ArrayStore from 'devextreme/data/array_store';
 
@@ -34,12 +27,13 @@ import ArrayStore from 'devextreme/data/array_store';
 export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
   @Input() laborColumnCaption: string = null;
   @Input() showLaborQuantity: boolean = true;
-  @Input() isEditable;
+  @Input() isEditable = false;
   @Input() takeoffForm: FormGroup;
 
   gridOptions: MEPGridOptions;
   unsubscribe$ = new Subject();
   laborArrayStore: ArrayStore;
+  private cellEditDataField = '';
 
   constructor(
     private takeoffLaborFacade: TakeoffLaborFacade,
@@ -91,29 +85,31 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.allowColumnResizing = false;
-    this.gridOptions.onSaving = this.onSaving.bind(this);
+    this.gridOptions.onRowUpdating = this.onRowUpdating.bind(this);
+    this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
   }
 
-  onSaving(e: any) {
-    const change = e.changes[0];
-    if (change) {
-      const laborValue = change.data.labor;
-      const laborQuantityValue = change.data.laborQuantity;
+  private onEditingStart = (e) => {
+    this.cellEditDataField = e.column.dataField;
+  };
 
-      if (laborValue) {
-        this.takeoffLaborFacade.updateLabor(laborValue);
-      } else {
-        if (laborValue === null) {
-          this.takeoffLaborFacade.laborCleared();
+  onRowUpdating(e: any) {
+    const newData = e.newData;
+    switch (this.cellEditDataField) {
+      case 'labor':
+        if (newData.labor === null) {
+          this.takeoffLaborFacade.laborCleared(newData.labor);
+        } else {
+          this.takeoffLaborFacade.updateLabor(newData.labor);
         }
-      }
-      if (laborQuantityValue) {
-        this.takeoffLaborFacade.updateLaborUnit(laborQuantityValue);
-      } else {
-        if (laborQuantityValue === null) {
-          this.takeoffLaborFacade.laborUnitCleared();
+        break;
+      case 'laborQuantity':
+        if (newData.laborQuantity === null) {
+          this.takeoffLaborFacade.laborUnitCleared(newData.laborQuantity);
+        } else {
+          this.takeoffLaborFacade.updateLaborUnit(newData.laborQuantity);
         }
-      }
+        break;
     }
   }
 

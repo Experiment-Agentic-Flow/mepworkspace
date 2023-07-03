@@ -26,11 +26,11 @@ export class TakeoffLaborFacade {
     this.store.dispatch(TakeoffLaborActions.updateLaborUnit({ laborUnit }));
   }
 
-  laborCleared() {
-    this.store.dispatch(TakeoffLaborActions.laborCleared());
+  laborCleared(labor: number) {
+    this.store.dispatch(TakeoffLaborActions.laborCleared({ labor }));
   }
 
-  laborUnitCleared() {
-    this.store.dispatch(TakeoffLaborActions.laborUnitCleared());
+  laborUnitCleared(laborUnit: number) {
+    this.store.dispatch(TakeoffLaborActions.laborUnitCleared({ laborUnit }));
   }
 }
