@@ -19,6 +19,7 @@ import dxTreeView from 'devextreme/ui/tree_view';
 import { ManageDialogHandler } from './manage-dialog-handler';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-hvac-standards',
@@ -48,21 +49,26 @@ export class StandardsComponent implements OnInit, OnDestroy {
   isAddTreeItemPopoverVisible = false;
   defaultBreadcrumbs: Breadcrumb[] = [];
   breadcrumbs: Breadcrumb[] = [];
+  selectedProjectId: string;
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    private route: ActivatedRoute
   ) {
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
   }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
+    this.selectedProjectId = this.route.snapshot.paramMap.get('projectId');
+    this.hvacStandardsFacade.setSelectedProject(this.selectedProjectId);
 
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
-      this.hvacStandardsFacade.loadStandards(shopId);
+      this.hvacStandardsFacade.loadStandards(shopId, this.selectedProjectId);
     });
+
 
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))

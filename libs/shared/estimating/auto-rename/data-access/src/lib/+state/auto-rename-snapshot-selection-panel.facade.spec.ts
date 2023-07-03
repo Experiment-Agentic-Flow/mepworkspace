@@ -97,4 +97,16 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.drawingNameSnapshotAreaSelected());
     });
   });
+
+  describe('drawingNameSnapshotEditSelectionClicked', () => {
+    it('should dispatch the drawing name snapshot edit selection clicked action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      subject.drawingNameSnapshotEditSelectionClicked();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
+    });
+  });
 });

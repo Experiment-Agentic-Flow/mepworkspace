@@ -32,3 +32,20 @@ Scenario: User Cancels New Item List Creation
 #		| UKMech         |
 		| USElec         |
 #		| USMech         |
+
+Scenario: User Cancels New Folder Creation
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator cancels an attempt to create a new Folder
+	Then the folder is not displayed in the list
+
+	Examples:
+		| regionIndustry |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
+		| USElec         |
+#		| USMech         |
+

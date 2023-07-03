@@ -6,12 +6,10 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { storeStub } from 'apps/livecount/stubs/angularStubs';
@@ -19,6 +17,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
+import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -27,7 +26,7 @@ describe('AppComponent', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let navigationFacade: NavigationFacade;
   let projectsFacade: ProjectsFacade;
-  let licenseFacade: LicenseFacade;
+  let livecountConnectLicenseService: LivecountConnectLicenseService;
   let router: Router;
 
   const estimationsFacadeStub = <EstimatesFacade>{
@@ -43,10 +42,10 @@ describe('AppComponent', () => {
     });
     spyOnAllFunctions(projectsFacade);
 
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of({ LC_TrimbleConnectProjects: false } as FeatureToggleData),
+    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
+      enableTrimbleConnectProjects$: of(false),
     });
-    spyOnAllFunctions(licenseFacade);
+    spyOnAllFunctions(livecountConnectLicenseService);
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       hasIdToken$: EMPTY,
@@ -78,7 +77,7 @@ describe('AppComponent', () => {
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: Router, useValue: router },
         { provide: Store, useFactory: () => storeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -170,7 +169,7 @@ describe('AppComponent', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('project-Id');
 
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
       createComponent();
 
@@ -199,7 +198,7 @@ describe('AppComponent', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of(null);
 
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
       createComponent();
 
@@ -223,7 +222,7 @@ describe('AppComponent', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('project-Id');
 
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
       createComponent();
 
@@ -247,7 +246,7 @@ describe('AppComponent', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('project-Id');
 
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: false } as FeatureToggleData);
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(false);
 
       createComponent();
 

@@ -1,7 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { COMMAND, CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  COMMAND,
+  CanvasCommand,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -294,6 +299,40 @@ describe('CanvasToolbarComponent', () => {
     component.ngOnInit();
 
     expect(toolHotkeyService.addOrReplaceHotkey).not.toHaveBeenCalled();
+  });
+
+  it('should call activateTool() when component is readOnly but tool command is included in readOnlyExceptCommands input parameter', () => {
+    (toolHotkeyService.getHotkeyBindingFromTool as jasmine.Spy).and.callFake(((tool, keybindings) => {
+      return keybindings[tool.hotkey];
+    }) as ToolHotkeyService['getHotkeyBindingFromTool']);
+    const keyboardShortcuts = {
+      [KEY_BINDING_ACTION.nextDrawing]: 'nextDrawing',
+    } as KeyboardShortcuts;
+    stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+    const nextDrawingTool = {
+      id: 'nextDrawing',
+      type: TOOL_TYPE.drawing,
+      category: TOOL_CATEGORY.drawing,
+      command: COMMAND.nextDrawing,
+      executeImmediately: true,
+      name: 'Next Drawing',
+      enabled: true,
+      invisible: true,
+      hotkey: KEY_BINDING_ACTION.nextDrawing,
+    };
+
+    component.tools = [nextDrawingTool];
+    component.readOnly = true;
+    component.readOnlyExceptCommands = [COMMAND.nextDrawing];
+
+    component.ngOnInit();
+
+    const nextDrawingHotKey = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.mostRecent()
+      .args[0] as Hotkey;
+    nextDrawingHotKey.callback({} as KeyboardEvent, '');
+
+    expect(component.activateTool).toHaveBeenCalledOnceWith(nextDrawingTool);
   });
 
   describe('activateTool()', () => {
