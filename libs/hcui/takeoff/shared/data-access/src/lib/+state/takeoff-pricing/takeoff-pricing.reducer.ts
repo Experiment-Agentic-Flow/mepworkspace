@@ -1,6 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import { TakeoffPricing } from 'libs/hcui/takeoff/shared/model/src/lib/takeoff-pricing.model';
 import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import * as TakeoffPricingActions from './takeoff-pricing.actions';
 import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.actions';
 
 export interface TakeoffPricingState extends TakeoffPricing {}
@@ -43,5 +44,13 @@ export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
     price: action.price,
     priceQuantity: action.priceQuantity || 1,
     priceTotal: action.priceTotal
+  })),
+  on(TakeoffPricingActions.takeoffPriceUpdated, (state, action) => ({
+    ...state,
+    price: action.price || 0,
+  })),
+  on(TakeoffPricingActions.takeoffPriceQuantityUpdated, (state, action) => ({
+    ...state,
+    priceQuantity: action.priceQuantity || 1,
   }))
 );

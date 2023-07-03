@@ -3,6 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import { broadcastEvents } from './broadcast.actions';
 import { takeoffCountUpdated, takeoffLengthUpdated } from '../takeoff-measure/takeoff-measure.actions';
+import { takeoffPriceUpdated, takeoffPriceQuantityUpdated } from '../takeoff-pricing/takeoff-pricing.actions';
 
 /**
  * Publishes feature level events that are important to consumers of takeoff
@@ -12,17 +13,17 @@ import { takeoffCountUpdated, takeoffLengthUpdated } from '../takeoff-measure/ta
 export class BroadcastEffects {
   takeoffCountChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(takeoffCountUpdated),
-      map((action) => broadcastEvents.takeoffCountChanged({ updatedValue: action.count }))
+      ofType(takeoffCountUpdated, takeoffLengthUpdated),
+      map(() => broadcastEvents.takeoffQuantityChanged())
     )
   );
 
-  takeoffLengthChanged$ = createEffect(() =>
+  takeoffPriceChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(takeoffLengthUpdated),
-      map((action) => broadcastEvents.takeoffLengthChanged({ updatedValue: action.length }))
+      ofType(takeoffPriceUpdated, takeoffPriceQuantityUpdated),
+      map(() => broadcastEvents.takeoffPricingChanged())
     )
   );
-  
+
   constructor(private actions$: Actions) {}
 }

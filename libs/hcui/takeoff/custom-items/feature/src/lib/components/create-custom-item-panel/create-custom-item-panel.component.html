@@ -6,4 +6,11 @@
   <div *mepFormTemplate="let form of 'details'">
     <mep-create-custom-item-detail [isAutoFittingsEnabled]="isAutoFittingsEnabled" [takeoffForm]="form"></mep-create-custom-item-detail>
   </div>
+
+  <div *mepFormTemplate="let form of 'priceLaborDetails'">
+    <mep-takeoff-pricing
+      [currency]="currency$ | async"
+      [isEditable]="true"
+    ></mep-takeoff-pricing>
+  </div>
 </mep-takeoff-panel>
