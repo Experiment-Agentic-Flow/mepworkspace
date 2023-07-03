@@ -700,6 +700,48 @@ describe('EstimateGridComponent', () => {
     });
   });
 
+  describe('createEstimate', () => {
+    it('Should set the estimateViewmodel name number and id if the url contains valid estimate parameters', () => {
+      const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;  
+      let params = {};
+      params['id'] = 'ABCDEF123456';
+      params['name'] = 'test-name';
+      params['number'] = 'POC-345';
+   
+      activatedRouteSub.queryParams = of(params);
+      activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of('test1');
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: false } as FeatureToggleData);
+      
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      
+      fixture.detectChanges();
+
+      component.createEstimate();
+
+      expect(component.estimateViewModel.id).toBe('ABCDEF123456');
+      expect(component.estimateViewModel.name).toBe('test-name');
+      expect(component.estimateViewModel.estimateid).toBe('POC-345');
+    });
+
+    it('Should not set the estimateViewmodel name number and id if the url does not contains valid estimate parameters', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      
+      fixture.detectChanges();
+
+      component.createEstimate();
+
+      expect(component.estimateViewModel.id).toBeFalsy();
+      expect(component.estimateViewModel.name).toBeFalsy();
+      expect(component.estimateViewModel.estimateid).toBeFalsy();
+    });
+  });
+
   describe('OnContentReady', () => {
     it('createEstimate should set isCreateEstimatePopUpVisible to true and initialize estimateViewModel', () => {
       const testFixture = TestBed.createComponent(EstimateGridComponent);
