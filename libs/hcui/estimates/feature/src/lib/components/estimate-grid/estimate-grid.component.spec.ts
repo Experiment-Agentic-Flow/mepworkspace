@@ -377,10 +377,10 @@ describe('EstimateGridComponent', () => {
       expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
     });    
 
-    it('should not call createEstimate when create-estimate path invoked and GUID is invalie', () => {
+    it('should not call createEstimate when create-estimate path invoked but feature flag is false', () => {
       const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;  
       let params = {};
-      params['id'] = '!@<>ABCDEF';
+      params['id'] = 'ABCDEF123456';
       params['name'] = 'test-name';
       params['number'] = 'POC-345';
    
@@ -390,12 +390,9 @@ describe('EstimateGridComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
       stateService.applicationId$ = of(ApplicationType.LiveCount);
-      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: true } as FeatureToggleData);
+      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: false } as FeatureToggleData);
             
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
-      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
 
@@ -404,6 +401,9 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
 
       expect(createSpy).not.toHaveBeenCalled();
+      expect(component.autoCreateEstimateQueryParams.estimateId).toBe('ABCDEF123456');
+      expect(component.autoCreateEstimateQueryParams.estimateName).toBe('test-name');
+      expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
     });    
 
     it('should check isValidGuid', () => {
