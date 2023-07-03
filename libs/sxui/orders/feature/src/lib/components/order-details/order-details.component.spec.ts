@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -199,6 +199,7 @@ describe('OrderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
+    component.deliveryMethods = [];
     fixture.detectChanges();
     orderBehaviorSubject$.next(mockOrder);
     selectedProjectBehaviorSubject$.next(mockSelectedProject)
@@ -667,6 +668,30 @@ describe('OrderDetailsComponent', () => {
       expect(component.isSendSubmitted).toBeFalsy();
     });
 
+    it('should populate deliveryMethods array with correct translations', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+      const transloco = TestBed.inject(TranslocoService);
+    
+      const translationMap = new Map<string, string>([
+        ['orders.delivery', 'Delivery'],
+        ['orders.pickup', 'Pickup'],
+      ]);
+    
+      spyOn(transloco, 'translate').and.callFake((key: string) => {
+        return translationMap.get(key) || key as any;
+      });
+    
+      fixture.detectChanges();
+      const deliveryMethods = component.deliveryMethods;
+    
+      expect(deliveryMethods.length).toBe(2);
+      expect(deliveryMethods[0]).toBe('Delivery');
+      expect(deliveryMethods[1]).toBe('Pickup');
+    });
+    
+    
+    
     it('should order form as pristine when save order got success', () => {
       spyOn(component.orderForm, 'markAsPristine');
 
