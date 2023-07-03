@@ -27,6 +27,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
+  AnnotationObjectLoader,
   AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
@@ -125,6 +126,7 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let annotationObjectLoader: AnnotationObjectLoader;
 
   let spyResults;
   let spies;
@@ -210,6 +212,9 @@ describe('CanvasManager', () => {
 
     dialogService = MockService(MepDialogService);
     // spyOnAllFunctions(dialogService);
+
+    annotationObjectLoader = MockService(AnnotationObjectLoader);
+    spyOnAllFunctions(annotationObjectLoader);
 
     fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
@@ -322,6 +327,7 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AnnotationObjectLoader, useValue: annotationObjectLoader }
       ],
     }).inject(CanvasManager);
   });
@@ -364,6 +370,7 @@ describe('CanvasManager', () => {
         annotationDeleteProcessor,
         annotationMergeProcessor,
         annotationObjectInfo,
+        annotationObjectLoader,
         annotationObjectStyler,
         annotationQuantityProcessor,
         annotationSplitProcessor,
@@ -1140,7 +1147,7 @@ describe('CanvasManager', () => {
   describe('enlivenObjects', () => {
     it('it should enliven annotation objects', () => {
       const annotationObject = { objects: buildDocs(2) as Annotation[] };
-      const result = canvasManager.enlivenObjects(annotationObject);
+      const result = canvasManager.enlivenObjects(annotationObject.objects);
 
       const fromObject0 = spies.fabric.util.getKlass[buildDocs(2)[0].type].fromObject.calls.all();
       expect(
@@ -4504,7 +4511,7 @@ describe('CanvasManager', () => {
       const annotationObject = { objects };
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
@@ -4531,7 +4538,7 @@ describe('CanvasManager', () => {
       const annotationObject = { objects };
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0], oldObjects[1]]);
@@ -4563,7 +4570,7 @@ describe('CanvasManager', () => {
       const annotationObject = { objects };
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
@@ -4587,7 +4594,7 @@ describe('CanvasManager', () => {
       const annotationObject = { objects };
       const canvasObjects = [objects[0]];
 
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([{ polygon: oldObjects[0] }]);
@@ -4615,7 +4622,7 @@ describe('CanvasManager', () => {
       const annotationObject = { objects };
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
       ActiveCanvas.detached = true;
 
@@ -4649,7 +4656,7 @@ describe('CanvasManager', () => {
       const annotationObject = { objects };
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
       ActiveCanvas.detached = false;
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
