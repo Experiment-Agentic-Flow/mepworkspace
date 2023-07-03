@@ -85,6 +85,15 @@ on(CableActions.setCableEuroClassification, (state, {cableEuroClassification}) =
       }
     }
   })),
+
+on(CableActions.setInstallationMethod, (state, {installationMethod}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, installationMethod: installationMethod
+      }
+    }
+  })),
   
 );
 
