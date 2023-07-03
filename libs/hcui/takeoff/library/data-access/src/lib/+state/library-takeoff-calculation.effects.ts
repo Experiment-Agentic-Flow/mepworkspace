@@ -15,18 +15,18 @@ import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/shared/util';
 export class LibraryTakeoffCalculationEffects {
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
+      ofType(broadcastEvents.takeoffQuantityChanged),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.libraryTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
+          contentCatalog === activeTakeoff.catalog && (activeTakeoff.count >= 0 || activeTakeoff.length >= 0)
       ),
       switchMap(([action, takeoff]) => {
         return of(
           takeoffPriceCalculated({
             priceTotal: PriceAndLaborTotals.calculateTotalPrice(
               takeoff.pricing.price,
-              action.updatedValue,
+              takeoff.count || takeoff.length,
               takeoff.pricing.priceQuantity
             ),
           })
@@ -37,18 +37,18 @@ export class LibraryTakeoffCalculationEffects {
 
   recalculateLabor$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
+      ofType(broadcastEvents.takeoffQuantityChanged),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.libraryTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
+          contentCatalog === activeTakeoff.catalog && (activeTakeoff.count >= 0 || activeTakeoff.length >= 0)
       ),
       switchMap(([action, takeoff]) => {
         return of(
           takeoffLaborCalculated({
             laborTotal: PriceAndLaborTotals.calculateTotalLabor(
               takeoff.labor.labor,
-              action.updatedValue,
+              takeoff.count || takeoff.length,
               takeoff.labor.laborQuantity
             ),
           })

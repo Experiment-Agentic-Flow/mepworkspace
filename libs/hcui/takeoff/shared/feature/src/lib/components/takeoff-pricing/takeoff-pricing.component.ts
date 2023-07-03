@@ -1,30 +1,34 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, forwardRef, Input, OnDestroy, OnInit } from '@angular/core';
-import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { createEditingOptions } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/options/editing-options';
 import { Subject } from 'rxjs';
-import { debounce, debounceTime, map, take, takeUntil, tap } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pricing-grid-column-definition';
+import { TakeoffPricing } from '@hcworkspace/hcui/takeoff/shared/model';
+import ArrayStore from 'devextreme/data/array_store';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
   selector: 'mep-takeoff-pricing',
   templateUrl: './takeoff-pricing.component.html',
   styleUrls: ['./takeoff-pricing.component.scss'],
-  providers: [
-    TakeoffPricingGridColumnDefinition,
-  ],
+  providers: [TakeoffPricingGridColumnDefinition],
 })
 export class TakeoffPricingComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
+  @Input() isEditable: boolean;
   @Input() currency: string;
   @Input() priceColumnCaption: string = null;
   @Input() showPriceQuantity: boolean = true;
+  @Output() priceChange = new EventEmitter<number>();
+  @Output() priceQuantityChange = new EventEmitter<number>();
   unsubscribe$ = new Subject();
-  
+  priceStore: CustomStore;
+
   constructor(
     private takeoffPricingFacade: TakeoffPricingFacade,
     private columnDefinitions: TakeoffPricingGridColumnDefinition,
@@ -32,48 +36,63 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.columnDefinitions.price.caption = `${this.priceColumnCaption ?? this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.price')}  (${getCurrencySymbol(this.currency,'narrow')})`;
-    this.columnDefinitions.priceQuantity.caption = this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.priceUnit');
-    this.columnDefinitions.priceTotal.caption = `${this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.totalPrice')}  (${getCurrencySymbol(this.currency,'narrow')})`;
+    this.columnDefinitions.price.caption = `${
+      this.priceColumnCaption ?? this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.price')
+    }  (${getCurrencySymbol(this.currency, 'narrow')})`;
+    this.columnDefinitions.priceQuantity.caption = this.translocoService.translate(
+      'sharedTakeoffFeature.takeoffPricing.priceUnit'
+    );
+    this.columnDefinitions.priceTotal.caption = `${this.translocoService.translate(
+      'sharedTakeoffFeature.takeoffPricing.totalPrice'
+    )}  (${getCurrencySymbol(this.currency, 'narrow')})`;
+    this.columnDefinitions.price.allowEditing = this.isEditable;
+    this.columnDefinitions.priceQuantity.allowEditing = this.isEditable;
+    this.columnDefinitions.price.editorOptions = { valueChangeEvent: 'keyup' };
+    this.columnDefinitions.priceQuantity.editorOptions = { valueChangeEvent: 'keyup' };
 
-    const columnsList = this.showPriceQuantity ?
-      [this.columnDefinitions.price, this.columnDefinitions.priceQuantity, this.columnDefinitions.priceTotal] :
-      [this.columnDefinitions.price, this.columnDefinitions.priceTotal];
+    const columnsList = this.showPriceQuantity
+      ? [this.columnDefinitions.price, this.columnDefinitions.priceQuantity, this.columnDefinitions.priceTotal]
+      : [this.columnDefinitions.price, this.columnDefinitions.priceTotal];
 
-    if(!this.showPriceQuantity) {
-      this.columnDefinitions.price.width = "50%";
-      this.columnDefinitions.priceTotal.width = "50%";
+    if (!this.showPriceQuantity) {
+      this.columnDefinitions.price.width = '50%';
+      this.columnDefinitions.priceTotal.width = '50%';
     }
 
     this.gridOptions = createGridOptions({
       columns: columnsList,
       dataSource: new DataSource({
-        load: (options) => {
-          return this.takeoffPricingFacade.takeoffPricing$.pipe(
-            map((pricing) => {
-              return { data: pricing, totalCount: 1 }
-            }),
-            take(1)).toPromise();           
-        }
+        store: this.priceStore,
       }),
-      keyExpr: 'id',
       allowColumnReordering: false,
       allowColumnResizing: false,
       editing: createEditingOptions({
         mode: 'cell',
       }),
+      onSaving: (e) => {
+        const changes = e.changes[0];
+        if (changes) {
+          if (changes.data.price !== undefined) {
+            this.priceChange.next(changes.data.price);
+            this.takeoffPricingFacade.updatePrice(changes.data.price);
+          } else if (changes.data.priceQuantity !== undefined) {
+            this.priceQuantityChange.next(changes.data.priceQuantity);
+            this.takeoffPricingFacade.updatePriceQuantity(changes.data.priceQuantity);
+          }
+        }
+      },
     });
 
-    //console.log('gridoptions',this.gridOptions);
-
-    this.takeoffPricingFacade.takeoffPricing$.pipe(
-      takeUntil(this.unsubscribe$)).subscribe(() => {
-      (this.gridOptions.dataSource as DataSource).reload();
+    this.takeoffPricingFacade.takeoffPricing$.pipe(takeUntil(this.unsubscribe$)).subscribe((pricing) => {
+      this.gridOptions.dataSource = [
+        {
+          ...pricing,
+        },
+      ];
     });
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-
 }
