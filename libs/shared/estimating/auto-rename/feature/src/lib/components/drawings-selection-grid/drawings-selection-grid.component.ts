@@ -1,13 +1,4 @@
-import {
-  AfterViewInit,
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -21,7 +12,7 @@ import { DrawingsSelectionGridColumnDefinition } from './configuration/drawings-
   styleUrls: ['./drawings-selection-grid.component.scss'],
   providers: [DrawingsSelectionGridColumnDefinition, DrawingsSelectionGridConfig],
 })
-export class DrawingsSelectionGridComponent implements OnChanges {
+export class DrawingsSelectionGridComponent implements OnInit, OnChanges {
   @Input() drawingImages: DrawingImage[];
   @Input() selectedDrawingImageKeys: string[];
 
@@ -33,12 +24,12 @@ export class DrawingsSelectionGridComponent implements OnChanges {
 
   constructor(private gridConfig: DrawingsSelectionGridConfig) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.configureGridOptions();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.drawingImages?.previousValue !== changes.drawingImages?.currentValue) {
+    if (!!this.gridOptions && changes.drawingImages?.previousValue !== changes.drawingImages?.currentValue) {
       this.gridOptions.dataSource = this.drawingImages;
     }
   }

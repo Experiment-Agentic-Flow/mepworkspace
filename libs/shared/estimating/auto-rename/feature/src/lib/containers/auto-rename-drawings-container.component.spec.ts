@@ -111,4 +111,15 @@ describe('AutoRenameDrawingsContainerComponent', () => {
       expect(drawingsSelectionPopupComponent).toBeNull();
     });
   });
+
+  it('should emit event when component is destroyed', () => {
+    const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
+    spyOn(autoRenameDrawingsContainerFacade, 'destroyed');
+    const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+    fixture.detectChanges();
+
+    fixture.destroy();
+
+    expect(autoRenameDrawingsContainerFacade.destroyed).toHaveBeenCalled();
+  })
 });

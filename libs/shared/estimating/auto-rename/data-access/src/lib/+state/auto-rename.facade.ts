@@ -12,7 +12,9 @@ export class AutoRenameFacade {
   snapshotAreaSelected$ = this.actions$.pipe(
     ofType(AutoRenameActions.drawingNameSnapshotAreaSelected, AutoRenameActions.drawingNameSnapshotEditSelectionClicked)
   );
-  snapshotSelectionCancelled$ = this.actions$.pipe(ofType(AutoRenameActions.snapshotSelectionPanelCancelClicked));
+  autoRenameCancelled$ = this.actions$.pipe(
+    ofType(AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked)
+  );
 
   constructor(private store: Store, private actions$: Actions) {}
 

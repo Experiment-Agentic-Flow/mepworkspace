@@ -89,9 +89,21 @@ describe('AutoRenameFacade', () => {
     it('should subscribe to snapshot selection panel cancel clicked', () => {
       const subject = TestBed.inject(AutoRenameFacade);
       let emit;
-      subject.snapshotSelectionCancelled$.subscribe(() => (emit = true));
+      subject.autoRenameCancelled$.subscribe(() => (emit = true));
 
       actions$.next(AutoRenameActions.snapshotSelectionPanelCancelClicked());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('autoRenameContainerDestroyed$', () => {
+    it('should subscribe to auto rename container destroyed action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.autoRenameCancelled$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.autoRenameContainerDestroyed());
 
       expect(emit).toBeTruthy();
     });

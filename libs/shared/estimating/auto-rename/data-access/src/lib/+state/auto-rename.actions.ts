@@ -8,6 +8,8 @@ export const autoRenameStarted = createAction(
   props<{ activeDrawingImage: DrawingImage }>()
 );
 
+export const autoRenameContainerDestroyed = createAction('[AutoRename] Auto Rename Container Destroyed');
+
 export const drawingNameSnapshotAreaSelected = createAction('[AutoRename] Drawing Name Snapshot Area Selected');
 
 export const drawingNameSnapshotEditSelectionClicked = createAction(

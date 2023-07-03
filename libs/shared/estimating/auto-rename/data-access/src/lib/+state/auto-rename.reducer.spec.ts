@@ -5,7 +5,7 @@ import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/mode
 import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
-import { AutoRenameState, initialAutoRenameState, autoRenameReducer } from './auto-rename.reducer';
+import { AutoRenameState, initialAutoRenameState, autoRenameReducer, clearFeatureState } from './auto-rename.reducer';
 
 describe('AutoRename Reducer', () => {
   let state: AutoRenameState;
@@ -182,23 +182,42 @@ describe('AutoRename Reducer', () => {
     });
   });
 
-  describe('snapshotSelectionPanelCancelClicked', () => {
-    it('should reset initial state when snapshot selection panel cancel clicked', () => {
-      const result = autoRenameReducer(
-        {
-          ...state,
-          activeSnapshotMode: SnapshotMode.DrawingName,
-          activeDrawingImage: {} as DrawingImage,
-          isDrawingsSelectionPopupOpen: true,
-          isSnapshotSelectionPanelOpen: true,
-          drawingNameSnapshotCoordinates: {} as PatternSearchArea,
-          drawingNameSnapshotImageUrl: 'url',
-          selectedDrawingImages: [{} as DrawingImage],
-        },
-        AutoRenameActions.snapshotSelectionPanelCancelClicked()
-      );
+  describe('Metareducer clearFeatureState', () => {
+    [AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked].forEach(
+      (clearAction) => {
+        it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
+          const populatedState = {
+            activeSnapshotMode: SnapshotMode.DrawingName,
+            activeDrawingImage: {} as DrawingImage,
+            isDrawingsSelectionPopupOpen: true,
+            isSnapshotSelectionPanelOpen: true,
+            drawingNameSnapshotCoordinates: {} as PatternSearchArea,
+            drawingNameSnapshotImageUrl: 'url',
+            selectedDrawingImages: [{} as DrawingImage],
+          };
+          const reducer = clearFeatureState(autoRenameReducer);
+          const reducedState = reducer(populatedState, clearAction);
 
-      expect(result).toEqual(initialAutoRenameState);
+          expect(reducedState).toEqual(state);
+        });
+      }
+    );
+
+    it('should NOT clear the state when a regular action is received', () => {
+      const populatedState = {
+        activeSnapshotMode: SnapshotMode.DrawingName,
+        activeDrawingImage: {} as DrawingImage,
+        isDrawingsSelectionPopupOpen: true,
+        isSnapshotSelectionPanelOpen: true,
+        drawingNameSnapshotCoordinates: {} as PatternSearchArea,
+        drawingNameSnapshotImageUrl: 'url',
+        selectedDrawingImages: [{} as DrawingImage],
+      };
+
+      const reducer = clearFeatureState(autoRenameReducer);
+      const reducedState = reducer(populatedState, { type: 'action' });
+
+      expect(reducedState).toEqual(populatedState);
     });
   });
 });

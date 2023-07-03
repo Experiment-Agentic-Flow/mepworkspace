@@ -1512,7 +1512,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private prepareAutoRenameSnapshotSelectionCancel(): void {
-    this.autoRenameFacade.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    this.autoRenameFacade.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.cancelAutoRenameSelectSnapshot();
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
     });
