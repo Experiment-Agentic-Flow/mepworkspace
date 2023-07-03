@@ -76,7 +76,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       });
 
     this.quantityTakeoffFacade.quantityTakeoffCommitted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.takeoffItems.reload();
+      this.takeoffItems.reload().then((done) => {
+        this.setUpColumnsByRowsItemType();
+      });
     });
 
     this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
