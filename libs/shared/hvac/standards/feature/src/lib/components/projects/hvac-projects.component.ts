@@ -10,16 +10,16 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
-import { SharedProjectsDesktopUiProjectsFacade as ProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Router } from '@angular/router';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
   selector: 'mep-csui-projects',
-  templateUrl: './projects.component.html',
-  styleUrls: ['./projects.component.scss'],
+  templateUrl: './hvac-projects.component.html',
+  styleUrls: ['./hvac-projects.component.scss'],
 })
-export class ProjectsComponent implements OnInit {
+export class HvacProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Output() editClickEvent = new EventEmitter();
@@ -53,10 +53,6 @@ export class ProjectsComponent implements OnInit {
         this.selectedProjectId = selectedProjectId;
         this.isNoProjectSelected$.next(!selectedProjectId);
         this.setTooltips();
-
-        if (allUserProjects.length < 1) {
-          this.setEmptyGridToolbarItems();
-        }
       });
 
     this.projectsGrid.setToolbarOrder = () => {
@@ -94,37 +90,12 @@ export class ProjectsComponent implements OnInit {
     }
   }
 
-  setEmptyGridToolbarItems() {
-    this.projectsGrid.toolbarItems = [
-      {
-        ...defaultCreateToolbarItem,
-        text: this.getCreateText(),
-        id: 'createButton',
-        itemClicked: (e) => {
-          this.createProject();
-        },
-      },
-    ] as MEPToolbarItem[];
-  }
-
-  getCreateText(): string {
-    return this.translocoService.translate('projects.createProject');
-  }
-
   setToolbarOrder() {
     let items = this.projectsGrid.gridOptions.toolbarOptions.items;
     const additional = this.additionalToolbarItems;
     const createItem = items.find((x) => x.template === 'createAction');
     const editItem = items.find((x) => x.template === 'editAction');
     const selectItem = additional.find((x) => x.template === 'selectAction');
-
-    createItem.itemClicked = (e) => {
-      this.createProject();
-    };
-
-    editItem.itemClicked = (e) => {
-      this.editProject(e);
-    };
 
     editItem.tooltipText$ = this.editTooltipText$;
     selectItem.tooltipText$ = this.selectTooltipText$;
@@ -140,18 +111,6 @@ export class ProjectsComponent implements OnInit {
   onCloseManageProjectPopup() {
     this.projectsGrid.isManageProjectPopUpVisible = false;
     this.projectsFacade.clearSelectedProjectUsers();
-  }
-
-  onEditClick(event) {
-    this.projectsFacade.getProject(event);
-  }
-
-  editProject(e) {
-    this.projectsGrid.editProject();
-  }
-
-  createProject() {
-    this.projectsGrid.createProject();
   }
 
   selectProject() {

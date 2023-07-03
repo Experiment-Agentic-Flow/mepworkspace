@@ -335,17 +335,19 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       bomLineId: row.id,
       catalogNumber: row.catalogNumber,
       componentId: row.componentId,
-      currency: 'USD',
       componentName: row.description,
       manufacturerName: row.manufacturerName,
-      quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
       size: row.size,
       supplierId: row.supplierId,
       supplierName: row.supplierName,
-      unitPrice: row.unitPrice,
-      uomQuantity: row.priceQuantity,
       isDigital: isDigital,
-      costCode: row.costCode
+      costCode: row.costCode,
+      requestPricing: {
+        currency: 'USD',
+        unitPrice: row.unitPrice,
+        uomQuantity: row.priceQuantity,
+        quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
+      }
     }
   }
 
