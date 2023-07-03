@@ -251,6 +251,7 @@ describe('TakeoffItemGridComponent', () => {
       let spy = spyOn(facade, 'rowSelected');
       let row = { id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' };
       component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
+      component.gridOptions.onRowValidating({ isValid: true } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
     });
