@@ -2,6 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import { TakeoffLabor } from 'libs/hcui/takeoff/shared/model/src/lib/takeoff-labor.model';
 import { takeoffContentLoading, takeoffLaborCalculated, takeoffLaborLoaded, takeoffPriceAndLaborCalculated } from '../shared-takeoff.actions';
 import { measureTypeSelected, takeoffCountCleared, takeoffLengthCleared } from '../takeoff-measure/takeoff-measure.actions';
+import { updateLabor, updateLaborUnit, laborCleared, laborUnitCleared } from '../takeoff-labor/takeoff-labor.actions';
 
 export interface TakeoffLaborState extends TakeoffLabor {}
 
@@ -45,5 +46,21 @@ export const takeoffLaborReducer = createReducer<TakeoffLaborState>(
     labor: action.labor,
     laborQuantity: action.laborQuantity || 1,
     laborTotal: action.laborTotal
+  })),
+  on(updateLabor, (state, action) => ({
+    ...state,
+    labor: action.labor,
+  })),
+  on(updateLaborUnit, (state, action) => ({
+    ...state,
+    laborQuantity: action.laborUnit || 1,
+  })),
+  on(laborCleared, (state, action) => ({
+    ...state,
+    labor: 0,
+  })),
+  on(laborUnitCleared, (state, action) => ({
+    ...state,
+    laborQuantity: 1,
   }))
 );
