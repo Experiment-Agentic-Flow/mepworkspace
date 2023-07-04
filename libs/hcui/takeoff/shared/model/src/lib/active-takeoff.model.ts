@@ -7,5 +7,4 @@ export interface ActiveTakeoff extends TakeoffDetail, TakeoffMeasure {
   id: string;
   labor: TakeoffLabor;
   pricing: TakeoffPricing;
-  measure:TakeoffMeasure
 }
