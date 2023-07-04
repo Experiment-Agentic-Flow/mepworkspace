@@ -69,6 +69,7 @@ export interface IFeatureToggle {
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
+  TruEst_DEV_Alternates: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -147,8 +148,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
+  TruEst_OpenFromProjectSight: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
-  LiveCount_Models:boolean;
+  LiveCount_Models: boolean;
+  TruEst_DEV_Alternates: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -227,6 +230,8 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
   TruEst_ImproveFinalPricing: false,
   TruEst_OverlaySettings: false,
+  TruEst_OpenFromProjectSight: false,
   TruEst_DEV_WorkbenchDrilldowns: false,
-  LiveCount_Models:false
+  LiveCount_Models: false,
+  TruEst_DEV_Alternates: false
 };

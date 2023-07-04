@@ -4,16 +4,15 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import * as fromAutoRename from './+state/auto-rename.reducer';
 import { AutoRenameEffects } from './+state/auto-rename.effects';
-import { AutoRenameFacade } from './+state/auto-rename.facade';
-import { AutoRenameSnapshotSelectionPanelFacade } from './+state/auto-rename-snapshot-selection-panel.facade';
-import { AutoRenameDrawingsSelectionFacade } from './+state/auto-rename-drawings-selection.facade';
+import { clearFeatureState } from './+state/auto-rename.reducer';
 
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(fromAutoRename.AUTO_RENAME_FEATURE_KEY, fromAutoRename.autoRenameReducer),
+    StoreModule.forFeature(fromAutoRename.AUTO_RENAME_FEATURE_KEY, fromAutoRename.autoRenameReducer, {
+      metaReducers: [clearFeatureState],
+    }),
     EffectsModule.forFeature([AutoRenameEffects]),
   ],
-  providers: [AutoRenameFacade],
 })
 export class SharedEstimatingAutoRenameDataAccessModule {}

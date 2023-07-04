@@ -360,8 +360,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     autoRenameFacade = MockService(AutoRenameFacade, {
+      autoRenameCancelled$: EMPTY,
       snapshotAreaSelected$: EMPTY,
-      snapshotSelectionCancelled$: EMPTY,
     });
     spyOnAllFunctions(autoRenameFacade);
 
@@ -5512,18 +5512,22 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should start auto rename process when auto rename option is selected', () => {
       component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
 
-      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith(component.activeDrawing.pngPath);
+      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith({
+        id: component.activeDrawing.id,
+        name: component.activeDrawing.name,
+        imageUrl: component.activeDrawing.pngPath,
+      });
     });
 
     it('should toggle the rename drawing form on panel cancelled', () => {
-      const snapshotSelectionCancelledSubject = new Subject<any>();
+      const autoRenameCancelledSubject = new Subject<any>();
       const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-      autoRenameFacade.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
+      autoRenameFacade.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      snapshotSelectionCancelledSubject.next({});
+      autoRenameCancelledSubject.next({});
 
       expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
     });
