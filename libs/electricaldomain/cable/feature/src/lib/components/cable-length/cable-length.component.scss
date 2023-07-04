@@ -104,3 +104,17 @@
     padding: 1px 2px;
   }
   
+  .invalid {
+    background-color: pink;
+  }
+
+  .tooltip:hover::after { 
+    content: attr(lang);
+    position: absolute;
+    margin: 0 5px;
+    border: 1px solid green;
+    border-radius: 5px;
+    padding: 3px 5px;
+    color: DodgerBlue;
+    background-color: white;
+  }
