@@ -1,21 +1,25 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-
-import * as AutoRenameActions from './auto-rename.actions';
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Actions, ofType } from '@ngrx/effects';
 
-@Injectable({providedIn: 'root'})
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+
+import * as AutoRenameActions from './auto-rename.actions';
+
+@Injectable({ providedIn: 'root' })
 export class AutoRenameFacade {
   snapshotAreaSelected$ = this.actions$.pipe(
     ofType(AutoRenameActions.drawingNameSnapshotAreaSelected, AutoRenameActions.drawingNameSnapshotEditSelectionClicked)
   );
-  snapshotSelectionCancelled$ = this.actions$.pipe(ofType(AutoRenameActions.snapshotSelectionPanelCancelClicked));
+  autoRenameCancelled$ = this.actions$.pipe(
+    ofType(AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked)
+  );
 
   constructor(private store: Store, private actions$: Actions) {}
 
-  autoRenameStarted(drawingImageUrl: string) {
-    this.store.dispatch(AutoRenameActions.autoRenameStarted({ drawingImageUrl }));
+  autoRenameStarted(activeDrawingImage: DrawingImage) {
+    this.store.dispatch(AutoRenameActions.autoRenameStarted({ activeDrawingImage }));
   }
 
   snapshotTaken(coordinates: PatternSearchArea) {
