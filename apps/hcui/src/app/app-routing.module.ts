@@ -595,7 +595,7 @@ const appRoutes: Routes = [
 ];
 
 @NgModule({
-  providers: [RedirectGuard, EstimatesGuard, PhysicalDrawingsGuard],
+  providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
   imports: [
     RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled', relativeLinkResolution: 'legacy' }),
