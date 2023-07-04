@@ -96,14 +96,14 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
   onRowUpdating(e: any) {
     const newData = e.newData;
     switch (this.cellEditDataField) {
-      case 'labor':
+      case this.columnDefinitions.labor.dataField:
         if (newData.labor === null) {
           this.takeoffLaborFacade.laborCleared(newData.labor);
         } else {
           this.takeoffLaborFacade.updateLabor(newData.labor);
         }
         break;
-      case 'laborQuantity':
+      case this.columnDefinitions.laborQuantity.dataField:
         if (newData.laborQuantity === null) {
           this.takeoffLaborFacade.laborUnitCleared(newData.laborQuantity);
         } else {
