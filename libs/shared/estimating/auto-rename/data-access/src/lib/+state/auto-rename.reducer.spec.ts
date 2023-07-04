@@ -1,10 +1,11 @@
 import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
-import * as AutoRenameActions from './auto-rename.actions';
-import { AutoRenameState, initialAutoRenameState, autoRenameReducer } from './auto-rename.reducer';
-import { SnapshotMode } from '../models/snapshot-mode.enum';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+
+import * as AutoRenameActions from './auto-rename.actions';
+import { AutoRenameState, initialAutoRenameState, autoRenameReducer, clearFeatureState } from './auto-rename.reducer';
 
 describe('AutoRename Reducer', () => {
   let state: AutoRenameState;
@@ -25,14 +26,28 @@ describe('AutoRename Reducer', () => {
 
   describe('autoRenameStarted', () => {
     it('should open the auto rename selection panel', () => {
-      const result = autoRenameReducer(state, AutoRenameActions.autoRenameStarted({ drawingImageUrl: 'url' }));
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
+      );
 
       expect(result.isSnapshotSelectionPanelOpen).toBeTruthy();
     });
-    it('should set drawing image url when auto rename started', () => {
-      const result = autoRenameReducer(state, AutoRenameActions.autoRenameStarted({ drawingImageUrl: 'url' }));
+    it('should set active drawing image when auto rename started', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
+      );
 
-      expect(result.drawingImageUrl).toEqual('url');
+      expect(result.activeDrawingImage).toEqual({} as DrawingImage);
+    });
+    it('should select active drawing image as defult', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
+      );
+
+      expect(result.selectedDrawingImages).toEqual([{} as DrawingImage]);
     });
   });
 
@@ -41,6 +56,32 @@ describe('AutoRename Reducer', () => {
       const result = autoRenameReducer(state, AutoRenameActions.drawingNameSnapshotAreaSelected());
 
       expect(result.activeSnapshotMode).toEqual(SnapshotMode.DrawingName);
+    });
+  });
+
+  describe('drawingNameSnapshotEditSelectionClicked', () => {
+    it('should set drawing name as active snapshot mode', () => {
+      const result = autoRenameReducer(state, AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
+
+      expect(result.activeSnapshotMode).toEqual(SnapshotMode.DrawingName);
+    });
+
+    it('should reset drawing name snapshot image when drawing name snapshot edit selection is clicked', () => {
+      const result = autoRenameReducer(
+        { ...state, drawingNameSnapshotImageUrl: 'drawing-name-snapshot-image-url' },
+        AutoRenameActions.drawingNameSnapshotEditSelectionClicked()
+      );
+
+      expect(result.drawingNameSnapshotImageUrl).toBeUndefined;
+    });
+
+    it('should reset drawing name snapshot coordinates when drawing name snapshot edit selection is clicked', () => {
+      const result = autoRenameReducer(
+        { ...state, drawingNameSnapshotCoordinates: {} as PatternSearchArea },
+        AutoRenameActions.drawingNameSnapshotEditSelectionClicked()
+      );
+
+      expect(result.drawingNameSnapshotCoordinates).toBeUndefined;
     });
   });
 
@@ -84,14 +125,41 @@ describe('AutoRename Reducer', () => {
     });
   });
 
-  describe('drawingsSelectionPanelCancelled', () => {
-    it('should close drawings selection panel when drawings selection panel cancelled', () => {
+  describe('drawingsSelectionCancelClicked', () => {
+    it('should close drawings selection panel when drawings selection cancel clicked', () => {
       const result = autoRenameReducer(
         { ...state, isDrawingsSelectionPopupOpen: true },
         AutoRenameActions.drawingsSelectionCancelClicked()
       );
 
       expect(result.isDrawingsSelectionPopupOpen).toBeFalsy();
+    });
+
+    it('should reset selected drawing images only to have active drawing image when drawings selection cancel clicked', () => {
+      const result = autoRenameReducer(
+        {
+          ...state,
+          selectedDrawingImages: [
+            { id: 'id-1', name: 'name-1', imageUrl: 'image-url-1' },
+            { id: 'id-2', name: 'name-2', imageUrl: 'image-url-2' },
+          ],
+          activeDrawingImage: { id: 'id-1', name: 'name-1', imageUrl: 'image-url-1' },
+        },
+        AutoRenameActions.drawingsSelectionCancelClicked()
+      );
+
+      expect(result.selectedDrawingImages).toEqual([{ id: 'id-1', name: 'name-1', imageUrl: 'image-url-1' }]);
+    });
+  });
+
+  describe('drawingImagesSelected', () => {
+    it('should set selected drawing images', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.drawingImagesSelected({ selectedDrawingImages: [{} as DrawingImage] })
+      );
+
+      expect(result.selectedDrawingImages).toEqual([{} as DrawingImage]);
     });
   });
 
@@ -114,22 +182,42 @@ describe('AutoRename Reducer', () => {
     });
   });
 
-  describe('snapshotSelectionPanelCancelClicked', () => {
-    it('should reset initial state when snapshot selection panel cancel clicked', () => {
-      const result = autoRenameReducer(
-        {
-          ...state,
-          isDrawingsSelectionPopupOpen: true,
-          isSnapshotSelectionPanelOpen: true,
-          activeSnapshotMode: SnapshotMode.DrawingName,
-          drawingImageUrl: 'url',
-          drawingNameSnapshotCoordinates: {} as PatternSearchArea,
-          drawingNameSnapshotImageUrl: 'url',
-        },
-        AutoRenameActions.snapshotSelectionPanelCancelClicked()
-      );
+  describe('Metareducer clearFeatureState', () => {
+    [AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked].forEach(
+      (clearAction) => {
+        it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
+          const populatedState = {
+            activeSnapshotMode: SnapshotMode.DrawingName,
+            activeDrawingImage: {} as DrawingImage,
+            isDrawingsSelectionPopupOpen: true,
+            isSnapshotSelectionPanelOpen: true,
+            drawingNameSnapshotCoordinates: {} as PatternSearchArea,
+            drawingNameSnapshotImageUrl: 'url',
+            selectedDrawingImages: [{} as DrawingImage],
+          };
+          const reducer = clearFeatureState(autoRenameReducer);
+          const reducedState = reducer(populatedState, clearAction);
 
-      expect(result).toEqual(initialAutoRenameState);
+          expect(reducedState).toEqual(state);
+        });
+      }
+    );
+
+    it('should NOT clear the state when a regular action is received', () => {
+      const populatedState = {
+        activeSnapshotMode: SnapshotMode.DrawingName,
+        activeDrawingImage: {} as DrawingImage,
+        isDrawingsSelectionPopupOpen: true,
+        isSnapshotSelectionPanelOpen: true,
+        drawingNameSnapshotCoordinates: {} as PatternSearchArea,
+        drawingNameSnapshotImageUrl: 'url',
+        selectedDrawingImages: [{} as DrawingImage],
+      };
+
+      const reducer = clearFeatureState(autoRenameReducer);
+      const reducedState = reducer(populatedState, { type: 'action' });
+
+      expect(reducedState).toEqual(populatedState);
     });
   });
 });

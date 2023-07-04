@@ -1,6 +1,6 @@
 namespace liveCount_e2e.TestData
 {
-  class CanvasDrawings
+  public class CanvasDrawings
   {
     public string singlePageDrawing { get; set; }
     public string multiPageDrawing1 { get; set; }

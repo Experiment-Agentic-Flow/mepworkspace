@@ -41,7 +41,7 @@ Scenario: Estimator cancels create and commit custom item
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
-    And the estimator has Create and Commit Custom Item slider open
+    And the estimator has Create and Takeoff Custom Item slider open
 	When the estimator cancels the creation of custom item
 	Then the custom item slider is closed 
 
