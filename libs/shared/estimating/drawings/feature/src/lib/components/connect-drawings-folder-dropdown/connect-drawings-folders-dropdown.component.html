@@ -3,7 +3,12 @@
   width="auto"
   [disabled]="!((drawingsFilesOrFolders$ | async)?.length > 0)"
   [acceptCustomValue]="true"
-  [value]="activeDropdownSelection"
+  [value]="
+    (drawingsFacade.connectFolderDropdownSelectedValue$ | async).name ??
+    ((drawingsFacade.connectFolderDropdownSelectedValue$ | async).type === 'all'
+      ? t('newDrawingList.allDrawings')
+      : t('newDrawingList.unmanagedDrawings'))
+  "
   fieldTemplate="field"
   [dropDownOptions]="{ wrapperAttr: { id: 'dropdown-pop-up' } }"
 >
