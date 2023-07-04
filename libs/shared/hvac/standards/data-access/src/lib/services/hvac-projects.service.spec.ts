@@ -223,7 +223,7 @@ describe('ProjectsService', () => {
     });
   });
 
-  describe('getUsersConnectLicenses', () => {
+  describe('getConnectLicenses', () => {
     it('should return the licenses associated with the currrent user', () => {
       const licenses = [
         { id: '564798', accounts: [{ accountId: 'ACC_248' }] },
@@ -239,7 +239,7 @@ describe('ProjectsService', () => {
       const subject: HvacProjectsService = TestBed.inject(HvacProjectsService);
 
       const results = [];
-      subject.getUsersConnectLicenses().subscribe((result) => results.push(result));
+      subject.getConnectLicenses().subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne('http://licenses.service/users/licenses');
       request.flush(licenses);
