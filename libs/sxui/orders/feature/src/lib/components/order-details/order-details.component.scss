@@ -5,6 +5,10 @@
   padding: 2px 16px 42px 16px;
 }
 
+.fx-flex-47 {
+  @include fx-flex-width(47%);
+}
+
 .order-status-select {
   width: 150px;
 }

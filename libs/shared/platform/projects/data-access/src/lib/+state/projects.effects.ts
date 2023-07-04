@@ -4,7 +4,7 @@ import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/platfo
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { forkJoin, Observable, of } from 'rxjs';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, take } from 'rxjs/operators';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
@@ -74,7 +74,7 @@ export class ProjectsEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.setCustomersConnectLicenseId),
       switchMap((action) => {
-        return this.projectsService.getUsersConnectLicenses().pipe(
+        return this.projectsService.getConnectLicenses().pipe(
           map((result) => {
             let licenseId = '';
             result.forEach((license) => {
@@ -256,14 +256,19 @@ export class ProjectsEffects {
   getFilesAndFolders$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getFilesAndFolders),
-      withLatestFrom(this.projectsFacade.selectedProjectId$),
-      switchMap(([_, selectedProjectId]) => {
-        return this.projectsService.getFilesAndFolders(selectedProjectId).pipe(
-          map((result) => {
-            return ProjectsActions.getFilesAndFoldersSuccess({ filesAndFolders: result.items });
-          }),
-          catchError((error) => {
-            return of(ProjectsActions.getFilesAndFoldersFailure({ error }));
+      switchMap(() => {
+        return this.projectsFacade.selectedProjectId$.pipe(
+          filter((x) => Boolean(x)),
+          take(1),
+          switchMap((selectedProjectId) => {
+            return this.projectsService.getFilesAndFolders(selectedProjectId).pipe(
+              map((result) => {
+                return ProjectsActions.getFilesAndFoldersSuccess({ filesAndFolders: result.items });
+              }),
+              catchError((error) => {
+                return of(ProjectsActions.getFilesAndFoldersFailure({ error }));
+              })
+            );
           })
         );
       })

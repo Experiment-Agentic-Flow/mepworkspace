@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
+
 import {
   AutoRenameDrawingsContainerFacade,
 } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-auto-rename-drawings-container',
@@ -11,14 +11,18 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./auto-rename-drawings-container.component.scss'],
   providers: [AutoRenameDrawingsContainerFacade]
 })
-export class AutoRenameDrawingsContainerComponent {
+export class AutoRenameDrawingsContainerComponent implements OnInit, OnDestroy {
   isDrawingsSelectionPopupOpen$: Observable<boolean>;
 
   constructor(
     private autoRenameDrawingsContainerFacade: AutoRenameDrawingsContainerFacade,
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.isDrawingsSelectionPopupOpen$ = this.autoRenameDrawingsContainerFacade.isDrawingsSelectionPopupOpen$;
+  }
+
+  ngOnDestroy(): void {
+      this.autoRenameDrawingsContainerFacade.destroyed();
   }
 }

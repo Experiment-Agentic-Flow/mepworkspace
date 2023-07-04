@@ -18,8 +18,7 @@ namespace hcui_e2e.Steps.WBSSteps
     private WBSComboAndSliderPage _wbsComboAndSliderPage;
     private WBSHelper _wbsHelper;
 
-    private string _addTag = "Tag" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    private string _deleteTag = "Tag" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    private string _tag = "Tag" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
 
     public ManageWBSFeatureSteps(AuditTrailPage auditTrailPage, CustomItemPage customItemPage, ProjectHelper projectHelper, 
        WBSComboAndSliderPage wbsComboAndSliderPage, WBSHelper wbsHelper)
@@ -42,20 +41,20 @@ namespace hcui_e2e.Steps.WBSSteps
     [When(@"the estimator add a new tag in manage wbs slider")]
     public void WhenTheEstimatorAddANewTagInManageWbsSlider()
     {
-      _wbsHelper.addWBSTag(_addTag);
+      _wbsHelper.addWBSTag(_tag);
       _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
     }
 
     [Then(@"Tag should be added for the category in WBS selector combo")]
     public void ThenTagShouldBeAddedForTheCategoryInWBSSelectorCombo()
     {
-      Assert.True(_wbsComboAndSliderPage.IsWBSTagDisplayedInCombo(_addTag));
+      Assert.True(_wbsComboAndSliderPage.IsWBSTagDisplayedInCombo(_tag));
     }
 
     [Then(@"Tag should be added for the category in manage WBS slider")]
     public void ThenTagShouldBeAddedForTheCategoryInManageWBSSlider()
     {
-      Assert.True(_wbsComboAndSliderPage.IsWBSTagDisplayedInManageWBSSlider(_addTag));
+      Assert.True(_wbsComboAndSliderPage.IsWBSTagDisplayedInManageWBSSlider(_tag));
       _wbsHelper.deleteAllWBSTags();
       _projectHelper.DeleteAllProjects();
     }
@@ -63,26 +62,26 @@ namespace hcui_e2e.Steps.WBSSteps
     [Given(@"the estimator add a new tag in manage wbs slider")]
     public void GivenTheEstimatorAddANewTagInManageWbsSlider()
     {
-      _wbsHelper.addWBSTag(_deleteTag);
+      _wbsHelper.addWBSTag(_tag);
       _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
     }
 
     [When(@"the estimator delete a tag in manage wbs slider")]
     public void WhenTheEstimatorDeleteATagInManageWbsSlider()
     {
-      _wbsHelper.deleteAllWBSTags();
+      _wbsHelper.deleteWBSTag(_tag);
     }
 
     [Then(@"Tag should be deleted from the WBS selector combo")]
     public void ThenTagShouldBeDeletedFromTheWBSSelectorCombo()
     {
-      Assert.False(_wbsComboAndSliderPage.IsWBSTagDisplayedInCombo(_deleteTag));
+      Assert.False(_wbsComboAndSliderPage.IsWBSTagDisplayedInCombo(_tag));
     }
 
     [Then(@"Tag should be deleted from manage WBS panel")]
     public void ThenTagShouldBeDeletedFromManageWBSPanel()
     {
-      Assert.False(_wbsComboAndSliderPage.IsWBSTagDisplayedInManageWBSSlider(_deleteTag));
+      Assert.False(_wbsComboAndSliderPage.IsWBSTagDisplayedInManageWBSSlider(_tag));
       _projectHelper.DeleteAllProjects();
     }
   }
