@@ -6,7 +6,6 @@ import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { FoldersTreeViewService } from '../../services/folders-tree-view.service';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-connect-drawings-folders-dropdown',
@@ -25,31 +24,8 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
   constructor(
     private drawingsFacade: DrawingsFacade,
     private stateService: StateService,
-    private foldersTreeViewService: FoldersTreeViewService,
-    private translocoService: TranslocoService
-  ) {
-    this.drawingsFacade.connectFolderDropdownSelectedValue$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      if (value) {
-        switch (value.type) {
-          case 'all':
-            this.activeDropdownSelection = this.translocoService.translate(
-              'drawingsFeature.newDrawingList.allDrawings'
-            );
-            this.activeDrawingsConnectFolder = undefined;
-            break;
-          case 'unmanaged':
-            this.activeDropdownSelection = 'Unmanaged drawings';
-            this.activeDrawingsConnectFolder = undefined;
-            break;
-          case 'folder':
-            this.activeDropdownSelection = value.name;
-            this.activeDrawingsConnectFolder = { id: value.id, name: value.name };
-          default:
-            break;
-        }
-      }
-    });
-  }
+    private foldersTreeViewService: FoldersTreeViewService
+  ) {}
 
   ngOnInit(): void {
     this.stateService.getFilesAndFolders();

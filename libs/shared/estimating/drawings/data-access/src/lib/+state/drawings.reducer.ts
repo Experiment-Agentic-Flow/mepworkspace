@@ -76,7 +76,7 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
-  connectFolderDropdownSelectedValue: null,
+  connectFolderDropdownSelectedValue: { type: 'all' },
   connectAllFilesAndFolders: null,
 };
 
