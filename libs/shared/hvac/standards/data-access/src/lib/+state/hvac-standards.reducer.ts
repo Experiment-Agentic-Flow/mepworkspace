@@ -17,6 +17,7 @@ export interface HvacStandardsState {
   selectedShopId: string;
   selectedStandardId: string;
   selectedPressureClassId: string;
+  selectedProjectId: string;
   isSpinnerVisible: boolean;
 }
 
@@ -29,6 +30,7 @@ export const initialState: HvacStandardsState = {
   selectedShopId: null,
   selectedStandardId: null,
   selectedPressureClassId: null,
+  selectedProjectId: null,
   isSpinnerVisible: false,
 };
 
@@ -279,6 +281,10 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.createDimensionFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
+  })),
+  on(hvacStandardsActions.setSelectedProject, (state, action) => ({
+    ...state,
+    selectedProjectId: action.projectId,
   })),
 );
 

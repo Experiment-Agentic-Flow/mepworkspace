@@ -87,6 +87,10 @@
   #uploadContainer {
     height: 390px;
 
+    .upload-area {
+      cursor: pointer;
+    }
+
     #dropzone-external {
       height: 390px;
       background-color: rgba(183, 183, 183, 0.1);
@@ -160,6 +164,10 @@
 
     #dropzone-text {
       margin-bottom: 30px;
+
+      .browse-button {
+        color: $col_blue;
+      }
     }
   }
 

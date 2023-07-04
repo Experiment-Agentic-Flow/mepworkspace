@@ -28,6 +28,7 @@
           [snapshotImageURL]="drawingNameSnapshotImageUrl$ | async"
           [isSnapshotAreaSelected]="isDrawingNameSnapshotAreaSelected$ | async"
           (snapshotAreaSelected)="onSelectDrawingNameSnapshotArea()"
+          (editSelectionClicked)="onDrawingNameSnapshotEditSelectionClicked()"
         >
         </mep-auto-rename-selection-preview
       ></ng-container>

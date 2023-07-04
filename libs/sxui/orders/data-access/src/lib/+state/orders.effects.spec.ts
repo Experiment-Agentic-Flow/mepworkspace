@@ -108,16 +108,18 @@ describe('OrdersEffects', () => {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
-      currency: 'USD',
       componentName: 'component-name-1',
       id: 'id-1',
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
-      quantity: 10,
       size: 'size-1',
       totalCost: 100,
-      unitPrice: 10,
-      uomQuantity: 1,
+      requestPricing: {
+        currency: 'USD',
+        unitPrice: 10,
+        uomQuantity: 1,
+        quantity: 10
+      }
     } as OrderLineResponse;
 
     mockOrderLineResponse = {
@@ -207,15 +209,17 @@ describe('OrdersEffects', () => {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catlog-number-1',
             componentId: 'component-id-1',
-            currency: 'USD',
             componentName: 'component-name-1',
             manufacturerName: 'manufacturer-name-1',
-            quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            unitPrice: 10,
-            uomQuantity: 1,
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 10
+            }
           },
         ],
       };
@@ -246,15 +250,17 @@ describe('OrdersEffects', () => {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catlog-number-1',
             componentId: 'component-id-1',
-            currency: 'USD',
             componentName: 'component-name-1',
             manufacturerName: 'manufacturer-name-1',
-            quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            unitPrice: 10,
-            uomQuantity: 1,
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 10
+            }
           },
         ],
       };
@@ -923,31 +929,35 @@ describe('OrdersEffects', () => {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
-          currency: 'USD',
           componentName: 'componentName-1',
           id: 'item-id-1',
           manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
-          quantity: 10,
           size: 'size-1',
           totalCost: 100,
-          unitPrice: 10,
-          uomQuantity: 1,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
         },
         {
           bomLineId: 'bom-line-id-2',
           catalogNumber: 'catalog-number-2',
           componentId: 'component-id-1',
-          currency: 'USD',
           componentName: 'componentName-2',
           id: 'item-id-2',
           manufacturerName: 'manufacturer-2',
           orderId: 'order-id-1',
-          quantity: 10,
           size: 'size-1',
           totalCost: 100,
-          unitPrice: 10,
-          uomQuantity: 1,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
         },
       ] as OrderLineResponse[];
       ordersFacade.orderLines$ = of({ items: orderLines } as Paginated<OrderLineResponse>);
@@ -977,22 +987,23 @@ describe('OrdersEffects', () => {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
-          currency: 'USD',
           componentName: 'componentName-1',
           id: 'item-id-1',
           manufacturerName: 'manufacturerName-1',
           orderId: 'order-id-1',
-          quantity: 10,
           size: 'size-1',
           totalCost: 100,
-          unitPrice: 10,
-          uomQuantity: 1,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
         },
         {
           bomLineId: 'bom-line-id-2',
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
-          currency: 'USD',
           componentName: 'componentName-1',
           id: 'item-id-2',
           manufacturerName: 'manufacturerName-1',
@@ -1000,8 +1011,13 @@ describe('OrdersEffects', () => {
           quantity: 10,
           size: 'size-1',
           totalCost: 100,
-          unitPrice: 10,
           uomQuantity: 1,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
         },
       ] as OrderLineResponse[];
       ordersFacade.orderLines$ = of({ items: orderLines } as Paginated<OrderLineResponse>);
