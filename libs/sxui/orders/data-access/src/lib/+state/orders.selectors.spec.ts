@@ -85,16 +85,18 @@ describe('Orders Selectors', () => {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
-      currency: 'USD',
       componentName: 'component-name-1',
       id: 'id-1',
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
-      quantity: 10,
       size: 'size-1',
       totalCost: 100,
-      unitPrice: 10,
-      uomQuantity: 1,
+      requestPricing: {
+        currency: 'USD',
+        unitPrice: 10,
+        uomQuantity: 1,
+        quantity: 10
+      }
     } as OrderLineResponse;
 
     mockProjectInfo = {
@@ -177,17 +179,19 @@ describe('Orders Selectors', () => {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
-          currency: 'USD',
           componentName: 'componentName-1',
           id: 'id-1',
           manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
-          quantity: 10,
           size: 'size-1',
           totalCost: 100,
-          unitPrice: 10,
-          uomQuantity: 1,
-          isDeleted: true
+          isDeleted: true,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
         },
         {
           bomLineId: 'bom-line-id-2',

@@ -9,21 +9,24 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AutoRenameDrawingsSelectionComponent } from './components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
 import { AutoRenameDrawingsContainerComponent } from './containers/auto-rename-drawings-containter.component';
 import { DxPopupModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DrawingsSelectionGridComponent } from './components/drawings-selection-grid/drawings-selection-grid.component';
 
 @NgModule({
   imports: [
     CommonModule,
     DxPopupModule,
-    TranslocoModule,
     SharedUserInterfaceMepSliderPanelModule,
+    SharedUserInterfaceMepGridModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
   ],
   declarations: [
+    AutoRenameDrawingsContainerComponent,
     AutoRenameSnapshotSelectionPanelComponent,
     AutoRenameSelectionPreviewComponent,
     AutoRenameDrawingsSelectionComponent,
-    AutoRenameDrawingsContainerComponent,
+    DrawingsSelectionGridComponent
   ],
   exports: [AutoRenameDrawingsContainerComponent],
   providers: [

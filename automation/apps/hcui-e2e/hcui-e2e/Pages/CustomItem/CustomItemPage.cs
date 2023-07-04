@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
@@ -24,7 +23,7 @@ namespace hcui_e2e.Pages.CustomItem
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
     private By _byPrice = By.CssSelector("[data-test-field='unitPrice']");
     private By _byPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
-    private By _byRowSelector = By.CssSelector(".row-selector read-only-cell");
+    private By _byRowSelector = By.CssSelector(".row-selector.read-only-cell");
     private By _bySize = By.CssSelector("[data-test-field='sizes']");
     private By _byTakeoffButton = By.Id("createContainer");
 
@@ -56,7 +55,7 @@ namespace hcui_e2e.Pages.CustomItem
 
     public bool IsCreateItemButtonDisplayed() => ActionsHelper.IsElementDisplayed(_byCreateItemButton);
 
-    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.FIVE_SECONDS);
+    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
 
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
 
