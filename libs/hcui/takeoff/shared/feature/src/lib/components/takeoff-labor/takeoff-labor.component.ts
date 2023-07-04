@@ -40,14 +40,12 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     private columnDefinitions: TakeoffLaborGridColumnDefinition,
     private translocoService: TranslocoService
   ) {}
+  
   validate(control: AbstractControl<any, any>): ValidationErrors {
     return null;
   }
 
   ngOnInit(): void {
-    const validator: ValidatorFn = this.validate;
-    this.takeoffForm.addValidators(validator);
-
     if (this.laborColumnCaption) {
       this.columnDefinitions.labor.caption = `${this.laborColumnCaption} (${this.translocoService.translate(
         'sharedTakeoffFeature.takeoffLabor.hrs'
@@ -55,6 +53,9 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     }
 
     if (this.isEditable) {
+      const validator: ValidatorFn = this.validate;
+      this.takeoffForm.addValidators(validator);
+
       this.columnDefinitions.labor.allowEditing = true;
       this.columnDefinitions.laborQuantity.allowEditing = true;
     }
