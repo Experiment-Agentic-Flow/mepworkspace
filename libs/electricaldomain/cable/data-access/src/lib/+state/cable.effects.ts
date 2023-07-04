@@ -30,13 +30,13 @@ this.actions$.pipe(
 
             let meters: SelectionOption<AllowanceType> = {
               value: AllowanceType.Meters,
-               displayValue: "rx-m",
+               displayValue: "m",
                 available: true,
                  notAvailableReason: ""
             };
             let percentage: SelectionOption<AllowanceType> = {
               value: AllowanceType.Percentage,
-               displayValue: "rx-%",
+               displayValue: "%",
                 available: true,
                  notAvailableReason: ""
             };

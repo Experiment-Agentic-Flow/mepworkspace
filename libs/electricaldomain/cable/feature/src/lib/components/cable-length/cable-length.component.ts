@@ -1,7 +1,7 @@
 
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { CableEntity, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableEntity, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { SelectionOptions, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
@@ -13,11 +13,6 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 export class CableLengthComponent implements OnInit {
 
   public overriding: boolean = false;
-
-  public overrideDesignAllowanceTypes: OverrideDesignAllowanceType[] = [
-    { name: "%", value: "not ngrx - %" },
-    { name: "m", value: "not ngrx - m" }
-  ];
 
   @Input() cableLength: CableLength | undefined;
 
@@ -87,24 +82,40 @@ export class CableLengthComponent implements OnInit {
         this.cableLength?.overrideDesignAllowance ?? this.overrideLengthStep,
         [Validators.required, Validators.min(this.minOverrideDesignAllowance), Validators.max(this.maxOverrideDesignAllowance)],
       ],
+      overrideDesignAllowanceType: this.cableLength?.overrideDesignAllowanceType ?? AllowanceType.Meters
     })
   }
 
   public toggleOverrideDesignAllowance(): void{
     this.overriding = !this.overriding;
     if (!this.overriding) {
-       this.cableLengthForm.controls['overrideDesignAllowance'].setValue(this.cableLength?.overrideDesignAllowance ?? 0);
+      this.cableLengthForm.controls['overrideDesignAllowance'].setValue(this.cableLength?.overrideDesignAllowance ?? 0);
+      this.cableLengthForm.controls['overrideDesignAllowanceType'].setValue(this.cableLength?.overrideDesignAllowanceType ?? 0);
+
+      let z = this.cableLengthForm.controls['overrideDesignAllowance'].value;
     }
   }
 
-  logInfo(): void{
-    // console.log("cableLengthForm:", this.cableLengthForm.value);
-    console.log("cableLengthForm:", this.cableLengthForm.root);
-    console.log("cableLengthForm.valid:", this.cableLengthForm.valid);
-  }
-}
+  public getDesignAllowance(): number {
+    let overrideDesignAllowanceType: AllowanceType = this.cableLengthForm.controls['overrideDesignAllowanceType'].value as AllowanceType;
 
-interface OverrideDesignAllowanceType {
-  name: string;
-  value: string;
+
+    if (overrideDesignAllowanceType == AllowanceType.Percentage){
+      let multiplier: number = 1 + ((this.cableLengthForm.controls['overrideDesignAllowance'].value as number) / 100);
+      console.log("Multiplier = " + multiplier);
+      return this.cableLengthForm.controls['length'].value * multiplier;
+    }
+
+    return this.cableLengthForm.controls['length'].value + this.cableLengthForm.controls['overrideDesignAllowance'].value;
+  }
+
+  public getRoundedNumber(num: number): number {
+    return Math.round((num + Number.EPSILON) * 1000) / 1000;
+  }
+
+  logInfo(): void{
+    console.log("cableLengthForm:", this.cableLengthForm.value);
+    console.log("cableLengthForm.valid:", this.cableLengthForm.valid);
+    console.log("cableLengthForm:", this.cableLengthForm.root);
+  }
 }
