@@ -1,27 +1,41 @@
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
-export const autoRenameStarted = createAction('[AutoRename] Auto Rename Started', props<{ drawingImageUrl: string }>());
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+
+export const autoRenameStarted = createAction(
+  '[AutoRename] Auto Rename Started',
+  props<{ activeDrawingImage: DrawingImage }>()
+);
+
+export const autoRenameContainerDestroyed = createAction('[AutoRename] Auto Rename Container Destroyed');
 
 export const drawingNameSnapshotAreaSelected = createAction('[AutoRename] Drawing Name Snapshot Area Selected');
 
+export const drawingNameSnapshotEditSelectionClicked = createAction(
+  '[AutoRename] Drawing Name Snapshot Edit Selection Clicked'
+);
 
 export const drawingNameSnapshotCropSuccess = createAction(
   '[AutoRename] Drawing Name Snapshot Crop Success',
-  props<{ imageUrl: string; coordinates: PatternSearchArea; }>()
+  props<{ imageUrl: string; coordinates: PatternSearchArea }>()
 );
 
 export const drawingNameSnapshotCropFailure = createAction('[AutoRename] Drawing Name Snapshot Crop Failure');
 
 export const drawingsSelectionCancelClicked = createAction('[AutoRename] Drawings Selection Cancel Clicked');
 
-export const snapshotSelectionCancelled = createAction('[AutoRename] Snapshot Cancelled');
-
-export const snapshotTaken = createAction(
-  '[AutoRename] Snapshot Taken',
-  props<{ coordinates: PatternSearchArea }>()
+export const drawingImagesSelected = createAction(
+  '[AutoRename] Drawing Images Selected',
+  props<{ selectedDrawingImages: DrawingImage[] }>()
 );
 
-export const snapshotSelectionPanelContinueClicked = createAction('[AutoRename] Snapshot selection panel continue clicked');
+export const snapshotSelectionCancelled = createAction('[AutoRename] Snapshot Cancelled');
+
+export const snapshotTaken = createAction('[AutoRename] Snapshot Taken', props<{ coordinates: PatternSearchArea }>());
+
+export const snapshotSelectionPanelContinueClicked = createAction(
+  '[AutoRename] Snapshot selection panel continue clicked'
+);
 
 export const snapshotSelectionPanelCancelClicked = createAction('[AutoRename] Snapshot selection panel cancel clicked');

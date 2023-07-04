@@ -12,6 +12,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { ActivatedRoute } from '@angular/router';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -23,6 +24,7 @@ describe('StandardsComponent', () => {
   let component: StandardsComponent;
   let fixture: ComponentFixture<StandardsComponent>;
   let hvacFacade: HvacStandardsFacade;
+  let activatedRouteMock: ActivatedRoute;
 
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
@@ -33,10 +35,21 @@ describe('StandardsComponent', () => {
     hvacFacade.standards$ = new Observable<Standard[]>();
     hvacFacade.isSpinnerVisible$ = new Observable<boolean>();
 
+    activatedRouteMock = {
+      snapshot: {
+        paramMap: {
+          get(param) {
+            return null;
+          }
+        }
+      }
+    } as any;
+
     TestBed.configureTestingModule({
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
         {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
@@ -133,7 +146,21 @@ describe('StandardsComponent', () => {
         component.ngOnInit();
 
         expect(hvacFacade.loadStandards).toHaveBeenCalledTimes(1);
-        expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId);
+        expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId, null);
+      });
+
+      it('should call hvacStandardsFacade.loadStandards with projectId if one is defined', () => {
+        const testShopId = 'shopId';
+        const testProjectId = 'projectId';
+        spyOn(activatedRouteMock.snapshot.paramMap, 'get').and.returnValue(testProjectId);
+        hvacFacade.selectedShopId$ = of(testShopId);
+        hvacFacade.loadStandards = (shopId, projectId) => { };
+        spyOn(hvacFacade, 'loadStandards');
+
+        component.ngOnInit();
+
+        expect(hvacFacade.loadStandards).toHaveBeenCalledTimes(1);
+        expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId, testProjectId)
       });
     });
 
@@ -234,7 +261,7 @@ describe('StandardsComponent', () => {
         const pressureClass = { pressureClassId, name } as PressureClass;
         const testValue = [{ standardId: 'testId', name: 'testName', pressureClasses: [pressureClass] }] as Standard[];
         component.selectedStandardItem = null;
-        component.selectedPressureClassItem = { pressureClassId} as PressureClass;
+        component.selectedPressureClassItem = { pressureClassId } as PressureClass;
         hvacFacade.selectedStandardId$ = of(null);
         hvacFacade.standards$ = of(testValue);
         spyOn(component, 'getSelectedStandard').and.returnValue(testValue[0]);
@@ -1119,79 +1146,79 @@ describe('StandardsComponent', () => {
       translocoService = TestBed.inject(TranslocoService);
     });
 
-  describe('getDeleteItemTooltip', () => {
-    it('should set the delete tooltipText$ to deleteDisabledTooltip if the delete button is disabled', () => {
-      spyOn(translocoService, 'translate');
-      component.isDeleteDisabled$.next(true);
+    describe('getDeleteItemTooltip', () => {
+      it('should set the delete tooltipText$ to deleteDisabledTooltip if the delete button is disabled', () => {
+        spyOn(translocoService, 'translate');
+        component.isDeleteDisabled$.next(true);
 
-      component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+        component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
 
-      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
+      });
+
+      it('should set the delete tooltipText$ to deletePressureTooltip if a pressure is selected', () => {
+        spyOn(translocoService, 'translate');
+        component.isPressureClassSelected$.next(true);
+        component.isDeleteDisabled$.next(false);
+
+        component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
+      });
+
+      it('should set the delete tooltipText$ to deleteStandardTooltip if a standard is selected', () => {
+        spyOn(translocoService, 'translate');
+        component.isPressureClassSelected$.next(false);
+        component.isDeleteDisabled$.next(false);
+
+        component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
+      });
     });
 
-    it('should set the delete tooltipText$ to deletePressureTooltip if a pressure is selected', () => {
-      spyOn(translocoService, 'translate');
-      component.isPressureClassSelected$.next(true);
-      component.isDeleteDisabled$.next(false);
+    describe('getEditItemTooltip', () => {
+      it('should set the edit tooltipText$ to editDisabledTooltip if the edit button is disabled', () => {
+        spyOn(translocoService, 'translate');
+        component.isEditDisabled$.next(true);
 
-      component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+        component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
 
-      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editDisabledTooltip');
+      });
+
+      it('should set the edit tooltipText$ to editPressureTooltip if a pressure is selected', () => {
+        spyOn(translocoService, 'translate');
+        component.isPressureClassSelected$.next(true);
+        component.isEditDisabled$.next(false);
+
+        component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editPressureTooltip');
+      });
+
+      it('should set the edit tooltipText$ to editStandardTooltip if a standard is selected', () => {
+        spyOn(translocoService, 'translate');
+        component.isPressureClassSelected$.next(false);
+        component.isEditDisabled$.next(false);
+
+        component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editStandardTooltip');
+      });
     });
 
-    it('should set the delete tooltipText$ to deleteStandardTooltip if a standard is selected', () => {
-      spyOn(translocoService, 'translate');
-      component.isPressureClassSelected$.next(false);
-      component.isDeleteDisabled$.next(false);
+    describe('getAddItemTooltip', () => {
+      it('should set the add tooltipText$ to addTooltip', () => {
+        spyOn(translocoService, 'translate');
 
-      component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+        component.ngOnInit();
+        component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();
 
-      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.addTooltip');
+      });
     });
   });
-
-  describe('getEditItemTooltip', () => {
-    it('should set the edit tooltipText$ to editDisabledTooltip if the edit button is disabled', () => {
-      spyOn(translocoService, 'translate');
-      component.isEditDisabled$.next(true);
-
-      component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
-
-      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editDisabledTooltip');
-    });
-
-    it('should set the edit tooltipText$ to editPressureTooltip if a pressure is selected', () => {
-      spyOn(translocoService, 'translate');
-      component.isPressureClassSelected$.next(true);
-      component.isEditDisabled$.next(false);
-
-      component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
-
-      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editPressureTooltip');
-    });
-
-    it('should set the edit tooltipText$ to editStandardTooltip if a standard is selected', () => {
-      spyOn(translocoService, 'translate');
-      component.isPressureClassSelected$.next(false);
-      component.isEditDisabled$.next(false);
-
-      component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
-
-      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editStandardTooltip');
-    });
-  });
-
-  describe('getAddItemTooltip', () => {
-    it('should set the add tooltipText$ to addTooltip', () => {
-      spyOn(translocoService, 'translate');
-
-      component.ngOnInit();
-      component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();
-
-      expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.addTooltip');
-    });
-  });
-});
 
   describe('ngOnDestroy', () => {
     it('should call hvacStandardsFacade.setSelectedStandard with undefined', () => {

@@ -162,9 +162,6 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should start hub and handle "CreateLineItemsAnnotationError" event', () => {
-      const toastService: ToastService = TestBed.inject(ToastService);
-      toastService.error = jasmine.createSpy('error');
-
       const takeoffErrorInformation: {
         descriptionNotUniqueError?: boolean;
         errorMessage?: string;
@@ -207,7 +204,6 @@ describe('TakeoffOrchestratorEffects', () => {
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
-      expect(toastService.error).toHaveBeenCalledTimes(1);
     });
 
     it('should start hub, handle "UnlinkLineItemAnnotationCompleted" event and show a success toast message', () => {
@@ -536,8 +532,6 @@ describe('TakeoffOrchestratorEffects', () => {
       });
 
       const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
 
       const errorMessage = <any>{ message: 'Server error' };
       spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(throwError(errorMessage));
@@ -551,7 +545,6 @@ describe('TakeoffOrchestratorEffects', () => {
           }),
         })
       );
-      expect(createToastSpy).toHaveBeenCalled();
     });
   });
 
@@ -833,6 +826,31 @@ describe('TakeoffOrchestratorEffects', () => {
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       effect.linkLineItemAnnotationFailed$.subscribe();
+      getTestScheduler().flush();
+
+      expect(toastService.error).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith(message);
+    });
+  });
+
+  describe('takeoffError$', () => {
+    it('should show a failed toast message', () => {
+      const message = 'Failed to add to Audit Trail';
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.insertItem.failedInsert')
+        .and.returnValue(message);
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: "Server error" }}),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      effect.takeoffError$.subscribe();
       getTestScheduler().flush();
 
       expect(toastService.error).toHaveBeenCalledTimes(1);
