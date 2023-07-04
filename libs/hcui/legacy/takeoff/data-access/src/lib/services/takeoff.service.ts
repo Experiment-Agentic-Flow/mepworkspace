@@ -1,10 +1,8 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import {
-  TakeoffView,
-} from '@hcworkspace/hcui/legacy/takeoff/model';
 import { TakeoffConfig } from '../config/takeoff.config';
+import { TakeoffView } from '../models/takeoff-model';
 
 @Injectable({
   providedIn: 'root',
