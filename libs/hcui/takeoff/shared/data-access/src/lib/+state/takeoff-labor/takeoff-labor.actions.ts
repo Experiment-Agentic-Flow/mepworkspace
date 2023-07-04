@@ -8,6 +8,6 @@ export const updateLabor = createAction('[Shared Takeoff Labor] Update Labor', p
 
 export const updateLaborUnit = createAction('[Shared Takeoff Labor] Update Labor Unit', props<{ laborUnit: number }>());
 
-export const laborCleared = createAction('[Shared Takeoff Labor] Labor Cleared', props<{ labor: number }>());
+export const laborCleared = createAction('[Shared Takeoff Labor] Labor Cleared');
 
-export const laborUnitCleared = createAction('[Shared Takeoff Labor] Labor Unit Cleared', props<{ laborUnit: number }>());
+export const laborUnitCleared = createAction('[Shared Takeoff Labor] Labor Unit Cleared');
