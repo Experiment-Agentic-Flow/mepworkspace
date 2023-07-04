@@ -67,6 +67,16 @@ export class OrchestrationEffects {
     private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
+  navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.selectEstimate),
+      tap(() => {
+        this.router.navigate(['drawings'], { state: { waitForResolver: true } });
+      })
+      ),
+      { dispatch: false }
+  );
+
   navigateToDrawings$ = createEffect(
     () =>
       this.actions$.pipe(

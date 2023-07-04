@@ -440,7 +440,7 @@ const appRoutes: Routes = [
   {
     path: 'drawings',
     children: [...drawingRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     resolve: [DrawingsResolver],
     data: {
       breadcrumb: { skip: true },
