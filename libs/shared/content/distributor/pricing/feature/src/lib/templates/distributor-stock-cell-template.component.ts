@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
+  selector: 'mep-distributor-stock-cell-tempalte',
   template: `
     <div
-    #distributorStockElement
+      #distributorStockElement
       *dxTemplate="let cell of 'distributorStockTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.caption"
@@ -14,11 +15,9 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
     >
       <img [id]="getDistributorStockId(cell.column.dataField, cell.data.distributors)" [src]="getDistributorStockImage(cell.column.dataField, cell.data.distributors)"/>
 
-      <div>
        <dx-tooltip *ngIf="cell.data.distributors" [target]="distributorStockElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div class="multiline">{{ getDistributorStockName(cell.column.dataField, cell.data.distributors) }}</div>
         </dx-tooltip>
-      </div>
     </div>
   `,
   styles: [`
@@ -47,7 +46,7 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
 
     let supplierQuantity = distributor?.supplierQuantity;
 
-    switch(true) {
+    switch (true) {
       case supplierQuantity === null:
         return 'assets/shared/images/not-allowed.svg'
       case supplierQuantity === 0:
@@ -57,7 +56,7 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
     }
   }
 
-   getDistributorStockName(
+  getDistributorStockName(
     distributorId: string,
     distributors: {
       distributorId: string;
@@ -70,7 +69,7 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
 
     let supplierQuantity = distributor?.supplierQuantity;
 
-    switch(true) {
+    switch (true) {
       case supplierQuantity === null:
         return 'Distributor not participating in stock quantity'
       case supplierQuantity === 0:
@@ -93,7 +92,7 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
 
     let supplierQuantity = distributor?.supplierQuantity;
 
-    switch(true) {
+    switch (true) {
       case supplierQuantity === null:
         return 'distributorNotParticipating'
       case supplierQuantity === 0:
