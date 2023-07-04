@@ -1,4 +1,4 @@
-Feature: AddNewTakeoffItem
+Feature: AddTakeoffItemWithoutDefiningQuantities
 
 As an estimator, I want to add new Takeoff Items so that I can link the Takeoff Quantities from these items to annotations on my drawing.
 
@@ -44,4 +44,3 @@ Scenario: Clicking on the Cancel button in the New Takeoff Item side panel shoul
   | estimator  |
   | VnQAPoovin |
   #| VnQAVenkat |
-
