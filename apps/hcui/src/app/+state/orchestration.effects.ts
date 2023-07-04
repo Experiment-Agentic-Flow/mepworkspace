@@ -46,6 +46,7 @@ import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/d
 import { TranslocoService } from '@ngneat/transloco';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -522,6 +523,19 @@ export class OrchestrationEffects {
         return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })
     )
+  );
+
+  getRootFoldersFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.getRootFoldersFailure),
+      map((_) => {
+        const error = this.translocoService.translate(
+          'takeoff.assemblyLibraryUnavailable'
+        );       
+         this.toastService.error('', 'toastError', 5000, [error]);
+      })     
+    ),
+    { dispatch: false }
   );
 
   navigateApiError(errorString: any) {

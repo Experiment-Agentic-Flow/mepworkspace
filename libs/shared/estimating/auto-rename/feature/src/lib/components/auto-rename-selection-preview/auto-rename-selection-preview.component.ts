@@ -13,30 +13,20 @@ export class AutoRenameSelectionPreviewComponent {
   @Input() snapshotImageURL: string;
 
   @Output() snapshotAreaSelected = new EventEmitter();
+  @Output() editSelectionClicked = new EventEmitter();
+
+  readonly ACTIVE_SELECTION_BOX_IMAGE = '/assets/estimation/images/auto-rename-selection-box-active.svg';
+  readonly NON_ACTIVE_SELECTION_BOX_IMAGE = '/assets/estimation/images/auto-rename-selection-box.svg';
 
   constructor() {}
 
   ngOnInit(): void {}
 
   onSelectSnapshotBoxArea() {
-    if (this.isSnapshotAreaSelected) {
-      return;
-    }
-
     this.snapshotAreaSelected.emit();
   }
 
-  get isSnapshotImageSelected() {
-    return !!this.snapshotImageURL;
-  }
-
-  get activePreviewImage(): string {
-    if (this.isSnapshotImageSelected) {
-      return this.snapshotImageURL;
-    }
-
-    return this.isSnapshotAreaSelected
-      ? '/assets/estimation/images/auto-rename-selection-box-active.svg'
-      : '/assets/estimation/images/auto-rename-selection-box.svg';
+  onEditSelectionClicked() {
+    this.editSelectionClicked.emit();
   }
 }

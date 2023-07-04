@@ -45,6 +45,7 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -1240,5 +1241,26 @@ describe('Orchestration effects', () => {
         a: TakeoffOrchestratorActions.linkLineItemAnnotationCompleted(),
       })
     );
+  });
+
+  describe('getRootFoldersFailure$', () => {
+    it('should call the toastService error', () => {
+      actions$ = hot('-a', {
+        a: AssembliesActions.getRootFoldersFailure({
+          error: 'error',
+        }),
+      });
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      effect.getRootFoldersFailure$.subscribe();
+      getTestScheduler().flush();
+
+      expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
+        'en.takeoff.assemblyLibraryUnavailable',
+      ]);
+    });
   });
 });

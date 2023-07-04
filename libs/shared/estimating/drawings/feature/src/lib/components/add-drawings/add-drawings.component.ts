@@ -36,7 +36,6 @@ export class AddDrawingsComponent implements OnDestroy {
   ]).pipe(
     map(([filesAndFolders, selectedProject]) => {
       const drawingsFilesOrFolders: DrawingFileOrFolder[] = filesAndFolders.map((fileOrFolder) => {
-        this.selectedProject = selectedProject;
         return {
           id: fileOrFolder.id,
           name: fileOrFolder.nm,
@@ -263,8 +262,9 @@ export class AddDrawingsComponent implements OnDestroy {
     this.filesToUpload.push(fileToUpload);
 
     try {
-      // TODO: separate ticket: think about notifying user if upload to TC fails
-      await this.drawingsService.uploadFileToConnect(file, this.selectedProject.rootId);
+      const selectedProject = await this.stateService.selectedProject$.pipe(take(1)).toPromise();
+
+      await this.drawingsService.uploadFileToConnect(file, selectedProject.rootId);
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name /* TODO: pass file id from Connect*/ }],
         this.selectedEstimateId

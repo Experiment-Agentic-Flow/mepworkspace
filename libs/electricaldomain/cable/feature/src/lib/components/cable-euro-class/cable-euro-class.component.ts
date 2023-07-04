@@ -1,8 +1,8 @@
 import { Component, OnInit, Input, ViewEncapsulation } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { CableEntity, CableEuroClassification, CableEuroClassificationOptions,
   EuroClass, SmokeProduction, Acidity, FlamingDroplets } from "../../../../../data-access/src/lib/+state/cable.models";
 import { getCableEuroClassificationOptions, setCableEuroClassification } from "../../../../../data-access/src/lib/+state/cable.actions";
-import { Store } from '@ngrx/store';
 
 @Component({
   selector: 'mep-cable-euro-class',

@@ -1,4 +1,4 @@
-<form autocomplete="off" [formGroup]="takeoffForm">
+<form autocomplete="off" [formGroup]="takeoffForm" *transloco="let t; read: 'takeoffCustomItemsFeature'">
   <div class="theme-form-group">
     <mep-item-description
       formControlName="description"
@@ -6,6 +6,13 @@
       [isMultiLine]="true"
       [isRequired]="true"
     ></mep-item-description>
+    <div
+      class="theme-input-error-message"
+      data-test-error="notUniqueDescriptionSize"
+      *ngIf="validationErrorState?.notUniqueDescriptionSize"
+    >
+      {{ t('itemDescriptionAndSizeMustBeUniqueShort') }}
+    </div>
   </div>
 
   <div class="theme-form-group">

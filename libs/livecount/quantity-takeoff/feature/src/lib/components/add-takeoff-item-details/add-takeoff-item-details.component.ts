@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Subject } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -35,7 +35,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   itemTypeRequiredError = false;
 
   readonly itemDetailsForm = this.formBuilder.group({
-    description: new FormControl<string>(null, [Validators.required]),
+    description: new FormControl<string>(null, [this.whitespaceValidator]),
     itemType: new FormControl(null, [Validators.required]),
   });
 
@@ -98,5 +98,10 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   onItemTypeChange(itemType: QuantityTakeoffItemType) {
     this.quantityTakeoffItemDetailsFacade.itemTypeUpdated(itemType);
     this.itemTypeChanged.emit(itemType);
+  }
+
+  whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
+    return isWhitespace ? { whitespace: true } : null;
   }
 }

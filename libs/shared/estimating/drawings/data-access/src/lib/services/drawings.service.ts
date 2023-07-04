@@ -11,9 +11,10 @@ import {
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { FileUploadResponse, PARENT_TYPE, STATUS } from '@hcworkspace/shared/platform/projects/model';
-import { Observable, forkJoin } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { Observable, forkJoin, throwError } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
+import { HttpResponse } from '@microsoft/signalr';
 
 export interface UploadDocument {
   documentId: string;
@@ -235,15 +236,15 @@ export class DrawingsService {
       )
       .pipe(
         switchMap((response) => {
-          if (response.status === STATUS.uploadable) {
-            if (response.contents.length > 0) {
-              const formData = new FormData();
-              formData.append('file', file);
-              return this.httpClient.put<null>(response.contents[0].url, formData, {
-                headers: { skipIntercept: 'true' },
-              });
-            }
+          if (response.status !== STATUS.uploadable || response.contents.length < 1) {
+            return throwError('Failed to upload file to Connect');
           }
+
+          const formData = new FormData();
+          formData.append('file', file);
+          return this.httpClient.put<null>(response.contents[0].url, formData, {
+            headers: { skipIntercept: 'true' },
+          });
         })
       )
       .toPromise();
