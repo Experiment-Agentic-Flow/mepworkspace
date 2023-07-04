@@ -15,6 +15,8 @@ export interface AutoRenameState {
   isDrawingsSelectionPopupOpen: boolean;
   isSnapshotSelectionPanelOpen: boolean;
   selectedDrawingImages: DrawingImage[];
+  sheetNumberSnapshotCoordinates: PatternSearchArea;
+  sheetNumberSnapshotImageUrl: string;
 }
 
 export interface AutoRenamePartialState {
@@ -29,6 +31,8 @@ export const initialAutoRenameState: AutoRenameState = {
   isDrawingsSelectionPopupOpen: false,
   isSnapshotSelectionPanelOpen: false,
   selectedDrawingImages: [],
+  sheetNumberSnapshotCoordinates: undefined,
+  sheetNumberSnapshotImageUrl: undefined,
 };
 
 const reducer = createReducer(
@@ -55,7 +59,7 @@ const reducer = createReducer(
     drawingNameSnapshotCoordinates: action.coordinates,
     activeSnapshotMode: undefined,
   })),
-  on(AutoRenameActions.drawingNameSnapshotCropFailure, (state) => ({
+  on(AutoRenameActions.drawingNameSnapshotCropFailure, AutoRenameActions.sheetNumberSnapshotCropFailure, (state) => ({
     ...state,
     activeSnapshotMode: undefined,
   })),
@@ -68,7 +72,23 @@ const reducer = createReducer(
     ...state,
     selectedDrawingImages: action.selectedDrawingImages,
   })),
-  on(AutoRenameActions.snapshotSelectionCancelled, (state) => ({
+  on(AutoRenameActions.sheetNumberSnapshotAreaSelected, (state) => ({
+    ...state,
+    activeSnapshotMode: SnapshotMode.SheetNumber,
+  })),
+  on(AutoRenameActions.sheetNumberSnapshotEditSelectionClicked, (state) => ({
+    ...state,
+    activeSnapshotMode: SnapshotMode.SheetNumber,
+    sheetNumberSnapshotImageUrl: undefined,
+    sheetNumberSnapshotCoordinates: undefined,
+  })),
+  on(AutoRenameActions.sheetNumberSnapshotCropSuccess, (state, action) => ({
+    ...state,
+    sheetNumberSnapshotImageUrl: action.imageUrl,
+    sheetNumberSnapshotCoordinates: action.coordinates,
+    activeSnapshotMode: undefined,
+  })),
+  on(AutoRenameActions.snapshotSelectionSnackbarCancelClicked, (state) => ({
     ...state,
     activeSnapshotMode: undefined,
   })),
