@@ -4,7 +4,7 @@ import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/platfo
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { forkJoin, Observable, of } from 'rxjs';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
@@ -254,7 +254,7 @@ export class ProjectsEffects {
   getFilesAndFolders$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getFilesAndFolders),
-      withLatestFrom(this.projectsFacade.selectedProjectId$),
+      withLatestFrom(this.projectsFacade.selectedProjectId$.pipe(filter((x) => Boolean(x)))),
       switchMap(([_, selectedProjectId]) => {
         return this.projectsService.getFilesAndFolders(selectedProjectId).pipe(
           map((result) => {
