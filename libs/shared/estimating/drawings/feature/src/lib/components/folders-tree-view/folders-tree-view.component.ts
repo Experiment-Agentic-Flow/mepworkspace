@@ -26,7 +26,7 @@ export class FoldersTreeViewComponent implements OnChanges {
         changes.selectedFolderId.previousValue &&
         !changes.selectedFolderId.currentValue
       ) {
-        this.unselectFolder(changes.selectedFolderId.previousValue.id);
+        this.unselectFolder(changes.selectedFolderId.previousValue);
       }
     }
   }
@@ -35,7 +35,7 @@ export class FoldersTreeViewComponent implements OnChanges {
     if (!this.treeView) {
       return;
     }
-    this.treeView.instance.unselectItem(selectedFolderId);
+    this.treeView.instance.unselectAll();
   }
 
   private refreshTreeSelectionFromSelectedFileIds() {

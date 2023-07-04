@@ -37,7 +37,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
   drawings: Drawing[];
-  filteredDrawings: Drawing[];
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
@@ -132,7 +131,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit(): void {
-    this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
+    this.drawings$ = combineLatest([this.drawingsFacade.activeDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [
         ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
         ...(converting as Drawing[]),
@@ -142,11 +141,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     combineLatest([
       this.drawings$,
       this.drawingsFacade.allScales$,
-      this.drawingsFacade.connectSelectedDrawingFiles$,
       this.scalesService.scales$,
     ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([allDrawings, oldScales, includedFiles, allScales]) => {
+      .subscribe(([allDrawings, oldScales, allScales]) => {
         this.drawings = allDrawings.map((drawing) => {
           const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find((x) => x.id === oldScale?.id);
@@ -166,12 +164,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
           return drawing;
         });
-        this.filteredDrawings = includedFiles
-          ? this.drawings.filter((drawing) => includedFiles.some((file) => file.id === drawing.connectFileId))
-          : this.drawings;
         this.scalesData = [...this.oldScales, ...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
-        this.mepGrid.dxGrid?.instance?.option('dataSource', this.filteredDrawings);
+        this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
       });
 
     this.scalesService.scales$.pipe(takeUntil(this.unsubscribe$)).subscribe((scaleData) => {

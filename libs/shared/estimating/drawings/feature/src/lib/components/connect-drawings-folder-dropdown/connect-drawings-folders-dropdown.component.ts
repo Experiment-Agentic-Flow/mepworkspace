@@ -2,11 +2,11 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
-import * as cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { FoldersTreeViewService } from '../../services/folders-tree-view.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-connect-drawings-folders-dropdown',
@@ -16,9 +16,8 @@ import { FoldersTreeViewService } from '../../services/folders-tree-view.service
 export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestroy {
   @ViewChild(DxDropDownBoxComponent, { static: false }) dropDownBox: DxDropDownBoxComponent;
 
-  @Output() onFolderSelected = new EventEmitter<ConnectFileOrFolderItem[]>();
-
-  activeDrawingsConnectFolder: ConnectFileOrFolderItem;
+  activeDropdownSelection: string;
+  activeDrawingsConnectFolder: { id: string; name: string };
   drawingsFilesOrFolders$: Observable<ConnectFileOrFolderItem[]>;
   selectedFileIds: string[];
   private readonly unsubscribe$ = new Subject<void>();
@@ -26,10 +25,29 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
   constructor(
     private drawingsFacade: DrawingsFacade,
     private stateService: StateService,
-    private foldersTreeViewService: FoldersTreeViewService
+    private foldersTreeViewService: FoldersTreeViewService,
+    private translocoService: TranslocoService
   ) {
     this.drawingsFacade.connectFolderDropdownSelectedValue$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.activeDrawingsConnectFolder = value;
+      if (value) {
+        switch (value.type) {
+          case 'all':
+            this.activeDropdownSelection = this.translocoService.translate(
+              'drawingsFeature.newDrawingList.allDrawings'
+            );
+            this.activeDrawingsConnectFolder = undefined;
+            break;
+          case 'unmanaged':
+            this.activeDropdownSelection = 'Unmanaged drawings';
+            this.activeDrawingsConnectFolder = undefined;
+            break;
+          case 'folder':
+            this.activeDropdownSelection = value.name;
+            this.activeDrawingsConnectFolder = { id: value.id, name: value.name };
+          default:
+            break;
+        }
+      }
     });
   }
 
@@ -60,15 +78,17 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
     this.unsubscribe$.next();
   }
 
+  onUnmanagedDrawingSelection() {
+    this.drawingsFacade.setConnectFolderDropdownSelectedValue({ type: 'unmanaged' }, null);
+  }
+
   onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
     this.dropDownBox.instance.close();
+
     if (!folder || !folder.selected) {
-      this.drawingsFacade.setConnectFolderDropdownSelectedValue(null);
-      this.drawingsFacade.setConnectSelectedDrawingFiles(null);
+      this.onSelectAll();
       return;
     }
-
-    this.drawingsFacade.setConnectFolderDropdownSelectedValue(cloneDeep(folder));
 
     this.drawingsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
       const selectedFiles: ConnectFileOrFolderItem[] = [];
@@ -77,7 +97,14 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
           selectedFiles.push(fileOrFolder);
         }
       });
-      this.drawingsFacade.setConnectSelectedDrawingFiles(selectedFiles);
+      this.drawingsFacade.setConnectFolderDropdownSelectedValue(
+        { type: 'folder', id: folder.id, name: folder.name },
+        selectedFiles
+      );
     });
+  }
+
+  onSelectAll() {
+    this.drawingsFacade.setConnectFolderDropdownSelectedValue({ type: 'all' }, null);
   }
 }

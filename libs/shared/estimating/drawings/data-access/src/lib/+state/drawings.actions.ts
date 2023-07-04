@@ -70,7 +70,6 @@ export enum DrawingsActionTypes {
   SelectDrawingIds = '[Drawings] Select Multiple Drawing Ids',
   ClearSelectedDrawingIds = '[Drawings] Clear Selected Drawing Ids',
   SetConnectFolderDropdownSelectedValue = '[Drawing] Set Connect Folder Dropdown Selected Value',
-  SetConnectSelectedDrawingFiles = '[Drawing] Set Connect Selected Drawing Files',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -559,12 +558,13 @@ export class ClearSelectedDrawingIds implements Action {
 
 export class SetConnectFolderDropdownSelectedValue implements Action {
   readonly type = DrawingsActionTypes.SetConnectFolderDropdownSelectedValue;
-  constructor(public connectFolderDropdownSelectedValue: ConnectFileOrFolderItem) {}
-}
-
-export class SetConnectSelectedDrawingFiles implements Action {
-  readonly type = DrawingsActionTypes.SetConnectSelectedDrawingFiles;
-  constructor(public connectSelectedDrawingFiles: ConnectFileOrFolderItem[]) {}
+  constructor(
+    public connectFolderDropdownSelectedValue:
+      | { type: 'all' }
+      | { type: 'unmanaged' }
+      | { type: 'folder'; id: string; name: string },
+    public connectSelectedDrawingFiles: ConnectFileOrFolderItem[]
+  ) {}
 }
 
 export class RefreshDrawings implements Action {
@@ -734,7 +734,6 @@ export type DrawingsAction =
   | SelectDrawingScale
   | UnitsOfMeasurementLoaded
   | SetConnectFolderDropdownSelectedValue
-  | SetConnectSelectedDrawingFiles
   // Conversion Serverless
   | RequestUploadDrawingBatch
   | RequestUploadDrawingBatchError
