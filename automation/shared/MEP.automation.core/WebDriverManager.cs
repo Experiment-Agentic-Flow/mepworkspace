@@ -73,7 +73,7 @@ namespace MEP.automation.core
           ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
           webDriver = new ChromeDriver(service, options);
-          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);   
+          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
         }
         else
         {

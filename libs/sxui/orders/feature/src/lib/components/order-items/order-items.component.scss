@@ -50,12 +50,15 @@
 #orderItemsTotals {
   margin-top: 20px;
 
+
   .theme-input-label {
     border-bottom: 0px;
   }
 
   .order-total-value {
     font-weight: bold;
+    display: flex;
+    justify-content: right;
   }
 }
 

@@ -99,7 +99,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   onTakeoffToolbarCustomItem() {
     this.stateService.featureDevRefactorCustomTakeoff$.pipe(take(1)).subscribe((featureDevRefactorCustomTakeoff) => {
       if (featureDevRefactorCustomTakeoff) {
-        this.router.navigateByUrl(`${this.URL_ROOT}/custom-items/takeoff`);
+        this.router.navigateByUrl(`${this.URL_ROOT}/custom-items/customtakeoff`);
       } else {
         this.router.navigateByUrl(`${this.URL_ROOT}/custom-item`);
       }
@@ -123,7 +123,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureDevRefactorAssemblyTakeoff) => {
         if (featureDevRefactorAssemblyTakeoff) {
-          this.router.navigateByUrl(`${this.URL_ROOT}/assembly/takeoff`);
+          this.router.navigateByUrl(`${this.URL_ROOT}/assembly/assemblytakeoff`);
         } else {
           this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
         }

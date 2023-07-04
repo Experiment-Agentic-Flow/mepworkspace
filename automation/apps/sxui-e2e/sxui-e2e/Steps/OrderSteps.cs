@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core.Helpers;
+using MEP.automation.pricing.Helper;
+using MEP.automation.pricing.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
@@ -22,15 +25,18 @@ namespace sxui_e2e.Steps
     private OrderHelper _orderHelper;
     private PickSuppliersPage _pickSuppliersPage;
     private PricingData _pricingData;
+    private PricingHelper _pricingHelper;
     private PricingResultsPage _pricingResultsPage;
+    private WaitHelper _waitHelper;
     private string expectedOrder;
 
-    public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper,
-                      BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage)
+    public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
+                      BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, WaitHelper waitHelper)
     {
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
       _orderHelper = orderHelper;
+      _pricingHelper = pricingHelper;
       _bomdetailPage = bomdetailPage;
       _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
@@ -38,6 +44,7 @@ namespace sxui_e2e.Steps
       _pricingData = JsonConvert.DeserializeObject<List<PricingData>>(File.ReadAllText(@"TestData/PricingData.json"))[0];
       _pickSuppliersPage = pickSuppliersPage;
       _pricingResultsPage = pricingResultsPage;
+      _waitHelper = waitHelper;
     }
 
     [Then(@"BOM greater quantities are accurate")]
@@ -165,25 +172,25 @@ namespace sxui_e2e.Steps
     [When(@"BOM pricing is initiated")]
     public void WhenBOMPricingIsInitiated()
     {
-      _orderHelper.CreateBOM();
-      _orderHelper.PickSuppliers("manual");
+      InitiatePricing();
+      _pricingHelper.PickSuppliers();
     }
 
     [When(@"lowest price is selected")]
     public void WhenLowestPriceIsSelected()
     {
-      _orderHelper.CreateBOM();
-      _orderHelper.PickSuppliers("manual");
-      _orderHelper.SelectLowestPrice();
+      InitiatePricing();
+      _pricingHelper.PickSuppliers();
+      _pricingHelper.SelectLowestPrice();
     }
 
     [When(@"price selections are applied")]
     public void WhenPriceSelectionsAreApplied()
     {
-      _orderHelper.CreateBOM();
-      _orderHelper.PickSuppliers("manual");
-      _orderHelper.SelectLowestPrice();
-      _orderHelper.ApplyPriceSelections();
+      InitiatePricing();
+      _pricingHelper.PickSuppliers();
+      _pricingHelper.SelectLowestPrice();
+      _pricingHelper.ApplyPriceSelections();
     }
 
     [When(@"the item quantity is negative")]
@@ -213,7 +220,10 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      _orderHelper.SetupOrder("manual");
+      InitiatePricing();
+      _pricingHelper.GetPrices();
+      _bomdetailPage.WaitUntilCheckBoxVisible();
+      _orderHelper.FillOutOrder("manual");
     }
 
     [When(@"the user deletes all items from the order")]
@@ -240,7 +250,10 @@ namespace sxui_e2e.Steps
     [When(@"the user deletes an order")]
     public void WhenTheUserDeletesAnOrder()
     {
-      _orderHelper.SetupOrder("manual");
+      InitiatePricing();
+      _pricingHelper.GetPrices();
+      _bomdetailPage.WaitUntilCheckBoxVisible();
+      _orderHelper.FillOutOrder("manual");
       _orderHelper.EnterQuantity("15");
       _orderHelper.SaveAndGoToOrders();
       _orderHelper.DeleteAllOrders();
@@ -249,7 +262,10 @@ namespace sxui_e2e.Steps
     [When(@"the user edits an order")]
     public void WhenTheUserEditsAnOrder()
     {
-      _orderHelper.SetupOrder("manual");
+      InitiatePricing();
+      _pricingHelper.GetPrices();
+      _bomdetailPage.WaitUntilCheckBoxVisible();
+      _orderHelper.FillOutOrder("manual");
       _orderHelper.EnterQuantity("15");
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
@@ -260,7 +276,10 @@ namespace sxui_e2e.Steps
     [When(@"the user submits a digital order")]
     public void WhenTheUserSubmitsADigitalOrder()
     {
-      _orderHelper.SetupOrder("digital");
+      InitiatePricing();
+      _pricingHelper.GetPrices("digital");
+      _bomdetailPage.WaitUntilCheckBoxVisible();
+      _orderHelper.FillOutOrder("digital");
       _orderHelper.EnterQuantity("15");
       _orderHelper.SendOrder();
     }
@@ -268,9 +287,20 @@ namespace sxui_e2e.Steps
     [When(@"the user submits an order")]
     public void WhenTheUserSubmitsAnOrder()
     {
-      _orderHelper.SetupOrder("manual");
+      InitiatePricing();
+      _pricingHelper.GetPrices();
+      _bomdetailPage.WaitUntilCheckBoxVisible();
+      _orderHelper.FillOutOrder("manual");
       _orderHelper.EnterQuantity("15");
       _orderHelper.SendOrder();
+    }
+
+    private void InitiatePricing()
+    {
+      _orderHelper.CreateBOM();
+      _bomdetailPage.ClickCheckbox();
+      _bomdetailPage.WaitUntilButtonDisabledInvisible();
+      _bomdetailPage.ClickGetPricesButton();
     }
   }
 }

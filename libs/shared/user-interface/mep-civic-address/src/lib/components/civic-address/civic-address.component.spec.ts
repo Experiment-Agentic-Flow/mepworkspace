@@ -377,7 +377,7 @@ describe('CivicAddress', () => {
   });
 
   describe('Send Event', () => {
-    it('should set isSendSubmitted to true when sendEvent is true', () => {
+    it('should set isSubmitted to true when sendEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
       spyOn(component.sendEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(true);
@@ -394,10 +394,10 @@ describe('CivicAddress', () => {
         expect(value).toEqual(true);
       });
 
-      expect(component.isSendSubmitted).toBe(true);
+      expect(component.isSubmitted).toBe(true);
     });
 
-    it('should set isSendSubmitted to false when sendEvent is false', () => {
+    it('should set isSubmitted to false when sendEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
       spyOn(component.sendEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(false);
@@ -414,12 +414,12 @@ describe('CivicAddress', () => {
         expect(value).toEqual(false);
       });
 
-      expect(component.isSendSubmitted).toBe(false);
+      expect(component.isSubmitted).toBe(false);
     });
   });
 
   describe('Save Event', () => {
-    it('should set isFormInvalid to false when saveCivicAddressEvent is true', () => {
+    it('should set isSubmitted to true when saveCivicAddressEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
       spyOn(component.saveEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(true);
@@ -436,10 +436,10 @@ describe('CivicAddress', () => {
         expect(value).toEqual(true);
       });
 
-      expect(component.isFormInvalid).toBe(false);
+      expect(component.isSubmitted).toBe(true);
     });
 
-    it('should set isFormInvalid to true when saveCivicAddressEvent is false', () => {
+    it('should set isSubmitted to false when saveCivicAddressEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
       spyOn(component.saveEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(false);
@@ -456,7 +456,7 @@ describe('CivicAddress', () => {
         expect(value).toEqual(false);
       });
 
-      expect(component.isFormInvalid).toBe(true);
+      expect(component.isSubmitted).toBe(false);
     });
   });
 
@@ -483,11 +483,11 @@ describe('CivicAddress', () => {
   });
 
   describe('Display Error Message', () => {
-    it('the displayErrorMessage function should return true when isSendSubmitted and isEmailToSupplierCheck are true', () => {
+    it('the displayErrorMessage function should return true when isSubmitted and isEmailToSupplierCheck are true', () => {
       const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
-      component.isSendSubmitted = component.isEmailToSupplierCheck = true;
+      component.isSubmitted = component.isEmailToSupplierCheck = true;
       fixture.detectChanges();
 
       const result = component.displayErrorMessage();
@@ -495,11 +495,11 @@ describe('CivicAddress', () => {
       expect(result).toEqual(true);
     });
 
-    it('the displayErrorMessage function should return true when isSendSubmitted and isDigital are true', () => {
+    it('the displayErrorMessage function should return true when isSubmitted and isDigital are true', () => {
       const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 
-      component.isSendSubmitted = component.isDigital = true;
+      component.isSubmitted = component.isDigital = true;
       fixture.detectChanges();
 
       const result = component.displayErrorMessage();
@@ -509,7 +509,7 @@ describe('CivicAddress', () => {
   });
 
   describe('Display Sync Message', () => {
-    it('the displaySyncError function should return true when isSendSubmitted and isRequired are true', () => {
+    it('the displaySyncError function should return true when isSubmitted and isRequired are true', () => {
       const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
 

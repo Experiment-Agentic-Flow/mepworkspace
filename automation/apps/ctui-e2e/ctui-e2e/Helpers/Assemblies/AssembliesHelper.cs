@@ -44,6 +44,24 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
     }
 
+    public void AddTopFolder(string topFolderName)
+    {
+      _assembliesPage.ClickAddButton();
+      _assembliesPage.InsertNameFolder(topFolderName);
+      _assembliesPage.ClickAddTopFolder();
+      _assembliesPage.ClickCreateFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap();
+    }
+
+    public void AddSubFolder(string folderName)
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assembliesPage.ClickAddButton();
+      _assembliesPage.InsertNameFolder(folderName);
+      _assembliesPage.ClickCreateFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
     public void AssemblyIsPresent(string assemblyName)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

@@ -1,5 +1,5 @@
 import { Component, OnChanges, OnInit, SimpleChanges } from '@angular/core';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { EditComponentSearchConfigFactory } from '../../search-config/edit-component-search-config.factory';
 import { Subject } from 'rxjs';
 import { ContentToolsFacade } from '@hcworkspace/construction-content-portal/content-tools/data-access';
@@ -14,7 +14,7 @@ export class SearchEditToolComponent implements OnInit {
   readonly translationBaseSelector = 'contentTools';
   public contentSearchOptions = new ContentSearchOptions();
   currentRowData: any = {};
-  public displayEdit: boolean
+  public displayEdit: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
     private searchConfigFactory: EditComponentSearchConfigFactory,
@@ -29,23 +29,23 @@ export class SearchEditToolComponent implements OnInit {
     this.searchConfigFactory.getSearchConfig().subscribe((searchConfig) => {
       this.contentSearchOptions.providers = [searchConfig];
     });
-    this.contentToolsFacade.isRowClicked$.subscribe(res=>{
+    this.contentToolsFacade.isRowClicked$.subscribe((res) => {
       this.displayEdit = res.flag;
-    })
+    });
   }
 
-  public loaddefaultFacade(){
+  public loaddefaultFacade() {
     let editComponentDetails: EditComponentDetailsModel = {
       flag: false,
-      productName: null
+      productName: null,
     };
     this.contentToolsFacade.rowClicked(editComponentDetails);
   }
 
-  public getDisplayClass(){
-    return !this.displayEdit ? "dispaly-block" : "dispaly-none";
+  public getDisplayClass() {
+    return !this.displayEdit ? 'dispaly-block' : 'dispaly-none';
   }
-  public getDisplayEditClass(){
-    return this.displayEdit ? "dispaly-block" : "dispaly-none";
+  public getDisplayEditClass() {
+    return this.displayEdit ? 'dispaly-block' : 'dispaly-none';
   }
 }

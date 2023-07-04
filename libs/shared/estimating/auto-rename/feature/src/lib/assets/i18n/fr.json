@@ -1,5 +1,5 @@
 {
-  "autoRenamePanel": {
+  "autoRenameSnapshotSelectionPanel": {
     "title": "Renommer automatiquement",
     "drawingNameTitle": "Nom du dessin",
     "drawingNameDescription": "Surligner le nom de votre document",

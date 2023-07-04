@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.component';
 import { TranslocoModule } from '@ngneat/transloco';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { Route, RouterModule } from '@angular/router';
@@ -11,7 +11,7 @@ import { HcuiTakeoffHvacDataAccessModule } from '@hcworkspace/hcui/takeoff/hvac/
 export const takeoffHvacFeatureRoutes: Route[] = [
   {
     path: 'takeoff',
-    component: HvacTakeoffComponent
+    component: HvacTakeoffComponent,
   },
 ];
 
@@ -19,17 +19,13 @@ export const takeoffHvacFeatureRoutes: Route[] = [
   imports: [
     CommonModule,
     TranslocoModule,
-    SharedContentSearchFeatureModule,
+    SharedContentUnifiedSearchFeatureModule,
     HcuiTakeoffHvacDataAccessModule,
     HcuiTakeoffSharedFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
-    RouterModule.forChild(takeoffHvacFeatureRoutes)
+    RouterModule.forChild(takeoffHvacFeatureRoutes),
   ],
-  declarations: [
-    HvacTakeoffComponent
-  ],
-  exports: [
-    HvacTakeoffComponent
-  ],
+  declarations: [HvacTakeoffComponent],
+  exports: [HvacTakeoffComponent],
 })
 export class HcuiTakeoffHvacFeatureModule {}

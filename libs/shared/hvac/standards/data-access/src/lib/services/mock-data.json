@@ -4,9 +4,9 @@
     { "shopId": "shop2Id", "name": "Shop 2" }
   ],
   "standards": [
-    { "standardId": "Aluminum SMACNA Low Pressure", "name": "Aluminum SMACNA Low Pressure (Mock)", "pressureClasses":
+    { "standardId": "Aluminum SMACNA Low Pressure", "name": "Aluminum SMACNA Low Pressure (Mock)", "projectId": "mockProject", "pressureClasses":
     [{"name": ".5\" W.G. (Mock)", "pressureClassId": "9d1b2222-79f3-42a9-ae2f-7b5ce0654705"}, {"name": "10\" W.G. (Mock)", "pressureClassId": "7a3a81ea-efa6-4bda-b248-98291a19cd7e"}, {"name": "2\" W.G. (Mock)", "pressureClassId": "8eefdc94-29cb-4f12-b43b-6a7cf7663415"}, {"name": "6\" W.G. (Mock)", "pressureClassId": "889264b4-ae68-4e43-96dc-23dc82a9335e"}, {"name": "Low Pressure Class (Mock)", "pressureClassId": "954dc07d-0d75-4b53-a4a9-6a9c30d58057"}]},
-    { "standardId": "Bulk CS Welded", "name": "Bulk CS Welded (Mock)", "pressureClasses":
+    { "standardId": "Bulk CS Welded", "name": "Bulk CS Welded (Mock)", "projectId": "mockProject", "pressureClasses":
     [{"name": ".5\" W.G. (Mock)", "pressureClassId": "6bbf87ec-8497-4d2b-b3cf-eb3e806a5655"}, {"name": "10\" W.G. (Mock)", "pressureClassId": "72d0bbd8-a58d-4be9-a376-c0602a00769c"}, {"name": "2\" W.G. (Mock)", "pressureClassId": "2472347b-29e4-487a-ae2d-f6b6e44b083e"}, {"name": "6\" W.G. (Mock)", "pressureClassId": "3bfcf49f-b5ef-4b1b-b743-327fb78ea13f"}, {"name": "Low Pressure Class (Mock)", "pressureClassId": "4a069dee-a52d-476b-9baf-b2286a8925f6"}]},
     { "standardId": "Galvanized SMACNA Low Pressure", "name": "Galvanized SMACNA Low Pressure (Mock)", "pressureClasses":
     [{"name": ".5\" W.G. (Mock)", "pressureClassId": "3f4f22f4-0895-4c25-8f7f-a6367ecc902c"}, {"name": "10\" W.G. (Mock)", "pressureClassId": "d7b92a17-6270-43ba-a041-185df190d59f"}, {"name": "2\" W.G. (Mock)", "pressureClassId": "2e4ae29f-3992-43bd-a942-7b56ee5b371c"}, {"name": "6\" W.G. (Mock)", "pressureClassId": "8b1f6e85-6d33-4b0c-92d0-29a08e8f746b"}, {"name": "Low Pressure Class (Mock)", "pressureClassId": "8d2e2610-8d44-4a01-84ce-82332729d7a1"}]},
