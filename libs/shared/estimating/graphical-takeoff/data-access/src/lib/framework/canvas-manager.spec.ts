@@ -5303,6 +5303,7 @@ describe('CanvasManager', () => {
       expect(annotationObjectLoader.load).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
     });
 
     it('should get and select the annotation group if if the annotation does NOT exists on canvas', () => {
@@ -5324,6 +5325,7 @@ describe('CanvasManager', () => {
       });
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalledTimes(1);
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalledTimes(1);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
     });
   });
 });

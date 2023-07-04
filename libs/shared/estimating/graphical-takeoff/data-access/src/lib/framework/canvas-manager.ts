@@ -181,6 +181,8 @@ export class CanvasManager {
       this.bindObjectDecorations();
     }
     this.selectObjects(objectsGroup, undefined);
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   bindConnectedObjects(objs: any[] = null) {
