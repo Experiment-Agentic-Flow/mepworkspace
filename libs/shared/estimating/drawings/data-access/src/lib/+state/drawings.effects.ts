@@ -101,18 +101,19 @@ import {
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
+  SetConnectFolderDropdownSelectedValue,
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateError,
   UpdateCustomerForDrawingsOfEstimateSuccess,
+  UpdateDrawingOverlay,
+  UpdateDrawingOverlayError,
+  UpdateDrawingOverlaySuccess,
   UploadDrawing,
   UploadDrawingError,
   UploadDrawingSuccess,
-  UpdateDrawingOverlay,
-  UpdateDrawingOverlaySuccess,
-  UpdateDrawingOverlayError,  
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
@@ -202,16 +203,18 @@ export class DrawingsEffects implements OnInitEffects {
   saveDocumentToConvert$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsActionTypes.SaveDocumentToConvert),
-      mergeMap((action: { fileName: string; estimateId: string; drawingId: string }) => {
-        return this.drawingService.saveDocumentToConvert(action.drawingId, action.estimateId).pipe(
-          map(() => {
-            return new BeginConversion(action.fileName, action.estimateId, action.drawingId);
-          }),
-          catchError((error) => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-            return of(new SaveDocumentToConvertError(error, action.fileName, action.estimateId, action.drawingId));
-          })
-        );
+      mergeMap((action: { fileName: string; estimateId: string; drawingId: string; connectFileId: string }) => {
+        return this.drawingService
+          .saveDocumentToConvert(action.drawingId, action.estimateId, action.connectFileId)
+          .pipe(
+            map(() => {
+              return new BeginConversion(action.fileName, action.estimateId, action.drawingId);
+            }),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+              return of(new SaveDocumentToConvertError(error, action.fileName, action.estimateId, action.drawingId));
+            })
+          );
       })
     )
   );
