@@ -25,7 +25,8 @@
     <!-- Design Allowance -->
     <div class="design-allowance-label-area">Design Allowance</div>
     <div class="design-allowance-value-area">
-      <div class="design-allowance-value">{{cableLength?.overrideDesignAllowance ?? 0}}</div>
+      <!-- <input [value]="cableLengthForm.controls['overrideDesignAllowance'].value" class="design-allowance-value" disabled /> -->
+      <input [value]="getRoundedNumber(cableLengthForm.controls['overrideDesignAllowance'].value)" class="design-allowance-value" disabled />
       <div class="length-unit">m</div>
     </div>
     <!-- Override Length -->
@@ -39,24 +40,30 @@
                 [max]="maxOverrideDesignAllowance"
                 [step]="overrideLengthStep"
                 [value]="cableLength?.overrideDesignAllowance ?? 0"
-                class="override-value-writeable"
                 [ngClass]="{ 'override-value-writeable': true, 'invalid': !this.cableLengthForm.controls['overrideDesignAllowance'].valid }"
                 />
         </span>
       </div>
       <ng-template #overrideValueReadOnlyTemplate>
-        <span class="override-value-readonly">0</span>
+        <!-- <span class="override-value-readonly">0</span> -->
+        <input value="0" class="override-value-writeable" disabled />
       </ng-template>
     </div>
     <!-- Override Length Type -->
     <div class="override-type-area">
       <div *ngIf="overriding; else overrideValueTypeReadOnlyTemplate">
-        <select id="OverrideLengthType" name="OverrideDesignAllowanceType">
-          <option *ngFor="let type of overrideDesignAllowanceTypes;" [value]="type.value">{{type.name}}</option>
+        <select id="OverrideLengthType"
+                formControlName="overrideDesignAllowanceType">
+          <option *ngFor="let option of cableLengthOptions?.overrideDesignAllowanceType?.availableOptions;"
+                  [value]="option.value"
+                  >{{option.displayValue}}</option>
         </select>
       </div>
       <ng-template #overrideValueTypeReadOnlyTemplate>
-        <span class="override-value-type-readonly">%</span>
+        <!-- <span class="override-value-type-readonly">%</span> -->
+        <select id="OverrideLengthType" disabled>
+          <option value="0">m</option>
+        </select>
       </ng-template>
     </div>
     <!-- Override Flag -->
@@ -72,7 +79,8 @@
     <!-- Total Length -->
     <div class="total-length-label-area">Total Length</div>
     <div class="total-length-value-area">
-      <div class="total-length-value">0</div>
+      <!-- <input [value]="getDesignAllowance()" class="total-length-value" disabled /> -->
+      <input [value]="getRoundedNumber(getDesignAllowance())" class="total-length-value" disabled />
       <div class="length-unit">m</div>
     </div>
   </div>
