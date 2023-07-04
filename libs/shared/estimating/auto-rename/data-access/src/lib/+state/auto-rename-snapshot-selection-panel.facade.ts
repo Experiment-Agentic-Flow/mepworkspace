@@ -3,7 +3,6 @@ import { Store } from '@ngrx/store';
 
 import * as AutoRenameActions from './auto-rename.actions';
 import * as AutoRenameSelectors from './auto-rename.selectors';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class AutoRenameSnapshotSelectionPanelFacade {
@@ -24,5 +23,9 @@ export class AutoRenameSnapshotSelectionPanelFacade {
 
   drawingNameSnapshotAreaSelected() {
     this.store.dispatch(AutoRenameActions.drawingNameSnapshotAreaSelected());
+  }
+
+  drawingNameSnapshotEditSelectionClicked() {
+    this.store.dispatch(AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
   }
 }

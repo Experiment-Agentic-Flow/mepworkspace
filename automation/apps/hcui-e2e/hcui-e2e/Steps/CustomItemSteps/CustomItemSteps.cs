@@ -74,10 +74,10 @@ namespace hcui_e2e.Steps.TakeoffSteps
       WhenTheEstimatorCreatesAndCommitsALengthCustomItem();
     }
 
-    [Given(@"the estimator has Create and Commit Custom Item slider open")]
-    public void GivenTheEstimatorHasCreateAndCommitCustomItemSliderOpen()
+    [Given(@"the estimator has Create and Takeoff Custom Item slider open")]
+    public void GivenTheEstimatorHasCreateAndTakeoffCustomItemSliderOpen()
     {
-      _customItemHelper.OpenCreateAndCommitCustomItemSlider();
+      _customItemHelper.OpenCreateAndTakeoffCustomItemSlider();
     }
 
     [Given(@"the estimator has selected to continue without drawing")]

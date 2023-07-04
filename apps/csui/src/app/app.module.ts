@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 
@@ -67,11 +68,19 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
-import { SharedHvacStandardsFeatureModule } from '@hcworkspace/shared/hvac/standards/feature';
-import { SharedHvacStandardsDataAccessModule } from '@hcworkspace/shared/hvac/standards/data-access';
+import {
+  AdditionalProjectFieldsService,
+  SharedHvacStandardsFeatureModule
+} from '@hcworkspace/shared/hvac/standards/feature';
+import { HvacProjectsService, SharedHvacStandardsDataAccessModule } from '@hcworkspace/shared/hvac/standards/data-access';
 import {
   StateService as SharedHvacStandardsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/standards/feature';
+import {
+  SharedPlatformProjectsFeatureModule,
+  StateService as SharedProjectsStateServiceInterface
+} from '@hcworkspace/shared/platform/projects/feature'
+import { ProjectsStateService } from './module-services/project-state.service'
 import {
   StateService as SharedHvacSettingsFeatureStateServiceInterface,
 } from '@hcworkspace/shared/hvac/hvac-settings/feature';
@@ -83,6 +92,11 @@ import {
   StateService as UtilsCommonStateServiceInterface,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
+import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
+import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
+import { ManageProjectService as ManageProjectServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
+import { ProjectsService, ProjectsConfig, ProfilesConfig } from '@hcworkspace/shared/platform/projects/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -105,14 +119,25 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
+    {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
+    },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
+    {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
+    },
     { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
+    { provide: SharedProjectsStateServiceInterface, useExisting: ProjectsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: ProjectsService, useExisting: HvacProjectsService },
+    { provide: ManageProjectServiceInterface, useExisting: AdditionalProjectFieldsService },
   ],
   imports: [
     BrowserModule,
@@ -152,8 +177,10 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedLegacyUtilsCommonModule,
+    SharedPlatformProjectsModelModule,
+    SharedPlatformProjectsFeatureModule,
   ],
 
   bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule { }

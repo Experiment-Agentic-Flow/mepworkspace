@@ -272,4 +272,14 @@ describe('SharedDrawingsStateService', () => {
       expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
     });
   });
+
+  describe('getFilesAndFolders()', () => {
+    it('should get the files and folders', () => {
+      const subject = TestBed.inject(SharedDrawingsStateService);
+
+      subject.getFilesAndFolders();
+
+      expect(projectsFacade.getFilesAndFolders).toHaveBeenCalled();
+    });
+  });
 });

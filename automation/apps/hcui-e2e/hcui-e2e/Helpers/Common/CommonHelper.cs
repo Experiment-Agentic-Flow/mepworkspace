@@ -17,7 +17,7 @@ namespace hcui_e2e.Helpers.Common
     public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
-    public  CommonHelper(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage)
+    public CommonHelper(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage)
     {
       _estimateHelper = estimateHelper;
       _estimateSetUp = estimateHelper;
@@ -35,6 +35,17 @@ namespace hcui_e2e.Helpers.Common
       _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"],
       _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+
+    public void CommonStepsTillTakeOffWithDrawings()
+    {
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"],
+      _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"],
+      _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
   }
 }

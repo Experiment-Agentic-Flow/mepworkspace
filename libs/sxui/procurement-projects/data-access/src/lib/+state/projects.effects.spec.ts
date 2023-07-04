@@ -1,6 +1,6 @@
 import { HttpEventType } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProfilesService, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
@@ -81,6 +81,7 @@ describe('ProjectsEffects', () => {
       providers: [
         SxuiProjectsEffects,
         { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
+        { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: BomService, useFactory: () => MockService(BomService) },
         { provide: DistributorIntegrationService, useFactory: () => MockService(DistributorIntegrationService) },
         { provide: ContractorIntegrationService, useFactory: () => MockService(ContractorIntegrationService) },

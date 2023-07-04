@@ -59,7 +59,7 @@ export class FoldersTreeViewService {
     return false;
   }
 
-  filterFoldersWithoutDrawings(allFoldersAndFiles: ConnectFileOrFolderItem[]) {
+  filterFoldersWithoutDrawings(allFoldersAndFiles: ConnectFileOrFolderItem[], sortFolderAndFilesItems = true) {
     const filteredFolderItems: ConnectFileOrFolderItem[] = [];
 
     for (let fileFolderItem of allFoldersAndFiles) {
@@ -76,12 +76,14 @@ export class FoldersTreeViewService {
       filteredFolderItems.push(fileFolderItem);
     }
 
-    return filteredFolderItems.sort((a, b) => {
-      return a.name.localeCompare(b.name, undefined, {
-        numeric: true,
-        sensitivity: 'base',
-      });
-    });
+    return sortFolderAndFilesItems
+      ? filteredFolderItems.sort((a, b) => {
+          return a.name.localeCompare(b.name, undefined, {
+            numeric: true,
+            sensitivity: 'base',
+          });
+        })
+      : filteredFolderItems;
   }
 
   private addParentFolderRecursive(
