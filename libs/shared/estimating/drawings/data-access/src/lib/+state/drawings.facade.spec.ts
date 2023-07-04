@@ -1,6 +1,11 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay, Legend } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConnectFileOrFolderItem,
+  Drawing,
+  DrawingOverlay,
+  Legend,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -12,7 +17,8 @@ import {
   ClearSelectedDrawingIds,
   DeleteDrawing,
   DeleteDrawingOverlay,
-  DeleteDrawings, EditDrawingName,
+  DeleteDrawings,
+  EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
@@ -39,7 +45,13 @@ import {
   SelectDrawingScale,
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
-  SetCalibratedDrawingScale, SetDrawingsListFilterText, SortDrawings, SwapDrawings, UpdateDrawingOverlay
+  SetCalibratedDrawingScale,
+  SetConnectFolderDropdownSelectedValue,
+  SetConnectSelectedDrawingFiles,
+  SetDrawingsListFilterText,
+  SortDrawings,
+  SwapDrawings,
+  UpdateDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -256,7 +268,7 @@ describe('DrawingsFacade', () => {
       spyOn(trimbleConversionService, 'uploadFiles').and.returnValue(promise);
       const subject = TestBed.inject(DrawingsFacade);
 
-      const files = [{ blob: {} as Blob, fileName: 'file-name.pdf' }];
+      const files = [{ blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' }];
       const result = subject.uploadDrawings(files, 'estimate-id');
 
       expect(result).toBe(promise);
@@ -268,8 +280,13 @@ describe('DrawingsFacade', () => {
       spyOn(subject, 'saveDocumentToConvert');
       spyOn(trimbleConversionService, 'uploadFiles').and.callFake((_files, callback) => {
         expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
-        callback('file-name', 'drawing-id');
-        expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', 'estimate-id', 'drawing-id');
+        callback('file-name', 'drawing-id', 'connect-file-id');
+        expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
+          'file-name',
+          'estimate-id',
+          'drawing-id',
+          'connect-file-id'
+        );
         return Promise.resolve();
       });
       subject.uploadDrawings([], 'estimate-id');
@@ -282,10 +299,10 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.saveDocumentToConvert('file-name', 'estimate-id', 'drawing-id');
+      subject.saveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id')
+        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id')
       );
     });
   });
@@ -538,6 +555,42 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('connectFolderDropdownSelectedValue$', () => {
+    it('should provide the connect Folder Dropdown Selected Value from state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getConnectFolderDropdownSelectedValue, <ConnectFileOrFolderItem>{
+        id: 'connect-file-folder-item',
+      });
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits = [];
+      subject.connectFolderDropdownSelectedValue$.subscribe((connectFileOrFolderItem) =>
+        emits.push(connectFileOrFolderItem)
+      );
+      expect(emits[0].id).toEqual('connect-file-folder-item');
+    });
+  });
+
+  describe('connectSelectedDrawingFiles$', () => {
+    it('should provide the connect Folder Dropdown Selected Value from state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getConnectSelectedDrawingFiles, <ConnectFileOrFolderItem[]>[
+        {
+          id: 'connect-file-folder-item',
+        },
+      ]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits = [];
+      subject.connectSelectedDrawingFiles$.subscribe((connectFileOrFolderItems) =>
+        emits.push(connectFileOrFolderItems)
+      );
+      expect(emits[0][0].id).toEqual('connect-file-folder-item');
+    });
+  });
+
   describe('selectDrawingIds', () => {
     it('should dispatch a selectDrawingIds action', () => {
       const mockStore = TestBed.inject(Store);
@@ -689,21 +742,21 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('updateDrawingOverlay', ()=>{
-    it('should dispatch a UpdateDrawingOverlay action',()=>{
+  describe('updateDrawingOverlay', () => {
+    it('should dispatch a UpdateDrawingOverlay action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
-      const mockOverlay = { name: "Test "} as DrawingOverlay;
+      const mockOverlay = { name: 'Test ' } as DrawingOverlay;
 
       subject.updateDrawingOverlay(mockOverlay);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new UpdateDrawingOverlay({ name: "Test "} as DrawingOverlay));
-    })
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new UpdateDrawingOverlay({ name: 'Test ' } as DrawingOverlay));
+    });
   });
 
-  describe('getDrawingOverlays', ()=>{
-    it('should dispatch GetDrawingOverlays action',()=>{
+  describe('getDrawingOverlays', () => {
+    it('should dispatch GetDrawingOverlays action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -725,6 +778,34 @@ describe('DrawingsFacade', () => {
       subject.deleteDrawingOverlay(mockid);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawingOverlay(mockid));
+    });
+  });
+
+  describe('setConnectFolderDropdownSelectedValue', () => {
+    it('should dispatch a SetConnectFolderDropdownSelectedValue action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.setConnectFolderDropdownSelectedValue(<ConnectFileOrFolderItem>{ id: 'connect-folder-id' });
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SetConnectFolderDropdownSelectedValue(<ConnectFileOrFolderItem>{ id: 'connect-folder-id' })
+      );
+    });
+  });
+
+  describe('setConnectSelectedDrawingFiles', () => {
+    it('should dispatch a SetConnectSelectedDrawingFiles action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.setConnectSelectedDrawingFiles(<ConnectFileOrFolderItem[]>[{ id: 'connect-folder-id' }]);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SetConnectSelectedDrawingFiles(<ConnectFileOrFolderItem[]>[{ id: 'connect-folder-id' }])
+      );
     });
   });
 });
