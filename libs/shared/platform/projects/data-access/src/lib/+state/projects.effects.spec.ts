@@ -5,7 +5,7 @@ import { StateService, ToastService } from '@hcworkspace/shared/legacy/utils-com
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
@@ -720,6 +720,30 @@ describe('ProjectsEffects', () => {
       });
 
       actions$.next(ProjectsActions.getFilesAndFolders());
+    });
+
+    it('should not get files and folders if selected project id is unset', (done) => {
+      const selectedProjectIdSubject = new BehaviorSubject<string>(undefined);
+
+      projectsFacade.selectedProjectId$ = selectedProjectIdSubject;
+      const service = TestBed.inject(ProjectsService);
+      service.getFilesAndFolders = jasmine.createSpy('getFilesAndFolders').and.returnValue(
+        of({
+          items: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        })
+      );
+
+      effects = TestBed.inject(ProjectsEffects);
+      effects.getFilesAndFolders$.subscribe((result) => {
+        expect(service.getFilesAndFolders).toHaveBeenCalledOnceWith('selected-project-id');
+        done();
+      });
+
+      actions$.next(ProjectsActions.getFilesAndFolders());
+      selectedProjectIdSubject.next('selected-project-id');
     });
 
     it('should dispatch getFilesAndFoldersFailure action when error is thrown', (done) => {
