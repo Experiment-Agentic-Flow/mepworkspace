@@ -27,11 +27,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.canvas\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="Features\TakeoffManager\EditTakeoffItem\" />
+    <Folder Include="Features\TakeoffManager\AddTakeoffItem\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -41,7 +43,7 @@
     <None Update="appsettings.dev.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\TakeoffManager\AddNewTakeoffItemData.json">
+    <None Update="TestData\AddTakeoffItem\AddNewTakeoffItemData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>

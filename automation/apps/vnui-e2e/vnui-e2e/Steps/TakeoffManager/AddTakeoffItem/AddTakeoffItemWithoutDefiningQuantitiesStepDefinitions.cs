@@ -1,46 +1,43 @@
 using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
-using OpenQA.Selenium;
 using Shouldly;
 using System;
-using System.Diagnostics;
-using System.Xml.Linq;
 using TechTalk.SpecFlow;
-using vnui_e2e.Helper.Common;
 using vnui_e2e.Helper.TakeoffManager;
 using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
 using Xunit;
-using static vnui_e2e.Hooks.Hooks;
 
-namespace vnui_e2e.Steps.TakeoffManager.NewTakeoffItemSidePanel
+namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
 {
   [Binding]
-  public class NewTakeoffItemSidePanelStepDefinitions
+  public class AddTakeoffItemWithoutDefiningQuantitiesStepDefinitions
   {
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
-    private TakeoffItemHelper _takeoffItemHelper;
+    private NewTakeoffItemSidePanelHelper _newTakeoffItemSidePanelHelper;
     private WebDriverManager _driverManager;
 
     private TakeoffItemDto? _takeoffItemDataJson;
 
-    public NewTakeoffItemSidePanelStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage, TakeoffItemHelper takeoffItemHelper, WebDriverManager driverManager)
+    public AddTakeoffItemWithoutDefiningQuantitiesStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage, NewTakeoffItemSidePanelHelper newTakeoffItemSidePanelHelper, WebDriverManager driverManager)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
-      _takeoffItemHelper = takeoffItemHelper;
+      _newTakeoffItemSidePanelHelper = newTakeoffItemSidePanelHelper;
       _driverManager = driverManager;
 
-      _takeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddNewTakeoffItemData.json"));
+      _takeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/AddTakeoffItem/AddNewTakeoffItemData.json"));
     }
 
     [When(@"the estimator clicks the Add Takeoff button")]
     [Given(@"the New Takeoff Item side panel is opened")]
     public void WhenTheEstimatorClicksTheAddTakeoffButton()
     {
-      _takeoffManagerTablePage.ClickAddTakeoffButton();
+      if (!_newTakeoffItemSidePanelPage.IsSidePanelDisplayed())
+      {
+        _takeoffManagerTablePage.ClickAddTakeoffButton();
+      }
     }
 
     [When(@"enters the Takeoff Item details")]
@@ -49,7 +46,7 @@ namespace vnui_e2e.Steps.TakeoffManager.NewTakeoffItemSidePanel
     {
       if (_takeoffItemDataJson != null)
       {
-        _takeoffItemHelper.EnterItemDetails(_takeoffItemDataJson);
+        _newTakeoffItemSidePanelHelper.EnterItemDetails(_takeoffItemDataJson);
       }
     }
 
