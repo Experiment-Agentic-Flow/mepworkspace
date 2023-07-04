@@ -38,7 +38,6 @@ describe('PicklistsEffects', () => {
       getPicklistParts(takeoffPicklistId: string) {},
       addBDItem(fittingEntryId: string, estimateId: string, picklistId: string) {},
       getFittingPricing(id: string, key: number, size: string, estimateId: string) {},
-      addCustomsize(size: CustomSizeData) {},
     };
     initialState = {
       estimates: {},
