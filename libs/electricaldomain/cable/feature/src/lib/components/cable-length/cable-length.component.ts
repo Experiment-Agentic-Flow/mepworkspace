@@ -4,8 +4,6 @@ import { Store } from '@ngrx/store';
 import { CableEntity, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { SelectionOptions, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { JsonPipe } from '@angular/common';
-
 
 @Component({
   selector: 'mep-cable-length',
@@ -16,7 +14,7 @@ export class CableLengthComponent implements OnInit {
 
   public overriding: boolean = false;
 
-  public OverrideDesignAllowanceTypes: OverrideDesignAllowanceType[] = [
+  public overrideDesignAllowanceTypes: OverrideDesignAllowanceType[] = [
     { name: "%", value: "not ngrx - %" },
     { name: "m", value: "not ngrx - m" }
   ];
@@ -40,12 +38,7 @@ export class CableLengthComponent implements OnInit {
 
   public canOverrideDesignAllowance: boolean = false;
 
-  isValidCableLength : boolean;
-
-  constructor(private builder: FormBuilder, private readonly store: Store<CableEntity>) {
-
-    this.isValidCableLength = true;
-  }
+  constructor(private builder: FormBuilder, private readonly store: Store<CableEntity>) {}
 
   ngOnInit(): void {
     this.overriding = this.cableLength?.shouldOverrideDesignAllowance ?? false;
@@ -66,10 +59,6 @@ export class CableLengthComponent implements OnInit {
       ((this.cableLengthOptions?.length?.maxValueInclusive ?? true) ? 0 : this.designLengthStep);
     console.log('%cmaxLength = ' + this.maxDesignLength, 'background: black; color: LightBlue');
 
-    // this.canOverrideDesignAllowance =
-    //   (this.cableLengthOptions?.shouldOverrideDesignAllowance?.available ?? false);
-    // console.log('%ccanOverrideDesignAllowance = ' + this.canOverrideDesignAllowance, 'background: black; color: lightpink');
-
     this.minOverrideDesignAllowance =
       (this.cableLengthOptions?.overrideDesignAllowance?.minValue ?? 0) +
       ((this.cableLengthOptions?.overrideDesignAllowance?.minValueInclusive ?? true) ? 0 : this.overrideLengthStep);
@@ -85,30 +74,30 @@ export class CableLengthComponent implements OnInit {
     if (this.cableLengthOptions?.shouldOverrideDesignAllowance?.available === false){
       this.cableLengthForm.controls['shouldOverrideDesignAllowance'].disable();
     }
-    // this.isValidCableLength = this.isPhasePresentInPhaseOptions();
-    // // Update the isValid output
-    // this.isValid.emit(this.isValidCableLength);
   }
 
   private buildForm(): FormGroup {
     return this.builder.group({
       length: [
         this.cableLength?.length ?? this.designLengthStep,
-        [Validators.min(this.minDesignLength), Validators.max(this.maxDesignLength ), ],
+        [Validators.required, Validators.min(this.minDesignLength), Validators.max(this.maxDesignLength )],
       ],
       shouldOverrideDesignAllowance: this.cableLength?.shouldOverrideDesignAllowance ?? false,
       overrideDesignAllowance: [
         this.cableLength?.overrideDesignAllowance ?? this.overrideLengthStep,
-        [Validators.min(this.minOverrideDesignAllowance), Validators.max(this.maxOverrideDesignAllowance)],
+        [Validators.required, Validators.min(this.minOverrideDesignAllowance), Validators.max(this.maxOverrideDesignAllowance)],
       ],
     })
   }
 
   public toggleOverrideDesignAllowance(): void{
     this.overriding = !this.overriding;
+    if (!this.overriding) {
+       this.cableLengthForm.controls['overrideDesignAllowance'].setValue(this.cableLength?.overrideDesignAllowance ?? 0);
+    }
   }
 
-  myPostIt(): void{
+  logInfo(): void{
     // console.log("cableLengthForm:", this.cableLengthForm.value);
     console.log("cableLengthForm:", this.cableLengthForm.root);
     console.log("cableLengthForm.valid:", this.cableLengthForm.valid);
