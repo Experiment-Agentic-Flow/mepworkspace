@@ -47,10 +47,12 @@
 
   #tree-view-container {
     height: 385px;
+    width: 300px;
+    padding-left: 8px;
   }
 
   #drawings-table {
-    width: 100%;
+    flex: 1 1 auto;
     border-left: 1px solid $col_neutral_gray_2;
   }
 
