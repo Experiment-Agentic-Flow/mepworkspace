@@ -12,6 +12,7 @@ using hcui_e2e.TestData.CustomItems;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -58,6 +59,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private SearchReplaceHelper _searchReplaceHelper;
     private Spinners _spinner;
     private List<CustomItemsData> customItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
+    private List<CustomItemsData> searchReplaceItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"));
     private int itemToReplaceindex = 0;
     private int lineItemRowindex = 0;
     private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
@@ -67,7 +69,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private Content naElecTradeServiceCountBasedItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private Content naElecTradeServiceLengthBasedItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private CommonHelper _commonHelper;
-
+    
     public SearchAndReplaceSteps(AssertHelper assertHelper, CommonHelper commonHelper, ScenarioContext scenarioContext, AuditTrailPage auditTrailPage, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, SearchAndReplacePage searchAndReplacePage, ProjectHelper projectHelper, ContentSearchPage contentSearchPage, SearchReplaceHelper searchReplaceHelper, Spinners spinners)
     {
       _assertHelper = assertHelper;
@@ -426,6 +428,20 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _auditTrailHelper.SelectAnItemToReplace(0);
     }
 
+    [When(@"the estimator choose to replace the multiple instance Custom item with another Custom item")]
+    public void WhenTheEstimatorChooseToReplaceTheMultipleInstanceCustomItemWithAnotherCustomItem()
+    {
+      ReplaceItemInTheAuditGrid(2, 0,true);
+    }
+
+    [Then(@"the multiple instance count based Custom item should replace with the count based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceItemsList[16], customItemsList[13], searchReplaceItemsList[15] };
+      var customItemsIndexList = new List<int>() { 0, 1, 2 };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList, customItemsIndexList);
+    }
+
     #region private methods
 
     public void VerifyAfterReplaceInTheAuditGrid(string region, CustomItemsData customItemData, int lineItemRowindex)
@@ -440,11 +456,15 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    private void ReplaceItemInTheAuditGrid(int itemToReplaceindex, int lineItemRowindex)
+    private void ReplaceItemInTheAuditGrid(int itemToReplaceindex, int lineItemRowindex,bool shouldReplaceMultipleInstance=false)
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
+      if (shouldReplaceMultipleInstance)
+      {
+        _searchAndReplacePage.ClickReplaceMultipleInstanceCheckBox();
+      }
       WhenTheEstimatorNavigatesToCustomItemTabInSearchAndReplacePanel();
       _searchAndReplacePage.ClickOnLineItem(lineItemRowindex);
       _searchAndReplacePage.ClickReplaceItemButton();
@@ -458,6 +478,21 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
+    }
+
+    public void VerifyMultipleRowsAfterReplaceInTheAuditGrid(string region, List<CustomItemsData> customItemsDataList, List<int> lineItemRowindexList)
+    {
+      _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
+      _auditTrailPage.ClickCustomItemsLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      for (int index = 0; index < customItemsDataList.Count; index++)
+      {
+        _assertHelper.AssertHelper_AuditTrailGrid(region, customItemsDataList[index], lineItemRowindexList[index]);
+      }
+      _projectHelper.DeleteAllProjects();
     }
 
     #endregion private methods
