@@ -1,19 +1,19 @@
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AddressRequest, AddressResponse, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
-import { StateService, ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { FSObject } from 'trimble-connect-sdk';
 import { ProjectsConfig } from '../config/projectsConfig';
+import { ProfilesService } from '../services/profiles.service';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsFacade } from './projects.facade';
-import { FSObject } from 'trimble-connect-sdk';
-import { ProfilesService } from '../services/profiles.service';
-import { HttpEventType, HttpResponse } from '@angular/common/http';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -228,7 +228,7 @@ describe('ProjectsEffects', () => {
           sku: 'TEST_SKU',
         },
       ];
-      service.getUsersConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
+      service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -236,7 +236,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'TEST_SKU' }));
 
       //Assert
-      expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setCustomersConnectLicenseIdSuccess({ licenseId: '123456' }));
     });
 
@@ -269,7 +269,7 @@ describe('ProjectsEffects', () => {
           ],
         },
       ];
-      service.getUsersConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
+      service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -277,7 +277,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'TEST-SKU' }));
 
       //Assert
-      expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(
         ProjectsActions.setCustomersConnectLicenseIdFailure({ errorMessage: 'Unable to find license Id' })
       );
@@ -287,9 +287,7 @@ describe('ProjectsEffects', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectsData = [{ name: 'Project 1' }];
-      service.getUsersConnectLicenses = jasmine
-        .createSpy('getUsersConnectLicenses')
-        .and.returnValue(throwError('failed'));
+      service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(throwError('failed'));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -297,7 +295,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'TEST-SKU' }));
 
       //Assert
-      expect(service.getUsersConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setCustomersConnectLicenseIdFailure({ errorMessage: 'failed' }));
     });
   });
@@ -726,10 +724,36 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.getFilesAndFolders());
     });
 
+    it('should not get files and folders if selected project id is unset', (done) => {
+      const selectedProjectIdSubject = new BehaviorSubject<string>(undefined);
+
+      projectsFacade.selectedProjectId$ = selectedProjectIdSubject;
+      const service = TestBed.inject(ProjectsService);
+      service.getFilesAndFolders = jasmine.createSpy('getFilesAndFolders').and.returnValue(
+        of({
+          items: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        })
+      );
+
+      effects = TestBed.inject(ProjectsEffects);
+      effects.getFilesAndFolders$.subscribe((result) => {
+        expect(service.getFilesAndFolders).toHaveBeenCalledOnceWith('selected-project-id');
+        done();
+      });
+
+      actions$.next(ProjectsActions.getFilesAndFolders());
+      selectedProjectIdSubject.next('selected-project-id');
+    });
+
     it('should dispatch getFilesAndFoldersFailure action when error is thrown', (done) => {
       projectsFacade.selectedProjectId$ = of('selected-project-id');
       const service = TestBed.inject(ProjectsService);
-      service.getFilesAndFolders = jasmine.createSpy('getProject').and.returnValue(throwError('error'));
+      service.getFilesAndFolders = jasmine
+        .createSpy('ProjectsService.getFilesAndFolders')
+        .and.returnValue(throwError('error'));
 
       effects = TestBed.inject(ProjectsEffects);
       effects.getFilesAndFolders$.subscribe((result) => {
@@ -752,8 +776,8 @@ describe('ProjectsEffects', () => {
         ok: true,
         type: HttpEventType.Response,
         body: {
-          uuid: 'address-id'
-        } as any
+          uuid: 'address-id',
+        } as any,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
@@ -836,8 +860,8 @@ describe('ProjectsEffects', () => {
         ok: true,
         type: HttpEventType.Response,
         body: {
-          uuid: 'address-id'
-        } as any
+          uuid: 'address-id',
+        } as any,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
@@ -860,8 +884,8 @@ describe('ProjectsEffects', () => {
         ok: false,
         type: HttpEventType.Response,
         body: {
-          error: 'error'
-        } as any
+          error: 'error',
+        } as any,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
@@ -920,7 +944,7 @@ describe('ProjectsEffects', () => {
         status: 202,
         statusText: 'Accepted',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
@@ -934,7 +958,6 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(ProjectsActions.deleteAddressSuccess({ uuid: 'uuid' }));
     });
 
-
     it('should dispatch deleteAddressError action when status code is not 202', () => {
       effects = TestBed.inject(ProjectsEffects);
 
@@ -944,8 +967,8 @@ describe('ProjectsEffects', () => {
         ok: false,
         type: HttpEventType.Response,
         body: {
-          error: 'error'
-        } as any
+          error: 'error',
+        } as any,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);

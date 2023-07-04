@@ -13,15 +13,15 @@ import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
   MaterialsComponent,
-  ProjectsComponent,
+  HvacProjectsComponent,
   ShellComponent,
   UnderConstructionComponent, 
-  StandardsComponent, 
-  ProjectsResolverService
+  StandardsComponent,
 } from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -77,7 +77,7 @@ const routes: Routes = [
   },
   {
     path: 'projects',
-    component: ProjectsComponent,
+    component: HvacProjectsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     resolve: { data: ProjectsResolverService },
     data: {

@@ -27,6 +27,7 @@ export interface Drawing {
   hasAnnotations: boolean;
   transformMatrix?: TransformMatrix;
   legend?: Legend;
+  connectFileId?: string;
 }
 
 /**

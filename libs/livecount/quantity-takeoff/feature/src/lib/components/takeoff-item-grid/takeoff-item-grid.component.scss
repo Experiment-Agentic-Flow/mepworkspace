@@ -8,7 +8,7 @@
 :host ::ng-deep #takeoffItemGrid {
   .dx-datagrid {
     .dx-datagrid-headers {
-      height: 25px;
+      height: auto !important;
 
       & div.dx-datagrid-text-content {
         height: 25px;

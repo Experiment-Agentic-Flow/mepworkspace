@@ -3,9 +3,12 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
+
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+
 import * as AutoRenameActions from './auto-rename.actions';
 import { AutoRenameFacade } from './auto-rename.facade';
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 
 describe('AutoRenameFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -26,9 +29,11 @@ describe('AutoRenameFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameFacade);
-      subject.autoRenameStarted('url');
+      subject.autoRenameStarted({} as DrawingImage);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.autoRenameStarted({ drawingImageUrl: 'url' }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
+      );
     });
   });
 
@@ -84,9 +89,21 @@ describe('AutoRenameFacade', () => {
     it('should subscribe to snapshot selection panel cancel clicked', () => {
       const subject = TestBed.inject(AutoRenameFacade);
       let emit;
-      subject.snapshotSelectionCancelled$.subscribe(() => (emit = true));
+      subject.autoRenameCancelled$.subscribe(() => (emit = true));
 
       actions$.next(AutoRenameActions.snapshotSelectionPanelCancelClicked());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('autoRenameContainerDestroyed$', () => {
+    it('should subscribe to auto rename container destroyed action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.autoRenameCancelled$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.autoRenameContainerDestroyed());
 
       expect(emit).toBeTruthy();
     });

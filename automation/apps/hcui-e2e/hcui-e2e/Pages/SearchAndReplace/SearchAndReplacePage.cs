@@ -39,7 +39,17 @@ namespace hcui_e2e.Pages.SearchAndReplace
 
     public void ClickSecondItemList() => ActionsHelper.Click(_bySecondItemListName);
 
-    public void ClickFirstDataRowTradeService() => ActionsHelper.Click(_byFirstDataTestRowTradeService);
+    public void ClickFirstDataRowTradeService()
+    {
+      try
+      {
+        ActionsHelper.Click(_byFirstDataTestRowTradeService);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byFirstDataTestRowTradeService);
+      }
+    }
 
     public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
 

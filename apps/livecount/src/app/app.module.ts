@@ -154,6 +154,7 @@ import { SharedCanvasFrameworkFeatureStateService } from './module-services/shar
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -168,12 +169,15 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-import{LivecountModelsFeatureModule,
-  StateService as ModelsFeatureStateServiceInterface} from "@hcworkspace/livecount/models/feature"
 import {
-  LivecountModelsDataAccessModule,
-} from '@hcworkspace/livecount/models/data-access';
+  LivecountModelsFeatureModule,
+  StateService as ModelsFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/models/feature';
+import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
+import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
+import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
+
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -335,6 +339,8 @@ import { ModelsFeatureStateService } from './module-services/models-feature-stat
       provide: ModelsFeatureStateServiceInterface,
       useExisting: ModelsFeatureStateService,
     },
+    LivecountConnectLicenseService,
+    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   bootstrap: [AppComponent],
 })

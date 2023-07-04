@@ -8,12 +8,18 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/templates/item-type-cell-template/item-type-cell-template.component';
-import { DxNumberBoxModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import {
+  DxDataGridModule,
+  DxNumberBoxModule,
+  DxDropDownBoxModule,
+  DxListModule,
+  DxSelectBoxModule,
+  DxTemplateModule,
+} from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
 import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { DxDropDownBoxModule, DxListModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSplitModule } from 'angular-split';
@@ -38,19 +44,19 @@ export const takeoffRoutes: Route[] = [
     RouterModule.forChild(takeoffRoutes),
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
-    DxTemplateModule,
+    DxDataGridModule,
+    DxNumberBoxModule,
+    DxDropDownBoxModule,
+    DxListModule,
     DxSelectBoxModule,
+    DxTemplateModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
     HcuiSharedLegacyUiModule,
-    DxDropDownBoxModule,
-    DxListModule,
-    DxNumberBoxModule,
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
     AngularSplitModule,
-    DxNumberBoxModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedLegacyUiModule,
     SharedAnnotationsFeatureModule
@@ -77,4 +83,4 @@ export const takeoffRoutes: Route[] = [
     },
   ],
 })
-export class QuantityTakeoffFeatureModule {}
+export class QuantityTakeoffFeatureModule { }
