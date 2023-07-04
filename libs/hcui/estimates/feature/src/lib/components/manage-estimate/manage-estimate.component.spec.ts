@@ -920,6 +920,22 @@ describe('ManageEstimateComponent', () => {
         expect(setDefaulValuesSpy).toHaveBeenCalledTimes(1);
       });
 
+      it('should fill in the create estimate dialog if isNewEstimate = true and estimateviewmodel contains values', () => {
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'setDefaultValues');
+        fixture.detectChanges();
+        component.isNewEstimate = true;
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
+        component.estimateViewModel.name = 'testEstimate';
+        component.estimateViewModel.estimateid = 'testId';
+
+        component.onShowing();
+
+        expect(component.estimateForm.controls['estimateName'].value).toEqual('testEstimate');
+        expect(component.estimateForm.controls['estimateId'].value).toEqual('testId');
+      });
+
       using
         .cases([true, false], [false, true])
         .it(

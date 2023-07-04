@@ -1,13 +1,14 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
-
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
+import { By } from '@angular/platform-browser';
+
 import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+
 import { AutoRenameDrawingsContainerComponent } from './auto-rename-drawings-containter.component';
 import { AutoRenameDrawingsSelectionComponent } from '../components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
-import { By } from '@angular/platform-browser';
 import { AutoRenameSnapshotSelectionPanelComponent } from '../components/auto-rename-snapshot-selection-panel/auto-rename-snapshot-selection-panel.component';
 
 describe('AutoRenameDrawingsContainerComponent', () => {
@@ -110,4 +111,15 @@ describe('AutoRenameDrawingsContainerComponent', () => {
       expect(drawingsSelectionPopupComponent).toBeNull();
     });
   });
+
+  it('should emit event when component is destroyed', () => {
+    const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
+    spyOn(autoRenameDrawingsContainerFacade, 'destroyed');
+    const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+    fixture.detectChanges();
+
+    fixture.destroy();
+
+    expect(autoRenameDrawingsContainerFacade.destroyed).toHaveBeenCalled();
+  })
 });

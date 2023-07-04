@@ -27,6 +27,7 @@ export class ProjectsComponent implements OnInit {
 
   onChildGridRowDblClick = (e) => {
     this.projectsFacade.selectProject(e.data.id);
+    this.projectsFacade.loadAddress(e.data.address?.text);
     this.router.navigateByUrl(`/projects/${e.data.id}`);
   };
 

@@ -301,6 +301,44 @@ describe('FoldersTreeViewService', () => {
           icon: './assets/shared/images/folder-closed.svg',
         },
         {
+          id: 'File_11_Id',
+          name: 'File_11.pdf',
+          parentId: 'Folder_1_Id',
+          type: FILE_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+        {
+          id: 'File_1_Id',
+          name: 'File_1.pdf',
+          parentId: 'Folder_1_Id',
+          type: FILE_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+        {
+          id: 'File_2_Id',
+          name: 'File_2.pdf',
+          parentId: 'Folder_1_Id',
+          type: FILE_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+        {
+          id: 'File_3_Id',
+          name: 'File_3.pdf',
+          parentId: 'Folder_1_Id',
+          type: FILE_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+      ];
+
+      service = TestBed.inject(FoldersTreeViewService);
+
+      const drawingsFilesOrFolders = service.filterFoldersWithoutDrawings(allFilesOrFolders);
+      expect(drawingsFilesOrFolders).toEqual(<ConnectFileOrFolderItem[]>[
+        {
           id: 'File_1_Id',
           name: 'File_1.pdf',
           parentId: 'Folder_1_Id',
@@ -327,6 +365,67 @@ describe('FoldersTreeViewService', () => {
         {
           id: 'File_11_Id',
           name: 'File_11.pdf',
+          parentId: 'Folder_1_Id',
+          type: FILE_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+        {
+          id: 'Folder_1_Id',
+          name: 'Folder_1',
+          parentId: undefined, // should discard root project id
+          type: FOLDER_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+      ]);
+    });
+
+    it('should not sort files and folders', () => {
+      const allFilesOrFolders = <ConnectFileOrFolderItem[]>[
+        {
+          id: 'Folder_2_Id',
+          name: 'Folder_2',
+          parentId: undefined, // should discard root project id
+          type: FOLDER_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+        {
+          id: 'Folder_1_Id',
+          name: 'Folder_1',
+          parentId: undefined, // should discard root project id
+          type: FOLDER_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+        {
+          id: 'File_11_Id',
+          name: 'File_11.pdf',
+          parentId: 'Folder_1_Id',
+          type: FILE_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+        {
+          id: 'File_1_Id',
+          name: 'File_1.pdf',
+          parentId: 'Folder_1_Id',
+          type: FILE_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+        {
+          id: 'File_2_Id',
+          name: 'File_2.pdf',
+          parentId: 'Folder_1_Id',
+          type: FILE_TYPE,
+          selected: false,
+          icon: './assets/shared/images/folder-closed.svg',
+        },
+        {
+          id: 'File_3_Id',
+          name: 'File_3.pdf',
           parentId: 'Folder_1_Id',
           type: FILE_TYPE,
           selected: false,
