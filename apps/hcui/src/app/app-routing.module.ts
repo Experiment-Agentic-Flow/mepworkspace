@@ -70,7 +70,6 @@ import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
-import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 @Component({
