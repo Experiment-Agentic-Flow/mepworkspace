@@ -51,7 +51,6 @@ import {
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
-  SetConnectSelectedDrawingFiles,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -123,6 +122,8 @@ export class DrawingsFacade {
 
   connectFolderDropdownSelectedValue$ = this.store.select(drawingsQuery.getConnectFolderDropdownSelectedValue);
   connectSelectedDrawingFiles$ = this.store.select(drawingsQuery.getConnectSelectedDrawingFiles);
+
+  activeDrawings$ = this.store.select(drawingsQuery.getActiveDrawings)
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: { blob: Blob; fileName: string; connectFileId: string }[], estimateId: string) {
@@ -284,11 +285,15 @@ export class DrawingsFacade {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
   }
 
-  setConnectFolderDropdownSelectedValue(connectFolderDropdownSelectedValue: ConnectFileOrFolderItem) {
-    this.store.dispatch(new SetConnectFolderDropdownSelectedValue(connectFolderDropdownSelectedValue));
-  }
-
-  setConnectSelectedDrawingFiles(connectSelectedDrawingFiles: ConnectFileOrFolderItem[]) {
-    this.store.dispatch(new SetConnectSelectedDrawingFiles(connectSelectedDrawingFiles));
+  setConnectFolderDropdownSelectedValue(
+    connectFolderDropdownSelectedValue:
+      | { type: 'all' }
+      | { type: 'unmanaged' }
+      | { type: 'folder'; id: string; name: string },
+    connectSelectedDrawingFiles: ConnectFileOrFolderItem[]
+  ) {
+    this.store.dispatch(
+      new SetConnectFolderDropdownSelectedValue(connectFolderDropdownSelectedValue, connectSelectedDrawingFiles)
+    );
   }
 }

@@ -155,7 +155,28 @@ const getConnectFolderDropdownSelectedValue = createSelector(
   (state) => state.connectFolderDropdownSelectedValue
 );
 
-const getConnectSelectedDrawingFiles = createSelector(getDrawingsState, (state) => state.connectSelectedDrawingFiles);
+const getConnectSelectedDrawingFiles = createSelector(getDrawingsState, (state) => state.connectAllFilesAndFolders);
+
+const getActiveDrawings = createSelector(
+  getAllDrawings,
+  getConnectFolderDropdownSelectedValue,
+  getConnectSelectedDrawingFiles,
+  (drawingsList, connectDropdownValue, connectSelectedFiles) => {
+    switch (connectDropdownValue.type) {
+      case 'unmanaged':
+        return drawingsList;
+      case 'all':
+        return drawingsList;
+      case 'folder':
+        const sortedList = [...drawingsList].filter((drawing) => {
+          return connectSelectedFiles.some((selectedConnectFile) => drawing.connectFileId === selectedConnectFile.id);
+        });
+        return sortedList;
+      default:
+        break;
+    }
+  }
+);
 
 export const drawingsQuery = {
   getDrawingsLoaded,
@@ -194,4 +215,5 @@ export const drawingsQuery = {
 
   getConnectFolderDropdownSelectedValue,
   getConnectSelectedDrawingFiles,
+  getActiveDrawings
 };
