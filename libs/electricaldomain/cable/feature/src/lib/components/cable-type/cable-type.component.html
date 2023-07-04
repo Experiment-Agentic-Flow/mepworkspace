@@ -1,0 +1,18 @@
+<div *ngIf="showCableTypeForm()">
+    <label>Type</label>
+    &nbsp;
+    
+    <!-- The Title, acts as a Tooltip. -->
+    <select id="cableTypeSelect" class="cableType" [(ngModel)]="cableType!.id" (change)="onUpdateCableType()"
+    [ngStyle]="{'background-color': isValidCableType ? 'white' : 'pink'}"
+    title="{{cableTypeSelectTitle()}}">
+      <!-- The Title, acts as a Tooltip. -->
+      <option *ngFor="let item of cableTypeOptions!.id.availableOptions" [ngValue]="item.value" [selected]="item.value == cableType!.id"
+      title="{{cableTypeSelectionOptionFullDescription(item)}}">
+        {{cableTypeSelectionOptionFullDescription(item)}}
+      </option>    
+    </select>
+    
+    <!-- Validation for Cable Type -->
+    <div *ngIf="!isValidCableType" class="validationError">{{cableTypeValidationError()}}</div>
+</div>

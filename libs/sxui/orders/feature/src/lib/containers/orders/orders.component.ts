@@ -142,7 +142,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
-      map((lines) => lines.some((line) => line.quantity === 0))
+      map((lines) => lines.some((line) => line.requestPricing.quantity === 0))
     );
 
     this.setupSaveOrderStream(hasZeroQuantityLines$);
@@ -613,7 +613,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.quantity) &&
+      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.requestPricing.quantity) &&
       orderLine.supplierQuantity > 0
     );
   }

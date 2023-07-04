@@ -53,46 +53,52 @@ describe('SyncOrderService', () => {
         bomLineId: 'bom-line-id-1',
         catalogNumber: 'catalog-number-1',
         componentId: 'component-id-1',
-        currency: 'USD',
         componentName: 'description-1',
         id: 'id-1',
         manufacturerName: 'manufacturer-1',
         orderId: 'order-id-1',
-        quantity: 10,
         size: 'size-1',
         totalCost: 100,
-        unitPrice: 10,
-        uomQuantity: 1,
+        requestPricing: {
+          currency: 'USD',
+          unitPrice: 10,
+          uomQuantity: 1,
+          quantity: 10
+        }
       },
       {
         bomLineId: 'bom-line-id-1',
         catalogNumber: 'catalog-number-1',
         componentId: 'component-id-1',
-        currency: 'USD',
         componentName: 'description-1',
         id: 'id-1',
         manufacturerName: 'manufacturer-1',
         orderId: 'order-id-1',
-        quantity: 10,
         size: 'size-1',
         totalCost: 100,
-        unitPrice: 10,
-        uomQuantity: 100,
+        requestPricing: {
+          currency: 'USD',
+          unitPrice: 10,
+          uomQuantity: 100,
+          quantity: 10
+        }
       },
       {
         bomLineId: 'bom-line-id-1',
         catalogNumber: 'catalog-number-1',
         componentId: 'component-id-1',
-        currency: 'USD',
         componentName: 'description-1',
         id: 'id-1',
         manufacturerName: 'manufacturer-1',
         orderId: 'order-id-1',
-        quantity: 10,
         size: 'size-1',
         totalCost: 100,
-        unitPrice: 10,
-        uomQuantity: 1000,
+        requestPricing: {
+          currency: 'USD',
+          unitPrice: 10,
+          uomQuantity: 1000,
+          quantity: 10
+        }
       },
     ] as OrderLineResponse[];
 

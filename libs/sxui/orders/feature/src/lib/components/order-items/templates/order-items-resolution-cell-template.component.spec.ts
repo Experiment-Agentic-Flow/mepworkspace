@@ -16,32 +16,36 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     bomLineId: 'bom-line-id-1',
     catalogNumber: 'catalog-number-1',
     componentId: 'component-id-1',
-    currency: 'USD',
     componentName: 'component-name-1',
     id: 'id-1',
     manufacturerName: 'manufacturer-name-1',
     orderId: 'order-id-1',
-    quantity: 10,
     size: 'size-1',
     totalCost: 100,
-    unitPrice: 10,
-    uomQuantity: 1,
+    requestPricing: {
+      currency: 'USD',
+      unitPrice: 10,
+      uomQuantity: 1,
+      quantity: 10
+    }
   } as OrderLineResponse;
 
   const mockOrderLine2 = {
     bomLineId: 'bom-line-id-2',
     catalogNumber: 'catalog-number-2',
     componentId: 'component-id-2',
-    currency: 'USD',
     componentName: 'component-name-2',
     id: 'id-2',
     manufacturerName: 'manufacturer-name-2',
     orderId: 'order-id-2',
-    quantity: 10,
     size: 'size-2',
     totalCost: 100,
-    unitPrice: 10,
-    uomQuantity: 1,
+    requestPricing: {
+      currency: 'USD',
+      unitPrice: 10,
+      uomQuantity: 1,
+      quantity: 10
+    }
   } as OrderLineResponse;
 
   const mockResponse = {
@@ -103,12 +107,12 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
 
   describe('isResolutionOptionsVisible', () => {
     [
-      { cell: { data: { quantity: 10, supplierQuantity: 0, totalPrice: 10, supplierPrice: 10 } }, expect: false },
-      { cell: { data: { quantity: 10, supplierQuantity: 0, totalPrice: 10, supplierPrice: 100 } }, expect: false },
-      { cell: { data: { quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 } }, expect: false },
-      { cell: { data: { quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 } }, expect: true },
-      { cell: { data: { quantity: 10, supplierQuantity: 10, totalPrice: 10, supplierPrice: 100 } }, expect: true },
-      { cell: { data: { quantity: 10, supplierQuantity: 5, totalPrice: 10, supplierPrice: 100 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 0, totalPrice: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 0, totalPrice: 10, supplierPrice: 100 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 10, totalPrice: 10, supplierPrice: 100 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 5, totalPrice: 10, supplierPrice: 100 } }, expect: true },
     ].forEach((testData) => {
       it('should return visibility of resolution cell', () => {
         const result = component.isResolutionOptionsVisible(testData.cell);
