@@ -14,6 +14,7 @@ import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-style
 import {
   ActionType,
   Annotation,
+  AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
   CalibrationKnownLength,
@@ -206,6 +207,9 @@ describe('CanvasManager', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
+
+    annotationObjectLoader = MockService(AnnotationObjectLoader);
+    spyOnAllFunctions(annotationObjectLoader);
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
@@ -5281,6 +5285,45 @@ describe('CanvasManager', () => {
       ActiveTool.setToolCallback(activeTool);
 
       expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith(activeTool);
+    });
+  });
+
+  describe('restoreAnnotationGroup', () => {
+    it('should re-select the annotation group if if the annotation exists on canvas', () => {
+      (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue([{}]);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+
+      const annotationGroup: AnnotationGroup = <any>{
+        id: 'annotationGroupId',
+      };
+      canvasManager.restoreAnnotationGroup(annotationGroup);
+
+      expect(utilities.selectObjectsByGroup).toHaveBeenCalledOnceWith(annotationGroup.id);
+      expect(annotationObjectLoader.load).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
+    });
+
+    it('should get and select the annotation group if if the annotation does NOT exists on canvas', () => {
+      (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue([]);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+
+      const annotationGroup = {
+        id: null,
+      } as AnnotationGroup;
+      canvasManager.restoreAnnotationGroup(annotationGroup);
+
+      expect(utilities.selectObjectsByGroup).toHaveBeenCalledTimes(2);
+      expect(utilities.selectObjectsByGroup).toHaveBeenCalledWith(annotationGroup.id);
+
+      expect(annotationObjectLoader.load).toHaveBeenCalledOnceWith([annotationGroup], {
+        canvas: ActiveCanvas.canvas,
+        clearCanvas: false,
+      });
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalledTimes(1);
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalledTimes(1);
     });
   });
 });
