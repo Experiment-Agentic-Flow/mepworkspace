@@ -275,6 +275,20 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   createEstimate() {
     this.isNewEstimate = true;
     this.estimateViewModel = new HcuiEstimateViewModel(this.user);
+    if (this.autoCreateEstimateQueryParams) {
+      if (this.autoCreateEstimateQueryParams.estimateName) {
+        this.estimateViewModel.name = this.autoCreateEstimateQueryParams.estimateName;
+      }
+
+      if (this.autoCreateEstimateQueryParams.estimateNumber) {
+        this.estimateViewModel.estimateid = this.autoCreateEstimateQueryParams.estimateNumber;
+      }
+      
+      if (this.autoCreateEstimateQueryParams.estimateId) {
+        this.estimateViewModel.id = this.autoCreateEstimateQueryParams.estimateId;
+      }
+    }
+
     this.isCreateEstimatePopUpVisible = true;
   }
 
@@ -323,6 +337,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onClosePopup() {
+    if (this.autoCreateEstimateMode) {
+      window.history.replaceState(undefined, undefined, this.autoCreateBasePath);
+      this.autoCreateEstimateMode = false;
+    }
+
     this.isCreateEstimatePopUpVisible = false;
   }
 
