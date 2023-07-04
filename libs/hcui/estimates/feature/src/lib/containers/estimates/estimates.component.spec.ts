@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -13,6 +13,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 
 class MockRouter {
   public navigate() {}
@@ -42,7 +43,8 @@ describe('EstimatesComponent', () => {
         paramMap: of({
           get() {},
         }),
-        queryParams: of({})
+        queryParams: of({}),
+        url: of([])        
       };
 
       const stateServiceStub = <any>{
@@ -128,6 +130,7 @@ describe('EstimatesComponent', () => {
       },
     });
     activatedRouteSub.queryParams = <any>of({ id: testId });
+    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
 
     const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of(estimates));
@@ -145,13 +148,13 @@ describe('EstimatesComponent', () => {
 
   it('should load from queryParams with existing estimate', () => {
     const testId = '1234';
-    const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
     let estimates = [{ id: testId}  as Estimate];
  
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.featureFlagData$ = of({
       TruEst_OpenFromProjectSight: true
-    });
+    } as FeatureToggleData);
 
     activatedRouteSub.paramMap = of({
       get(param) {
@@ -160,7 +163,8 @@ describe('EstimatesComponent', () => {
     });
     
     activatedRouteSub.queryParams = of({ id: testId });
-
+    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+    
     const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of(estimates));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
@@ -182,6 +186,7 @@ describe('EstimatesComponent', () => {
       },
     });
     activatedRouteSub.queryParams = of({});
+    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
 
     stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
 
@@ -202,6 +207,7 @@ describe('EstimatesComponent', () => {
       },
     });
     activatedRouteSub.queryParams = of({});
+    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
 
     stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
     stateServiceStub.selectedProjectId$ = of('test');
