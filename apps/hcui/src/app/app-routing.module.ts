@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { Component, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {
   EquipmentResolverService,
@@ -9,7 +9,6 @@ import {
   estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
-  DummyEstimatesComponent,
   EstimateV1Guard,
   EstimatesComponent,
   EstimatesGuard,
@@ -73,6 +72,14 @@ import { DistributorsGuard } from './services/guards/distributors.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+
+@Component({
+  selector: 'mep-dummy-component',
+  template: `<div>dummy component</div>`,
+})
+export class DummyComponent {
+
+}
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -335,7 +342,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'takeoff',
-    component: DummyEstimatesComponent,
+    component: DummyComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
     data: {
       breadcrumb: { skip: true },
@@ -350,7 +357,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'ticksheet',
-    component: DummyEstimatesComponent,
+    component: DummyComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
     data: {
       breadcrumb: { skip: true },
