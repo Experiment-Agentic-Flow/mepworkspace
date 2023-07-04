@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   ActionType,
-  Annotation,
   AnnotationGroup,
   AnnotationPropertiesToUpdate,
   CalibrationKnownLength,
@@ -182,8 +181,6 @@ export class CanvasManager {
       this.bindObjectDecorations();
     }
     this.selectObjects(objectsGroup, undefined);
-
-    ActiveCanvas.canvas.requestRenderAll();
   }
 
   bindConnectedObjects(objs: any[] = null) {
