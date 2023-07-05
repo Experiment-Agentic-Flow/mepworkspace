@@ -32,7 +32,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
 
   gridOptions: MEPGridOptions;
   unsubscribe$ = new Subject();
-  laborArrayStore: ArrayStore;
+  private laborArrayStore: ArrayStore;
   private cellEditDataField = '';
 
   constructor(
@@ -40,7 +40,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     private columnDefinitions: TakeoffLaborGridColumnDefinition,
     private translocoService: TranslocoService
   ) {}
-  
+
   validate(control: AbstractControl<any, any>): ValidationErrors {
     return null;
   }
@@ -90,7 +90,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
   }
 
-  private onEditingStart = (e) => {
+  onEditingStart = (e) => {
     this.cellEditDataField = e.column.dataField;
   };
 
@@ -99,14 +99,14 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     switch (this.cellEditDataField) {
       case this.columnDefinitions.labor.dataField:
         if (newData.labor === null) {
-          this.takeoffLaborFacade.laborCleared(newData.labor);
+          this.takeoffLaborFacade.laborCleared();
         } else {
           this.takeoffLaborFacade.updateLabor(newData.labor);
         }
         break;
       case this.columnDefinitions.laborQuantity.dataField:
         if (newData.laborQuantity === null) {
-          this.takeoffLaborFacade.laborUnitCleared(newData.laborQuantity);
+          this.takeoffLaborFacade.laborUnitCleared();
         } else {
           this.takeoffLaborFacade.updateLaborUnit(newData.laborQuantity);
         }

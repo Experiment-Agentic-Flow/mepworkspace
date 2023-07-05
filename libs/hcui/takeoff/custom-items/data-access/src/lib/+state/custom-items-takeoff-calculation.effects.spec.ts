@@ -190,7 +190,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
 
   describe('recalculateLabor$', () => {
     describe('On takeoffCountChanged action', () => {
-      it('should take the updated quantity, calculate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+      it('should calculate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
@@ -198,6 +198,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             labor: 10.32,
             laborQuantity: 5,
           },
+          count: 35
         });
         actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
@@ -216,6 +217,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             labor: 10.32,
             laborQuantity: 5,
           },
+          count: 35
         });
         actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
@@ -227,7 +229,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
     });
 
     describe('On takeoffLengthChanged action', () => {
-      it('should take the updated quantity, calculate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+      it('should calculate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
@@ -235,6 +237,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             labor: 10.32,
             laborQuantity: 5,
           },
+          length: 35
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
@@ -253,6 +256,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             labor: 10.32,
             laborQuantity: 5,
           },
+          length: 35
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
@@ -260,6 +264,86 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
 
         expect(emits.length).toEqual(0);
+      });
+    });
+
+    describe('On takeoffLaborChanged action', () => {
+      it('should calculate the total labor for count based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
+          labor: {
+            labor: 10.32,
+            laborQuantity: 5,
+          },
+          count: 35
+        });
+        actions$.next(broadcastEvents.takeoffLaborChanged({ updatedValue: 10.32 }));
+        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+      });
+
+      it('should calculate the total labor for length based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
+          labor: {
+            labor: 10.32,
+            laborQuantity: 5,
+          },
+          length: 35
+        });
+        actions$.next(broadcastEvents.takeoffLaborChanged({ updatedValue: 10.32 }));
+        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+      });
+    });
+
+    describe('On takeoffLaborUnitChanged action', () => {
+      it('should calculate the total labor for count based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
+          labor: {
+            labor: 10.32,
+            laborQuantity: 5,
+          },
+          count: 35
+        });
+        actions$.next(broadcastEvents.takeoffLaborUnitChanged({ updatedValue: 5 }));
+        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+      });
+
+      it('should calculate the total labor for length based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
+          labor: {
+            labor: 10.32,
+            laborQuantity: 5,
+          },
+          length: 35
+        });
+        actions$.next(broadcastEvents.takeoffLaborUnitChanged({ updatedValue: 5 }));
+        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
       });
     });
 
@@ -272,6 +356,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             labor: 10.325786,
             laborQuantity: 5,
           },
+          count: 35
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
@@ -290,6 +375,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             labor: 0,
             laborQuantity: 5,
           },
+          count: 35
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
@@ -308,6 +394,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             labor: 10.325786,
             laborQuantity: 0,
           },
+          count: 35
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
@@ -326,6 +413,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             labor: 10.325786,
             laborQuantity: 5,
           },
+          count: 0
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 0 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
