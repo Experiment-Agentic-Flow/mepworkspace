@@ -196,6 +196,20 @@ describe('ProjectsComponent', () => {
       component.projectsFacade = projectsFacade;
     });
 
+    it('should call editProject when edit button clicked', () => {
+      component.projectsGrid = projectsGridStub;
+
+      const editSpy = spyOn(projectsGridStub, 'editProject');
+
+      component.setProjectToolbarItems();
+      component.setToolbarOrder();
+
+      const item = component.toolbarItems.find((x) => x.template === 'editAction');
+      item.itemClicked(null);
+
+      expect(editSpy).toHaveBeenCalled();
+    });
+
     it('should call selectProject when select project button is clicked', () => {
       fixture.detectChanges();
 
@@ -269,6 +283,21 @@ describe('ProjectsComponent', () => {
 
       expect(component.projectsGrid.isManageProjectPopUpVisible).toEqual(false);
       expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onEditClick', () => {
+    it('should dispatch an action from the facade to get the project', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => { });
+      const fixture = TestBed.createComponent(HvacProjectsComponent);
+      const component = fixture.componentInstance;
+
+      const clickEvent = { projectId: 'test' };
+      component.onEditClick(clickEvent);
+
+      expect(getProjectSpy).toHaveBeenCalledWith(clickEvent as any);
+      expect(getProjectSpy).toHaveBeenCalled();
     });
   });
 
