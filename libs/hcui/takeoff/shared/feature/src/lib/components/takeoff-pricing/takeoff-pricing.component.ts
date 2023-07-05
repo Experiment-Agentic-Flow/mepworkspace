@@ -20,7 +20,7 @@ import CustomStore from 'devextreme/data/custom_store';
 })
 export class TakeoffPricingComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
-  @Input() isEditable: boolean;
+  @Input() isEditable: boolean = false;
   @Input() currency: string;
   @Input() priceColumnCaption: string = null;
   @Input() showPriceQuantity: boolean = true;
@@ -69,18 +69,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy {
       editing: createEditingOptions({
         mode: 'cell',
       }),
-      onSaving: (e) => {
-        const changes = e.changes[0];
-        if (changes) {
-          if (changes.data.price !== undefined) {
-            this.priceChange.next(changes.data.price);
-            this.takeoffPricingFacade.updatePrice(changes.data.price);
-          } else if (changes.data.priceQuantity !== undefined) {
-            this.priceQuantityChange.next(changes.data.priceQuantity);
-            this.takeoffPricingFacade.updatePriceQuantity(changes.data.priceQuantity);
-          }
-        }
-      },
+      onSaving: this.onSaving.bind(this)
     });
 
     this.takeoffPricingFacade.takeoffPricing$.pipe(takeUntil(this.unsubscribe$)).subscribe((pricing) => {
@@ -90,6 +79,21 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy {
         },
       ];
     });
+  }
+
+  onSaving(e: { changes: any[] }) : void {
+    const changes = e.changes[0];
+    if (changes) {
+      const shouldUpdatePrice = changes.data.price !== undefined;
+      const shouldUpdatePriceQuantity = changes.data.priceQuantity !== undefined;
+      if (shouldUpdatePrice) {
+        this.takeoffPricingFacade.updatePrice(changes.data.price);
+        this.priceChange.next(changes.data.price);
+      } else if (shouldUpdatePriceQuantity) {
+        this.takeoffPricingFacade.updatePriceQuantity(changes.data.priceQuantity);
+        this.priceQuantityChange.next(changes.data.priceQuantity);
+      }
+    }
   }
 
   ngOnDestroy(): void {

@@ -6,4 +6,8 @@ import { createAction, props } from "@ngrx/store";
 
 export const takeoffPriceUpdated = createAction('[Shared Takeoff Pricing] Update Price', props<{price: number}>());
 
+export const takeoffPriceCleared = createAction('[Shared Takeoff Pricing] Clear Price');
+
 export const takeoffPriceQuantityUpdated = createAction('[Shared Takeoff Pricing] Update Price Quantity', props<{priceQuantity: number}>());
+
+export const takeoffPriceQuantityCleared = createAction('[Shared Takeoff Pricing] Clear Price Quantity');

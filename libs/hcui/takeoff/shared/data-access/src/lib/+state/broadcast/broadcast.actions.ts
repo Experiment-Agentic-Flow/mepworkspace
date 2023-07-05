@@ -6,13 +6,31 @@
  *
  * Actions that we want to expose to consumers in order to modify state should be declared explicility as part of the public_api
  **/
-import { createAction } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
 
-export const takeoffQuantityChanged = createAction('[Shared Takeoff Broadcast] Takeoff Quantity Changed');
+export const takeoffCountChanged = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Count Changed',
+  props<{ updatedValue: number }>()
+);
 
-export const takeoffPricingChanged = createAction('[Shared Takeoff Broadcast] Takeoff Pricing Changed');
+export const takeoffLengthChanged = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Length Changed',
+  props<{ updatedValue: number }>()
+);
+
+export const takeoffPriceChanged = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Price Changed',
+  props<{ updatedValue: number }>()
+);
+
+export const takeoffPriceQuantityChanged = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Price Quantity Changed',
+  props<{ updatedValue: number }>()
+);
 
 export const broadcastEvents = {
-  takeoffQuantityChanged,
-  takeoffPricingChanged,
+  takeoffCountChanged,
+  takeoffLengthChanged,
+  takeoffPriceChanged,
+  takeoffPriceQuantityChanged,
 };
