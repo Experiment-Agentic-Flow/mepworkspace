@@ -12,7 +12,6 @@ using hcui_e2e.TestData.CustomItems;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
