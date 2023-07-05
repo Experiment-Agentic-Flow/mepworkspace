@@ -582,7 +582,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.handleAutoCountSearchInProgressChange();
     this.handleAutoCountDrawingReviewInProgressChange();
-    
+
     combineLatest([this.isAutoCountSearchPatternVisible$, this.isAutoCountSearchResultVisible$])
       .pipe(takeUntil(this.unsubscribe), skip(1))
       .subscribe(([isAutoCountSearchPatternVisible, isAutoCountSearchResultVisible]) => {
@@ -864,7 +864,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isRenameDrawingActive = !command.state;
       this.showManualRenameDrawing = false;
       this.showAutoRenameDrawingPanel = false;
-      this.cancelAutoRenameSelectSnapshot();
+      this.cancelAutoRename();
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
@@ -1485,8 +1485,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private prepareAutoRenameCancelled(): void {
     this.autoRenameFacade.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.cancelAutoRenameSelectSnapshot();
-      this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      this.resetActiveTool();
+      this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
     });
   }
 
@@ -1498,12 +1498,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private prepareAutoRenameSnapshotSelectionCancelled(): void {
     this.autoRenameFacade.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.cancelAutoRenameSelectSnapshot();
+      this.resetActiveTool();
     });
   }
 
-  private cancelAutoRenameSelectSnapshot() {
+  private cancelAutoRename(): void {
     this.resetActiveTool();
+    this.autoRenameFacade.autoRenameCancelled();
   }
 
   private toggleAutoCountPanel() {

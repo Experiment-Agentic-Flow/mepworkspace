@@ -8,6 +8,8 @@ export const autoRenameStarted = createAction(
   props<{ activeDrawingImage: DrawingImage }>()
 );
 
+export const autoRenameCancelled = createAction('[AutoRename] Auto Rename Cancelled');
+
 export const autoRenameContainerDestroyed = createAction('[AutoRename] Auto Rename Container Destroyed');
 
 export const drawingNameSnapshotAreaSelected = createAction('[AutoRename] Drawing Name Snapshot Area Selected');
@@ -43,7 +45,9 @@ export const sheetNumberSnapshotCropSuccess = createAction(
 
 export const sheetNumberSnapshotCropFailure = createAction('[AutoRename] Sheet Number Snapshot Crop Failure');
 
-export const snapshotSelectionSnackbarCancelClicked = createAction('[AutoRename] Snapshot Selection Snackbar Cancel Clicked');
+export const snapshotSelectionSnackbarCancelClicked = createAction(
+  '[AutoRename] Snapshot Selection Snackbar Cancel Clicked'
+);
 
 export const snapshotSelectionPanelContinueClicked = createAction(
   '[AutoRename] Snapshot selection panel continue clicked'

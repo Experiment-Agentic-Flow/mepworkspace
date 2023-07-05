@@ -257,27 +257,29 @@ describe('AutoRename Reducer', () => {
   });
 
   describe('Metareducer clearFeatureState', () => {
-    [AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked].forEach(
-      (clearAction) => {
-        it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
-          const populatedState = {
-            activeSnapshotMode: SnapshotMode.DrawingName,
-            activeDrawingImage: {} as DrawingImage,
-            isDrawingsSelectionPopupOpen: true,
-            isSnapshotSelectionPanelOpen: true,
-            drawingNameSnapshotCoordinates: {} as PatternSearchArea,
-            drawingNameSnapshotImageUrl: 'url',
-            selectedDrawingImages: [{} as DrawingImage],
-            sheetNumberSnapshotCoordinates: {} as PatternSearchArea,
-            sheetNumberSnapshotImageUrl: 'url',
-          };
-          const reducer = clearFeatureState(autoRenameReducer);
-          const reducedState = reducer(populatedState, clearAction);
+    [
+      AutoRenameActions.autoRenameCancelled,
+      AutoRenameActions.autoRenameContainerDestroyed,
+      AutoRenameActions.snapshotSelectionPanelCancelClicked,
+    ].forEach((clearAction) => {
+      it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
+        const populatedState = {
+          activeSnapshotMode: SnapshotMode.DrawingName,
+          activeDrawingImage: {} as DrawingImage,
+          isDrawingsSelectionPopupOpen: true,
+          isSnapshotSelectionPanelOpen: true,
+          drawingNameSnapshotCoordinates: {} as PatternSearchArea,
+          drawingNameSnapshotImageUrl: 'url',
+          selectedDrawingImages: [{} as DrawingImage],
+          sheetNumberSnapshotCoordinates: {} as PatternSearchArea,
+          sheetNumberSnapshotImageUrl: 'url',
+        };
+        const reducer = clearFeatureState(autoRenameReducer);
+        const reducedState = reducer(populatedState, clearAction);
 
-          expect(reducedState).toEqual(state);
-        });
-      }
-    );
+        expect(reducedState).toEqual(state);
+      });
+    });
 
     it('should NOT clear the state when a regular action is received', () => {
       const populatedState = {

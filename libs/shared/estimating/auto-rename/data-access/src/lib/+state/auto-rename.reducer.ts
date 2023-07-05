@@ -103,8 +103,9 @@ export function autoRenameReducer(state: AutoRenameState | undefined, action: Ac
 }
 
 const clearStateActionTypes = [
-  AutoRenameActions.snapshotSelectionPanelCancelClicked.type,
   AutoRenameActions.autoRenameContainerDestroyed.type,
+  AutoRenameActions.autoRenameCancelled.type,
+  AutoRenameActions.snapshotSelectionPanelCancelClicked.type,
 ] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
   return (state: T, action: Action) => {

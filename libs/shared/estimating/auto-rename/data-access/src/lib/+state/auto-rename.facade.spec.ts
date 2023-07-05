@@ -98,6 +98,18 @@ describe('AutoRenameFacade', () => {
     });
   });
 
+  describe('autoRenameCancelled', () => {
+    it('should dispatch the auto rename cancelled action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AutoRenameFacade);
+      subject.autoRenameCancelled();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.autoRenameCancelled());
+    });
+  });
+
   describe('autoRenameStarted', () => {
     it('should dispatch the auto rename started action', () => {
       const storeMock = TestBed.inject(MockStore);
