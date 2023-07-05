@@ -38,6 +38,10 @@
           [title]="t('sheetNumberTitle')"
           [description]="t('sheetNumberDescription')"
           [tooltip]="t('sheetNumberTooltip')"
+          [snapshotImageURL]="sheetNumberSnapshotImageUrl$ | async"
+          [isSnapshotAreaSelected]="isSheetNumberSnapshotAreaSelected$ | async"
+          (snapshotAreaSelected)="onSelectSheetNumberSnapshotArea()"
+          (editSelectionClicked)="onSheetNumberSnapshotEditSelectionClicked()"
         >
         </mep-auto-rename-selection-preview>
       </ng-container>
