@@ -39,7 +39,7 @@ describe('QuantityTakeoffEffects', () => {
 
         const stateServiceStub: StateService = {
             selectedEstimateId$: of(''),
-            accessToken$: of('')
+            accessToken$: of(''),
         };
 
         TestBed.configureTestingModule({

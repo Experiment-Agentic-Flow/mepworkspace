@@ -2,20 +2,20 @@ using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
-using Shouldly;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace sxui_e2e.Steps
 {
   [Binding]
   public class LoginFeatureSteps
   {
+    private ProjectHelper _projectHelper;
     private WebDriverManager _webDriverManager;
-    private ProjectHelper _projectHelper;  
 
     public LoginFeatureSteps(WebDriverManager webDriverManager, ProjectHelper projectHelper)
     {
-      _webDriverManager = webDriverManager;     
+      _webDriverManager = webDriverManager;
       _projectHelper = projectHelper;
     }
 
@@ -24,7 +24,7 @@ namespace sxui_e2e.Steps
     {
       _webDriverManager.SwitchWebDriver(user);
     }
-        
+
     [Then(@"the user is presented with the projects list page")]
     public void ThenTheUserIsPresentedWithTheProjectsListPage()
     {
@@ -32,7 +32,7 @@ namespace sxui_e2e.Steps
       waitHelper.WaitUntilUrlContains("projects");
 
       string URL = _projectHelper.GetUrl();
-      URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects", URL);
     }
   }
 }

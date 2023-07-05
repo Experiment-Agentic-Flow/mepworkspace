@@ -35,11 +35,10 @@ export class CreateBomComponent implements OnInit {
   costCodeRequired = false;
 
   constructor(
-    private formBuilder: FormBuilder, 
-    private dialogRef: DialogRef, 
-    public signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
-    private mepAuthFacade: MepAuthenticateFacade
+    private mepAuthFacade: MepAuthenticateFacade,
+    private formBuilder: FormBuilder,
+    private dialogRef: DialogRef
     ) {
    }
 
@@ -101,5 +100,4 @@ export class CreateBomComponent implements OnInit {
   onCancelClick(): void {
     this.dialogRef.close(undefined);
   }
-
 }

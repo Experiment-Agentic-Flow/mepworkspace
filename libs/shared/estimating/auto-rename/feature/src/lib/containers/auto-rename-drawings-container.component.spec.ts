@@ -1,18 +1,22 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
-
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
+import { By } from '@angular/platform-browser';
+
 import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+
 import { AutoRenameDrawingsContainerComponent } from './auto-rename-drawings-containter.component';
 import { AutoRenameDrawingsSelectionComponent } from '../components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
-import { By } from '@angular/platform-browser';
 import { AutoRenameSnapshotSelectionPanelComponent } from '../components/auto-rename-snapshot-selection-panel/auto-rename-snapshot-selection-panel.component';
 
 describe('AutoRenameDrawingsContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     const autoRenameDrawingsContainerFacadeStub = MockService(AutoRenameDrawingsContainerFacade, {
+      activeSnapshotMode$: EMPTY,
       isDrawingsSelectionPopupOpen$: EMPTY,
     });
 
@@ -22,6 +26,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
         AutoRenameDrawingsContainerComponent,
         MockComponent(AutoRenameSnapshotSelectionPanelComponent),
         MockComponent(AutoRenameDrawingsSelectionComponent),
+        MockComponent(SnackbarComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -109,5 +114,91 @@ describe('AutoRenameDrawingsContainerComponent', () => {
 
       expect(drawingsSelectionPopupComponent).toBeNull();
     });
+  });
+
+  describe('Snapshot selection snackbar', () => {
+    it('should show drawing name snapshot selection snackbar', () => {
+      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
+      autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.DrawingName);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('sharedAutoRenameFeature.selectSnapshot.toast.drawingNameContent')
+        .and.returnValue('drawingNameContent')
+        .withArgs('sharedAutoRenameFeature.selectSnapshot.toast.cancelButton')
+        .and.returnValue('cancel');
+      const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+      fixture.detectChanges();
+
+      const snapshotSelectionSnackbar = fixture.debugElement
+        .query(By.directive(SnackbarComponent))
+        .injector.get(SnackbarComponent);
+
+      expect(snapshotSelectionSnackbar.config).toEqual({
+        id: 'AutoRenameSnapshotSelection',
+        content: 'drawingNameContent',
+        type: 'snack-info',
+        cancelBtnText: 'cancel',
+      });
+    });
+
+    it('should show sheet number snapshot selection snackbar', () => {
+      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
+      autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.SheetNumber);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('sharedAutoRenameFeature.selectSnapshot.toast.sheetNumberContent')
+        .and.returnValue('sheetNumberContent')
+        .withArgs('sharedAutoRenameFeature.selectSnapshot.toast.cancelButton')
+        .and.returnValue('cancel');
+      const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+      fixture.detectChanges();
+
+      const snapshotSelectionSnackbar = fixture.debugElement
+        .query(By.directive(SnackbarComponent))
+        .injector.get(SnackbarComponent);
+
+      expect(snapshotSelectionSnackbar.config).toEqual({
+        id: 'AutoRenameSnapshotSelection',
+        content: 'sheetNumberContent',
+        type: 'snack-info',
+        cancelBtnText: 'cancel',
+      });
+    });
+
+    it('should emit an event when snackbar cancel clicked', () => {
+      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
+      autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.SheetNumber);
+      spyOn(autoRenameDrawingsContainerFacade, 'snapshotSelectionSnackbarCancelClicked');
+      const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+      fixture.detectChanges();
+
+      const snapshotSelectionSnackbar = fixture.debugElement
+        .query(By.directive(SnackbarComponent))
+        .injector.get(SnackbarComponent);
+      snapshotSelectionSnackbar.snackbarCancel.emit();
+
+      expect(autoRenameDrawingsContainerFacade.snapshotSelectionSnackbarCancelClicked).toHaveBeenCalled();
+    });
+
+    it('should not show snackbar when not active snapshot selection', () => {
+      const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
+      autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(undefined);
+      const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+      fixture.detectChanges();
+
+      const snapshotSelectionSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
+      expect(snapshotSelectionSnackbar).toBeNull();
+    });
+  });
+
+  it('should emit event when component is destroyed', () => {
+    const autoRenameDrawingsContainerFacade = TestBed.inject(AutoRenameDrawingsContainerFacade);
+    spyOn(autoRenameDrawingsContainerFacade, 'destroyed');
+    const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+    fixture.detectChanges();
+
+    fixture.destroy();
+
+    expect(autoRenameDrawingsContainerFacade.destroyed).toHaveBeenCalled();
   });
 });
