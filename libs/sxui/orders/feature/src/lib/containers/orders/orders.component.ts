@@ -22,10 +22,10 @@ import {
   OrderEmailRequestModel,
   OrderLineResponse,
   OrderResponse,
-  OrderStatusEnum
+  OrderStatusEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { OrderTemplateService } from '../../services/order-template.service';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
@@ -123,7 +123,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
 
     this.ordersFacade.activeOrderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeOrderLines) => {
-      if(activeOrderLines) {
+      if (activeOrderLines) {
         this.numberOfItems = activeOrderLines.length.toString();
       }
     });
@@ -142,7 +142,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
-      map((lines) => lines.some((line) => line.quantity === 0))
+      map((lines) => lines.some((line) => line.requestPricing.quantity === 0))
     );
 
     this.setupSaveOrderStream(hasZeroQuantityLines$);
@@ -241,14 +241,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private setupBreadCrumbs() {
-    this.ordersFacade.ordersBreadcrumbs$.pipe(map((breadCrumbs) => [
-      ...breadCrumbs,
-      {
-        id: 'ordering',
-        name: this.translocoService.translateObject('orders.ordering'),
-        path: null
-      },
-    ])).subscribe((breadCrumbs) => (this.breadCrumbs = breadCrumbs));
+    this.ordersFacade.ordersBreadcrumbs$
+      .pipe(
+        map((breadCrumbs) => [
+          ...breadCrumbs,
+          {
+            id: 'ordering',
+            name: this.translocoService.translateObject('orders.ordering'),
+            path: null,
+          },
+        ])
+      )
+      .subscribe((breadCrumbs) => (this.breadCrumbs = breadCrumbs));
   }
 
   private setupToolbar() {
@@ -288,7 +292,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           filter((order) => !!order),
           map(
             (order) =>
-              !(order.status.value === OrderStatusEnum.Resubmitted || order.status.value === OrderStatusEnum.ChangesPending)
+              !(
+                order.status.value === OrderStatusEnum.Resubmitted ||
+                order.status.value === OrderStatusEnum.ChangesPending
+              )
           )
         ),
       },
@@ -300,8 +307,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           filter((order) => !!order),
           map(
             (order) =>
-              (order.isDigital && (order.status.value === OrderStatusEnum.Resubmitted ||
-              order.status.value === OrderStatusEnum.ChangesPending ||  order.status.value === OrderStatusEnum.Submitted))
+              order.isDigital &&
+              (order.status.value === OrderStatusEnum.Resubmitted ||
+                order.status.value === OrderStatusEnum.ChangesPending ||
+                order.status.value === OrderStatusEnum.Submitted)
           )
         ),
         itemClicked: () => {
@@ -310,7 +319,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           }
           this.orderDetailsComponent.saveOrder();
 
-          if(this.orderDetailsComponent.isBillingValid && this.orderDetailsComponent.isDeliveryValid) {
+          if (this.orderDetailsComponent.isBillingValid && this.orderDetailsComponent.isDeliveryValid) {
             this.saveOrder$.next();
           }
         },
@@ -324,8 +333,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           filter((order) => !!order),
           map(
             (order) =>
-              (order.isDigital && (order.status.value === OrderStatusEnum.Resubmitted ||
-              order.status.value === OrderStatusEnum.ChangesPending ||  order.status.value === OrderStatusEnum.Submitted))
+              order.isDigital &&
+              (order.status.value === OrderStatusEnum.Resubmitted ||
+                order.status.value === OrderStatusEnum.ChangesPending ||
+                order.status.value === OrderStatusEnum.Submitted)
           )
         ),
         disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
@@ -352,7 +363,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         },
       },
     ] as MEPToolbarItem[];
-
   }
 
   private showZeroQuantityItemsErrorDialog() {
@@ -421,12 +431,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
-  public deleteFromOrderDetailsPage(){
+  public deleteFromOrderDetailsPage() {
     this.confirmDeleteOrder();
   }
 
-  public sendOrderFromDetailsPage(){
-    if (this.hasUnsavedChanges$.getValue()){
+  public sendOrderFromDetailsPage() {
+    if (this.hasUnsavedChanges$.getValue()) {
       this.confirmSendOrder();
     } else {
       this.sendOrder();
@@ -603,7 +613,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.quantity) &&
+      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.requestPricing.quantity) &&
       orderLine.supplierQuantity > 0
     );
   }

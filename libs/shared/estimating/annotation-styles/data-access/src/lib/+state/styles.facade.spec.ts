@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { stylesQuery } from './styles.selectors';
 import * as StylesActions from './styles.actions';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('StylesFacade', () => {
   beforeEach(() => {
@@ -86,12 +87,12 @@ describe('StylesFacade', () => {
 
   it('loadJobStyles() should dispatch an action to load the job styles ', () => {
     const JOB_ID = 'job-id';
-    const action = StylesActions.loadJobStyles({ jobId: JOB_ID });
+    const action = StylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
 
     const subject = TestBed.inject(StylesFacade);
-    subject.loadJobStyles(JOB_ID);
+    subject.loadJobStyles(JOB_ID, DiscriminatorIndustry.Electrical);
 
     expect(mockStore.dispatch).toHaveBeenCalledOnceWith(action);
   });

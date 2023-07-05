@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { Shape } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
@@ -11,7 +11,16 @@ export class PressureClassesComponent {
     Shape.Rectangular,
     Shape.Round
   ];
+  isSelectShapeDisabled = false;
   selectedShape: Shape = Shape.Rectangular;
 
   constructor() { }
+
+  onPanelOpened(): void {
+    this.isSelectShapeDisabled = true;
+  }
+
+  onPanelClosed(): void {
+    this.isSelectShapeDisabled = false;
+  }
 }

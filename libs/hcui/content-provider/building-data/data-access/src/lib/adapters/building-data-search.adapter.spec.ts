@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { BuildingDataSearchService } from '@hcworkspace/hcui/content-provider/building-data/data-access';
-import { SearchParams } from '@hcworkspace/shared/content-search/data-access';
+import { SearchParams } from '@hcworkspace/shared/content/unified-search/data-access';
 import { of } from 'rxjs';
 import { BuildingDataSearchAdapter } from './building-data-search.adapter';
 

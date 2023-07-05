@@ -12,6 +12,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
+  profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   consumerKey: 'f6995a2e-1804-4498-a435-67e368fd132b',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
@@ -21,6 +22,7 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  jobContentUrl: 'https://cloud.api.trimblecloud.com/estimation-mep/supplychain/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
@@ -46,6 +48,8 @@ export const environment: IEnvironment = {
   requestSupplierToName: 'Tod Moore',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    isPojectAddressVisible: true,
+    showDistributorStock: true
   }
 };

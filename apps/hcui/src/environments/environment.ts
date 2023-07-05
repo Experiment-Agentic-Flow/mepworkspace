@@ -68,13 +68,15 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
+    isPojectAddressVisible: false,
+    showDistributorStock: false
   },
   logRocketKey: 'nrtgow/estimationmeplocal',
   termsCommonTag: 'MEP-COMMON',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
     regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
       { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     ],
   },
@@ -172,6 +174,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
     //return 'http://localhost:50013/estimatedata/estimate';
   },
+  get estimateDataURIV2() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
+    //return 'http://localhost:50013/estimatedata/v2/estimate/';
+  },
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
@@ -195,6 +201,9 @@ export const environment: IEnvironment = {
   get extendedProjectsURI() {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
+  },
+  get profilesURI() {
+    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles';
   },
   get favoriteURI() {
     return 'https://dev-services.trimbleplatform.ninja/inventories/favorite';

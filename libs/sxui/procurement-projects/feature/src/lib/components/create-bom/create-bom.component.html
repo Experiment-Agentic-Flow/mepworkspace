@@ -31,7 +31,7 @@
           [inputAttr]="{id: 'inputAssignToProject'}"
           [elementAttr]="{id: 'dropDownAssignToProject'}"
           placeholder="{{ t('procurementProjects.createBomDialog.typeToFilterPlaceholder')}}"
-          [items]="mockDropdownList"
+          [items]="projectDisplayList"
           formControlName="assignToProject"
           [(ngModel)]="assignToProject"
           [searchEnabled]="true"
@@ -56,7 +56,7 @@
         <dx-select-box
           [inputAttr]="{id: 'inputBomFormat'}"
           [elementAttr]="{id: 'dropDownBomFormat'}"
-          [items]="mockDropdownList"
+          [items]="bomDisplayList"
           formControlName="bomFormat"
           [(ngModel)]="bomFormat"
           placeholder=""
@@ -70,15 +70,16 @@
       <div class="fx-flex-50">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!createBomForm.get('costCode').value"
+          [class.theme-input-required-asterisk]="!createBomForm.get('costCode').value && costCodeRequired"
         >
         {{ t('procurementProjects.createBomDialog.costCode')}}
         </label>
         <dx-select-box
           [inputAttr]="{id: 'inputCostCode'}"
           [elementAttr]="{id: 'dropDownCostCode'}"
-          [items]="mockDropdownList"
+          [items]="costCodes"
           formControlName="costCode"
+          [disabled]="!costCodeRequired"
           [(ngModel)]="costCode"
           placeholder=""
         >
@@ -121,9 +122,10 @@
         </ng-template>
         <dx-file-uploader
         #fileUploader
+        id="bomFile"
         dialogTrigger="#dropzone"
         dropZone="#dropzone"
-        uploadMode="instantly"
+        uploadMode="useForm"
         [multiple]="false"
         [allowedFileExtnsions]="['.xlsx','.xls','.txt','.tsv','.csv']"
         (onValueChanged)="uploadFile($event)"
@@ -149,6 +151,7 @@
           id="createButton"
           class="theme-button-primary"
           [disabled]="createBomForm.invalid"
+          (click)="submit()"
         >
         {{ t("procurementProjects.createBomDialog.createBom")}}
         </button>

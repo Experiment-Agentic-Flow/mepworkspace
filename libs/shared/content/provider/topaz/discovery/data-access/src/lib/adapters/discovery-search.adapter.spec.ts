@@ -7,7 +7,7 @@ import {
   PagedSearchParams,
   ResultFilterCategory,
   SearchFilterCategory,
-} from '@hcworkspace/shared/content-search/data-access';
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import {
   DiscoveryItem,
@@ -18,7 +18,7 @@ import {
   ProductClassification,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DiscoverySearchService } from '../services/discovery-search.service';
 import { DiscoverySearchAdapter } from './discovery-search.adapter';
 
@@ -807,7 +807,11 @@ describe('DiscoverySearchAdapter', () => {
           subject.loadFilterSubCategories(testCase.classification, ['value'], []).subscribe();
 
           // Assert
-          expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassfication, jasmine.anything(), jasmine.anything());
+          expect(classificationSpy).toHaveBeenCalledWith(
+            testCase.expectedClassfication,
+            jasmine.anything(),
+            jasmine.anything()
+          );
         });
       });
 

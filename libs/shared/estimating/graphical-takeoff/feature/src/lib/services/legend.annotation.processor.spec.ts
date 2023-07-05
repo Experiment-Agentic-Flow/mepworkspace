@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import AnnotationsHelper from '../../../../../../canvas-framework/util/test/annotations/annotations-helper.spec';
+import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import AnnotationsHelper from 'libs/shared/estimating/graphical-takeoff/data-access/test/annotations/annotations-helper.spec';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 
 describe('LegendAnnotationProcessor', () => {
@@ -26,7 +26,7 @@ describe('LegendAnnotationProcessor', () => {
         { groupId: 'group1', groupType: 'connectedLine', takeoffId: 'test', counted: false },
         { groupId: 'group1', groupType: 'connectedLine', takeoffId: 'test', counted: true, hidden: true },
         { groupId: 'group1', groupType: 'connectedLine', takeoffId: 'test', counted: true, hidden: false },
-      ] as Annotation[];
+      ] as UngroupedAnnotation[];
       const groups = [[annotations[3], annotations[5]]];
 
       const groupedAnnotations = legendAnnotationProcessor.groupAnnotations(annotations);

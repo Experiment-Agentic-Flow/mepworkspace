@@ -22,30 +22,30 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ErpSync } from '@hcworkspace/sxui/orders/model';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
   let component: BomItemGridComponent;
   let fixture: ComponentFixture<BomItemGridComponent>;
   let dialogServiceStub: MepDialogService;
-
-  const orderMock = {
-    id: 'bom-line-id-1',
-    catalogNumber: 'catalog-number-1',
-    componentId: 'component-id-1',
-    description: 'description-1',
-    manufacturerName: 'manufacturer-name-1',
-    requiredQuantity: 10,
-    size: 'size-1',
-    supplierId: 'supplier-id-1',
-    supplierName: 'supplier-name-1',
-    sourcePrice: 100,
-    unitPrice: 10,
-    priceQuantity: 1,
-  };
+  let orderMock: any;
 
   beforeEach(waitForAsync(() => {
+    orderMock = {
+      id: 'bom-line-id-1',
+      catalogNumber: 'catalog-number-1',
+      componentId: 'component-id-1',
+      description: 'description-1',
+      manufacturerName: 'manufacturer-name-1',
+      requiredQuantity: 10,
+      size: 'size-1',
+      supplierId: 'supplier-id-1',
+      supplierName: 'supplier-name-1',
+      sourcePrice: 100,
+      unitPrice: 10,
+      priceQuantity: 1,
+    };
+
     actions$ = new Subject();
     const mockGridOptions = () => {
       return {
@@ -1088,17 +1088,19 @@ describe('BomGridComponent', () => {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catalog-number-1',
             componentId: 'component-id-1',
-            currency: 'USD',
             componentName: 'component-name-1',
             manufacturerName: 'manufacturer-name-1',
-            quantity: 5,
             size: 'size-1',
             supplierId: '1',
             supplierName: 'supplier-name-1',
-            unitPrice: 10,
-            uomQuantity: 1,
             isDigital: true,
-            costCode: 'cost-code-1'
+            costCode: 'cost-code-1',
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 5
+            }
           }
         ],
       });
@@ -1169,33 +1171,37 @@ describe('BomGridComponent', () => {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catalog-number-1',
             componentId: 'component-id-1',
-            currency: 'USD',
             componentName: 'component-name-1',
             manufacturerName: 'manufacturer-name-1',
-            quantity: 5,
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            unitPrice: 10,
-            uomQuantity: 1,
             isDigital: false,
-            costCode: 'cost-code-1'
+            costCode: 'cost-code-1',
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 5
+            }
           },
           {
             bomLineId: 'bom-line-id-2',
             catalogNumber: 'catalog-number-2',
             componentId: 'component-id-2',
-            currency: 'USD',
             componentName: 'component-name-2',
             manufacturerName: 'manufacturer-name-2',
-            quantity: 10,
             size: 'size-2',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            unitPrice: 10,
-            uomQuantity: 1,
             isDigital: false,
-            costCode: 'cost-code-2'
+            costCode: 'cost-code-2',
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 10
+            }
           },
         ],
       });

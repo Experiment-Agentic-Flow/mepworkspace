@@ -5,6 +5,17 @@
   margin-right: 0px !important;
 }
 
+.edit-component-container {
+  padding: 16px;
+  height: 100%;
+  background-color: $col-white;
+}
+
+.edit-component-border {
+  border: 1px solid #ddd;
+  height: 100%;
+}
+
 .edit-component {
   background-color: $col_neutral_gray_light;
   height: 100%;
@@ -82,7 +93,7 @@
     border: 1px solid #ddd !important;
     border-bottom: none !important
   }
-  
+
   // To Display filter and column chooser side by side
   .dx-toolbar .dx-toolbar-items-container {
     height: 0px;
@@ -99,6 +110,8 @@
   .content-search-view .main-panel .applied-result-filter-panel {
     position: fixed;
     margin-left: 90px;
+    padding: 10px 20px !important;
+    border-top: none !important;
   }
   .applied-result-filter .title {
     min-width: 75px;
@@ -113,6 +126,7 @@
 .dispaly-block{
   display: block !important;
   height: 100% !important;
+  background-color: $col-white;
 }
 
 .dispaly-none{

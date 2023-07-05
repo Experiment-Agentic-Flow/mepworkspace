@@ -84,7 +84,7 @@ export class OrderItemsGridColumnDefinitions {
   get quantity() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.quantity`),
-      dataField: 'quantity',
+      dataField: 'requestPricing.quantity',
       alignment: 'right',
       name: 'quantity',
       dataType: 'number',

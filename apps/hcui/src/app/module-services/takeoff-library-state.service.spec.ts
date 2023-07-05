@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 import { TakeoffLibraryStateService } from './takeoff-library-state.service';
 
 describe('TakeoffLibraryStateService', () => {
   beforeEach(() => {
-    const configFactory = MockService(LibraryTakeoffSearchConfigFactory, { getSearchConfigs: () => of() });
-    const estimatesFacade = MockService(EstimatesFacade,{
-      currency$: of(Currency.GBP)
+    const configFactory = MockService(LibraryTakeoffSearchConfigFactory, { getSearchConfigs: () => EMPTY });
+    const estimatesFacade = MockService(EstimatesFacade, {
+      currency$: of(Currency.GBP),
     });
 
     TestBed.configureTestingModule({
@@ -42,13 +42,13 @@ describe('TakeoffLibraryStateService', () => {
   describe('currency$', () => {
     it('should provide the estimates currency as a string', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.currency$ = of(Currency.CHF)     
+      estimatesFacade.currency$ = of(Currency.CHF);
       const subject = TestBed.inject(TakeoffLibraryStateService) as TakeoffLibraryStateService;
 
       let result;
       subject.currency$.subscribe((currency) => (result = currency));
 
-      expect(result).toEqual("CHF");
+      expect(result).toEqual('CHF');
     });
   });
 });

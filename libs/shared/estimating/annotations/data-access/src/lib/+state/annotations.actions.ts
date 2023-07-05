@@ -1,4 +1,4 @@
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -84,7 +84,10 @@ export const deleteAnnotationGroupByIdSuccess = createAction(
   (payload: string) => ({ payload })
 );
 
-export const deleteAnnotationGroupByIdError = createAction('[Annotations] Delete Annotation Group By id Error');
+export const deleteAnnotationGroupByIdError = createAction(
+  '[Annotations] Delete Annotation Group By id Error',
+  (groupId: string) => ({ groupId })
+);
 
 export const updateAnnotationGroup = createAction(
   '[Annotations] Update AnnotationGroup',
@@ -121,13 +124,6 @@ export const updateAnnotationScaleFailure = createAction(
 export const setSelectedAnnotations = createAction(
   '[Annotations] Set Selected Annotations',
   (annotationGroupId: string, annotationIds: string[]) => ({ annotationGroupId, annotationIds })
-);
-
-export const annotationCompanyStyleChanged = createAction(
-  '[Annotations] Company Style Changed',
-  (selectedStyleId: string) => ({
-    selectedStyleId,
-  })
 );
 
 export const annotationJobStyleChanged = createAction('[Annotations] Job Style Changed', (selectedStyleId: string) => ({
@@ -446,7 +442,6 @@ const allAnnotationActions = union({
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
   setSelectedAnnotations,
-  annotationCompanyStyleChanged,
   annotationJobStyleChanged,
   clearSelectedAnnotations,
   includeInCount,

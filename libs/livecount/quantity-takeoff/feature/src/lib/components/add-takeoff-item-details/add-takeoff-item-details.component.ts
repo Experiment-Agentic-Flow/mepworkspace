@@ -1,0 +1,107 @@
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Subject } from 'rxjs';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffItemDetailsFacade,
+  QuantityTakeoffItemQuantitiesFacade,
+  QuantityTakeoffService,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { takeUntil } from 'rxjs/operators';
+
+@Component({
+  selector: 'mep-add-takeoff-item-details',
+  templateUrl: './add-takeoff-item-details.component.html',
+  styleUrls: ['./add-takeoff-item-details.component.scss'],
+})
+export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
+  @ViewChild('itemDetails') itemDetails;
+
+  @Input() takeoffItemForm: FormGroup;
+  @Input() showBusy = false;
+  @Input() isOpen: boolean;
+  @Input() isFormSubmitted: boolean;
+
+  descriptionChanged = new EventEmitter<string>();
+  itemTypeChanged = new EventEmitter<QuantityTakeoffItemType>();
+
+  dataSource: DataSource;
+  selectedItemType: QuantityTakeoffItemType;
+  itemTypes: { id: string; name: QuantityTakeoffItemType }[];
+  isItemDescriptionUniqueError = false;
+  descriptionRequiredError = false;
+  itemTypeRequiredError = false;
+
+  readonly itemDetailsForm = this.formBuilder.group({
+    description: new FormControl<string>(null, [this.whitespaceValidator]),
+    itemType: new FormControl(null, [Validators.required]),
+  });
+
+  private withoutEmit = { emitEvent: false };
+  readonly formControlName = 'takeoffItemDetails';
+
+  private unsubscribe = new Subject();
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade
+  ) {
+    this.itemTypes = this.quantityTakeoffService.getItemTypes();
+  }
+
+  ngOnInit() {
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: this.itemTypes,
+      }),
+    });
+    this.takeoffItemForm.addControl(this.formControlName, this.itemDetailsForm, this.withoutEmit);
+    this.quantityTakeoffItemDetailsFacade.isItemDescriptionUniqueError$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isError) => {
+        this.isItemDescriptionUniqueError = isError;
+      });
+
+    // Clear previous item details
+    this.quantityTakeoffItemDetailsFacade.clearItemDetails();
+
+    this.quantityTakeoffItemQuantitiesFacade.quantitiesResolved$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      if (this.itemDetailsForm.controls.itemType.enabled) {
+        this.itemDetailsForm.controls.itemType.disable();
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+  }
+
+  public get description() {
+    return this.itemDetailsForm.get('description') || null;
+  }
+
+  public get itemType() {
+    return this.itemDetailsForm.get('itemType') || null;
+  }
+
+  onDescriptionChange(event) {
+    let description = event.target.value;
+    this.quantityTakeoffItemDetailsFacade.descriptionUpdated(description);
+    this.descriptionChanged.emit(description);
+  }
+
+  onItemTypeChange(itemType: QuantityTakeoffItemType) {
+    this.quantityTakeoffItemDetailsFacade.itemTypeUpdated(itemType);
+    this.itemTypeChanged.emit(itemType);
+  }
+
+  whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
+    return isWhitespace ? { whitespace: true } : null;
+  }
+}

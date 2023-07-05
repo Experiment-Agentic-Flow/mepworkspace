@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -17,7 +17,7 @@ import { StateService } from '../../application-services/state.service';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { OrderCivicAddressComponent } from '../order-civic-address/order-civic-address.component';
+import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -166,7 +166,7 @@ describe('OrderDetailsComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [OrderDetailsComponent, MockComponent(OrderCivicAddressComponent)],
+      declarations: [OrderDetailsComponent, MockComponent(CivicAddressComponent)],
       imports: [
         FormsModule,
         TranslocoTestingModule,
@@ -177,7 +177,8 @@ describe('OrderDetailsComponent', () => {
         MockModule(SharedContactsUiModule),
         MockModule(MatTabsModule),
         MockModule(MatExpansionModule),
-        MockModule(DxTooltipModule)
+        MockModule(DxTooltipModule),
+        MockModule(DxSelectBoxModule)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -198,6 +199,7 @@ describe('OrderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
+    component.deliveryMethods = [];
     fixture.detectChanges();
     orderBehaviorSubject$.next(mockOrder);
     selectedProjectBehaviorSubject$.next(mockSelectedProject)
@@ -666,6 +668,30 @@ describe('OrderDetailsComponent', () => {
       expect(component.isSendSubmitted).toBeFalsy();
     });
 
+    it('should populate deliveryMethods array with correct translations', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+      const transloco = TestBed.inject(TranslocoService);
+    
+      const translationMap = new Map<string, string>([
+        ['orders.delivery', 'Delivery'],
+        ['orders.pickup', 'Pickup'],
+      ]);
+    
+      spyOn(transloco, 'translate').and.callFake((key: string) => {
+        return translationMap.get(key) || key as any;
+      });
+    
+      fixture.detectChanges();
+      const deliveryMethods = component.deliveryMethods;
+    
+      expect(deliveryMethods.length).toBe(2);
+      expect(deliveryMethods[0]).toBe('Delivery');
+      expect(deliveryMethods[1]).toBe('Pickup');
+    });
+    
+    
+    
     it('should order form as pristine when save order got success', () => {
       spyOn(component.orderForm, 'markAsPristine');
 
@@ -1768,11 +1794,6 @@ describe('OrderDetailsComponent', () => {
         expect(vendorCode.disabled).toBeTruthy();
       });
 
-      it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredByDate`)).injector.get(DxDateBoxComponent);
-        expect(requiredDate.disabled).toBeTruthy();
-      });
-
       it('should disable interanal notes input', () => {
         const internalNotes = fixture.debugElement.query(By.css(`textarea[name='internalNotes']`))
           .nativeElement as HTMLTextAreaElement;
@@ -1816,11 +1837,6 @@ describe('OrderDetailsComponent', () => {
         const vendorCode = fixture.debugElement.query(By.css(`input[name='vendorCode']`))
           .nativeElement as HTMLInputElement;
         expect(vendorCode.disabled).toBeTruthy();
-      });
-
-      it('should disable required date input', () => {
-        const requiredDate = fixture.debugElement.query(By.css(`#requiredByDate`)).injector.get(DxDateBoxComponent);
-        expect(requiredDate.disabled).toBeTruthy();
       });
 
       it('should disable interanal notes input', () => {

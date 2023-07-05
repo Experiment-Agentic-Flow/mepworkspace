@@ -3,7 +3,7 @@
     id="upload-drawing"
     dialogTrigger="{{ '#' + uploadButtonId }}"
     multiple="true"
-    [allowedFileExtensions]="['.pdf', '.png', '.tif']"
+    [allowedFileExtensions]="['.pdf', '.png', '.tif', '.tiff', '.jpeg', '.jpg']"
     [uploadChunk]="uploadChunk"
     chunkSize="524288000"
     maxFileSize="524288000"
@@ -18,7 +18,7 @@
     [height]="'auto'"
     [dragEnabled]="false"
     [showCloseButton]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [showTitle]="true"
     title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
   >
@@ -68,3 +68,6 @@
     </div>
   </dx-popup>
 </div>
+<ng-template #connectFoldersDropdown>
+  <mep-connect-drawings-folders-dropdown id="connect-drawings-folders-dropdown"></mep-connect-drawings-folders-dropdown>
+</ng-template>

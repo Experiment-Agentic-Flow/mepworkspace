@@ -3,11 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffCustomItemsDataAccessModule } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import {
-  HcuiTakeoffSharedFeatureModule,
-  TakeoffLaborComponent,
-  TakeoffPricingComponent,
-} from '@hcworkspace/hcui/takeoff/shared/feature';
+import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -25,7 +21,7 @@ import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/tak
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
-    path: 'takeoff',
+    path: 'customtakeoff',
     component: CustomItemsTakeoffComponent,
   },
 ];

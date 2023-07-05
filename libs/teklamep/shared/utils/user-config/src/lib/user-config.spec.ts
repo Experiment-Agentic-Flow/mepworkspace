@@ -424,7 +424,7 @@ describe('UserConfig', () => {
   });
 
   it('set comunication config', () => {
-    window['inputDataBoundObject'] = {
+    window['dataBoundObject'] = {
       getHostProperty: (arg: string) => {
         return arg;
       },
@@ -440,6 +440,6 @@ describe('UserConfig', () => {
       featureFlags: DataTransformationType.JsonParse,
     });
     expect(UserConfig.getPortalConfig()).toEqual(expectedResult);
-    window['inputDataBoundObject'] = undefined;
+    window['dataBoundObject'] = undefined;
   });
 });

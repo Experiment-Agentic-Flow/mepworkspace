@@ -9,11 +9,22 @@ import { FinalPricingWorksheet } from './services/excel-worksheets/final-pricing
 import { DrawingScalesLoaded } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingsWorksheet } from './services/excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './services/excel-worksheets/bom/bom-worksheet';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
   imports: [CommonModule,
+    TranslocoModule,
     EffectsModule.forFeature([ExportEstimateEffects])],
   providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
     EstimateExportFacade,
     EstimateExportService,
     OldEstimateExportService,

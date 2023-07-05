@@ -4,7 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { AssemblyTakeoffDetailComponent } from './components/assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './components/assembly-takeoff-panel/assembly-takeoff-panel.component';
@@ -14,10 +14,14 @@ import { AssemblyItemsGridComponent } from './components/assembly-items-grid/ass
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
+import { AssemblyTakeoffItemSearchComponent } from './components/assembly-takeoff-item-search/assembly-takeoff-item-search.component';
 
 export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
-    path: 'takeoff',
+    path: 'assemblytakeoff',
     component: AssemblyTakeoffComponent,
   },
 ];
@@ -28,19 +32,23 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
-    SharedContentSearchFeatureModule,
+    SharedContentUnifiedSearchFeatureModule,
     HcuiTakeoffSharedFeatureModule,
     HcuiTakeoffAssembliesDataAccessModule,
     SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffAssemblyTakeoffFeatureRoutes),
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    HcuiTakeoffEstimateUiModule,
+    HcuiTakeoffCustomItemsFeatureModule,
   ],
   declarations: [
     AssemblyTakeoffComponent,
     AssemblyTakeoffPanelComponent,
     AssemblyTakeoffDetailComponent,
     AssemblyItemsGridComponent,
+    AssemblyTakeoffItemSearchComponent,
   ],
   providers: [
     {

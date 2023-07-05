@@ -1,0 +1,33 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Route } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { CableComponent } from './components/cable/cable.component';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
+import { CableTypeComponent } from './components/cable-type/cable-type.component';
+import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
+import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
+
+export const cableRoutes: Route[] = [
+  {
+    path: '',
+    component: CableComponent,
+  },
+];
+
+@NgModule({
+  imports: [
+    CommonModule,
+    RouterModule.forChild(cableRoutes),
+    FormsModule,
+    MatIconModule,
+    MatTooltipModule,
+    MatProgressSpinnerModule,
+  ],
+  declarations: [CableComponent, CableTypeComponent, CableEuroClassComponent, CableInstallationMethodComponent],
+  exports: [CableComponent],
+})
+export class ElectricaldomainCableFeatureModule {}

@@ -1,5 +1,5 @@
+import { LegacyAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 
 describe('AutomaticFittings Actions', () => {
@@ -30,7 +30,7 @@ describe('AutomaticFittings Actions', () => {
   it('should return getCurrentAnnotationSolution action', () => {
     expect(
       AutomaticFittingsActions.getCurrentAnnotationSolution({
-        annotationDetails: <any[]>{},
+        annotationDetails: [],
         estimateLineItem: <EstimateLineItem>{},
       }).type
     ).toBe('[AutomaticFittings] Get Current Annotation Solution');
@@ -39,7 +39,7 @@ describe('AutomaticFittings Actions', () => {
   it('should return getAnnotationDetails action', () => {
     expect(
       AutomaticFittingsActions.getAnnotationDetails({
-        connectorPoints: <Annotation[]>{},
+        connectorPoints: <LegacyAnnotation[]>{},
         estimateLineItem: <EstimateLineItem>{},
       }).type
     ).toBe('[AutomaticFittings] Get Annotation Details');
@@ -54,14 +54,14 @@ describe('AutomaticFittings Actions', () => {
   it('should return getNodeSolverSolution action', () => {
     expect(
       AutomaticFittingsActions.getNodeSolverSolution({
-        annotationDetails: <any[]>{},
+        annotationDetails: [],
         estimateLineItem: <EstimateLineItem>{},
       }).type
     ).toBe('[AutomaticFittings] Get Node Solver Solution');
   });
 
   it('should return setNodeSolverResults action', () => {
-    expect(AutomaticFittingsActions.setNodeSolverResults({ nodeSolverResults: <any[]>{} }).type).toBe(
+    expect(AutomaticFittingsActions.setNodeSolverResults({ nodeSolverResults: [] }).type).toBe(
       '[AutomaticFittings] Set NodeSolver Results'
     );
   });

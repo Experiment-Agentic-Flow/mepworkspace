@@ -8,6 +8,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import * as $ from 'jquery';
 import { loadBomLinesSuccess } from '../+state/projects.actions';
 import CustomStore from 'devextreme/data/custom_store';
+import { JobContentsConfig } from '../config/job-contents.config';
 
 describe('BomService', () => {
   const getStore = (options: any) => {
@@ -41,6 +42,7 @@ describe('BomService', () => {
       providers: [
         BomService,
         { provide: BomConfig, useValue: {} },
+        { provide: JobContentsConfig, useValue: {}},
         { provide: LogsFacade, useValue: logsFacadeStub },
         provideMockStore(),
       ],
@@ -202,5 +204,56 @@ describe('BomService', () => {
     createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
 
     expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error');
+  });
+
+  describe('file Upload', () => {
+    it('should call endpoint to get bom upload url', () => {
+      const config: JobContentsConfig = TestBed.inject(JobContentsConfig);
+      config.jobContentURI = 'https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1';
+
+      const bomService = TestBed.inject(BomService);
+
+      bomService.getBomFileUploadUri('Accubid').subscribe();
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1/UploadRequest?application-name=Accubid');
+      expect(req.request.method).toEqual('GET');
+    });
+
+    ['file.csv','file.xls','file.xlsx', 'file.txt', 'file.json'].forEach((testCase) => {
+      it('should call endpoint to upload bom', () => {
+
+        const bomService = TestBed.inject(BomService);
+  
+        bomService.uploadBomFile('url', { 
+          applicationName: '', 
+          userId: '', 
+          sourceId: '', 
+          customerId: '', 
+          fileName: '', 
+          batchStatus: '', 
+          uploadedUtc: '', 
+          contentType:'' }, new File([], testCase)).subscribe();
+  
+        const httpTestingController = TestBed.inject(HttpTestingController);
+        const req = httpTestingController.expectOne('url');
+        expect(req.request.method).toEqual('PUT');
+      });
+    });
+  });
+
+  describe('create bom definition', () => {
+    it('should call endpoint to create bom definition', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const bomService = TestBed.inject(BomService);
+
+      bomService.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''}).subscribe();
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/bomdefinitions');
+      expect(req.request.method).toEqual('POST');
+    });
   });
 });

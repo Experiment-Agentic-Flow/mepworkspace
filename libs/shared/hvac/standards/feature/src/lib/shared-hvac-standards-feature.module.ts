@@ -32,9 +32,18 @@ import { PressureClassesComponent } from './components/pressure-classes/pressure
 import { DimensionCellTemplateComponent } from './components/dimensions/templates/dimension-cell-template.component';
 import { CreatePopoverMenuComponent } from './components/standards/create-popover-menu/create-popover-menu.component';
 import { DimensionsComponent } from './components/dimensions/dimensions.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { DimensionPanelComponent } from './components/dimensions/dimension-panel/dimension-panel.component';
+import { HvacProjectsComponent } from './components/projects/hvac-projects.component';
+import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsEffects, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { AdditionalProjectFieldsComponent } from './components/projects/additional-project-fields/additional-project-fields.component';
+import { EffectsModule } from '@ngrx/effects';
 
 @NgModule({
   imports: [
+    BrowserAnimationsModule,
     CommonModule,
     AngularSplitModule,
     AngularSvgIconModule.forRoot(),
@@ -52,16 +61,21 @@ import { DimensionsComponent } from './components/dimensions/dimensions.componen
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
+    SharedPlatformProjectsModelModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule,
     SharedHvacSettingsFeatureModule,
     SharedHvacStandardsModelModule,
-    SharedUserInterfaceMepDialogModule
+    SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    EffectsModule.forFeature([ProjectsEffects]),
   ],
   declarations: [
     ShellComponent,
     MaterialsComponent,
+    HvacProjectsComponent,
     ManageDialogComponent,
     MaterialDetailsComponent,
     WeightCellTemplateComponent,
@@ -73,7 +87,9 @@ import { DimensionsComponent } from './components/dimensions/dimensions.componen
     GeneralPropertiesComponent,
     PressureClassesComponent,
     DimensionsComponent,
+    DimensionPanelComponent,
     CreatePopoverMenuComponent,
+    AdditionalProjectFieldsComponent,
   ],
   providers: [
     DatePipe,
