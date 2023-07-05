@@ -22,6 +22,7 @@ this.actions$.pipe(
       return this.cableService$.getCableOptions(action.projectId, action.cableId).pipe(
         map(
           (response: CableEntity) => {
+            console.log('cable response1 is:', response);
 
             // Test code - remove before PR: -->
             let response2 = structuredClone(response);
@@ -49,21 +50,25 @@ this.actions$.pipe(
                length: {
                 available: true, notAvailableReason: "",
                 minValue: 0, minValueInclusive: false,
-                maxValue: 99, maxValueInclusive: true,
+                maxValue: 10000, maxValueInclusive: true,
                 decimalPlaces: 3
                 },
+              // length: structuredClone(response.options?.length.length!),
                 overrideDesignAllowance: { 
                   available: true, notAvailableReason: "",
                   minValue: 0, minValueInclusive: true,
-                  maxValue: 88, maxValueInclusive: true,
+                  maxValue: 100, maxValueInclusive: true,
                   decimalPlaces: 3
                   },
+              // overrideDesignAllowance: response.options?.length.overrideDesignAllowance!,
                   shouldOverrideDesignAllowance: {
                     available: true, notAvailableReason: "zzz"
                   },
+              // shouldOverrideDesignAllowance: response.options?.length.shouldOverrideDesignAllowance!,
                   overrideDesignAllowanceType: allowanceTypes
               };
             //  ^--<-- Test code - remove before PR
+            console.log('cable response2 is:', response2);
             return CableActions.getCableOptionsSuccess({ cable: response2 });
           }
         ),

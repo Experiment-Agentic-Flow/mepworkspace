@@ -1,17 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { CableEntity, ViewCable, CableEuroClassificationOptions, CableLengthOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { CableLengthComponent } from '../cable-length/cable-length.component';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-cable',
   templateUrl: './cable.component.html',
   styleUrls: ['./cable.component.scss'],
 })
-export class CableComponent implements OnInit {
+export class CableComponent implements OnInit,  AfterViewInit {
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, private route: ActivatedRoute) {
     this.isLoaded$ = of(false);
     this.projectId = "";
@@ -29,6 +31,9 @@ export class CableComponent implements OnInit {
   cable: ViewCable;
   cableEuroClassificationOptions: CableEuroClassificationOptions | undefined;
   cableLengthOptions: CableLengthOptions | undefined;
+
+  @ViewChild(FormGroup) cableForm: FormGroup | undefined;
+  @ViewChild(CableLengthComponent) cableLengthComponent: CableLengthComponent | undefined;
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -65,9 +70,30 @@ export class CableComponent implements OnInit {
     });
   }
 
+  ngAfterViewInit(): void {
+    // console.log("ngAfterViewInit - cableForm - " + this.cableForm);
+    // this.cableForm?.addControl('cableLengthForm', this.cableLengthComponent?.cableLengthForm);
+    // console.log("ngAfterViewInit - cableLengthForm - " + this.cableLengthComponent);
+    // this.cableLengthComponent?.cableLengthForm.setParent(this.cableForm!);
+}
+
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
+
+    console.log("cableLengthForm.valid is: ", this.cableLengthComponent?.cableLengthForm.valid);
+
+    if (!this.cableLengthComponent?.cableLengthForm.valid) { return; }
+
+    cable.cableLength = {
+      length: this.cableLengthComponent?.length.value,
+      shouldOverrideDesignAllowance: this.cableLengthComponent?.shouldOverrideDesignAllowance.value,
+      overrideDesignAllowance: this.cableLengthComponent?.overrideDesignAllowance.value,
+      overrideDesignAllowanceType: this.cableLengthComponent?.overrideDesignAllowanceType.value,
+      distance: 0
+    }
+    console.log("cable.cableLength is: ", cable.cableLength);
+
     this.store.dispatch(applyCableChanges({projectId: projectId, cableId: cableId, cable: cable}));
-    console.log(cable);
+    console.log('cable:', cable);
   }
 
   isFormValid(): boolean {

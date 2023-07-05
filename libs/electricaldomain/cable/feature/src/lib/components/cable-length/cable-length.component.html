@@ -25,7 +25,6 @@
     <!-- Design Allowance -->
     <div class="design-allowance-label-area">Design Allowance</div>
     <div class="design-allowance-value-area">
-      <!-- <input [value]="cableLengthForm.controls['overrideDesignAllowance'].value" class="design-allowance-value" disabled /> -->
       <input [value]="getRoundedNumber(cableLengthForm.controls['overrideDesignAllowance'].value)" class="design-allowance-value" disabled />
       <div class="length-unit">m</div>
     </div>
@@ -45,7 +44,6 @@
         </span>
       </div>
       <ng-template #overrideValueReadOnlyTemplate>
-        <!-- <span class="override-value-readonly">0</span> -->
         <input value="0" class="override-value-writeable" disabled />
       </ng-template>
     </div>
@@ -60,7 +58,6 @@
         </select>
       </div>
       <ng-template #overrideValueTypeReadOnlyTemplate>
-        <!-- <span class="override-value-type-readonly">%</span> -->
         <select id="OverrideLengthType" disabled>
           <option value="0">m</option>
         </select>
