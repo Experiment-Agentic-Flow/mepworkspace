@@ -444,7 +444,7 @@ describe('Annotations Reducer', () => {
   describe('deleteAnnotationGroupByIdError', () => {
     it('should set isAnnotationGroupError to false and isAnnotationGroupDeleted to false', () => {
       const state = <any>{ ...initialState, isAnnotationGroupError: false, isAnnotationGroupDeleted: true };
-      const action = annotationsActions.deleteAnnotationGroupByIdError();
+      const action = annotationsActions.deleteAnnotationGroupByIdError('payload');
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.isAnnotationGroupError).toBe(true);
