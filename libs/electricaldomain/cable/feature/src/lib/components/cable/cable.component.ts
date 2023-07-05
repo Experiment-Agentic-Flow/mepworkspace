@@ -107,7 +107,8 @@ export class CableComponent implements OnInit,  AfterViewInit {
       length: this.cableLengthComponent?.length.value,
       shouldOverrideDesignAllowance: this.cableLengthComponent?.shouldOverrideDesignAllowance.value,
       overrideDesignAllowance: this.cableLengthComponent?.overrideDesignAllowance.value,
-      overrideDesignAllowanceType: this.cableLengthComponent?.overrideDesignAllowanceType.value,
+      // overrideDesignAllowanceType: this.cableLengthComponent?.overrideDesignAllowanceType.value,
+      overrideDesignAllowanceType: this.cableLengthComponent?.overrideDesignAllowanceTypeString,
       distance: 0
     }
     console.log("cable.cableLength is: ", cable.cableLength);
