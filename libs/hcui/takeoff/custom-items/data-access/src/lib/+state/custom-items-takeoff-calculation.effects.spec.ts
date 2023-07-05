@@ -347,6 +347,86 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
     });
 
+    describe('On takeoffLaborCleared action', () => {
+      it('should calculate the total labor for count based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
+          labor: {
+            labor: 10.32,
+            laborQuantity: 5,
+          },
+          count: 35
+        });
+        actions$.next(broadcastEvents.takeoffLaborCleared());
+        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+      });
+
+      it('should calculate the total labor for length based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
+          labor: {
+            labor: 10.32,
+            laborQuantity: 5,
+          },
+          length: 35
+        });
+        actions$.next(broadcastEvents.takeoffLaborCleared());
+        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+      });
+    });
+
+    describe('On takeoffLaborUnitCleared action', () => {
+      it('should calculate the total labor for count based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
+          labor: {
+            labor: 10.32,
+            laborQuantity: 5,
+          },
+          count: 35
+        });
+        actions$.next(broadcastEvents.takeoffLaborUnitCleared());
+        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+      });
+
+      it('should calculate the total labor for length based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
+          labor: {
+            labor: 10.32,
+            laborQuantity: 5,
+          },
+          length: 35
+        });
+        actions$.next(broadcastEvents.takeoffLaborUnitCleared());
+        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+      });
+    });
+
     describe('calculateTotalLabor', () => {
       it('should return the calculated labor to three decimal places if labor, quantity and laborQuantity are greater than 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
