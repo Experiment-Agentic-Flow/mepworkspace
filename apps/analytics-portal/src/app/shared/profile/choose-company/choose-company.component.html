@@ -30,7 +30,7 @@
       <div class="input-group" *ngIf="!isUserExternal">
         <div class="input-with-icon-left">
           <input
-            id="parentCustomerId"
+            id="parentCustomerModal"
             [(ngModel)]="selectedNameWithCount"
             [ngModelOptions]="{ standalone: true }"
             [typeahead]="parentCustomers"
@@ -49,6 +49,7 @@
         <div class="input-group-append" *ngIf="!isLoadingParent">
           <button
             class="btn btn-icon-only btn-tertiary"
+            id="clearButtonModal"
             (click)="clearParent()"
           >
             <em class="modus-icon material-icons">close</em>
