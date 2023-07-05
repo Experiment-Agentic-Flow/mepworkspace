@@ -70,7 +70,7 @@ Scenario: Item List persists after navigating away
 	Given the estimator for <regionIndustry> has logged in
   When the estimator creates an item list
   And navigates to another page and back to My Content > Item Library
-  Then the item list is displayed in the list
+  Then the item list is displayed
 
   Examples:
 		| regionIndustry |
