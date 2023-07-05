@@ -210,6 +210,8 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
+import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -286,6 +288,7 @@ const env = browserWindow['__environment'] || {};
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
+    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
     BrowserModule,

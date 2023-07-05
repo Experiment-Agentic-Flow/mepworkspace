@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConnectFileOrFolderItem, Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -65,6 +65,8 @@ describe('Drawings Selectors', () => {
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
         drawingOverlayList: [],
+        connectFolderDropdownSelectedValue: null,
+        connectSelectedDrawingFiles: null,
       } as DrawingsState,
     };
   });
@@ -484,6 +486,32 @@ describe('Drawings Selectors', () => {
       const result = drawingsQuery.getDrawingOverlayList(storeState);
 
       expect(result).toEqual([{ name: 'Test' } as DrawingOverlay]);
+    });
+  });
+
+  describe('getConnectFolderDropdownSelectedValue()', () => {
+    it('should return the connectFolderDropdownSelectedValue from state', () => {
+      storeState.drawings.connectFolderDropdownSelectedValue = <ConnectFileOrFolderItem>{
+        id: 'connect-file-folder-id',
+      };
+
+      const result = drawingsQuery.getConnectFolderDropdownSelectedValue(storeState);
+
+      expect(result).toEqual(<ConnectFileOrFolderItem>{ id: 'connect-file-folder-id' });
+    });
+  });
+
+  describe('getConnectSelectedDrawingFiles()', () => {
+    it('should return the connectSelectedDrawingFiles from state', () => {
+      storeState.drawings.connectSelectedDrawingFiles = <ConnectFileOrFolderItem[]>[
+        {
+          id: 'connect-file-folder-id',
+        },
+      ];
+
+      const result = drawingsQuery.getConnectSelectedDrawingFiles(storeState);
+
+      expect(result).toEqual(<ConnectFileOrFolderItem[]>[{ id: 'connect-file-folder-id' }]);
     });
   });
 });
