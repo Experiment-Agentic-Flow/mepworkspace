@@ -5,9 +5,7 @@
   padding: 2px 16px 42px 16px;
 }
 
-.fx-flex-47 {
-  @include fx-flex-width(47%);
-}
+
 
 .order-status-select {
   width: 150px;
@@ -16,6 +14,10 @@
 :host ::ng-deep #detailsContainer {
   .order-status-select.ng-select .ng-select-container .ng-value-container {
     justify-content: center;
+  }
+
+  .height{
+  max-height: 32px;
   }
 
   .order-status-select.ng-select .ng-select-container {
@@ -159,6 +161,10 @@
 
 .fx-flex-28{
   @include fx-flex-width(28%);
+}
+
+.fx-flex-47 {
+  @include fx-flex-width(47%);
 }
 
 .fx-flex-50 {
