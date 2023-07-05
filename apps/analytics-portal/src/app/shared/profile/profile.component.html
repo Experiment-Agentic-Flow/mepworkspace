@@ -48,7 +48,7 @@
         <input
           formControlName="jobTitle"
           class="form-control"
-          id="JobTitle"
+          id="jobTitleModal"
           placeholder="Job Title"
         />
       </div>
@@ -65,12 +65,13 @@
 </div>
 <div *ngIf="!isSelectingCustomer">
   <div class="modal-footer" *ngIf="!busyMessage">
-    <button type="button" class="btn btn-outline-dark" (click)="close()">
+    <button type="button" id="profileCloseModal" class="btn btn-outline-dark" (click)="close()">
       Cancel
     </button>
     <button
       type="button"
       class="btn btn-primary"
+      id="profileSaveChangesModal"
       (click)="profileSave()"
       [disabled]="(profileForm.invalid || !isDirty()) &&
       (profileForm.invalid && !customerChanged)"
