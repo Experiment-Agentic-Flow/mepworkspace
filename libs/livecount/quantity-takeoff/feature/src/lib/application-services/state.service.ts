@@ -6,6 +6,7 @@ export abstract class StateService {
     abstract currentAnnotationQuantities$;
     abstract selectedEstimateId$: Observable<string>;
     abstract activeDrawingId$: Observable<string>;
+    abstract userId$: Observable<string>;
     
     abstract createAnnotationGroup(payload: any);
     abstract resetCurrentTakeoff();
