@@ -16,9 +16,10 @@ import { fetch } from '@nrwl/angular';
 import { Observable, of, Subject, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { TranslocoService } from '@ngneat/transloco';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
+import { CanvasManager } from '../framework/canvas-manager';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
@@ -45,8 +46,8 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(StylesActions.loadJobStylesSuccess),
       filter((action) => action.payload.length == 0),
-      map(() => {
-        return SharedGraphicalTakeoffActions.migrateCompanyStyles();
+      map((action) => {
+        return SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: action.jobId, industry: action.industry });
       })
     )
   );
@@ -54,11 +55,10 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   copyCompanyStylesToJob$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedGraphicalTakeoffActions.migrateCompanyStyles),
-      withLatestFrom(this.estimatesFacade.selectedEstimate$),
-      map(([_, selectedEstimate]) => {
+      map((action) => {
         return StylesActions.copyCompanyStylesToJob({
-          jobId: selectedEstimate.id,
-          industry: <any>selectedEstimate.industry,
+          jobId: action.jobId,
+          industry: <any>action.industry,
         });
       })
     )
@@ -109,10 +109,36 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     )
   );
 
+  restoreAnnotationGroupInCanvas$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas),
+        withLatestFrom(this.annotationsFacade.annotationGroups$),
+        map(([action, annotationGroups]) => {
+          const group = annotationGroups.find((group) => group.id === action.groupId);
+
+          this.canvasManager.restoreAnnotationGroup(group);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  deleteAnnotationGroupByIdError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.deleteAnnotationGroupByIdError),
+        map((action) => {
+        return SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({
+          groupId: action.groupId
+        });
+      })
+  ));
+
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,
     private readonly annotationsFacade: AnnotationsFacade,
+    private readonly canvasManager: CanvasManager,
     private readonly drawingsFacade: DrawingsFacade,
     private readonly estimatesFacade: EstimatesFacade,
     private readonly toastService: MepToastService,

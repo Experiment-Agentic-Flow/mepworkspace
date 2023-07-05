@@ -22,7 +22,7 @@ import {
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ActivatedRoute, Navigation, NavigationExtras, Router } from '@angular/router';
@@ -35,8 +35,30 @@ describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
   let location: SpyLocation;
+  let mockOrderLineResponse: Paginated<OrderLineResponse>;
 
   beforeEach(waitForAsync(() => {
+     mockOrderLineResponse = {
+      items: [
+        {
+          id: 'id-1',
+          supplierQuantity: 5,
+          totalCost: 10,
+          supplierPrice: 10,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 10,
+            quantity: 10
+          },
+        }
+      ],
+      itemCount: 2,
+      totalItems: 2,
+      totalPages: 1,
+      pageNumber: 1
+    } as Paginated<OrderLineResponse>;
+
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedProject$: of(<any>{}),
       selectedBom$: of(<any>{}),
@@ -468,7 +490,7 @@ describe('OrdersComponent', () => {
 
       it('should show spinner when clicked and save is in-progress', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as OrderResponse);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
 
@@ -493,7 +515,7 @@ describe('OrdersComponent', () => {
     describe('Validation', () => {
       it('should ignore the save request if an order line is currently being edited ', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as any);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
@@ -511,7 +533,7 @@ describe('OrdersComponent', () => {
 
       it('should ignore the save request  when there is no order line currently being edited and the form is invalid with order status NOT Draft', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Submitted } } as any);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
@@ -529,7 +551,7 @@ describe('OrdersComponent', () => {
 
       it('should call the save request when there is no order line currently being edited and the form is invalid with order status Draft', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as any);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
 
@@ -551,7 +573,7 @@ describe('OrdersComponent', () => {
       it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Submitted } } as any);
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 0 } }]);
 
         const dialogService = TestBed.inject(MepDialogService);
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
@@ -582,7 +604,7 @@ describe('OrdersComponent', () => {
       it('should NOT display the dialog when there are zero quantity items AND status is Draft', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as any);
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 0 } }]);
 
         const dialogService = TestBed.inject(MepDialogService);
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
@@ -605,7 +627,7 @@ describe('OrdersComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
         ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
       });
 
       afterEach(() => {
@@ -686,7 +708,7 @@ describe('OrdersComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.isSaveOrderFailure$ = saveFailureSubject.asObservable();
         ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
       });
 
       afterEach(() => {
@@ -748,7 +770,7 @@ describe('OrdersComponent', () => {
         requiredByDate: new Date(2022, 1, 1),
         projectName: 'projectName',
         number: 'PO13',
-        status: { value: OrderStatusEnum.Draft }
+        status: { value: OrderStatusEnum.Draft },
       } as OrderResponse);
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com', name: 'name' });
@@ -805,7 +827,7 @@ describe('OrdersComponent', () => {
 
       it('should show spinner when clicked and send is in-progress', () => {
         const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-        const validOrderLines = <any>[{ quantity: 10 }];
+        const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
         ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
@@ -826,22 +848,20 @@ describe('OrdersComponent', () => {
         expect(busySpinner.mepSpinner).toBeTruthy();
       });
 
-      describe('Confirm Unsaved Changes', () =>{
+      describe('Confirm Unsaved Changes', () => {
         var orderLinesSubject;
         var dialogFacade;
         var validOrderLines;
 
         beforeEach(() => {
           orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-          validOrderLines = <any>[{ quantity: 10 }];
+          validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
           ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
           dialogFacade = TestBed.inject(MepDialogService);
-        })
+        });
         it('should not display unsaved changes modal if no unsaved changes', () => {
-
-
           var dialogSpy = spyOn(dialogFacade, 'customDialog');
 
           initComponent();
@@ -856,8 +876,7 @@ describe('OrdersComponent', () => {
         });
 
         it('should display unsaved changes modal if unsaved changes and send order on true', () => {
-
-          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(true)});
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
           initComponent();
 
@@ -872,8 +891,7 @@ describe('OrdersComponent', () => {
         });
 
         it('should display unsaved changes modal if unsaved changes and not send order on false', () => {
-
-          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(false)});
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
           initComponent();
 
@@ -896,7 +914,7 @@ describe('OrdersComponent', () => {
           };
 
           const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-          const validOrderLines = <any>[{ quantity: 10 }];
+          const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({ isDigital: false } as any);
           ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
@@ -927,7 +945,7 @@ describe('OrdersComponent', () => {
           };
 
           const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-          const validOrderLines = <any>[{ quantity: 10 }];
+          const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({ isDigital: false } as any);
           ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
@@ -952,37 +970,37 @@ describe('OrdersComponent', () => {
         });
 
         //describe('Refresh Status Button', () => {
-          //it('should not be visible when order is not digital and status is not submitted', () => {
-          //  const ordersFacade = TestBed.inject(OrdersFacade);
-          //  ordersFacade.order$ = of({
-          //    id: '1',
-          //    isDigital: false,
-          //    status: { value: OrderStatusEnum.Draft },
-          //  } as OrderResponse);
-          //  initComponent();
+        //it('should not be visible when order is not digital and status is not submitted', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({
+        //    id: '1',
+        //    isDigital: false,
+        //    status: { value: OrderStatusEnum.Draft },
+        //  } as OrderResponse);
+        //  initComponent();
 
-          //  let emit: boolean;
-          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-          //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        //  let emit: boolean;
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-          //  expect(emit).toBeTruthy();
-          //});
+        //  expect(emit).toBeTruthy();
+        //});
 
-          //it('should be visible when order is digital and status is submitted', () => {
-          //  const ordersFacade = TestBed.inject(OrdersFacade);
-          //  ordersFacade.order$ = of({
-          //    id: '1',
-          //    isDigital: true,
-          //    status: { value: OrderStatusEnum.Submitted },
-          //  } as OrderResponse);
-          //  initComponent();
+        //it('should be visible when order is digital and status is submitted', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({
+        //    id: '1',
+        //    isDigital: true,
+        //    status: { value: OrderStatusEnum.Submitted },
+        //  } as OrderResponse);
+        //  initComponent();
 
-          //  let emit: boolean;
-          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-          //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        //  let emit: boolean;
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-          //  expect(emit).toBeFalsy();
-          //});
+        //  expect(emit).toBeFalsy();
+        //});
         //});
 
         describe('Confirm Order Button', () => {
@@ -1048,7 +1066,7 @@ describe('OrdersComponent', () => {
           };
 
           const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-          const validOrderLines = <any>[{ quantity: 10 }];
+          const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({ isDigital: true } as any);
           ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
@@ -1112,15 +1130,11 @@ describe('OrdersComponent', () => {
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-            const validOrderLines = <any>[{ quantity: 10 }];
+            const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Draft } } as any);
             ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-            ordersFacade.orderLines$ = of({
-              items: [
-                { id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 },
-              ]
-            } as Paginated<OrderLineResponse>);
+            ordersFacade.orderLines$ = of(mockOrderLineResponse);
 
             initComponent();
 
@@ -1141,15 +1155,11 @@ describe('OrdersComponent', () => {
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-            const validOrderLines = <any>[{ quantity: 10 }];
+            const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Draft } } as any);
             ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-            ordersFacade.orderLines$ = of({
-              items: [
-                { id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 },
-              ]
-            } as Paginated<OrderLineResponse>);
+            ordersFacade.orderLines$ = of(mockOrderLineResponse);
 
             initComponent();
 
@@ -1209,56 +1219,56 @@ describe('OrdersComponent', () => {
         });
 
         //describe('Refresh Status', () => {
-          //it('should be visible if the order has submitted status', () => {
-          //  const ordersFacade = TestBed.inject(OrdersFacade);
-          //  ordersFacade.order$ = of({
-          //    id: '1',
-          //    isDigital: true,
-          //    status: { value: OrderStatusEnum.Submitted },
-          //  } as OrderResponse);
-          //  initComponent();
+        //it('should be visible if the order has submitted status', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({
+        //    id: '1',
+        //    isDigital: true,
+        //    status: { value: OrderStatusEnum.Submitted },
+        //  } as OrderResponse);
+        //  initComponent();
 
-          //  let emit: boolean;
-          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-          //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        //  let emit: boolean;
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-          //  expect(emit).toBeFalsy();
-          //});
+        //  expect(emit).toBeFalsy();
+        //});
 
-          //[
-          //  { orderStatus: OrderStatusEnum.Declined },
-          //  { orderStatus: OrderStatusEnum.Draft },
-          //  { orderStatus: OrderStatusEnum.Ordered },
-          //  { orderStatus: OrderStatusEnum.ChangesPending },
-          //].forEach(({ orderStatus }) => {
-            //it('should not be visible if the order has not submitted status', () => {
-            //  const ordersFacade = TestBed.inject(OrdersFacade);
-            //  ordersFacade.order$ = of({ id: '1', isDigital: true, status: { value: orderStatus } } as OrderResponse);
-            //  initComponent();
+        //[
+        //  { orderStatus: OrderStatusEnum.Declined },
+        //  { orderStatus: OrderStatusEnum.Draft },
+        //  { orderStatus: OrderStatusEnum.Ordered },
+        //  { orderStatus: OrderStatusEnum.ChangesPending },
+        //].forEach(({ orderStatus }) => {
+        //it('should not be visible if the order has not submitted status', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({ id: '1', isDigital: true, status: { value: orderStatus } } as OrderResponse);
+        //  initComponent();
 
-            //  let emit: boolean;
-            //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-            //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        //  let emit: boolean;
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
-            //  expect(emit).toBeTruthy();
-            //});
-          //});
+        //  expect(emit).toBeTruthy();
+        //});
+        //});
 
-          //it('should dispatch refresh status action if you click refresh status icon', () => {
-          //  const ordersFacade = TestBed.inject(OrdersFacade);
-          //  ordersFacade.order$ = of({
-          //    id: '1',
-          //    isDigital: true,
-          //    status: { value: OrderStatusEnum.Submitted },
-          //  } as OrderResponse);
-          //  spyOn(ordersFacade, 'refreshStatus');
-          //  initComponent();
+        //it('should dispatch refresh status action if you click refresh status icon', () => {
+        //  const ordersFacade = TestBed.inject(OrdersFacade);
+        //  ordersFacade.order$ = of({
+        //    id: '1',
+        //    isDigital: true,
+        //    status: { value: OrderStatusEnum.Submitted },
+        //  } as OrderResponse);
+        //  spyOn(ordersFacade, 'refreshStatus');
+        //  initComponent();
 
-          //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
-          //  resetStatusButton.itemClicked({});
+        //  const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refreshStatusButton');
+        //  resetStatusButton.itemClicked({});
 
-          //  expect(ordersFacade.refreshStatus).toHaveBeenCalled();
-          //});
+        //  expect(ordersFacade.refreshStatus).toHaveBeenCalled();
+        //});
         //});
 
         describe('Cancel Order', () => {
@@ -1316,7 +1326,7 @@ describe('OrdersComponent', () => {
 
         it('should send the order when the order details are valid', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+          ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
           spyOn(ordersFacade, 'sendOrder');
           initComponent();
 
@@ -1334,7 +1344,7 @@ describe('OrdersComponent', () => {
 
         it('should NOT send the order when the order details are invalid', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+          ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
           spyOn(ordersFacade, 'sendOrder');
           initComponent();
 
@@ -1350,7 +1360,7 @@ describe('OrdersComponent', () => {
 
         it('should NOT send the order when the order lines are being edited', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+          ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
           spyOn(ordersFacade, 'sendOrder');
           initComponent();
 
@@ -1366,7 +1376,7 @@ describe('OrdersComponent', () => {
 
         it('should display a warning dialog when there are zero quantity items and NOT send the order', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
+          ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 0 } }]);
           spyOn(ordersFacade, 'sendOrder');
 
           const dialogService = TestBed.inject(MepDialogService);
@@ -1392,7 +1402,7 @@ describe('OrdersComponent', () => {
       beforeEach(() => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.isSendOrderSuccess$ = sendSuccessSubject.asObservable();
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
       });
 
       it('should stop the busy spinner', () => {
@@ -1494,7 +1504,7 @@ describe('OrdersComponent', () => {
       beforeEach(() => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.isSendOrderFailure$ = sendFailureSubject.asObservable();
-        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.activeOrderLines$ = of(<any>[{ requestPricing: { quantity: 10 } }]);
       });
 
       it('should stop the busy spinner', () => {
@@ -1802,11 +1812,7 @@ describe('OrdersComponent', () => {
       it(`should return false when the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order);
-        ordersFacade.orderLines$ = of({
-          items: [
-            { id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 },
-          ]
-       } as Paginated<OrderLineResponse>);
+        ordersFacade.orderLines$ = of(mockOrderLineResponse);
 
         const fixture = TestBed.createComponent(OrdersComponent);
         component = fixture.componentInstance;
@@ -1823,11 +1829,8 @@ describe('OrdersComponent', () => {
     it(`should return false when the order is digital with changes pending status and there is no order line with resolution changes pending`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
-      ordersFacade.orderLines$ = of({
-        items: [
-          { id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 },
-        ]
-      } as Paginated<OrderLineResponse>);
+      mockOrderLineResponse.items[0].supplierQuantity = 10;
+      ordersFacade.orderLines$ = of(mockOrderLineResponse);
 
       const fixture = TestBed.createComponent(OrdersComponent);
       component = fixture.componentInstance;
@@ -1843,11 +1846,7 @@ describe('OrdersComponent', () => {
     it(`should return true when the order is digital with changes pending status and there is at least an order line with resolution changes pending`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
-      ordersFacade.orderLines$ = of({
-        items: [
-          { id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 },
-        ]
-      } as Paginated<OrderLineResponse>);
+      ordersFacade.orderLines$ = of(mockOrderLineResponse);
 
       const fixture = TestBed.createComponent(OrdersComponent);
       component = fixture.componentInstance;

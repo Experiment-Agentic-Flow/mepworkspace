@@ -2,7 +2,7 @@
   "enabledReplaceButtonTooltip": "Replace Item",
   "disabledReplaceButtonTooltip": "To replace an item, select a row first",
   "itemDescriptionAndSizeMustBeUnique": "The combination of the Item description and Size must be unique. Please enter a different item description or size",
-  "changeNotSavedMessage": "Changes could not be saved",
+  "itemDescriptionAndSizeMustBeUniqueShort": "The combination of Description and Size must be unique",
   "laborGreater": "Labor must be a value of 0.000 or greater",
   "itemDescriptionRequired": "Description is required",
   "priceValidationMessage": "Price must be a number between 0.00 and 99999.00",

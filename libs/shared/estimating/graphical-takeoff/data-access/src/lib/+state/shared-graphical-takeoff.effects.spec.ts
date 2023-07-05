@@ -13,23 +13,30 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Action, Store } from '@ngrx/store';
+import { Action, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { from, NEVER, Observable, of } from 'rxjs';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { CanvasManager } from '../framework/canvas-manager';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { EffectsModule } from '@ngrx/effects';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;
   let effects: SharedGraphicalTakeoffEffects;
 
+  const translocoService = { translate() {} };
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
+  let canvasManager: CanvasManager;
+  let estimatesFacade: EstimatesFacade;
+  let toastService: MepToastService;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade, {
@@ -41,13 +48,25 @@ describe('SharedGraphicalTakeoffEffects', () => {
     drawingsFacade = MockService(DrawingsFacade, {
       allDrawings$: NEVER,
     });
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
+
+    estimatesFacade = MockService(EstimatesFacade);
+    spyOnAllFunctions(estimatesFacade);
+
+    toastService = MockService(MepToastService);
+    spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
+        SharedGraphicalTakeoffEffects,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        SharedGraphicalTakeoffEffects,
+        { provide: CanvasManager, useValue: canvasManager},
+        { provide: EstimatesFacade, useValue: estimatesFacade},
+        { provide: TranslocoService, useFactory: () => translocoService},
+        { provide: MepToastService, useValue: toastService },
         provideMockActions(() => actions),
         provideMockStore(),
       ],
@@ -70,13 +89,14 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
   describe('migrateCompanyStyles$', () => {
     it('should dispatch an action to migrate company styles when no job styles are present', () => {
-      actions = hot('-a-|', { a: StyleActions.loadJobStylesSuccess({ payload: [] }) });
+      const JOB_ID = 'job-id';
+      actions = hot('-a-|', { a: StyleActions.loadJobStylesSuccess({ payload: [], jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
 
       expect(effects.migrateCompanyStyles$).toBeObservable(
         hot('-a-|', {
-          a: SharedGraphicalTakeoffActions.migrateCompanyStyles(),
+          a: SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }),
         })
       );
     });
@@ -84,10 +104,11 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
   describe('copyCompanyStylesToJob$', () => {
     it('should dispatch an action to copy company styles to job when styles migration started', () => {
+      const JOB_ID = 'job-id';
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{ id: 'job-id', industry: IndustryType.Electrical });
+      estimatesFacade.selectedEstimate$ = of(<any>{ id: JOB_ID, industry: IndustryType.Electrical });
 
-      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.migrateCompanyStyles() });
+      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
 
@@ -161,9 +182,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
       AnnotationActions.updateAnnotationStylesFailure,
     ].forEach((action) =>
       it(`should dispatch migrate company styles failure and display error toast when ${action.type}`, () => {
-        const toastService = TestBed.inject(MepToastService);
-        const errorSpy = spyOn(toastService, 'error');
-
         actions = hot('-a-|', { a: action });
 
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
@@ -173,7 +191,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
             a: SharedGraphicalTakeoffActions.migrateCompanyStylesFailure(),
           })
         );
-        expect(errorSpy).toHaveBeenCalled();
+        expect(toastService.error).toHaveBeenCalled();
       })
     );
   });
@@ -361,5 +379,51 @@ describe('SharedGraphicalTakeoffEffects', () => {
         expect(store.dispatch).not.toHaveBeenCalled();
       });
     });
+  });
+
+  it('restoreAnnotationGroupInCanvas$ should call restoreAnnotationGroup method', () => {
+    const annotationGroupId = 'test-group-id';
+
+    const annotationGroup1 = {
+      id: annotationGroupId,
+      estimateLineItemId: 'test-takeoff-id',
+      annotations: [],
+    } as AnnotationGroup;
+
+    const annotationGroup2 = {
+      id: 'groupId2',
+      estimateLineItemId: 'takeoffId2',
+      annotations: [],
+    } as AnnotationGroup;
+
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.annotationGroups$ = of([annotationGroup1, annotationGroup2]);
+
+    actions = hot('a', {
+      a: SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
+    });
+
+    effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+    effects.restoreAnnotationGroupInCanvas$.subscribe();
+    getTestScheduler().flush();
+
+    expect(canvasManager.restoreAnnotationGroup).toHaveBeenCalledWith(annotationGroup1);
+  });
+
+  it('deleteAnnotationGroupByIdError$ should dispatch restoreAnnotationGroupInCanvas', () => {
+    const annotationGroupId = 'test-group-id';
+
+    actions = hot('a', {
+      a: AnnotationActions.deleteAnnotationGroupByIdError(annotationGroupId),
+    });
+
+    effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+    expect(effects.deleteAnnotationGroupByIdError$).toBeObservable(
+      hot('a', {
+        a: SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
+      })
+    );
   });
 });

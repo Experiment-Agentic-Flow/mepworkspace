@@ -12,6 +12,7 @@ import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ROUTE_PATHS } from '../app.constants';
+import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -31,6 +32,7 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = ROUTE_PATHS.SET_PROJECT;
   enableOrganizeDrawings$: Observable<boolean>;
+  enableTrimbleConnectProjects$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
 
@@ -40,7 +42,8 @@ export class SharedDrawingsStateService extends StateService {
     private exportService: ExportService,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private livecountConnectLicenseService: LivecountConnectLicenseService,
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -61,6 +64,7 @@ export class SharedDrawingsStateService extends StateService {
     this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
     );
+    this.enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

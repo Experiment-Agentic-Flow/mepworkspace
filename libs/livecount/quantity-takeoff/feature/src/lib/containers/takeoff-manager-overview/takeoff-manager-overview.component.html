@@ -1,0 +1,6 @@
+<div class="takeoff-item-grid-container h-100">
+  <mep-takeoff-item-grid (addTakeoff)="onAddTakeoffButtonClick()"></mep-takeoff-item-grid>
+  <mep-takeoff-panel *ngIf="isAddTakeoffItemSliderOpened" id="addTakeoffItem" [title]="'quantityTakeoffFeature.addTakeoff.addTakeoff' | transloco" (takeoffPanelClosed)="onTakeoffPanelClose()"
+    (takeoffComitted)="onTakeoffPanelAddTakeoff()">
+</mep-takeoff-panel>
+</div>

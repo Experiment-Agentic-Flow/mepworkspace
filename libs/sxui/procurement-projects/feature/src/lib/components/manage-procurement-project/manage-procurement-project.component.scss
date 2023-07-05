@@ -1,3 +1,5 @@
+@import 'trimbleThemes/theme.scss';
+
 .procurement-section {
   .form-group {
     position: relative;
@@ -15,8 +17,12 @@
   text-overflow: ellipsis;
 }
 
-::ng-deep .dx-popup-wrapper {
+.fx-flex-47 {
+  @include fx-flex-width(47%);
+}
+
+.dx-popup-wrapper {
   .dx-popup-normal {
-    padding: 4px 0 !important;
+    padding: 4px 0;
   }
 }

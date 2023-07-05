@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -10,8 +10,8 @@ import {
   defaultAddToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { of, Subject, BehaviorSubject } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
+import { delay, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
@@ -19,11 +19,12 @@ import dxTreeView from 'devextreme/ui/tree_view';
 import { ManageDialogHandler } from './manage-dialog-handler';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-hvac-standards',
   templateUrl: './standards.component.html',
-  styleUrls: ['./standards.component.scss']
+  styleUrls: ['./standards.component.scss'],
 })
 export class StandardsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
@@ -33,52 +34,59 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject();
   standardsDataSource: Standard[];
-  metalsDataSource: Metal[];
   dialogParameters = undefined;
   toolbarItems = [];
-  isSpinnerVisible$ = new BehaviorSubject(false);
+  isSpinnerVisible = false;
   selectedStandardItem: Standard = undefined;
   selectedPressureClassItem: PressureClass = undefined;
   treeView: dxTreeView;
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
+  isDeleteDisabled$ = new BehaviorSubject(true);
   isPressureClassSelected$ = new BehaviorSubject(false);
   isDialogVisible$ = new BehaviorSubject(false);
   manageDialogHandler: ManageDialogHandler;
   isAddTreeItemPopoverVisible = false;
   defaultBreadcrumbs: Breadcrumb[] = [];
   breadcrumbs: Breadcrumb[] = [];
+  selectedProjectId: string;
 
   constructor(
-    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    private route: ActivatedRoute
   ) {
-    this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$, this.isSpinnerVisible$);
+    this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
   }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
-    this.isSpinnerVisible$.next(true);
+    this.selectedProjectId = this.route.snapshot.paramMap.get('projectId');
+    this.hvacStandardsFacade.setSelectedProject(this.selectedProjectId);
 
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
-      this.hvacStandardsFacade.loadStandards(shopId);
+      this.hvacStandardsFacade.loadStandards(shopId, this.selectedProjectId);
     });
+
 
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
       .subscribe(([standards, selectedStandardId]) => {
         if (standards) {
-          this.isSpinnerVisible$.next(false);
-
           standards.forEach((standard) => {
             if (standard.pressureClasses) {
-              standard.pressureClasses.sort((a, b) => a.name.localeCompare(b.name));
-
-              standard.pressureClasses.forEach((pressureClass) => {
-                // this is needed to stop dx from showing the wrong item as selected after sort
-                pressureClass['selected'] = false;
+              this.standardsDataSource?.map((dataSourceStandard) => {
+                // this only needs to happen if a pressure is added
+                if (dataSourceStandard.standardId === standard.standardId && dataSourceStandard.pressureClasses?.length < standard.pressureClasses?.length) {
+                  standard.pressureClasses.forEach((pressureClass) => {
+                    // this is needed to stop dx from showing the wrong item as selected after sort
+                    pressureClass['selected'] = false;
+                  });
+                }
               });
+
+              standard.pressureClasses.sort((a, b) => a.name.localeCompare(b.name));
             }
           });
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
@@ -102,7 +110,18 @@ export class StandardsComponent implements OnInit, OnDestroy {
               this.mepTree.treeView.instance.endUpdate();
               this.mepTree.treeView.instance.getScrollable().scrollTo(scrollTop);
               this.isEditDisabled$.next(false);
+              this.isDeleteDisabled$.next(false);
             });
+          }
+
+          // used to check if the pressure class was edited
+          if (this.selectedPressureClassItem) {
+            const pressureClass = this.getSelectedStandard().pressureClasses.find((pressureClass) =>
+              pressureClass.pressureClassId === this.selectedPressureClassItem.pressureClassId);
+            if (this.selectedPressureClassItem !== pressureClass) {
+
+              this.setSelectedPressureClass(pressureClass.pressureClassId, true);
+            }
           }
         }
       });
@@ -112,14 +131,19 @@ export class StandardsComponent implements OnInit, OnDestroy {
       .subscribe((selectedPressureClassId) => {
         if (selectedPressureClassId) {
           this.setSelectedPressureClass(selectedPressureClassId);
-          this.isSpinnerVisible$.next(false);
-          this.isEditDisabled$.next(true); // temporary until editing/deleting is implemented
+          this.isEditDisabled$.next(false);
+          this.isDeleteDisabled$.next(false);
           this.isPressureClassSelected$.next(true);
         }
         else {
           this.isPressureClassSelected$.next(false);
         }
       });
+
+    // this delay is used to ensure the value is not in conflict with the store
+    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$), delay(5)).subscribe((isSpinnerVisible) => {
+      this.isSpinnerVisible = isSpinnerVisible;
+    });
 
     this.setupBreadcrumbs();
     this.setToolbarItems();
@@ -150,23 +174,25 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultDeleteToolbarItem,
-        disableItem$: this.isEditDisabled$,
+        disableItem$: this.isDeleteDisabled$,
+        tooltipText$: this.getDeleteItemTooltip(),
         id: 'deleteStandard',
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteStandard(this.selectedStandardItem.standardId);
+          this.deleteSelectedItem();
         },
       }),
       createToolbarItem({
         ...defaultEditToolbarItem,
         disableItem$: this.isEditDisabled$,
-        tooltipText: this.getEditItemTooltip(),
+        tooltipText$: this.getEditItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
-          this.openEditStandardDialog();
+          this.editSelectedItem();
         },
       }),
       createToolbarItem({
         ...defaultAddToolbarItem,
+        tooltipText$: this.getAddItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
           // Show/Hide the add item popover menu
@@ -174,6 +200,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
         },
       }),
     ] as MEPToolbarItem[];
+  }
+
+  deleteSelectedItem() {
+    if (this.isPressureClassSelected$.value) {
+      this.deletePressureClass(this.selectedPressureClassItem.pressureClassId);
+    }
+    else {
+      this.deleteStandard(this.selectedStandardItem.standardId);
+    }
   }
 
   deleteStandard(standardId): void {
@@ -189,9 +224,49 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.hvacStandardsFacade.deleteStandard(standardId);
         this.selectedStandardItem = undefined;
         this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
         this.standardsDataSource = [...this.standardsDataSource.filter(standard => standard.standardId !== standardId)];
+        this.onBreadcrumbSelected(1);
       }
     });
+  }
+
+  deletePressureClass(pressureClassId): void {
+    const deleteDialog = this.dialogService.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        // reset the state of the pressure class to be deleted in case of failure
+        this.mepTree.treeView.instance.unselectItem(pressureClassId);
+
+        this.hvacStandardsFacade.deletePressureClass(pressureClassId);
+        this.selectedPressureClassItem = undefined;
+        this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
+        this.standardsDataSource = [...this.standardsDataSource.map(standard => {
+          if (standard.pressureClasses) {
+            standard.pressureClasses = [...standard.pressureClasses.filter(pressureClass => pressureClass.pressureClassId !== pressureClassId)];
+          }
+          return standard;
+        })];
+        this.onBreadcrumbSelected(1);
+      }
+    });
+  }
+
+  editSelectedItem() {
+    if (this.isPressureClassSelected$.value) {
+      this.openEditPressureClassDialog();
+    }
+    else {
+      this.openEditStandardDialog();
+    }
+  }
+
+  openEditPressureClassDialog(): void {
+    this.dialogParameters = this.manageDialogHandler.createEditPressureDialog(this.selectedPressureClassItem, this.getSelectedStandard());
+    this.isDialogVisible$.next(true);
+    this.dialog.instance.show();
   }
 
   openEditStandardDialog(): void {
@@ -224,9 +299,32 @@ export class StandardsComponent implements OnInit, OnDestroy {
     return undefined;
   }
 
-  private getEditItemTooltip(): string {
-    // TODO - tooltips are inconsistent, since the edit action can act on pressure classes as well. Other tooltips were not defined because of this
-    return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
+  getAddItemTooltip(): Observable<string> {
+    return of(this.translocoService.translate('hvacStandards.standards.addTooltip'));
+  }
+
+  getEditItemTooltip(): Observable<string> {
+    return combineLatest([this.isEditDisabled$, this.isPressureClassSelected$]).pipe(map(([isEditDisabled, isPressureClassSelected]) => {
+      if (isEditDisabled) {
+        return this.translocoService.translate('hvacStandards.standards.editTooltip.editDisabledTooltip');
+      }
+      if (isPressureClassSelected) {
+        return this.translocoService.translate('hvacStandards.standards.editTooltip.editPressureTooltip');
+      }
+      return this.translocoService.translate('hvacStandards.standards.editTooltip.editStandardTooltip');
+    }));
+  }
+
+  getDeleteItemTooltip(): Observable<string> {
+    return combineLatest([this.isDeleteDisabled$, this.isPressureClassSelected$]).pipe(map(([isDeleteDisabled, isPressureClassSelected]) => {
+      if (isDeleteDisabled) {
+        return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
+      }
+      if (isPressureClassSelected) {
+        return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
+      }
+      return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
+    }));
   }
 
   onItemClick(event): void {
@@ -262,14 +360,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.breadcrumbs = [...this.defaultBreadcrumbs, { id, name }];
   }
 
-  setSelectedPressureClass(pressureClassId) {
-    if (this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
-      // Same item selected, nothing to do
-      return;
-    }
-    
-    if(this.pressureClasses) {
-      this.pressureClasses.selectedShape = Shape.Rectangular;
+  setSelectedPressureClass(pressureClassId, override = false) {
+    if (!override) {
+      if (this.selectedPressureClassItem?.pressureClassId === pressureClassId) {
+        // Same item selected, nothing to do
+        return;
+      }
+      if (this.pressureClasses) {
+        this.pressureClasses.selectedShape = Shape.Rectangular;
+      }
     }
 
     const pressureClassStandard = this.standardsDataSource.find(standard =>
@@ -326,6 +425,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.hvacStandardsFacade.setSelectedStandard(null);
         this.mepTree.treeView.instance.unselectAll();
         this.isPressureClassSelected$.next(false);
+        this.isEditDisabled$.next(true);
+        this.isDeleteDisabled$.next(true);
         this.selectedPressureClassItem = null;
         this.selectedStandardItem = null;
         this.breadcrumbs = this.defaultBreadcrumbs;

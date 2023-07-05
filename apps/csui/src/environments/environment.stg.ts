@@ -11,7 +11,11 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
+  extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   hvacShopDataURI: '',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
@@ -33,6 +37,7 @@ export const environment: IEnvironment = {
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
-  }
+    useLicenseV4: LicenseV4Using.Off,
+    isPojectAddressVisible: false,
+  },
 };

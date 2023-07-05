@@ -75,4 +75,26 @@ describe('TakeoffPanelReducer', () => {
       expect(result.isTakeoffPanelBusy).toBeFalse();
     });
   });
+
+  describe('takeoffContentLoadingFailure', () => {
+    it('should set isTakeoffPanelBusy to false', () => {
+      state.isTakeoffPanelBusy = true;
+      const testState = Object.freeze({ ...state });
+
+      const takeoffContentLoadingFailureAction = SharedTakeoffAction.takeoffContentLoadingFailure({ error: 'error'})
+      const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
+
+      expect(newState).toEqual({...testState, isTakeoffPanelBusy: false, isTakeoffPanelOpen: false})
+    });
+
+    it('should set isTakeoffPanelOpen to false', () => {
+      state.isTakeoffPanelOpen = true;
+      const testState = Object.freeze({ ...state });
+
+      const takeoffContentLoadingFailureAction = SharedTakeoffAction.takeoffContentLoadingFailure({ error: 'error'})
+      const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
+
+      expect(newState).toEqual({...testState, isTakeoffPanelOpen: false, isTakeoffPanelBusy: false})
+    });
+  })
 });

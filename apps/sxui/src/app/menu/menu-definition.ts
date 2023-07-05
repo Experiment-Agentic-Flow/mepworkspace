@@ -29,6 +29,16 @@ export class MenuDefinition {
     };
   }
 
+  search(): Menu {
+    return {
+      id: 'menuSearch',
+      text: this.translocoService.translate('leftNavigation.search'),
+      link: '/search',
+      icon: 'icon-search.svg',
+      items: [],
+    };
+  }
+
   myDistributors(): Menu {
     return {
       id: 'menuMyDistributors',

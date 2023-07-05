@@ -142,11 +142,10 @@ describe('ReportsTabbedComponent', () => {
     component.createTabs();
     expect(component.reportTabs.length).toEqual(3);
   });
-
-  it('should create 10 tabs when internal role is selected', () => {
+  it('should create 11 tabs when internal role is selected', () => {
     component.stateService.setEffectiveRole(CustomerRole.internal);
     component.createTabs();
-    expect(component.reportTabs.length).toEqual(10);
+    expect(component.reportTabs.length).toEqual(11);
   });
 
   it('should show an error in createTabs if role is not manufacturer or contractor', () => {

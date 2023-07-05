@@ -1,34 +1,38 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { Mock, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { TakeoffAssembliesFeatureStateService } from './assembly-takeoff-feature-state.service';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { of } from 'rxjs';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/assemblies-takeoff-search-config.factory';
+import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
 describe('AssembliesDataAccessStateService', () => {
-  let estimateFacade: HcuiEstimatesFacade;
-  let searchConfig: AssembliesTakeoffSearchConfigFactory;
+  let estimateFacade = MockService(HcuiEstimatesFacade);
+  let assembliesTakeoffSearchConfigFactory = MockService(AssembliesTakeoffSearchConfigFactory);
+  let libraryTakeoffSearchConfigFactory = MockService(LibraryTakeoffSearchConfigFactory);
+  let contentProviderFactory = MockService(ContentProviderFactory);
 
   beforeEach(() => {
-    estimateFacade = MockService(HcuiEstimatesFacade);
     estimateFacade.currency$ = of(Currency.CHF);
+  
+    spyOnAllFunctions(assembliesTakeoffSearchConfigFactory);
+    spyOnAllFunctions(libraryTakeoffSearchConfigFactory);
 
-    searchConfig = MockService(AssembliesTakeoffSearchConfigFactory);
-    spyOnAllFunctions(searchConfig);
+    contentProviderFactory.takeoffAssemblyFavoritesContentProviders$ = 
+      of(<any>[
+        {contentSearchConfig: {provideName: "library"}},
+        {contentSearchConfig: {provideName: "topaz"}}
+      ]);
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffAssembliesFeatureStateService,
-        {
-          provide: HcuiEstimatesFacade,
-          useValue: estimateFacade,
-        },
-        {
-            provide: AssembliesTakeoffSearchConfigFactory,
-            useValue: searchConfig,
-          },
+        { provide: HcuiEstimatesFacade, useValue: estimateFacade },
+        { provide: AssembliesTakeoffSearchConfigFactory,useValue: assembliesTakeoffSearchConfigFactory },
+        { provide: LibraryTakeoffSearchConfigFactory,useValue: libraryTakeoffSearchConfigFactory },
+        { provide: ContentProviderFactory,useValue: contentProviderFactory },
       ],
     });
   });
@@ -42,7 +46,9 @@ describe('AssembliesDataAccessStateService', () => {
     it('should call currency of estimateFacade', () => {
       const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
       const emits = [];
-      subject.currency$.subscribe(x => emits.push(x));
+
+      subject.currency$.subscribe((x) => emits.push(x));
+
       expect(emits[0]).toEqual(Currency.CHF);
     });
   });
@@ -50,9 +56,30 @@ describe('AssembliesDataAccessStateService', () => {
   describe('searchProviderConfigs$', () => {
     it('should call assembliesTakeoffSearchConfigFactory.getSearchConfigs', () => {
       const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
+
+      expect(assembliesTakeoffSearchConfigFactory.getSearchConfigs).toHaveBeenCalled();
+    });
+  });
+
+  describe('librarySearchProviderConfigs$', () => {
+    it('should call libraryTakeoffSearchConfigFactory.getSearchConfigs', () => {
+      const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
+     
+      expect(libraryTakeoffSearchConfigFactory.getSearchConfigs).toHaveBeenCalled();
+    });
+  });
+
+  describe('favoritesContentSearchOptions$', () => {
+    it('should map the search configs for assembly favourites', () => {
+      const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
       const emits = [];
-      subject.currency$.subscribe(x => emits.push(x));
-      expect(searchConfig.getSearchConfigs).toHaveBeenCalled();
+
+      subject.favoritesSearchProviderConfigs$.subscribe((x) => emits.push(x));
+
+      expect(emits[0]).toEqual(<any>[
+        {provideName: "library"},
+        {provideName: "topaz"}
+      ]);
     });
   });
 });

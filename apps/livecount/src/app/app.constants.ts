@@ -4,6 +4,7 @@ export const ROUTE_PATHS = {
   JOBS: 'jobs',
   SET_JOB: 'job',
   DRAWINGS: 'drawings',
+  MODELS: 'models',
   GRAPHICAL_TAKEOFF: 'graphical-takeoff',
   TAKEOFF: 'takeoff',
   REGION: 'region',

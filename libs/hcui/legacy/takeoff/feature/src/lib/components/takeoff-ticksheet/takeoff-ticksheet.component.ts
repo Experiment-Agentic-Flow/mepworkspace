@@ -33,7 +33,7 @@ import {
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   PicklistsFacade,
   TakeoffPartView,
@@ -43,7 +43,7 @@ import {
   PricingViewModel,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AuditTrailRecord, UniqueTakeoffs } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 

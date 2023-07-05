@@ -22,6 +22,7 @@ export interface IEnvironment {
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
   readonly estimateDataURI: string;
+  readonly estimateDataURIV2: string;
   readonly estimateURI: string;
   readonly drawingsURI: string;
   readonly trimbleConversionURI: string;
@@ -59,6 +60,7 @@ export interface IEnvironment {
   readonly connectURI: string;
   readonly connectLicensesURI: string;
   readonly extendedProjectsURI: string;
+  readonly profilesURI: string;
   readonly trimbleConnectEnvironment: string;
 }
 
@@ -82,6 +84,7 @@ interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
+  isPojectAddressVisible: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -90,6 +93,7 @@ export class IEnvironmentTest implements IEnvironment {
   connectURI = null;
   connectLicensesURI = null;
   extendedProjectsURI = null;
+  profilesURI = null;
   envType = null;
   applicationHome = null;
   applicationId = null;
@@ -109,6 +113,7 @@ export class IEnvironmentTest implements IEnvironment {
   licenseURIv3 = null;
   licenseURIv4 = null;
   estimateDataURI = null;
+  estimateDataURIV2 = null;
   estimateURI = null;
   drawingsURI = null;
   trimbleConversionURI = null;

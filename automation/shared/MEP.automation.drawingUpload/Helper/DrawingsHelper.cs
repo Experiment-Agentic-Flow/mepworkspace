@@ -35,29 +35,17 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.UploadDrawings(drawings);
     }
 
-    public void WaitForAllDrawingsToBeUploaded(string drawing)
+    public void WaitForDrawingToBeUploaded(string drawingName)
     {
-      DateTime date = DateTime.Now;
-      string uploadedDate = date.ToString("MM/dd/yyyy");
-      _waitHelper.PowerNap("medium");
-      switch (drawing)
+      _drawingsPage.WaitForDrawingNameToBeVisible(drawingName);
+    }
+
+    public void UploadDrawingsAndWaitToBeUploaded(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
+    {
+      UploadAnyDrawings(drawings);
+      foreach (var drawing in drawings)
       {
-      
-        case "SinglePage":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
-          break;
-
-        case "AutoCountDrawings":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(1, uploadedDate);
-          break;
-
-        case "MultiPageDrawings":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
-          break;
-
-        default:
-          Console.WriteLine("Drawing Name is invalid !!!" + drawing);
-          break;
+        WaitForDrawingToBeUploaded(drawing.fileName);
       }
     }
 
@@ -153,6 +141,16 @@ namespace MEP.automation.drawingUpload.Helper
         AllAssignedScales[i] = _drawingsPage.ReturnTextAssignedDrawingScale(i).ToString();
       }
       return AllAssignedScales;
+    }
+
+    public void ClickScaleDropdownUpdateScale(int index, string drawingScale)
+    {
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickAssignedDrawingScale();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
   }
 }

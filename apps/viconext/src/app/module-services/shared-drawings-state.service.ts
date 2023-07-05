@@ -3,12 +3,10 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { MockService } from '../services/mock.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -28,20 +26,21 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
   enableOrganizeDrawings$: Observable<boolean>;
-  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
-
+  enableTrimbleConnectProjects$: Observable<boolean>;
+  selectedProject$: Observable<ProjectResponse> = of(<any>{});
+  filesAndFolders$ = of([]);
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private exportService: ExportService,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private projectsFacade: ProjectsFacade
+    private mockService: MockService,
   ) {
     super();
     //const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 
-    this.selectedEstimateId$ = of("676f2833-434f-49f4-81d9-3537c34a69e5");
+    this.selectedEstimateId$ = of(this.mockService.loadEstimate().id);
 
     this.selectedEstimate$ = of(<Estimate>{});
 
@@ -50,11 +49,12 @@ export class SharedDrawingsStateService extends StateService {
     this.physicalDrawings$ = of(<PhysicalDrawing[]>[]);
     this.isSelectedEstimateImperial$ = of(false);
     this.selectedPhysicalDrawing$ = of(<PhysicalDrawing>{});
-    this.selectedPhysicalDrawingId$ = of("5802c243-ecc3-4706-a0a0-74c26289364d");
+    this.selectedPhysicalDrawingId$ = of(this.mockService.loadDrawings()[0].id);
     this.featureServerlessConversion$ = of(false);
     this.isMetric$ = of(false);
 
     this.enableOrganizeDrawings$ = of(false);
+    this.enableTrimbleConnectProjects$ = of(false);
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -90,7 +90,7 @@ export class SharedDrawingsStateService extends StateService {
    //  this.estimatesFacade.selectPhysicalDrawing(drawingId);
   }
 
-  getProject(projectId: string) {
-    this.projectsFacade.getProject(projectId);
-  }
+  getProject(projectId: string) {}
+
+  getFilesAndFolders() {}
 }

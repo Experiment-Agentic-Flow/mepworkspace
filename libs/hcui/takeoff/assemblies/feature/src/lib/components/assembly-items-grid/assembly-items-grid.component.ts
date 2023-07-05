@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -10,10 +10,12 @@ import {
   MEPGridComponent,
   addOrRemoveReadOnlyCSS,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import ArrayStore from 'devextreme/data/array_store';
+import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -23,17 +25,23 @@ import ArrayStore from 'devextreme/data/array_store';
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
+  @Output() addItemClicked = new EventEmitter<void>();
+
   gridOptions: MEPGridOptions;
+  tooltipText$: Observable<string>;
 
   unsubscribe$ = new Subject();
   itemArrayStore: ArrayStore;
   itemsLoaded = false;
+  private selectedRow = new BehaviorSubject<AssemblyContentItem>(undefined);
+  selectedRow$ = this.selectedRow.asObservable();
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private dialogService: MepDialogService
   ) {}
 
   ngOnInit() {
@@ -51,6 +59,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       dataSource: new DataSource({ store: this.itemArrayStore, reshapeOnPush: true }),
     });
 
+    this.configureDeleteTooltipText();
     this.setupGridOptions();
 
     this.assemblyItemsFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
@@ -75,18 +84,57 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.onSaving = this.onSaving.bind(this);
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.deleteAssemblyItem'),
-        disableItem$: this.sharedTakeoffFacade.measureReadOnly$,
+        tooltipText$: this.tooltipText$,
+        disableItem$: this.selectedRow$.pipe(
+          map((row) => !row || (<any>this.mepGrid.dxGrid.dataSource).length < 2)
+        ),
+        itemClicked: () => {
+          this.deleteSelectedAssemblyItem(this.selectedRow.value.itemId);
+        },
       },
       {
         ...defaultAddToolbarItem,
         tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.addAssemblyItem'),
-        disableItem$: this.sharedTakeoffFacade.measureReadOnly$,
+        itemClicked: () => {
+          this.addItemClicked.emit();
+        },
       },
     ];
+  }
+
+  onSelectionChanged(e) {
+    this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
+  }
+
+  configureDeleteTooltipText() {
+   this.tooltipText$ = this.selectedRow$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((row) => {
+        let tooltipText = "";
+        if (row) {
+          if ((<any>this.mepGrid.dxGrid.dataSource).length < 2) {
+            //Assembly item list cannot be empty
+            tooltipText = this.translocoService.translate(
+              'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty'
+            );
+          } else {
+            //Delete Assembly Item
+            tooltipText =  this.translocoService.translate(
+              'assembliesTakeoffFeature.assemblyItems.deleteAssemblyItem'
+            );
+          }
+        } else {
+          //To delete an item, select a row first
+          tooltipText =  this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.toDeleteAnItemSelectARowFirst');
+        }
+
+        return tooltipText;
+      })
+    );
   }
 
   onSaving(e: any) {
@@ -107,6 +155,16 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   onToolbarPreparing = (event) => {
     event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
   };
+
+  deleteSelectedAssemblyItem(itemId: string) {
+    const deleteDialog = this.dialogService.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.assemblyItemsFacade.assemblyItemDeleted(itemId);
+        this.selectedRow.next(undefined);
+      }
+    });
+  }
 
   private handleIsMeasureReadonlyChanged(readonly: boolean) {
     if (!this.mepGrid || !this.mepGrid.dxGrid) {

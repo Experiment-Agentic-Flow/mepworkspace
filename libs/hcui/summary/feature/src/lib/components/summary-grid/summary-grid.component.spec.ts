@@ -2,8 +2,6 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from 
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   EstimateLineItemSummaryService,
@@ -12,20 +10,17 @@ import {
   QuoteCreateRequestModel,
   StateService,
   SummaryDataAccessConfig,
-  SummaryFacade,
+  SummaryFacade
 } from '@hcworkspace/hcui/summary/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
-import {
-  MEPGridComponent,
-  MEPToolbarOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -35,6 +30,7 @@ import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { FilteringService } from '../../services/filtering.service';
 import { NotificationService } from '../../services/notification.service';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
+import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
@@ -100,7 +96,7 @@ describe('SummaryGridComponent', () => {
     const summaryFacadeStub = MockService(SummaryFacade, {
       priceUpdateEstimateLineItemsLoaded$: EMPTY,
       priceUpdateEstimateLineItems$: EMPTY,
-      summaryGridLoaded$: of(),
+      summaryGridLoaded$: EMPTY,
 
       areMissingLaborItemsFiltered$: EMPTY,
       areMissingPriceItemsFiltered$: EMPTY,
@@ -129,7 +125,7 @@ describe('SummaryGridComponent', () => {
     });
 
     const filteringServiceStub = MockService(FilteringService, {
-      filter$: of(),
+      filter$: EMPTY,
     });
 
     const toastServiceStub = MockService(ToastService);
@@ -1099,8 +1095,8 @@ describe('SummaryGridComponent', () => {
                 gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 0 } },
                 value: 5,
                 excelCell: {
-                  numFmt: '0.0'
-                }
+                  numFmt: '0.0',
+                },
               };
 
               component.customizeExcelCell(exportArgs);
@@ -1113,7 +1109,7 @@ describe('SummaryGridComponent', () => {
               const component = fixture.componentInstance;
               const exportArgs = {
                 gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 0 } },
-                excelCell: {value: 5},
+                excelCell: { value: 5 },
               };
 
               component.customizeExcelCell(exportArgs);
@@ -1126,7 +1122,7 @@ describe('SummaryGridComponent', () => {
               const component = fixture.componentInstance;
               const exportArgs = {
                 gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 1 } },
-                excelCell: {value: 5},
+                excelCell: { value: 5 },
               };
 
               component.customizeExcelCell(exportArgs);
@@ -1175,7 +1171,7 @@ describe('SummaryGridComponent', () => {
                   value: 'invalid-drawing-id',
                   column: { dataField: 'drawingId', caption: 'Drawing' },
                 },
-                excelCell: {value: 'Drawing'},
+                excelCell: { value: 'Drawing' },
               };
               component.requestOptions.estimateId = 'estimateId';
               const stateService = TestBed.inject(StateService);
@@ -1202,7 +1198,7 @@ describe('SummaryGridComponent', () => {
                   value: 'no-drawing-id',
                   column: { dataField: 'drawingId', caption: 'Drawing' },
                 },
-                excelCell: {value: 'Drawing'},
+                excelCell: { value: 'Drawing' },
               };
               component.requestOptions.estimateId = 'no-drawing-id';
               const stateService = TestBed.inject(StateService);
@@ -1223,7 +1219,7 @@ describe('SummaryGridComponent', () => {
                   value: 'real-drawing-id',
                   column: { dataField: 'drawingId', caption: 'Drawing' },
                 },
-                excelCell: {value: 'Drawing'},
+                excelCell: { value: 'Drawing' },
               };
               component.requestOptions.estimateId = 'estimateId';
               const stateService = TestBed.inject(StateService);
@@ -2472,7 +2468,9 @@ describe('SummaryGridComponent', () => {
         component.mepGrid.dxGrid = <any>{ instance: {} };
 
         const saveAsSpy = spyOn(component.fileSaver, 'saveAs');
-        const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(Promise.resolve(true));
+        const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(
+          Promise.resolve(true)
+        );
         component.exportDataGrid(areSelectedRows);
         flush();
 

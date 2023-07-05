@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProfilesService, ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -16,10 +16,11 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected projectsService: ProjectsService,
+    protected profilesService: ProfilesService,
     protected projectsFacade: SharedProjectsDesktopUiProjectsFacade,
     protected messageHandler: DotNetRequestMessageService
   ) {
-    super(actions$, toastService, translocoService, projectsService, projectsFacade);
+    super(actions$, toastService, translocoService, projectsService, profilesService, projectsFacade);
   }
 
   createProject$ = createEffect(() =>

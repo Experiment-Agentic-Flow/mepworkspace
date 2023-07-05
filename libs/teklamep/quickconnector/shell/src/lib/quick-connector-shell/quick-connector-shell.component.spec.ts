@@ -202,6 +202,28 @@ describe('QuickConnectorShellComponent', () => {
     });
   });
 
+  [
+    { selectedSolution: { nodeSolutionJson: '', uniqueArticleData: [] }, expectedCallTimes: 1 },
+    { selectedSolution: undefined, expectedCallTimes: 0 },
+  ].forEach((args) => {
+    it('onEnterKeydownHandler', () => {
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        getSelectionResult(value: string) {
+          return value;
+        }
+      };
+      component.selectedSolution = args.selectedSolution;
+      var connectMethodSpy = spyOn(component, 'pressConnect');
+      var buttonMethodSpy = spyOn(window[component.boundObjectName], component.boundMethodNamePrimaryButton);
+
+      component.onEnterKeydownHandler();
+
+      expect(connectMethodSpy).toHaveBeenCalledTimes(args.expectedCallTimes);
+      expect(buttonMethodSpy).toHaveBeenCalledTimes(args.expectedCallTimes);
+    });
+  });
+
   it('setupDataSharing', () => {
     let emittedConsent = undefined;
     (component as any).gainsightHelper.consent = new BehaviorSubject(true);

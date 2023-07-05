@@ -18,11 +18,12 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
+import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { DrawingGridComponent } from './drawing-grid.component';
 
@@ -125,18 +126,20 @@ describe('DrawingGridComponent', () => {
     fixture = undefined;
 
     drawingsFacade = MockService(DrawingsFacade, {
-      activeSort$: of(),
-      allDrawings$: of(),
-      allScales$: of(),
+      activeSort$: EMPTY,
+      allDrawings$: EMPTY,
+      allScales$: EMPTY,
       busy$: of(false),
-      convertingDrawings$: of(),
+      convertingDrawings$: EMPTY,
+      connectSelectedDrawingFiles$: EMPTY,
     });
 
     stateService = MockService(StateService, {
-      userId$: of(),
-      selectedEstimate$: of(),
-      accessToken$: of(),
-      enableOrganizeDrawings$: of(),
+      userId$: EMPTY,
+      selectedEstimate$: EMPTY,
+      accessToken$: EMPTY,
+      enableOrganizeDrawings$: EMPTY,
+      enableTrimbleConnectProjects$: EMPTY,
       updateAnnotationsScale() {},
       updateEstimateItemsScale() {},
       clearSession() {},
@@ -156,6 +159,7 @@ describe('DrawingGridComponent', () => {
         DrawingGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(AddDrawingsComponent),
+        MockComponent(ConnectDrawingsDropdownFoldersComponent),
         DxPopupTestDoubleComponent,
         DevExtremeFileUploaderStubComponent,
         DxContextMenuDoubleComponent,
@@ -469,6 +473,28 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       expect(seacrhPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
     });
+
+    it('should add the template ref to folders dropdown', () => {
+      createComponent();
+
+      component.gridOptions.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }],
+        },
+      });
+      fixture.detectChanges();
+      const seacrhPanelItem = { location: 'before', name: 'searchPanel' };
+      const folderDropdownItem = { location: 'before', id: 'connect-folders-dropdown', htmlTemplateRef: undefined };
+      const args = <any>{ toolbarOptions: { items: [seacrhPanelItem, folderDropdownItem] } };
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onToolbarPreparing(args);
+      fixture.detectChanges();
+      expect(seacrhPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(folderDropdownItem).toBeDefined();
+    });
   });
 
   describe('No Data Infographic', () => {
@@ -744,6 +770,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.connectSelectedDrawingFiles$ = of(null);
     drawingsFacade.allDrawings$ = of([
       <any>{
         id: '1',
@@ -773,6 +800,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.connectSelectedDrawingFiles$ = of(null);
     drawingsFacade.allDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
     ]);
@@ -791,6 +819,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[]);
     drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.connectSelectedDrawingFiles$ = of(null);
     drawingsFacade.allDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
       { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
@@ -1273,7 +1302,10 @@ describe('DrawingGridComponent', () => {
       // calling with a different "this" because that's how dx-file-uploader calls it
       await component.uploadChunk.call({}, file);
 
-      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith([{ blob: file, fileName: file.name }], 'estimate-id');
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: file.name, connectFileId: null }],
+        'estimate-id'
+      );
     });
   });
 
@@ -1313,8 +1345,9 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Upload button', () => {
-      it('should always show the button with upload drawing label when organize drawings feature is disabled', () => {
+      it('should show the "upload drawing" button when organize drawings feature is disabled and connect projects feature is enabled', () => {
         stateService.enableOrganizeDrawings$ = of(false);
+        stateService.enableTrimbleConnectProjects$ = of(true);
 
         createComponent();
 
@@ -1326,8 +1359,23 @@ describe('DrawingGridComponent', () => {
         expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.uploadDrawing');
       });
 
-      it('should always show the button with add drawings label when organize drawings feature is enabled', () => {
+      it('should show the "upload drawing" button when organize drawings feature is enabled and  connect projects feature is disabled', () => {
         stateService.enableOrganizeDrawings$ = of(true);
+        stateService.enableTrimbleConnectProjects$ = of(false);
+
+        createComponent();
+
+        const uploadButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'new-drawing-list-upload-button'
+        );
+
+        expect(uploadButton).toBeDefined();
+        expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.uploadDrawing');
+      });
+
+      it('should show the "add drawings" button when organize drawings feature and connect projects feature are enabled', () => {
+        stateService.enableOrganizeDrawings$ = of(true);
+        stateService.enableTrimbleConnectProjects$ = of(true);
 
         createComponent();
 
@@ -1341,6 +1389,7 @@ describe('DrawingGridComponent', () => {
 
       it('should trigger the Add Drawings modal when click button', () => {
         stateService.enableOrganizeDrawings$ = of(true);
+        stateService.enableTrimbleConnectProjects$ = of(true);
 
         createComponent();
 
@@ -1549,6 +1598,7 @@ describe('DrawingGridComponent', () => {
       drawingsFacade.allDrawings$ = of(drawings);
       drawingsFacade.convertingDrawings$ = of([]);
       drawingsFacade.allScales$ = of(allScales);
+      drawingsFacade.connectSelectedDrawingFiles$ = of(null);
       scalesServiceStub.scales$ = of(scales);
 
       createComponent();

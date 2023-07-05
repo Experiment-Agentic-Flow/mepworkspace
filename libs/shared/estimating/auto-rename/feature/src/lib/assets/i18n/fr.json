@@ -1,5 +1,5 @@
 {
-  "autoRenamePanel": {
+  "autoRenameSnapshotSelectionPanel": {
     "title": "Renommer automatiquement",
     "drawingNameTitle": "Nom du dessin",
     "drawingNameDescription": "Surligner le nom de votre document",
@@ -10,5 +10,23 @@
     "edit": "Modifier la sélection",
     "continue": "Continuer",
     "cancel": "Annuler"
+  },
+  "selectSnapshot": {
+    "toast": {
+      "cancelButton": "Annuler",
+      "drawingNameContent": "Surligner le nom du dessin que vous souhaitez renommer automatiquement",
+      "sheetNumberContent": "Surligner le numéro de feuille que vous souhaitez renommer automatiquement"
+    }
+  },
+  "autoRenameSelectDrawings": {
+    "title": "Sélectionner les dessins à renommer automatiquement",
+    "instructionalTextDescription": "Choisissez les dossiers ou dessins pour lesquels vous souhaitez exécuter la fonction Renommer automatiquement.",
+    "instructionalTextNote": "*Remarque: tous les dessins sélectionnés doivent avoir le même emplacement pour les noms de dessin et les numéros de feuille.",
+    "continue": "Continuer",
+    "cancel": "Annuler",
+    "grid": {
+      "drawingName": "Nom du dessin",
+      "currentDrawing": "Dessin actuel"
+    }
   }
 }
