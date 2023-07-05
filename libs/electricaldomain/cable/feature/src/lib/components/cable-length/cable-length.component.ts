@@ -23,6 +23,7 @@ export class CableLengthComponent implements OnInit {
   public shouldOverrideDesignAllowance: AbstractControl = null!;
   public overrideDesignAllowance: AbstractControl = null!;
   public overrideDesignAllowanceType: AbstractControl = null!;
+  public overrideDesignAllowanceTypeString: string = "";
 
   public designLengthStep: number = 1;
   public overrideLengthStep: number = 1;
@@ -76,6 +77,12 @@ export class CableLengthComponent implements OnInit {
     this.shouldOverrideDesignAllowance = this.cableLengthForm.controls['shouldOverrideDesignAllowance'];
     this.overrideDesignAllowance = this.cableLengthForm.controls['overrideDesignAllowance'];
     this.overrideDesignAllowanceType = this.cableLengthForm.controls['overrideDesignAllowanceType'];
+    // cableLengthOptions?.overrideDesignAllowanceType?.availableOptions
+    this.cableLengthOptions?.overrideDesignAllowanceType?.availableOptions.forEach(option => {
+      if (option.value == this.cableLengthForm.controls['overrideDesignAllowanceType'].value){
+        this.overrideDesignAllowanceTypeString = option.displayValue!;
+      }
+    });
 
     this.isValid = this.cableLengthForm.valid;
   }
@@ -100,8 +107,6 @@ export class CableLengthComponent implements OnInit {
     if (!this.overriding) {
       this.cableLengthForm.controls['overrideDesignAllowance'].setValue(this.cableLength?.overrideDesignAllowance ?? 0);
       this.cableLengthForm.controls['overrideDesignAllowanceType'].setValue(this.cableLength?.overrideDesignAllowanceType ?? 0);
-
-      let z = this.cableLengthForm.controls['overrideDesignAllowance'].value;
     }
   }
 

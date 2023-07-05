@@ -33,13 +33,13 @@ this.actions$.pipe(
 
             let meters: SelectionOption<AllowanceType> = {
               value: AllowanceType.Meters,
-               displayValue: "m",
+               displayValue: "Meters",
                 available: true,
                  notAvailableReason: ""
             };
             let percentage: SelectionOption<AllowanceType> = {
               value: AllowanceType.Percentage,
-               displayValue: "%",
+               displayValue: "Percentage",
                 available: true,
                  notAvailableReason: ""
             };
@@ -70,7 +70,7 @@ this.actions$.pipe(
                   overrideDesignAllowanceType: allowanceTypes
               };
             //  ^--<-- Test code - remove before PR
-            console.log('cable response2 is:', response2);
+            // console.log('cable response2 is:', response2);
             return CableActions.getCableOptionsSuccess({ projectId: action.projectId, cableId: action.cableId, cable: response2 });
           }
         ),
