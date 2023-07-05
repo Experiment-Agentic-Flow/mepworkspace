@@ -28,8 +28,8 @@ import {
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -76,7 +76,8 @@ export class ContentProviderFactory {
     private workbenchAssembliesMechanicalContentProviderWithCategorySearch: WorkbenchAssembliesMechanicalContentProviderWithCategorySearch,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
-    private assembliesHelper: AssembliesHelper
+    private assembliesHelper: AssembliesHelper,
+    private assembliesFacade: AssembliesFacade
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
@@ -126,7 +127,7 @@ export class ContentProviderFactory {
     this.assembliesContentProviders$ = combineLatest([
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureCraftTableAssembly$,
-      this.licenseFacade.license$,
+      this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_AssembliesDrilldowns)),
       this.licenseFacade.featureDevWorkbenchDrilldowns$,
@@ -136,7 +137,7 @@ export class ContentProviderFactory {
         ([
           customerRegion,
           isCraftTableAssembliesEnabled,
-          license,
+          isRootFoldersLoaded,
           selectedEstimate,
           isAssembliesDrillDownEnabled,
           isWorkbenchDrilldownEnabled,
@@ -144,7 +145,7 @@ export class ContentProviderFactory {
           return this.getAssembliesContentProviders(
             customerRegion,
             isCraftTableAssembliesEnabled,
-            license.features,
+            isRootFoldersLoaded,
             selectedEstimate.industry,
             isAssembliesDrillDownEnabled,
             isWorkbenchDrilldownEnabled
@@ -164,7 +165,7 @@ export class ContentProviderFactory {
       this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.featureImproveFavorites$,
       this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_AssembliesDrilldowns)),
-      this.licenseFacade.featureDevWorkbenchDrilldowns$
+      this.licenseFacade.featureDevWorkbenchDrilldowns$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       //anything over 6 observables in a combine latest needs to be typed
@@ -178,7 +179,7 @@ export class ContentProviderFactory {
           isCraftTableAssembliesEnabled,
           isImproveFavoritesEnabled,
           isAssembliesDrillDownEnabled,
-          isWorkbenchDrilldownEnabled
+          isWorkbenchDrilldownEnabled,
         ]: [boolean, boolean, boolean, boolean, FavoriteViewModel, boolean, boolean, boolean, boolean]) => {
           return this.getContentProviders(
             isUKLicense,
@@ -337,7 +338,7 @@ export class ContentProviderFactory {
   private getAssembliesContentProviders(
     customerRegion: string,
     isCraftTableAssembliesEnabled: boolean,
-    licenseFeatures: string[],
+    isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
     isAssembliesDrillDownEnabled: boolean,
     isWorkbenchDrilldownEnabled: boolean
@@ -356,7 +357,7 @@ export class ContentProviderFactory {
     }
     if (
       isCraftTableAssembliesEnabled &&
-      licenseFeatures.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
+      isRootFoldersLoaded &&
       this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustriesConfig, customerRegion, [
         estimateIndustry,
       ])

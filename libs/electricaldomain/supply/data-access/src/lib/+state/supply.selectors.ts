@@ -18,3 +18,6 @@ export const fetchedNumberInParallelOptions = createSelector(getSupplyState, (st
 export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
 export const fetchedPhaseFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseFaultLevels);
 export const fetchedEarthFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.earthFaultLevels);
+
+// "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
+// export const fetchedTnEarthingSettingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.tnEarthingSettings);

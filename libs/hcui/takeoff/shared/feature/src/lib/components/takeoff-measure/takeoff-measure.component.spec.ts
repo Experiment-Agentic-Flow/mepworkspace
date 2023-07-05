@@ -10,7 +10,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
 
 //To stop warnings in the console when running tests
@@ -25,7 +25,7 @@ describe('TakeoffMeasureComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
-      takeoffMeasure$: of(),
+      takeoffMeasure$: EMPTY,
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isTakeoffMeasureTypeReadOnly$: of(false),
@@ -368,6 +368,32 @@ describe('TakeoffMeasureComponent', () => {
 
         expect(spyTakeoffCountCleared).toHaveBeenCalled();
       });
+
+      it('should set count setValue to undefined when isCountDisabled is true', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const countDisableSpy = spyOn(component.measureForm.controls.count, 'disable');
+        const setCountValueSpy = spyOn(component.measureForm.controls.count, 'setValue');
+
+        component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
+
+        expect(countDisableSpy).toHaveBeenCalledWith({ emitEvent: false });
+        expect(setCountValueSpy).toHaveBeenCalledWith(undefined);
+      });
+
+      it('should not set count setValue to undefined when isCountDisabled is false', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const countEnableSpy = spyOn(component.measureForm.controls.count, 'enable');
+        const setCountValueSpy = spyOn(component.measureForm.controls.count, 'setValue');
+
+        component.ngOnChanges({ isCountDisabled: { currentValue: false } } as any);
+
+        expect(countEnableSpy).toHaveBeenCalledWith({ emitEvent: false });
+        expect(setCountValueSpy).not.toHaveBeenCalled();
+      });
     });
 
     describe('Visibility', () => {
@@ -603,6 +629,32 @@ describe('TakeoffMeasureComponent', () => {
         component.onLengthCleared();
 
         expect(spyTakeoffLengthCleared).toHaveBeenCalled();
+      });
+
+      it('should set length setValue to undefined when isLengthDisabled is true', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const lengthDisableSpy = spyOn(component.measureForm.controls.length, 'disable');
+        const setLengthValueSpy = spyOn(component.measureForm.controls.length, 'setValue');
+
+        component.ngOnChanges({ isLengthDisabled: { currentValue: true } } as any);
+
+        expect(lengthDisableSpy).toHaveBeenCalledWith({ emitEvent: false });
+        expect(setLengthValueSpy).toHaveBeenCalledWith(undefined);
+      });
+
+      it('should not set length setValue to undefined when isLengthDisabled is false', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const lengthEnableSpy = spyOn(component.measureForm.controls.length, 'enable');
+        const setLengthValueSpy = spyOn(component.measureForm.controls.length, 'setValue');
+
+        component.ngOnChanges({ isLengthDisabled: { currentValue: false } } as any);
+
+        expect(lengthEnableSpy).toHaveBeenCalledWith({ emitEvent: false });
+        expect(setLengthValueSpy).not.toHaveBeenCalled();
       });
     });
 

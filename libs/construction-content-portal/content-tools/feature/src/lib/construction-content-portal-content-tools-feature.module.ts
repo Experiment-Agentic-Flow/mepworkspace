@@ -25,75 +25,77 @@ import {
   DxDataGridModule,
   DxFormModule,
   DxPopupModule,
-  DxPopoverModule
+  DxPopoverModule,
 } from 'devextreme-angular';
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
 import { PropertyValueEditingToolComponent } from './components/property-value-editing-tool/property-value-editing-tool.component';
+import { SchemaManagementGridComponent } from './components/schema-management-grid/schema-management-grid.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { EditClassificationComponent } from './components/edit-classification/edit-classification.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchEditToolComponent } from './components/search-edit-tool/search-edit-tool.component';
 import { SearchEditComponent } from './components/search-edit/search-edit.component';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { ApprovalStatusCellTemplateComponent } from './components/schema-management-grid/templates/approval-status-cell-template.component';
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
     path: 'contentLifeCycleTool',
     component: ContentLifecycleToolGridComponent,
     canDeactivate: [CanDeactivateGuard],
-    data:{
-      menuType: "Home",
-      menuItemIds: ['menuContentLifecycle']
-    }
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuContentLifecycle'],
+    },
   },
   {
     path: 'manufacturerEditingTool',
     component: ManufacturerEditingToolComponent,
     canDeactivate: [CanDeactivateGuard],
-    data:{
-      menuType: "Home",
-      menuItemIds: ['menuManufacturerEditing']
-    }
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuManufacturerEditing'],
+    },
   },
   {
     path: 'propertyHeaderEditingTool',
     component: PropertyHeaderEditingToolComponent,
-    data:{
-      menuType: "Home",
-      menuItemIds: ['menuPropertyHeader']
-    }
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuPropertyHeader'],
+    },
   },
   {
     path: 'propertyValueEditingTool',
     component: PropertyValueEditingToolComponent,
-    data:{
-      menuType: "Home",
-      menuItemIds: ['menuPropertyValueEditing']
-    }
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuPropertyValueEditing'],
+    },
   },
   {
     path: 'editClassification',
     component: EditClassificationComponent,
-    data : {
-      menuType: "Home",
-      menuItemIds: ['menuSearchEditClassification']
-    }
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuSearchEditClassification'],
+    },
   },
   {
-    path: 'searchEditComponent',
+    path: 'editComponent',
     component: SearchEditToolComponent,
-    data:{
-      menuType: "Home",
-      menuItemIds: ['menuSearchEditComponent']
-    }
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuSearchEditComponent'],
+    },
   },
   {
-    path: 'searchEditComponent',
-    component: SearchEditComponent,
-    data:{
-      menuType: "Home",
-      menuItemIds: ['menuSearchEditComponent']
-    }
+    path: 'schemaManagement',
+    component: SchemaManagementGridComponent,
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuSchemaManagement'],
+    },
   },
 ];
 
@@ -124,7 +126,7 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxFormModule,
     NgSelectModule,
     DxPopoverModule,
-    SharedContentSearchFeatureModule
+    SharedContentUnifiedSearchFeatureModule,
   ],
   declarations: [
     ContentLifecycleToolGridComponent,
@@ -133,14 +135,16 @@ export const contentToolsFeatureRoutes: Route[] = [
     PropertyValueEditingToolComponent,
     EditClassificationComponent,
     SearchEditToolComponent,
-    SearchEditComponent
+    SearchEditComponent,
+    SchemaManagementGridComponent,
+    ApprovalStatusCellTemplateComponent,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
-    }
+    },
   ],
 })
 export class ConstructionContentPortalContentToolsFeatureModule {}

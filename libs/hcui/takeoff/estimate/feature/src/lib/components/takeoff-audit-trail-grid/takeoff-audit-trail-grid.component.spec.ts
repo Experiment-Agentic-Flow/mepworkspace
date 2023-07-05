@@ -110,6 +110,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get unlinkErrorInformation$() {
         return EMPTY;
       },
+      get deleteErrorInformation$() {
+        return EMPTY;
+      }
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -2121,6 +2124,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(true));
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
 
       const component = fixture.componentInstance;
       component.refreshGrid = jasmine.createSpy('refreshGrid');
@@ -2135,6 +2139,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(true));
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
 
       const component = fixture.componentInstance;
       component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
@@ -2157,6 +2162,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const stateService = TestBed.inject(StateService);
         spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(item.isDeleteTakeoffSagaEnabled));
         spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(item.isDeleteTakeoffSuccessfully));
+        spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
 
         const component = fixture.componentInstance;
         component.refreshGrid = jasmine.createSpy('refreshGrid');
@@ -2282,5 +2288,65 @@ describe('TakeoffAuditTrailGridComponent', () => {
       isAnnotationDetailsPanelVisible: true
     };
     expect(linkAnnotationClickedSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
+  });
+
+  it('should stop the spinner when isDeleteTakeoffSagaEnabled$ is true and deleteErrorInformation$ is defined', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
+
+    const component = fixture.componentInstance;
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+    fixture.detectChanges();
+
+    const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(spinner.mepSpinner).toEqual(false);
+    expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+  });
+
+  [
+    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: { errorMessage: null } },
+    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: { errorMessage: undefined } },
+    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: undefined },
+    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: null },
+    { isDeleteTakeoffSagaEnabled: false, deleteErrorInformation: { errorMessage: undefined } },
+  ].forEach((item) => {
+    it(`should not call refreshGrid and stop the spinner when isDeleteTakeoffSagaEnabled$ is ${item.isDeleteTakeoffSagaEnabled} and deleteErrorInformation$ is undefined`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(item.isDeleteTakeoffSagaEnabled));
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+      expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should not call refreshGrid and stop the spinner when isDeleteTakeoffSagaEnabled$ is false and deleteErrorInformation$ is defined', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(false));
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
+    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
+
+    const component = fixture.componentInstance;
+    component.refreshGrid = jasmine.createSpy('refreshGrid');
+    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+    fixture.detectChanges();
+
+    expect(component.refreshGrid).not.toHaveBeenCalled();
+    expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
   });
 });

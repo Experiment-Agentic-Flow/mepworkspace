@@ -42,6 +42,12 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
     // return 'http://localhost:50013/estimatedata/estimate';
   },
+
+  get estimateDataURIV2() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate';
+    //return 'http://localhost:50013/estimatedata/v2/estimate/';
+  },
+
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   get drawingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/drawings';
@@ -74,6 +80,9 @@ export const environment: IEnvironment = {
   get extendedProjectsURI() {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
+  },
+  get profilesURI() {
+    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles'
   },
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: {
@@ -116,6 +125,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
+    isPojectAddressVisible: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

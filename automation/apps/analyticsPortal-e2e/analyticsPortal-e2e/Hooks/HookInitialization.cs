@@ -60,9 +60,12 @@ namespace analyticsPortal_e2e.Hooks
           if(featureContext.FeatureInfo.Title == "Visit Each CA Page")
           {
             outputHelper.WriteLine(" >>> For this test - start at Default page");
-            new Helper.ModusNavHelper(webDriverManager, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
+            new Helper.CANavHelper(webDriverManager, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
           }
-
+          else
+          {
+            new Helper.CALoginHelper(webDriverManager, outputHelper).WaitForPageToRefresh();
+          }
         }
       }
 

@@ -1,145 +1,166 @@
-import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EMPTY, of, Subject } from 'rxjs';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
 
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   addOrRemoveReadOnlyCSS,
   MEPColumnOptions,
   MEPGridComponent,
-  MEPToolbarOptions,
+  MEPToolbarOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
-import { OrderItemsComponent } from './order-items.component';
-import { OrderStatusEnum, ResolutionEnum, OrderLineResponse, Paginated, OrderResponse, CivicAddress, ErpSync, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
-import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import {
-  defaultDialogOptions,
-  MEPDialogOptions,
-  MepDialogService,
-} from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { StateService } from '../../application-services/state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
+  CivicAddress,
+  ErpSync,
+  OrderLineResponse,
+  OrderResponse,
+  OrderStatusEnum,
+  Paginated,
+  Pricing,
+  ProgressStatusEnum,
+  ResolutionEnum
+} from '@hcworkspace/sxui/orders/model';
 import { DxTooltipComponent } from 'devextreme-angular';
+import { StateService } from '../../application-services/state.service';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
+import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
+import { OrderItemsComponent } from './order-items.component';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
   let fixture: ComponentFixture<OrderItemsComponent>;
-
-  const mockAddress = {
-    address1: "address-1",
-    address2: "address-2",
-    stateProvince: "state",
-    city: "city",
-    postalCode: "postalCode",
-    country: "country"
-  } as CivicAddress;
-
-  const mockErp = {
-    status: { value: ProgressStatusEnum.Completed },
-    vendorCode: "vendorCode",
-    glCode: "glCode",
-    erpJobCode: "erpJobCode",
-    syncDateTime: new Date('2023-03-20T06:29:18.247Z')
-  } as ErpSync;
-
-  const mockOrder = {
-    accountNumber: 'account-no-1',
-    billing: mockAddress,
-    bomName: 'bom-name-1',
-    contactEmails: ['contact-email-1'],
-    erpSync: mockErp,
-    id: 'id-1',
-    internalNotes: 'internal-notes-1',
-    isDigital: true,
-    isEmailToSupplier: false,
-    projectName: 'project-name-1',
-    projectId: 'project-id-1',
-    number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Ordered },
-    supplierId: 'supplier-id',
-    supplierName: 'supplier-name-1',
-    totalCost: 1000,
-    totalQuantity: 10,
-    lastModified: new Date()
-  } as OrderResponse;
-
-  const mockOrderLines = {
-    items: [
-    {
-      bomLineId: 'bom-line-id-1',
-      catalogNumber: 'catalog-number-1',
-      componentId: 'component-id-1',
-      currency: 'USD',
-      componentName: 'componentName-1',
-      id: 'id-1',
-      manufacturerName: 'manufacturer-1',
-      orderId: 'order-id-1',
-      quantity: 10,
-      size: 'size-1',
-      totalCost: 100,
-      unitPrice: 10,
-      uomQuantity: 1,
-      isDeleted: false,
-    },
-    {
-      bomLineId: 'bom-line-id-2',
-      catalogNumber: 'catalog-number-2',
-      componentId: 'component-id-2',
-      currency: 'USD',
-      componentName: 'compnentName-2',
-      id: 'id-2',
-      manufacturerName: 'manufacturer-name-2',
-      orderId: 'order-id-2',
-      quantity: 10,
-      size: 'size-2',
-      totalCost: 100,
-      unitPrice: 10,
-      uomQuantity: 1,
-      isDeleted: true,
-    },
-  ],
-  totalItems: 2,
-  totalPages: 1,
-  itemCount: 2
-} as Paginated<OrderLineResponse>;
-
-  const mockOrderLine = {
-    items:[
-    {
-      bomLineId: 'bom-line-id-1',
-      catalogNumber: 'catalog-number-1',
-      componentId: 'component-id-1',
-      currency: 'USD',
-      componentName: 'componentName-1',
-      id: 'id-1',
-      manufacturerName: 'manufacturer-1',
-      orderId: 'order-id-1',
-      quantity: 10,
-      size: 'size-1',
-      totalCost: 100,
-      unitPrice: 10,
-      uomQuantity: 1,
-      costCode: 'cost-code-test',
-      isDeleted: false
-    },
-  ],
-  totalItems: 1,
-  totalPages: 1,
-  itemCount: 1
-} as Paginated<OrderLineResponse>;
+  let mockAddress: CivicAddress;
+  let mockErp: ErpSync;
+  let mockOrder: OrderResponse;
+  let mockOrderLines: Paginated<OrderLineResponse>;
+  let mockOrderLine: Paginated<OrderLineResponse>;
 
   beforeEach(waitForAsync(() => {
+    mockAddress = {
+      address1: 'address-1',
+      address2: 'address-2',
+      stateProvince: 'state',
+      city: 'city',
+      postalCode: 'postalCode',
+      country: 'country',
+    } as CivicAddress;
+
+    mockErp = {
+      status: { value: ProgressStatusEnum.Completed },
+      vendorCode: 'vendorCode',
+      glCode: 'glCode',
+      erpJobCode: 'erpJobCode',
+      syncDateTime: new Date('2023-03-20T06:29:18.247Z'),
+    } as ErpSync;
+
+    mockOrder = {
+      accountNumber: 'account-no-1',
+      billing: mockAddress,
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      erpSync: mockErp,
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: true,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      projectId: 'project-id-1',
+      number: 'purchase-order-no-1',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.Ordered },
+      supplierId: 'supplier-id',
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+      lastModified: new Date(),
+    } as OrderResponse;
+
+    mockOrderLines = {
+      items: [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          componentName: 'componentName-1',
+          id: 'id-1',
+          manufacturerName: 'manufacturer-1',
+          orderId: 'order-id-1',
+          size: 'size-1',
+          totalCost: 100,
+          isDeleted: false,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          componentName: 'compnentName-2',
+          id: 'id-2',
+          manufacturerName: 'manufacturer-name-2',
+          orderId: 'order-id-2',
+          size: 'size-2',
+          totalCost: 100,
+          isDeleted: true,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
+        },
+      ],
+      totalItems: 2,
+      totalPages: 1,
+      itemCount: 2,
+    } as Paginated<OrderLineResponse>;
+
+    mockOrderLine = {
+      items: [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          componentName: 'componentName-1',
+          id: 'id-1',
+          manufacturerName: 'manufacturer-1',
+          orderId: 'order-id-1',
+          size: 'size-1',
+          totalCost: 100,
+          costCode: 'cost-code-test',
+          isDeleted: false,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
+        },
+      ],
+      totalItems: 1,
+      totalPages: 1,
+      itemCount: 1,
+    } as Paginated<OrderLineResponse>;
+
     const mockGridOptions = () => ({
       height: '500px',
       editing: {},
@@ -169,7 +190,7 @@ describe('OrderItemsComponent', () => {
         dataField: 'costCode',
       },
       quantity: {
-        dataField: 'quantity',
+        dataField: 'requestPricing.quantity'
       },
       supplierQuantity: {
         dataField: 'supplierQuantity',
@@ -214,7 +235,7 @@ describe('OrderItemsComponent', () => {
     });
 
     const orderServiceStub = MockService(OrderService, {
-      getOrderLinesByOrderId: () => EMPTY
+      getOrderLinesByOrderId: () => EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -235,7 +256,7 @@ describe('OrderItemsComponent', () => {
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: OrderService, useFactory: () => orderServiceStub }
+        { provide: OrderService, useFactory: () => orderServiceStub },
       ],
     }).compileComponents();
 
@@ -278,15 +299,16 @@ describe('OrderItemsComponent', () => {
 
     it('should show warning notification if order item quantity value is zero', () => {
       const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
-      columnDefinition.quantity.dataField = 'quantity';
+      columnDefinition.quantity.dataField = 'requestPricing.quantity';
+      columnDefinition.quantity.name = 'quantity';
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { [`${columnDefinition.quantity.dataField}`]: 0 },
-        column: { dataField: columnDefinition.quantity.dataField },
+        data: { requestPricing: { [`${columnDefinition.quantity.name}`]: 0 } },
+        column: { dataField: columnDefinition.quantity.dataField, name: columnDefinition.quantity.name },
       });
 
       expect(result.visible).toEqual(true);
@@ -294,15 +316,16 @@ describe('OrderItemsComponent', () => {
 
     it('should hide warning notification if order item quantity value is greater than zero', () => {
       const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
-      columnDefinition.quantity.dataField = 'quantity';
+      columnDefinition.quantity.dataField = 'requestPricing.quantity';
+      columnDefinition.quantity.name = 'quantity';
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { [`${columnDefinition.quantity.dataField}`]: 1 },
-        column: { dataField: columnDefinition.quantity.dataField },
+        data: { requestPricing: { [`${columnDefinition.quantity.name}`]: 1 } },
+        column: { dataField: columnDefinition.quantity.dataField, name: columnDefinition.quantity.name  },
       });
 
       expect(result.visible).toEqual(false);
@@ -481,7 +504,10 @@ describe('OrderItemsComponent', () => {
       { order: { isDigital: false, status: { value: OrderStatusEnum.Draft } } as OrderResponse, expect: false },
       { order: { isDigital: false, status: { value: OrderStatusEnum.Ordered } } as OrderResponse, expect: false },
       { order: { isDigital: false, status: { value: OrderStatusEnum.Submitted } } as OrderResponse, expect: false },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse, expect: false },
+      {
+        order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse,
+        expect: false,
+      },
       { order: { isDigital: false, status: { value: OrderStatusEnum.Declined } } as OrderResponse, expect: false },
     ].forEach((testData) => {
       it(`should set isDigitalAndChangesPending to ${testData.expect} if the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
@@ -551,7 +577,8 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         let emit: boolean;
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         const deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteItem');
 
         deleteButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
@@ -574,7 +601,8 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         let emit: boolean;
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         const deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteItem');
 
         deleteButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
@@ -795,7 +823,7 @@ describe('OrderItemsComponent', () => {
           .createSpy('translateObject')
           .and.returnValue('Failed to delete the order');
 
-          isDeleteOrderFailure.next(true);
+        isDeleteOrderFailure.next(true);
 
         expect(toastService.error).toHaveBeenCalledWith('Failed to delete the order', null, 800);
       });
@@ -822,7 +850,7 @@ describe('OrderItemsComponent', () => {
     it('should call orderQuantityUpdated when the quantity cell is edited', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowUpdateArgs = <any>{
-        newData: { quantity: 2 },
+        newData: { requestPricing: { quantity: 2 } },
         oldData: {
           id: 'test-id',
           unitPrice: 100,
@@ -841,7 +869,7 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowUpdateArgs = <any>{
-        newData: { quantity: 2 },
+        newData: { requestPricing: { quantity: 2 } },
         oldData: {
           id: 'test-id',
         },
@@ -856,7 +884,7 @@ describe('OrderItemsComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
         const rowUpdateArgs = <any>{
-          newData: { quantity: 2 },
+          newData: { requestPricing: { quantity: 2 } },
           oldData: {
             id: 'test-id',
           },
@@ -873,32 +901,15 @@ describe('OrderItemsComponent', () => {
     it('should populate the orderLines with the castCode value from cell', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowUpdateArgs = <any>{
-        newData: { costCode: 'costCodeValue' },
+        newData: { costCode: 'costCodeValue', requestPricing: { } },
         oldData: {
-          id: 'test-id',
+          id: 'id-1',
           unitPrice: 100,
           uom: 1,
-          quantity: 1,
+          requestPricing: { quantity: 1 },
         },
       };
-      const orderLineViews = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          componentName: 'componentName-1',
-          id: 'test-id',
-          manufacturerName: 'manufacturerName-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalCost: 100,
-          unitPrice: 10,
-          uomQuantity: 1,
-        },
-      ] as OrderLineResponse[];
-      component.orderLines = orderLineViews;
+      component.orderLines = mockOrderLine.items;
 
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
 
@@ -1013,25 +1024,8 @@ describe('OrderItemsComponent', () => {
         .withArgs('orders.orderItems.costCodeItemsWarning')
         .and.returnValue('Please complete the cost code for all purchase order items');
 
-      const orderLineViews = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          componentName: 'componentName-1',
-          id: 'id-1',
-          manufacturerName: 'manufacturerName-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalCost: 100,
-          unitPrice: 10,
-          uomQuantity: 1,
-        },
-      ] as OrderLineResponse[];
-
-      component.orderLines = orderLineViews;
+      mockOrderLine.items[0].costCode = undefined;
+      component.orderLines = mockOrderLine.items;
 
       component.syncOrder();
       fixture.detectChanges();
@@ -1052,87 +1046,13 @@ describe('OrderItemsComponent', () => {
         .withArgs('orders.orderItems.priceOfItemWarning')
         .and.returnValue('The price of item is 0. Please remove this item.');
 
-      const orderLineViews = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          componentName: 'componentName-1',
-          id: 'id-1',
-          manufacturerName: 'manufacturerName-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalCost: 0,
-          unitPrice: 10,
-          uomQuantity: 1,
-          costCode: 'cost-codte-1',
-        },
-      ] as OrderLineResponse[];
-
-      component.orderLines = orderLineViews;
+      mockOrderLine.items[0].totalCost = 0;
+      component.orderLines = mockOrderLine.items;
 
       component.syncOrder();
       fixture.detectChanges();
 
       expect(toastService.error).toHaveBeenCalledWith('The price of item is 0. Please remove this item.', null, 3000);
-    });
-
-    it('should display the error-toast message when order contains items with invalid price', () => {
-      const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
-
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('orders.orderItems.priceOfItemsWarning')
-        .and.returnValue('The price of items is 0. Please remove these items.');
-
-      const orderLineViews = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          componentName: 'componentName-1',
-          id: 'id-1',
-          manufacturerName: 'manufacturerName-1',
-          orderId: 'order-id-1',
-          quantity: 1,
-          size: 'size-1',
-          totalCost: 0,
-          unitPrice: 10,
-          uomQuantity: 1,
-          costCode: 'cost-codte-1',
-        },
-        {
-          bomLineId: 'bom-line-id-2',
-          catalogNumber: 'catalog-number-2',
-          componentId: 'component-id-2',
-          currency: 'USD',
-          componentName: 'componentName-2',
-          id: 'id-2',
-          manufacturerName: 'manufacturerName-2',
-          orderId: 'order-id-2',
-          quantity: 2,
-          size: 'size-2',
-          totalCost: 0,
-          unitPrice: 20,
-          uomQuantity: 2,
-          costCode: 'cost-codte-2',
-        },
-      ] as OrderLineResponse[];
-
-      component.orderLines = orderLineViews;
-
-      component.syncOrder();
-      fixture.detectChanges();
-
-      expect(toastService.error).toHaveBeenCalledWith(
-        'The price of items is 0. Please remove these items.',
-        null,
-        3000
-      );
     });
   });
 
@@ -1140,23 +1060,17 @@ describe('OrderItemsComponent', () => {
     [
       {
         orderLines: {
-          items: [
-            { id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 },
-          ]
+          items: [{ id: 'id-1',  requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [
-            { id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 100 },
-          ]
+          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 100 }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [
-            { id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 100 },
-          ]
+          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 5, totalCost: 10, supplierPrice: 100 }],
         } as Paginated<OrderLineResponse>,
       },
     ].forEach((testData) => {
@@ -1180,23 +1094,17 @@ describe('OrderItemsComponent', () => {
     [
       {
         orderLines: {
-          items: [
-            { id: 'id-1', quantity: 10, supplierQuantity: 0, totalCost: 10, supplierPrice: 10 },
-          ]
+          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 0, totalCost: 10, supplierPrice: 10 }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [
-            { id: 'id-1', quantity: 10, supplierQuantity: 0, totalCost: 10, supplierPrice: 100 },
-          ]
-         } as Paginated<OrderLineResponse>,
+          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 0, totalCost: 10, supplierPrice: 100 }],
+        } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [
-            { id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 },
-          ]
+          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
         } as Paginated<OrderLineResponse>,
       },
     ].forEach((testData) => {
@@ -1234,9 +1142,7 @@ describe('OrderItemsComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order);
         ordersFacade.orderLines$ = of({
-          items: [
-            { id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 },
-          ]
+          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
         } as Paginated<OrderLineResponse>);
 
         const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1278,9 +1184,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [
-          { id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 },
-        ]
+        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1296,9 +1200,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [
-          { id: 'id-1', quantity: 10, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 },
-        ]
+        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1314,9 +1216,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [
-          { id: 'id-1', quantity: 10, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 },
-        ]
+        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 }],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1491,41 +1391,45 @@ describe('OrderItemsComponent', () => {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
-          currency: 'USD',
           componentName: 'componentName-1',
           id: 'id-1',
           isDeleted: false,
           manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
-          quantity: 10,
           size: 'size-1',
           totalCost: 100,
-          unitPrice: 10,
-          uomQuantity: 1,
-          costCode: "1",
+          costCode: '1',
           resolution: ResolutionEnum.Accepted,
           supplierPrice: 0,
-          supplierQuantity: 0
+          supplierQuantity: 0,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10
+          }
         },
         {
           bomLineId: 'bom-line-id-2',
           catalogNumber: 'catalog-number-2',
           componentId: 'component-id-2',
-          currency: 'USD',
           componentName: 'description-2',
           id: 'id-2',
           isDeleted: false,
           manufacturerName: 'manufacturer-2',
           orderId: 'order-id-2',
-          quantity: 20,
           size: 'size-2',
           totalCost: 400,
-          unitPrice: 20,
-          uomQuantity: 1,
-          costCode: "1",
+          costCode: '1',
           resolution: ResolutionEnum.Accepted,
           supplierPrice: 0,
-          supplierQuantity: 0
+          supplierQuantity: 0,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 20,
+            uomQuantity: 1,
+            quantity: 20
+          }
         },
       ] as OrderLineResponse[]);
 
@@ -1553,7 +1457,7 @@ describe('OrderItemsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component['calculateOrderTotal']('quantity');
+      component['calculateOrderTotal']('requestPricing.quantity');
       const totalOrderQuantity = fixture.debugElement.query(By.css('#orderTotalQuantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
 
@@ -1752,7 +1656,7 @@ describe('OrderItemsComponent', () => {
             allowEditing: true,
           },
           {
-            dataField: 'quantity',
+            dataField: 'requestPricing.quantity',
             allowEditing: true,
           },
         ] as MEPColumnOptions[],
@@ -1778,9 +1682,21 @@ describe('OrderItemsComponent', () => {
     describe('Disable Column Editing >', () => {
       (
         [
-          { isDigital: true, status: { value: OrderStatusEnum.Submitted }, erpSync : { status: { value: ProgressStatusEnum.Pending } } },
-          { isDigital: true, status: { value: OrderStatusEnum.ChangesPending }, erpSync : { status: { value: OrderStatusEnum.ChangesPending } }  },
-          { isDigital: true, status: { value: OrderStatusEnum.Resubmitted }, erpSync: { status: { value: ProgressStatusEnum.Pending } } },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Submitted },
+            erpSync: { status: { value: ProgressStatusEnum.Pending } },
+          },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.ChangesPending },
+            erpSync: { status: { value: OrderStatusEnum.ChangesPending } },
+          },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Resubmitted },
+            erpSync: { status: { value: ProgressStatusEnum.Pending } },
+          },
         ] as OrderResponse[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -1799,7 +1715,7 @@ describe('OrderItemsComponent', () => {
             orderSubject.next(mockOrder);
 
             expect(columnOptionSpy.calls.all()[0].args).toEqual(['costCode', 'allowEditing', false]);
-            expect(columnOptionSpy.calls.all()[2].args).toEqual(['quantity', 'allowEditing', false]);
+            expect(columnOptionSpy.calls.all()[2].args).toEqual(['requestPricing.quantity', 'allowEditing', false]);
           });
 
           it('should add readonly css class', () => {
@@ -1810,7 +1726,7 @@ describe('OrderItemsComponent', () => {
 
             const readyOnlyCSS = addOrRemoveReadOnlyCSS(false, undefined);
             expect(columnOptionSpy.calls.all()[1].args).toEqual(['costCode', 'cssClass', readyOnlyCSS]);
-            expect(columnOptionSpy.calls.all()[3].args).toEqual(['quantity', 'cssClass', readyOnlyCSS]);
+            expect(columnOptionSpy.calls.all()[3].args).toEqual(['requestPricing.quantity', 'cssClass', readyOnlyCSS]);
           });
 
           it('should call end update', () => {
@@ -1828,13 +1744,41 @@ describe('OrderItemsComponent', () => {
     describe('Enable Column Editing >', () => {
       (
         [
-          { isDigital: true, status: { value: OrderStatusEnum.Draft }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: true, status: { value: OrderStatusEnum.Ordered }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Draft }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Submitted }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Ordered }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.ChangesPending }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Resubmitted }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Draft },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Ordered },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Draft },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Submitted },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Ordered },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.ChangesPending },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Resubmitted },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
         ] as OrderResponse[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -1852,7 +1796,7 @@ describe('OrderItemsComponent', () => {
             orderSubject.next(order);
 
             expect(columnOptionSpy.calls.all()[0].args).toEqual(['costCode', 'allowEditing', true]);
-            expect(columnOptionSpy.calls.all()[2].args).toEqual(['quantity', 'allowEditing', true]);
+            expect(columnOptionSpy.calls.all()[2].args).toEqual(['requestPricing.quantity', 'allowEditing', true]);
           });
 
           it('should not add readonly css class', () => {
@@ -1862,7 +1806,7 @@ describe('OrderItemsComponent', () => {
 
             const readyOnlyCSS = addOrRemoveReadOnlyCSS(true, undefined);
             expect(columnOptionSpy.calls.all()[1].args).toEqual(['costCode', 'cssClass', readyOnlyCSS]);
-            expect(columnOptionSpy.calls.all()[3].args).toEqual(['quantity', 'cssClass', readyOnlyCSS]);
+            expect(columnOptionSpy.calls.all()[3].args).toEqual(['requestPricing.quantity', 'cssClass', readyOnlyCSS]);
           });
 
           it('should call end update', () => {
@@ -1883,7 +1827,7 @@ describe('OrderItemsComponent', () => {
         orderSubject.next({
           isDigital: true,
           status: { value: OrderStatusEnum.ChangesPending },
-          erpSync: { status: { value: ProgressStatusEnum.InProgress } }
+          erpSync: { status: { value: ProgressStatusEnum.InProgress } },
         } as OrderResponse);
 
         expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
@@ -1895,7 +1839,7 @@ describe('OrderItemsComponent', () => {
         orderSubject.next({
           isDigital: true,
           status: { value: OrderStatusEnum.ChangesPending },
-          erpSync: { status: { value: ProgressStatusEnum.InProgress } }
+          erpSync: { status: { value: ProgressStatusEnum.InProgress } },
         } as OrderResponse);
 
         expect(columnOptionSpy.calls.all()[4].args).toEqual(['supplierPrice', 'visible', true]);
@@ -1909,7 +1853,7 @@ describe('OrderItemsComponent', () => {
         orderSubject.next({
           isDigital: true,
           status: { value: OrderStatusEnum.ChangesPending },
-          erpSync: { status: { value: ProgressStatusEnum.InProgress } }
+          erpSync: { status: { value: ProgressStatusEnum.InProgress } },
         } as OrderResponse);
 
         expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
@@ -1919,14 +1863,46 @@ describe('OrderItemsComponent', () => {
     describe('Disable Column Visibility >', () => {
       (
         [
-          { isDigital: true, status: { value: OrderStatusEnum.Draft }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: true, status: { value: OrderStatusEnum.Ordered }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: true, status: { value: OrderStatusEnum.Submitted }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Draft }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Submitted }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Ordered }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.ChangesPending }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Resubmitted }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Draft },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Ordered },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Submitted },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Draft },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Submitted },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Ordered },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.ChangesPending },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Resubmitted },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
         ] as OrderResponse[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -1966,7 +1942,7 @@ describe('OrderItemsComponent', () => {
         orderSubject.next({
           isDigital: true,
           status: { value: OrderStatusEnum.ChangesPending },
-          erpSync: { status: { value: ProgressStatusEnum.InProgress } }
+          erpSync: { status: { value: ProgressStatusEnum.InProgress } },
         } as OrderResponse);
 
         expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
@@ -1978,7 +1954,7 @@ describe('OrderItemsComponent', () => {
         orderSubject.next({
           isDigital: true,
           status: { value: OrderStatusEnum.ChangesPending },
-          erpSync: { status: { value: ProgressStatusEnum.InProgress } }
+          erpSync: { status: { value: ProgressStatusEnum.InProgress } },
         } as OrderResponse);
 
         expect(columnOptionSpy.calls.all()[7].args).toEqual([
@@ -1999,7 +1975,7 @@ describe('OrderItemsComponent', () => {
         orderSubject.next({
           isDigital: true,
           status: { value: OrderStatusEnum.ChangesPending },
-          erpSync: { status: { value: ProgressStatusEnum.InProgress } }
+          erpSync: { status: { value: ProgressStatusEnum.InProgress } },
         } as OrderResponse);
 
         expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
@@ -2009,14 +1985,46 @@ describe('OrderItemsComponent', () => {
     describe('Restore Column Caption >', () => {
       (
         [
-          { isDigital: true, status: { value: OrderStatusEnum.Draft }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: true, status: { value: OrderStatusEnum.Ordered }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: true, status: { value: OrderStatusEnum.Submitted }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Draft }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Submitted }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Ordered }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.ChangesPending }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
-          { isDigital: false, status: { value: OrderStatusEnum.Resubmitted }, erpSync: { status: { value: ProgressStatusEnum.InProgress } } },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Draft },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Ordered },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: true,
+            status: { value: OrderStatusEnum.Submitted },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Draft },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Submitted },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Ordered },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.ChangesPending },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
+          {
+            isDigital: false,
+            status: { value: OrderStatusEnum.Resubmitted },
+            erpSync: { status: { value: ProgressStatusEnum.InProgress } },
+          },
         ] as OrderResponse[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -2058,19 +2066,20 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('onCellPrepared', () => {
-     ['costCode', 'quantity'].forEach((columnName) => {
+    ['costCode', 'quantity'].forEach((columnName) => {
       it(`should set the id of input for column = ${columnName}`, () => {
         const fakeElement = <any>{
           column: { dataField: columnName },
           cellElement: {
             querySelector: () => {},
-            querySelectorAll: () => {}
-          }
+            querySelectorAll: () => {},
+          },
         };
         const inputElement = { id: '', name: 'test-input' };
 
-        columnName === 'costCode' ? fakeElement.cellElement.querySelector = () => inputElement :
-          fakeElement.cellElement.querySelectorAll = () => [inputElement, inputElement];
+        columnName === 'costCode'
+          ? (fakeElement.cellElement.querySelector = () => inputElement)
+          : (fakeElement.cellElement.querySelectorAll = () => [inputElement, inputElement]);
         component.gridOptions.onCellPrepared(fakeElement);
 
         let expectedResponse = `input${columnName.charAt(0).toUpperCase() + columnName.slice(1)}`;
@@ -2080,28 +2089,28 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('initializeERPStatus', () => {
-    [[ProgressStatusEnum.Completed, 'en.orders.orderItems.erpSyncedCompleted' ],
+    [
+      [ProgressStatusEnum.Completed, 'en.orders.orderItems.erpSyncedCompleted'],
       [ProgressStatusEnum.Failed, 'en.orders.orderItems.erpSyncedFailed'],
       [ProgressStatusEnum.InProgress, 'en.orders.orderItems.erpSyncedSubmitted'],
-      [ProgressStatusEnum.Pending, '']].forEach((status) => {
-     it(`should handle the status when = ${status}`, () => {
-
-
-        var order = new OrderResponse( );
+      [ProgressStatusEnum.Pending, ''],
+    ].forEach((status) => {
+      it(`should handle the status when = ${status}`, () => {
+        var order = new OrderResponse();
         order.erpSync = {
           status: { value: ProgressStatusEnum[status[0]], reason: '' },
           erpJobCode: '',
           vendorCode: '',
           glCode: '',
-          syncDateTime: new Date()
+          syncDateTime: new Date(),
         };
 
-       component.initializeERPStatus(order);
+        component.initializeERPStatus(order);
 
-       expect(component.erpStatusDisplay).toEqual(status[1]);
-     });
-   });
- });
+        expect(component.erpStatusDisplay).toEqual(status[1]);
+      });
+    });
+  });
 
   describe('setVisibilityOfSyncButton', () => {
     it('the erpSync button should be visibile when isSendToERPEnabled$ is true and erpSync.status is undefined', () => {

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { TakeoffAssemblyItemSearchComponent } from './takeoff-assembly-item-search.component';
 import { StateService } from '../../application-services/state.service';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
@@ -21,23 +21,11 @@ import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import {
+  SliderPanelComponent,
+  SliderPanelTestDoubleComponent,
+} from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { Guid } from 'guid-typescript';
-
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
 
 describe('TakeoffAssemblyItemSearchComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -75,7 +63,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         TakeoffAssemblyItemSearchComponent,
-        SliderPanelMockComponent,
+        SliderPanelTestDoubleComponent,
         MockComponent(TakeoffToolbarComponent),
         MockComponent(ContentSearchComponent),
         MockComponent(CustomItemGridComponent),
@@ -84,7 +72,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     }).compileComponents();
@@ -116,10 +103,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       sliderPanelComponent = fixture.debugElement
         .query(By.directive(SliderPanelComponent))
         .injector.get(SliderPanelComponent);
-    });
-
-    it('should open slider panel from bottom', () => {
-      expect(sliderPanelComponent.slideDirection).toEqual('bottom');
     });
 
     it('should open slider panel from bottom', () => {
@@ -566,36 +549,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
   });
 
   describe('Custom Items', () => {
-    it('getDataSourceConfiguration() should be called with catalog="Custom"', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const estimateId = '88877434532432';
-      stateService.selectedEstimateId$ = of(estimateId);
-
-      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const dataSource = <DataSource>{
-        store() {},
-        reload() {},
-      };
-      const getDataSourceConfigurationSpy = spyOn(
-        estimateLineItemService,
-        'getDataSourceConfiguration'
-      ).and.returnValue(dataSource);
-
-      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
-      const component = fixture.componentInstance;
-      component.itemsDataSource = dataSource;
-      fixture.detectChanges();
-
-      const expectedRequestOptions = <RequestOptions>{
-        filterOptions: <FilterOptions>{
-          estimateId: estimateId,
-          catalog: 'Custom',
-        },
-      };
-
-      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(dataSource, expectedRequestOptions);
-    });
-
     it('should set selectedCustomItems with event data', () => {
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
       const component = fixture.componentInstance;

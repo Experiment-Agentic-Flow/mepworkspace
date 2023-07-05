@@ -1,5 +1,7 @@
-<div class="manufacturer-editing-tool" *transloco="let t; read: translationBaseSelector">
-  <div class="row manufacturer-editing-tool-header">
+<div class="manufacturer-editing-container" *transloco="let t; read: translationBaseSelector">
+  <div class="manufacturer-editing-border">
+    <div class="manufacturer-editing-tool">    
+      <div class="row manufacturer-editing-tool-header">
     <div class="col-xl-8 manufacturer-editing-tool-header-text">
       {{ t('manufacturerEditingTool') }}
     </div>
@@ -14,9 +16,9 @@
       >
       </dx-button>
     </div>
-  </div>
-  <div id="manufacturerEditingToolContent">
-    <div class="row">
+      </div>
+      <div id="manufacturerEditingToolContent">
+    <div class="row main-content">
       <div class="left-content">
         <dx-list
           class="list"
@@ -140,6 +142,8 @@
             </dxi-item>
           </dx-form>
         </div>
+      </div>
+    </div>
       </div>
     </div>
   </div>

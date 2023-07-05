@@ -35,8 +35,8 @@ export class ItemManagerStateService extends StateService {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private estimatesFacade: EstimatesFacade,
     private customerFacade: CustomerFacade,
-    private assembliesHelper: AssembliesHelper, 
-    private contentViewTypeService: ContentViewTypeService,
+    private assembliesHelper: AssembliesHelper,
+    private contentViewTypeService: ContentViewTypeService
   ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;

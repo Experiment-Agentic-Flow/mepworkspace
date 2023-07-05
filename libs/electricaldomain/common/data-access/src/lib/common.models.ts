@@ -145,7 +145,7 @@ export interface TnEarthingSettings{
 }
 
 export interface TnEarthingSettingsOptions{
-    earthingSupply : SelectionOptions<TnEarthingSettingsOptions>;
+    earthingSupply : SelectionOptions<TnEarthingSupply>;
     cableLength: SelectionOptions<number>;
     cableSize: SelectionOptions<number>;
 }
@@ -246,6 +246,27 @@ export enum VoltageDropSupplyType{
 export enum VoltageDropMode{
     Standard,
     UserDefined
+}
+
+export interface OptionsWrapper<TModel, TOptions>{
+    currentState: TModel | null;
+    options: TOptions | null;
+}
+
+export interface TnFaultLevelRequest{
+    tnEarthingSettings: TnEarthingSettings | null;
+    phase: Phase;
+    phaseNominalVoltage: number;
+}
+
+export interface FaultLevelsResponse{
+    phaseFaultLevels: FaultLevels | null;
+    earthFaultLevels: FaultLevels | null;
+}
+
+export interface ApplyResponse{
+    success: boolean
+    errors: Array<string>
 }
 
 export const accessTokenConstant = 'accessToken';

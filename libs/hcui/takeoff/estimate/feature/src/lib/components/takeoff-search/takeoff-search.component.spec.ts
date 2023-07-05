@@ -1,7 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffSearchComponent } from './takeoff-search.component';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -166,10 +166,10 @@ describe('TakeoffSearchComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: [{ id: 'item-id' }], providerKey: Catalog.Custom  });
+      addItemSubject.next({ data: [{ id: 'item-id' }], providerKey: Catalog.Custom });
       fixture.detectChanges();
 
-      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', Catalog.Custom );
+      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', Catalog.Custom);
     });
 
     it('should update the panel open status when the panel closes', () => {

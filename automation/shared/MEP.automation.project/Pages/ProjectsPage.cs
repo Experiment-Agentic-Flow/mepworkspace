@@ -13,8 +13,13 @@ namespace MEP.automation.project.Pages
     #region By Elements
 
     private By _byAccountId = By.Id("accountProjectId");
-    private By _byAddress = By.Id("projectAddress");
+    private By _byAddress1 = By.Id("projectAddress1");
+    private By _byAddress2 = By.Id("projectAddress2");
     private By _byCancelButton = By.Id("btnCancelProject");
+    private By _byCity = By.Id("projectCity");
+    private By _byCountry = By.CssSelector(".country-item");
+    private By _byCountryDropDownArrow = By.Id("dropDownProjectCountry");
+    private By _byCountryEntry = By.Id("inputProjectCountry");
     private By _byCreateButton = By.Id("btnCreateProject");
     private By _byCreateProjectButton = By.Id("createButton");
     private By _byDataTestFieldName = By.CssSelector("div[data-test-field=name]");
@@ -34,11 +39,17 @@ namespace MEP.automation.project.Pages
     private By _byNoItemsMessage = By.Id("noItemsMessage");
     private By _byPagePopUp = By.CssSelector(".dx-popup-inherit-height");
     private By _byPagePopUpTitle = By.CssSelector(".dx-popup-title");
+    private By _byPostalCode = By.Id("projectPostalCode");
+    private By _byProjectAddressTab = By.Id("mat-tab-label-0-1");
+    private By _byProjectAddressTabForEdit = By.Id("mat-tab-label-2-1");
     private By _byProjectManager = By.Id("projectManager");
     private By _byProjectName = By.CssSelector("[data-test-field='name']");
     private By _byProjectsLink = By.Id("menuProjects");
     private By _bySaveButton = By.Id("btnCreateProject");
     private By _bySelectProjectButton = By.Id("selectToolbarButton");
+    private By _byStateDropDownArrow = By.Id("dropDownProjectState");
+    private By _byStateProvince = By.CssSelector(".state-item");
+    private By _byStateProvinceEntry = By.Id("inputProjectState");
     private By _byTextInput = By.CssSelector("[class='dx-texteditor-input']");
 
     #endregion By Elements
@@ -65,6 +76,10 @@ namespace MEP.automation.project.Pages
 
     public void ClickOnSelectProjectButton() => ActionsHelper.Click(_bySelectProjectButton);
 
+    public void ClickProjectAddressTab() => ActionsHelper.Click(_byProjectAddressTab);
+
+    public void ClickProjectAddressTabForEdit() => ActionsHelper.Click(_byProjectAddressTabForEdit);
+
     public void ClickProjectsLink() => ActionsHelper.Click(_byProjectsLink);
 
     public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
@@ -87,10 +102,28 @@ namespace MEP.automation.project.Pages
       ActionsHelper.SendKeys(_byAccountId, accountId);
     }
 
-    public void EnterAddress(string address, bool edit = false)
+    public void EnterAddress1(string address1, bool edit = false)
     {
-      if (edit) ActionsHelper.Clear(_byAddress);
-      ActionsHelper.SendKeys(_byAddress, address);
+      if (edit) ActionsHelper.Clear(_byAddress1);
+      ActionsHelper.SendKeys(_byAddress1, address1);
+    }
+
+    public void EnterAddress2(string address2, bool edit = false)
+    {
+      if (edit) ActionsHelper.Clear(_byAddress2);
+      ActionsHelper.SendKeys(_byAddress2, address2);
+    }
+
+    public void EnterCity(string city, bool edit = false)
+    {
+      if (edit) ActionsHelper.Clear(_byCity);
+      ActionsHelper.SendKeys(_byCity, city);
+    }
+
+    public void EnterCountry(string country, bool edit = false)
+    {
+      ActionsHelper.Click(_byCountryDropDownArrow);
+      ActionsHelper.ClickOnEqualText(_byCountry, country);
     }
 
     public void EnterDescription(string description, bool edit = false)
@@ -131,12 +164,24 @@ namespace MEP.automation.project.Pages
       ActionsHelper.SendKeys(_byProjectManager, projectManager);
     }
 
+    public void EnterPostalCode(string postalCode, bool edit = false)
+    {
+      if (edit) ActionsHelper.Clear(_byPostalCode);
+      ActionsHelper.SendKeys(_byPostalCode, postalCode);
+    }
+
     public void EnterProjectName(string ProjectName) => ActionsHelper.SendKeys(_byName, ProjectName + Keys.Tab);
 
     public void EnterStartDate(string startDate, bool edit = false)
     {
       if (edit) ActionsHelper.Click(_byDateClear);
       ActionsHelper.SendKeys(_byTextInput, startDate);
+    }
+
+    public void EnterState(string state, bool edit = false)
+    {
+      ActionsHelper.Click(_byStateDropDownArrow);
+      ActionsHelper.ClickOnEqualText(_byStateProvince, state);
     }
 
     public string GetCreateProjectPopUpTitle() => ActionsHelper.ReturnText(_byPagePopUpTitle);
@@ -158,9 +203,15 @@ namespace MEP.automation.project.Pages
 
     public string ReturnAccountId(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byAccountId, attributeValue);
 
-    public string ReturnAddress(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byAddress, attributeValue);
+    public string ReturnAddress1(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byAddress1, attributeValue);
+
+    public string ReturnAddress2(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byAddress2, attributeValue);
+
+    public string ReturnCity(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byCity, attributeValue);
 
     public int ReturnCountOfEmailAddress() => ActionsHelper.ReturnCount(_byInviteEmail);
+
+    public string ReturnCountry(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byCountryEntry, attributeValue);
 
     public string ReturnDescription(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byDescription, attributeValue);
 
@@ -182,9 +233,13 @@ namespace MEP.automation.project.Pages
 
     public int ReturnNumberOfProjects() => ActionsHelper.ReturnCount(_byDataTestFieldName, 5000);
 
+    public string ReturnPostalCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byPostalCode, attributeValue);
+
     public string ReturnProjectManager(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byProjectManager, attributeValue);
 
     public string ReturnStartDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byTextInput, attributeValue);
+
+    public string ReturnStateProvince(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byStateProvinceEntry, attributeValue);
 
     public void WaitUntilCancelButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelButton);
 
@@ -195,6 +250,8 @@ namespace MEP.automation.project.Pages
     public void WaitUntilCreateProjectPopUpIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byPagePopUp);
 
     public void WaitUntilInternalProjectIdIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byInternalProjectId);
+
+    public void WaitUntilInviteEmailIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byInviteEmail);
 
     public void WaitUntilInviteEmailIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byInviteEmail);
 

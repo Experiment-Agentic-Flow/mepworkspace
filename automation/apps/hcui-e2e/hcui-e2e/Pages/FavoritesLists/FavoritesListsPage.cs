@@ -4,7 +4,6 @@ using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
-
 namespace hcui_e2e.Pages.FavoritesLists
 {
   public class FavoritesListsPage : BasePageModel
@@ -21,7 +20,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byAddItemsButton = By.Id("createFavoriteItem");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byClosePanel = By.Id("closePanel");
-    private By _byContentLanguage = By.CssSelector("div[class^='ng-option']");
+    private By _byContentLanguage = By.CssSelector("div.ng-option");
     private By _byCreateListButton = By.Id("createFavoriteList");
     private By _byDeleteFavoriteItem = By.Id("deleteFavoriteItem");
     private By _byDeleteFavoriteList = By.Id("deleteFavoriteList");
@@ -33,7 +32,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byFavouriteNameInput = By.Name("favouriteNameInput");
     private By _byHeaderName = By.CssSelector("[data-test-header='name']");
     private By _byIndustry = By.CssSelector("[data-test-field='industry']");
-    private By _byIndustryToSelect = By.ClassName("ng-option-label");
+    private By _byIndustryToSelect = By.CssSelector(".ng-option-label");
     private By _byItemLibrary = By.Id("Item Library");
     private By _byItemType = By.CssSelector("[data-test-field='itemType']");
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
@@ -44,16 +43,15 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byNoItemsMessage = By.Id("noItemsMessage");
     private By _bySize = By.CssSelector("[data-test-field='size']");
     private By _bySource = By.CssSelector("[data-test-field='source']");
-    private By _byUniqueWarningMessage = By.CssSelector("[class='text-danger']");
+    private By _byUniqueWarningMessage = By.CssSelector(".text-danger");
 
-
-    #endregion
+    #endregion By locators
 
     #region Methods
 
     public string CatalogNumberDisplayed(int elementNo) => ActionsHelper.ReturnText(_byCatalogNumber, index: elementNo);
 
-    public void ClearName()=>ActionsHelper.Clear(_byFavouriteNameInput);
+    public void ClearName() => ActionsHelper.Clear(_byFavouriteNameInput);
 
     public void ClickAddItemsButton() => ActionsHelper.Click(_byAddItemsButton);
 
@@ -67,7 +65,7 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void ClickDeleteFavouriteItemButton() => ActionsHelper.Click(_byDeleteFavoriteItem);
 
-    public void ClickDeleteFavouriteListButton() => ActionsHelper.Click(_byDeleteFavoriteList);
+    public void ClickDeleteFavouriteListButton() => ActionsHelper.Click(_byDeleteFavoriteList, Times.ONE_SECOND);
 
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
 
@@ -75,7 +73,7 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void ClickFavoriteItemAt(int index) => ActionsHelper.DoubleClick(_byCatalogNumber, index: index);
 
-    public void ClickFavoritesListsLink() 
+    public void ClickFavoritesListsLink()
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForBigOrangerSpinnerToBeInvisible();
@@ -93,12 +91,12 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void ClickItemLibraryLink() => ActionsHelper.Click(_byItemLibrary);
 
-    public void ClickMenuMyContent() =>  ActionsHelper.Click(_byMenuMyContent);
+    public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
 
     public void ClickModalSubmit() => ActionsHelper.Click(_byModalSubmit);
-        
+
     public void ClickNameDisplayed(int i)
-    {      
+    {
       try
       {
         ActionsHelper.Click(By.CssSelector("[data-test-field='name']"), index: i);
@@ -108,7 +106,7 @@ namespace hcui_e2e.Pages.FavoritesLists
       {
         ActionsHelper.Click(By.CssSelector("[data-test-field='name']"), index: i);
         ActionsHelper.PressDownArrowKey();
-      }      
+      }
     }
 
     public void ClickSaveButton() => ActionsHelper.Click(_byModalSubmit);
@@ -119,7 +117,7 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public int CountNameDisplayed() => ActionsHelper.ReturnCount(_byName, Times.FIVE_SECONDS);
 
-    public string DescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText( _byDescription, index: elementNo);
+    public string DescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText(_byDescription, index: elementNo);
 
     public void DoubleClickTitleName(string title) => ActionsHelper.DoubleClick(By.CssSelector("[title='" + title + "']"));
 
@@ -165,8 +163,8 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void WaitForCancelButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byModalCancel);
 
-    public void WaitForClosePanelToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byClosePanel);    
-    
+    public void WaitForClosePanelToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byClosePanel);
+
     public void WaitForEditedTitleNameToBeVisible(string title) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title='" + title + "']"));
 
     public void WaitForFavoritesListsToBeDisplayed() => WaitHelper.WaitUntilElementIsClickable(_byFavoritesLists);
@@ -181,13 +179,12 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void WaitForNameToExist() => WaitHelper.WaitUntilElementExists(_byName);
 
-    public void WaitForTitleNameToBeVisible(string title)=>WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title='" + title + "']"));
+    public void WaitForTitleNameToBeVisible(string title) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title='" + title + "']"));
 
     public void WaitCatalogNumberExists() => WaitHelper.WaitUntilElementExists(_byCatalogNumber);
 
     public void WaitUntilNoItemsMessageIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsMessage);
 
-    #endregion
-
+    #endregion Methods
   }
 }

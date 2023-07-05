@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BomModel, BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { BomMetaData, BomModel, BomRequestOptions, CreateBomDefinitionRequest, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -9,6 +9,8 @@ import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/platform/projects/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { BomConfig } from '../config/bomConfig';
+import { JobContentsConfig } from '../config/job-contents.config';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +19,7 @@ export class BomService {
   constructor(
     private httpClient: HttpClient,
     private config: BomConfig,
+    private jobContentsConfig: JobContentsConfig,
     private store: Store<ProjectsPartialState>,
     private logsFacade: LogsFacade
   ) {}
@@ -25,12 +28,55 @@ export class BomService {
     return this.httpClient.get<BomModel>(`${this.config.contentProcurementManagerURI}/v2/boms/${bomId}`);
   }
 
+  createBomDefinition(bomDefinition: CreateBomDefinitionRequest){
+    return this.httpClient.post<string>(`${this.config.contentProcurementManagerURI}/v2/bomdefinitions`, bomDefinition);
+  }
+
   getBoms(projectId: string) {
     return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/bom/${projectId}`);
   }
 
   getBomsCount(projectId: string) {
     return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/bom/count/${projectId}`);
+  }
+
+  getBomFileUploadUri(applicationName: string): Observable<UploadBomFileResponse> {
+    return this.httpClient.get<UploadBomFileResponse>(`${this.jobContentsConfig.jobContentURI}/UploadRequest?application-name=${applicationName}`);
+  }
+
+  uploadBomFile(url: string, metadata: BomMetaData, file: File) {
+    var contentType = '';
+    var fileName = file.name.toLowerCase()
+
+    switch(true) {
+      case fileName.includes('.csv'): {
+        contentType = 'text/csv';
+        break;
+      }
+      case fileName.includes('.xlsx'): {
+        contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        break;
+      }
+      case file.name.includes('.xls'): {
+        contentType = 'application/vnd.ms-excel';
+        break;
+      }
+      case file.name.includes('.txt'): {
+        contentType = 'text/plain';
+        break;
+      }
+      default: {
+        contentType = 'application/json'
+      }
+    }
+
+    return this.httpClient.put(url, file, {
+      headers: { 
+        'x-ms-blob-type': 'BlockBlob',
+        'x-ms-meta-filedata': JSON.stringify(metadata),
+        'content-type': contentType
+      }
+    });
   }
 
   getDataSourceConfiguration(requestOptions: BomRequestOptions): { store: CustomStore; dataSource: DataSource } {
@@ -66,4 +112,5 @@ export class BomService {
   private onErrorHandler(error: Error) {
     this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
   }
+
 }

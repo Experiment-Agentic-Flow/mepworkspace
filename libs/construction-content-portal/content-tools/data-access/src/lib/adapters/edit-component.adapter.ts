@@ -5,7 +5,7 @@ import {
   PagedSearchResults,
   ResultFilterCategory,
   SearchFilterCategory,
-} from '@hcworkspace/shared/content-search/data-access';
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -36,7 +36,10 @@ export class EditComponentAdapter implements ContentSearchAdapter {
     return this.editComponentService.getDrillDownFilterData();
   }
 
-  loadResultFilters( searchText: string, categoryFilters?: SearchFilterCategory[] ): Observable<Array<ResultFilterCategory>> {
+  loadResultFilters(
+    searchText: string,
+    categoryFilters?: SearchFilterCategory[]
+  ): Observable<Array<ResultFilterCategory>> {
     return this.editComponentService.getResultFilterData();
   }
 }

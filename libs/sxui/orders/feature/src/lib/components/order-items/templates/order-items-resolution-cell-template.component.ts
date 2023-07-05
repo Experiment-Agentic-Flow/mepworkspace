@@ -39,7 +39,7 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
     return (
       !!cell.data &&
       cell.data.supplierQuantity > 0 &&
-      (cell.data.supplierPrice !== cell.data.totalPrice || cell.data.supplierQuantity !== cell.data.quantity)
+      (cell.data.supplierPrice !== cell.data.totalPrice || cell.data.supplierQuantity !== cell.data.requestPricing.quantity)
     );
   }
 

@@ -1,4 +1,4 @@
-import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { AddressResponse, ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 import * as ProjectsActions from './projects.actions';
 import { initialState, projectsReducer } from './projects.reducer';
@@ -87,6 +87,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(
         {
           ...initialState,
+          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
           filesAndFolders: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
             { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -233,6 +234,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(
         {
           ...initialState,
+          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
           filesAndFolders: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
             { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -294,6 +296,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(
         {
           ...initialState,
+          projects: [{ name: 'test', id: 'test' } as ProjectResponse] as ProjectResponse[],
           filesAndFolders: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
             { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -329,6 +332,47 @@ describe('Projects Reducer', () => {
         { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
         { id: 'file1-id', nm: 'file1', tp: 'FILE' },
       ]);
+    });
+  });
+
+  describe('loadAddressSuccess', () => {
+    it('should set the address with address result', () => {
+      const addressResponse = {
+        address: 'address',
+        city: 'city',
+        country: 'country',
+        postalCode: 'postalCode'
+      } as AddressResponse;
+
+      const action = ProjectsActions.loadAddressSuccess({
+        addressResponse: addressResponse
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.address).toEqual(jasmine.objectContaining(addressResponse));
+    });
+
+    it('should set address to undefined if returned undefined', () => {
+      const action = ProjectsActions.loadAddressFailure({
+        errorMessage: 'error'
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.address).toEqual(undefined);
+    });
+  });
+
+  describe('deleteAddressSuccess', () => {
+    it('should set address to undefined when address was deleted', () => {
+      const action = ProjectsActions.deleteAddressSuccess({
+        uuid: 'uuid'
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.address).toEqual(undefined);
     });
   });
 });

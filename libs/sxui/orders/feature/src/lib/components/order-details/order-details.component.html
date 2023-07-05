@@ -83,7 +83,7 @@
                   {{ t('glCode') }}
                 </label>
 
-              <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly ? true : undefined" />
+              <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" />
 
               <dx-tooltip *ngIf="isSyncSubmitted" [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
                 {{ t('orderItems.requiredWarning') }}
@@ -119,7 +119,7 @@
                   {{ t('vendorCode') }}
               </label>
 
-              <input id="vendorCode" class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
+              <input id="vendorCode" class="theme-input" name="vendorCode" formControlName="vendorCode"/>
 
               <dx-tooltip *ngIf="isSyncSubmitted" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
                 {{ t('orderItems.requiredWarning') }}
@@ -196,7 +196,6 @@
             name="internalNotes"
             formControlName="internalNotes"
             maxlength="500"
-            [attr.disabled]="isOrderReadonly ? true : undefined"
           ></textarea>
         </div>
       </div>
@@ -212,8 +211,8 @@
         <div class="order-details margin-top-22">
           <div class="delivery-details-header-container">
             <h3 id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</h3>
-
-              <div class="margin-bottom-10">
+            <div class="fx-layout-row  fx-layout-align-space-between-center">
+                <div class="fx-flex-47">
                 <label
                   class="theme-input-label margin-bottom-8"
                   data-test-label="required-date"
@@ -223,7 +222,6 @@
                 </label>
 
                 <dx-date-box
-                  class=" fx-flex-50"
                   id="requiredByDate"
                   [inputAttr]="{id: 'inputRequiredByDate'}"
                   type="date"
@@ -236,7 +234,6 @@
                   applyValueMode="useButtons"
                   cancelButtonText="{{ t('cancel') }}"
                   [showClearButton]="true"
-                  [disabled]="isOrderReadonly"
                 >
                 </dx-date-box>
 
@@ -252,6 +249,22 @@
                    class="theme-input-error-message" data-test-error="required-future-date">
                   {{ t('requiredByDateFutureDateWarning') }}
                 </label>
+                </div>
+
+                <div class="fx-flex-47">
+                <label
+                  class="theme-input-label margin-bottom-8"
+                >
+                  {{ t('deliveryMethod') }}
+                </label>
+
+                <dx-select-box
+                  id="deliveryMethod"
+                  [inputAttr]="{id: 'inputDeliveryMethod'}"
+                  name="deliveryMethod"
+                  [dataSource] = "deliveryMethods">
+                </dx-select-box>
+                </div>
               </div>
 
               <div class="margin-top-10">
@@ -262,19 +275,20 @@
                     </mat-panel-title>
                   </mat-expansion-panel-header>
 
-                  <mep-sxui-order-civic-address
+                  <mep-civic-address
                     #billing
                     id="billing"
                     [isDigital]="order.isDigital"
-                    [isOrderDraft]="isOrderDraft"
-                    [isOrderReadonly]="isOrderReadonly"
-                    [loadCivicAddressEvent]="loadBillingAddressEvent"
+                    [isDraft]="isOrderDraft"
+                    [isReadonly]="isOrderReadonly"
+                    [isRequired]="true"
+                    [loadEvent]="loadBillingAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
-                    [syncOrderEvent]="syncOrderEvent"
-                    [sendOrderEvent]="sendOrderEvent"
-                    [saveCivicAddressEvent]="saveBillingAddressEvent"
+                    [syncEvent]="syncOrderEvent"
+                    [sendEvent]="sendOrderEvent"
+                    [saveEvent]="saveBillingAddressEvent"
                     (civicAddressChanged)="onCivicAddressChanged($event, billing)">
-                  </mep-sxui-order-civic-address>
+                  </mep-civic-address>
                 </mat-expansion-panel>
               </div>
 
@@ -300,19 +314,21 @@
                     </mat-panel-title>
                   </mat-expansion-panel-header>
 
-                  <mep-sxui-order-civic-address
+                  <mep-civic-address
                     #shipping
                     id="shipping"
                     [isDigital]="order.isDigital"
-                    [isOrderDraft]="isOrderDraft"
-                    [isOrderReadonly]="isOrderReadonly"
-                    [loadCivicAddressEvent]="loadDeliveryAddressEvent"
+                    [isDraft]="isOrderDraft"
+                    [isReadonly]="isOrderReadonly"
+                    [isRequired]="false"
+                    [loadEvent]="loadDeliveryAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
+                    [syncEvent]="syncOrderEvent"
                     [sameAddressEvent]="sameAddressEvent"
-                    [sendOrderEvent]="sendOrderEvent"
-                    [saveCivicAddressEvent]="saveDeliveryAddressEvent"
+                    [sendEvent]="sendOrderEvent"
+                    [saveEvent]="saveDeliveryAddressEvent"
                     (civicAddressChanged)="onCivicAddressChanged($event, shipping)">
-                  </mep-sxui-order-civic-address>
+                  </mep-civic-address>
 
                 </mat-expansion-panel>
               </div>

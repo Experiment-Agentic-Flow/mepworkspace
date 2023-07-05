@@ -19,7 +19,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing || isReviewOnDrawing"
+    [disabled]="isNoDrawing || isReviewOnDrawing || isCanvasToolbarDisabled"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     [isAutomateTakeoffPanelOpen]="isAutomateTakeoffPanelOpen"
     (toolSelected)="onToolSelected($event)"
@@ -66,7 +66,7 @@
     <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
   </div>
   <div *ngIf="showManualRename" class="rename-drawing-container">
-      <mep-rename-drawing></mep-rename-drawing>
+    <mep-rename-drawing></mep-rename-drawing>
   </div>
 </div>
 <div
@@ -346,11 +346,7 @@
 >
 </mep-drawing-compare-side-panel>
 
-<mep-drawing-auto-rename-side-panel
-  [isOpen]="showAutoRenameDrawing"
-  (drawingAutoRenamePanelCancelled)="onDrawingAutoRenamePanelCancelled()"
->
-</mep-drawing-auto-rename-side-panel>
+<mep-auto-rename-drawings-container></mep-auto-rename-drawings-container>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"

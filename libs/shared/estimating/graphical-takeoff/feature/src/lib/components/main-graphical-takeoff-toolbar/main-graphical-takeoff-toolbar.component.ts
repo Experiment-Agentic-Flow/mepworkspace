@@ -9,12 +9,16 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  CanvasCommand,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeUntil } from 'rxjs/operators';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
@@ -58,6 +62,7 @@ export class MainGraphicalTakeoffToolbarComponent
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
   takeoffEditingDisabled = false;
+  shortcutToolsReadOnlyExceptCommands = [COMMAND.nextDrawing, COMMAND.previousDrawing];
 
   constructor(
     activeCanvasService: ActiveCanvasService,

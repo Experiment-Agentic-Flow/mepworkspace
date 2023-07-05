@@ -1,8 +1,8 @@
 <div class="standards" *transloco="let t; read: 'hvacStandards.standards'"
-  [mepSpinner]="isSpinnerVisible$ | async"
+  [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium">
 
-  <div class="breadcrumb-container">
+  <div class="breadcrumb-container" *ngIf="!selectedProjectId">
     <mep-breadcrumb
       [breadcrumbList]="breadcrumbs"
       (itemSelected)="onBreadcrumbSelected($event)">

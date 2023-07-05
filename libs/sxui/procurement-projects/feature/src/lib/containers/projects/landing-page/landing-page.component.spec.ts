@@ -8,78 +8,82 @@ import { EMPTY, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
 import { CardComponent } from '../../../components/card/card.component';
-import { ManageProcurementProjectAddressComponent } from '../../../components/manage-procurement-project-address/manage-procurement-project-address.component';
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
 import { LandingPageComponent } from './landing-page.component';
 import { StateService } from '../../../application-services/state.service';
 import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
   let fixture: ComponentFixture<LandingPageComponent>;
   let bomServiceStub: BomService;
-  const currentProject = {
-    id: 'test123',
-    name: 'test project',
-    description: 'test description',
-    license: { id: 'licenseId' },
-    createdOn: '9/01/2022',
-    createdBy: { firstName: '', lastName: '' },
-    address: { text: 'Ionescu Crum street no.5', geometry: undefined },
-    startDate: '15/01/2022',
-    endDate: '30/01/2022',
-    procurement: {
-      estimator: 'estimator',
-      projectManager: 'projectManager',
-      internalProjectId: 'internalProjectId',
-      accountProjectId: 'accountProjectId',
-      suppliers: [],
-      erpJobCode: 'erpJobCode'
-    },
-  };
-
-  const mockOrderSummary1 = {
-    id: 'id-1',
-    number: 'number-1',
-    supplier: 'supplier-1',
-    projectId: 'projectId-1',
-    projectName: 'projectName-1',
-    bomId: 'bomId-1',
-    bomName: 'bomName-1',
-    requiredByDate: new Date(),
-    lastModifiedDate: new Date(),
-    totalCost: 1,
-    totalQuantity: 1,
-    status: OrderStatusEnum.Draft
-  } as OrderSummaryResponse;
-
-  const mockOrderSummary2 = {
-    id: 'id-2',
-    number: 'number-2',
-    supplier: 'supplier-2',
-    projectId: 'projectId-2',
-    projectName: 'projectName-2',
-    bomId: 'bomId-2',
-    bomName: 'bomName-2',
-    requiredByDate: new Date(),
-    lastModifiedDate: new Date(),
-    totalCost: 2,
-    totalQuantity: 2,
-    status: OrderStatusEnum.Draft
-  } as OrderSummaryResponse;
-
-  const mockOrderSummaries = {
-    items: [mockOrderSummary1, mockOrderSummary2],
-    itemCount: 2,
-    totalPages: 1,
-    totalItems: 2,
-    pageNumber: 1,
-    pageSize: 2
-  } as Paginated<OrderSummaryResponse>
+  let currentProject: any;
+  let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
+  let mockOrderSummaries: Paginated<OrderSummaryResponse>;
 
   beforeEach(
     waitForAsync(() => {
+      currentProject = {
+        id: 'test123',
+        name: 'test project',
+        description: 'test description',
+        license: { id: 'licenseId' },
+        createdOn: '9/01/2022',
+        createdBy: { firstName: '', lastName: '' },
+        address: { text: 'Ionescu Crum street no.5', geometry: undefined },
+        startDate: '15/01/2022',
+        endDate: '30/01/2022',
+        procurement: {
+          estimator: 'estimator',
+          projectManager: 'projectManager',
+          internalProjectId: 'internalProjectId',
+          accountProjectId: 'accountProjectId',
+          suppliers: [],
+          erpJobCode: 'erpJobCode'
+        },
+      };
+
+      mockOrderSummary1 = {
+        id: 'id-1',
+        number: 'number-1',
+        supplier: 'supplier-1',
+        projectId: 'projectId-1',
+        projectName: 'projectName-1',
+        bomId: 'bomId-1',
+        bomName: 'bomName-1',
+        requiredByDate: new Date(),
+        lastModifiedDate: new Date(),
+        totalCost: 1,
+        totalQuantity: 1,
+        status: OrderStatusEnum.Draft
+      } as OrderSummaryResponse;
+
+      mockOrderSummary2 = {
+        id: 'id-2',
+        number: 'number-2',
+        supplier: 'supplier-2',
+        projectId: 'projectId-2',
+        projectName: 'projectName-2',
+        bomId: 'bomId-2',
+        bomName: 'bomName-2',
+        requiredByDate: new Date(),
+        lastModifiedDate: new Date(),
+        totalCost: 2,
+        totalQuantity: 2,
+        status: OrderStatusEnum.Draft
+      } as OrderSummaryResponse;
+
+      mockOrderSummaries = {
+        items: [mockOrderSummary1, mockOrderSummary2],
+        itemCount: 2,
+        totalPages: 1,
+        totalItems: 2,
+        pageNumber: 1,
+        pageSize: 2
+      } as Paginated<OrderSummaryResponse>;
+
       const projectsFacadeStub = MockService(SxuiProjectsFacade, {
         get selectedProject$() {
           return <any>of();
@@ -101,7 +105,8 @@ describe('LandingPageComponent', () => {
         langChanges$: of(),
       };
       const stateServiceStub = MockService(StateService, {
-        orderSummaries$: EMPTY
+        orderSummaries$: EMPTY,
+        address$: EMPTY
       });
 
       TestBed.configureTestingModule({
@@ -109,7 +114,6 @@ describe('LandingPageComponent', () => {
           LandingPageComponent,
           MockComponent(ProjectDetailsComponent),
           MockComponent(CardComponent),
-          MockComponent(ManageProcurementProjectAddressComponent),
           MockComponent(ManageProcurementProjectComponent),
         ],
         providers: [
@@ -152,6 +156,26 @@ describe('LandingPageComponent', () => {
 
       expect(component.projectDetails).not.toBeNull();
       expect(functionSpy).toHaveBeenCalledWith(currentProject as any);
+    });
+
+    it('should populate the addressResponse with the infromation from state', () => {
+      const addressMock = {
+        address: 'address',
+        city: 'city',
+        country: 'country',
+        state: 'state',
+        postalCode: 'postalCode'
+      } as AddressResponse;
+
+      const fixture = TestBed.createComponent(LandingPageComponent);
+      const component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      stateService.address$ = of(addressMock);
+
+      fixture.detectChanges();
+
+      expect(component.addressResponse).toEqual(addressMock);
     });
 
     using

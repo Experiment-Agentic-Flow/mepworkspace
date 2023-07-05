@@ -12,7 +12,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
     public sealed class CopyPasteArrowAnnotationFeatureSteps
     {
       //Coordinate Data
-      CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
+      CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
       CanvasCoordinates xy500CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[13];
 
       private CanvasContextMenuHelper _canvasContextMenuHelper;
@@ -31,14 +31,14 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
     [When(@"the estimator copy and pastes the arrow annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheArrowAnnotationOnSameDrawing()
     {
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
     }
 
     [When(@"the estimator copy and pastes the arrow annotation on different drawing")]
     public void WhenTheEstimatorCopyAndPastesTheArrowAnnotationOnDifferentDrawing()
     {
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");

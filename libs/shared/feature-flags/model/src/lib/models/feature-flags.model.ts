@@ -58,7 +58,6 @@ export interface IFeatureToggle {
   TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
-  TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
@@ -68,7 +67,9 @@ export interface IFeatureToggle {
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
+  TruEst_OverlaySettings: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
+  TruEst_DEV_Alternates: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -134,10 +135,10 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
+  SX_SearchItemForBoms: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
-  TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
@@ -148,7 +149,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
+  TruEst_OpenFromProjectSight: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
+  LiveCount_Models: boolean;
+  TruEst_DEV_Alternates: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -214,10 +218,10 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_CreateBOM: false,
   TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
+  SX_SearchItemForBoms: false,
   TruEst_DEV_RefactorTakeoff: false,
   TruEst_DEV_RefactorAssemblyTakeoff: false,
   LC_TrimbleConnectProjects: false,
-  TruEst_LC_DEV_DiffLevelsStyles: false,
   TruEst_DEV_Assemblies_UK: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
@@ -228,5 +232,8 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
   TruEst_ImproveFinalPricing: false,
   TruEst_OverlaySettings: false,
+  TruEst_OpenFromProjectSight: false,
   TruEst_DEV_WorkbenchDrilldowns: false,
+  LiveCount_Models: false,
+  TruEst_DEV_Alternates: false
 };

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -20,7 +20,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
@@ -46,9 +46,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     spyOnAllFunctions(canvasStyleMapper);
 
     drawingsFacade = MockService(DrawingsFacade, {
-      activeDrawingScale$: of(),
-      drawingsListFilterText$: of(),
-      selectedDrawing$: of(),
+      activeDrawingScale$: EMPTY,
+      drawingsListFilterText$: EMPTY,
+      selectedDrawing$: EMPTY,
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -63,7 +63,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     spyOnAllFunctions(stylesFacade);
 
     licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of(),
+      featureFlagData$: EMPTY,
     });
 
     sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {

@@ -1,5 +1,5 @@
 {
-  "autoRenamePanel": {
+  "autoRenameSnapshotSelectionPanel": {
     "title": "Automatisches Umbenennen",
     "drawingNameTitle": "Zeichnungsname",
     "drawingNameDescription": "Markieren Sie den Zeichnungsnamen in Ihrem Dokument",
@@ -10,5 +10,23 @@
     "edit": "Auswahl bearbeiten",
     "continue": "Fortsetzen",
     "cancel": "Abbrechen"
+  },
+  "selectSnapshot": {
+    "toast": {
+      "cancelButton": "Abbrechen",
+      "drawingNameContent": "Markieren Sie den Zeichnungsnamen, den Sie für die automatische Umbenennung verwenden möchten",
+      "sheetNumberContent": "Markieren Sie die Blattnummer, die Sie für die automatische Umbenennung verwenden möchten"
+    }
+  },
+  "autoRenameSelectDrawings": {
+    "title": "Zeichnungen für die automatische Umbenennung auswählen",
+    "instructionalTextDescription": "Wählen Sie die Ordner oder Zeichnungen aus, für die Sie die automatische Umbenennung durchführen möchten.",
+    "instructionalTextNote": "*Hinweis - Alle ausgewählten Zeichnungen müssen die gleiche Position für Zeichnungsnamen und Blattnummern haben.",
+    "continue": "Fortfahren",
+    "cancel": "Abbrechen",
+    "grid": {
+      "drawingName": "Zeichnungsname",
+      "currentDrawing": "Aktuelle Zeichnung"
+    }
   }
 }
