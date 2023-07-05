@@ -1,14 +1,14 @@
-<div class="tos" *ngIf="!busy">
+<div class="tos" id="termsOfServiceModal" *ngIf="!busy">
   <div class="modal-header">
     <em class="modus-icon material-icons">privacy_tip</em>
-    <h5 class="modal-title" id="terms-title">Terms of Service</h5>
+    <h5 class="modal-title" id="termsOfServiceTitleModal">Terms of Service</h5>
     <button type="button" class="close" id="releaseNotesButtonModal" aria-label="Close" (click)="close()">
       <span aria-hidden="true">×</span>
     </button>
   </div>
   <div class="modal-body">
     <p>You must agree to the Terms of Service to use this product.</p>
-    <div class="tos-content"
+    <div class="tos-content" id="termsOfServiceScrollModal"
       appCustomScroll
       #appScrollElement="appCustomScroll"
       #scroll

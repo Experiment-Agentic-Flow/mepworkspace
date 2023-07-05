@@ -39,9 +39,9 @@
     Choose Customer...
   </button>
     <h4>{{ user.firstName + " " + user.lastName }}</h4>
-    <div class="body-text">{{ user.email }}</div>
-    <div class="body-text">{{ user.customerRole }}</div>
-    <div class="body-text">{{ user.customerCName }}</div>
+    <div class="body-text" id="profileEmailModal">{{ user.email }}</div>
+    <div class="body-text" id="profileRoleModal">{{ user.customerRole }}</div>
+    <div class="body-text" id="profileCompanyNameModal">{{ user.customerCName }}</div>
     <form [formGroup]="profileForm">
       <div class="form-group">
         <label for="JobTitle">Job Title</label>
@@ -57,7 +57,7 @@
         <input
           formControlName="phoneNumber"
           class="form-control"
-          id="Phone"
+          id="phoneNumberModal"
           placeholder="Phone"
         />
       </div>
