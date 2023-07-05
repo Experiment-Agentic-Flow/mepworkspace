@@ -1,55 +1,66 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { DistributorStockCellTemplateComponent } from './distributor-stock-cell-template.component';
-import { DxTooltipComponent } from 'devextreme-angular';
+import { DxDataGridModule, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
 import { Component } from '@angular/core';
 
-describe('DistributorStockPriceCellTemplateComponent', () => {
-  let fixture: ComponentFixture<DistributorStockCellTemplateComponent>;
-
-  @Component({
-    template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="distributorStock" cellTemplate="distributorStockTemplate"></dxi-column>
-    <mep-distributor-stock-cell-tempalte></mep-distributor-stock-cell-tempalte>
+@Component({
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns] = "columns">
+    <dxi-column [dataField]="dataField" cellTemplate="distributorStockTemplate"></dxi-column>
+    <mep-distributor-stock-cell-template></mep-distributor-stock-cell-template>
   </dx-data-grid>`,
-  })
+})
 
-  class WrapperComponent {
-    dataSource = [
-      {
-        projectId: 'projectId',
-        projectName: 'test'
-      }
-    ];
-  };
+class WrapperComponent {
+  dataSource = [
+    {
+      distributors: distributors
+    },
+  ];
 
-  const distributors: {
-    distributorId: string;
-    supplierQuantity: number
-  }[] = [
-      {
-        distributorId: '1',
-        supplierQuantity: 100
-      },
-      {
-        distributorId: '2',
-        supplierQuantity: 0
-      },
-      {
-        distributorId: '3',
-        supplierQuantity: null
-      },
-    ];
+  columns = [
+    { dataField: '1', }
+  ];
+  dataField = '1';
 
+  getDistributorStockImage(): string {
+    return 'Test'
+  }
 
+  getDistributorStockId(): string {
+    return 'Test'
+  }
 
+  getDistributorStockName(): string {
+    return 'Test'
+  }
+};
+
+const distributors: {
+  distributorId: string;
+  supplierQuantity: number
+}[] = [
+    {
+      distributorId: '1',
+      supplierQuantity: 100
+    },
+    {
+      distributorId: '2',
+      supplierQuantity: 0
+    },
+    {
+      distributorId: '3',
+      supplierQuantity: null
+    },
+  ];
+
+describe('DistributorStockPriceCellTemplateComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
+        imports: [DxDataGridModule, DxTemplateModule],
         declarations: [DistributorStockCellTemplateComponent, DxTooltipComponent, WrapperComponent]
       }).compileComponents();
-
-      fixture = TestBed.createComponent(DistributorStockCellTemplateComponent);
     })
   );
 
@@ -62,6 +73,7 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
       { id: '3', imageSource: 'assets/shared/images/not-allowed.svg' }
     ].forEach((testCase) => {
       it('should show correct image based on distributor stock', () => {
+        const fixture = TestBed.createComponent(DistributorStockCellTemplateComponent);
         const distributorStockImage = fixture.componentInstance.getDistributorStockImage(testCase.id, distributors);
         expect(distributorStockImage).toEqual(testCase.imageSource);
       })
@@ -77,6 +89,7 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
       { id: '3', name: 'Distributor not participating in stock quantity' }
     ].forEach((testCase) => {
       it('should show correct name based on distributor stock', () => {
+        const fixture = TestBed.createComponent(DistributorStockCellTemplateComponent);
         const distributorStockName = fixture.componentInstance.getDistributorStockName(testCase.id, distributors);
         expect(distributorStockName).toEqual(testCase.name);
       })
@@ -91,6 +104,7 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
       { id: '3', imageId: 'distributorNotParticipating' }
     ].forEach((testCase) => {
       it('should show correct name based on distributor stock', () => {
+        const fixture = TestBed.createComponent(DistributorStockCellTemplateComponent);
         const distributorStockImage = fixture.componentInstance.getDistributorStockId(testCase.id, distributors);
         expect(distributorStockImage).toEqual(testCase.imageId);
       })
@@ -103,15 +117,15 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
       { id: '2', tooltip: 'Item not in stock' },
       { id: '3', tooltip: 'Distributor not participating in stock quantity' }
     ].forEach((testCase) => {
-      fit('should display projectName value from anchor tag', fakeAsync(() => {
+      fit('should display stock value from anchor tag', fakeAsync(() => {
         const fixture = TestBed.createComponent(WrapperComponent);
-        fixture.detectChanges();
 
+        fixture.detectChanges();
         tick(100);
 
         const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-        const projectElement = cellTemplate.querySelector('.dx-tooltip') as HTMLAnchorElement;
-        expect(projectElement.innerText.trim()).toEqual(testCase.tooltip);
+        const tooltipElement = cellTemplate.querySelector('.dx-tooltip') as HTMLAnchorElement;
+        expect(tooltipElement.innerText.trim()).toEqual(testCase.tooltip);
       }));
     });
   });
