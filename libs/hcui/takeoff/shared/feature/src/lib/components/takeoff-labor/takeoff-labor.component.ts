@@ -1,15 +1,19 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild, forwardRef } from '@angular/core';
-import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
-import { TranslocoService } from '@ngneat/transloco';
-import { AbstractControl, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 
-import ArrayStore from 'devextreme/data/array_store';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import {
+    AbstractControl, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn
+} from '@angular/forms';
+import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+
+import {
+    TakeoffLaborGridColumnDefinition
+} from './configuration/takeoff-labor-grid-column-definition';
 
 @Component({
   selector: 'mep-takeoff-labor',

@@ -4,13 +4,11 @@ import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/shared/data-access
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
 import { TakeoffLaborComponent } from './takeoff-labor.component';
-import { Component, ViewChild } from '@angular/core';
-import { By } from '@angular/platform-browser';
+
 
 describe('TakeoffLaborComponent', () => {
   const columnDefinitionsStub = {
