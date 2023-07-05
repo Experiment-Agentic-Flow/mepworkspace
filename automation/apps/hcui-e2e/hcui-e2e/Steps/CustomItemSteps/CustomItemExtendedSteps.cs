@@ -127,7 +127,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Given(@"the estimator retakeoff custom item")]
     public void GivenTheEstimatorRetakeoffCustomItem()
     {
-      _customItemHelper.RetakeoffCustomItem(_scenarioRegionIndustry, 2, _reTakeoffCustomItem.itemDescription, _reTakeoffCustomItem.quantity);
+      _customItemHelper.RetakeoffCustomItem( 2, _reTakeoffCustomItem.itemDescription, _reTakeoffCustomItem.quantity);
     }
 
   }
