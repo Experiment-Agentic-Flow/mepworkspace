@@ -1,7 +1,13 @@
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConnectFileOrFolderItem,
+  Drawing,
+  FILE_TYPE,
+  FOLDER_TYPE,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
+import { projectsQuery } from '@hcworkspace/shared/platform/projects/data-access';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
@@ -155,25 +161,97 @@ const getConnectFolderDropdownSelectedValue = createSelector(
   (state) => state.connectFolderDropdownSelectedValue
 );
 
-const getConnectSelectedDrawingFiles = createSelector(getDrawingsState, (state) => state.connectAllFilesAndFolders);
+const getDrawingsFilesAndFolders = createSelector(
+  projectsQuery.getFilesAndFolders,
+  projectsQuery.getSelectedProject,
+  getAllDrawings,
+  (filesAndFolders, selectedProject, allDrawings) => {
+    const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = filesAndFolders.map((fileOrFolder) => {
+      return {
+        id: fileOrFolder.id,
+        name: fileOrFolder.nm,
+        parentId: fileOrFolder.pid === selectedProject.rootId ? undefined : fileOrFolder.pid,
+        type: fileOrFolder.tp,
+        selected: false,
+        icon: './assets/shared/images/folder-closed.svg',
+        expanded: false,
+      };
+    });
+
+    if (allDrawings.length === 0) {
+      return [];
+    }
+
+    const drawingsConnectFileIds = allDrawings.map((fileFolderItem) => fileFolderItem.connectFileId).filter(Boolean);
+    const filteredFolderItems = drawingsFilesOrFolders.filter(
+      (item) => item.type == FOLDER_TYPE || drawingsConnectFileIds?.includes(item.id)
+    );
+
+    return filterFoldersWithoutDrawings(filteredFolderItems);
+  }
+);
+
+function filterFoldersWithoutDrawings(allFoldersAndFiles: ConnectFileOrFolderItem[], sortFolderAndFilesItems = true) {
+  const filteredFolderItems: ConnectFileOrFolderItem[] = [];
+
+  for (let fileFolderItem of allFoldersAndFiles) {
+    if (fileFolderItem.type !== FILE_TYPE) {
+      continue;
+    }
+
+    addParentFolderRecursive(allFoldersAndFiles, filteredFolderItems, fileFolderItem);
+    filteredFolderItems.push(fileFolderItem);
+  }
+
+  return sortFolderAndFilesItems
+    ? filteredFolderItems.sort((a, b) => {
+        return a.name.localeCompare(b.name, undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
+      })
+    : filteredFolderItems;
+}
+
+function addParentFolderRecursive(
+  allFoldersAndFiles: ConnectFileOrFolderItem[],
+  filteredFolderItems: ConnectFileOrFolderItem[],
+  fileOrFolder: ConnectFileOrFolderItem
+) {
+  if (!fileOrFolder?.parentId || filteredFolderItems.some((item) => item.id === fileOrFolder.parentId)) {
+    return;
+  }
+
+  const parentFolder = allFoldersAndFiles.find((item) => item.id === fileOrFolder.parentId);
+
+  filteredFolderItems.push(parentFolder);
+  addParentFolderRecursive(allFoldersAndFiles, filteredFolderItems, parentFolder);
+}
 
 const getActiveDrawings = createSelector(
   getAllDrawings,
   getConnectFolderDropdownSelectedValue,
-  getConnectSelectedDrawingFiles,
-  (drawingsList, connectDropdownValue, connectSelectedFiles) => {
-    switch (connectDropdownValue.type) {
-      case 'unmanaged':
-        return drawingsList;
-      case 'all':
-        return drawingsList;
-      case 'folder':
-        const sortedList = [...drawingsList].filter((drawing) => {
-          return connectSelectedFiles.some((selectedConnectFile) => drawing.connectFileId === selectedConnectFile.id);
+  getDrawingsFilesAndFolders,
+  (drawingsList, connectDropdownValue, drawingsFilesAndFolders) => {
+    switch (connectDropdownValue?.type) {
+      case 'unmanaged': {
+        return drawingsList.filter((drawing) => {
+          return !drawing.connectFileId || !drawingsFilesAndFolders.some((file) => file.id === drawing.connectFileId);
         });
-        return sortedList;
+      }
+      case 'folder': {
+        const selectedFiles = drawingsFilesAndFolders.filter(
+          (fileOrFolder) => fileOrFolder.parentId === connectDropdownValue.id
+        );
+        const filteredDrawingList = drawingsList.filter((drawing) => {
+          return selectedFiles.some((selectedConnectFile) => drawing.connectFileId === selectedConnectFile.id);
+        });
+
+        return filteredDrawingList;
+      }
+      case 'all':
       default:
-        break;
+        return drawingsList;
     }
   }
 );
@@ -214,6 +292,6 @@ export const drawingsQuery = {
   getDrawingOverlayList,
 
   getConnectFolderDropdownSelectedValue,
-  getConnectSelectedDrawingFiles,
-  getActiveDrawings
+  getActiveDrawings,
+  getDrawingsFilesAndFolders
 };

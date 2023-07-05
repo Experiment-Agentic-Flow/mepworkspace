@@ -562,8 +562,7 @@ export class SetConnectFolderDropdownSelectedValue implements Action {
     public connectFolderDropdownSelectedValue:
       | { type: 'all' }
       | { type: 'unmanaged' }
-      | { type: 'folder'; id: string; name: string },
-    public connectSelectedDrawingFiles: ConnectFileOrFolderItem[]
+      | { type: 'folder'; id: string; name: string }
   ) {}
 }
 

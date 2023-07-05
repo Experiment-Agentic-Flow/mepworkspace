@@ -1,11 +1,9 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { FoldersTreeViewService } from '../../services/folders-tree-view.service';
 
 @Component({
   selector: 'mep-connect-drawings-folders-dropdown',
@@ -21,33 +19,11 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
   selectedFileIds: string[];
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(
-    private drawingsFacade: DrawingsFacade,
-    private stateService: StateService,
-    private foldersTreeViewService: FoldersTreeViewService
-  ) {}
+  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) {}
 
   ngOnInit(): void {
     this.stateService.getFilesAndFolders();
-
-    this.drawingsFilesOrFolders$ = combineLatest([
-      this.foldersTreeViewService.drawingsFilesOrFolders$,
-      this.drawingsFacade.allDrawings$,
-    ]).pipe(
-      takeUntil(this.unsubscribe$),
-      map(([filesAndFolders, drawings]) => {
-        if (drawings.length === 0) {
-          return [];
-        }
-
-        const drawingsConnectFileIds = drawings.map((fileFolderItem) => fileFolderItem.connectFileId).filter(Boolean);
-        const filteredFolderItems = filesAndFolders.filter(
-          (item) => item.type == FOLDER_TYPE || drawingsConnectFileIds?.includes(item.id)
-        );
-
-        return this.foldersTreeViewService.filterFoldersWithoutDrawings(filteredFolderItems);
-      })
-    );
+    this.drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
   }
 
   ngOnDestroy() {
@@ -55,7 +31,8 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
   }
 
   onUnmanagedDrawingSelection() {
-    this.drawingsFacade.setConnectFolderDropdownSelectedValue({ type: 'unmanaged' }, null);
+    this.dropDownBox.instance.close();
+    this.drawingsFacade.setConnectFolderDropdownSelectedValue({ type: 'unmanaged' });
   }
 
   onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
@@ -66,21 +43,11 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
       return;
     }
 
-    this.drawingsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
-      const selectedFiles: ConnectFileOrFolderItem[] = [];
-      filesOrFolders.forEach((fileOrFolder) => {
-        if (fileOrFolder.type === FILE_TYPE && FoldersTreeViewService.isFileOrFolderInFolder(fileOrFolder, folder.id)) {
-          selectedFiles.push(fileOrFolder);
-        }
-      });
-      this.drawingsFacade.setConnectFolderDropdownSelectedValue(
-        { type: 'folder', id: folder.id, name: folder.name },
-        selectedFiles
-      );
-    });
+    this.drawingsFacade.setConnectFolderDropdownSelectedValue({ type: 'folder', id: folder.id, name: folder.name });
   }
 
   onSelectAll() {
-    this.drawingsFacade.setConnectFolderDropdownSelectedValue({ type: 'all' }, null);
+    this.dropDownBox.instance.close();
+    this.drawingsFacade.setConnectFolderDropdownSelectedValue({ type: 'all' });
   }
 }
