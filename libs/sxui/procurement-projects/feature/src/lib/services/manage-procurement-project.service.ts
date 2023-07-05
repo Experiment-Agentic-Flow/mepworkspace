@@ -33,7 +33,7 @@ export class ManageProcurementProjectService {
     return this.projectForm;
   }
 
-  getProjectFromForm(licenseId: string, projectForm: FormGroup) {
+  getProjectFromForm(licenseId: string, projectForm: FormGroup, addressUuid: string) {
     return {
       id: projectForm.value.id,
       name: projectForm.value.projectName,
@@ -41,7 +41,7 @@ export class ManageProcurementProjectService {
       startDate: projectForm.value.startDate,
       endDate: projectForm.value.endDate,
       licenseId,
-      address: { text: projectForm.value.projectAddress ?? null, geometry: null },
+      address: { text: addressUuid ?? null, geometry: null },
       procurement: {
         estimator: projectForm.value.estimator ?? '',
         projectManager: projectForm.value.projectManager ?? '',

@@ -7,7 +7,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+import { CableTypeComponent } from './components/cable-type/cable-type.component';
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
+import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
 import { CableLengthComponent } from './components/cable-length/cable-length.component';
 
 export const cableRoutes: Route[] = [
@@ -27,11 +29,8 @@ export const cableRoutes: Route[] = [
     MatTooltipModule,
     MatProgressSpinnerModule,
   ],
-  declarations: [
-    CableComponent,
-    CableEuroClassComponent,
-    CableLengthComponent
-  ],
+  declarations: [CableComponent, CableTypeComponent, CableEuroClassComponent, CableInstallationMethodComponent, CableLengthComponent],
+
   exports: [CableComponent],
 })
 export class ElectricaldomainCableFeatureModule {}

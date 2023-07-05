@@ -43,16 +43,27 @@
     ></mep-style-selector>
   </div>
   <div class="control-section right-separator" *ngIf="workspaceTools.length > 0">
-    <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="workspaceTools"
-      (toolSelectedEvent)="onToolSelected($event)">
+    <mep-canvas-toolbar
+      [readOnly]="!_selectedScaleId"
+      [tools]="workspaceTools"
+      (toolSelectedEvent)="onToolSelected($event)"
+    >
     </mep-canvas-toolbar>
   </div>
   <div class="control-section right-separator" *ngIf="takeoffTools.length > 0">
-    <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="takeoffTools" (toolSelectedEvent)="onToolSelected($event)">
+    <mep-canvas-toolbar
+      [readOnly]="!_selectedScaleId"
+      [tools]="takeoffTools"
+      (toolSelectedEvent)="onToolSelected($event)"
+    >
     </mep-canvas-toolbar>
   </div>
   <div class="control-section right-separator" *ngIf="nonTakeoffTools.length > 0">
-    <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="nonTakeoffTools" (toolSelectedEvent)="onToolSelected($event)">
+    <mep-canvas-toolbar
+      [readOnly]="!_selectedScaleId"
+      [tools]="nonTakeoffTools"
+      (toolSelectedEvent)="onToolSelected($event)"
+    >
     </mep-canvas-toolbar>
   </div>
   <div class="control-section right-separator" *ngIf="modeTools.length > 0">
@@ -60,15 +71,23 @@
     </mep-canvas-toolbar>
   </div>
   <div class="control-section" *ngIf="drawingTools.length > 0">
-    <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="drawingTools" (toolSelectedEvent)="onToolSelected($event)">
+    <mep-canvas-toolbar
+      [readOnly]="!_selectedScaleId"
+      [tools]="drawingTools"
+      (toolSelectedEvent)="onToolSelected($event)"
+    >
     </mep-canvas-toolbar>
   </div>
 
-  <mep-canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="shortcutTools" (toolSelectedEvent)="onToolSelected($event)">
+  <mep-canvas-toolbar
+    [readOnly]="!_selectedScaleId"
+    [readOnlyExceptCommands]="shortcutToolsReadOnlyExceptCommands"
+    [tools]="shortcutTools"
+    (toolSelectedEvent)="onToolSelected($event)"
+  >
   </mep-canvas-toolbar>
 
   <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
-    <mep-canvas-toolbar [tools]="debugTools" (toolSelectedEvent)="onToolSelected($event)">
-    </mep-canvas-toolbar>
+    <mep-canvas-toolbar [tools]="debugTools" (toolSelectedEvent)="onToolSelected($event)"> </mep-canvas-toolbar>
   </div>
 </div>

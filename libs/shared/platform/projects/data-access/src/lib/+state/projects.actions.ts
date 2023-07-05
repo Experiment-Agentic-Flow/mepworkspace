@@ -1,4 +1,4 @@
-import { ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
+import { AddressRequest, AddressResponse, ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
 import { createAction, props, union } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
 
@@ -89,6 +89,36 @@ export const getProjectSuccess = createAction('[Projects] Get Project Success', 
 
 export const getProjectFailure = createAction('[Projects] Get Project Failure', props<{ errorMessage: any }>());
 
+export const createAddress = createAction(
+  '[Projects] Create Address',
+  props<{ createAddressRequest: AddressRequest }>()
+);
+
+export const createAddressSuccess = createAction('[Projects] Create Address Success', props<{ uuid: string }>());
+
+export const createAddressFailure = createAction('[Projects] Create Address Failure', props<{ errorMessage: any }>());
+
+export const loadAddress = createAction('[Projects] Load Address', props<{ uuid: string }>());
+
+export const loadAddressSuccess = createAction(
+  '[Projects] Load Address Success',
+  props<{ addressResponse: AddressResponse }>()
+);
+
+export const loadAddressFailure = createAction('[Projects] Load Address Failure', props<{ errorMessage: any }>());
+
+export const updateAddress = createAction('[Projects] Update Address', props<{ uuid: string, updateAddressRequest: AddressRequest }>());
+
+export const updateAddressSuccess = createAction('[Projects] Update Address Success', props<{ uuid: string }>());
+
+export const updateAddressFailure = createAction('[Projects] Update Address Failure', props<{ errorMessage: any }>());
+
+export const deleteAddress = createAction('[Projects] Delete Address', props<{ uuid: string }>());
+
+export const deleteAddressSuccess = createAction('[Projects] Delete Address Success', props<{ uuid: string }>());
+
+export const deleteAddressFailure = createAction('[Projects] Delete Address Failure', props<{ errorMessage: any }>());
+
 const projectsActions = union({
   loadProjects,
   loadProjectsSuccess,
@@ -105,6 +135,18 @@ const projectsActions = union({
   getProject,
   getProjectSuccess,
   getProjectFailure,
+  createAddress,
+  createAddressSuccess,
+  createAddressFailure,
+  loadAddress,
+  loadAddressSuccess,
+  loadAddressFailure,
+  updateAddress,
+  updateAddressSuccess,
+  updateAddressFailure,
+  deleteAddress,
+  deleteAddressSuccess,
+  deleteAddressFailure
 });
 
 export type ProjectsActionsUnion = typeof projectsActions;

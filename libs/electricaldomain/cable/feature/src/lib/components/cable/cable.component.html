@@ -16,6 +16,12 @@
         </section>
         <section id="cable-section">
             <h3>Cable</h3>
+            <mep-cable-type
+                [cableType]="cable.cableType"
+                [cableTypeOptions]="cableTypeOptions"
+                (isValid)="isValidCableType=$event">
+            </mep-cable-type>
+            <br>
             <mep-cable-euro-class
                 [inputCableEuroClassification]="cable.euroClassification"
                 [cableEuroClassificationOptions]="cableEuroClassificationOptions">
@@ -25,6 +31,11 @@
                     [cableLengthOptions]="cableLengthOptions"
                     >
             </mep-cable-length>
+            <br>
+            <mep-cable-installation-method
+                [installationMethod]="cable.installationMethod"
+                [installationMethodOptions]="installationMethodOptions">       
+            </mep-cable-installation-method>
         </section>
         <br><br><br>
         <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>

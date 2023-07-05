@@ -1,47 +1,28 @@
 [
+  // content in the audit trail page after cancelling full screen take off
   {
-    // USMech Trade Service
-    // CAMech Trade Service
-    "SearchString": "1810173",
-    "CatalogNumber": "1810173",
-    "DiscountMultiplier": "",
-    "Drawing": "No drawing",
-    "ItemDescription": "PA 1810173 Plastic Box FB",
-    "LaborHrs": "0.000",
-    "Measure": "C",
-    "NetPrice": "0.00",
-    "NoData": "There are no items to display.",
-    "Origin": "Manual",
-    "Price": "0.00",
-    "PriceLaborUnit": "1",
-    "Quantity": "10.00",
-    "Size": "SizeAfter",
-    "Source": "Trade Service",
-    "TotalLaborHrs": "0.000",
-    "TotalPrice": "0.00",
-    "WorkBreakdown": ""
+    "NoData": "There are no items to display."
   },
+  // count based Trade service item after search and full screen take off
   {
-    // USElec Trade Service
-    // CAElec Trade Service
-    "SearchString": "SG38",
+    "SearchString": "TP7102",
     "CatalogNumber": "TP7102",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "LaborHrs": "0.500",
     "Measure": "C",
-    "NetPrice": "2,804.82",
+    "NetPrice": "2,547.01",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
-    "Price": "2,804.82",
+    "Price": "2,547.01",
     "LaborUnit": "1",
     "PriceUnit": "100",
     "Quantity": "10.00",
     "Size": "2\" D x 1/2\"",
     "Source": "Trade Service",
     "TotalLaborHrs": "5.000",
-    "TotalPrice": "280.48",
+    "TotalPrice": "254.70",
     "WorkBreakdown": ""
   },
   {
@@ -86,9 +67,8 @@
     "TotalPrice": "81.00",
     "WorkBreakdown": ""
   },
+  // count based Assembly after search and full screen take off
   {
-    // USElec assemblies
-    // CAElec assemblies
     "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
     "CatalogNumber": "",
     "Count": "10.00",
@@ -115,7 +95,7 @@
   {
     "CatalogNumber": "54C3-1-1/4",
     "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
-    "Price": "10,137.15",
+    "Price": "19,029.20",
     "LaborHrs": "10.000",
     "LaborUnit": "100",
     "PriceUnit": "100",
@@ -127,11 +107,11 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "WorkBreakdown": "",
-    "NetPrice": "10,137.15",
+    "NetPrice": "19,029.20",
     "CountQuantity": "10.00",
     "Size": "1-1/4\" D",
     "TotalLaborHrs": "1.000",
-    "TotalPrice": "1,013.72"
+    "TotalPrice": "1,902.92"
   },
   // NA Elec Count based Assembly
   {
@@ -207,17 +187,17 @@
     "ItemDescription": "Wire THHN - Aluminum Compact",
     "LaborHrs": "11.200",
     "Measure": "L",
-    "NetPrice": "1,022.05",
+    "NetPrice": "1,252.90",
     "Origin": "Manual",
     "NoData": "There are no items to display.",
-    "Price": "1,022.05",
+    "Price": "1,252.90",
     "PriceUnit": "1000",
     "LaborUnit": "1000",
     "Quantity": "10.00",
     "TotalLaborHrs": "0.112",
     "Size": "#2 Red",
     "Source": "Trade Service",
-    "TotalPrice": "10.22",
+    "TotalPrice": "12.53",
     "Manufacturer": "Trimble Generic",
     "WorkBreakdown": ""
   },
@@ -433,7 +413,7 @@
     "Source": "Custom Assembly",
     "TotalPrice": "385.62",
     "WorkBreakdown": ""
-  },
+  }
   //count based Trade Service item
 
 ]
