@@ -44,8 +44,8 @@ describe('EquipmentSection', () => {
         },
         finalPricing: <any>{
           rentalEquipmentPricing: <any>{
-            subtotal: 225,
-            total: 247.5,
+            subtotal: 247.5,
+            total: 272.25,
             adjustment: 0.1,
           },
         },
@@ -66,19 +66,19 @@ describe('EquipmentSection', () => {
           translatedHeader: 'en.estimateExport.finalPricing.equipment',
           childRows: [
             {
-              cellValue: '225.00',
-              translatedHeader: 'Forklift (1 X 3 en.estimateExport.finalPricing.rateTypeList.hours @ 75.00)',
+              cellValue: '247.50',
+              translatedHeader: 'en.estimateExport.finalPricing.rentalEquipmentHeader',
             },
           ],
           deleteRow: false,
         },
         equipment_total: <any>{
-          cellValue: '247.50',
+          cellValue: '272.25',
           translatedHeader: 'en.estimateExport.finalPricing.total ($):',
           deleteRow: false,
         },
         equipment_subtotal: {
-          cellValue: '225.00',
+          cellValue: '247.50',
           translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):',
           deleteRow: false,
         },
@@ -141,22 +141,18 @@ describe('EquipmentSection', () => {
         dueDate: new Date(),
       };
 
+      spyOn(equipmentSection, 'formatEquipmentHeader').and.callThrough();
+
       const equipmentData = equipmentSection.getData(closeOutState, estimate);
 
-      expect(equipmentData.equipment.childRows).toEqual(<any>[
-        {
-          cellValue: '250.00',
-          translatedHeader: 'Forklift (1 X 1 en.estimateExport.finalPricing.rateTypeList.weeks @ 250.00)',
-        },
-        {
-          cellValue: '840.00',
-          translatedHeader: 'Portaloo (1 X 7 en.estimateExport.finalPricing.rateTypeList.days @ 120.00)',
-        },
-        {
-          cellValue: '375.00',
-          translatedHeader: 'Fence (5 X 1 en.estimateExport.finalPricing.rateTypeList.months @ 75.00)',
-        },
-      ]);
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Forklift', '1', 'en.estimateExport.finalPricing.rateTypeList.weeks');
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Portaloo', '7', 'en.estimateExport.finalPricing.rateTypeList.days');
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Fence', '5', 'en.estimateExport.finalPricing.rateTypeList.months');
+
+      expect(equipmentData.equipment.childRows.length).toEqual(3);
+      expect(equipmentData.equipment.childRows[0].cellValue).toEqual('250.00');
+      expect(equipmentData.equipment.childRows[1].cellValue).toEqual('840.00');
+      expect(equipmentData.equipment.childRows[2].cellValue).toEqual('375.00');
     });
 
     it('should mark the equipment section for removal if no rental data is added', () => {

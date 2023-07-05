@@ -1,5 +1,5 @@
+import { LegacyAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const generateLineItemFittings = createAction(
@@ -19,7 +19,7 @@ export const generateLineItemFittingsFailure = createAction(
 
 export const getAnnotationDetails = createAction(
   '[AutomaticFittings] Get Annotation Details',
-  props<{ connectorPoints: Annotation[]; estimateLineItem: EstimateLineItem }>()
+  props<{ connectorPoints: LegacyAnnotation[]; estimateLineItem: EstimateLineItem }>()
 );
 
 export const getConnectorPoints = createAction(

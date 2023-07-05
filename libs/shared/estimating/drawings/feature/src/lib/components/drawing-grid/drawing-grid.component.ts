@@ -1,22 +1,23 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterContentInit, AfterViewInit, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -30,11 +31,13 @@ import { DrawingGridConfig } from './configuration/drawing-grid.config';
 })
 export class DrawingGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
 
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
   drawings: Drawing[];
+  filteredDrawings: Drawing[];
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
@@ -57,7 +60,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   enableOrganizeDrawings: boolean;
+  enableTrimbleConnectProjects: boolean;
   isAddDrawingsModalVisible = false;
+
+  private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -72,7 +78,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.stateService.enableOrganizeDrawings$.subscribe((enableState) => {
       this.enableOrganizeDrawings = enableState;
     });
+
+    this.stateService.enableTrimbleConnectProjects$.subscribe((enableState) => {
+      this.enableTrimbleConnectProjects = enableState;
+    });
+
     this.configureGridOptions();
+
     this.stateService.userId$
       .pipe(
         take(1),
@@ -127,9 +139,14 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       ])
     );
 
-    combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$])
+    combineLatest([
+      this.drawings$,
+      this.drawingsFacade.allScales$,
+      this.drawingsFacade.connectSelectedDrawingFiles$,
+      this.scalesService.scales$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([allDrawings, oldScales, allScales]) => {
+      .subscribe(([allDrawings, oldScales, includedFiles, allScales]) => {
         this.drawings = allDrawings.map((drawing) => {
           const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find((x) => x.id === oldScale?.id);
@@ -149,10 +166,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
           return drawing;
         });
-
+        this.filteredDrawings = includedFiles
+          ? this.drawings.filter((drawing) => includedFiles.some((file) => file.id === drawing.connectFileId))
+          : this.drawings;
         this.scalesData = [...this.oldScales, ...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
-        this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
+        this.mepGrid.dxGrid?.instance?.option('dataSource', this.filteredDrawings);
       });
 
     this.scalesService.scales$.pipe(takeUntil(this.unsubscribe$)).subscribe((scaleData) => {
@@ -211,6 +230,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.connectDropdownToolbarItemId,
+      },
+      {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
         disableItem$: this.noDigitalDrawingsSelected$,
@@ -262,8 +286,14 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   onToolbarPreparing(e) {
     const { items } = e.toolbarOptions;
-    const index = items.findIndex((item) => item.name === 'searchPanel');
-    items[index].location = 'before';
+    const searchPanelIndex = items.findIndex((item) => item.name === 'searchPanel');
+    items[searchPanelIndex].location = 'before';
+    items.unshift(items.splice(searchPanelIndex, 1)[0]);
+
+    const connectDropdownIndex = items.findIndex((item) => item.id === this.connectDropdownToolbarItemId);
+    if (connectDropdownIndex != -1) {
+      items[connectDropdownIndex].htmlTemplateRef = this.connectFoldersDropdown;
+    }
   }
 
   onOptionChanged(e) {
@@ -526,7 +556,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   uploadChunk = (file: File) => {
-    return this.drawingsFacade.uploadDrawings([{ blob: file, fileName: file.name }], this.selectedEstimateId);
+    return this.drawingsFacade.uploadDrawings(
+      [{ blob: file, fileName: file.name, connectFileId: null }],
+      this.selectedEstimateId
+    );
   };
 
   onChunkUploaded(e) {
@@ -562,9 +595,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   private getDrawingUploadToolbarItem(): MEPToolbarItem {
-    return this.enableOrganizeDrawings
-      ? // id and on click properties need to be reset when 'Add Drawing' button behavior is added
-        {
+    return this.enableTrimbleConnectProjects && this.enableOrganizeDrawings
+      ? {
           ...defaultCreateToolbarItem,
           id: 'add-drawings-button',
           text: this.translocoService.translate('drawingsFeature.newDrawingList.addDrawings'),

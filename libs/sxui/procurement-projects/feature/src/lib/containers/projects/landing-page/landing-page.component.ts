@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { AddressResponse, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   CardModel,
@@ -25,6 +25,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   ordersCardModel: CardModel;
   projectDetails: ProcurementProject;
   isManageProjectPopUpVisible: boolean;
+  addressResponse = new AddressResponse();
 
   constructor(
     private projectsFacade: SxuiProjectsFacade,
@@ -72,6 +73,10 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
         this.stateService.loadOrderSummariesByProjectId(selectedProject.id);
+      });
+
+      this.stateService.address$.pipe(filter((address) => !!address), takeUntil(this.unsubscribe$)).subscribe((addressResponse) => {
+        this.addressResponse = addressResponse;
       });
 
       this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {

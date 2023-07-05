@@ -9,7 +9,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { storeStub } from 'apps/livecount/stubs/angularStubs';
@@ -17,6 +17,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
+import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -25,6 +26,7 @@ describe('AppComponent', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let navigationFacade: NavigationFacade;
   let projectsFacade: ProjectsFacade;
+  let livecountConnectLicenseService: LivecountConnectLicenseService;
   let router: Router;
 
   const estimationsFacadeStub = <EstimatesFacade>{
@@ -39,6 +41,11 @@ describe('AppComponent', () => {
       selectedProjectId$: EMPTY,
     });
     spyOnAllFunctions(projectsFacade);
+
+    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
+      enableTrimbleConnectProjects$: of(false),
+    });
+    spyOnAllFunctions(livecountConnectLicenseService);
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       hasIdToken$: EMPTY,
@@ -70,6 +77,7 @@ describe('AppComponent', () => {
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
+        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: Router, useValue: router },
         { provide: Store, useFactory: () => storeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -151,7 +159,7 @@ describe('AppComponent', () => {
       expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
     });
 
-    it('should set user settings including "Invite Others to this Project" item if the project is selected and LiveCount application is used from desktop application', () => {
+    it('should set user settings including "Invite Others to this Project" item if the feature flag for projects is enabled, project is selected and LiveCount is used from desktop application', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
@@ -160,6 +168,8 @@ describe('AppComponent', () => {
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('project-Id');
+
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
       createComponent();
 
@@ -188,6 +198,8 @@ describe('AppComponent', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of(null);
 
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
+
       createComponent();
 
       expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
@@ -200,7 +212,7 @@ describe('AppComponent', () => {
       ]);
     });
 
-    it('should set user settings but not include the "Invite Others to this Project" item if the LiveCount application is not used from desktop application', () => {
+    it('should set user settings but not include the "Invite Others to this Project" item if the LiveCount is not used from desktop application', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
@@ -209,6 +221,32 @@ describe('AppComponent', () => {
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('project-Id');
+
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
+
+      createComponent();
+
+      expect(navigationFacade.setUserSettings).toHaveBeenCalledOnceWith([
+        {
+          id: 'companySettingsMenuLink',
+          link: '/companysettings',
+          description: 'en.settingsMenu.companySettings',
+          isVisible: true,
+        },
+      ]);
+    });
+
+    it('should set user settings but not include the "Invite Others to this Project" item if feature flag for projects is not enabled', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
+
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.hasIdToken$ = of(false);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of('project-Id');
+
+      livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(false);
 
       createComponent();
 

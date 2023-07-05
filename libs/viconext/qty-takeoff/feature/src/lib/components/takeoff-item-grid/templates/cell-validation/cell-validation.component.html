@@ -1,9 +1,0 @@
-<div class="cell-validation-template" *dxTemplate="let cell of 'cellValidationTemplate'"
-    [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField" [ngClass]="{
-    'cell-value-manually-changed': isCellManuallyChanged(cell),
-    'read-only-cell': extensionMethods.readOnlyCellLookupData(cell)?.isReadOnly
-  }">
-    <span>
-        {{ cell.data[cell.column.dataField]?.value }}
-    </span>
-</div>

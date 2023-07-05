@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ActiveCanvas, CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActiveCanvas, CanvasManager, Connection } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
@@ -110,7 +110,7 @@ describe('ExportProcessor', () => {
       ];
       (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
 
-      spyOn(ActiveCanvas,'applyImageOptions');
+      spyOn(ActiveCanvas, 'applyImageOptions');
 
       // ACT
       const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
@@ -203,7 +203,7 @@ describe('ExportProcessor', () => {
       ];
       (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
 
-      spyOn(ActiveCanvas,'applyImageOptions');
+      spyOn(ActiveCanvas, 'applyImageOptions');
 
       // ACT
       const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
@@ -249,8 +249,8 @@ describe('ExportProcessor', () => {
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-        scaleX:1,
-        scaleY:1
+        scaleX: 1,
+        scaleY: 1,
       } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
@@ -298,7 +298,7 @@ describe('ExportProcessor', () => {
         },
       ];
       (annotationObjectLoader.load as jasmine.Spy).and.returnValue(Promise.resolve(loadedObjects));
-      spyOn(ActiveCanvas,'applyImageOptions');
+      spyOn(ActiveCanvas, 'applyImageOptions');
 
       // ACT
       const annotationGroups = [{ id: 'annotation-id-0' }, { id: 'annotation-id-1' }] as AnnotationGroup[];
@@ -317,7 +317,11 @@ describe('ExportProcessor', () => {
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
 
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledOnceWith(backgroundImage, { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }, undefined);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledOnceWith(
+        backgroundImage,
+        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        undefined
+      );
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
@@ -394,7 +398,7 @@ describe('ExportProcessor', () => {
 
       expect(legendProcessor.generateActiveLegendOnCanvas).toHaveBeenCalledWith(
         drawing,
-        loadedObjects as Annotation[],
+        loadedObjects as UngroupedAnnotation[],
         canvas
       );
       expect(legendObj.top).toBe(100);
@@ -443,7 +447,7 @@ describe('ExportProcessor', () => {
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-        filters: [] as any
+        filters: [] as any,
       } as fabric.Image;
 
       const overlayImage = {
@@ -456,7 +460,7 @@ describe('ExportProcessor', () => {
           tr: { x: 400, y: -40 },
         }) as any,
         setOptions: jasmine.createSpy('overlayImage.setOptions') as any,
-        filters: [] as any
+        filters: [] as any,
       } as fabric.Image;
 
       const canvas = {
@@ -473,44 +477,39 @@ describe('ExportProcessor', () => {
             this.backgroundImage = backgroundImage;
             callback(backgroundImage);
           }),
-        setOverlayImage: jasmine
-          .createSpy('canvas.setOverlayImage')
-          .and.callFake(function (image, callback, options) {
-           
-            this.overlayImage = overlayImage;
-            
-            callback(overlayImage);
-          }),
+        setOverlayImage: jasmine.createSpy('canvas.setOverlayImage').and.callFake(function (image, callback, options) {
+          this.overlayImage = overlayImage;
+
+          callback(overlayImage);
+        }),
         requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
         toSVG: jasmine.createSpy('canvas.toSVG'),
       } as any as fabric.Canvas;
-     
+
       (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
 
-      spyOn(ActiveCanvas,'setCanvasTextureSize').and.returnValue();
+      spyOn(ActiveCanvas, 'setCanvasTextureSize').and.returnValue();
 
-      spyOn(fabric.Image as any, 'fromURL').and.callFake(
-        (imageUrl, callback, options) => {
-              let image = null;
-              if (imageUrl === 'initial-drawing-path') {
-                image = backgroundImage;
-              }
-      
-              if (imageUrl === 'revised-drawing-path') {
-                image = overlayImage
-              }
+      spyOn(fabric.Image as any, 'fromURL').and.callFake((imageUrl, callback, options) => {
+        let image = null;
+        if (imageUrl === 'initial-drawing-path') {
+          image = backgroundImage;
+        }
 
-              callback(image);
-              return;
-          });
+        if (imageUrl === 'revised-drawing-path') {
+          image = overlayImage;
+        }
 
-    
+        callback(image);
+        return;
+      });
+
       const mockOverlay = <DrawingOverlay>{
         id: 'overlay-id',
-        name:'overlay-name',
+        name: 'overlay-name',
         estimateId: 'estimate-id',
         initialDrawingId: 'initial-id',
         initialDrawingPath: 'initial-drawing-path',
@@ -522,13 +521,13 @@ describe('ExportProcessor', () => {
 
       spyOn(ActiveCanvas, 'applyImageOptions');
       spyOn(ActiveCanvas, 'applyColorToImage');
-      spyOn(ActiveCanvas, 'removeWhiteFromImage');     
+      spyOn(ActiveCanvas, 'removeWhiteFromImage');
 
       // ACT
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
 
       // ASSERT
-      expect(result).toBe(canvas);   
+      expect(result).toBe(canvas);
 
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(840);

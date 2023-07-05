@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { of, throwError } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
@@ -11,7 +11,7 @@ import {
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
@@ -21,6 +21,8 @@ import {
   AssemblyLibrarySearchAdapter,
   AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class WorkbenchAssembliesMechanicalContentProvider implements ContentProvider {
@@ -29,7 +31,9 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
 
   constructor(
     private searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
-    private assemblyLibrarySearchService: AssemblyLibrarySearchService
+    private assemblyLibrarySearchService: AssemblyLibrarySearchService,
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
   ) {
     this.searchConfigFactory
       .getSearchConfig(WorkbenchAssembliesProvider.Mechanical, this.getCategorySearchEnabled())
@@ -99,6 +103,12 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
         }
 
         return item;
+      }),
+      catchError((error) => {
+        this.toastService.error('', 'toastError', 5000, [
+          this.translocoService.translate('takeoff.assemblyLibraryUnavailable'),
+        ]);
+        return throwError(error);
       })
     );
   }
@@ -166,9 +176,11 @@ export class WorkbenchAssembliesMechanicalContentProvider implements ContentProv
 export class WorkbenchAssembliesMechanicalContentProviderWithCategorySearch extends WorkbenchAssembliesMechanicalContentProvider {
   constructor(
     searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
-    assemblyLibrarySearchService: AssemblyLibrarySearchService
+    assemblyLibrarySearchService: AssemblyLibrarySearchService,
+    translocoService: TranslocoService,
+    toastService: MepToastService
   ) {
-    super(searchConfigFactory, assemblyLibrarySearchService);
+    super(searchConfigFactory, assemblyLibrarySearchService, translocoService, toastService);
   }
 
   getCategorySearchEnabled() {

@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
-import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { COMMAND, CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { ExtendedKeyboardEvent, Hotkey, HotkeysService } from 'angular2-hotkeys';
 import { take } from 'rxjs/operators';
-import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { StateService } from '../../application-services/state.service';
+import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -13,9 +13,10 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./canvas-toolbar.component.scss'],
 })
 export class CanvasToolbarComponent implements OnInit, OnChanges, OnDestroy {
-  @Input() tools: Array<CanvasCommand>;
+  @Input() tools: CanvasCommand[];
   @Input() filter: TOOL_CATEGORY = null;
   @Input() readOnly: boolean;
+  @Input() readOnlyExceptCommands: COMMAND[];
   @Input() stackVertical: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
@@ -74,7 +75,7 @@ export class CanvasToolbarComponent implements OnInit, OnChanges, OnDestroy {
           const e: ExtendedKeyboardEvent = event;
           e.returnValue = false; // Prevent bubbling
 
-          if (tool.enabled && !this.readOnly) {
+          if (tool.enabled && (!this.readOnly || this.readOnlyExceptCommands?.includes(tool.command))) {
             this.activateTool(tool);
           }
 

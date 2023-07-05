@@ -4,8 +4,8 @@ import { MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
 describe('AssemblyLibrarySearchAdapter', () => {
@@ -23,13 +23,19 @@ describe('AssemblyLibrarySearchAdapter', () => {
         {
           provide: AssemblyLibrarySearchAdapter,
           useFactory: () =>
-            new AssemblyLibrarySearchAdapter(assemblyLibrarySearchServiceStub, mepToastServiceStub, translocoServiceStub, rootFolderPath, categorySearchEnabled),
+            new AssemblyLibrarySearchAdapter(
+              assemblyLibrarySearchServiceStub,
+              mepToastServiceStub,
+              translocoServiceStub,
+              rootFolderPath,
+              categorySearchEnabled
+            ),
         },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => mepToastServiceStub },
         {
           provide: TranslocoService,
-          useFactory: () => translocoServiceStub ,
+          useFactory: () => translocoServiceStub,
         },
       ],
     });

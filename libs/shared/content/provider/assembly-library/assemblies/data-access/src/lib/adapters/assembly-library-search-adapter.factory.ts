@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '../shared-content-provider-assembly-library-assemblies-data-access.module';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
@@ -14,7 +14,13 @@ export class AssemblyLibrarySearchAdapterFactory {
   ) {}
 
   createAdapter(rootFolderPath: string, categorySearchEnabled = false) {
-    const adapter = new AssemblyLibrarySearchAdapter(this.assemblyLibrarySearchService, this.toastService, this.translocoService, rootFolderPath, categorySearchEnabled);
+    const adapter = new AssemblyLibrarySearchAdapter(
+      this.assemblyLibrarySearchService,
+      this.toastService,
+      this.translocoService,
+      rootFolderPath,
+      categorySearchEnabled
+    );
     return adapter;
   }
 }

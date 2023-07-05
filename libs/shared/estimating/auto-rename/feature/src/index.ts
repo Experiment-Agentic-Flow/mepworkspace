@@ -1,2 +1,3 @@
 export * from './lib/shared-estimating-auto-rename-feature.module';
-export * from './lib/components/auto-rename-drawing-side-panel/auto-rename-drawing-side-panel.component';
+export * from './lib/containers/auto-rename-drawings-containter.component';
+export * from './lib/application-services/state.service';

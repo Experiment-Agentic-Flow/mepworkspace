@@ -1,17 +1,18 @@
-import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade, setSelectedStandard } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardsComponent } from './standards.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { ActivatedRoute } from '@angular/router';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -23,6 +24,7 @@ describe('StandardsComponent', () => {
   let component: StandardsComponent;
   let fixture: ComponentFixture<StandardsComponent>;
   let hvacFacade: HvacStandardsFacade;
+  let activatedRouteMock: ActivatedRoute;
 
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
@@ -31,12 +33,23 @@ describe('StandardsComponent', () => {
     hvacFacade.selectedStandardId$ = new Observable<string>();
     hvacFacade.selectedPressureClassId$ = new Observable<string>();
     hvacFacade.standards$ = new Observable<Standard[]>();
-    hvacFacade.metals$ = new Observable<Metal[]>();
+    hvacFacade.isSpinnerVisible$ = new Observable<boolean>();
+
+    activatedRouteMock = {
+      snapshot: {
+        paramMap: {
+          get(param) {
+            return null;
+          }
+        }
+      }
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
         {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
@@ -106,6 +119,23 @@ describe('StandardsComponent', () => {
       expect(toolbarSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should set isSpinnerVisible to the value of hvacStandardsFacade.isSpinnerVisible$', fakeAsync(() => {
+      component.isSpinnerVisible = false;
+      const spinnerSubject = new BehaviorSubject(true);
+      hvacFacade.isSpinnerVisible$ = spinnerSubject;
+
+      component.ngOnInit();
+      tick(6);
+
+      expect(component.isSpinnerVisible).toBe(true);
+
+      spinnerSubject.next(false);
+
+      tick(6);
+
+      expect(component.isSpinnerVisible).toBe(false);
+    }));
+
     describe('selectedShopId$', () => {
       it('should call hvacStandardsFacade.loadStandards with shopId', () => {
         const testShopId = 'shopId';
@@ -116,7 +146,21 @@ describe('StandardsComponent', () => {
         component.ngOnInit();
 
         expect(hvacFacade.loadStandards).toHaveBeenCalledTimes(1);
-        expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId);
+        expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId, null);
+      });
+
+      it('should call hvacStandardsFacade.loadStandards with projectId if one is defined', () => {
+        const testShopId = 'shopId';
+        const testProjectId = 'projectId';
+        spyOn(activatedRouteMock.snapshot.paramMap, 'get').and.returnValue(testProjectId);
+        hvacFacade.selectedShopId$ = of(testShopId);
+        hvacFacade.loadStandards = (shopId, projectId) => { };
+        spyOn(hvacFacade, 'loadStandards');
+
+        component.ngOnInit();
+
+        expect(hvacFacade.loadStandards).toHaveBeenCalledTimes(1);
+        expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId, testProjectId)
       });
     });
 
@@ -131,7 +175,7 @@ describe('StandardsComponent', () => {
         expect(component.standardsDataSource).toBe(testValue);
       });
 
-      it('should sort pressureClasses and set selected to false if pressureClasses is defined', () => {
+      it('should sort pressureClasses and set selected to false if pressureClasses is defined and is NOT equal to the dataSource pressureClasses', () => {
         const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
         testValue[0].pressureClasses = [
           { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
@@ -141,10 +185,39 @@ describe('StandardsComponent', () => {
         testValue[0].pressureClasses[0]['selected'] = true;
         hvacFacade.selectedStandardId$ = of(null);
         hvacFacade.standards$ = of(testValue);
+        component.standardsDataSource = [
+          {
+            standardId: 'testId',
+            name: 'testName',
+            pressureClasses: [
+              { pressureClassId: 'pressureClassId1', name: 'pressureClass1' },
+              { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
+            ]
+          }
+        ];
 
         component.ngOnInit();
 
-        expect(component.standardsDataSource[0].pressureClasses[0]['selected']).toBe(false);
+        expect(component.standardsDataSource[0].pressureClasses.some(p => p['selected'])).toBe(false);
+        expect(component.standardsDataSource[0].pressureClasses.length).toBe(3);
+        expect(component.standardsDataSource[0].pressureClasses[0].pressureClassId).toBe('pressureClassId1');
+      });
+
+      it('should sort pressureClasses and NOT set selected to false if pressureClasses is defined and IS equal to the dataSource pressureClasses', () => {
+        const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
+        testValue[0].pressureClasses = [
+          { pressureClassId: 'pressureClassId2', name: 'pressureClass2' },
+          { pressureClassId: 'pressureClassId1', name: 'pressureClass1' },
+          { pressureClassId: 'pressureClassId3', name: 'pressureClass3' }
+        ];
+        testValue[0].pressureClasses[0]['selected'] = true;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+        component.standardsDataSource = [testValue[0]];
+
+        component.ngOnInit();
+
+        expect(component.standardsDataSource[0].pressureClasses[1]['selected']).toBe(true);
         expect(component.standardsDataSource[0].pressureClasses[0].pressureClassId).toBe('pressureClassId1');
       });
 
@@ -180,23 +253,67 @@ describe('StandardsComponent', () => {
         expect(component.selectedStandardItem.name).toBe(testName);
         expect(expandItemSpy).toHaveBeenCalledWith(testId);
       }));
+
+      it(`should call setSelectedPressureClass if selectedPressureClassItem is truthy and selectedPressureClassItem does not match the standard's pressure class`, () => {
+        const setSpy = spyOn(component, 'setSelectedPressureClass');
+        const name = 'pressureClassName';
+        const pressureClassId = 'pressureClassId';
+        const pressureClass = { pressureClassId, name } as PressureClass;
+        const testValue = [{ standardId: 'testId', name: 'testName', pressureClasses: [pressureClass] }] as Standard[];
+        component.selectedStandardItem = null;
+        component.selectedPressureClassItem = { pressureClassId } as PressureClass;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+        spyOn(component, 'getSelectedStandard').and.returnValue(testValue[0]);
+
+        component.ngOnInit();
+
+        expect(setSpy).toHaveBeenCalledWith(pressureClassId, true);
+      });
+
+      it(`should not call setSelectedPressureClass if selectedPressureClassItem is truthy and selectedPressureClassItem matches the standard's pressure class`, () => {
+        const setSpy = spyOn(component, 'setSelectedPressureClass');
+        const name = 'pressureClassName';
+        const pressureClassId = 'pressureClassId';
+        const pressureClass = { pressureClassId, name } as PressureClass;
+        const testValue = [{ standardId: 'testId', name: 'testName', pressureClasses: [pressureClass] }] as Standard[];
+        component.selectedStandardItem = null;
+        component.selectedPressureClassItem = pressureClass;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+        spyOn(component, 'getSelectedStandard').and.returnValue(testValue[0]);
+
+        component.ngOnInit();
+
+        expect(setSpy).not.toHaveBeenCalled();
+      });
+
+      it(`should not call getSelectedStandard if selectedPressureClassItem is falsy`, () => {
+        const getSpy = spyOn(component, 'getSelectedStandard');
+        const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
+        component.selectedStandardItem = null;
+        component.selectedPressureClassItem = null;
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of(testValue);
+
+        component.ngOnInit();
+
+        expect(getSpy).not.toHaveBeenCalled();
+      });
     });
 
     describe('selectedPressureClassId$', () => {
       it('should set the behaviorSubjects if selectedPressureClassId is truthy', () => {
         hvacFacade.selectedPressureClassId$ = of('pressureClassId');
-        component.isSpinnerVisible$.next(true);
         component.isEditDisabled$.next(false);
         component.isPressureClassSelected$.next(false);
-        const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
         const editSpy = spyOn(component.isEditDisabled$, 'next');
         const selectedSpy = spyOn(component.isPressureClassSelected$, 'next');
         spyOn(component, 'setSelectedPressureClass');
 
         component.ngOnInit();
 
-        expect(spinnerSpy).toHaveBeenCalledWith(false);
-        expect(editSpy).toHaveBeenCalledWith(true);
+        expect(editSpy).toHaveBeenCalledWith(false);
         expect(selectedSpy).toHaveBeenCalledWith(true);
       });
 
@@ -224,23 +341,22 @@ describe('StandardsComponent', () => {
 
   describe('setToolbarItems', () => {
     describe('edit', () => {
-      it('should call openEditStandardDialog on item clicked', () => {
-        const openDialogSpy = spyOn(component, 'openEditStandardDialog');
+      it('should call editSelectedItem on item clicked', () => {
+        const editSpy = spyOn(component, 'editSelectedItem');
         component.setToolbarItems();
         fixture.detectChanges();
 
         component.toolbarItems.find((t) => t.template === 'editAction').itemClicked();
         expect(component.toolbarItems.length).toBe(4);
-        expect(openDialogSpy).toHaveBeenCalled();
+        expect(editSpy).toHaveBeenCalled();
       });
     });
 
     describe('delete', () => {
-      it('should call deleteStandard on item clicked', () => {
-        const deleteSpy = spyOn(component, 'deleteStandard');
+      it('should call deleteSelectedItem on item clicked', () => {
+        const deleteSpy = spyOn(component, 'deleteSelectedItem');
         component.setToolbarItems();
         fixture.detectChanges();
-        component.selectedStandardItem = { standardId: 'standardId' } as Standard;
 
         component.toolbarItems.find((t) => t.template === 'deleteAction').itemClicked();
         expect(component.toolbarItems.length).toBe(4);
@@ -328,6 +444,23 @@ describe('StandardsComponent', () => {
         const dialogParameterManagerSpy = spyOn(component.manageDialogHandler, 'createEditStandardDialog').and.returnValue(expectedParameters);
 
         component.openEditStandardDialog();
+
+        expect(showSpy).toHaveBeenCalledTimes(1);
+        expect(dialogParameterManagerSpy).toHaveBeenCalledTimes(1);
+        expect(component.isDialogVisible$.value).toBeTrue();
+      });
+    });
+
+    describe('openEditPressureClassDialog', () => {
+      it('should set the expected dialog parameters and show the dialog', () => {
+        const expectedParameters = {};
+
+        const showSpy = spyOn(component.dialog.instance, 'show');
+        const dialogParameterManagerSpy = spyOn(component.manageDialogHandler, 'createEditPressureDialog').and.returnValue(expectedParameters);
+        spyOn(component, 'getSelectedStandard').and.returnValue({ standardId: 'standardId' } as Standard);
+        component.selectedPressureClassItem = { pressureClassId: 'pressureClassId' } as PressureClass;
+
+        component.openEditPressureClassDialog();
 
         expect(showSpy).toHaveBeenCalledTimes(1);
         expect(dialogParameterManagerSpy).toHaveBeenCalledTimes(1);
@@ -582,7 +715,7 @@ describe('StandardsComponent', () => {
       expect(component.selectedPressureClassItem.pressureClassId).toBe(pressureClassId);
     });
 
-    it('should set selectedShape to rectangular when a pressureClass is selected', () => {
+    it('should set selectedShape to rectangular when a pressureClass is selected and override is false', () => {
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassItem = undefined;
       component.standardsDataSource = [
@@ -598,6 +731,24 @@ describe('StandardsComponent', () => {
       component.setSelectedPressureClass(pressureClassId);
 
       expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
+    });
+
+    it('should not set selectedShape to rectangular when a pressureClass is selected and override is true', () => {
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassItem = undefined;
+      component.standardsDataSource = [
+        {
+          standardId: 'standardId',
+          pressureClasses: [
+            { pressureClassId }
+          ]
+        }
+      ] as Standard[];
+      component.pressureClasses = { selectedShape: Shape.Round } as any;
+
+      component.setSelectedPressureClass(pressureClassId, true);
+
+      expect(component.pressureClasses.selectedShape).toBe(Shape.Round);
     });
 
     it('should set selectedPressureClassItem when selectedPressureClassItem.pressureClassId has a different value than the passed in pressureClassId', () => {
@@ -675,12 +826,61 @@ describe('StandardsComponent', () => {
     });
   });
 
+  describe('deleteSelectedItem', () => {
+    it('should call deleteStandard if isPressureClassSelected$ is falsy', () => {
+      const standardId = 'standardId';
+      component.isPressureClassSelected$.next(false);
+      component.selectedStandardItem = { standardId: standardId } as Standard;
+      spyOn(component, 'deleteStandard');
+
+      component.deleteSelectedItem();
+
+      expect(component.deleteStandard).toHaveBeenCalledWith(standardId);
+    });
+
+    it('should call deletePressureClass if isPressureClassSelected$ is truthy', () => {
+      const pressureClassId = 'pressureClassId';
+      component.isPressureClassSelected$.next(true);
+      component.selectedPressureClassItem = { pressureClassId: pressureClassId } as PressureClass;
+      spyOn(component, 'deletePressureClass');
+
+      component.deleteSelectedItem();
+
+      expect(component.deletePressureClass).toHaveBeenCalledWith(pressureClassId);
+    });
+  });
+
+  describe('editSelectedItem', () => {
+    it('should call editStandard if isPressureClassSelected$ is falsy', () => {
+      const standardId = 'standardId';
+      component.isPressureClassSelected$.next(false);
+      component.selectedStandardItem = { standardId: standardId } as Standard;
+      spyOn(component, 'openEditStandardDialog');
+
+      component.editSelectedItem();
+
+      expect(component.openEditStandardDialog).toHaveBeenCalled();
+    });
+
+    it('should call editPressureClass if isPressureClassSelected$ is truthy', () => {
+      const pressureClassId = 'pressureClassId';
+      component.isPressureClassSelected$.next(true);
+      component.selectedPressureClassItem = { pressureClassId: pressureClassId } as PressureClass;
+      spyOn(component, 'openEditPressureClassDialog');
+
+      component.editSelectedItem();
+
+      expect(component.openEditPressureClassDialog).toHaveBeenCalled();
+    });
+  });
+
   describe('deleteStandard', () => {
     const standardId = 'standardId';
     let dialogService;
     beforeEach(() => {
       component.selectedStandardItem = { standardId: standardId } as Standard;
       component.standardsDataSource = [{ standardId: standardId }, { standardId: 'testId' }] as Standard[];
+      component.onBreadcrumbSelected = spyOn(component, 'onBreadcrumbSelected');
       dialogService = TestBed.inject(MepDialogService);
       component.mepTree = {
         treeView: {
@@ -715,6 +915,15 @@ describe('StandardsComponent', () => {
       component.deleteStandard(standardId);
 
       expect(component.isEditDisabled$.value).toBeTrue();
+    });
+
+    it('should set isDeleteDisabled$ to true', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.isDeleteDisabled$.next(false);
+
+      component.deleteStandard(standardId);
+
+      expect(component.isDeleteDisabled$.value).toBeTrue();
     });
 
     it('should remove the deleted standard from standardsDataSource', () => {
@@ -753,6 +962,14 @@ describe('StandardsComponent', () => {
       expect(unselectSpy).toHaveBeenCalledWith(standardId);
     });
 
+    it('should call onBreadcrumbSelected with 1', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.deleteStandard(standardId);
+
+      expect(component.onBreadcrumbSelected).toHaveBeenCalledWith(1);
+    });
+
     it('should not call hvacStandardsFacade.deleteStandard if the deletion is not confirmed', () => {
       const dialogService = TestBed.inject(MepDialogService);
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -760,6 +977,101 @@ describe('StandardsComponent', () => {
       component.deleteStandard(standardId);
 
       expect(hvacFacade.deleteStandard).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deletePressureClass', () => {
+    const standardId = 'standardId';
+    const pressureClassId = 'pressureClassId';
+    let dialogService;
+    beforeEach(() => {
+      component.selectedStandardItem = { standardId: standardId } as Standard;
+      component.standardsDataSource = [{ standardId: standardId, pressureClasses: [{ pressureClassId }] }, { standardId: 'testId' }] as Standard[];
+      component.onBreadcrumbSelected = spyOn(component, 'onBreadcrumbSelected');
+      dialogService = TestBed.inject(MepDialogService);
+      component.mepTree = {
+        treeView: {
+          instance: {
+            unselectItem(standardId) { },
+          }
+        }
+      } as any;
+    });
+
+    it('should call hvacStandardsFacade.deletePressureClass with the selected pressure class id', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(hvacFacade.deletePressureClass).toHaveBeenCalledWith(pressureClassId);
+    });
+
+    it('should call set selectedPressureClassItem to undefined', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.selectedPressureClassItem).toBeUndefined();
+    });
+
+    it('should set isEditDisabled$ to true', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.isEditDisabled$.next(false);
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.isEditDisabled$.value).toBeTrue();
+    });
+
+    it('should set isDeleteDisabled$ to true', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.isDeleteDisabled$.next(false);
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.isDeleteDisabled$.value).toBeTrue();
+    });
+
+    it('should remove the deleted pressureClass from standardsDataSource', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      component.isEditDisabled$.next(false);
+      expect(component.standardsDataSource.length).toEqual(2);
+      expect(component.standardsDataSource.find(standard => standard.standardId === standardId).pressureClasses.length).toEqual(1);
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.standardsDataSource.find(standard => standard.standardId === standardId).pressureClasses.length).toEqual(0);
+      expect(component.standardsDataSource.find(
+        standard => standard.standardId === standardId).pressureClasses.find(
+          pressureClass => pressureClass.pressureClassId == pressureClassId))
+        .toBeUndefined();
+    });
+
+    it('should unselect the deleted pressure class', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const unselectSpy = spyOn(component.mepTree.treeView.instance, 'unselectItem');
+      component.isEditDisabled$.next(false);
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(unselectSpy).toHaveBeenCalledWith(pressureClassId);
+    });
+
+    it('should call onBreadcrumbSelected with 1', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(component.onBreadcrumbSelected).toHaveBeenCalledWith(1);
+    });
+
+    it('should not call hvacStandardsFacade.deletePressureClass if the deletion is not confirmed', () => {
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+      component.deletePressureClass(pressureClassId);
+
+      expect(hvacFacade.deletePressureClass).not.toHaveBeenCalled();
     });
   });
 
@@ -796,6 +1108,8 @@ describe('StandardsComponent', () => {
       expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith(null);
       expect(component.mepTree.treeView.instance.unselectAll).toHaveBeenCalled();
       expect(component.isPressureClassSelected$.value).toBeFalse()
+      expect(component.isEditDisabled$.value).toBeTrue()
+      expect(component.isDeleteDisabled$.value).toBeTrue()
       expect(component.selectedPressureClassItem).toBeNull();
       expect(component.selectedStandardItem).toBeNull();
       expect(component.breadcrumbs.length).toEqual(2);
@@ -823,6 +1137,86 @@ describe('StandardsComponent', () => {
 
       expect(document.querySelector).not.toHaveBeenCalled();
       expect(component.breadcrumbs.length).toEqual(4);
+    });
+  });
+
+  describe('tooltips', () => {
+    let translocoService: TranslocoService;
+    beforeEach(() => {
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    describe('getDeleteItemTooltip', () => {
+      it('should set the delete tooltipText$ to deleteDisabledTooltip if the delete button is disabled', () => {
+        spyOn(translocoService, 'translate');
+        component.isDeleteDisabled$.next(true);
+
+        component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
+      });
+
+      it('should set the delete tooltipText$ to deletePressureTooltip if a pressure is selected', () => {
+        spyOn(translocoService, 'translate');
+        component.isPressureClassSelected$.next(true);
+        component.isDeleteDisabled$.next(false);
+
+        component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
+      });
+
+      it('should set the delete tooltipText$ to deleteStandardTooltip if a standard is selected', () => {
+        spyOn(translocoService, 'translate');
+        component.isPressureClassSelected$.next(false);
+        component.isDeleteDisabled$.next(false);
+
+        component.toolbarItems.find((t) => t.template === 'deleteAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
+      });
+    });
+
+    describe('getEditItemTooltip', () => {
+      it('should set the edit tooltipText$ to editDisabledTooltip if the edit button is disabled', () => {
+        spyOn(translocoService, 'translate');
+        component.isEditDisabled$.next(true);
+
+        component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editDisabledTooltip');
+      });
+
+      it('should set the edit tooltipText$ to editPressureTooltip if a pressure is selected', () => {
+        spyOn(translocoService, 'translate');
+        component.isPressureClassSelected$.next(true);
+        component.isEditDisabled$.next(false);
+
+        component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editPressureTooltip');
+      });
+
+      it('should set the edit tooltipText$ to editStandardTooltip if a standard is selected', () => {
+        spyOn(translocoService, 'translate');
+        component.isPressureClassSelected$.next(false);
+        component.isEditDisabled$.next(false);
+
+        component.toolbarItems.find((t) => t.template === 'editAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.editTooltip.editStandardTooltip');
+      });
+    });
+
+    describe('getAddItemTooltip', () => {
+      it('should set the add tooltipText$ to addTooltip', () => {
+        spyOn(translocoService, 'translate');
+
+        component.ngOnInit();
+        component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();
+
+        expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.addTooltip');
+      });
     });
   });
 

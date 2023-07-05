@@ -1,0 +1,22 @@
+import { Injectable, inject } from '@angular/core';
+import { select, Store } from '@ngrx/store';
+
+import * as CableActions from './cable.actions';
+import * as CableSelectors from './cable.selectors';
+
+@Injectable()
+export class CableFacade {
+  private readonly store = inject(Store);
+
+  /**
+   * Combine pieces of state using createSelector,
+   * and expose them as observables through the facade.
+   */
+  fetchedProjectId$ = this.store.pipe(select(CableSelectors.fetchedProjectId));
+  fetchedCableId$ = this.store.pipe(select(CableSelectors.fetchedCableId));
+  isLoaded$ = this.store.pipe(select(CableSelectors.isLoaded));
+  fetchedCable$ = this.store.pipe(select(CableSelectors.fetchedCable));
+  fetchedCableTypeOptions$ = this.store.pipe(select(CableSelectors.fetchedCableTypeOptions));
+  fetchedEuroClassificationOptions$ = this.store.pipe(select(CableSelectors.fetchedEuroClassificationOptions));
+  fetchedInstallationMethodOptions$ = this.store.pipe(select(CableSelectors.fetchedInstallationMethodOptions));
+}

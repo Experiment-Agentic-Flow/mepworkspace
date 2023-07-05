@@ -1,5 +1,5 @@
 <div class="materials" *transloco="let t; read: 'hvacStandards.materials'"
-  [mepSpinner]="isSpinnerVisible"
+  [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
   mepSpinnerSize="medium">
 
   <div class="breadcrumb-container">
@@ -14,7 +14,7 @@
         [dataSource]="materialsDataSource"
         [idPrefix]="'materials'"
         [displayExpr]="'name'"
-        [keyExpr]="'metalId'"
+        [keyExpr]="'materialId'"
         [width]="284"
         (itemClickEvent)="onItemClick($event)"
         >

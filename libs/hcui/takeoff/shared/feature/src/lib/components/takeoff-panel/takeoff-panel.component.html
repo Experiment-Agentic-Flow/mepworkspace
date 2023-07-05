@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; read: 'sharedTakeoffFeature.takeoffPanel'">
   <mep-slider-panel
     id="sharedTakeoffPanel"
-    [canTrapFocus]="true" 
+    [canTrapFocus]="true"
     [panelHeight]="'calc(100% - 40px)'"
     [panelTopPosition]="'40px'"
     [panelWidth]="panelWidth"
@@ -31,7 +31,6 @@
         </div>
 
         <div class="panel-bottom-spacing"></div>
-
         <div id="priceLaborSection" class="template-container" *ngIf="priceLaborDetailsTemplate">
           <div class="section-header">{{ t('pricingAndLabor') }}</div>
           <div class="form-group theme-form-grid-group">

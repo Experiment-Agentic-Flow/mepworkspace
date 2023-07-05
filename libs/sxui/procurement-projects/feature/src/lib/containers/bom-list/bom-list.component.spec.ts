@@ -87,13 +87,16 @@ describe('BomListComponent', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.bomSelected = jasmine.createSpy('bomSelected');
 
+      const selectedBom = { id: '1', name: 'bom-a' } as any;
+      const router = TestBed.inject(Router);
+      router.navigate = jasmine.createSpy('navigate');
+
       initFixture();
 
       const bomListGrid = fixture.debugElement
         .query(By.directive(BomListGridComponent))
         .injector.get(BomListGridComponent);
 
-      const selectedBom = { id: '1', name: 'bom-a' } as any;
       bomListGrid.bomDblClick.emit(selectedBom);
 
       expect(projectsFacade.bomSelected).toHaveBeenCalledWith(selectedBom);

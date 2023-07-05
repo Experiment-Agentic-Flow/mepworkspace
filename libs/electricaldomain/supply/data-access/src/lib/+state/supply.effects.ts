@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { createEffect, Actions, ofType, act } from '@ngrx/effects';
 import { fetch } from '@nrwl/angular';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as SupplyActions from './supply.actions';
-import {ApplyResponse, SupplyEntity, GetFaultLevelsRequest} from './supply.models';
-import { FaultLevels } from '../../../../../common/data-access/src/lib/common.models';
+import { SupplyEntity, GetFaultLevelsRequest} from './supply.models';
+import { ApplyResponse, FaultLevels, FaultLevelsResponse, OptionsWrapper, TnEarthingSettings, TnEarthingSettingsOptions, TnFaultLevelRequest } from '../../../../../common/data-access/src/lib/common.models';
 import { isThreePhase, isTnSystemEarthing } from '../../../../../common/data-access/src/lib/common.functions';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
@@ -312,5 +312,57 @@ this.actions$.pipe(
 )
 );
 
+setTnEarthiningSettings$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(SupplyActions.setTnEarthingSettings),
+  switchMap(
+    action =>
+    {
+      if(action.isRequiredFetchingOption)
+        return [SupplyActions.fetchTnEarthingSettingsOptions({phase: action.phase, tnEarthingSettings: action.tnEarthingSettings})]
+      else
+        return [SupplyActions.noAction()];
+    }
+  )
+)
+);
+
+getTnEarthingSettingOption$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(SupplyActions.fetchTnEarthingSettingsOptions),
+  switchMap(
+    action => {
+      return this.supplyService.getTnEarthingsSettingsOptions(action.phase, action.tnEarthingSettings).pipe(
+        map(
+          (response: OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>) => SupplyActions.fetchTnEarthingSettingsOptionsSuccess({tnEarthingSettingsOptions: response.options!})
+        ),
+        catchError((error) => of(SupplyActions.fetchTnEarthingSettingsOptionsFailure({error})))
+      )
+    }
+  )
+));
+
+calcFaultLevelByTnSupplySystem$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(SupplyActions.calcFaultLevelByTnSupply),
+  withLatestFrom(this.supplyFacade.fetchedSupply$),
+  switchMap(
+    ([action, supply]) => {
+
+      let faulLevelRequest : TnFaultLevelRequest = {
+        phase : supply!.phase!,
+        phaseNominalVoltage : isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!,
+        tnEarthingSettings : supply!.tnEarthingSettings!
+      };
+
+      return this.supplyService.getFaultLevelsByTnSupply(faulLevelRequest).pipe(
+        map(
+          (response: FaultLevelsResponse) => SupplyActions.calcFaultLevelByTnSupplySuccess({faultLevelResponse: response})
+        ),
+        catchError((error) => of(SupplyActions.calcFaultLevelByTnSupplyFailure({error})))
+      )
+    }
+  )
+));
   constructor(private readonly actions$: Actions, private readonly supplyService: SupplyService, private supplyFacade: SupplyFacade) {}
 }

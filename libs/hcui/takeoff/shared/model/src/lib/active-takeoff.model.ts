@@ -5,6 +5,6 @@ import { TakeoffPricing } from './takeoff-pricing.model';
 
 export interface ActiveTakeoff extends TakeoffDetail, TakeoffMeasure {
   id: string;
-  labor: TakeoffLabor,
-  pricing: TakeoffPricing
+  labor: TakeoffLabor;
+  pricing: TakeoffPricing;
 }

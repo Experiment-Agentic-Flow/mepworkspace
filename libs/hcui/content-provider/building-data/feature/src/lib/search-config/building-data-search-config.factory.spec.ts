@@ -1,8 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { BuildingDataSearchAdapter } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { BUILDING_DATA_PROVIDER_KEY } from '@hcworkspace/hcui/content-provider/building-data/model';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import {
+  ProviderScope,
+  TranslocoService,
+  TranslocoTestingModule,
+  TRANSLOCO_CONFIG,
+  TRANSLOCO_SCOPE,
+} from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';

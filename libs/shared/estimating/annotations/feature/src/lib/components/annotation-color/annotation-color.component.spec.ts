@@ -1,11 +1,12 @@
+import { DebugElement } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
-
 import { AnnotationColorComponent } from './annotation-color.component';
 
 describe('AnnotationColorComponent', () => {
@@ -14,10 +15,11 @@ describe('AnnotationColorComponent', () => {
   let annotationsFacade: AnnotationsFacade;
 
   beforeEach(async () => {
-    annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade = MockService(AnnotationsFacade, {
+      selectedAnnotationGroup$: EMPTY,
+      selectedAnnotationIds$: of([]),
+    });
     spyOnAllFunctions(annotationsFacade);
-    annotationsFacade.selectedAnnotationGroup$ = of(null as AnnotationGroup);
-    annotationsFacade.selectedAnnotationIds$ = of([]);
 
     await TestBed.configureTestingModule({
       imports: [MockModule(ColorPickerModule)],
@@ -32,12 +34,27 @@ describe('AnnotationColorComponent', () => {
     fixture.detectChanges();
   }
 
-  it('should create', () => {
-    createComponent();
-    expect(component).toBeTruthy();
-  });
-
   describe('initialize', () => {
+    it('should create', () => {
+      createComponent();
+      expect(component).toBeTruthy();
+    });
+
+    it('color-picker should not display AlphaChannel input', async () => {
+      createComponent();
+
+      fixture.whenStable().then(() => {
+        const debugElement: DebugElement = fixture.debugElement.query(By.css('.colorPicker.color-picker-box'));
+        const attributes = debugElement.attributes;
+
+        const alphaChannelAttributeName = Object.keys(attributes).find((attr) => attr.includes('cp-alpha-channel'));
+        expect(alphaChannelAttributeName).toBeTruthy();
+
+        const alphaChannelAttributeValue = attributes[alphaChannelAttributeName];
+        expect(alphaChannelAttributeValue).toEqual('disabled');
+      });
+    });
+
     it('should have default value for color if are not selected annotations', () => {
       annotationsFacade.selectedAnnotationGroup$ = of(null as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of([]);
@@ -78,15 +95,15 @@ describe('AnnotationColorComponent', () => {
           const annotations = [
             {
               id: 'id_1',
-              type: CANVAS_OBJECT_TYPE.circle,
+              type: AnnotationType.circle,
             },
             {
               id: 'id_2',
-              type: CANVAS_OBJECT_TYPE.line,
+              type: AnnotationType.line,
             },
             {
               id: 'id_3',
-              type: CANVAS_OBJECT_TYPE.circle,
+              type: AnnotationType.circle,
             },
           ];
 
@@ -109,19 +126,19 @@ describe('AnnotationColorComponent', () => {
           const annotations = [
             {
               id: 'id_1',
-              type: CANVAS_OBJECT_TYPE.circle,
-              groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+              type: AnnotationType.circle,
+              groupType: AnnotationGroupType.lineHighlighter,
               connectionIds: [{ attach: 'start', lineId: 'id_2' }],
             },
             {
               id: 'id_2',
-              type: CANVAS_OBJECT_TYPE.line,
-              groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+              type: AnnotationType.line,
+              groupType: AnnotationGroupType.lineHighlighter,
             },
             {
               id: 'id_3',
-              type: CANVAS_OBJECT_TYPE.circle,
-              groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+              type: AnnotationType.circle,
+              groupType: AnnotationGroupType.lineHighlighter,
             },
           ];
 
@@ -152,7 +169,6 @@ describe('AnnotationColorComponent', () => {
             radius: 5,
             opacity: 1,
             strokeWidth: 8,
-            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
             groupId: 'gid1',
             baseFill: '#009AD9',
           },
@@ -183,7 +199,6 @@ describe('AnnotationColorComponent', () => {
             radius: 5,
             opacity: 1,
             strokeWidth: 8,
-            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
             groupId: 'gid1',
             baseFill: 'default',
           },

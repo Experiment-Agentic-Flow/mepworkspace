@@ -7,7 +7,7 @@ namespace analyticsPortal_e2e.Pages
   class ReportsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
-    
+
     public ReportsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
@@ -19,29 +19,29 @@ namespace analyticsPortal_e2e.Pages
     private By _byTextElementLoadingDataModal = By.CssSelector("p.card-caption");
     private By _byInternalComponentsReport = By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to Trimble Compone']");
     private By _byContractorSysqueReport = By.CssSelector("a > span[ng-reflect-tooltip$= 'SysQue Data']");
-    private By _bySysqueTab = By.Id("reports-tab-sysque");                    // Contractor user report tabs
-    private By _byMepcontentTab = By.Id("reports-tab-mepContent");
-    private By _byFabshopTab = By.Id("reports-tab-fabShop");
-    private By _byTabContentHealthReport = By.CssSelector("a.nav-link.active > span[ng-reflect-tooltip = 'Quality of your content data a']");
-    private By _byContentHealthTab = By.Id("reports-tab-contentHealth");      // Manufacturer user report tabs
-    private By _byAdsTab = By.Id("reports-tab-ads");
-    private By _byItemSearchTab = By.Id("reports-tab-itemSearch");
-    private By _byDownloadsTab = By.Id("reports-tab-downloads");
-    private By _byEstimatesTab = By.Id("reports-tab-estimates");
-    private By _byQuotesTab = By.Id("reports-tab-quotes");
-    private By _byModelsTab = By.Id("reports-tab-models");
-    private By _byTrimbleConstructionContentTab = By.Id("reports-tab-trimbleConstructionContent");     // Internal user report tabs
-    private By _byTrimbleComponentsTab = By.Id("reports-tab-trimbleComponents");
-    private By _byAccountUtilityTab = By.Id("reports-tab-accountUtility");
-    private By _bySiteAnalyticsTab = By.Id("reports-tab-siteAnalytics");
-    private By _byLoginDataTab = By.Id("reports-tab-loginData");
-    private By _bySysqueActivityTab = By.Id("reports-tab-sysqueActivity");
-    private By _byRawContributionTab = By.Id("reports-tab-rawContribution");
-    private By _byManufacturerGapAnalysisTab = By.Id("reports-tab-manufacturersGap");
-    private By _byManufacturerSegmentTab = By.Id("reports-tab-manufacturerSegmentation");
-    private By _byQBRTab = By.Id("reports-tab-qbr");
-    private By _byActiveTab = By.CssSelector("li > a[aria-selected='true'] > span[id^=\"reports-tab\"]");
-    private By _byTabName = By.CssSelector("li > a > span[id^=\"reports-tab\"]");
+    private By _bySysqueTab = By.Id("reportsTabSysque");                    // Contractor user report tabs
+    private By _byMepcontentTab = By.Id("reportsTabMepContent");
+    private By _byFabshopTab = By.Id("reportsTabFabShop");
+    private By _byContentHealthTab = By.Id("reportsTabContentHealth");      // Manufacturer user report tabs
+    private By _byAdsTab = By.Id("reportsTabAds");
+    private By _byItemSearchTab = By.Id("reportsTabItemSearch");
+    private By _byDownloadsTab = By.Id("reportsTabDownloads");
+    private By _byEstimatesTab = By.Id("reportsTabEstimates");
+    private By _byQuotesTab = By.Id("reportsTabQuotes");
+    private By _byPurchaseRequestsTab = By.Id("reportsTabPurchaseRequests");
+    private By _byModelsTab = By.Id("reportsTabModels");
+    private By _byTrimbleConstructionContentTab = By.Id("reportsTabTrimbleConstructionContent");     // Internal user report tabs
+    private By _byTrimbleComponentsTab = By.Id("reportsTabTrimbleComponents");
+    private By _byAccountUtilityTab = By.Id("reportsTabAccountUtility");
+    private By _bySiteAnalyticsTab = By.Id("reportsTabSiteAnalytics");
+    private By _byLoginDataTab = By.Id("reportsTabLoginData");
+    private By _bySysqueActivityTab = By.Id("reportsTabSysqueActivity");
+    private By _byRawContributionTab = By.Id("reportsTabRawContribution");
+    private By _byManufacturerGapAnalysisTab = By.Id("reportsTabManufacturersGap");
+    private By _byManufacturerSegmentTab = By.Id("reportsTabManufacturerSegmentation");
+    private By _byQBRTab = By.Id("reportsTabQbr");
+    private By _byActiveTab = By.CssSelector("li > a[aria-selected='true'] > span[id^=\"reportsTab\"]");
+    private By _byTabName = By.CssSelector("li > a > span[id^=\"reportsTab\"]");
     private By _byactive = By.CssSelector("li > a.nav-link.active > span.tab-title");
 
     #endregion

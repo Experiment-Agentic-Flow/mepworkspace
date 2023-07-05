@@ -10,13 +10,14 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import jwt_decode from 'jwt-decode';
-import { ISignalRHub, createSignalRHub } from 'ngrx-signalr';
-import { Observable, Subject, combineLatest } from 'rxjs';
+import { createSignalRHub, ISignalRHub } from 'ngrx-signalr';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
+import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 
 @Component({
   selector: 'mep-root',
@@ -35,6 +36,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private aptrinsicService: AptrinsicService,
     private estimatesFacade: EstimatesFacade,
     private logRocketService: LogRocketService,
+    private livecountConnectLicenseService: LivecountConnectLicenseService,
     private navigationFacade: NavigationFacade,
     private projectsFacade: ProjectsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -78,9 +80,13 @@ export class AppComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        combineLatest([this.mepAuthenticateFacade.hasIdToken$, this.projectsFacade.selectedProjectId$])
+        combineLatest([
+          this.mepAuthenticateFacade.hasIdToken$,
+          this.projectsFacade.selectedProjectId$,
+          this.livecountConnectLicenseService.enableTrimbleConnectProjects$,
+        ])
           .pipe(takeUntil(this.unsubscribe$))
-          .subscribe(([isStandaloneBrowserApp, selectedProjectId]) => {
+          .subscribe(([isStandaloneBrowserApp, selectedProjectId, isTrimbleConnectProjectsFeatureEnabled]) => {
             const userSettings: UserSetting[] = [
               {
                 id: 'companySettingsMenuLink',
@@ -90,7 +96,7 @@ export class AppComponent implements OnInit, OnDestroy {
               },
             ];
 
-            if (!isStandaloneBrowserApp && selectedProjectId) {
+            if (!isStandaloneBrowserApp && selectedProjectId && isTrimbleConnectProjectsFeatureEnabled) {
               userSettings.unshift({
                 id: 'editProjectMenuOpenModal',
                 description: this.translocoService.translate('settingsMenu.inviteOthersToThisProject'),
