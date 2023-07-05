@@ -2249,6 +2249,18 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
 
+      it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        const renameCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.renameCurrentDrawing,
+        };
+
+        component.onToolSelected(renameCanvasCommand);
+
+        expect(autoRenameFacade.autoRenameCancelled).toHaveBeenCalled();
+      });
+
       describe('downloadActiveDrawing', () => {
         it('should export the active drawing with filtered annotations if annotations are NOT hidden', () => {
           const canvasCommand = <CanvasCommand>{

@@ -24,6 +24,10 @@ export class AutoRenameFacade {
 
   constructor(private store: Store, private actions$: Actions) {}
 
+  autoRenameCancelled() {
+    this.store.dispatch(AutoRenameActions.autoRenameCancelled());
+  }
+
   autoRenameStarted(activeDrawingImage: DrawingImage) {
     this.store.dispatch(AutoRenameActions.autoRenameStarted({ activeDrawingImage }));
   }
