@@ -2,8 +2,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { AllowanceType, CableEntity, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { SelectionOptions, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
 @Component({
   selector: 'mep-cable-length',
@@ -16,11 +15,14 @@ export class CableLengthComponent implements OnInit {
 
   @Input() cableLength: CableLength | undefined;
 
-  @Input() cableLengthOptions: CableLengthOptions | undefined = undefined;
+  @Input() cableLengthOptions: CableLengthOptions | undefined;
 
-  @Output() isValid = new EventEmitter();
+  public cableLengthForm: FormGroup = null!;
 
-  cableLengthForm: FormGroup = null!;
+  public length: AbstractControl = null!;
+  public shouldOverrideDesignAllowance: AbstractControl = null!;
+  public overrideDesignAllowance: AbstractControl = null!;
+  public overrideDesignAllowanceType: AbstractControl = null!;
 
   public designLengthStep: number = 1;
   public overrideLengthStep: number = 1;
@@ -31,7 +33,7 @@ export class CableLengthComponent implements OnInit {
   public minOverrideDesignAllowance: number = 0;
   public maxOverrideDesignAllowance: number = 0;
 
-  public canOverrideDesignAllowance: boolean = false;
+  public isValid: boolean = false;
 
   constructor(private builder: FormBuilder, private readonly store: Store<CableEntity>) {}
 
@@ -69,6 +71,13 @@ export class CableLengthComponent implements OnInit {
     if (this.cableLengthOptions?.shouldOverrideDesignAllowance?.available === false){
       this.cableLengthForm.controls['shouldOverrideDesignAllowance'].disable();
     }
+
+    this.length = this.cableLengthForm.controls['length'];
+    this.shouldOverrideDesignAllowance = this.cableLengthForm.controls['shouldOverrideDesignAllowance'];
+    this.overrideDesignAllowance = this.cableLengthForm.controls['overrideDesignAllowance'];
+    this.overrideDesignAllowanceType = this.cableLengthForm.controls['overrideDesignAllowanceType'];
+
+    this.isValid = this.cableLengthForm.valid;
   }
 
   private buildForm(): FormGroup {
