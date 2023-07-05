@@ -413,12 +413,6 @@
   [config]="snackbarService.linkToEstimatingConfig"
 ></mep-snackbar>
 
-<mep-snackbar
-  *ngIf="snackbarService.autoRenameSelectSnapshotConfig"
-  (snackbarCancel)="onAutoRenameSnackbarCancelClicked()"
-  [config]="snackbarService.autoRenameSelectSnapshotConfig"
-></mep-snackbar>
-
 <mep-scale-change-notification-pop-up
   [visible]="showScaleChangeNotificationPopUp"
   (scaleChangeNotificationOk)="onScaleChangeNotificationOk()"

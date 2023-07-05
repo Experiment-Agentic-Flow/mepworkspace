@@ -119,7 +119,7 @@ namespace MEP.automation.project.Helper
         _projectsPage.WaitUntilInviteEmailIsVisible();
         _waitHelper.PowerNap("medium");
         _projectsPage.ClickInviteEmailClear();
-        _waitHelper.PowerNap("medium");
+        _projectsPage.WaitUntilInviteEmailIsInvisible();
         _projectsPage.EditInviteEmail(projectFields.InviteEmail);
       }
       _waitHelper.PowerNap("medium");
@@ -144,7 +144,8 @@ namespace MEP.automation.project.Helper
 
     public void EnterAddress(ProjectFields projectFields, bool edit = false)
     {
-      _projectsPage.ClickProjectAddressTab();
+      if (edit) _projectsPage.ClickProjectAddressTabForEdit();
+      else _projectsPage.ClickProjectAddressTab();
       _projectsPage.EnterCountry(projectFields.Country, edit);
       _projectsPage.EnterAddress1(projectFields.Address1, edit);
       _projectsPage.EnterAddress2(projectFields.Address2, edit);

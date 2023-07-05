@@ -14,9 +14,11 @@ import { AutoRenameSnapshotSelectionPanelComponent } from './auto-rename-snapsho
 describe('AutoRenameSnapshotSelectionPanelComponent', () => {
   beforeEach(waitForAsync(() => {
     const autoRenameSnapshotSelectionPanelFacadeStub = MockService(AutoRenameSnapshotSelectionPanelFacade, {
+      drawingNameSnapshotImageUrl$: EMPTY,
       isOpen$: EMPTY,
       isDrawingNameSnapshotAreaSelected$: EMPTY,
-      drawingNameSnapshotImageUrl$: EMPTY,
+      isSheetNumberSnapshotAreaSelected$: EMPTY,
+      sheetNumberSnapshotImageUrl$: EMPTY,
     });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -169,6 +171,66 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
       drawingNameSnapshotSelectionPreview.editSelectionClicked.emit();
 
       expect(autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotEditSelectionClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('Sheet number snapshot selection preview', () => {
+    it('should set the image url to show sheet number selection preview', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$ = of('url');
+
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const sheetNumberSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
+      expect(sheetNumberSnapshotSelectionPreview.snapshotImageURL).toEqual('url');
+    });
+
+    it('should highlight the selection preview panel as selected', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      autoRenameSnapshotSelectionPanelFacade.isSheetNumberSnapshotAreaSelected$ = of(true);
+
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const sheetNumberSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
+      expect(sheetNumberSnapshotSelectionPreview.isSnapshotAreaSelected).toBeTruthy();
+    });
+
+    it('should emit event when sheet number preview panel is selected', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotAreaSelected');
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const sheetNumberSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
+        sheetNumberSnapshotSelectionPreview.snapshotAreaSelected.emit();
+
+      expect(autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotAreaSelected).toHaveBeenCalled();
+    });
+
+    it('should emit event when sheet number preview panel edit selection is clicked', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotEditSelectionClicked');
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const sheetNumberSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
+        sheetNumberSnapshotSelectionPreview.editSelectionClicked.emit();
+
+      expect(autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotEditSelectionClicked).toHaveBeenCalled();
     });
   });
 
