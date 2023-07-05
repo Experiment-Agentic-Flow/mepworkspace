@@ -121,9 +121,10 @@ export class DrawingsFacade {
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
   connectFolderDropdownSelectedValue$ = this.store.select(drawingsQuery.getConnectFolderDropdownSelectedValue);
-  connectSelectedDrawingFiles$ = this.store.select(drawingsQuery.getConnectSelectedDrawingFiles);
 
   activeDrawings$ = this.store.select(drawingsQuery.getActiveDrawings)
+
+  drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders)
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: { blob: Blob; fileName: string; connectFileId: string }[], estimateId: string) {
@@ -289,11 +290,10 @@ export class DrawingsFacade {
     connectFolderDropdownSelectedValue:
       | { type: 'all' }
       | { type: 'unmanaged' }
-      | { type: 'folder'; id: string; name: string },
-    connectSelectedDrawingFiles: ConnectFileOrFolderItem[]
+      | { type: 'folder'; id: string; name: string }
   ) {
     this.store.dispatch(
-      new SetConnectFolderDropdownSelectedValue(connectFolderDropdownSelectedValue, connectSelectedDrawingFiles)
+      new SetConnectFolderDropdownSelectedValue(connectFolderDropdownSelectedValue)
     );
   }
 }
