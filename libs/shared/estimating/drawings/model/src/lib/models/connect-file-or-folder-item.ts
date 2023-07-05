@@ -1,10 +1,11 @@
-export type DrawingFileOrFolder = {
+export type ConnectFileOrFolderItem = {
   id: string;
   name: string;
   parentId: string;
   type: string;
   selected: boolean;
   icon: string;
+  expanded: boolean;
 };
 
 export const FILE_TYPE = 'FILE';
