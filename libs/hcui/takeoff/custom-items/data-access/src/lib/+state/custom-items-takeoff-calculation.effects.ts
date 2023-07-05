@@ -15,11 +15,33 @@ import { CustomItemsTakeoffFacade } from './custom-items-takeoff.facade';
 export class CustomItemsTakeoffCalculationEffects {
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(broadcastEvents.takeoffQuantityChanged, broadcastEvents.takeoffPricingChanged),
+      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog && (activeTakeoff.count >= 0 || activeTakeoff.length >= 0)
+          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
+      ),
+      switchMap(([action, takeoff]) => {
+        return of(
+          takeoffPriceCalculated({
+            priceTotal: PriceAndLaborTotals.calculateTotalPrice(
+              takeoff.pricing.price,
+              action.updatedValue,
+              takeoff.pricing.priceQuantity
+            ),
+          })
+        );
+      })
+    )
+  );
+
+  recalculateTotalPriceOnPricingChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(broadcastEvents.takeoffPriceChanged, broadcastEvents.takeoffPriceQuantityChanged),
+      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      filter(
+        ([action, activeTakeoff, contentCatalog]) =>
+          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
       ),
       switchMap(([action, takeoff]) => {
         return of(
@@ -37,18 +59,18 @@ export class CustomItemsTakeoffCalculationEffects {
 
   recalculateLabor$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(broadcastEvents.takeoffQuantityChanged),
+      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog && (activeTakeoff.count >= 0 || activeTakeoff.length >= 0)
+          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
       ),
       switchMap(([action, takeoff]) => {
         return of(
           takeoffLaborCalculated({
             laborTotal: PriceAndLaborTotals.calculateTotalLabor(
               takeoff.labor.labor,
-              takeoff.count || takeoff.length,
+              action.updatedValue,
               takeoff.labor.laborQuantity
             ),
           })

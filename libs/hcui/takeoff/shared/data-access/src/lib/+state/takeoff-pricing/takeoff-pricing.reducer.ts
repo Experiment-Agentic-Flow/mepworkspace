@@ -47,10 +47,18 @@ export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
   })),
   on(TakeoffPricingActions.takeoffPriceUpdated, (state, action) => ({
     ...state,
-    price: action.price || 0,
+    price: action.price,
   })),
   on(TakeoffPricingActions.takeoffPriceQuantityUpdated, (state, action) => ({
     ...state,
-    priceQuantity: action.priceQuantity || 1,
+    priceQuantity: action.priceQuantity,
+  })),
+  on(TakeoffPricingActions.takeoffPriceCleared, (state, action) => ({
+    ...state,
+    price: 0,
+  })),
+  on(TakeoffPricingActions.takeoffPriceQuantityCleared, (state, action) => ({
+    ...state,
+    priceQuantity: 1,
   }))
 );
