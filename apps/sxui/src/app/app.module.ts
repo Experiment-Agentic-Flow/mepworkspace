@@ -8,7 +8,8 @@ import {
   SxuiProcurementProjectsDataAccessModule,
   ProcurementProjectsService,
   DistributorIntegrationConfig,
-  ContractorIntegrationConfig
+  ContractorIntegrationConfig,
+  JobContentsConfig
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   SxuiProcurementProjectsFeatureModule,
@@ -76,6 +77,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { bomConfig } from './module-configs/bom.config';
+import { jobContentsConfig } from './module-configs/job-contents-config';
 import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
@@ -177,6 +179,10 @@ import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-s
       useValue: bomConfig,
     },
     {
+      provide: JobContentsConfig,
+      useValue: jobContentsConfig
+    },
+    {
       provide: DistributorIntegrationConfig,
       useValue: distributorIntegrationConfig,
     },
@@ -240,7 +246,7 @@ import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-s
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
-    SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig),
+    SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig, jobContentsConfig),
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
