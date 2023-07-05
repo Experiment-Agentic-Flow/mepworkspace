@@ -15,3 +15,5 @@ export * from './lib/+state/drawings.facade';
 export * from './lib/+state/drawings.actions';
 export * from './lib/services/scales.service';
 export * from './lib/services/isometric-scales.service';
+
+export * from './lib/services/drawings.utils';
