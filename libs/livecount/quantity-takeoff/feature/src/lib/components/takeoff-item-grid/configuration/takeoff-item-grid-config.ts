@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { StateService } from '../../../application-services/state.service';
 import { map, take } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
