@@ -30,8 +30,10 @@ export interface ViewCable {
 }
 
 export interface CableOptions {
-  euroClassification: CableEuroClassificationOptions;
+  cableType?: CableTypeOptions;
   length: CableLengthOptions;
+  euroClassification?: CableEuroClassificationOptions;
+  installationMethod?: InstallationMethodOptions;
 }
 
 export interface CableType {
@@ -205,11 +207,40 @@ export enum MaxDisconnectionTimeMode {
   Fixed
 }
 
+export interface CableTypeOptions {
+  id: CableTypeSelectionOptions;
+}
+
+export interface CableTypeSelectionOptions {
+  availableOptions: Array<CableTypeSelectionOption>;
+}
+
+export interface CableTypeSelectionOption {
+  value: number;
+  description: string;
+  material: string;
+  codes: Array<string>;
+  available: boolean;
+}
+
 export interface CableEuroClassificationOptions {
   euroClass: SelectionOptions<EuroClass>;
   smokeProduction: SelectionOptions<SmokeProduction>;
   acidity: SelectionOptions<Acidity>;
   flamingDroplets: SelectionOptions<FlamingDroplets>;
+}
+
+export interface InstallationMethodOptions {
+  id: InstallationMethodSelectionOptions;
+}
+
+export interface InstallationMethodSelectionOptions {
+  availableOptions: Array<InstallationMethodSelectionOption>;
+}
+
+export interface InstallationMethodSelectionOption {
+  value: number;
+  description: string;
 }
 
 export interface CableLengthOptions {

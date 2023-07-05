@@ -135,4 +135,17 @@ describe('Hvac standards Selectors', () => {
       expect(result).toEqual(standards);
     });
   });
+
+  describe('getSelectedProjectId', () => {
+    it('should return the selected project id', () => {
+      const selectedProjectId = 'selectedProjectId';
+      const storeState = {
+        'hvac-standards': {
+          selectedProjectId: selectedProjectId
+        }
+      };
+      const result = hvacStandardsQuery.getSelectedProjectId(storeState);
+      expect(result).toEqual(selectedProjectId);
+    });
+  });
 });

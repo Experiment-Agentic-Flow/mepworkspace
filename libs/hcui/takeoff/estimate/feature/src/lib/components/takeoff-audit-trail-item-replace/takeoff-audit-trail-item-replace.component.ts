@@ -7,7 +7,7 @@ import {
   RequestOptions,
 } from '@hcworkspace/takeoff/estimate/data-access';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
 import { map, switchMap, takeUntil } from 'rxjs/operators';
@@ -49,7 +49,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   isTooltipVisible = false;
   isReplaceAllEnabled = false;
-  estimateId = "";
+  estimateId = '';
 
   constructor(
     private stateService: StateService,
@@ -64,9 +64,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.configureSearchProviders();
 
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
-      this.estimateId = selectedEstimateId
+      this.estimateId = selectedEstimateId;
     });
-
   }
 
   ngOnInit() {

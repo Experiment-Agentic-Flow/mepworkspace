@@ -22,6 +22,8 @@ import {
 
 import { StateService as OrdersFeatureStateServiceInterface } from '@hcworkspace/sxui/orders/feature';
 import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
+import { SearchStateService as SearchFeatureStateServiceInterface } from '@hcworkspace/sxui/search/feature';
+import { SearchFeatureStateService } from './module-services/search-feature-state.service';
 import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
@@ -50,7 +52,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProjectsService, ProfilesConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
   StateService as ProjectSharedFeatureStateServiceInterface,
@@ -84,6 +86,7 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
 import { termsConfig } from './module-configs/terms.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
@@ -115,6 +118,7 @@ import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/fea
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
 import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
+import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-search-feature.module';
 
 @NgModule({
   declarations: [AppComponent],
@@ -157,6 +161,10 @@ import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price
       useValue: projectsConfig,
     },
     {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
+    },
+    {
       provide: ProjectsService,
       useExisting: ProcurementProjectsService,
     },
@@ -184,6 +192,10 @@ import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price
     {
       provide: OrdersFeatureStateServiceInterface,
       useExisting: OrdersFeatureStateService,
+    },
+    {
+      provide: SearchFeatureStateServiceInterface,
+      useExisting: SearchFeatureStateService,
     },
     {
       provide: MepEmailConfig,
@@ -241,6 +253,7 @@ import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price
     MatTabsModule,
     SxuiJobAnalysisFeatureModule,
     SxuiQuotesAndOrdersFeatureModule,
+    SxuiSearchFeatureModule,
     SxuiPriceFileProcessingDataAccessModule
   ],
 

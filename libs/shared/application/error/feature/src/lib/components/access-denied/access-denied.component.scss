@@ -17,7 +17,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 400px;
+  width: 500px;
   height: 255px;
   background-color: $col_blue_pale_2;
   border-radius: 32px;
@@ -30,7 +30,7 @@
 #accessDeniedTitleMessage {
   line-height: 1.5 !important;
   margin-top: 100px;
-  width: 300px;
+  width: 400px;
 
   text-align: center;
   user-select: none;
@@ -40,15 +40,15 @@
 
 #accessDeniedMessage {
   line-height: 1.5 !important;
-  width: 300px;
+  width: 400px;
   height: 63px;
   text-align: center;
   user-select: none;
   &:lang(fr) {
-    width: 350px;
+    width: 450px;
   }
   &:lang(de) {
-    width: 350px;
+    width: 450px;
   }
 }
 

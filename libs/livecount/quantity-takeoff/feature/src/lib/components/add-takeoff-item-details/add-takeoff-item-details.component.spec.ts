@@ -76,7 +76,6 @@ describe('AddTakeoffItemDetailsComponent', () => {
     expect(emitterSpy).toHaveBeenCalledOnceWith(1);
   });
 
-  
   it('should clear item details', () => {
     let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
     let clearItemDetailsSpy = spyOn(quantityTakeoffItemDetailsFacade, 'clearItemDetails');
@@ -88,7 +87,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(clearItemDetailsSpy).toHaveBeenCalled();
-  })
+  });
 
   it('should disable item type control when atleast one quantity has been resolved', () => {
     let quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
@@ -101,5 +100,31 @@ describe('AddTakeoffItemDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
+  });
+  it('should have whitespace validator on name in form control', () => {
+    let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
+    let component = fixture.componentInstance;
+    component.takeoffItemForm = new FormGroup({});
+
+    fixture.detectChanges();
+    component.takeoffItemForm.controls.takeoffItemDetails.patchValue({ description: 'name', itemType: '' });
+
+    const control = component.takeoffItemForm.controls.takeoffItemDetails['controls']['description'];
+    const nameValidator = control.validator(control);
+
+    expect(nameValidator).toEqual(null);
+  });
+  it('should have whitespace validator on empty name in form control', () => {
+    let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
+    let component = fixture.componentInstance;
+    component.takeoffItemForm = new FormGroup({});
+    
+    fixture.detectChanges();
+    component.takeoffItemForm.controls.takeoffItemDetails.patchValue({ description: '', itemType: '' });
+
+    const control = component.takeoffItemForm.controls.takeoffItemDetails['controls']['description'];
+    const nameValidator = control.validator(control);
+
+    expect(nameValidator).toEqual({ whitespace: true });
   });
 });

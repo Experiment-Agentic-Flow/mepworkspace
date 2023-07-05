@@ -3,8 +3,15 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, isNumber } from '@ngneat/tran
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { StateService } from '../../../application-services/state.service';
+import { EMPTY, of } from 'rxjs';
+import { MockService } from 'ng-mocks';
 
 describe('TakeoffItemGridConfig', () => {
+  const stateServiceStub = MockService(StateService, {
+    userId$: EMPTY,
+  })
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -12,6 +19,7 @@ describe('TakeoffItemGridConfig', () => {
         TakeoffItemGridConfig,
         TakeoffItemGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -56,8 +64,18 @@ describe('TakeoffItemGridConfig', () => {
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
+      expect(config.options.columns[index].name).toEqual(dataField);
     });
+  });
+
+  it('should set grid state key with user id',()=>{
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.userId$ = of('1');
+
+    const config = TestBed.inject(TakeoffItemGridConfig);
+    expect(config.options).toBeDefined();
+    expect(config.options.stateStoring.storageKey).toEqual("takeoff-manager-grid-user-state-1")
+
   });
 
   it('should get quantity values for the item types', () => {

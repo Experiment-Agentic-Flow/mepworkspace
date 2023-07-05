@@ -2,17 +2,19 @@ import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as CableActions from './cable.actions';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
 import { AllowanceType, CableEntity, CableEuroClassificationOptions, CableLengthOptions } from './cable.models';
 import { SelectionOption, SelectionOptions, ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
+import { CableFacade } from './cable.facade';
 
 @Injectable()
 export class CableEffects {
   private actions$ = inject(Actions);
   private cableService$ = inject(CableService);
+  private cableFacade$ = inject(CableFacade);
 
 getCableOptions$ = createEffect(() =>
 this.actions$.pipe(
@@ -69,10 +71,27 @@ this.actions$.pipe(
               };
             //  ^--<-- Test code - remove before PR
             console.log('cable response2 is:', response2);
-            return CableActions.getCableOptionsSuccess({ cable: response2 });
+            return CableActions.getCableOptionsSuccess({ projectId: action.projectId, cableId: action.cableId, cable: response2 });
           }
         ),
         catchError((error) => of(CableActions.getCableOptionsFailure({error})))
+      )
+    }
+  )
+)
+);
+
+getCableOptionsWithCurrentState$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.updateCableOptions),
+  switchMap(
+    action => {
+      return this.cableService$.getCableOptionsWithCurrentState(action.projectId, action.cableId, action.cable).pipe(
+        map(
+          (response: CableEntity) => CableActions.updateCableOptionsSuccess({cable: response})
+        ),
+        catchError((error) => of(CableActions.updateCableOptionsFailure({error}))
+      )
       )
     }
   )
@@ -96,6 +115,18 @@ this.actions$.pipe(
         )
       )
     }
+  )
+)
+);
+
+callCableActionsGetCableOptions$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.setCableType, CableActions.setInstallationMethod),
+  withLatestFrom(this.cableFacade$.fetchedProjectId$),
+  withLatestFrom(this.cableFacade$.fetchedCableId$),
+  withLatestFrom(this.cableFacade$.fetchedCable$),
+  switchMap(
+    ([[[action, projectId], cableId], cable]) => [CableActions.updateCableOptions({projectId: projectId!, cableId: cableId!, cable: cable!})]
   )
 )
 );

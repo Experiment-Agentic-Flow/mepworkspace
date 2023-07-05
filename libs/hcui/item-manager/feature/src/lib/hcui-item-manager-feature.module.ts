@@ -38,8 +38,8 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authentic
 import { FavoriteListModalComponent } from './components/favorite-list-modal/favorite-list-modal.component';
 import { FavouritesGridConfig } from './containers/favorite-lists/configuration/favourites-grid.config';
 import { FavoriteItemsComponent } from './components/favorite-items/favorite-items.component';
-import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { SharedContentUnifiedSearchUiModule } from '@hcworkspace/shared/content/unified-search/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -133,13 +133,13 @@ export const itemManagerRoutes: Route[] = [
     DxTextBoxModule,
     SharedLegacyUiModule,
     ReactiveFormsModule,
-    SharedContentSearchFeatureModule,
-    SharedContentSearchUiModule,
+    SharedContentUnifiedSearchFeatureModule,
+    SharedContentUnifiedSearchUiModule,
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiCommonModule,
     NgSelectModule,
     HcuiSharedLegacyUiModule,
-    SharedContentSearchFeatureModule,
+    SharedContentUnifiedSearchFeatureModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
