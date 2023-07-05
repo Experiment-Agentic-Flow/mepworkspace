@@ -28,10 +28,15 @@ export const takeoffLaborUnitChanged = createAction(
   props<{ updatedValue: number }>()
 );
 
+export const takeoffLaborCleared = createAction('[Shared Takeoff Broadcast] Takeoff Labor Cleared');
+
+export const takeoffLaborUnitCleared = createAction('[Shared Takeoff Broadcast] Takeoff Labor Unit Cleared');
 
 export const broadcastEvents = {
   takeoffCountChanged,
   takeoffLengthChanged,
   takeoffLaborChanged,
-  takeoffLaborUnitChanged
+  takeoffLaborUnitChanged,
+  takeoffLaborCleared,
+  takeoffLaborUnitCleared
 };

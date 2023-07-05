@@ -3,7 +3,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { ReplaySubject } from 'rxjs';
 import { takeoffCountUpdated, takeoffLengthUpdated } from '../takeoff-measure/takeoff-measure.actions';
-import { updateLabor, updateLaborUnit } from '../takeoff-labor/takeoff-labor.actions';
+import { updateLabor, updateLaborUnit, laborCleared, laborUnitCleared } from '../takeoff-labor/takeoff-labor.actions';
 import { broadcastEvents } from './broadcast.actions';
 import { BroadcastEffects } from './broadcast.effects';
 
@@ -68,6 +68,30 @@ describe('BroadcastEffects', () => {
       effect.takeoffLaborUnitChanged$.subscribe((action) => emits.push(action));
 
       expect(emits).toEqual([broadcastEvents.takeoffLaborUnitChanged({ updatedValue: 5 })]);
+    });
+  });
+
+  describe('takeoffLaborCleared$', () => {
+    it('should dispatch a takeoffLaborCleared action from a laborCleared action', () => {
+      actions$.next(laborCleared());
+      const effect = TestBed.inject(BroadcastEffects);
+
+      const emits = [];
+      effect.takeoffLaborCleared$.subscribe((action) => emits.push(action));
+
+      expect(emits).toEqual([broadcastEvents.takeoffLaborCleared()]);
+    });
+  });
+
+  describe('takeoffLaborUnitCleared$', () => {
+    it('should dispatch a takeoffLaborUnitCleared action from a laborUnitCleared action', () => {
+      actions$.next(laborUnitCleared());
+      const effect = TestBed.inject(BroadcastEffects);
+
+      const emits = [];
+      effect.takeoffLaborUnitCleared$.subscribe((action) => emits.push(action));
+
+      expect(emits).toEqual([broadcastEvents.takeoffLaborUnitCleared()]);
     });
   });
 });
