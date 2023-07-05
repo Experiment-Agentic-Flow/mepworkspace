@@ -78,7 +78,6 @@ export class TakeoffOrchestratorEffects {
           .on<{ descriptionNotUniqueError?: boolean; errorMessage?: string }>('CreateLineItemsAnnotationError')
           .pipe(
             map((takeoffErrorInformation) => {
-              this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
               return TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: takeoffErrorInformation });
             })
           );
@@ -172,7 +171,6 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
             return of(
               TakeoffOrchestratorActions.takeoffError({
                 takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
@@ -182,6 +180,17 @@ export class TakeoffOrchestratorEffects {
         )
       )
     )
+  );
+
+  takeoffError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.takeoffError),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
+        })
+      ),
+    { dispatch: false }
   );
 
   unlinkAnnotation$ = createEffect(() =>
