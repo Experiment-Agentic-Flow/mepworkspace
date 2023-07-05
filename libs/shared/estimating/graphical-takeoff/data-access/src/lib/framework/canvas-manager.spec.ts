@@ -5289,11 +5289,37 @@ describe('CanvasManager', () => {
   });
 
   describe('restoreAnnotationGroup', () => {
-    it('should re-select the annotation group if if the annotation exists on canvas', () => {
-      (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue([{}]);
+    beforeEach(() => {
+      spyOn(fabric.ActiveSelection.prototype, 'initialize').and.callFake(function (objects, options) {
+        Object.assign(this, options);
+        this._objects = objects.length > 1 ? [...objects] : Object.entries(objects);
+      } as any);
+
+      const objects = [
+        {
+          id: 'someObjectId',
+          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
+            return Object.assign(this, props);
+          }),
+        },
+        {
+          id: 'anotherObjectId',
+          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
+            return Object.assign(this, props);
+          }),
+        },
+      ];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
+
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
-
+    });
+    it('should re-select the annotation group if the annotation exists on canvas', () => {   
+      (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue([
+        { id: 'someObjectId' },
+        { id: 'anotherObjectId' },
+      ]);
+      
       const annotationGroup: AnnotationGroup = <any>{
         id: 'annotationGroupId',
       };
@@ -5304,13 +5330,16 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledTimes(1);
+      expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(true);
     });
 
-    it('should get and select the annotation group if if the annotation does NOT exists on canvas', () => {
-      (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue([]);
-      spyOn(canvasManager, 'bindObjectDecorations');
-      spyOn(canvasManager, 'bindConnectedObjects');
-
+    it('should get and select the annotation group if the annotation does NOT exists on canvas', () => {
+      (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValues(
+        [],
+        [{ id: 'someObjectId' }, { id: 'anotherObjectId' }],
+      );
+      
       const annotationGroup = {
         id: null,
       } as AnnotationGroup;
@@ -5326,6 +5355,8 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalledTimes(1);
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledTimes(1);
+      expect(keyboardEventsHandler.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(true);
     });
   });
 });
