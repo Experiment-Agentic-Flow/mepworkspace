@@ -3,7 +3,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, isNumber } from '@ngneat/tran
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { StateService } from '../../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
