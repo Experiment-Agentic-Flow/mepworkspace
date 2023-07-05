@@ -8,6 +8,7 @@ import {
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 import { projectsQuery } from '@hcworkspace/shared/platform/projects/data-access';
+import { filterFoldersWithoutDrawings, mapToConnectFileOrFolderItems } from '../services/drawings.utils';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
@@ -166,67 +167,19 @@ const getDrawingsFilesAndFolders = createSelector(
   projectsQuery.getSelectedProject,
   getAllDrawings,
   (filesAndFolders, selectedProject, allDrawings) => {
-    const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = filesAndFolders.map((fileOrFolder) => {
-      return {
-        id: fileOrFolder.id,
-        name: fileOrFolder.nm,
-        parentId: fileOrFolder.pid === selectedProject.rootId ? undefined : fileOrFolder.pid,
-        type: fileOrFolder.tp,
-        selected: false,
-        icon: './assets/shared/images/folder-closed.svg',
-        expanded: false,
-      };
-    });
+    const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
+      filesAndFolders,
+      selectedProject.rootId
+    );
 
-    if (allDrawings.length === 0) {
-      return [];
-    }
-
-    const drawingsConnectFileIds = allDrawings.map((fileFolderItem) => fileFolderItem.connectFileId).filter(Boolean);
-    const filteredFolderItems = drawingsFilesOrFolders.filter(
+    const drawingsConnectFileIds = allDrawings.map((drawing) => drawing.connectFileId).filter(Boolean);
+    const filteredItems = drawingsFilesOrFolders.filter(
       (item) => item.type == FOLDER_TYPE || drawingsConnectFileIds?.includes(item.id)
     );
 
-    return filterFoldersWithoutDrawings(filteredFolderItems);
+    return filterFoldersWithoutDrawings(filteredItems);
   }
 );
-
-function filterFoldersWithoutDrawings(allFoldersAndFiles: ConnectFileOrFolderItem[], sortFolderAndFilesItems = true) {
-  const filteredFolderItems: ConnectFileOrFolderItem[] = [];
-
-  for (let fileFolderItem of allFoldersAndFiles) {
-    if (fileFolderItem.type !== FILE_TYPE) {
-      continue;
-    }
-
-    addParentFolderRecursive(allFoldersAndFiles, filteredFolderItems, fileFolderItem);
-    filteredFolderItems.push(fileFolderItem);
-  }
-
-  return sortFolderAndFilesItems
-    ? filteredFolderItems.sort((a, b) => {
-        return a.name.localeCompare(b.name, undefined, {
-          numeric: true,
-          sensitivity: 'base',
-        });
-      })
-    : filteredFolderItems;
-}
-
-function addParentFolderRecursive(
-  allFoldersAndFiles: ConnectFileOrFolderItem[],
-  filteredFolderItems: ConnectFileOrFolderItem[],
-  fileOrFolder: ConnectFileOrFolderItem
-) {
-  if (!fileOrFolder?.parentId || filteredFolderItems.some((item) => item.id === fileOrFolder.parentId)) {
-    return;
-  }
-
-  const parentFolder = allFoldersAndFiles.find((item) => item.id === fileOrFolder.parentId);
-
-  filteredFolderItems.push(parentFolder);
-  addParentFolderRecursive(allFoldersAndFiles, filteredFolderItems, parentFolder);
-}
 
 const getActiveDrawings = createSelector(
   getAllDrawings,
@@ -293,5 +246,5 @@ export const drawingsQuery = {
 
   getConnectFolderDropdownSelectedValue,
   getActiveDrawings,
-  getDrawingsFilesAndFolders
+  getDrawingsFilesAndFolders,
 };

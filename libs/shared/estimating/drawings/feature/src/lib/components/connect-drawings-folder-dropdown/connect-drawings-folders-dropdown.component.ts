@@ -31,12 +31,12 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
   }
 
   onUnmanagedDrawingSelection() {
-    this.dropDownBox.instance.close();
+    this.closeDropdown();
     this.drawingsFacade.setConnectFolderDropdownSelectedValue({ type: 'unmanaged' });
   }
 
   onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
-    this.dropDownBox.instance.close();
+    this.closeDropdown();
 
     if (!folder || !folder.selected) {
       this.onSelectAll();
@@ -47,7 +47,11 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit, OnDestro
   }
 
   onSelectAll() {
-    this.dropDownBox.instance.close();
+    this.closeDropdown();
     this.drawingsFacade.setConnectFolderDropdownSelectedValue({ type: 'all' });
+  }
+
+  private closeDropdown() {
+    this.dropDownBox.instance.close();
   }
 }
