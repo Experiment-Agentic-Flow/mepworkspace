@@ -180,7 +180,9 @@ export class CanvasManager {
       this.bindConnectedObjects();
       this.bindObjectDecorations();
     }
-    this.selectObjects(objectsGroup, undefined);
+    this.selectObjectsByIds(objectsGroup.map( x => x.id ));
+    
+    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
 
     ActiveCanvas.canvas.requestRenderAll();
   }
