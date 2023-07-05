@@ -163,11 +163,85 @@ describe('AutoRename Reducer', () => {
     });
   });
 
-  describe('snapshotSelectionCancelled', () => {
-    it('should set undefined as active snapshot mode when auto rename taking snapshot selection cancelled', () => {
+  describe('sheetNumberSnapshotAreaSelected', () => {
+    it('should set sheet number as active snapshot mode', () => {
+      const result = autoRenameReducer(state, AutoRenameActions.sheetNumberSnapshotAreaSelected());
+
+      expect(result.activeSnapshotMode).toEqual(SnapshotMode.SheetNumber);
+    });
+  });
+
+  describe('sheetNumberSnapshotEditSelectionClicked', () => {
+    it('should set sheet number as active snapshot mode', () => {
+      const result = autoRenameReducer(state, AutoRenameActions.sheetNumberSnapshotEditSelectionClicked());
+
+      expect(result.activeSnapshotMode).toEqual(SnapshotMode.SheetNumber);
+    });
+
+    it('should reset sheet number snapshot image when sheet number snapshot edit selection is clicked', () => {
+      const result = autoRenameReducer(
+        { ...state, sheetNumberSnapshotImageUrl: 'url' },
+        AutoRenameActions.sheetNumberSnapshotEditSelectionClicked()
+      );
+
+      expect(result.sheetNumberSnapshotImageUrl).toBeUndefined;
+    });
+
+    it('should reset sheet number snapshot coordinates when sheet number snapshot edit selection is clicked', () => {
+      const result = autoRenameReducer(
+        { ...state, sheetNumberSnapshotCoordinates: {} as PatternSearchArea },
+        AutoRenameActions.sheetNumberSnapshotEditSelectionClicked()
+      );
+
+      expect(result.sheetNumberSnapshotCoordinates).toBeUndefined;
+    });
+  });
+
+  describe('sheetNumberSnapshotCropSuccess', () => {
+    it('should set sheet number snapshot image url when sheet number snapshot crop success', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.sheetNumberSnapshotCropSuccess({ coordinates: {} as PatternSearchArea, imageUrl: 'url' })
+      );
+
+      expect(result.sheetNumberSnapshotImageUrl).toEqual('url');
+    });
+
+    it('should set sheet number snapshot coordinates when sheet number snapshot crop success', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.sheetNumberSnapshotCropSuccess({ coordinates: {} as PatternSearchArea, imageUrl: 'url' })
+      );
+
+      expect(result.sheetNumberSnapshotCoordinates).toEqual({} as PatternSearchArea);
+    });
+
+    it('should set undefined as active snapshot mode when sheet number snapshot crop success', () => {
+      const result = autoRenameReducer(
+        { ...state, activeSnapshotMode: SnapshotMode.SheetNumber },
+        AutoRenameActions.sheetNumberSnapshotCropSuccess({ coordinates: {} as PatternSearchArea, imageUrl: 'url' })
+      );
+
+      expect(result.activeSnapshotMode).toBeUndefined();
+    });
+  });
+
+  describe('sheetNumberSnapshotCropFailure', () => {
+    it('should set undefined as active snapshot mode when sheet number snapshot crop failure', () => {
+      const result = autoRenameReducer(
+        { ...state, activeSnapshotMode: SnapshotMode.SheetNumber },
+        AutoRenameActions.sheetNumberSnapshotCropFailure()
+      );
+
+      expect(result.activeSnapshotMode).toBeUndefined();
+    });
+  });
+
+  describe('snapshotSelectionSnackbarCancelClicked', () => {
+    it('should set undefined as active snapshot mode when auto rename snapshot selection snackbar cancel clicked', () => {
       const result = autoRenameReducer(
         { ...state, activeSnapshotMode: SnapshotMode.DrawingName },
-        AutoRenameActions.snapshotSelectionCancelled()
+        AutoRenameActions.snapshotSelectionSnackbarCancelClicked()
       );
 
       expect(result.activeSnapshotMode).toBeUndefined();
@@ -183,25 +257,29 @@ describe('AutoRename Reducer', () => {
   });
 
   describe('Metareducer clearFeatureState', () => {
-    [AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked].forEach(
-      (clearAction) => {
-        it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
-          const populatedState = {
-            activeSnapshotMode: SnapshotMode.DrawingName,
-            activeDrawingImage: {} as DrawingImage,
-            isDrawingsSelectionPopupOpen: true,
-            isSnapshotSelectionPanelOpen: true,
-            drawingNameSnapshotCoordinates: {} as PatternSearchArea,
-            drawingNameSnapshotImageUrl: 'url',
-            selectedDrawingImages: [{} as DrawingImage],
-          };
-          const reducer = clearFeatureState(autoRenameReducer);
-          const reducedState = reducer(populatedState, clearAction);
+    [
+      AutoRenameActions.autoRenameCancelled,
+      AutoRenameActions.autoRenameContainerDestroyed,
+      AutoRenameActions.snapshotSelectionPanelCancelClicked,
+    ].forEach((clearAction) => {
+      it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
+        const populatedState = {
+          activeSnapshotMode: SnapshotMode.DrawingName,
+          activeDrawingImage: {} as DrawingImage,
+          isDrawingsSelectionPopupOpen: true,
+          isSnapshotSelectionPanelOpen: true,
+          drawingNameSnapshotCoordinates: {} as PatternSearchArea,
+          drawingNameSnapshotImageUrl: 'url',
+          selectedDrawingImages: [{} as DrawingImage],
+          sheetNumberSnapshotCoordinates: {} as PatternSearchArea,
+          sheetNumberSnapshotImageUrl: 'url',
+        };
+        const reducer = clearFeatureState(autoRenameReducer);
+        const reducedState = reducer(populatedState, clearAction);
 
-          expect(reducedState).toEqual(state);
-        });
-      }
-    );
+        expect(reducedState).toEqual(state);
+      });
+    });
 
     it('should NOT clear the state when a regular action is received', () => {
       const populatedState = {
@@ -212,6 +290,8 @@ describe('AutoRename Reducer', () => {
         drawingNameSnapshotCoordinates: {} as PatternSearchArea,
         drawingNameSnapshotImageUrl: 'url',
         selectedDrawingImages: [{} as DrawingImage],
+        sheetNumberSnapshotCoordinates: {} as PatternSearchArea,
+        sheetNumberSnapshotImageUrl: 'url',
       };
 
       const reducer = clearFeatureState(autoRenameReducer);

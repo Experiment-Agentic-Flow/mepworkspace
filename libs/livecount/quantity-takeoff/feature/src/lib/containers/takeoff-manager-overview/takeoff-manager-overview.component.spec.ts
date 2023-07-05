@@ -70,9 +70,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should add the new Item on TakeoffPanel Add Takeoff', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
-    component.newlyAddedTakeoffItem = undefined;
     component.onTakeoffPanelAddTakeoff();
-    expect(component.newlyAddedTakeoffItem).toBeDefined;
     expect(commitSpy).toHaveBeenCalled();
   });
 

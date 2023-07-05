@@ -6,11 +6,16 @@ import * as AutoRenameSelectors from './auto-rename.selectors';
 
 @Injectable()
 export class AutoRenameDrawingsContainerFacade {
+  activeSnapshotMode$ = this.store.select(AutoRenameSelectors.getActiveSnapshotMode);
   isDrawingsSelectionPopupOpen$ = this.store.select(AutoRenameSelectors.getIsDrawingsSelectionPopupOpen);
 
   constructor(private store: Store) {}
 
   destroyed() {
     this.store.dispatch(AutoRenameActions.autoRenameContainerDestroyed());
+  }
+
+  snapshotSelectionSnackbarCancelClicked() {
+    this.store.dispatch(AutoRenameActions.snapshotSelectionSnackbarCancelClicked());
   }
 }

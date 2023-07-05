@@ -13,8 +13,9 @@
   },
   "selectSnapshot": {
     "toast":{
-      "toastContent": "Highlight the drawing name you wish to use for Auto Rename",
-      "cancelButton": "Cancel"
+      "cancelButton": "Cancel",
+      "drawingNameContent": "Highlight the drawing name you wish to use for Auto Rename",
+      "sheetNumberContent": "Highlight the sheet number you wish to use for Auto Rename "
     }
   },
   "autoRenameSelectDrawings": {
