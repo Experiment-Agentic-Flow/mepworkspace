@@ -131,7 +131,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit(): void {
-    this.drawings$ = combineLatest([this.drawingsFacade.activeDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
+    this.drawings$ = combineLatest([this.drawingsFacade.currentDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [
         ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
         ...(converting as Drawing[]),

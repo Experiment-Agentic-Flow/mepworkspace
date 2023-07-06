@@ -47,7 +47,7 @@ import {
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
   SetDrawingsListFilterText,
-  SetConnectFolderDropdownSelectedValue,
+  SetCurrentDrawingsSelection,
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
@@ -120,9 +120,9 @@ export class DrawingsFacade {
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
-  connectFolderDropdownSelectedValue$ = this.store.select(drawingsQuery.getConnectFolderDropdownSelectedValue);
+  currentDrawingsSelection$ = this.store.select(drawingsQuery.getCurrentDrawingsSelection);
 
-  activeDrawings$ = this.store.select(drawingsQuery.getActiveDrawings)
+  currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings)
 
   drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders)
 
@@ -286,14 +286,14 @@ export class DrawingsFacade {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
   }
 
-  setConnectFolderDropdownSelectedValue(
-    connectFolderDropdownSelectedValue:
+  setCurrentDrawingsSelection(
+    currentDrawingsSelection:
       | { type: 'all' }
       | { type: 'unmanaged' }
       | { type: 'folder'; id: string; name: string }
   ) {
     this.store.dispatch(
-      new SetConnectFolderDropdownSelectedValue(connectFolderDropdownSelectedValue)
+      new SetCurrentDrawingsSelection(currentDrawingsSelection)
     );
   }
 }
