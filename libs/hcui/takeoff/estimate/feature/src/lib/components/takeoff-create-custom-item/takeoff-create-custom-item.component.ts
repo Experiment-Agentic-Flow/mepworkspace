@@ -21,7 +21,7 @@ import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -259,7 +259,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   }
 
   commitWithDistinctRequests(customLineItem: EstimateLineItem) {
-    if (this.generateAutomaticFittings && this.annotationGroupId != null) {
+    if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
     } else {
       this.shouldSaveAnnotation = true;
