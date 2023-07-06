@@ -5,9 +5,9 @@ import {
   DrawingOverlay,
   Page,
   UploadRequestResponse,
-  ConnectFileOrFolderItem,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
+import isEqual from 'lodash/isEqual';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -770,9 +770,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.SetConnectFolderDropdownSelectedValue: {
+      if (isEqual(state.connectFolderDropdownSelectedValue, action.connectFolderDropdownSelectedValue)) {
+        break;
+      }
+
       state = {
         ...state,
-        connectFolderDropdownSelectedValue: action.connectFolderDropdownSelectedValue
+        connectFolderDropdownSelectedValue: action.connectFolderDropdownSelectedValue,
       };
       break;
     }

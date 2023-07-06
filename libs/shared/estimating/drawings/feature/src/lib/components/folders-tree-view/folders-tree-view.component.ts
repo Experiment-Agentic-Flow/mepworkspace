@@ -26,16 +26,30 @@ export class FoldersTreeViewComponent implements OnChanges {
         changes.selectedFolderId.previousValue &&
         !changes.selectedFolderId.currentValue
       ) {
-        this.unselectFolder(changes.selectedFolderId.previousValue);
+        this.unselectAll();
       }
     }
   }
 
-  private unselectFolder(selectedFolderId: string) {
+  ngAfterViewInit() {
+    if (!this.selectedFolderId) {
+      return;
+    }
+    this.selectFolder(this.selectedFolderId);
+  }
+
+  private unselectAll() {
     if (!this.treeView) {
       return;
     }
     this.treeView.instance.unselectAll();
+  }
+
+  private selectFolder(selectedFolderId: string) {
+    if (!this.treeView) {
+      return;
+    }
+    this.treeView.instance.selectItem(selectedFolderId);
   }
 
   private refreshTreeSelectionFromSelectedFileIds() {
@@ -52,11 +66,11 @@ export class FoldersTreeViewComponent implements OnChanges {
       const shouldBeSelected = this.selectedFileIds.some((selectedFileId) => currentId === selectedFileId);
       if (shouldBeSelected) {
         if (!fileOrFolder.selected) {
-          this.treeView.instance.selectItem(currentId);
+          this.selectFolder(currentId);
         }
       } else {
         if (fileOrFolder.selected) {
-          this.treeView.instance.unselectItem(currentId);
+          this.selectFolder(currentId);
         }
       }
     });
