@@ -37,11 +37,11 @@ export class CustomItemsTakeoffCalculationEffects {
 
   recalculateTotalPriceOnPricingChange$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(broadcastEvents.takeoffPriceChanged, broadcastEvents.takeoffPriceQuantityChanged),
+      ofType(broadcastEvents.takeoffPriceChanged, broadcastEvents.takeoffPriceQuantityChanged, broadcastEvents.takeoffPriceCleared, broadcastEvents.takeoffPriceQuantityCleared),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
+          contentCatalog === activeTakeoff.catalog
       ),
       switchMap(([action, takeoff]) => {
         return of(

@@ -19,18 +19,18 @@ export class TakeoffPricingFacade {
   }
 
   updatePrice(price: number) {
-    if(price){
       this.store.dispatch(TakeoffPricingActions.takeoffPriceUpdated({ price }));
-    }else{
-      this.store.dispatch(TakeoffPricingActions.takeoffPriceCleared());
-    }
+  }
+
+  clearPrice() {
+    this.store.dispatch(TakeoffPricingActions.takeoffPriceCleared());
   }
 
   updatePriceQuantity(priceQuantity: number) {
-    if(priceQuantity){
       this.store.dispatch(TakeoffPricingActions.takeoffPriceQuantityUpdated({ priceQuantity }));
-    }else{
-      this.store.dispatch(TakeoffPricingActions.takeoffPriceQuantityCleared());
-    }
+  }
+
+  clearPriceQuantity() {
+    this.store.dispatch(TakeoffPricingActions.takeoffPriceQuantityCleared());
   }
 }

@@ -5,7 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import { takeoffCountUpdated, takeoffLengthUpdated } from '../takeoff-measure/takeoff-measure.actions';
 import { broadcastEvents } from './broadcast.actions';
 import { BroadcastEffects } from './broadcast.effects';
-import { takeoffPriceUpdated, takeoffPriceQuantityUpdated } from '../takeoff-pricing/takeoff-pricing.actions'
+import { takeoffPriceUpdated, takeoffPriceQuantityUpdated, takeoffPriceCleared, takeoffPriceQuantityCleared } from '../takeoff-pricing/takeoff-pricing.actions'
 
 describe('BroadcastEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -68,6 +68,30 @@ describe('BroadcastEffects', () => {
       effect.takeoffPriceQuantityChanged$.subscribe((action) => emits.push(action));
 
       expect(emits).toEqual([broadcastEvents.takeoffPriceQuantityChanged({ updatedValue: 35.23 })]);
+    });
+  });
+  
+  describe('takeoffPriceCleared$', () => {
+    it('should dispatch a takeoffPriceCleared action with the updated price from a takeoffPriceCleared action', () => {
+      actions$.next(takeoffPriceCleared());
+      const effect = TestBed.inject(BroadcastEffects);
+
+      const emits = [];
+      effect.takeoffPriceCleared$.subscribe((action) => emits.push(action));
+
+      expect(emits).toEqual([broadcastEvents.takeoffPriceCleared()]);
+    });
+  });
+  
+  describe('takeoffPriceQuantityCleared$', () => {
+    it('should dispatch a takeoffPriceQuantityCleared action with the updated price quantity from a takeoffPriceQuantityCleared action', () => {
+      actions$.next(takeoffPriceQuantityCleared());
+      const effect = TestBed.inject(BroadcastEffects);
+
+      const emits = [];
+      effect.takeoffPriceQuantityCleared$.subscribe((action) => emits.push(action));
+
+      expect(emits).toEqual([broadcastEvents.takeoffPriceQuantityCleared()]);
     });
   });
 });

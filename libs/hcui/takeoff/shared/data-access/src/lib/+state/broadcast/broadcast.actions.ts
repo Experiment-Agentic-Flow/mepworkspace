@@ -28,9 +28,19 @@ export const takeoffPriceQuantityChanged = createAction(
   props<{ updatedValue: number }>()
 );
 
+export const takeoffPriceCleared = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Price Cleared',
+);
+
+export const takeoffPriceQuantityCleared = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Price Quantity Cleared',
+);
+
 export const broadcastEvents = {
   takeoffCountChanged,
   takeoffLengthChanged,
   takeoffPriceChanged,
   takeoffPriceQuantityChanged,
+  takeoffPriceCleared,
+  takeoffPriceQuantityCleared
 };

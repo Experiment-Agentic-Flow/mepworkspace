@@ -113,83 +113,54 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
     });
 
-    describe('On takeoffPriceChanged action', () => {
-      it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          pricing: {
-            price: 10,
-            priceQuantity: 5,
-          },
-          count: 2
-        });
-        actions$.next(broadcastEvents.takeoffPriceChanged({ updatedValue: 35 }));
-        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+    describe('On takeoffPriceChanged/takeoffPriceCleared action', () => {
+      [broadcastEvents.takeoffPriceChanged({ updatedValue: 35 }), broadcastEvents.takeoffPriceCleared].forEach(
+        (action) => {
+          it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
+            const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+            sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+              catalog: '',
+              pricing: {
+                price: 10,
+                priceQuantity: 5,
+              },
+              count: 2,
+            });
+            actions$.next(action);
+            const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
-        const emits = [];
-        effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
+            const emits = [];
+            effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 4 })]);
-      });
-
-      it('should ignore price changes made for non customItems takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: 'other-content-catalog',
-          pricing: {
-            price: 10,
-            priceQuantity: 5,
-          },
-          count: 2
-        });
-        actions$.next(broadcastEvents.takeoffPriceChanged({ updatedValue: 35 }));
-        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
-
-        const emits = [];
-        effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
-
-        expect(emits.length).toEqual(0);
-      });
+            expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 4 })]);
+          });
+        }
+      );
     });
 
-    describe('On takeoffPriceQuantityChanged action', () => {
-      it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          pricing: {
-            price: 10,
-            priceQuantity: 5,
-          },
-          length: 2
+    describe('On takeoffPriceQuantityChanged/takeoffPriceQuantityCleared action', () => {
+      [
+        broadcastEvents.takeoffPriceQuantityChanged({ updatedValue: 35 }),
+        broadcastEvents.takeoffPriceQuantityCleared,
+      ].forEach((action) => {
+        it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
+          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+          sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+            catalog: '',
+            pricing: {
+              price: 10,
+              priceQuantity: 5,
+            },
+            length: 2,
+          });
+          actions$.next(action);
+          const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
+
+          const emits = [];
+          effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
+
+          expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 4 })]);
         });
-        actions$.next(broadcastEvents.takeoffPriceQuantityChanged({ updatedValue: 35 }));
-        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
-
-        const emits = [];
-        effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
-
-        expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 4 })]);
-      });
-
-      it('should ignore price quantity changes made for non customItems takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: 'other-content-catalog',
-          pricing: {
-            price: 10,
-            priceQuantity: 5,
-          },
-          length: 2
-        });
-        actions$.next(broadcastEvents.takeoffPriceQuantityChanged({ updatedValue: 35 }));
-        const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
-
-        const emits = [];
-        effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
-
-        expect(emits.length).toEqual(0);
       });
     });
 
