@@ -28,12 +28,12 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit {
   }
 
   onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
-    this.closeDropdown();
-
     if (!folder || !folder.selected) {
       this.onSelectAll();
       return;
     }
+
+    this.closeDropdown();
 
     this.drawingsFacade.setCurrentDrawingsSelection({ type: 'folder', id: folder.id, name: folder.name });
   }
