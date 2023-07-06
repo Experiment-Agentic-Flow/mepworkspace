@@ -30,7 +30,7 @@ import {
 })
 export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
   @Input() laborColumnCaption: string = null;
-  @Input() showLaborQuantity: boolean = true;
+  @Input() showLaborQuantity = true;
   @Input() isEditable = false;
   @Input() takeoffForm: FormGroup;
 

@@ -7,10 +7,10 @@ import * as TakeoffLaborQuery from './takeoff-labor.selectors';
 import { TakeoffLabor } from '@hcworkspace/hcui/takeoff/shared/model';
 import * as TakeoffLaborActions from './takeoff-labor.actions';
 import { SharedTakeoffPartialState } from '../shared-takeoff.reducer';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 
 describe('TakeoffLaborFacade', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<Action>;
   let store: MockStore<SharedTakeoffPartialState>;
 
   beforeEach(() => {
