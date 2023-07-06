@@ -157,9 +157,9 @@ const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => st
 
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
-const getConnectFolderDropdownSelectedValue = createSelector(
+const getCurrentDrawingsSelection = createSelector(
   getDrawingsState,
-  (state) => state.connectFolderDropdownSelectedValue
+  (state) => state.currentDrawingsSelection
 );
 
 const getDrawingsFilesAndFolders = createSelector(
@@ -181,9 +181,9 @@ const getDrawingsFilesAndFolders = createSelector(
   }
 );
 
-const getActiveDrawings = createSelector(
+const getCurrentDrawings = createSelector(
   getAllDrawings,
-  getConnectFolderDropdownSelectedValue,
+  getCurrentDrawingsSelection,
   getDrawingsFilesAndFolders,
   (drawingsList, connectDropdownValue, drawingsFilesAndFolders) => {
     switch (connectDropdownValue?.type) {
@@ -244,7 +244,7 @@ export const drawingsQuery = {
 
   getDrawingOverlayList,
 
-  getConnectFolderDropdownSelectedValue,
-  getActiveDrawings,
+  getCurrentDrawingsSelection,
+  getCurrentDrawings,
   getDrawingsFilesAndFolders,
 };

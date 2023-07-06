@@ -43,7 +43,7 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
-  connectFolderDropdownSelectedValue:
+  currentDrawingsSelection:
     | { type: 'all' }
     | { type: 'unmanaged' }
     | { type: 'folder'; id: string; name: string };
@@ -75,7 +75,7 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
-  connectFolderDropdownSelectedValue: { type: 'all' },
+  currentDrawingsSelection: { type: 'all' },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -769,14 +769,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.SetConnectFolderDropdownSelectedValue: {
-      if (isEqual(state.connectFolderDropdownSelectedValue, action.connectFolderDropdownSelectedValue)) {
+    case DrawingsActionTypes.SetCurrentDrawingsSelection: {
+      if (isEqual(state.currentDrawingsSelection, action.currentDrawingsSelection)) {
         break;
       }
 
       state = {
         ...state,
-        connectFolderDropdownSelectedValue: action.connectFolderDropdownSelectedValue,
+        currentDrawingsSelection: action.currentDrawingsSelection,
       };
       break;
     }

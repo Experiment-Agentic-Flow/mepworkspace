@@ -69,7 +69,7 @@ export enum DrawingsActionTypes {
   EditDrawingRotationError = '[Drawings] Revert Drawing Scale Rotation',
   SelectDrawingIds = '[Drawings] Select Multiple Drawing Ids',
   ClearSelectedDrawingIds = '[Drawings] Clear Selected Drawing Ids',
-  SetConnectFolderDropdownSelectedValue = '[Drawing] Set Connect Folder Dropdown Selected Value',
+  SetCurrentDrawingsSelection = '[Drawing] Set Current Drawings Selection',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -556,10 +556,10 @@ export class ClearSelectedDrawingIds implements Action {
   constructor() {}
 }
 
-export class SetConnectFolderDropdownSelectedValue implements Action {
-  readonly type = DrawingsActionTypes.SetConnectFolderDropdownSelectedValue;
+export class SetCurrentDrawingsSelection implements Action {
+  readonly type = DrawingsActionTypes.SetCurrentDrawingsSelection;
   constructor(
-    public connectFolderDropdownSelectedValue:
+    public currentDrawingsSelection:
       | { type: 'all' }
       | { type: 'unmanaged' }
       | { type: 'folder'; id: string; name: string }
@@ -732,7 +732,7 @@ export type DrawingsAction =
   | DrawingScalesLoadError
   | SelectDrawingScale
   | UnitsOfMeasurementLoaded
-  | SetConnectFolderDropdownSelectedValue
+  | SetCurrentDrawingsSelection
   // Conversion Serverless
   | RequestUploadDrawingBatch
   | RequestUploadDrawingBatchError
@@ -843,7 +843,7 @@ export const fromDrawingsActions = {
 
   UnitsOfMeasurementLoaded,
 
-  SetConnectFolderDropdownSelectedValue,
+  SetCurrentDrawingsSelection,
 
   // Conversion Serverless
   RequestUploadDrawingBatch,

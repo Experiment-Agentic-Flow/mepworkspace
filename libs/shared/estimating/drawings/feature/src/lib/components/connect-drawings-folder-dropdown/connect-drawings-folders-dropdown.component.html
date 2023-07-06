@@ -4,8 +4,8 @@
   [disabled]="!((drawingsFilesOrFolders$ | async)?.length > 0)"
   [acceptCustomValue]="true"
   [value]="
-    (drawingsFacade.connectFolderDropdownSelectedValue$ | async).name ??
-    ((drawingsFacade.connectFolderDropdownSelectedValue$ | async).type === 'all'
+    (drawingsFacade.currentDrawingsSelection$ | async).name ??
+    ((drawingsFacade.currentDrawingsSelection$ | async).type === 'all'
       ? t('newDrawingList.allDrawings')
       : t('newDrawingList.unmanagedDrawings'))
   "
@@ -19,7 +19,7 @@
     <div class="all-drawings-button" (click)="onSelectAll()">
       <span>{{ t('newDrawingList.allDrawings') }}</span>
       <i
-        *ngIf="(this.drawingsFacade.connectFolderDropdownSelectedValue$ | async)?.type === 'all'"
+        *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'all'"
         class="ticons ticons-check check-icon"
       ></i>
     </div>
@@ -28,8 +28,8 @@
         [drawingsFilesOrFolders]="drawingsFilesOrFolders$ | async"
         [showCheckboxes]="false"
         [selectedFolderId]="
-          (this.drawingsFacade.connectFolderDropdownSelectedValue$ | async)?.type === 'folder'
-            ? (this.drawingsFacade.connectFolderDropdownSelectedValue$ | async)?.id
+          (this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'folder'
+            ? (this.drawingsFacade.currentDrawingsSelection$ | async)?.id
             : null
         "
         (onFolderSelected)="onFolderSelectionChanged($event)"
@@ -38,7 +38,7 @@
     <div class="unmanaged-drawings-button" (click)="onUnmanagedDrawingSelection()">
       <span>Unmanaged drawings</span>
       <i
-        *ngIf="(this.drawingsFacade.connectFolderDropdownSelectedValue$ | async)?.type === 'unmanaged'"
+        *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'unmanaged'"
         class="ticons ticons-check check-icon"
       ></i>
     </div>
