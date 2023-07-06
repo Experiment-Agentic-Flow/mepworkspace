@@ -53,6 +53,8 @@ export class AddDrawingsComponent implements OnDestroy {
         if (fileOrFolder.type === FILE_TYPE) {
           const extensionOfFile = fileOrFolder.name.split('.').pop().toLowerCase();
           return ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile);
+        } else {
+          return true;
         }
       });
 
