@@ -46,8 +46,7 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
-  SetConnectFolderDropdownSelectedValue,
-  SetConnectSelectedDrawingFiles,
+  SetCurrentDrawingsSelection,
   SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
@@ -555,27 +554,27 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('connectFolderDropdownSelectedValue$', () => {
+  describe('currentDrawingsSelection$', () => {
     it('should provide the connect Folder Dropdown Selected Value from state', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getConnectFolderDropdownSelectedValue, <ConnectFileOrFolderItem>{
-        id: 'connect-file-folder-item',
+      store.overrideSelector(drawingsQuery.getCurrentDrawingsSelection, {
+        type: 'folder',
+        id: 'connect-id-1',
+        name: 'connect-folder-1',
       });
 
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
-      subject.connectFolderDropdownSelectedValue$.subscribe((connectFileOrFolderItem) =>
-        emits.push(connectFileOrFolderItem)
-      );
-      expect(emits[0].id).toEqual('connect-file-folder-item');
+      subject.currentDrawingsSelection$.subscribe((currentDrawingSelection) => emits.push(currentDrawingSelection));
+      expect(emits[0].id).toEqual('connect-id-1');
     });
   });
 
-  describe('connectSelectedDrawingFiles$', () => {
-    it('should provide the connect Folder Dropdown Selected Value from state', () => {
+  describe('drawingsFilesAndFolders$', () => {
+    it('should provide all the connect files and folder from state', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getConnectSelectedDrawingFiles, <ConnectFileOrFolderItem[]>[
+      store.overrideSelector(drawingsQuery.getDrawingsFilesAndFolders, <ConnectFileOrFolderItem[]>[
         {
           id: 'connect-file-folder-item',
         },
@@ -584,9 +583,7 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
-      subject.connectSelectedDrawingFiles$.subscribe((connectFileOrFolderItems) =>
-        emits.push(connectFileOrFolderItems)
-      );
+      subject.drawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) => emits.push(connectFileOrFolderItems));
       expect(emits[0][0].id).toEqual('connect-file-folder-item');
     });
   });
@@ -781,31 +778,15 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('setConnectFolderDropdownSelectedValue', () => {
-    it('should dispatch a SetConnectFolderDropdownSelectedValue action', () => {
+  describe('setCurrentDrawingsSelection', () => {
+    it('should dispatch a setCurrentDrawingsSelection action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.setConnectFolderDropdownSelectedValue(<ConnectFileOrFolderItem>{ id: 'connect-folder-id' });
+      subject.setCurrentDrawingsSelection({ type: 'unmanaged' });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SetConnectFolderDropdownSelectedValue(<ConnectFileOrFolderItem>{ id: 'connect-folder-id' })
-      );
-    });
-  });
-
-  describe('setConnectSelectedDrawingFiles', () => {
-    it('should dispatch a SetConnectSelectedDrawingFiles action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.setConnectSelectedDrawingFiles(<ConnectFileOrFolderItem[]>[{ id: 'connect-folder-id' }]);
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SetConnectSelectedDrawingFiles(<ConnectFileOrFolderItem[]>[{ id: 'connect-folder-id' }])
-      );
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCurrentDrawingsSelection({ type: 'unmanaged' }));
     });
   });
 });
