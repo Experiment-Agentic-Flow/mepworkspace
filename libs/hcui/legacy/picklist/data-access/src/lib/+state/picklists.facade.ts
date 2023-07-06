@@ -13,7 +13,6 @@ import {
   ResetSelectedPicklist,
   UnloadPricing,
   ItemSizeSelected,
-  ItemCustomSize,
   LoadPicklistsForTenant,
   CreateNewJobItem,
   ResetSelectedSize,
@@ -118,10 +117,6 @@ export class PicklistsFacade {
 
   resetSelectedSize() {
     this.store.dispatch(new ResetSelectedSize());
-  }
-
-  addCustomSize(size: CustomSizeData) {
-    this.store.dispatch(new ItemCustomSize(size));
   }
 
   selectedItemSizeLoaded(item: PricingViewModel) {

@@ -17,6 +17,8 @@ import {
   getIsDrawingsSelectionPopupOpen,
   getIsSnapshotSelectionPanelOpen,
   getSelectedDrawingImages,
+  getIsSheetNumberSnapshotAreaSelected,
+  getSheetNumberSnapshotImageUrl,
 } from './auto-rename.selectors';
 
 describe('Auto Rename Selectors', () => {
@@ -53,6 +55,15 @@ describe('Auto Rename Selectors', () => {
     });
   });
 
+  describe('getDrawingNameSnapshotImageUrl', () => {
+    it('should return the drawing name snapshot image url', () => {
+      featureState.drawingNameSnapshotImageUrl = 'url';
+      const result = getDrawingNameSnapshotImageUrl(storeState);
+
+      expect(result).toEqual('url');
+    });
+  });
+
   describe('getIsDrawingsSelectionPopupOpen', () => {
     it('should return the drawings selection popup open', () => {
       featureState.isDrawingsSelectionPopupOpen = true;
@@ -71,6 +82,15 @@ describe('Auto Rename Selectors', () => {
     });
   });
 
+  describe('getIsSheetNumberSnapshotAreaSelected', () => {
+    it('should return the sheet number snapshot area is selected', () => {
+      featureState.activeSnapshotMode = SnapshotMode.SheetNumber;
+      const result = getIsSheetNumberSnapshotAreaSelected(storeState);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
   describe('getIsSnapshotSelectionPanelOpen', () => {
     it('should return the snapshot selection panel open', () => {
       featureState.isSnapshotSelectionPanelOpen = true;
@@ -80,21 +100,21 @@ describe('Auto Rename Selectors', () => {
     });
   });
 
-  describe('getDrawingNameSnapshotImageUrl', () => {
-    it('should return the drawing name snapshot image url', () => {
-      featureState.drawingNameSnapshotImageUrl = 'url';
-      const result = getDrawingNameSnapshotImageUrl(storeState);
-
-      expect(result).toEqual('url');
-    });
-  });
-
   describe('getSelectedDrawingImages', () => {
     it('should return the selected drawing images', () => {
       featureState.selectedDrawingImages = [{} as DrawingImage];
       const result = getSelectedDrawingImages(storeState);
 
       expect(result).toEqual([{} as DrawingImage]);
+    });
+  });
+
+  describe('getSheetNumberSnapshotImageUrl', () => {
+    it('should return the sheet number snapshot image url', () => {
+      featureState.sheetNumberSnapshotImageUrl = 'url';
+      const result = getSheetNumberSnapshotImageUrl(storeState);
+
+      expect(result).toEqual('url');
     });
   });
 });

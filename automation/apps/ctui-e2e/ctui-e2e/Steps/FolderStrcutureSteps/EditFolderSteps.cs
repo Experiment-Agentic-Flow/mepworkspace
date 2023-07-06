@@ -12,20 +12,19 @@ namespace ctui_e2e
     private WebDriverManager _webDriverManager;
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
-    private AssembliesData _assembliesDataNames;
+    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
 
-    public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper, AssembliesData assembliesDataNames)
+    public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
     {
       _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
       _assertHelper = assertHelper;
-      _assembliesDataNames = assembliesDataNames;
     }
 
     [Given(@"the estimator adds a folder")]
     public void GivenTheEstimatorAddsAFolder()
     {
-      _assembliesHelper.AddFolder(_assembliesDataNames.folderName);
+      _assembliesHelper.AddFolder(_assembliesData.folderName);
     }
 
     [Given(@"the estimator selects a folder")]
@@ -37,25 +36,25 @@ namespace ctui_e2e
     [When(@"the estimator edits folder name")]
     public void WhenTheEstimatorEditsFolderName()
     {
-      _assembliesHelper.EditFolder(_assembliesDataNames.folderNameEdited);
+      _assembliesHelper.EditFolder(_assembliesData.folderNameEdited);
     }
 
     [When(@"the estimator cancel editing folder name")]
     public void WhenTheEstimatorCancelEditingFolderName()
     {
-      _assembliesHelper.CancelEditingFolder(_assembliesDataNames.folderNameEdited);
+      _assembliesHelper.CancelEditingFolder(_assembliesData.folderNameEdited);
     }
 
     [Then(@"the edited folder is present in the folders structure")]
     public void ThenTheEditedFolderIsPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_FolderPresent(_assembliesDataNames.folderNameEdited, 0);
+      _assertHelper.AssertHelper_FolderPresent(_assembliesData.folderNameEdited, 0);
     }
 
     [Then(@"the edited folder is not present in the folders structure")]
     public void ThenTheEditedFolderIsNotPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_FolderNotPresent(_assembliesDataNames.folderNameEdited, 0);
+      _assertHelper.AssertHelper_FolderNotPresent(_assembliesData.folderNameEdited, 0);
     }
   }
 }
