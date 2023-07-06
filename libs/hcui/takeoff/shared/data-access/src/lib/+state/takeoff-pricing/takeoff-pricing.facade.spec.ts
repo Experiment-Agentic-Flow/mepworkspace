@@ -45,7 +45,7 @@ describe('TakeoffPricingFacade', () => {
   });
   
   describe('updatePrice', () => {
-    it('should dispatch takeoffCountUpdated action when the value is truthy', () => {
+    it('should dispatch takeoffCountUpdated action', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
@@ -55,21 +55,23 @@ describe('TakeoffPricingFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceUpdated({ price: 1 }));
     });
-
-    it('should dispatch takeoffPriceCleared action when the value is falsy', () => {
+  });
+  
+  describe('clearPrice', () => {
+    it('should dispatch takeoffPriceCleared action', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
       const dispatchSpy = spyOn(storeMock, 'dispatch').and.callThrough();
 
-      subject.updatePrice(null);
+      subject.clearPrice();
 
       expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceCleared());
     });
   });
-  
+
   describe('updatePriceQuantity', () => {
-    it('should dispatch takeoffPriceQuantityUpdated action when the value is truthy', () => {
+    it('should dispatch takeoffPriceQuantityUpdated action', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
@@ -79,14 +81,16 @@ describe('TakeoffPricingFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceQuantityUpdated({ priceQuantity: 1 }));
     });
-
-    it('should dispatch takeoffPriceQuantityCleared action when the value is falsy', () => {
+  });
+  
+  describe('clearPriceQuantity', () => {
+    it('should dispatch takeoffPriceQuantityCleared action', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
       const dispatchSpy = spyOn(storeMock, 'dispatch').and.callThrough();
 
-      subject.updatePriceQuantity(null);
+      subject.clearPriceQuantity();
 
       expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceQuantityCleared());
     });

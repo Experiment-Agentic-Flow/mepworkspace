@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -24,16 +24,10 @@ describe('TakeoffPricingComponent', () => {
     priceTotal: 78.45,
   });
 
-  let updatePriceSpy: jasmine.Spy;
-  let updatePriceQuantitySpy: jasmine.Spy;
 
   beforeEach(waitForAsync(() => {
-    updatePriceSpy = jasmine.createSpy('updatePrice');
-    updatePriceQuantitySpy = jasmine.createSpy('updatePriceQuantity');
     const takeoffPricingFacade = MockService(TakeoffPricingFacade, {
       takeoffPricing$: takeoffPricingSubject.asObservable(),
-      updatePrice: updatePriceSpy,
-      updatePriceQuantity: updatePriceQuantitySpy
     });
     const translocoService = MockService(TranslocoService);
 
@@ -214,35 +208,85 @@ describe('TakeoffPricingComponent', () => {
     });
   });
 
-  describe('onSaving', () => {
-    it('should update the price when the changes has price defined', () => {
+  describe('validate', () => {
+    it('should validate input', () => {
       const fixture = TestBed.createComponent(TakeoffPricingComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const input = { changes: [{ data: { price: 100 } }] };
-      const spy = spyOn(component.priceChange, 'next');
+      const validationResult = component.validate({} as  AbstractControl<any, any>);
 
-      component.onSaving(input);
+      expect(validationResult).toBeNull();
+    });
+  });
 
-      expect(updatePriceSpy).toHaveBeenCalledOnceWith(100);
-      expect(updatePriceQuantitySpy).toHaveBeenCalledTimes(0);
-      expect(spy).toHaveBeenCalledOnceWith(100);
+  describe('onRowUpdating', () => {
+    it('should call priceClear of TakeoffPricingFacade when the price cell has been deleted', () => {
+      const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
+      spyOn(takeoffPricingFacade, 'clearPrice');
+
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onEditingEvent = { column: { dataField: 'price' } };
+      const onRowUpdatingEvent = { newData: { price: null } };
+      component.onEditingStart(onEditingEvent);
+
+      component.onRowUpdating(onRowUpdatingEvent);
+
+      expect(takeoffPricingFacade.clearPrice).toHaveBeenCalledWith();
     });
 
-    it('should update the price quantity when the changes has price defined', () => {
+    it('should call updatePrice of TakeoffPricingFacade when the price cell has been updated', () => {
+      const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
+      spyOn(takeoffPricingFacade, 'updatePrice');
+
       const fixture = TestBed.createComponent(TakeoffPricingComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const input = { changes: [{ data: { priceQuantity: 1000 } }] };
-      const spy = spyOn(component.priceQuantityChange, 'next');
+      const onEditingEvent = { column: { dataField: 'price' } };
+      const onRowUpdatingEvent = { newData: { price: 5 } };
+      component.onEditingStart(onEditingEvent);
 
-      component.onSaving(input);
+      component.onRowUpdating(onRowUpdatingEvent);
 
-      expect(updatePriceQuantitySpy).toHaveBeenCalledOnceWith(1000);
-      expect(updatePriceSpy).toHaveBeenCalledTimes(0);
-      expect(spy).toHaveBeenCalledOnceWith(1000);
+      expect(takeoffPricingFacade.updatePrice).toHaveBeenCalledWith(5);
+    });
+
+    it('should call clearPriceQuantity of TakeoffPricingFacade when the priceQuantity cell has been deleted', () => {
+      const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
+      spyOn(takeoffPricingFacade, 'clearPriceQuantity');
+
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onEditingEvent = { column: { dataField: 'priceQuantity' } };
+      const onRowUpdatingEvent = { newData: { priceQuantity: null } };
+      component.onEditingStart(onEditingEvent);
+
+      component.onRowUpdating(onRowUpdatingEvent);
+
+      expect(takeoffPricingFacade.clearPriceQuantity).toHaveBeenCalledWith();
+    });
+
+    it('should call updatePriceQuantity of TakeoffPricingFacade when the priceQuantity cell has been updated', () => {
+      const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
+      spyOn(takeoffPricingFacade, 'updatePriceQuantity');
+
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onEditingEvent = { column: { dataField: 'priceQuantity' } };
+      const onRowUpdatingEvent = { newData: { priceQuantity: 5 } };
+      component.onEditingStart(onEditingEvent);
+
+      component.onRowUpdating(onRowUpdatingEvent);
+
+      expect(takeoffPricingFacade.updatePriceQuantity).toHaveBeenCalledWith(5);
     });
   });
 
