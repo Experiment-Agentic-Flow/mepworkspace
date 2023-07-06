@@ -15,5 +15,4 @@ export enum SnackbarNames {
   MultiPageRunSelect = 'multiPageRunSelect',
   MultiPageRunInProgress = 'multiPageRunInProgress',
   MultiPageRunNoScale = 'multiPageRunNoScale',
-  AutoRenameSelectSnapshot = 'autoRenameSelectSnapshot',
 }

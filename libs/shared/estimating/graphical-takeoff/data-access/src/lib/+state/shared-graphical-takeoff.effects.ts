@@ -19,6 +19,7 @@ import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'r
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
+import { CanvasManager } from '../framework/canvas-manager';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
@@ -108,10 +109,36 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     )
   );
 
+  restoreAnnotationGroupInCanvas$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas),
+        withLatestFrom(this.annotationsFacade.annotationGroups$),
+        map(([action, annotationGroups]) => {
+          const group = annotationGroups.find((group) => group.id === action.groupId);
+
+          this.canvasManager.restoreAnnotationGroup(group);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  deleteAnnotationGroupByIdError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AnnotationsActions.deleteAnnotationGroupByIdError),
+        map((action) => {
+        return SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({
+          groupId: action.groupId
+        });
+      })
+  ));
+
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,
     private readonly annotationsFacade: AnnotationsFacade,
+    private readonly canvasManager: CanvasManager,
     private readonly drawingsFacade: DrawingsFacade,
     private readonly estimatesFacade: EstimatesFacade,
     private readonly toastService: MepToastService,
