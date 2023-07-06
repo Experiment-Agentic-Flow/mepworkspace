@@ -9,6 +9,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { CableTypeComponent } from './components/cable-type/cable-type.component';
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
+import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -26,7 +27,7 @@ export const cableRoutes: Route[] = [
     MatTooltipModule,
     MatProgressSpinnerModule,
   ],
-  declarations: [CableComponent, CableTypeComponent, CableEuroClassComponent],
+  declarations: [CableComponent, CableTypeComponent, CableEuroClassComponent, CableInstallationMethodComponent],
   exports: [CableComponent],
 })
 export class ElectricaldomainCableFeatureModule {}

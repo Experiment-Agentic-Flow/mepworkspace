@@ -9,17 +9,26 @@ import { Observable } from 'rxjs';
   providers: [AutoRenameSnapshotSelectionPanelFacade],
 })
 export class AutoRenameSnapshotSelectionPanelComponent {
+  drawingNameSnapshotImageUrl$: Observable<string>;
   isOpen$: Observable<boolean>;
   isDrawingNameSnapshotAreaSelected$: Observable<boolean>;
-  drawingNameSnapshotImageUrl$: Observable<string>;
+  isSheetNumberSnapshotAreaSelected$: Observable<boolean>;
+  sheetNumberSnapshotImageUrl$: Observable<string>;
 
   constructor(private autoRenameSnapshotSelectionPanelFacade: AutoRenameSnapshotSelectionPanelFacade) {}
 
   ngOnInit() {
+    this.drawingNameSnapshotImageUrl$ = this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$;
     this.isOpen$ = this.autoRenameSnapshotSelectionPanelFacade.isOpen$;
     this.isDrawingNameSnapshotAreaSelected$ =
       this.autoRenameSnapshotSelectionPanelFacade.isDrawingNameSnapshotAreaSelected$;
-    this.drawingNameSnapshotImageUrl$ = this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$;
+    this.isSheetNumberSnapshotAreaSelected$ =
+      this.autoRenameSnapshotSelectionPanelFacade.isSheetNumberSnapshotAreaSelected$;
+    this.sheetNumberSnapshotImageUrl$ = this.autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$;
+  }
+
+  onDrawingNameSnapshotEditSelectionClicked() {
+    this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotEditSelectionClicked();
   }
 
   onCancelButtonClicked() {
@@ -38,8 +47,12 @@ export class AutoRenameSnapshotSelectionPanelComponent {
     this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotAreaSelected();
   }
 
-  onDrawingNameSnapshotEditSelectionClicked() {
-    this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotEditSelectionClicked();
+  onSelectSheetNumberSnapshotArea() {
+    this.autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotAreaSelected();
+  }
+
+  onSheetNumberSnapshotEditSelectionClicked() {
+    this.autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotEditSelectionClicked();
   }
 
   private closePanel() {

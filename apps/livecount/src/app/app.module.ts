@@ -175,6 +175,9 @@ import {
 } from '@hcworkspace/livecount/models/feature';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
+import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
+import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
+
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -337,6 +340,7 @@ import { ModelsFeatureStateService } from './module-services/models-feature-stat
       useExisting: ModelsFeatureStateService,
     },
     LivecountConnectLicenseService,
+    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   bootstrap: [AppComponent],
 })

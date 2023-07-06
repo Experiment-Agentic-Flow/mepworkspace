@@ -77,11 +77,11 @@ import {
   StateService as PicklistStateServiceInterface,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { HcuiLegacyPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/legacy/picklist/feature';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import {
   HcuiLegacyTakeoffDataAccessModule,
   StateService as TakeoffStateServiceInterface,
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { HcuiLegacyTakeoffFeatureModule } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
@@ -236,6 +236,8 @@ import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
+import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -542,6 +544,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
+    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,
@@ -555,7 +558,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     DxTooltipModule,
     DxMenuModule,
     HcuiEstimatesFeatureModule.overrideTranslations({}),
-    HcuiLegacyTakeoffFeatureModule,
+    HcuiContentProvidersFeatureModule,
     HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
