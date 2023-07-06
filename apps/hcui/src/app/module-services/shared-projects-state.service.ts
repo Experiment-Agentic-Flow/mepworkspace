@@ -12,13 +12,13 @@ import { environment } from '../../environments/environment';
 export class ProjectsSharedFeatureStateService extends StateService {
   license$: Observable<any>;
   userId$: Observable<string>;
-  isPojectAddressVisible$: Observable<boolean>;
+  isProjectAddressVisible$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
 
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
-    this.isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
+    this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
   }
 }

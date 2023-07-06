@@ -124,7 +124,7 @@ interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
-  isPojectAddressVisible: boolean;
+  isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
 }
 
