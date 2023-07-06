@@ -1,0 +1,67 @@
+import { TestBed } from '@angular/core/testing';
+import { ReplaySubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ModelsFacade } from './models.facade';
+import * as ModelsSelector from './models.selectors';
+import * as ModelsAction from './models.actions';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+
+describe('ModelsFacade', () => {
+  let actions$ = new ReplaySubject(1);
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [ModelsFacade, provideMockStore({}), provideMockActions(() => actions$)],
+    });
+  });
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('allModels$', () => {
+    it('should fetch the models list from state', () => {
+      const expectedModelDetails: Model3D[] = [
+        {
+          id: 'id1',
+          name: '3DModel1',
+          thumbnailPath: 'model.png',
+          status: 1,
+          createdDate: '21/06/23',
+          estimateId: 'estimateid',
+        },
+      ];
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getAllModels, expectedModelDetails);
+      const subject = TestBed.inject(ModelsFacade);
+      let actualModelDetails;
+      subject.models$.subscribe((models) => (actualModelDetails = models));
+
+      expect(actualModelDetails).toEqual(expectedModelDetails);
+    });
+  });
+  describe('modelsLoaded$', () => {
+    it('should fetch the models load status from state', () => {
+      const expectedModelstatus = true;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModelsLoaded, expectedModelstatus);
+      const subject = TestBed.inject(ModelsFacade);
+      let actualModelstatus;
+      subject.modelsLoaded$.subscribe((staus) => (actualModelstatus = staus));
+
+      expect(actualModelstatus).toEqual(expectedModelstatus);
+    });
+  });
+
+  describe('loadestimateModels', () => {
+    it('should dispatch a loadModels action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      subject.loadEstimateModels('estimateid');
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateid' }));
+    });
+  });
+});

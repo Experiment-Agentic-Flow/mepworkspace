@@ -79,7 +79,7 @@
     <ng-container *ngIf="activeTabId === uploadTabId">
       <div id="uploadDrawingsDescription">
         {{ t('newDrawingList.uploadDrawingsTo') }} <b>{{ selectedEstimateName }}</b
-        >{{ t('newDrawingList.canSelectMoreFiles') }}
+        >{{ t('newDrawingList.afterUploading') }}
       </div>
       <div id="uploadContainer">
         <div class="upload-area" *ngIf="!uploadInProgress">
@@ -93,8 +93,7 @@
             <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
             <div id="dropzone-text" class="flex-box">
               <span>{{ t('newDrawingList.uploadAreaMessageTop') }}</span>
-              <!-- todo -->
-              <span>{{ t('newDrawingList.uploadAreaMessageBottom') }}</span>
+              <span>{{ t('newDrawingList.uploadAreaMessageSplit') }}<span class="browse-button">{{ t('newDrawingList.uploadAreaMessageBrowse') }}</span>{{ t('newDrawingList.uploadAreaMessageBottom') }}</span>
             </div>
           </div>
           <dx-file-uploader

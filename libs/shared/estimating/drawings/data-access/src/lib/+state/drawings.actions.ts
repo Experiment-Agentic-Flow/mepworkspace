@@ -2,6 +2,7 @@ import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-sca
 import {
   Drawing,
   DrawingOverlay,
+  ConnectFileOrFolderItem,
   Legend,
   Page,
   TransformMatrix,
@@ -68,6 +69,8 @@ export enum DrawingsActionTypes {
   EditDrawingRotationError = '[Drawings] Revert Drawing Scale Rotation',
   SelectDrawingIds = '[Drawings] Select Multiple Drawing Ids',
   ClearSelectedDrawingIds = '[Drawings] Clear Selected Drawing Ids',
+  SetConnectFolderDropdownSelectedValue = '[Drawing] Set Connect Folder Dropdown Selected Value',
+  SetConnectSelectedDrawingFiles = '[Drawing] Set Connect Selected Drawing Files',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -174,7 +177,12 @@ export class BeginConversionError implements Action {
 
 export class SaveDocumentToConvert implements Action {
   readonly type = DrawingsActionTypes.SaveDocumentToConvert;
-  constructor(public fileName: string, public estimateId: string, public drawingId: string) {}
+  constructor(
+    public fileName: string,
+    public estimateId: string,
+    public drawingId: string,
+    public connectFileId: string
+  ) {}
 }
 
 export class SaveDocumentToConvertError implements Action {
@@ -549,6 +557,16 @@ export class ClearSelectedDrawingIds implements Action {
   constructor() {}
 }
 
+export class SetConnectFolderDropdownSelectedValue implements Action {
+  readonly type = DrawingsActionTypes.SetConnectFolderDropdownSelectedValue;
+  constructor(public connectFolderDropdownSelectedValue: ConnectFileOrFolderItem) {}
+}
+
+export class SetConnectSelectedDrawingFiles implements Action {
+  readonly type = DrawingsActionTypes.SetConnectSelectedDrawingFiles;
+  constructor(public connectSelectedDrawingFiles: ConnectFileOrFolderItem[]) {}
+}
+
 export class RefreshDrawings implements Action {
   readonly type = DrawingsActionTypes.RefreshDrawings;
   constructor(public estimateId: string) {}
@@ -715,6 +733,8 @@ export type DrawingsAction =
   | DrawingScalesLoadError
   | SelectDrawingScale
   | UnitsOfMeasurementLoaded
+  | SetConnectFolderDropdownSelectedValue
+  | SetConnectSelectedDrawingFiles
   // Conversion Serverless
   | RequestUploadDrawingBatch
   | RequestUploadDrawingBatchError
@@ -824,6 +844,8 @@ export const fromDrawingsActions = {
   SaveCalibratedDrawingScaleError,
 
   UnitsOfMeasurementLoaded,
+
+  SetConnectFolderDropdownSelectedValue,
 
   // Conversion Serverless
   RequestUploadDrawingBatch,

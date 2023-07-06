@@ -1,43 +1,50 @@
-import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TestBed } from '@angular/core/testing';
 import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
+import { MockService } from 'ng-mocks';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ProjectsFacade', () => {
+  let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
+  let projectsService: ProjectsService;
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
 
   beforeEach(() => {
+    projectsService = MockService(ProjectsService);
+
     mockErpProjectsResponse = {
       itemCount: 2,
       items: [
         {
           id: 'erpProjectId-1',
           name: 'erpProjectName-1',
-          erpJobCode: 'erpProjectCode-1'
+          erpJobCode: 'erpProjectCode-1',
         },
         {
           id: 'erpProjectId-2',
           name: 'erpProjectName-2',
-          erpJobCode: 'erpProjectCode-2'
-        }
-    ] as ErpProjectResponse[],
+          erpJobCode: 'erpProjectCode-2',
+        },
+      ] as ErpProjectResponse[],
       pageNumber: 1,
       pageSize: 2,
       totalItems: 2,
-      totalPages: 1
-    } as Paginated<ErpProjectResponse>
+      totalPages: 1,
+    } as Paginated<ErpProjectResponse>;
 
     TestBed.configureTestingModule({
-      providers: [SxuiProjectsFacade, provideMockStore()],
+      providers: [SxuiProjectsFacade, provideMockStore(), provideMockActions(() => actions$), { provide: ProjectsService, useValue: projectsService }],
     });
+    
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });
 
@@ -70,7 +77,7 @@ describe('ProjectsFacade', () => {
         return EMPTY;
       });
 
-      const facade = new SxuiProjectsFacade(store);
+      const facade = TestBed.inject(SxuiProjectsFacade);
       let myDistributors = [];
       facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
 
@@ -127,7 +134,7 @@ describe('ProjectsFacade', () => {
         }
         return EMPTY;
       });
-      const facade = new SxuiProjectsFacade(store);
+      const facade = TestBed.inject(SxuiProjectsFacade);
       let expectedBoms = [];
 
       facade.boms$.subscribe((boms) => (expectedBoms = boms));
@@ -156,7 +163,7 @@ describe('ProjectsFacade', () => {
         createdBy: 'John',
         lastUpdatedDate: new Date(),
         projectId: null,
-      } as BomModel
+      } as BomModel;
 
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === projectsQuery.getBom) {
@@ -164,7 +171,7 @@ describe('ProjectsFacade', () => {
         }
         return EMPTY;
       });
-      const facade = new SxuiProjectsFacade(store);
+      const facade = TestBed.inject(SxuiProjectsFacade);
       let expectedBom = null;
 
       facade.bom$.subscribe((bom) => (expectedBom = bom));
@@ -240,7 +247,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.loadErpRegistrations('distributorId', 'queryType');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType'));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType')
+      );
     });
   });
 
@@ -252,7 +261,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.loadErpProjects(1, 2);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 2 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 2 })
+      );
     });
 
     it('should dispatch an action to load erpProjects with default pageNumber and pageSize', () => {
@@ -262,7 +273,9 @@ describe('ProjectsFacade', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.loadErpProjects();
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 100 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SxuiProjectsActions.loadErpProjects({ pageNumber: 1, pageSize: 100 })
+      );
     });
 
     it('should return erpProjectsResponse', () => {
@@ -272,12 +285,25 @@ describe('ProjectsFacade', () => {
         }
         return EMPTY;
       });
-      const facade = new SxuiProjectsFacade(store);
+      const facade = TestBed.inject(SxuiProjectsFacade);
       let expectedErpProjects: Paginated<ErpProjectResponse> = undefined;
 
       facade.erpProjects$.subscribe((erpProjects) => (expectedErpProjects = erpProjects));
 
       expect(expectedErpProjects).toEqual(mockErpProjectsResponse);
+    });
+  });
+
+  describe('createBomDefinitions', () => {
+    it('should dispatch an action to create Bom definition and upload file', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
+      new File([], ''));
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
+      new File([], '')));
     });
   });
 });

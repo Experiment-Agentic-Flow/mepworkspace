@@ -4,7 +4,7 @@ using System.Text;
 
 namespace hcui_e2e.TestData
 {
-  class Company
+  internal class Company
   {
     public const string USMechanical = "US Base Mechanical";
     public const string USElectric = "US Base Electrical";

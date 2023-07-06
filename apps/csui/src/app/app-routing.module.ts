@@ -11,10 +11,18 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { MaterialsComponent, ShellComponent, UnderConstructionComponent, StandardsComponent } from '@hcworkspace/shared/hvac/standards/feature';
+import {
+  MaterialsComponent,
+  HvacProjectsComponent,
+  ShellComponent,
+  UnderConstructionComponent, 
+  StandardsComponent,
+} from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
+import { ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -39,7 +47,7 @@ const routes: Routes = [
   {
     path: 'materials',
     component: MaterialsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -55,7 +63,7 @@ const routes: Routes = [
   {
     path: 'standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -66,6 +74,39 @@ const routes: Routes = [
       featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuStandards'],
+    },
+  },
+  {
+    path: 'projects',
+    component: HvacProjectsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    resolve: { data: ProjectsResolverService },
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuProjects'],
+    },
+  },
+  {
+    path: 'projects/:projectId/standards',
+    component: StandardsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuProjects'],
     },
   },
   {
@@ -180,4 +221,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }
