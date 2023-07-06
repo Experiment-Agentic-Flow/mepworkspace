@@ -446,45 +446,6 @@ describe('DrawingCanvasSnackbarService', () => {
     });
   });
 
-  describe('toggleAutoRenameSelectSnapshot', () => {
-    it(`should set the auto rename select snapshot config if argument is true`, () => {
-      const expected: SnackbarConfig = {
-        id: SnackbarNames.AutoRenameSelectSnapshot,
-        content: 'translatedContent',
-        type: 'snack-info',
-        cancelBtnText: 'translatedCancel',
-      };
-
-      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedCancel'
-      );
-
-      service.toggleAutoRenameSelectSnapshot(true);
-
-      expect(service.autoRenameSelectSnapshotConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual(
-        'sharedAutoRenameFeature.selectSnapshot.toast.toastContent'
-      );
-      expect(translateSpy.calls.all()[1].args[0]).toEqual(
-        'sharedAutoRenameFeature.selectSnapshot.toast.cancelButton'
-      );
-    });
-
-    it(`should set the auto rename select snapshot config to null if argument is false`, () => {
-      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      service.toggleAutoRenameSelectSnapshot(false);
-
-      expect(service.autoRenameSelectSnapshotConfig).toBeNull();
-      expect(translateSpy).not.toHaveBeenCalled();
-    });
-  });
-
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
