@@ -25,7 +25,7 @@
     <!-- Design Allowance -->
     <div class="design-allowance-label-area">Design Allowance</div>
     <div class="design-allowance-value-area">
-      <input [value]="getRoundedNumber(cableLengthForm.controls['overrideDesignAllowance'].value)" class="design-allowance-value" disabled />
+      <input [value]="getDesignAllowance()" class="design-allowance-value" disabled />
       <div class="length-unit">m</div>
     </div>
     <!-- Override Length -->
@@ -59,7 +59,9 @@
       </div>
       <ng-template #overrideValueTypeReadOnlyTemplate>
         <select id="OverrideLengthType" disabled>
-          <option value="0">m</option>
+          <option *ngFor="let option of cableLengthOptions?.overrideDesignAllowanceType?.availableOptions;"
+                  [value]="option.value"
+                  >{{option.displayValue}}</option>
         </select>
       </ng-template>
     </div>
@@ -76,13 +78,12 @@
     <!-- Total Length -->
     <div class="total-length-label-area">Total Length</div>
     <div class="total-length-value-area">
-      <!-- <input [value]="getDesignAllowance()" class="total-length-value" disabled /> -->
-      <input [value]="getRoundedNumber(getDesignAllowance())" class="total-length-value" disabled />
+      <input [value]="getTotalLength()" class="total-length-value" disabled />
       <div class="length-unit">m</div>
     </div>
   </div>
 </fieldset>
-<br />
-<button (click)="logInfo()">Log Info</button>
+<!-- <br />
+<button (click)="logInfo()">Log Info</button> -->
 </form>
  

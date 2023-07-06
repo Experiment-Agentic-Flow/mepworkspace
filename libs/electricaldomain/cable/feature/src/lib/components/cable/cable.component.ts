@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
@@ -6,14 +7,13 @@ import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOption
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableLengthComponent } from '../cable-length/cable-length.component';
-import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-cable',
   templateUrl: './cable.component.html',
   styleUrls: ['./cable.component.scss'],
 })
-export class CableComponent implements OnInit,  AfterViewInit {
+export class CableComponent implements OnInit {
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, private route: ActivatedRoute) {
     this.isLoaded$ = of(false);
     this.projectId = "";
@@ -23,6 +23,7 @@ export class CableComponent implements OnInit,  AfterViewInit {
     this.cableTypeOptions = {} as CableTypeOptions;
     this.cableEuroClassificationOptions = {} as CableEuroClassificationOptions;
     this.cableLengthOptions = {} as CableLengthOptions;
+
     // Proprieties used for Validation
     this.isValidCableType = true;
   }
@@ -37,8 +38,7 @@ export class CableComponent implements OnInit,  AfterViewInit {
   installationMethodOptions: InstallationMethodOptions | undefined;
   cableLengthOptions: CableLengthOptions | undefined;
 
-  @ViewChild(FormGroup) cableForm: FormGroup | undefined;
-  @ViewChild(CableLengthComponent) cableLengthComponent: CableLengthComponent | undefined;
+  @ViewChild(CableLengthComponent) cableLengthComponent!: CableLengthComponent;
   
   // Proprieties used for Validation
   isValidCableType: boolean;
@@ -90,32 +90,19 @@ export class CableComponent implements OnInit,  AfterViewInit {
     });
   }
 
-  ngAfterViewInit(): void {
-    // console.log("ngAfterViewInit - cableForm - " + this.cableForm);
-    // this.cableForm?.addControl('cableLengthForm', this.cableLengthComponent?.cableLengthForm);
-    // console.log("ngAfterViewInit - cableLengthForm - " + this.cableLengthComponent);
-    // this.cableLengthComponent?.cableLengthForm.setParent(this.cableForm!);
-}
-
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
-
     console.log("cableLengthForm.valid is: ", this.cableLengthComponent?.cableLengthForm.valid);
-
-    if (!this.cableLengthComponent?.cableLengthForm.valid) { return; }
-
-//     let xxx = (<any>AllowanceType)[this.cableLengthComponent?.overrideDesignAllowanceType.value];
-//     let yyy = this.cableLengthComponent?.overrideDesignAllowanceType.value;
-// let zzz: number = (<any>AllowanceType)[this.cableLengthComponent?.overrideDesignAllowanceType.value];
+    if (!this.cableLengthComponent.cableLengthForm.valid) { return; }
 
     cable.cableLength = {
-      length: this.cableLengthComponent?.length.value,
-      shouldOverrideDesignAllowance: this.cableLengthComponent?.shouldOverrideDesignAllowance.value,
-      overrideDesignAllowance: this.cableLengthComponent?.overrideDesignAllowance.value,
-      // overrideDesignAllowanceType: (<any>AllowanceType)[this.cableLengthComponent?.overrideDesignAllowanceType.value],
-      overrideDesignAllowanceType: +this.cableLengthComponent?.shouldOverrideDesignAllowance.value,
-      // overrideDesignAllowanceType: this.cableLengthComponent?.overrideDesignAllowanceTypeString,
+      length: this.cableLengthComponent?.length,
+      shouldOverrideDesignAllowance: this.cableLengthComponent.shouldOverrideDesignAllowance,
+      overrideDesignAllowance: this.cableLengthComponent.overrideDesignAllowance,
+      overrideDesignAllowanceType: +this.cableLengthComponent.overrideDesignAllowanceType,
       distance: 0
     }
+    console.log("aaaa is: ", this.cableLengthComponent.shouldOverrideDesignAllowance);
+    console.log("bbbb is: ", +this.cableLengthComponent.shouldOverrideDesignAllowance);
     console.log("cable.cableLength is: ", cable.cableLength);
 
     this.store.dispatch(applyCableChanges({projectId: projectId, cableId: cableId, cable: cable}));
