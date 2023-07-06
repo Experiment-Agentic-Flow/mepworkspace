@@ -72,7 +72,7 @@ describe('ManageProjectComponent', () => {
           useFactory: () =>
             MockService(StateService, {
               userId$: of('userId'),
-              isPojectAddressVisible$: EMPTY
+              isProjectAddressVisible$: EMPTY
             }),
         },
       ],
@@ -125,7 +125,7 @@ describe('ManageProjectComponent', () => {
     [true, false].forEach((value) => {
     it('should set the isProjectAddressVisible from state', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.isPojectAddressVisible$ = of(value);
+        stateService.isProjectAddressVisible$ = of(value);
 
         const fixture = TestBed.createComponent(ManageProjectComponent);
         const component = fixture.componentInstance;
@@ -272,7 +272,7 @@ describe('ManageProjectComponent', () => {
       expect(clearSpy).toHaveBeenCalled();
     });
 
-    it('should load the address infromation when the isPojectAddressVisible flag is true', () => {
+    it('should load the address infromation when the isProjectAddressVisible flag is true', () => {
       const address = {
         address: 'address',
         addressLine2: 'address2',
