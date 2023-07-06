@@ -68,7 +68,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isPojectAddressVisible: false,
+    isProjectAddressVisible: false,
     showDistributorStock: false
   },
   logRocketKey: 'nrtgow/estimationmeplocal',
@@ -201,6 +201,9 @@ export const environment: IEnvironment = {
   get extendedProjectsURI() {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
+  },
+  get profilesURI() {
+    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles';
   },
   get favoriteURI() {
     return 'https://dev-services.trimbleplatform.ninja/inventories/favorite';

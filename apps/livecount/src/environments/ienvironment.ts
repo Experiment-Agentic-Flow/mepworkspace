@@ -60,6 +60,7 @@ export interface IEnvironment {
   readonly connectURI: string;
   readonly connectLicensesURI: string;
   readonly extendedProjectsURI: string;
+  readonly profilesURI: string;
   readonly trimbleConnectEnvironment: string;
 }
 
@@ -83,7 +84,7 @@ interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
-  isPojectAddressVisible: boolean;
+  isProjectAddressVisible: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -92,6 +93,7 @@ export class IEnvironmentTest implements IEnvironment {
   connectURI = null;
   connectLicensesURI = null;
   extendedProjectsURI = null;
+  profilesURI = null;
   envType = null;
   applicationHome = null;
   applicationId = null;

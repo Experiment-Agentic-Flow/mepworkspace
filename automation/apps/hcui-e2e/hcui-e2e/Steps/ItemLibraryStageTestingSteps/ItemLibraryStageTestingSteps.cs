@@ -53,6 +53,34 @@ namespace hcui_e2e.Steps.ItemLibraryStageTestingSteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
+    [When(@"the estimator cancels an attempt to create a new Folder")]
+    public void WhenTheEstimatorCancelsAnAttemptToCreateANewFolder()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CancelAddNewFolder(_itemLibrary.FolderName);
+    }
+
+    [Then(@"the folder is not displayed in the list")]
+    public void ThenTheFolderIsNotDisplayedInTheList()
+    {
+      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [When(@"navigates to another page and back to My Content > Item Library")]
+    public void WhenNavigatesToAnotherPageAndBackToMyContentItemLibrary()
+    {
+      _itemLibraryHelper.FirstCommonStepsBeforeAddEditDeleteMyContent();
+    }
+
+    [Then(@"the folder is displayed in the list")]
+    public void ThenTheFolderIsDisplayedInTheList()
+    {
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.FolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
   }
 }
-

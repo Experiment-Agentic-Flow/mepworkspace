@@ -58,6 +58,7 @@ export interface IEnvironment {
   readonly estimateLineItemURIV2: string;
   readonly estimateURI: string;
   readonly extendedProjectsURI: string;
+  readonly profilesURI: string;
   readonly favoriteURI: string;
   readonly featureFlagURI: string;
   readonly ipServiceURI: string;
@@ -123,7 +124,7 @@ interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
-  isPojectAddressVisible: boolean;
+  isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
 }
 
@@ -178,6 +179,7 @@ export class IEnvironmentTest implements IEnvironment {
   estimateLineItemURIV2 = null;
   estimateURI = null;
   extendedProjectsURI = null;
+  profilesURI = null;
   favoriteURI = null;
   featureFlagURI = null;
   ipServiceURI = null;

@@ -11,9 +11,9 @@ import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distribut
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { MyOrdersComponent, OrderListComponent } from '@hcworkspace/sxui/orders/feature';
 import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { menuType } from './menu/menu-type';
+import { searchFeatureRoutes } from '@hcworkspace/sxui/search/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -80,6 +80,15 @@ const routes: Routes = [
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuMyOrders'],
+    },
+  },
+   {
+    path: 'search',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    children: [...searchFeatureRoutes],
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuSearch'],
     },
   },
   {

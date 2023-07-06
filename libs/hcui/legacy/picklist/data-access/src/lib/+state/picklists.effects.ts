@@ -263,27 +263,6 @@ export class PicklistsEffects {
     )
   );
 
-  customItemSize$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(PicklistsActions.PicklistsActionTypes.ItemCustomSize),
-      withLatestFrom(this.picklistsPartialStateStore$),
-      pessimisticUpdate({
-        //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState
-        run: (action: PicklistsActions.ItemCustomSize, state: any) => {
-          action.payload.itemId = state.picklists.selectedTakeoffItemId;
-          return this.picklistService.addCustomsize(action.payload).pipe(
-            map((data) => {
-              return new PicklistsActions.CustomSizeAdded(data, action.payload.itemId, action.payload.size);
-            })
-          );
-        },
-        onError: (action: PicklistsActions.ItemCustomSize, error) => {
-          return new PicklistsActions.CustomSizeError(error);
-        },
-      })
-    )
-  );
-
   constructor(
     private logsFacade: LogsFacade,
     private picklistService: PicklistService,
