@@ -49,7 +49,7 @@
         <div class="input-group-append" *ngIf="!isLoadingParent">
           <button
             class="btn btn-icon-only btn-tertiary"
-            id="clearButtonModal"
+            id="clearButton"
             (click)="clearParent()"
           >
             <em class="modus-icon material-icons">close</em>
@@ -87,13 +87,13 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-outline-dark" id="chooseCompanyCloseModal" (click)="close(true)">
+  <button type="button" class="btn btn-outline-dark" id="chooseCompanyCancel" (click)="close(true)">
     Cancel
   </button>
   <button
     type="button"
     class="btn btn-primary"
-    id="chooseCompanyButtonModal"
+    id="chooseCompanySaveButton"
     [disabled]="!isDirty() || !isValid() || isLoading"
     (click)="save()"
   >
