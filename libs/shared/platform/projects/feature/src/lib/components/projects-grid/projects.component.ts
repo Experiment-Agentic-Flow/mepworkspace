@@ -58,7 +58,7 @@ export class ProjectsComponent implements OnInit {
       this.currentUserId = userId;
     });
 
-    this.stateService.isPojectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+    this.stateService.isProjectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
       this.isProjectAddressVisible = data;
     });
   }
