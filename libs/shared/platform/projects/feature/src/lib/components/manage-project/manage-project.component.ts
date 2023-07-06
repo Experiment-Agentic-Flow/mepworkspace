@@ -61,7 +61,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private translocoService: TranslocoService,
   ) {
-    this.stateService.isPojectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+    this.stateService.isProjectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
       this.isProjectAddressVisible = data;
     });
 
