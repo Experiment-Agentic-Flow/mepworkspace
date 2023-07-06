@@ -29,8 +29,8 @@ export class AutoRenameSnapshotSelectionPanelComponent {
     this.sheetNumberSnapshotImageUrl$ = this.autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$;
 
     this.isDrawingSelectionDisabled$ = combineLatest([
-      this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$,
-      this.autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$,
+      this.drawingNameSnapshotImageUrl$,
+      this.sheetNumberSnapshotImageUrl$,
     ]).pipe(
       map(([drawingNameSnapshotImageUrl, sheetNumberSnapshotImageUrl]) => {
         return !drawingNameSnapshotImageUrl || !sheetNumberSnapshotImageUrl;
