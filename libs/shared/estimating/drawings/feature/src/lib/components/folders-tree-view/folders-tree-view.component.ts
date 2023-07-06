@@ -54,11 +54,11 @@ export class FoldersTreeViewComponent implements OnChanges, AfterViewInit {
       const shouldBeSelected = this.selectedFileIds.some((selectedFileId) => currentId === selectedFileId);
       if (shouldBeSelected) {
         if (!fileOrFolder.selected) {
-          this.selectFolder(currentId);
+          this.treeView.instance.selectItem(currentId);
         }
       } else {
         if (fileOrFolder.selected) {
-          this.selectFolder(currentId);
+          this.treeView.instance.unselectItem(currentId);
         }
       }
     });
@@ -70,19 +70,11 @@ export class FoldersTreeViewComponent implements OnChanges, AfterViewInit {
     }
     this.treeView.instance.unselectAll();
   }
-
   ngAfterViewInit() {
-    if (!this.selectedFolderId) {
+    if (!this.selectedFolderId || !this.treeView) {
       return;
     }
-    this.selectFolder(this.selectedFolderId);
-  }
-
-  private selectFolder(selectedFolderId: string) {
-    if (!this.treeView) {
-      return;
-    }
-    this.treeView.instance.selectItem(selectedFolderId);
+    this.treeView.instance.selectItem(this.selectedFolderId);
   }
 
   onItemClick(e: { itemData: ConnectFileOrFolderItem }) {
