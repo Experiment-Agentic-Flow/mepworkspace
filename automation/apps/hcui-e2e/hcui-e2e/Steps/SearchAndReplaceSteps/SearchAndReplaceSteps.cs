@@ -437,8 +437,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
     {
       var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceItemsList[16], customItemsList[13], searchReplaceItemsList[15] };
-      var customItemsIndexList = new List<int>() { 0, 1, 2 };
-      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList, customItemsIndexList);
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
     }
 
     #region private methods
@@ -479,7 +478,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
     }
 
-    public void VerifyMultipleRowsAfterReplaceInTheAuditGrid(string region, List<CustomItemsData> customItemsDataList, List<int> lineItemRowindexList)
+    public void VerifyMultipleRowsAfterReplaceInTheAuditGrid(string region, List<CustomItemsData> customItemsDataList)
     {
       _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
       _auditTrailPage.ClickCustomItemsLink();
@@ -489,7 +488,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       for (int index = 0; index < customItemsDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_AuditTrailGrid(region, customItemsDataList[index], lineItemRowindexList[index]);
+        _assertHelper.AssertHelper_AuditTrailGrid(region, customItemsDataList[index],index);
       }
       _projectHelper.DeleteAllProjects();
     }
