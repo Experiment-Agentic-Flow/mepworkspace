@@ -30,13 +30,11 @@ describe('ShopGuard', () => {
     expect(guard).toBeTruthy();
   }));
 
-
   it('should build a tree', () => {
     subject.buildTree('url').pipe(take(1)).subscribe((tree) => {
       expect(tree).toBeTruthy();
     })
   });
-
 
   it('should activate', () => {
     const validShopId$ = hot('a', { a: "shopId" });
@@ -45,7 +43,6 @@ describe('ShopGuard', () => {
 
     expect(subject.canActivate()).toBeObservable(expected$);
   });
-
 
   it('should not activate, shopId null', () => {
     const invalidShopId$ = hot('a', { a: null });
@@ -66,5 +63,4 @@ describe('ShopGuard', () => {
     spyOn(subject, 'buildTree').and.callFake(() => expected$);
     expect(subject.canActivate()).toBeObservable(expected$);
   });
-
 });
