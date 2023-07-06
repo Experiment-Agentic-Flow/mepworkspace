@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -208,7 +208,7 @@ describe('TakeoffLaborComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const validationResult = component.validate({} as any);
+      const validationResult = component.validate({} as  AbstractControl<any, any>);
 
       expect(validationResult).toBeNull();
     });
