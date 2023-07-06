@@ -10,5 +10,5 @@ export const isLoaded = createSelector(getCableState, (state: CableState) => sta
 export const fetchedCable = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState);
 export const fetchedCableTypeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableType);
 export const fetchedEuroClassificationOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.euroClassification);
-export const fetchedLengthOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.length);
+export const fetchedLengthOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableLength);
 export const fetchedInstallationMethodOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.installationMethod);

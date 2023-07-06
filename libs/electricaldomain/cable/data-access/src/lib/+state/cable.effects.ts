@@ -6,8 +6,8 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
-import { AllowanceType, CableEntity, CableEuroClassificationOptions, CableLengthOptions } from './cable.models';
-import { SelectionOption, SelectionOptions, ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
+import { CableEntity, CableEuroClassificationOptions, CableLengthOptions } from './cable.models';
+import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { CableFacade } from './cable.facade';
 
 @Injectable()
@@ -24,54 +24,9 @@ this.actions$.pipe(
       return this.cableService$.getCableOptions(action.projectId, action.cableId).pipe(
         map(
           (response: CableEntity) => {
-            console.log('cable response1 is:', response);
-
-            // Test code - remove before PR: -->
-            let response2 = structuredClone(response);
-
-            // if (response2.options == null){return CableActions.getCableOptionsSuccess({ cable: response });}
-
-            let meters: SelectionOption<AllowanceType> = {
-              value: AllowanceType.Meters,
-               displayValue: "Meters",
-                available: true,
-                 notAvailableReason: ""
-            };
-            let percentage: SelectionOption<AllowanceType> = {
-              value: AllowanceType.Percentage,
-               displayValue: "Percentage",
-                available: true,
-                 notAvailableReason: ""
-            };
-            let allowanceTypes: SelectionOptions<AllowanceType> = {
-              availableOptions: [meters, percentage],
-              available: true,
-              notAvailableReason: ""
-         }
-            response2.options!.length = {
-               length: {
-                available: true, notAvailableReason: "",
-                minValue: 0, minValueInclusive: false,
-                maxValue: 10000, maxValueInclusive: true,
-                decimalPlaces: 3
-                },
-              // length: structuredClone(response.options?.length.length!),
-                overrideDesignAllowance: { 
-                  available: true, notAvailableReason: "",
-                  minValue: 0, minValueInclusive: true,
-                  maxValue: 100, maxValueInclusive: true,
-                  decimalPlaces: 3
-                  },
-              // overrideDesignAllowance: response.options?.length.overrideDesignAllowance!,
-                  shouldOverrideDesignAllowance: {
-                    available: true, notAvailableReason: "zzz"
-                  },
-              // shouldOverrideDesignAllowance: response.options?.length.shouldOverrideDesignAllowance!,
-                  overrideDesignAllowanceType: allowanceTypes
-              };
-            //  ^--<-- Test code - remove before PR
-            // console.log('cable response2 is:', response2);
-            return CableActions.getCableOptionsSuccess({ projectId: action.projectId, cableId: action.cableId, cable: response2 });
+            return CableActions.getCableOptionsSuccess({
+              projectId: action.projectId, cableId: action.cableId, cable: response
+            });
           }
         ),
         catchError((error) => of(CableActions.getCableOptionsFailure({error})))
