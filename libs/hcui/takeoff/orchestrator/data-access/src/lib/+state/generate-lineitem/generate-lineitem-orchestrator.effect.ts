@@ -116,7 +116,7 @@ export class GenerateLineItemOrchestratorEffects {
       ofType(
         TakeoffOrchestratorAction.takeoffError, 
         EstimateTakeoffAction.estimateTakeoffError, 
-        EstimateTakeoffAction.setIsLineItemDescriptionUniqueError
+        //EstimateTakeoffAction.setIsLineItemDescriptionUniqueError
       ),
       withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
       filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
