@@ -52,9 +52,6 @@ describe('EstimateTakeoffStateService', () => {
     get isNALicenseFlag$() {
       return of(false);
     },
-    get featureDevAddTakeoffSaga$() {
-      return EMPTY;
-    },
     featureFlagData$: EMPTY,
     get featureLinkUnlinkAnnotation$() {
       return of(false);
@@ -761,11 +758,11 @@ describe('EstimateTakeoffStateService', () => {
         expected: false,
       },
     ].forEach((testCase) => {
-      it(`should emit ${testCase.expected} based on 
-        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag}, 
-        load rooted folders is ${testCase.isRootFoldersLoaded}, 
-        region ${testCase.region}, 
-        estimate industry ${testCase.estimateIndustry} 
+      it(`should emit ${testCase.expected} based on
+        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag},
+        load rooted folders is ${testCase.isRootFoldersLoaded},
+        region ${testCase.region},
+        estimate industry ${testCase.estimateIndustry}
         and isNaLicenseFlag ${testCase.isNaLicenseFlag}`, () => {
 
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
@@ -791,19 +788,6 @@ describe('EstimateTakeoffStateService', () => {
       });
     });
   });
-
-  [true, false].forEach((value) =>
-    it('should set isDevAddTakeoffSaga$ with the featureDevAddTakeoffSaga$ from LicenseFacade', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(value));
-
-      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-      const result = [];
-      service.isDevAddTakeoffSagaEnabled$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(value);
-    })
-  );
 
   it('should set currentAnnotation$ with the currentAnnotation$ from AnnotationsFacade', () => {
     const annotation = {

@@ -60,7 +60,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
-  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
@@ -173,7 +172,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 

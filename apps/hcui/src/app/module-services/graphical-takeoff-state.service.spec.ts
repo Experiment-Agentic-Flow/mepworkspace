@@ -78,7 +78,6 @@ describe('GraphicalTakeoffStateService', () => {
       featureFlagData$: of(),
       isNALicenseFlag: of(false),
       featureAutomaticFittings$: of(),
-      featureDevAddTakeoffSaga$: of(),
       license$: of(),
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
@@ -440,11 +439,11 @@ describe('GraphicalTakeoffStateService', () => {
         expected: false,
       },
     ].forEach((testCase) => {
-      it(`should emit ${testCase.expected} based on 
-        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag}, 
-        load rooted folders is ${testCase.isRootFoldersLoaded}, 
-        region ${testCase.region}, 
-        estimate industry ${testCase.estimateIndustry} 
+      it(`should emit ${testCase.expected} based on
+        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag},
+        load rooted folders is ${testCase.isRootFoldersLoaded},
+        region ${testCase.region},
+        estimate industry ${testCase.estimateIndustry}
         and isNaLicenseFlag ${testCase.isNaLicenseFlag}`, () => {
 
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
@@ -504,19 +503,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result[0]).toEqual(expectedAnnotationGroups);
   });
-
-  [true, false].forEach((value) =>
-    it('should set isDevAddTakeoffSaga$ with the featureDevAddTakeoffSaga$ from LicenseFacade', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevAddTakeoffSaga$ = of(value);
-
-      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-      const result = [];
-      service.isDevAddTakeoffSagaEnabled$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(value);
-    })
-  );
 
   [true, false].forEach((value) =>
     it('should set isAutoFittingsToggled$ with the isAutoFittingsToggled$ from estimateTakeoffFacade', () => {

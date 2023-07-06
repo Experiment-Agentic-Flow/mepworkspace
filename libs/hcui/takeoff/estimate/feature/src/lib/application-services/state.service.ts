@@ -41,7 +41,6 @@ export abstract class StateService {
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
-  abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract userName$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
