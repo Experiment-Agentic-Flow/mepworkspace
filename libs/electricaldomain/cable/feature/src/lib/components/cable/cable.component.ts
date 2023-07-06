@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angula
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions, AllowanceType } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableLengthComponent } from '../cable-length/cable-length.component';
@@ -103,12 +103,17 @@ export class CableComponent implements OnInit,  AfterViewInit {
 
     if (!this.cableLengthComponent?.cableLengthForm.valid) { return; }
 
+//     let xxx = (<any>AllowanceType)[this.cableLengthComponent?.overrideDesignAllowanceType.value];
+//     let yyy = this.cableLengthComponent?.overrideDesignAllowanceType.value;
+// let zzz: number = (<any>AllowanceType)[this.cableLengthComponent?.overrideDesignAllowanceType.value];
+
     cable.cableLength = {
       length: this.cableLengthComponent?.length.value,
       shouldOverrideDesignAllowance: this.cableLengthComponent?.shouldOverrideDesignAllowance.value,
       overrideDesignAllowance: this.cableLengthComponent?.overrideDesignAllowance.value,
-      // overrideDesignAllowanceType: this.cableLengthComponent?.overrideDesignAllowanceType.value,
-      overrideDesignAllowanceType: this.cableLengthComponent?.overrideDesignAllowanceTypeString,
+      // overrideDesignAllowanceType: (<any>AllowanceType)[this.cableLengthComponent?.overrideDesignAllowanceType.value],
+      overrideDesignAllowanceType: +this.cableLengthComponent?.shouldOverrideDesignAllowance.value,
+      // overrideDesignAllowanceType: this.cableLengthComponent?.overrideDesignAllowanceTypeString,
       distance: 0
     }
     console.log("cable.cableLength is: ", cable.cableLength);
