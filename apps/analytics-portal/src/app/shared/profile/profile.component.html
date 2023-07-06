@@ -35,13 +35,13 @@
 </div>
 <div *ngIf="!busyMessage && !isSelectingCustomer" class="modal-body">
   <button *ngIf="hasChildren" type="button" class="btn btn-outline-primary btn-sm"
-    id="profileChooseCustomerModal" (click)="showChooseCompany()">
+    id="profileChooseCustomerButton" (click)="showChooseCompany()">
     Choose Customer...
   </button>
     <h4>{{ user.firstName + " " + user.lastName }}</h4>
-    <div class="body-text" id="profileEmailModal">{{ user.email }}</div>
-    <div class="body-text" id="profileRoleModal">{{ user.customerRole }}</div>
-    <div class="body-text" id="profileCompanyNameModal">{{ user.customerCName }}</div>
+    <div class="body-text" id="profileEmail">{{ user.email }}</div>
+    <div class="body-text" id="profileRole">{{ user.customerRole }}</div>
+    <div class="body-text" id="profileCompanyName">{{ user.customerCName }}</div>
     <form [formGroup]="profileForm">
       <div class="form-group">
         <label for="JobTitle">Job Title</label>
@@ -65,13 +65,13 @@
 </div>
 <div *ngIf="!isSelectingCustomer">
   <div class="modal-footer" *ngIf="!busyMessage">
-    <button type="button" id="profileCloseModal" class="btn btn-outline-dark" (click)="close()">
+    <button type="button" id="profileCloseButton" class="btn btn-outline-dark" (click)="close()">
       Cancel
     </button>
     <button
       type="button"
       class="btn btn-primary"
-      id="profileSaveChangesModal"
+      id="profileSaveButton"
       (click)="profileSave()"
       [disabled]="(profileForm.invalid || !isDirty()) &&
       (profileForm.invalid && !customerChanged)"
