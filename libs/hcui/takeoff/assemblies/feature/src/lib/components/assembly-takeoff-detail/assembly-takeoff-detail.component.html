@@ -1,18 +1,17 @@
-<form autocomplete="off" [formGroup]="takeoffForm">
+<form autocomplete="off" [formGroup]="takeoffForm" *transloco="let t; read: 'assembliesTakeoffFeature.takeoffPanel'">
   <div class="theme-form-group">
     <mep-item-description
       formControlName="description"
       [isEditable]="true"
       [isMultiLine]="true"
       [isRequired]="true"
-      (focusout)="descriptionChanged()"
     ></mep-item-description>
     <div 
       class="theme-input-error-message" 
-      data-test-error="duplicate"
-      *ngIf="takeoffForm?.controls['description']?.errors?.duplicate"
+      data-test-error="notUniqueDescription"
+      *ngIf="validationErrorState?.notUniqueDescription"
     >
-      {{ 'assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique' | transloco }}
+      {{ t('assemblyDescriptionNotUnique') }}
     </div>
   </div>
   <div class="theme-form-group">

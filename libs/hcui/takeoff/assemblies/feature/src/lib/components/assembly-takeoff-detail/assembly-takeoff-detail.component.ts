@@ -1,11 +1,12 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, AsyncValidatorFn, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { AssemblyTakeoffService } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/services/assembly-takeoff.service';
 import { Observable, Subject, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
+import { TakeoffOrchestratorDataAccessStateServiceInterface } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
@@ -15,6 +16,10 @@ import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   isDestroyed$ = new Subject<void>();
+
+  private unsubscribe$ = new Subject<void>();
+  private estimationId: string = null;
+  private validationErrorState;
 
   isCountDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
@@ -27,12 +32,16 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   constructor(
     private assemblyTakeoffFacade: AssemblyTakeoffFacade, 
     private sharedTakeoffFacade: SharedTakeoffFacade,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private assemblyTakeoffService: AssemblyTakeoffService,
+    private stateService: TakeoffOrchestratorDataAccessStateServiceInterface,
   ) {}
 
   ngOnInit(): void {
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimationId) => {
+      this.estimationId = estimationId;
+    });
+
     this.setupTakeoffForm();
-    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
 
     this.sharedTakeoffFacade.activeTakeoff$
       .pipe(
@@ -42,13 +51,25 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       .subscribe((takeoff) => {
         this.takeoffForm.controls.description.setValue(takeoff.description, { emitEvent: false });
       });
+
+    this.updateTakeoffOnFormEdit();
   }
 
   private setupTakeoffForm() {
-    this.takeoffForm.addControl('description', new FormControl('', {
-        validators: Validators.required,
-        asyncValidators: this.isLineItemDescriptionUnique
-    }));
+    this.takeoffForm.addControl('description', new FormControl('', [Validators.required]));
+    this.setUniqueDescriptionValidator(this.takeoffForm.controls.description);
+  }
+
+  private setUniqueDescriptionValidator(control: AbstractControl) {
+    control.addAsyncValidators(
+      this.isLineItemDescriptionUnique(this.takeoffForm, this.assemblyTakeoffService, this.estimationId)
+    );
+  }
+
+  private updateTakeoffOnFormEdit() {
+    this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
+      this.sharedTakeoffFacade.updateTakeoffDescription(description);
+    });
   }
 
   countChanged(count) {
@@ -59,23 +80,31 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.assemblyTakeoffFacade.lengthChanged(length);
   }
 
-  descriptionChanged() {
-    const trimmedDescription = this.takeoffForm.controls.description.value.trim();
-    this.sharedTakeoffFacade.updateTakeoffDescription(trimmedDescription);
-    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
+  private isLineItemDescriptionUnique(
+    form: FormGroup,
+    validationService: AssemblyTakeoffService,
+    estimateId: string
+  ): AsyncValidatorFn {
+    return (): Observable<ValidationErrors | null> => {
+      form.controls.description.setErrors(null);
+
+      const description = form.controls.description.value;
+
+      if (description === '') {
+        return of(null);
+      }
+
+      return validationService.assemblyItemExists(estimateId, description).pipe(
+        map((result: boolean) => {
+          this.validationErrorState = result ? { notUniqueDescription: true } : null;
+          return this.validationErrorState;
+        }),
+        catchError(() => of(null))
+      );
+    };
   }
 
   ngOnDestroy() {
     this.isDestroyed$.next();
-  }
-
-  isLineItemDescriptionUnique = (control: AbstractControl): Observable<Boolean | ValidationErrors | null> => {
-    return this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$.pipe(
-      take(1),
-      map((description) => {
-        return description ? { duplicate: true } : null;
-      }),
-      catchError(() => of(null))
-    );
   }
 }
