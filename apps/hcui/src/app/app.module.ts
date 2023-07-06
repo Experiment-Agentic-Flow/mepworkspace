@@ -236,6 +236,8 @@ import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
+import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -542,6 +544,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
+    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,

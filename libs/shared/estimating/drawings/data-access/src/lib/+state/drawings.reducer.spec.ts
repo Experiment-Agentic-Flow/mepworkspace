@@ -1,5 +1,11 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConnectFileOrFolderItem,
+  Drawing,
+  DrawingOverlay,
+  Legend,
+  Page,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import {
   BeginConversionError,
   CalibratedScaleSaved,
@@ -9,8 +15,8 @@ import {
   ConvertDrawingError,
   ConvertDrawingSuccess,
   DeleteDrawingOverlaySuccess,
-  DeleteDrawingSuccess,
   DeleteDrawingsSuccess,
+  DeleteDrawingSuccess,
   DrawingScalesLoaded,
   DrawingsLoaded,
   EditDrawingName,
@@ -37,7 +43,6 @@ import {
   QueryUploadedDrawingsSuccess,
   RefreshDrawingsSuccess,
   ReplaceDrawingOverlaySuccess,
-  UpdateDrawingOverlaySuccess,
   RequestUploadDrawingBatch,
   SaveAndSwapDrawingOverlaySuccess,
   SaveDocumentToConvert,
@@ -50,6 +55,8 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
+  SetConnectFolderDropdownSelectedValue,
+  SetConnectSelectedDrawingFiles,
   SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
@@ -58,10 +65,11 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   UnitsOfMeasurementLoaded,
+  UpdateDrawingOverlaySuccess,
   UploadDrawing,
   UploadDrawingSuccess,
 } from './drawings.actions';
-import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
+import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
 describe('Drawings Reducer', () => {
   function createDrawings(id: string, name = '', scale = undefined) {
@@ -96,7 +104,10 @@ describe('Drawings Reducer', () => {
 
     it('SaveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
       const state = { convertingList: [] };
-      const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id'));
+      const result = drawingsReducer(
+        <any>state,
+        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id')
+      );
 
       expect(result.convertingList).toEqual(
         jasmine.arrayContaining(<Drawing[]>[
@@ -1442,17 +1453,22 @@ describe('Drawings Reducer', () => {
 
   describe('UpdateDrawingOverlaySuccess', () => {
     it('should update the overlay that has the same id overlay from state', () => {
-      const action = new UpdateDrawingOverlaySuccess( { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay);
+      const action = new UpdateDrawingOverlaySuccess({
+        id: '789',
+        name: 'fake_new',
+        initialDrawingId: 'DRAW_1',
+        revisedDrawingId: 'DRAW_2',
+      } as DrawingOverlay);
       const state: DrawingsState = <DrawingsState>{
         drawingOverlayList: [
-          { id: '789', name: 'fake', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+          { id: '789', name: 'fake', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
           { id: '456', name: 'fake-2' } as DrawingOverlay,
         ],
       };
       const result: DrawingsState = drawingsReducer(state, action);
 
-      expect(result.drawingOverlayList).toEqual( [
-        { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+      expect(result.drawingOverlayList).toEqual([
+        { id: '789', name: 'fake_new', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
         { id: '456', name: 'fake-2' } as DrawingOverlay,
       ]);
     });
@@ -1471,5 +1487,23 @@ describe('Drawings Reducer', () => {
 
       expect(result.drawingOverlayList).toEqual([<any>{ id: '123', name: 'fake' }]);
     });
+  });
+
+  it('SetConnectFolderDropdownSelectedValue - should set the connect folder dropdown selected value', () => {
+    const state = { connectFolderDropdownSelectedValue: { id: 'abc' } };
+    const action = new SetConnectFolderDropdownSelectedValue(<ConnectFileOrFolderItem>{
+      id: 'connect-file-folder-item',
+    });
+    const result: DrawingsState = drawingsReducer(<any>state, action);
+
+    expect(result.connectFolderDropdownSelectedValue.id).toEqual('connect-file-folder-item');
+  });
+
+  it('SetConnectSelectedDrawingFiles - should set the connect selected drawing files', () => {
+    const state = { connectSelectedDrawingFiles: { id: 'abc' } };
+    const action = new SetConnectSelectedDrawingFiles(<ConnectFileOrFolderItem[]>[{ id: 'connect-file-folder-item' }]);
+    const result: DrawingsState = drawingsReducer(<any>state, action);
+
+    expect(result.connectSelectedDrawingFiles[0].id).toEqual('connect-file-folder-item');
   });
 });

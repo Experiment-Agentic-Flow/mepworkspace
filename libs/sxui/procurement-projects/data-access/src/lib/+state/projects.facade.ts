@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomMetaData, BomModel, CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
 import * as SxuiProjectsActions from './projects.actions';
@@ -59,5 +59,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   loadErpProjects(pageNumber = 1, pageSize = 100) {
     this.store.dispatch(SxuiProjectsActions.loadErpProjects({ pageNumber, pageSize }));
+  }
+
+  createBomDefinition(createBomDefinitionRequest: CreateBomDefinitionRequest, fileName: File){
+    this.store.dispatch(SxuiProjectsActions.createBomDefinition(createBomDefinitionRequest, fileName));
   }
 }
