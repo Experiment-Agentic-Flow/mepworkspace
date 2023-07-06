@@ -9,6 +9,7 @@ import { SxuiProjectsFacade } from './+state/projects.facade';
 import * as fromProjects from './+state/projects.reducer';
 import { initialState, reducer } from './+state/projects.reducer';
 import { BomConfig } from './config/bomConfig';
+import { JobContentsConfig } from './config/job-contents.config';
 
 @NgModule({
   imports: [
@@ -22,10 +23,10 @@ import { BomConfig } from './config/bomConfig';
   exports: [SharedPlatformProjectsModelModule, SharedPlatformProjectsDataAccessModule],
 })
 export class SxuiProcurementProjectsDataAccessModule {
-  static forRoot(config: BomConfig): ModuleWithProviders<SxuiProcurementProjectsDataAccessModule> {
+  static forRoot(config: BomConfig, jobContentsConfig: JobContentsConfig): ModuleWithProviders<SxuiProcurementProjectsDataAccessModule> {
     return {
       ngModule: SxuiProcurementProjectsDataAccessModule,
-      providers: [{ provide: BomConfig, useValue: config }],
+      providers: [{ provide: BomConfig, useValue: config }, {provide: JobContentsConfig, useValue: jobContentsConfig}],
     };
   }
 }

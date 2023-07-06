@@ -17,6 +17,7 @@ import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.comp
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
 import { ActivatedRoute, UrlSegment } from "@angular/router";
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('EstimateGridComponent', () => {
   let estimates: HcuiEstimate[];
@@ -109,6 +110,7 @@ describe('EstimateGridComponent', () => {
       resetUsedWorkBreakdowns: () => {},
       featureFlagData$: of({
         LC_DebugTools: true,
+        TruEst_OpenFromProjectSight: true,
       }),
       hasProjectsFeatureOnLC$: of(false),
     };
@@ -343,13 +345,12 @@ describe('EstimateGridComponent', () => {
       expect(createSpy).toHaveBeenCalled();
     });
 
-    it('should process query params', () => {
+    it('should call createEstimate when create-estimate path invoked', () => {
       const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;  
       let params = {};
-      params['id'] = 'ABCD1234';
+      params['id'] = 'ABCDEF123456';
       params['name'] = 'test-name';
       params['number'] = 'POC-345';
-      params['type'] = 'changeOrder';
    
       activatedRouteSub.queryParams = of(params);
       activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
@@ -357,7 +358,7 @@ describe('EstimateGridComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
       stateService.applicationId$ = of(ApplicationType.LiveCount);
-      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: true } as FeatureToggleData);
             
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
@@ -366,11 +367,54 @@ describe('EstimateGridComponent', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
 
+      const createSpy = spyOn(component, 'createEstimate').and.callThrough();
+
       fixture.detectChanges();
 
-      expect(component.autoCreateEstimateQueryParams.estimateId).toBe('ABCD1234');
+      expect(createSpy).toHaveBeenCalled();
+      expect(component.autoCreateEstimateQueryParams.estimateId).toBe('ABCDEF123456');
       expect(component.autoCreateEstimateQueryParams.estimateName).toBe('test-name');
       expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
+    });    
+
+    it('should not call createEstimate when create-estimate path invoked but feature flag is false', () => {
+      const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;  
+      let params = {};
+      params['id'] = 'ABCDEF123456';
+      params['name'] = 'test-name';
+      params['number'] = 'POC-345';
+   
+      activatedRouteSub.queryParams = of(params);
+      activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of('test1');
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: false } as FeatureToggleData);
+            
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+
+      const createSpy = spyOn(component, 'createEstimate').and.callThrough();
+
+      fixture.detectChanges();
+
+      expect(createSpy).not.toHaveBeenCalled();
+      expect(component.autoCreateEstimateQueryParams.estimateId).toBe('ABCDEF123456');
+      expect(component.autoCreateEstimateQueryParams.estimateName).toBe('test-name');
+      expect(component.autoCreateEstimateQueryParams.estimateNumber).toBe('POC-345');
+    });    
+
+    it('should check isValidGuid', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.isValidGuid("1")).toBe(false);
+      expect(component.isValidGuid("ABCD12345678901234")).toBe(true);
+      expect(component.isValidGuid("ABCD12345678901234*")).toBe(false);
+      expect(component.isValidGuid("df137761-46f7-491a-bff5-ee762b129a95")).toBe(true);
+      expect(component.isValidGuid("zf137761-46f7-491a-bff5-ee762b129a95")).toBe(false);
     });    
   });
 
@@ -656,6 +700,48 @@ describe('EstimateGridComponent', () => {
     });
   });
 
+  describe('createEstimate', () => {
+    it('Should set the estimateViewmodel name number and id if the url contains valid estimate parameters', () => {
+      const activatedRouteSub = TestBed.inject(ActivatedRoute) as ActivatedRoute;  
+      let params = {};
+      params['id'] = 'ABCDEF123456';
+      params['name'] = 'test-name';
+      params['number'] = 'POC-345';
+   
+      activatedRouteSub.queryParams = of(params);
+      activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of('test1');
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: false } as FeatureToggleData);
+      
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      
+      fixture.detectChanges();
+
+      component.createEstimate();
+
+      expect(component.estimateViewModel.id).toBe('ABCDEF123456');
+      expect(component.estimateViewModel.name).toBe('test-name');
+      expect(component.estimateViewModel.estimateid).toBe('POC-345');
+    });
+
+    it('Should not set the estimateViewmodel name number and id if the url does not contains valid estimate parameters', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      
+      fixture.detectChanges();
+
+      component.createEstimate();
+
+      expect(component.estimateViewModel.id).toBeFalsy();
+      expect(component.estimateViewModel.name).toBeFalsy();
+      expect(component.estimateViewModel.estimateid).toBeFalsy();
+    });
+  });
+
   describe('OnContentReady', () => {
     it('createEstimate should set isCreateEstimatePopUpVisible to true and initialize estimateViewModel', () => {
       const testFixture = TestBed.createComponent(EstimateGridComponent);
@@ -677,6 +763,16 @@ describe('EstimateGridComponent', () => {
 
       expect(component.isCreateEstimatePopUpVisible).toBeFalsy();
     });
+
+    it('onClosePopup should clear autoCreateEstimateMode', () => {
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
+      component.autoCreateEstimateMode = true;
+      component.onClosePopup();
+
+      expect(component.autoCreateEstimateMode).toBeFalsy();
+    });    
+
   });
 
   describe('onActionItemClicked()', () => {

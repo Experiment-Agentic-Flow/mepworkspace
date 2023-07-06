@@ -24,4 +24,9 @@
       <mep-auto-rename-drawings-selection> </mep-auto-rename-drawings-selection>
     </dx-popup>
   </div>
+  <mep-snackbar
+    *ngIf="!!(snapshotSelectionSnackbarConfig$ | async)"
+    (snackbarCancel)="onSnapshotSelectionSnackbarCancelClicked()"
+    [config]="snapshotSelectionSnackbarConfig$ | async"
+  ></mep-snackbar>
 </ng-container>
