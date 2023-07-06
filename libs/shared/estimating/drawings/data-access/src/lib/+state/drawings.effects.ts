@@ -101,7 +101,6 @@ import {
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
-  SetCurrentDrawingsSelection,
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,

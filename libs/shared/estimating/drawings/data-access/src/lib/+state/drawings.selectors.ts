@@ -2,13 +2,12 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import {
   ConnectFileOrFolderItem,
   Drawing,
-  FILE_TYPE,
-  FOLDER_TYPE,
+  FOLDER_TYPE
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 import { projectsQuery } from '@hcworkspace/shared/platform/projects/data-access';
-import { filterFoldersWithoutDrawings, mapToConnectFileOrFolderItems } from '../services/drawings.utils';
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { filterAndSortFoldersWithoutDrawings, mapToConnectFileOrFolderItems } from '../services/drawing-folder.utils';
+import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
@@ -177,7 +176,7 @@ const getDrawingsFilesAndFolders = createSelector(
       (item) => item.type == FOLDER_TYPE || drawingsConnectFileIds?.includes(item.id)
     );
 
-    return filterFoldersWithoutDrawings(filteredItems);
+    return filterAndSortFoldersWithoutDrawings(filteredItems);
   }
 );
 
