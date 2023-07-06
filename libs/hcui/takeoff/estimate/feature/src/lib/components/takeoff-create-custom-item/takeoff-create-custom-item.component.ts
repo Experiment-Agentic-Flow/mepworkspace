@@ -88,7 +88,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   measureTypeValue$ = this.measureTypeSubject.asObservable();
   isAutoFittingsToggleVisible$: Observable<boolean>;
   generateAutomaticFittings = false;
-  isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
   userId: string;
   userName: string;
@@ -158,10 +157,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
-
-    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
-      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
-    });
 
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
@@ -236,7 +231,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       this.currentAnnotation.description = customLineItem.itemDescription;
     }
 
-    if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+    if (this.annotationGroupId != null) {
       if (!this.currentAnnotation.user) {
         const newUserData = { ...this.currentAnnotation };
         newUserData.user = {
@@ -410,18 +405,15 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   private startTakeoffCommitFailureStream() {
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
-        withLatestFrom(this.stateService.isDevAddTakeoffSagaEnabled$),
-        filter(([error, _]) => this.isOpen && !!error),
+        filter((error) => this.isOpen && !!error),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
         this.showBusy = false;
         this.isSubmitted = false;
 
-        if (this.isDevAddTakeoffSagaEnabled) {
-          //retry the current takeoff in case of an error
-          this.estimateTakeoffFacade.retryStateForSagaTakeoff();
-        }
+        //retry the current takeoff in case of an error
+        this.estimateTakeoffFacade.retryStateForSagaTakeoff();
       });
   }
 }

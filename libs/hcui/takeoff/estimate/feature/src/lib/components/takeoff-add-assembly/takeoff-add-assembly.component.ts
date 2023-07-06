@@ -60,7 +60,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   private formReady$ = new BehaviorSubject(false);
   assemblyTypeChanges = new BehaviorSubject<AssemblyType>(AssemblyType.Count);
   assemblyType$ = this.assemblyTypeChanges.asObservable();
-  isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
   userName: string;
   shouldSaveAnnotation: boolean = false;
@@ -176,9 +175,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       });
 
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
-    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
-      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
-    });
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
@@ -273,7 +269,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         this.currentAnnotation.description = this.estimateLineItem.itemDescription;
       }
 
-      if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+      if (this.annotationGroupId != null) {
         if (!this.currentAnnotation.user) {
           this.currentAnnotation.user = {
             id: this.userId,

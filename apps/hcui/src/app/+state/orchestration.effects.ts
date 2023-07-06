@@ -318,23 +318,19 @@ export class OrchestrationEffects {
       ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
-        this.licenseFacade.featureDevAddTakeoffSaga$,
         this.annotationsFacade.currentAnnotation$,
         this.licenseFacade.featureDevRefactorTakeoff$
       ),
       filter(
-        ([_, featureAutomaticFittings, , , isDevTakeoffRefactor]) =>
+        ([_, featureAutomaticFittings, , isDevTakeoffRefactor]) =>
           featureAutomaticFittings === true && !isDevTakeoffRefactor
       ),
-      map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
+      map(([action, _, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
-        if (isAddTakeoffSagaEnabled) {
-          return TakeoffOrchestratorActions.saveTakeoff({
-            lineItems: lineItemsToCreate,
-            annotationGroup: annotationGroup,
-          });
-        }
-        return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
+        return TakeoffOrchestratorActions.saveTakeoff({
+          lineItems: lineItemsToCreate,
+          annotationGroup: annotationGroup,
+        });
       })
     )
   );
@@ -511,7 +507,10 @@ export class OrchestrationEffects {
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(([action, _]) => {
-        return AnnotationsActions.linkAnnotationSuccess(action.linkInformation.estimateLineItemId, action.linkInformation.annotationGroupId);
+        return AnnotationsActions.linkAnnotationSuccess(
+          action.linkInformation.estimateLineItemId,
+          action.linkInformation.annotationGroupId
+        );
       })
     )
   );
@@ -552,16 +551,15 @@ export class OrchestrationEffects {
     )
   );
 
-  getRootFoldersFailure$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.getRootFoldersFailure),
-      map((_) => {
-        const error = this.translocoService.translate(
-          'takeoff.assemblyLibraryUnavailable'
-        );       
-         this.toastService.error('', 'toastError', 5000, [error]);
-      })     
-    ),
+  getRootFoldersFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.getRootFoldersFailure),
+        map((_) => {
+          const error = this.translocoService.translate('takeoff.assemblyLibraryUnavailable');
+          this.toastService.error('', 'toastError', 5000, [error]);
+        })
+      ),
     { dispatch: false }
   );
 

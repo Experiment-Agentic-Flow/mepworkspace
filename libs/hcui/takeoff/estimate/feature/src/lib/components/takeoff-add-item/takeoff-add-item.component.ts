@@ -57,7 +57,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
   isAutoFittingsToggleVisible$: Observable<boolean>;
   isLengthMeasureType$: Observable<boolean>;
   generateAutomaticFittings = false;
-  isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
   userName: string;
   shouldSaveAnnotation: boolean = false;
@@ -121,8 +120,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
-        withLatestFrom(this.stateService.isDevAddTakeoffSagaEnabled$),
-        filter(([error, isDevAddTakeoffSagaEnabled]) => isDevAddTakeoffSagaEnabled && this.isOpen && !!error),
+        filter((error) => this.isOpen && !!error),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
@@ -231,10 +229,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
 
-    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
-      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
-    });
-
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
@@ -276,7 +270,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
-    if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+    if (this.annotationGroupId != null) {
       if (!this.currentAnnotation.user) {
         this.currentAnnotation.user = {
           id: this.userId,

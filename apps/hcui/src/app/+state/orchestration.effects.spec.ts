@@ -82,9 +82,6 @@ describe('Orchestration effects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
-      get featureDevAddTakeoffSaga$() {
-        return EMPTY;
-      },
       get featureDevRefactorTakeoff$() {
         return EMPTY;
       },
@@ -893,44 +890,9 @@ describe('Orchestration effects', () => {
   });
 
   describe('createLineItemsWithAutomaticFittings$', () => {
-    it('should dispatch createLineItems action with the estimate line item and the auto fittings items', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(false));
-      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
-
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const currentAnnotationGroup = {
-        id: '1',
-        annotations: [{ id: '244', type: 'circle' }],
-      } as AnnotationsState['currentAnnotation'];
-      annotationsFacade.currentAnnotation$ = of(currentAnnotationGroup);
-
-      const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
-      const automaticFittings: EstimateLineItem[] = [
-        <any>{ itemDescription: 'Bend 1' },
-        <any>{ itemDescription: 'Bend 2' },
-      ];
-      actions$ = hot('a', {
-        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
-          estimateLineItem: estimateLineItem,
-          automaticFittings: automaticFittings,
-        }),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-
-      expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
-        cold('b', {
-          b: EstimateTakeoffActions.createLineItems({ lineItems: [estimateLineItem, ...automaticFittings] }),
-        })
-      );
-    });
-
     it('should dispatch saveTakeoff action with the automatic fittings lineItems and the annotationGroup', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
