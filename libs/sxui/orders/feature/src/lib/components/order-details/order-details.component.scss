@@ -16,11 +16,14 @@
     justify-content: center;
   }
 
-  .height{
+  .height {
     max-height: 32px;
 
-    .dx-dropdowneditor-icon{
+    .dx-dropdowneditor-icon {
       max-height: 28px;
+    }
+    .dx-texteditor-input {
+      padding: 2px 9px 8px;
     }
   }
 
