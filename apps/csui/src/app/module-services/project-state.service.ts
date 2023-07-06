@@ -7,7 +7,7 @@ import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsStateService extends StateService {
-isPojectAddressVisible$: Observable<boolean>;
+isProjectAddressVisible$: Observable<boolean>;
 
 license$: Observable<any>;
 userId$: Observable<string>;
@@ -19,6 +19,6 @@ constructor(
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.license$ = this.licenseFacade.license$;
-    this.isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
+    this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
   }
 }
