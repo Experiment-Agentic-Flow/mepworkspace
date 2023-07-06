@@ -2,7 +2,7 @@ import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import {
   DrawingsFacade,
   DrawingsService,
-  filterFoldersWithoutDrawings,
+  filterAndSortFoldersWithoutDrawings,
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
@@ -56,7 +56,7 @@ export class AddDrawingsComponent implements OnDestroy {
         }
       });
 
-      return filterFoldersWithoutDrawings(itemsFilteredByExtension);
+      return filterAndSortFoldersWithoutDrawings(itemsFilteredByExtension);
     })
   );
 

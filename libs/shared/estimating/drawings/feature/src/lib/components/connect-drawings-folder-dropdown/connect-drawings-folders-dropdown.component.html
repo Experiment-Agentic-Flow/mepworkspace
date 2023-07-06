@@ -36,7 +36,7 @@
       ></mep-tree-view-folders>
     </div>
     <div class="unmanaged-drawings-button" (click)="onUnmanagedDrawingSelection()">
-      <span>Unmanaged drawings</span>
+      <span>{{ t('newDrawingList.unmanagedDrawings') }}</span>
       <i
         *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'unmanaged'"
         class="ticons ticons-check check-icon"

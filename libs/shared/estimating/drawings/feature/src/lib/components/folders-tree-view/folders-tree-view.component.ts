@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxTreeViewComponent } from 'devextreme-angular';
 
@@ -7,7 +16,7 @@ import { DxTreeViewComponent } from 'devextreme-angular';
   templateUrl: './folders-tree-view.component.html',
   styleUrls: ['./folders-tree-view.component.scss'],
 })
-export class FoldersTreeViewComponent implements OnChanges {
+export class FoldersTreeViewComponent implements OnChanges, AfterViewInit {
   @Input() drawingsFilesOrFolders: ConnectFileOrFolderItem[];
   @Input() selectedFileIds: string[];
   @Input() selectedFolderId: string;
@@ -29,27 +38,6 @@ export class FoldersTreeViewComponent implements OnChanges {
         this.unselectAll();
       }
     }
-  }
-
-  ngAfterViewInit() {
-    if (!this.selectedFolderId) {
-      return;
-    }
-    this.selectFolder(this.selectedFolderId);
-  }
-
-  private unselectAll() {
-    if (!this.treeView) {
-      return;
-    }
-    this.treeView.instance.unselectAll();
-  }
-
-  private selectFolder(selectedFolderId: string) {
-    if (!this.treeView) {
-      return;
-    }
-    this.treeView.instance.selectItem(selectedFolderId);
   }
 
   private refreshTreeSelectionFromSelectedFileIds() {
@@ -74,6 +62,27 @@ export class FoldersTreeViewComponent implements OnChanges {
         }
       }
     });
+  }
+
+  private unselectAll() {
+    if (!this.treeView) {
+      return;
+    }
+    this.treeView.instance.unselectAll();
+  }
+
+  ngAfterViewInit() {
+    if (!this.selectedFolderId) {
+      return;
+    }
+    this.selectFolder(this.selectedFolderId);
+  }
+
+  private selectFolder(selectedFolderId: string) {
+    if (!this.treeView) {
+      return;
+    }
+    this.treeView.instance.selectItem(selectedFolderId);
   }
 
   onItemClick(e: { itemData: ConnectFileOrFolderItem }) {

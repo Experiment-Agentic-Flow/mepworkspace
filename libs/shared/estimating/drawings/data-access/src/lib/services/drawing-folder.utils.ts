@@ -18,10 +18,7 @@ export function mapToConnectFileOrFolderItems(
   });
 }
 
-export function filterFoldersWithoutDrawings(
-  allFoldersAndFiles: ConnectFileOrFolderItem[],
-  sortFolderAndFilesItems = true
-) {
+export function filterAndSortFoldersWithoutDrawings(allFoldersAndFiles: ConnectFileOrFolderItem[]) {
   const filteredFolderItems: ConnectFileOrFolderItem[] = [];
 
   for (let fileFolderItem of allFoldersAndFiles) {
@@ -33,14 +30,12 @@ export function filterFoldersWithoutDrawings(
     filteredFolderItems.push(fileFolderItem);
   }
 
-  return sortFolderAndFilesItems
-    ? filteredFolderItems.sort((a, b) => {
-        return a.name.localeCompare(b.name, undefined, {
-          numeric: true,
-          sensitivity: 'base',
-        });
-      })
-    : filteredFolderItems;
+  return filteredFolderItems.sort((a, b) => {
+    return a.name.localeCompare(b.name, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
+  });
 }
 
 function addParentFolderRecursive(
