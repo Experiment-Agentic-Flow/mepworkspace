@@ -232,7 +232,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     //initial population of existing trigger selection and date range
     if (this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
       this.alertForm.controls['start'].disable();
-      this.alertForm.get('start').patchValue([null, null]);
+      //this.alertForm.get('start').patchValue(['', '']);
       this.dateRangeRequired = false;
       this.alertForm.controls['start'].disable();
     }
@@ -561,7 +561,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
     else{
       this.alertForm.controls['start'].disable();
-      this.alertForm.get('start').patchValue([null, null]);
+      //this.alertForm.get('start').patchValue(['', '']);
       this.dateRangeRequired = false;
     }
 
