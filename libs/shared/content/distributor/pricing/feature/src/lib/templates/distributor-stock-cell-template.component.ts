@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-distributor-stock-cell-template',
@@ -33,6 +34,10 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
+  constructor(private translocoService: TranslocoService) {
+    super();
+  }
+
   getDistributorStockImage(
     distributorId: string,
     distributors: {
@@ -41,10 +46,8 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
 
     }[]
   ): string {
-    const id = distributorId.split(' ')[0]
-    const distributor = distributors.find((distributor) => distributor.distributorId === id);
 
-    let supplierQuantity = distributor?.supplierQuantity;
+    let supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
 
     switch (true) {
       case supplierQuantity === null:
@@ -64,18 +67,15 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
 
     }[]
   ): string {
-    const id = distributorId.split(' ')[0]
-    const distributor = distributors.find((distributor) => distributor.distributorId === id);
-
-    let supplierQuantity = distributor?.supplierQuantity;
+    let supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
 
     switch (true) {
       case supplierQuantity === null:
-        return 'Distributor not participating in stock quantity'
+        return this.translocoService.translate('priceResultsGrid.distributorNotParticipatingInStockQuantity')
       case supplierQuantity === 0:
-        return 'Item not in stock'
+        return this.translocoService.translate('priceResultsGrid.itemNotInStock')
       case supplierQuantity > 0:
-        return 'Item stock > 0'
+        return this.translocoService.translate('priceResultsGrid.itemStock')
     }
   }
 
@@ -87,10 +87,8 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
 
     }[]
   ): string {
-    const id = distributorId.split(' ')[0]
-    const distributor = distributors.find((distributor) => distributor.distributorId === id);
 
-    let supplierQuantity = distributor?.supplierQuantity;
+    let supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
 
     switch (true) {
       case supplierQuantity === null:
@@ -100,5 +98,19 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
       case supplierQuantity > 0:
         return 'itemStock'
     }
+  }
+
+  private getSupplierQuantity(
+    distributorId: string,
+    distributors: {
+      distributorId: string;
+      supplierQuantity: number;
+
+    }[]
+  ): number {
+    const id = distributorId.split(' ')[0]
+    const distributor = distributors.find((distributor) => distributor.distributorId === id);
+
+    return distributor?.supplierQuantity;
   }
 }
