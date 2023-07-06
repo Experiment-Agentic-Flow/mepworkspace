@@ -72,7 +72,7 @@ this.actions$.pipe(
 
 callCableActionsGetCableOptions$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setCableType),
+  ofType(CableActions.setCableType, CableActions.setInstallationMethod),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),

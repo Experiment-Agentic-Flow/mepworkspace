@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateGuard, SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -86,6 +86,7 @@ export const projectRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SharedMepAuthenticateDataAccessModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
     DxTooltipModule,
