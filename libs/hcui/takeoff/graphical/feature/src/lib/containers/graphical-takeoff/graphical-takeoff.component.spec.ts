@@ -2249,8 +2249,7 @@ describe('GraphicalTakeoffComponent', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     fixture.detectChanges();
 
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledTimes(1);
+    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
   });
 
   describe('onDestroy', () => {
@@ -2268,8 +2267,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.ngOnDestroy();
 
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
+      expect(disconnectTakeoffHubSpy).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
     });
   });
 

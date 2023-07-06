@@ -9,7 +9,7 @@ import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import { filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -296,7 +296,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   commitWithDistinctRequests() {
-    if (this.generateAutomaticFittings && this.annotationGroupId != null) {
+    if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
     } else {
       this.shouldSaveAnnotation = true;
