@@ -6,4 +6,4 @@ export * from './lib/services/hvac-shop-data.service';
 export * from './lib/config/hvac-standards.config';
 export * from './lib/services/hvac-projects.service';
 export * from './lib/guards/shop.guard';
-export * from './lib/guards/correct-project-id.guard';
+export * from './lib/guards/project-id.guard';
