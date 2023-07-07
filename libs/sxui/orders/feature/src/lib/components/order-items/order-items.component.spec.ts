@@ -2148,4 +2148,53 @@ describe('OrderItemsComponent', () => {
       });
     });
   });
+
+  describe('SetupGridHeight', () => {
+    let orderSubject: Subject<OrderResponse>;
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      orderSubject = new Subject<OrderResponse>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+
+      mepGrid = {
+        dxGrid: {
+          height: undefined
+        },
+      } as MEPGridComponent;
+    });
+
+    it('should set the height of grid to 500px when order is not digital', () => {
+      component.setGridInitialization = mepGrid;
+      mockOrder.isDigital = false;
+      orderSubject.next(mockOrder);
+
+      component['setGridHeight'](mockOrder);
+
+      expect(mepGrid.dxGrid.height).toEqual('500px');
+    });
+
+    it('should set the height of grid to 450px when order is digital and status Draft', () => {
+      component.setGridInitialization = mepGrid;
+      mockOrder.isDigital = true;
+      mockOrder.status.value = OrderStatusEnum.Draft;
+      orderSubject.next(mockOrder);
+
+      component['setGridHeight'](mockOrder);
+
+      expect(mepGrid.dxGrid.height).toEqual('450px');
+    });
+
+    it('should set the height of grid to 385px when order is digital and status ChangesPending', () => {
+      component.setGridInitialization = mepGrid;
+      mockOrder.isDigital = true;
+      mockOrder.status.value = OrderStatusEnum.ChangesPending;
+      orderSubject.next(mockOrder);
+
+      component['setGridHeight'](mockOrder);
+
+      expect(mepGrid.dxGrid.height).toEqual('385px');
+    });
+  })
 });
