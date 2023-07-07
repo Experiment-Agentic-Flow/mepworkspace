@@ -101,6 +101,13 @@ namespace sxui_e2e.Steps.ProjectSteps
       Assert.Equal(projectFields.AccountId, _projectsPage.ReturnAccountId(attributeValue));
       Assert.Equal(projectFields.InviteEmail, _projectsPage.ReturnInviteEmail());
       Assert.Equal(projectFields.ERPJobCode, _projectsPage.ReturnERPJobCode(attributeValue));
+      _projectsPage.ClickProjectAddressTabForEdit();
+      Assert.Equal(projectFields.Address1, _projectsPage.ReturnAddress1(attributeValue));
+      Assert.Equal(projectFields.Address2, _projectsPage.ReturnAddress2(attributeValue));
+      Assert.Equal(projectFields.Country, _projectsPage.ReturnCountry(attributeValue));
+      Assert.Equal(projectFields.City, _projectsPage.ReturnCity(attributeValue));
+      Assert.Equal(projectFields.State, _projectsPage.ReturnStateProvince(attributeValue));
+      Assert.Equal(projectFields.PostalCode, _projectsPage.ReturnPostalCode(attributeValue));
     }
 
     private void SetUpProject(string projectName, ProjectFields projectFields)
