@@ -1,8 +1,8 @@
-import { AfterContentInit, AfterViewInit, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -230,11 +230,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultCustomHtmlToolbarItem,
-        location: 'before',
-        id: this.connectDropdownToolbarItemId,
-      },
-      {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
         disableItem$: this.noDigitalDrawingsSelected$,
@@ -259,6 +254,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       },
       this.getDrawingUploadToolbarItem(),
     ];
+    if (this.enableOrganizeDrawings) {
+      this.gridOptions.toolbarOptions.items.push({
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.connectDropdownToolbarItemId,
+      });
+    }
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
