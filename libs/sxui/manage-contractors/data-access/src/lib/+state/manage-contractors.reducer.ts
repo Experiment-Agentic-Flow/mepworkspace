@@ -2,6 +2,7 @@ import { Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const MANAGE_CONTRACTORS_FEATURE_KEY = 'manageContractors';
 
@@ -10,6 +11,7 @@ export interface ManageContractorsState {
   loaded: boolean; // has the ManageContractors list been loaded
   error?: string | null; // last known error (if any)
   assignPopupVisible: boolean;
+  relationships: Paginated<any>;
   assignPopupData: Contractor;
   editRelationShipData: Contractor;
   uploadPopupVisible: boolean;
@@ -26,6 +28,7 @@ export const initialManageContractorsState: ManageContractorsState = {
   loaded: false,
   assignPopupVisible: false,
   assignPopupData: null,
+  relationships: null,
   uploadPopupVisible: false,
   editPopupVisible: false,
   editRelationShipData: null,
@@ -78,7 +81,15 @@ const reducer = createReducer(
       editPopupVisible: action.editPopupRequest.flag
     };
   }),
+
+  on(ManageContractorsActions.loadAllRelationships, (state) => ({ ...state, relationships: undefined})),
+  on(ManageContractorsActions.loadAllRelationshipsSuccess, (state, action) => ({
+    ...state,
+    relationships: action.relationships,
+  }))
 );
+
+
 
 export function manageContractorsReducer(state: ManageContractorsState | undefined, action: Action) {
   return reducer(state, action);
