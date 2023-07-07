@@ -1,11 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import {
-  ConnectFileOrFolderItem,
-  Drawing,
-  DrawingOverlay,
-  Legend,
-  Page,
-} from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   BeginConversionError,
   CalibratedScaleSaved,
@@ -15,8 +9,8 @@ import {
   ConvertDrawingError,
   ConvertDrawingSuccess,
   DeleteDrawingOverlaySuccess,
-  DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
+  DeleteDrawingsSuccess,
   DrawingScalesLoaded,
   DrawingsLoaded,
   EditDrawingName,
@@ -55,8 +49,7 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
-  SetConnectFolderDropdownSelectedValue,
-  SetConnectSelectedDrawingFiles,
+  SetCurrentDrawingsSelection,
   SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
@@ -69,7 +62,7 @@ import {
   UploadDrawing,
   UploadDrawingSuccess,
 } from './drawings.actions';
-import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
+import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
 describe('Drawings Reducer', () => {
   function createDrawings(id: string, name = '', scale = undefined) {
@@ -1490,20 +1483,10 @@ describe('Drawings Reducer', () => {
   });
 
   it('SetConnectFolderDropdownSelectedValue - should set the connect folder dropdown selected value', () => {
-    const state = { connectFolderDropdownSelectedValue: { id: 'abc' } };
-    const action = new SetConnectFolderDropdownSelectedValue(<ConnectFileOrFolderItem>{
-      id: 'connect-file-folder-item',
-    });
+    const state = { currentDrawingsSelection: { type: 'folder', id: 'abc', name: 'abc' } };
+    const action = new SetCurrentDrawingsSelection({ type: 'all' });
     const result: DrawingsState = drawingsReducer(<any>state, action);
 
-    expect(result.connectFolderDropdownSelectedValue.id).toEqual('connect-file-folder-item');
-  });
-
-  it('SetConnectSelectedDrawingFiles - should set the connect selected drawing files', () => {
-    const state = { connectSelectedDrawingFiles: { id: 'abc' } };
-    const action = new SetConnectSelectedDrawingFiles(<ConnectFileOrFolderItem[]>[{ id: 'connect-file-folder-item' }]);
-    const result: DrawingsState = drawingsReducer(<any>state, action);
-
-    expect(result.connectSelectedDrawingFiles[0].id).toEqual('connect-file-folder-item');
+    expect(result.currentDrawingsSelection).toEqual({ type: 'all' });
   });
 });

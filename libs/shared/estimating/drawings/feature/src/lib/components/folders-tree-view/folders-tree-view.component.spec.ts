@@ -36,6 +36,7 @@ describe('TreeViewFoldersComponent', () => {
         instance: {
           selectItem: jasmine.createSpy('selectItem'),
           unselectItem: jasmine.createSpy('unselectItem'),
+          unselectAll: jasmine.createSpy('unselectAll'),
         },
       } as any;
       component.selectedFileIds = ['File_1_Id', 'File_2_Id'];
@@ -62,6 +63,7 @@ describe('TreeViewFoldersComponent', () => {
         instance: {
           selectItem: jasmine.createSpy('selectItem'),
           unselectItem: jasmine.createSpy('unselectItem'),
+          unselectAll: jasmine.createSpy('unselectAll'),
         },
       } as any;
       component.selectedFileIds = ['File_1_Id', 'File_2_Id'];
@@ -97,47 +99,67 @@ describe('TreeViewFoldersComponent', () => {
     it('should do nothing when changes occur for selected folder id and showcheckboxes is true', () => {
       createComponent();
       component.showCheckboxes = true;
-
-      spyOn(component as any, 'unselectFolder');
+      component.treeView = {
+        instance: {
+          selectItem: jasmine.createSpy('selectItem'),
+          unselectItem: jasmine.createSpy('unselectItem'),
+          unselectAll: jasmine.createSpy('unselectAll'),
+        },
+      } as any;
 
       component.ngOnChanges({
         selectedFolderId: new SimpleChange(null, null, false),
       });
 
-      expect((component as any).unselectFolder).not.toHaveBeenCalled();
+      expect(component.treeView.instance.unselectAll).not.toHaveBeenCalled();
     });
 
     it('should do nothing when changes occur for selected folder id and firstChange is true', () => {
       createComponent();
       component.showCheckboxes = false;
-
-      spyOn(component as any, 'unselectFolder');
+      component.treeView = {
+        instance: {
+          selectItem: jasmine.createSpy('selectItem'),
+          unselectItem: jasmine.createSpy('unselectItem'),
+          unselectAll: jasmine.createSpy('unselectAll'),
+        },
+      } as any;
 
       component.ngOnChanges({
         selectedFolderId: new SimpleChange(<ConnectFileOrFolderItem>{ id: 'folderId' }, null, true),
       });
 
-      expect((component as any).unselectFolder).not.toHaveBeenCalled();
+      expect(component.treeView.instance.unselectAll).not.toHaveBeenCalled();
     });
 
     it('should do nothing when changes occur for selected folder id and previous value does not have value', () => {
       createComponent();
       component.showCheckboxes = false;
-
-      spyOn(component as any, 'unselectFolder');
+      component.treeView = {
+        instance: {
+          selectItem: jasmine.createSpy('selectItem'),
+          unselectItem: jasmine.createSpy('unselectItem'),
+          unselectAll: jasmine.createSpy('unselectAll'),
+        },
+      } as any;
 
       component.ngOnChanges({
         selectedFolderId: new SimpleChange(null, null, false),
       });
 
-      expect((component as any).unselectFolder).not.toHaveBeenCalled();
+      expect(component.treeView.instance.unselectAll).not.toHaveBeenCalled();
     });
 
     it('should do nothing when changes occur for selected folder id and current value has value', () => {
       createComponent();
       component.showCheckboxes = false;
-
-      spyOn(component as any, 'unselectFolder');
+      component.treeView = {
+        instance: {
+          selectItem: jasmine.createSpy('selectItem'),
+          unselectItem: jasmine.createSpy('unselectItem'),
+          unselectAll: jasmine.createSpy('unselectAll'),
+        },
+      } as any;
 
       component.ngOnChanges({
         selectedFolderId: new SimpleChange(
@@ -147,7 +169,7 @@ describe('TreeViewFoldersComponent', () => {
         ),
       });
 
-      expect((component as any).unselectFolder).not.toHaveBeenCalled();
+      expect(component.treeView.instance.unselectAll).not.toHaveBeenCalled();
     });
 
     it('should unselect previously selected folder', () => {
@@ -157,6 +179,7 @@ describe('TreeViewFoldersComponent', () => {
         instance: {
           selectItem: jasmine.createSpy('selectItem'),
           unselectItem: jasmine.createSpy('unselectItem'),
+          unselectAll: jasmine.createSpy('unselectAll'),
         },
       } as any;
 
@@ -164,7 +187,7 @@ describe('TreeViewFoldersComponent', () => {
         selectedFolderId: new SimpleChange(<ConnectFileOrFolderItem>{ id: 'folderId' }, null, false),
       });
 
-      expect(component.treeView.instance.unselectItem).toHaveBeenCalledOnceWith('folderId');
+      expect(component.treeView.instance.unselectAll).toHaveBeenCalled();
     });
 
     it('should not unselect previously selected folder if treeview is not initalized', () => {
@@ -242,6 +265,24 @@ describe('TreeViewFoldersComponent', () => {
       component.onItemRendered(elementToNotDisplay);
 
       expect(elementToNotDisplay.itemElement.parentElement.style.display).not.toEqual('none');
+    });
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should select folder if it was preselected from aprent component', () => {
+      createComponent();
+      component.selectedFolderId = 'folder-id';
+      component.treeView = {
+        instance: {
+          selectItem: jasmine.createSpy('selectItem'),
+          unselectItem: jasmine.createSpy('unselectItem'),
+          unselectAll: jasmine.createSpy('unselectAll'),
+        },
+      } as any;
+
+      component.ngAfterViewInit();
+
+      expect(component.treeView.instance.selectItem).toHaveBeenCalledOnceWith('folder-id');
     });
   });
 });
