@@ -12,7 +12,7 @@ import {
   initialState,
   reducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
-import { CorrectProjectIdGuard } from './correct-project-id.guard';
+import { CorrectProjectIdGuard } from './guards/correct-project-id.guard';
 import { ShopGuard } from './guards/shop.guard';
 
 @NgModule({
