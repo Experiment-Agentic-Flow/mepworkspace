@@ -15,15 +15,14 @@ import {
   MaterialsComponent,
   HvacProjectsComponent,
   ShellComponent,
-  UnderConstructionComponent, 
+  UnderConstructionComponent,
   StandardsComponent,
 } from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { ProjectIdGuard } from '@hcworkspace/shared/hvac/standards/data-access';
-import { ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
+import { ProjectIdGuard, ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -97,7 +96,7 @@ const routes: Routes = [
   {
     path: 'projects/:projectId/standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard,ProjectIdGuard ],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard, ProjectIdGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,

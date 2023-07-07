@@ -31,7 +31,7 @@ export class SharedHvacStandardsDataAccessModule {
   static forRoot(config: HvacStandardsConfig): ModuleWithProviders<SharedHvacStandardsDataAccessModule> {
     return {
       ngModule: SharedHvacStandardsDataAccessModule,
-      providers: [{ provide: HvacStandardsConfig, useValue: config} ,ProjectIdGuard, ShopGuard]
+      providers: [{ provide: HvacStandardsConfig, useValue: config }, ProjectIdGuard, ShopGuard]
     };
   }
 }
