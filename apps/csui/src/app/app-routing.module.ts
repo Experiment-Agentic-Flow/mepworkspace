@@ -23,6 +23,7 @@ import { menuType } from './menu/menu-type';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { CorrectProjectIdGuard } from '@hcworkspace/shared/hvac/standards/data-access';
+import { ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -47,7 +48,7 @@ const routes: Routes = [
   {
     path: 'materials',
     component: MaterialsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -63,7 +64,7 @@ const routes: Routes = [
   {
     path: 'standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -79,7 +80,7 @@ const routes: Routes = [
   {
     path: 'projects',
     component: HvacProjectsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     resolve: { data: ProjectsResolverService },
     data: {
       topBarElements: {
@@ -96,7 +97,7 @@ const routes: Routes = [
   {
     path: 'projects/:projectId/standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard,CorrectProjectIdGuard ],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard,CorrectProjectIdGuard ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
