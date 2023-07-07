@@ -15,6 +15,7 @@ export class ManageContractorsFacade {
   isAssignPopupVisible$ = this.store.select(ManageContractorsSelectors.isAssignPopupVisible);
   assignPopupData$ = this.store.select(ManageContractorsSelectors.getAssignPopupData);
   isUploadPopupVisible$ = this.store.select(ManageContractorsSelectors.isUploadPopupVisible);
+  getAllRelationships$ = this.store.select(ManageContractorsSelectors.getAllRelationships)
   isEditPopupVisible$ = this.store.select(ManageContractorsSelectors.isEditPopupVisible);
   editRelationShipData$ = this.store.select(ManageContractorsSelectors.getRelationShipData);
   uploadPriceData$ = this.store.select(ManageContractorsSelectors.getUploadPriceData);
@@ -32,5 +33,8 @@ export class ManageContractorsFacade {
   openEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.openEditPopUp({editPopupRequest}));
 
   closeEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.closeEditPopUp({editPopupRequest}));
+
+  loadAllRelationships(pageNumber = 1, pageSize = 100){this.store.dispatch(ManageContractorsActions.loadAllRelationships({pageNumber, pageSize}))
+  }
 
 }

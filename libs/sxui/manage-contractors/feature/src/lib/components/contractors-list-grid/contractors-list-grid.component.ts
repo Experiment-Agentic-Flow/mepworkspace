@@ -1,26 +1,28 @@
-import { AfterContentChecked, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterContentChecked, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   Contractor,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
-import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { Observable } from 'rxjs';
+import { ManageContractorsFacade, RelationshipManagerService } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { Observable, Subject } from 'rxjs';
 import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ChangeDetectorRef } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { takeUntil } from 'rxjs/operators';
+import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
   templateUrl: './contractors-list-grid.component.html',
   styleUrls: ['./contractors-list-grid.component.scss'],
 })
-export class ContractorsListGridComponent implements OnInit, AfterContentChecked {
+export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
   isDataLoaded = false;
   initialLoadDone = false;
-  contractors: Contractor[] = mockData.contractorsMockData; // API's not ready so using mock data
+  contractors: Contractor[];
   contractorsDataSource: DataSource;
   hasContractors: boolean = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
@@ -30,7 +32,10 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   isUploadPopupVisible$: Observable<boolean>;
   isEditPopupVisible$: Observable<boolean>;
 
+  private unsubscribe$ = new Subject();
+
   constructor(
+    private realationshipMangerService: RelationshipManagerService,
     private manageContractorsFacade: ManageContractorsFacade,
     private cdref: ChangeDetectorRef
   ) {
@@ -43,10 +48,11 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     });
   }
 
-  ngOnInit() {
+   ngOnInit() {
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
     this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
+    this.loadAllRelationships();
   }
 
   ngAfterContentChecked() {
@@ -81,5 +87,32 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     const statusDate1 = new Date(value1);
     const statusDate2 = new Date(value2);
     return statusDate1 > statusDate2 ? -1 : statusDate1 < statusDate2 ? 1 : 0;
+  }
+
+  async loadAllRelationships(){
+    const response = await this.loadRelationshipsByPage();
+    this.contractors = [...response.relationships]
+
+    for(let index = 2; index <= response.totalPages; index++){
+      const nextPageResponse = await this.loadRelationshipsByPage(index);
+      this.contractors=[...nextPageResponse.relationships]
+    }
+  }
+
+  async loadRelationshipsByPage(pageNumber = 1) : Promise<{relationships: any[], totalPages: number}>{
+   return new Promise((resolve)=>{
+    this.manageContractorsFacade.loadAllRelationships(pageNumber);
+    this.manageContractorsFacade.getAllRelationships$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe((response : Paginated<any>)=>{
+      if (response) {
+        resolve({ relationships: response.items, totalPages: response.totalPages })
+      }
+    })
+  });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
