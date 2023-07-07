@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Content;
+using hcui_e2e.Helpers.DrawingHelper;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
@@ -40,7 +41,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CustomItemsData _countBasedTradeService = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[1];
     private CustomItemsData _countBasedTradeServiceAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[2];
     private Content _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    private DrawingsHelper _drawingsHelper;
+    private DrawingHelper _hcuiDrawingHelper;
+    private DrawingsHelper _lcuiDrawingHelper;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private GraphicalTakeOffPage _graphicalTakeOffPage;
     private ProjectHelper _projectHelper;
@@ -52,10 +54,11 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     private int[] xyCoords = { 85, 85, 200, 200 };
 
-    public GraphicalTakeOff_ContentSearchSteps(AssertHelper assertHelper, ContentSearchPage contentSearchPage,
-      AuditTrailPage auditTrailPage, CommonHelper commonHelper, DrawingsHelper drawingsHelper,
+    public GraphicalTakeOff_ContentSearchSteps(
+      AssertHelper assertHelper, ContentSearchPage contentSearchPage,
+      AuditTrailPage auditTrailPage, CommonHelper commonHelper, DrawingHelper hcuiDrawingHelper,
+      DrawingsHelper lcuiDrawingsHelper, CanvasSetupHelper canvasSetupHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
       GraphicalTakeOffPage graphicalTakeOffPage, ContentSearchHelper contentSearchHelper,
-      CanvasSetupHelper canvasSetupHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
       ProjectHelper projectHelper, ScenarioContext scenarioContext,
       Spinners spinners, CanvasAnnotationHelper canvasAnnotationHelper
       )
@@ -67,9 +70,10 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _commonHelper = commonHelper;
       _contentSearchHelper = contentSearchHelper;
       _contentsearchPage = contentSearchPage;
-      _drawingsHelper = drawingsHelper;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _graphicalTakeOffPage = graphicalTakeOffPage;
+      _hcuiDrawingHelper = hcuiDrawingHelper;
+      _lcuiDrawingHelper = lcuiDrawingsHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -80,9 +84,9 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void GivenTheEstimatorCreatesAProjectEstimateAndUploadsADrawing()
     {
       _commonHelper.CommonStepsTillTakeOffWithDrawings();
-      _drawingsHelper.UploadAnyDrawing(canvasDrawing.singlePageDrawing, FileExtension.Png);
-      _drawingsHelper.WaitForDrawingToBeUploaded(canvasDrawing.singlePageDrawing);
-      _drawingsHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
+      _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.singlePageDrawing, FileExtension.Png);
+      _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.singlePageDrawing);
+      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
     }
 
     [Then(@"the Audit Trail contains the count based assembly")]
