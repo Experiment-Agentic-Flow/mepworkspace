@@ -170,6 +170,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
           this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
             this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
             this.closePopUp();
+            this.showSpinner = false;
           });
         }
       } else {
@@ -178,6 +179,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       }
     } else {
       //the below code from this if block is used on the MEPEstimation project to update only project
+      if (this.projectForm.invalid) {
+        this.showSpinner = false;
+        return;
+      }
+
       this.updatePorject();
     }
   }
