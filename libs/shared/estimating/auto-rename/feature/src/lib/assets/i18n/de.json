@@ -12,9 +12,10 @@
     "cancel": "Abbrechen"
   },
   "selectSnapshot": {
-    "toast":{
-      "toastContent": "Markieren Sie den Zeichnungsnamen, den Sie für die automatische Umbenennung verwenden möchten",
-      "cancelButton": "Abbrechen"
+    "toast": {
+      "cancelButton": "Abbrechen",
+      "drawingNameContent": "Markieren Sie den Zeichnungsnamen, den Sie für die automatische Umbenennung verwenden möchten",
+      "sheetNumberContent": "Markieren Sie die Blattnummer, die Sie für die automatische Umbenennung verwenden möchten"
     }
   },
   "autoRenameSelectDrawings": {
