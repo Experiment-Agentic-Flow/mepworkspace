@@ -8,7 +8,7 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authentic
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxButtonModule,
@@ -62,6 +62,9 @@ import { WorkBreakdownCategoryColorDirective } from './components/break-work-bre
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
+import { scopeName } from '../translocoFeatureScope';
+import {scopeName as clouseoutScope} from '@hcworkspace/hcui/closeout/feature';
+import { scopeLoader } from './transloco.scope';
 
 export const closeoutRoutes: Route[] = [
   { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] },
@@ -126,6 +129,7 @@ export const estimateCloseoutRoutes = (menuType) => [
               }
             },
           },
+          breadcrumbScopeName:clouseoutScope,
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuLabor', 'menuCloseout'],
@@ -294,5 +298,15 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutFinalPricingComponent,
     WorkBreakdownCategoryColorDirective,
   ],
+  providers:[
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader,
+      },
+      multi: true,
+    }
+  ]
 })
 export class HcuiCloseoutFeatureModule {}
