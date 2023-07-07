@@ -15,8 +15,7 @@ export class CorrectProjectIdGuard implements CanActivate {
     return this.projectFacade.allUserProjects$.pipe(switchMap((projects) => {
 
       const selectedProjectId = route.paramMap.get('projectId');
-
-      if (!projects  || !projects.find((pr) => pr.id === selectedProjectId)) {
+      if (!projects || !projects.find((pr) => pr.id === selectedProjectId)) {
         return this.buildTree('projects');
       }
       return of(true);
