@@ -12,6 +12,7 @@ import {
   initialState,
   reducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
+import { ShopGuard } from './guards/shop.guard';
 
 @NgModule({
   imports: [
@@ -29,7 +30,7 @@ export class SharedHvacStandardsDataAccessModule {
   static forRoot(config: HvacStandardsConfig): ModuleWithProviders<SharedHvacStandardsDataAccessModule> {
     return {
       ngModule: SharedHvacStandardsDataAccessModule,
-      providers: [{ provide: HvacStandardsConfig, useValue: config }]
+      providers: [{ provide: HvacStandardsConfig, useValue: config }, ShopGuard]
     };
   }
 }
