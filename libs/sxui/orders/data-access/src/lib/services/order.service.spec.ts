@@ -160,12 +160,12 @@ describe('OrderService', () => {
       const results = [];
       subject.deleteOrder('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/1`);
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/1`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/1`);
+      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/1`);
     });
   });
 

@@ -120,6 +120,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.setGridColumnEditing(order);
         this.setGridColumnVisibility(order);
         this.setGridColumnCaption(order);
+        this.setGridHeight(order);
         this.mepGrid.dxGrid.instance.endUpdate();
 
         if (order.erpSync.status !== undefined) {
@@ -635,6 +636,24 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.erpStatusColor = this.completedColor;
     this.erpDateDisplay = true;
     this.syncDateTime = dateTime.toLocaleString();
+  }
+
+  private setGridHeight(order: OrderResponse) {
+    let height = '500px';
+
+    if(order.isDigital){
+      switch(order.status.value) {
+        case OrderStatusEnum.Draft:
+          height = '450px';
+          break;
+
+        case OrderStatusEnum.ChangesPending:
+          height = '385px';
+          break;
+      }
+    }
+
+    this.mepGrid.dxGrid.height = height;
   }
 
   setGridColumnVisibility(order: OrderResponse) {
