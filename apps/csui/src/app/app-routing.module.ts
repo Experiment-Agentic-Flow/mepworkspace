@@ -22,7 +22,7 @@ import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/fe
 import { menuType } from './menu/menu-type';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { CorrectProjectIdGuard } from '@hcworkspace/shared/hvac/standards/data-access';
+import { ProjectIdGuard } from '@hcworkspace/shared/hvac/standards/data-access';
 import { ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
 
 const routes: Routes = [
@@ -97,7 +97,7 @@ const routes: Routes = [
   {
     path: 'projects/:projectId/standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard,CorrectProjectIdGuard ],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard,ProjectIdGuard ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,

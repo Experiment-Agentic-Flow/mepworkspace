@@ -7,7 +7,7 @@ import { switchMap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
-export class CorrectProjectIdGuard implements CanActivate {
+export class ProjectIdGuard implements CanActivate {
   constructor(private projectFacade: ProjectsFacade,
     private router: Router) { }
 

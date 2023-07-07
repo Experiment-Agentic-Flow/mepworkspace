@@ -1,15 +1,14 @@
 import { TestBed, inject } from '@angular/core/testing';
 
-import { CorrectProjectIdGuard } from './correct-project-id.guard';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { hot } from 'jasmine-marbles';
 import { ActivatedRouteSnapshot } from '@angular/router';
-import { isNull } from 'util';
+import { ProjectIdGuard } from './project-id.guard';
 
-describe('CorrectProjectIdGuard', () => {
-  let subject: CorrectProjectIdGuard;
+describe('ProjectIdGuard', () => {
+  let subject: ProjectIdGuard;
   let projectsFacade: ProjectsFacade;
 
   const mockActivatedRouteSnapshot: ActivatedRouteSnapshot = {
@@ -22,7 +21,7 @@ describe('CorrectProjectIdGuard', () => {
   const mockActivatedRouteSnapshotNullResult: ActivatedRouteSnapshot = {
     paramMap: {
       // Spy on the get method and return a specific value
-      get: jasmine.createSpy('get').and.returnValue(isNull)
+      get: jasmine.createSpy('get').and.returnValue(null)
     }
   } as unknown as ActivatedRouteSnapshot;
 
@@ -35,17 +34,17 @@ describe('CorrectProjectIdGuard', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        CorrectProjectIdGuard,
+        ProjectIdGuard,
         { provide: ProjectsFacade, useFactory: () => projectFacadeStub },
         { provide: ActivatedRouteSnapshot, useValue: mockActivatedRouteSnapshot }
       ],
     });
-    subject = TestBed.inject(CorrectProjectIdGuard);
+    subject = TestBed.inject(ProjectIdGuard);
 
     projectsFacade = TestBed.inject(ProjectsFacade);
   });
 
-  it('should inject the guard', inject([CorrectProjectIdGuard], (guard: CorrectProjectIdGuard) => {
+  it('should inject the guard', inject([ProjectIdGuard], (guard: ProjectIdGuard) => {
     expect(guard).toBeTruthy();
   }));
 
