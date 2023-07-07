@@ -50,6 +50,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       activeDrawingScale$: EMPTY,
       drawingsListFilterText$: EMPTY,
       selectedDrawing$: EMPTY,
+      currentDrawings$: EMPTY,
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -332,6 +333,18 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
+  describe('enableOrganizeDrawings$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.organizeDrawings = false;
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: value } });
+        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   describe('featureMeasurementSummary$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -438,6 +451,19 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         .showSegmentLength$.pipe(take(1))
         .subscribe((showSegmentLength) => {
           expect(showSegmentLength).toBeFalse();
+          done();
+        });
+    });
+  });
+
+  describe('currentDrawings$', () => {
+    it('should emit current drawings', (done) => {
+      drawingsFacade.currentDrawings$ = of(<Drawing[]>[{ id: 'drawing-id-1' }]);
+
+      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
+        .currentDrawings$.pipe(take(1))
+        .subscribe((currentDrawings) => {
+          expect(currentDrawings).toEqual(<Drawing[]>[{ id: 'drawing-id-1' }]);
           done();
         });
     });
