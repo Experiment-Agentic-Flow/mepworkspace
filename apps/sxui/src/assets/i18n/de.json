@@ -25,11 +25,12 @@
   "leftNavigation": {
     "projects": "Projekte",
     "myOrders": "Meine Bestellungen",
+    "search": "Suchen",
     "mySuppliers": "Meine Lieferanten",
     "contractorManagement": "Manage Contractors",
     "jobAnalysis": "Job Analysis",
-    "quotesAndOrders":"Quotes & Orders",
-    "priceFileProcessing":"Price File Processing",
+    "quotesAndOrders": "Quotes & Orders",
+    "priceFileProcessing": "Price File Processing",
     "settings": "Settings"
   },
   "yesDelete": "Ja, löschen",

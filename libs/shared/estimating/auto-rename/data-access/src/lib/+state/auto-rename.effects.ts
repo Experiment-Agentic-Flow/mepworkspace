@@ -43,4 +43,30 @@ export class AutoRenameEffects {
       })
     )
   );
+
+  sheetNumberSnapshotCrop$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutoRenameActions.snapshotTaken),
+      withLatestFrom(
+        this.store.select(AutoRenameSelectors.getActiveSnapshotMode),
+        this.store.select(AutoRenameSelectors.getActiveDrawingImage)
+      ),
+      filter(([_, activeSnapshotMode, __]) => activeSnapshotMode === SnapshotMode.SheetNumber),
+      switchMap(([action, _, activeDrawingImage]) =>
+        from(
+          this.autoRenameDrawingImageService.getCroppedImageDataURLs([action.coordinates], activeDrawingImage.imageUrl)
+        ).pipe(
+          map((imageUrls) => {
+            return AutoRenameActions.sheetNumberSnapshotCropSuccess({
+              imageUrl: imageUrls[0],
+              coordinates: action.coordinates,
+            });
+          })
+        )
+      ),
+      catchError(() => {
+        return of(AutoRenameActions.sheetNumberSnapshotCropFailure());
+      })
+    )
+  );
 }
