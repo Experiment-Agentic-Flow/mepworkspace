@@ -1401,6 +1401,30 @@ describe('DrawingGridComponent', () => {
 
         expect(component.isAddDrawingsModalVisible).toEqual(true);
       });
+
+      it('should show the connect folder dropdown item when organize drawings feature is enabled', () => {
+        stateService.enableOrganizeDrawings$ = of(true);
+
+        createComponent();
+
+        const connectFoldersDropdownItem = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'connect-folders-dropdown'
+        );
+
+        expect(connectFoldersDropdownItem).toBeDefined();
+      });
+
+      it('should not show the connect folder dropdown item button when organize drawings feature is enabled', () => {
+        stateService.enableOrganizeDrawings$ = of(false);
+
+        createComponent();
+
+        const connectFoldersDropdownItem = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'connect-folders-dropdown'
+        );
+
+        expect(connectFoldersDropdownItem).toBeUndefined();
+      });
     });
 
     describe('Delete button', () => {
