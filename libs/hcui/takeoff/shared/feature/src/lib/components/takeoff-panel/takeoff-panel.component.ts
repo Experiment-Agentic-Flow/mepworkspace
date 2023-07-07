@@ -68,11 +68,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       this.takeoffPanelForm.markAsUntouched();
     });
 
-    this.sharedTakeoffFacade.takeoffError$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
-      Object.values(this.takeoffPanelForm.controls).forEach((control) => {
-        control.updateValueAndValidity({ emitEvent: false });
-      });
-    });
+    // this.sharedTakeoffFacade.takeoffError$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
+    //   Object.values(this.takeoffPanelForm.controls).forEach((control) => {
+    //     control.updateValueAndValidity({ emitEvent: false });
+    //   });
+    // });
   }
 
   onPanelCloseClicked() {

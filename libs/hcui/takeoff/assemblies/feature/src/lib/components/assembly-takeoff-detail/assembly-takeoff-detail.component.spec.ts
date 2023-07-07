@@ -1,7 +1,7 @@
 import { TestBed, fakeAsync, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
@@ -9,14 +9,23 @@ import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-in
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { AssemblyTakeoffService } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/services/assembly-takeoff.service';
+import { TakeoffOrchestratorDataAccessStateServiceInterface } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('AssemblyTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
-    const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { assemblyType$: of(undefined) });
+    const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { assemblyType$: of(undefined), assemblyCatalog$: of(undefined) });
+    const stateServiceSpy = {
+      selectedEstimateId$: EMPTY,
+    };
+    const assemblyTakeoffServiceSpy = {
+      assemblyItemExists() {
+        return EMPTY;
+      },
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
@@ -28,6 +37,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
       providers: [
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
+        { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useValue: stateServiceSpy },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -203,76 +214,94 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
   });
 
-  describe('descriptionChanged', () => {
-    it('should trim the description and call updateTakeoffDescription and setIsLineItemDescriptionUniqueError', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      const updateTakeoffDescriptionSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffDescription');
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const estimateTakeoffFacadeSpy = spyOn(estimateTakeoffFacade, 'setIsLineItemDescriptionUniqueError');
-      
-      const fixture = setupFixture();
-      const component = fixture.componentInstance;
-      component.takeoffForm.controls.description.setValue(' test123 ');
-  
-      component.descriptionChanged();
-
-      expect(updateTakeoffDescriptionSpy).toHaveBeenCalledWith('test123');
-      expect(estimateTakeoffFacadeSpy).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('isLineItemDescriptionUnique', () => {
-    it('should return async validator {duplicate: true} if description is not unique', fakeAsync(() => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(true);
-      
-      const fixture = setupFixture();
-      const component = fixture.componentInstance;
-      component.takeoffForm.controls.description.setValue('test123');
-      
-      expect(component.takeoffForm.controls.description.errors).toEqual({duplicate: true});
-    }));
+    [
+      {
+        description: 'assembly item',
+        catalog: Catalog.Assemblies,
+        assemblyItemExistsSpyReturn: EMPTY,
+        assemblyItemExistsSpyCallExpected: false,
+      },
+      {
+        description: '',
+        catalog: Catalog.Assemblies,
+        assemblyItemExistsSpyReturn: of(false),
+        assemblyItemExistsSpyCallExpected: false,
+      },
+      {
+        description: 'custom item',
+        catalog: Catalog.Custom,
+        assemblyItemExistsSpyReturn: of(false),
+        assemblyItemExistsSpyCallExpected: false,
+      },
+      {
+        description: '',
+        catalog: Catalog.Custom,
+        assemblyItemExistsSpyReturn: EMPTY,
+        assemblyItemExistsSpyCallExpected: false,
+      },
+    ].forEach((testCase) => {
+      it('should call assembly validation with different parameters, all cases are valid.', () => {
+        const stateServiceStub = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        const estimateId = '123estimateId';
+        stateServiceStub.selectedEstimateId$ = of(estimateId);
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const assemblyItemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.callFake(() => {
+          return testCase.assemblyItemExistsSpyReturn;
+        });
 
-    it('should return null if description is unique', fakeAsync(() => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(false);
+        const fixture = setupFixture();
+        const component = fixture.componentInstance;
+        component.takeoffForm.patchValue({
+          ['description']: testCase.description,
+          ['catalog']: testCase.catalog
+        });
 
-      const fixture = setupFixture();
-      const component = fixture.componentInstance;
-      component.takeoffForm.controls.description.setValue('test123');
-      
-      expect(component.takeoffForm.controls.description.errors).toEqual(null);
-    }));
+        const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`));
+        expect(inputElement).toBeNull();
+        if (testCase.assemblyItemExistsSpyCallExpected) {
+          expect(assemblyItemExistsSpy).toHaveBeenCalledWith(estimateId, testCase.description);
+        }
+      });
+    });
+
+    [
+      {
+        description: 'custom item',
+        catalog: Catalog.Custom,
+        assemblyItemExistsSpyReturn: of(false),
+        assemblyItemExistsSpyCallExpected: true,
+      },
+      {
+        description: 'custom item',
+        catalog: Catalog.Custom,
+        assemblyItemExistsSpyReturn: of(true),
+        assemblyItemExistsSpyCallExpected: true,
+      },
+    ].forEach((testCase) => {
+      it('should set validationErrorState when assemblyItemExists with same description', () => {
+        const stateServiceStub = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        const estimateId = '123estimateId';
+        stateServiceStub.selectedEstimateId$ = of(estimateId);
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const assemblyItemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.callFake(() => {
+          return of(true);
+        });
+
+        const fixture = setupFixture();
+        const component = fixture.componentInstance;
+        component.takeoffForm.patchValue({
+          ['description']: testCase.description,
+          ['catalog']: testCase.catalog
+        });
+        
+        fixture.detectChanges();
+
+        expect(assemblyItemExistsSpy).toHaveBeenCalledWith(estimateId, testCase.description);
+        const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`))
+          .nativeElement as HTMLInputElement;
+        expect(inputElement).toBeDefined();
+      });
+    });
   });
-
-  describe('Validation', () => {
-    it('should show duplicate error message when description errors are {duplicate: true}', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(true);
-
-      const fixture = setupFixture();
-      const component = fixture.componentInstance;
-      component.takeoffForm.controls.description.setValue('test123');
-      fixture.detectChanges();
-
-      const errorElement = fixture.debugElement.query(By.css(`[data-test-error='duplicate']`))
-      .nativeElement as HTMLDivElement;
-
-      expect(errorElement).not.toBeNull();
-    });
-
-    it('should NOT show duplicate error message when description is unique', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemDescriptionUniqueError$ = of(false);
-
-      const fixture = setupFixture();
-      const component = fixture.componentInstance;
-      component.takeoffForm.controls.description.setValue('test123');
-      fixture.detectChanges();
-
-      const errorElement = fixture.debugElement.query(By.css(`[data-test-error='duplicate']`))
-
-      expect(errorElement).toBeNull();
-    });
-  })
 });

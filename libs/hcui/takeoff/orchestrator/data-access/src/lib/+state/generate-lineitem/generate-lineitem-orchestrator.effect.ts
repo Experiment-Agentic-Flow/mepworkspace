@@ -113,11 +113,7 @@ export class GenerateLineItemOrchestratorEffects {
 
   takeoffError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        TakeoffOrchestratorAction.takeoffError, 
-        EstimateTakeoffAction.estimateTakeoffError, 
-        //EstimateTakeoffAction.setIsLineItemDescriptionUniqueError
-      ),
+      ofType(TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError),
       withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
       filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
       map(() => SharedTakeoffAction.takeoffCommitFailure()),
