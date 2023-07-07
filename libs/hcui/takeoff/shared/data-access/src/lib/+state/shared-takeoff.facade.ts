@@ -44,9 +44,9 @@ export class SharedTakeoffFacade {
 
     this.measureReadOnly$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureTypeReadOnly);
 
-    this.takeoffError$ = this.actions$.pipe(
-      ofType(SharedTakeoffAction.takeoffCommitFailure)
-    ) 
+    // this.takeoffError$ = this.actions$.pipe(
+    //   ofType(SharedTakeoffAction.takeoffCommitFailure)
+    // ) 
   }
 
   updateTakeoffCount(quantity: number) {

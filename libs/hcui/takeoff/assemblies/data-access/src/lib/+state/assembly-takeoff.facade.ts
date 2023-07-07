@@ -12,12 +12,14 @@ export class AssemblyTakeoffFacade {
   assemblyLength$: Observable<number>;
   assemblyItems$: Observable<AssemblyContentItem[]>;
   assemblyType$: Observable<AssemblyType>;
+  assemblyCatalog$: Observable<string>;
 
   constructor(private store: Store<any>) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyItems$ = this.store.select(AssemblyTakeoffQuery.getAssemblyItems);
+    this.assemblyCatalog$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCatalog);
   }
 
   takeoffContentSelected(catalog: string, itemId: string) {

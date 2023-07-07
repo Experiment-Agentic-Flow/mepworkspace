@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, AsyncValidatorFn, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { AssemblyTakeoffService } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/services/assembly-takeoff.service';
@@ -19,6 +19,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   private unsubscribe$ = new Subject<void>();
   private estimationId: string = null;
+  private catalog: string = null;
   private validationErrorState;
 
   isCountDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
@@ -39,6 +40,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimationId) => {
       this.estimationId = estimationId;
+    });
+
+    this.assemblyTakeoffFacade.assemblyCatalog$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyCatalog) => {
+      this.catalog = assemblyCatalog;
     });
 
     this.setupTakeoffForm();
@@ -90,7 +95,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
       const description = form.controls.description.value;
 
-      if (description === '') {
+      if (description === '' || this.catalog === Catalog.Assemblies) {
         return of(null);
       }
 
@@ -98,8 +103,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         map((result: boolean) => {
           this.validationErrorState = result ? { notUniqueDescription: true } : null;
           return this.validationErrorState;
-        }),
-        catchError(() => of(null))
+        })
       );
     };
   }
