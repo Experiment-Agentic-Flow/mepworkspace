@@ -101,8 +101,6 @@ export class CableComponent implements OnInit {
       overrideDesignAllowanceType: +this.cableLengthComponent.overrideDesignAllowanceType,
       distance: 0
     }
-    console.log("aaaa is: ", this.cableLengthComponent.shouldOverrideDesignAllowance);
-    console.log("bbbb is: ", +this.cableLengthComponent.shouldOverrideDesignAllowance);
     console.log("cable.cableLength is: ", cable.cableLength);
 
     this.store.dispatch(applyCableChanges({projectId: projectId, cableId: cableId, cable: cable}));
