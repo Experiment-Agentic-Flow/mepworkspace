@@ -470,6 +470,15 @@ describe('ManageProjectComponent', () => {
       expect(component.selectedTab).toEqual(0);
       expect(component.showSpinner).toEqual(false);
     });
+
+    it('should set showSpinner to false when projectForm is invalid', () => {
+      component.isProjectAddressVisible = false;
+      component.projectForm = <any>{ invalid: true };
+
+      component.onUpdateEvent();
+
+      expect(component.showSpinner).toEqual(false);
+    });
   });
 
   describe('onCreateEvent()', () => {
