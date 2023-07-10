@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AbstractControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -10,6 +10,9 @@ import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pric
 import { TakeoffPricingComponent } from './takeoff-pricing.component';
 
 describe('TakeoffPricingComponent', () => {
+  let component: TakeoffPricingComponent;
+  let fixture: ComponentFixture<TakeoffPricingComponent>;
+
   const columnDefinitionsStub = {
     price: {},
     priceQuantity: {
@@ -42,22 +45,23 @@ describe('TakeoffPricingComponent', () => {
     }).compileComponents();
   }));
 
-  beforeEach(() => {});
+  beforeEach(() => { });
+  
+  function initComponent() {
+    fixture = TestBed.createComponent(TakeoffPricingComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(TakeoffPricingComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
+    initComponent();
 
     expect(component).toBeTruthy();
   });
 
   describe('ngOnInit', () => {
-    it('should set the column definition data depending on the currency string', (done) => {
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    it('should set the column definition data depending on the currency string', () => {
+      initComponent();
       component.currency = 'USD';
 
       takeoffPricingSubject.next({ price: 38.79, priceQuantity: 9, priceTotal: 78.45 });
@@ -96,13 +100,10 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([
         { price: 38.79, priceQuantity: 9, priceTotal: 78.45 },
       ]);
-      done();
     });
 
-    it('should set the column definition data depending on the isEditable', (done) => {
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    it('should set the column definition data depending on the isEditable', () => {
+      initComponent();
       component.isEditable = true;
       component.currency = 'USD';
 
@@ -128,13 +129,10 @@ describe('TakeoffPricingComponent', () => {
           caption: 'en.sharedTakeoffFeature.takeoffPricing.totalPrice  ($)',
         })
       );
-      done();
     });
 
-    it('should reload the datasource when pricing is updated', (done) => {
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    it('should reload the datasource when pricing is updated', () => {
+      initComponent();
       component.currency = 'USD';
 
       component.ngOnInit();
@@ -148,13 +146,10 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([
         { price: 10, priceQuantity: 5, priceTotal: 20 },
       ]);
-      done();
     });
 
-    it('should hide the priceQuantity column and change column sizes if showPricingQuantity is false', (done) => {
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    it('should hide the priceQuantity column and change column sizes if showPricingQuantity is false', () => {
+      initComponent();
       component.currency = 'USD';
 
       takeoffPricingSubject.next({ price: 38.79, priceQuantity: 9, priceTotal: 78.45 });
@@ -180,13 +175,10 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([
         { price: 38.79, priceQuantity: 9, priceTotal: 78.45 },
       ]);
-      done();
     });
 
-    it('shouldupdate the priceColumn caption if priceColumnCaption has a value', (done) => {
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    it('should update the priceColumn caption if priceColumnCaption has a value', () => {
+      initComponent();
       component.currency = 'USD';
 
       takeoffPricingSubject.next({ price: 38.79, priceQuantity: 9, priceTotal: 78.45 });
@@ -204,15 +196,12 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([
         { price: 38.79, priceQuantity: 9, priceTotal: 78.45 },
       ]);
-      done();
     });
   });
 
   describe('validate', () => {
     it('should validate input', () => {
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       const validationResult = component.validate({} as  AbstractControl<any, any>);
 
@@ -224,10 +213,8 @@ describe('TakeoffPricingComponent', () => {
     it('should call priceClear of TakeoffPricingFacade when the price cell has been deleted', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
       spyOn(takeoffPricingFacade, 'clearPrice');
-
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      
+      initComponent();
 
       const onEditingEvent = { column: { dataField: 'price' } };
       const onRowUpdatingEvent = { newData: { price: null } };
@@ -242,9 +229,7 @@ describe('TakeoffPricingComponent', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
       spyOn(takeoffPricingFacade, 'updatePrice');
 
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       const onEditingEvent = { column: { dataField: 'price' } };
       const onRowUpdatingEvent = { newData: { price: 5 } };
@@ -259,9 +244,7 @@ describe('TakeoffPricingComponent', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
       spyOn(takeoffPricingFacade, 'clearPriceQuantity');
 
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       const onEditingEvent = { column: { dataField: 'priceQuantity' } };
       const onRowUpdatingEvent = { newData: { priceQuantity: null } };
@@ -276,9 +259,7 @@ describe('TakeoffPricingComponent', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
       spyOn(takeoffPricingFacade, 'updatePriceQuantity');
 
-      const fixture = TestBed.createComponent(TakeoffPricingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       const onEditingEvent = { column: { dataField: 'priceQuantity' } };
       const onRowUpdatingEvent = { newData: { priceQuantity: 5 } };

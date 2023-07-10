@@ -49,7 +49,7 @@ describe('TakeoffPricingFacade', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
-      const dispatchSpy = spyOn(storeMock, 'dispatch').and.callThrough();
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       subject.updatePrice(1);
 
@@ -62,7 +62,7 @@ describe('TakeoffPricingFacade', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
-      const dispatchSpy = spyOn(storeMock, 'dispatch').and.callThrough();
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       subject.clearPrice();
 
@@ -75,7 +75,7 @@ describe('TakeoffPricingFacade', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
-      const dispatchSpy = spyOn(storeMock, 'dispatch').and.callThrough();
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       subject.updatePriceQuantity(1);
 
@@ -88,7 +88,7 @@ describe('TakeoffPricingFacade', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
-      const dispatchSpy = spyOn(storeMock, 'dispatch').and.callThrough();
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       subject.clearPriceQuantity();
 
