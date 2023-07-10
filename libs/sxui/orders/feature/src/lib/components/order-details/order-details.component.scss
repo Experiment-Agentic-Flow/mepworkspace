@@ -99,7 +99,7 @@
 }
 
 #internalNotes {
-  height: 229px;
+  height: 165px;
 }
 
 .margin-bottom-5 {
@@ -136,10 +136,6 @@
 
 .margin-top-22 {
   margin-top: 22px;
-}
-
-.margin-top-60 {
-  margin-top: 60px;
 }
 
 .margin-right-10{
@@ -190,7 +186,13 @@
 
 .smooth-scroll {
   overflow-y: scroll;
-  height: 588px;
+  height: 502px;
+  padding-right: 10px;
+}
+
+.custom-scroll-size {
+  overflow-y: scroll;
+  height: 552px;
   padding-right: 10px;
 }
 
@@ -240,7 +242,7 @@
 }
 
 #customInternalNotes {
-  height: 271px;
+  height: 216px;
 }
 
 .mat-expansion-panel-header.mat-expanded {
