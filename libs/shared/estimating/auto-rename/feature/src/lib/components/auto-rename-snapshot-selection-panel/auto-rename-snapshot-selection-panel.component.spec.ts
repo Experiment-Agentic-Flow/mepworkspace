@@ -213,7 +213,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
       const sheetNumberSnapshotSelectionPreview = fixture.debugElement
         .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
         .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
-        sheetNumberSnapshotSelectionPreview.snapshotAreaSelected.emit();
+      sheetNumberSnapshotSelectionPreview.snapshotAreaSelected.emit();
 
       expect(autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotAreaSelected).toHaveBeenCalled();
     });
@@ -228,7 +228,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
       const sheetNumberSnapshotSelectionPreview = fixture.debugElement
         .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
         .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
-        sheetNumberSnapshotSelectionPreview.editSelectionClicked.emit();
+      sheetNumberSnapshotSelectionPreview.editSelectionClicked.emit();
 
       expect(autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotEditSelectionClicked).toHaveBeenCalled();
     });
@@ -261,6 +261,45 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
       continueButton.click();
 
       expect(autoRenameSnapshotSelectionPanelFacade.continueClicked).toHaveBeenCalled();
+    });
+
+    it('should be enabled the continue auto rename continue button when sheet number snapshot and drawing name are selected', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$ = of('sheet-url');
+      autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$ = of('name-url');
+
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+
+      expect(continueButton.disabled).toBeFalsy();
+    });
+
+    [
+      { sheetNumberSnapshotImageUrl: undefined, drawingNameSnapshotImageUrl: 'name-url' },
+      { sheetNumberSnapshotImageUrl: 'sheet-url', drawingNameSnapshotImageUrl: undefined },
+      { sheetNumberSnapshotImageUrl: undefined, drawingNameSnapshotImageUrl: undefined },
+    ].forEach((testCases) => {
+      it(`should be disabled the continue auto rename continue button when sheet number snapshot is ${
+        testCases.sheetNumberSnapshotImageUrl ? 'selected' : 'not selected'
+      } or drawing name is ${testCases.drawingNameSnapshotImageUrl ? 'selected' : 'not selected'}
+      }`, () => {
+        const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+        autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+        autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$ = of(testCases.sheetNumberSnapshotImageUrl);
+        autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$ = of(testCases.drawingNameSnapshotImageUrl);
+
+        const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+        fixture.detectChanges();
+
+        const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+          .nativeElement as HTMLButtonElement;
+
+        expect(continueButton.disabled).toBeTruthy();
+      });
     });
   });
 });
