@@ -218,33 +218,29 @@ describe('AssemblyTakeoffDetailComponent', () => {
     [
       {
         description: 'assembly item',
-        catalog: Catalog.Assemblies,
+        assemblyItemExistsSpyReturn: EMPTY,
+        assemblyItemExistsSpyCallExpected: false,
+      },
+      {
+        description: 'assembly item',
         assemblyItemExistsSpyReturn: EMPTY,
         assemblyItemExistsSpyCallExpected: false,
       },
       {
         description: '',
-        catalog: Catalog.Assemblies,
-        assemblyItemExistsSpyReturn: of(false),
-        assemblyItemExistsSpyCallExpected: false,
-      },
-      {
-        description: 'custom item',
-        catalog: Catalog.Custom,
-        assemblyItemExistsSpyReturn: of(false),
-        assemblyItemExistsSpyCallExpected: false,
-      },
-      {
-        description: '',
-        catalog: Catalog.Custom,
         assemblyItemExistsSpyReturn: EMPTY,
         assemblyItemExistsSpyCallExpected: false,
       },
     ].forEach((testCase) => {
-      it('should call assembly validation with different parameters, all cases are valid.', () => {
+      it('should not call assembly validation when catalog is Assemblies, all cases are valid.', () => {
         const stateServiceStub = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
         const estimateId = '123estimateId';
         stateServiceStub.selectedEstimateId$ = of(estimateId);
+
+        const assemblyTakeoffFacadeStub = TestBed.inject(AssemblyTakeoffFacade);
+        const catalog = Catalog.Assemblies;
+        assemblyTakeoffFacadeStub.assemblyCatalog$ = of(catalog);
+
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
         const assemblyItemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.callFake(() => {
           return testCase.assemblyItemExistsSpyReturn;
@@ -252,10 +248,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
         const fixture = setupFixture();
         const component = fixture.componentInstance;
-        component.takeoffForm.patchValue({
-          ['description']: testCase.description,
-          ['catalog']: testCase.catalog
-        });
+        component.takeoffForm.patchValue({ ['description']: testCase.description });
 
         const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`));
         expect(inputElement).toBeNull();
@@ -268,21 +261,62 @@ describe('AssemblyTakeoffDetailComponent', () => {
     [
       {
         description: 'custom item',
-        catalog: Catalog.Custom,
+        assemblyItemExistsSpyReturn: of(false),
+        assemblyItemExistsSpyCallExpected: true,
+      },
+      {
+        description: '',
+        assemblyItemExistsSpyReturn: EMPTY,
+        assemblyItemExistsSpyCallExpected: false,
+      },
+    ].forEach((testCase) => {
+      it('should call validation for custom assembly when description is given, all cases are valid.', () => {
+        const stateServiceStub = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        const estimateId = '123estimateId';
+        stateServiceStub.selectedEstimateId$ = of(estimateId);
+
+        const assemblyTakeoffFacadeStub = TestBed.inject(AssemblyTakeoffFacade);
+        const catalog = Catalog.Custom;
+        assemblyTakeoffFacadeStub.assemblyCatalog$ = of(catalog);
+
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        const assemblyItemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.callFake(() => {
+          return testCase.assemblyItemExistsSpyReturn;
+        });
+
+        const fixture = setupFixture();
+        const component = fixture.componentInstance;
+        component.takeoffForm.patchValue({ ['description']: testCase.description });
+
+        const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`));
+        expect(inputElement).toBeNull();
+        if (testCase.assemblyItemExistsSpyCallExpected) {
+          expect(assemblyItemExistsSpy).toHaveBeenCalledWith(estimateId, testCase.description);
+        }
+      });
+    });
+
+    [
+      {
+        description: 'custom item',
         assemblyItemExistsSpyReturn: of(false),
         assemblyItemExistsSpyCallExpected: true,
       },
       {
         description: 'custom item',
-        catalog: Catalog.Custom,
         assemblyItemExistsSpyReturn: of(true),
         assemblyItemExistsSpyCallExpected: true,
       },
     ].forEach((testCase) => {
-      it('should set validationErrorState when assemblyItemExists with same description', () => {
+      it('should set validationErrorState when custom assemblyItemExists with same description', () => {
         const stateServiceStub = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
         const estimateId = '123estimateId';
         stateServiceStub.selectedEstimateId$ = of(estimateId);
+
+        const assemblyTakeoffFacadeStub = TestBed.inject(AssemblyTakeoffFacade);
+        const catalog = Catalog.Custom;
+        assemblyTakeoffFacadeStub.assemblyCatalog$ = of(catalog);
+
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
         const assemblyItemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.callFake(() => {
           return of(true);
@@ -290,10 +324,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
         const fixture = setupFixture();
         const component = fixture.componentInstance;
-        component.takeoffForm.patchValue({
-          ['description']: testCase.description,
-          ['catalog']: testCase.catalog
-        });
+        component.takeoffForm.patchValue({ ['description']: testCase.description });
         
         fixture.detectChanges();
 
