@@ -359,17 +359,6 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('createLineItems should dispatch createLineItems action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-    const lineItems: EstimateLineItem[] = [<any>{}];
-
-    subject.createLineItems(lineItems);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.createLineItems({ lineItems: lineItems }));
-  });
-
   it('updateSelectedAssemblyQuantities should dispatch an action with the assemblyLength and assemblyCount quantities', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');

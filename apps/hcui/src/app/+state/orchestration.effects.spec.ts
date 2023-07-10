@@ -891,35 +891,6 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should dispatch [Wbs] Set Last Used WorkBreakdowns and [GraphicalTakeoff] Save Annotations on [EstimateTakeoff] Create Line Items Success', () => {
-    const estimateLineItem: EstimateLineItem = <any>{
-      estimateId: '123',
-      workBreakdown1: 'Level x',
-      wbsMetadata: {
-        workBreakdown1: {
-          nodeId: 'nodeId',
-          forestId: 'forestId',
-          treeId: 'treeId',
-        },
-      },
-    };
-
-    actions$ = hot('a', {
-      a: EstimateTakeoffActions.createLineItemsSuccess({
-        lineItems: [estimateLineItem, <any>{}],
-      }),
-    });
-
-    const effect = TestBed.inject(OrchestrationEffects);
-
-    expect(effect.createLineItemsSuccess$).toBeObservable(
-      hot('(ab)', {
-        a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }),
-        b: GraphicalTakeoffActions.saveAnnotations(),
-      })
-    );
-  });
-
   describe('updateLineItemAnnotationGroup$', () => {
     it('should dispatch updateLineItemAnnotationGroup action with the annotation details', () => {
       const annotationGroup = {

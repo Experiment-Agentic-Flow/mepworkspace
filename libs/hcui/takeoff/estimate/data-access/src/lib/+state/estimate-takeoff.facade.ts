@@ -38,10 +38,6 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.createLineItem({ item }));
   }
 
-  createLineItems(lineItems: EstimateLineItem[]) {
-    this.store.dispatch(EstimateTakeoffActions.createLineItems({ lineItems }));
-  }
-
   deleteLineItem(itemId: string) {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItem({ itemId }));
   }

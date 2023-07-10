@@ -73,18 +73,6 @@ describe('EstimateTakeoff Actions', () => {
     ).toBe('[EstimateTakeoff] Generate Auto Fittings With Line Items');
   });
 
-  it('should return createLineItems action', () => {
-    expect(EstimateTakeoffActions.createLineItems({ lineItems: [<EstimateLineItem>{}] }).type).toBe(
-      '[EstimateTakeoff] Create Line Items'
-    );
-  });
-
-  it('should return createLineItemsSuccess action', () => {
-    expect(EstimateTakeoffActions.createLineItemsSuccess({ lineItems: [<EstimateLineItem>{}] }).type).toBe(
-      '[EstimateTakeoff] Create Line Items Success'
-    );
-  });
-
   it('should return addAssemblyComponentItem action', () => {
     expect(
       EstimateTakeoffActions.addAssemblyComponentItem({

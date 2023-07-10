@@ -318,20 +318,6 @@ export class OrchestrationEffects {
     )
   );
 
-  createLineItemsSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createLineItemsSuccess),
-      mergeMap((action) => {
-        //get the first item in the list, but all the items should have the wbs populated with the same values
-        const estimateLineItem = action.lineItems[0];
-        return [
-          WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }),
-          GraphicalTakeoffActions.saveAnnotations(),
-        ];
-      })
-    )
-  );
-
   createAssemblySuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createAssemblySuccess),
