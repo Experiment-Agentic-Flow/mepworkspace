@@ -108,6 +108,7 @@ describe('TakeoffPricingReducer', () => {
       const result = takeoffPricingReducer(state, PricingTakeoffAction.takeoffPriceCleared());
 
       expect(result.price).toEqual(0);
+      expect(result.priceTotal).toEqual(0);
     });
   });
   
