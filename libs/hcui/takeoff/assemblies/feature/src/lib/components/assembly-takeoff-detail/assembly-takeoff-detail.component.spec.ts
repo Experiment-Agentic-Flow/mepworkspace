@@ -214,7 +214,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
   });
 
-  describe('isLineItemDescriptionUnique', () => {
+  describe('customAssemblyDescriptionUnique', () => {
     [
       {
         description: 'assembly item',

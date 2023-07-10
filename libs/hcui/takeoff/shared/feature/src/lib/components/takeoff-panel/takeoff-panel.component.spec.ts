@@ -2,7 +2,7 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -17,6 +17,7 @@ describe('TakeoffPanelComponent', () => {
   const commitTakeoffSubject = new Subject<any>();
   const cancelTakeoffSubject = new Subject<any>();
   const activeTakeoffSubject = new Subject<any>();
+  const takeoffErrorSubject = new Subject<any>();
 
   beforeEach(waitForAsync(() => {
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
@@ -25,6 +26,8 @@ describe('TakeoffPanelComponent', () => {
       cancelTakeoff$: cancelTakeoffSubject.asObservable(),
       activeTakeoff$: activeTakeoffSubject.asObservable(),
     });
+
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { takeoffError$: of(undefined) });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
@@ -39,6 +42,7 @@ describe('TakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
+        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -269,6 +273,20 @@ describe('TakeoffPanelComponent', () => {
       activeTakeoffdSubject.next({ id: '123' } as ActiveTakeoff);
 
       expect(component.takeoffPanelForm.markAsUntouched).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Form validation', () => {
+    it('should revalidate the form when a takeoff error occurs', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      sharedTakeoffFacade.takeoffError$ = takeoffErrorSubject.asObservable();
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.takeoffPanelForm, 'updateValueAndValidity');
+      fixture.detectChanges();
+
+      expect(component.takeoffPanelForm.updateValueAndValidity).toHaveBeenCalled();
     });
   });
 });
