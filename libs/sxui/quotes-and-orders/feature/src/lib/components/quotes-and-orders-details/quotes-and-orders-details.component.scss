@@ -152,6 +152,10 @@
     line-height: 20px !important;
     color: $col_gray_14 !important;
   }
+  
+  .right-justify-header .dx-datagrid-text-content{
+  justify-content: flex-end
+  }
 
   .header-row {
     padding: 24px 32px;

@@ -77,16 +77,6 @@
           (assemblyItemChanged)="onAssemblyItemChanged($event)"
         ></mep-assembly-length-count-details>
 
-        <div *ngIf="isServerSideCalculationsEnabled">
-          <mep-price-and-labor
-            [(priceLaborQuantity)]="priceLaborQuantity"
-            [isPriceLaborUnitColumnVisible]="false"
-            [currencySymbol]="currencySymbol"
-            [isTotalsCalculationsEnabled]="false"
-            [isEditable]="false"
-          ></mep-price-and-labor>
-        </div>
-        <div *ngIf="!isServerSideCalculationsEnabled">
           <mep-pricing-labor
             #pricingLabor
             [(priceLaborQuantity)]="priceLaborQuantity"
@@ -95,7 +85,6 @@
             [isTotalsCalculationsEnabled]="false"
             [editable]="false"
           ></mep-pricing-labor>
-        </div>
       </form>
 
       <div class="panel-bottom-spacing"></div>
