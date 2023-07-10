@@ -47,7 +47,7 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
     }[]
   ): string {
 
-    let supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
+    const supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
 
     switch (true) {
       case supplierQuantity === null:
@@ -67,7 +67,8 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
 
     }[]
   ): string {
-    let supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
+
+    const supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
 
     switch (true) {
       case supplierQuantity === null:
@@ -88,7 +89,7 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
     }[]
   ): string {
 
-    let supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
+    const supplierQuantity = this.getSupplierQuantity(distributorId, distributors);
 
     switch (true) {
       case supplierQuantity === null:
