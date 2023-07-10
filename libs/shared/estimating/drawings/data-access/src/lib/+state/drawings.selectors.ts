@@ -1,13 +1,9 @@
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import {
-  ConnectFileOrFolderItem,
-  Drawing,
-  FOLDER_TYPE
-} from '@hcworkspace/shared/estimating/drawings/model';
+import { ConnectFileOrFolderItem, Drawing, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { projectsQuery } from '@hcworkspace/shared/platform/projects/data-access';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { filterAndSortFoldersWithoutDrawings, mapToConnectFileOrFolderItems } from '../services/drawing-folder.utils';
-import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
+import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
@@ -156,10 +152,7 @@ const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => st
 
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
-const getCurrentDrawingsSelection = createSelector(
-  getDrawingsState,
-  (state) => state.currentDrawingsSelection
-);
+const getCurrentDrawingsSelection = createSelector(getDrawingsState, (state) => state.currentDrawingsSelection);
 
 const getDrawingsFilesAndFolders = createSelector(
   projectsQuery.getFilesAndFolders,
