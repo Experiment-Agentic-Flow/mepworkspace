@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; read: 'estimateTakeoffFeature.addItem'">
   <mep-slider-panel
     id="addTakeoffItemSlider"
-    [canTrapFocus]="true" 
+    [canTrapFocus]="true"
     [panelHeight]="'calc(100% - 40px)'"
     [panelTopPosition]="'40px'"
     [panelWidth]="382"
@@ -99,25 +99,15 @@
         </div>
         <mep-wbs-extended-selection #wbsSelectionPro [form]="addTakeoffForm"> </mep-wbs-extended-selection>
 
-        <div *ngIf="isServerSideCalculationsEnabled">
-          <mep-price-and-labor
-            [(priceLaborQuantity)]="priceLaborQuantity"
-            [isPriceLaborUnitColumnVisible]="true"
-            [currencySymbol]="currencySymbol"
-            [isTotalsCalculationsEnabled]="true"
-            [isEditable]="false"
-          ></mep-price-and-labor>
-        </div>
-        <div *ngIf="!isServerSideCalculationsEnabled">
-          <mep-pricing-labor
-            #pricingLabor
-            [(priceLaborQuantity)]="priceLaborQuantity"
-            [currencySymbol]="currencySymbol"
-            [showPriceLaborUnitColumn]="true"
-            [isTotalsCalculationsEnabled]="true"
-            [editable]="false"
-          ></mep-pricing-labor>
-        </div>
+        <mep-pricing-labor
+          #pricingLabor
+          [(priceLaborQuantity)]="priceLaborQuantity"
+          [currencySymbol]="currencySymbol"
+          [showPriceLaborUnitColumn]="true"
+          [isTotalsCalculationsEnabled]="true"
+          [editable]="false"
+        ></mep-pricing-labor>
+
       </form>
 
       <div class="panel-bottom-spacing"></div>
