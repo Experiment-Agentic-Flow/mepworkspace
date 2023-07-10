@@ -1,10 +1,8 @@
 using ctui_e2e.Pages.AssemblyBuilder;
-using ctui_e2e.TestData.AssemblyBuilder;
+using ctui_e2e.TestData.AssembliesData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using Newtonsoft.Json;
-using System.IO;
 
 namespace ctui_e2e.Helpers.AssemblyBuilder
 {
@@ -15,7 +13,7 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     private Spinners _spinner;
     private AssemblyBuilderPage _assemblybuilderpage;
 
-    private AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
+    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
 
     public AssemblyBuilderHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner, AssemblyBuilderPage assemblybuilderpage) : base(webDriverManager)
     {
@@ -35,7 +33,7 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _assemblybuilderpage.SearchItem(itemName);
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assemblybuilderpage.SelectItemByDescription(_assemblyBuilderData.catalogNumber);
+      _assemblybuilderpage.SelectItemByDescription(_assembliesData.catalogNumber);
       _assemblybuilderpage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();

@@ -13,6 +13,7 @@ export * from './lib/services/create-bom-signalr.service';
 export * from './lib/services/create-bom-signalr-receiver.service';
 export * from './lib/config/distributor-integration.config';
 export * from './lib/config/contractor-integration.config';
+export * from './lib/config/job-contents.config'
 export * from './lib/services/contractor-integration.service';
 
 export { SxuiProjectsActions };

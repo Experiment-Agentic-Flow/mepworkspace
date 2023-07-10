@@ -3,7 +3,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 
@@ -21,6 +20,94 @@ describe('AutoRenameFacade', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('autoRenameCancelled$', () => {
+    it('should subscribe to snapshot selection panel cancel clicked', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.autoRenameCancelled$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.snapshotSelectionPanelCancelClicked());
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should subscribe to auto rename container destroyed action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.autoRenameCancelled$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.autoRenameContainerDestroyed());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('drawingNameSnapshotAreaSelected$', () => {
+    it('should subscribe to drawing name snapshot area selected action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.drawingNameSnapshotAreaSelected());
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should subscribe to drawing name snapshot edit selection clicked action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should subscribe to sheet number snapshot area selected action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.sheetNumberSnapshotAreaSelected());
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should subscribe to sheet number snapshot edit selection clicked action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.sheetNumberSnapshotEditSelectionClicked());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('snapshotSelectionCancelled$', () => {
+    it('should subscribe to snapshot selection snackbar cancel clicked', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotSelectionCancelled$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.snapshotSelectionSnackbarCancelClicked());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('autoRenameCancelled', () => {
+    it('should dispatch the auto rename cancelled action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AutoRenameFacade);
+      subject.autoRenameCancelled();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.autoRenameCancelled());
+    });
   });
 
   describe('autoRenameStarted', () => {
@@ -48,64 +135,6 @@ describe('AutoRenameFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         AutoRenameActions.snapshotTaken({ coordinates: {} as PatternSearchArea })
       );
-    });
-  });
-
-  describe('snapshotSelectionCancelled', () => {
-    it('should dispatch the auto rename snapshot selection cancelled action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(AutoRenameFacade);
-      subject.snapshotSelectionCancelled();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.snapshotSelectionCancelled());
-    });
-  });
-
-  describe('drawingNameSnapshotAreaSelected$', () => {
-    it('should subscribe to drawing name snapshot area selected action', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
-      let emit;
-      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.drawingNameSnapshotAreaSelected());
-
-      expect(emit).toBeTruthy();
-    });
-
-    it('should subscribe to drawing name snapshot edit selection clicked action', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
-      let emit;
-      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
-
-      expect(emit).toBeTruthy();
-    });
-  });
-
-  describe('snapshotSelectionPanelCancelClicked$', () => {
-    it('should subscribe to snapshot selection panel cancel clicked', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
-      let emit;
-      subject.autoRenameCancelled$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.snapshotSelectionPanelCancelClicked());
-
-      expect(emit).toBeTruthy();
-    });
-  });
-
-  describe('autoRenameContainerDestroyed$', () => {
-    it('should subscribe to auto rename container destroyed action', () => {
-      const subject = TestBed.inject(AutoRenameFacade);
-      let emit;
-      subject.autoRenameCancelled$.subscribe(() => (emit = true));
-
-      actions$.next(AutoRenameActions.autoRenameContainerDestroyed());
-
-      expect(emit).toBeTruthy();
     });
   });
 });

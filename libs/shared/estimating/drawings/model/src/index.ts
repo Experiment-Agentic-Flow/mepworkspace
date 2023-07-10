@@ -7,3 +7,4 @@ export * from './lib/models/legend-model';
 export * from './lib/models/status-type';
 export * from './lib/models/upload-request';
 export * from './lib/models/upload-request-response';
+export * from './lib/models/connect-file-or-folder-item';

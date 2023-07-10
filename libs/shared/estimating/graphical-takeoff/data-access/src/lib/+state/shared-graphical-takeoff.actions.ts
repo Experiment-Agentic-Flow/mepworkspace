@@ -7,6 +7,7 @@ export const initSharedGraphicalTakeoff = createAction('[SharedGraphicalTakeoff 
 export const migrateCompanyStyles = createAction('[SharedGraphicalTakeoff Page] Migrate Company Styles', props<{ jobId: string, industry: DiscriminatorIndustry }>());
 export const migrateCompanyStylesSuccess = createAction('[SharedGraphicalTakeoff Page] Migrate Company Styles Success');
 export const migrateCompanyStylesFailure = createAction('[SharedGraphicalTakeoff Page] Migrate Company Styles Failure');
+export const restoreAnnotationGroupInCanvas = createAction('[SharedGraphicalTakeoff Page] Restore Annotation Group In Canvas', props<{ groupId: string }>());
 
 /** @deprecated generated code //TODO: replace or remove */
 export const loadSharedGraphicalTakeoffSuccess = createAction(
