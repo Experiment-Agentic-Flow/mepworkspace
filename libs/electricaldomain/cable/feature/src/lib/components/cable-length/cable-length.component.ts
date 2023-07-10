@@ -10,11 +10,15 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 })
 export class CableLengthComponent implements OnInit {
 
-  @Input() cableLength: CableLength | undefined;
+  @Input() storedCableLength: CableLength | undefined;
 
   @Input() cableLengthOptions: CableLengthOptions | undefined;
 
   public cableLengthForm: FormGroup = null!;
+
+  public get valid(): boolean {
+    return this.cableLengthForm?.valid ?? false;
+  }
 
   public get length(): number {
     return this.cableLengthForm.controls['length'].value;
@@ -42,6 +46,16 @@ export class CableLengthComponent implements OnInit {
   }
   public set overrideDesignAllowanceType(theLength: number) {
     this.cableLengthForm.controls['overrideDesignAllowanceType'].setValue(theLength);
+  }
+
+  public get currentCableLength(): CableLength {
+    return {
+      length: this.length,
+      shouldOverrideDesignAllowance: this.shouldOverrideDesignAllowance,
+      overrideDesignAllowance: this.overrideDesignAllowance,
+      overrideDesignAllowanceType: +this.overrideDesignAllowanceType,
+      distance: 0
+    }
   }
   
   public designLengthStep: number = 1;
@@ -100,15 +114,15 @@ export class CableLengthComponent implements OnInit {
   private buildForm(): void {
     this.cableLengthForm = this.builder.group({
       length: [
-        this.cableLength?.length ?? this.designLengthStep,
+        this.storedCableLength?.length ?? this.designLengthStep,
         [Validators.required, Validators.min(this.minDesignLength), Validators.max(this.maxDesignLength )],
       ],
-      shouldOverrideDesignAllowance: this.cableLength?.shouldOverrideDesignAllowance ?? false,
+      shouldOverrideDesignAllowance: this.storedCableLength?.shouldOverrideDesignAllowance ?? false,
       overrideDesignAllowance: [
-        this.cableLength?.overrideDesignAllowance ?? this.overrideLengthStep,
+        this.storedCableLength?.overrideDesignAllowance ?? this.overrideLengthStep,
         [Validators.required, Validators.min(this.minOverrideDesignAllowance), Validators.max(this.maxOverrideDesignAllowance)],
       ],
-      overrideDesignAllowanceType: this.cableLength?.overrideDesignAllowanceType ?? AllowanceType.Meters
+      overrideDesignAllowanceType: this.storedCableLength?.overrideDesignAllowanceType ?? AllowanceType.Meters
     })
   }
 
