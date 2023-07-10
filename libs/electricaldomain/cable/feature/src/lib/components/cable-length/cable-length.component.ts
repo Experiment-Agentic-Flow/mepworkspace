@@ -1,14 +1,15 @@
 
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { AllowanceType, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'mep-cable-length',
   templateUrl: './cable-length.component.html',
   styleUrls: ['./cable-length.component.scss'],
 })
-export class CableLengthComponent implements OnInit {
+export class CableLengthComponent implements OnInit, OnDestroy {
 
   @Input() storedCableLength: CableLength | undefined;
 
@@ -67,6 +68,9 @@ export class CableLengthComponent implements OnInit {
   public minOverrideDesignAllowance: number = 0;
   public maxOverrideDesignAllowance: number = 0;
 
+  private lengthChanges: Subscription | undefined;
+  private overrideDesignAllowanceChanges: Subscription | undefined;
+
   constructor(private builder: FormBuilder) {}
 
   ngOnInit(): void {
@@ -79,6 +83,18 @@ export class CableLengthComponent implements OnInit {
     if (this.cableLengthOptions?.shouldOverrideDesignAllowance?.available === false){
       this.cableLengthForm.controls['shouldOverrideDesignAllowance'].disable();
     }
+
+    this.lengthChanges = 
+      this.cableLengthForm.controls['length'].valueChanges.subscribe(value => {
+        let roundedValue = this.getFloor(value, (this.cableLengthOptions?.length?.decimalPlaces ?? 0));
+        if ((roundedValue != value) && (value > 0)) { this.length = roundedValue; }
+      });
+
+    this.overrideDesignAllowanceChanges =
+      this.cableLengthForm.controls['overrideDesignAllowance'].valueChanges.subscribe(value => {
+        let roundedValue = this.getFloor(value, (this.cableLengthOptions?.overrideDesignAllowance?.decimalPlaces ?? 0));
+        if ((roundedValue != value) && (value > 0)) { this.overrideDesignAllowance = roundedValue; }
+      });
   }
 
   private DetermineInputStepSizes(): void {
@@ -160,14 +176,25 @@ export class CableLengthComponent implements OnInit {
     );
 }
 
-  public getRoundedNumber(num: number, decimalPlaces: number): number {
-    let roundingFactor = Math.pow(10, decimalPlaces);
-    return Math.round((num + Number.EPSILON) * roundingFactor) / roundingFactor;
-  }
+public getRoundedNumber(num: number, decimalPlaces: number): number {
+  let roundingFactor = Math.pow(10, decimalPlaces);
+  return Math.round((num + Number.EPSILON) * roundingFactor) / roundingFactor;
+}
 
-  logInfo(): void{
+public getFloor(num: number, decimalPlaces: number): number {
+  let roundingFactor = Math.pow(10, decimalPlaces);
+  return Math.floor(num * roundingFactor) / roundingFactor;
+}
+
+logInfo(): void{
     console.log("cableLengthForm.value", this.cableLengthForm.value);
     console.log("cableLengthForm.valid", this.cableLengthForm.valid);
     console.log("cableLengthForm.root", this.cableLengthForm.root);
   }
+
+  ngOnDestroy(): void {
+    this.lengthChanges?.unsubscribe();
+    this.overrideDesignAllowanceChanges?.unsubscribe();
+  }
 }
+
