@@ -1,6 +1,6 @@
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
-using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using vnui_e2e.Helper.Common;
@@ -12,33 +12,43 @@ namespace vnui_e2e.Helper.TakeoffManager
 {
   public class NewTakeoffItemSidePanelHelper
   {
-    private ActionsHelper _actionsHelper;
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private TakeoffItemConfig _takeoffItemConfig;
     private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
     private RandomValueHelper _randomValueHelper;
+    private ActionsHelper _actionsHelper;
     private QuantityBasedXYCoordinatesData _quantityBasedXYCoordinatesData;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private Spinners _spinners;
 
     public NewTakeoffItemSidePanelHelper(
       NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage,
       RandomValueHelper randomValueHelper,
       TakeoffItemConfig takeoffItemConfig,
-      CanvasAnnotationHelper canvasAnnotationHelper,
       ActionsHelper actionsHelper,
       QuantityBasedXYCoordinatesData quantityBasedXYCoordinatesData,
-      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper)
+      CanvasAnnotationHelper canvasAnnotationHelper,
+      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+      Spinners spinners)
     {
       _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
       _randomValueHelper = randomValueHelper;
       _takeoffItemConfig = takeoffItemConfig;
-      _canvasAnnotationHelper = canvasAnnotationHelper;
       _actionsHelper = actionsHelper;
       _quantityBasedXYCoordinatesData = quantityBasedXYCoordinatesData;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _spinners = spinners;
     }
 
     #region
+
+    public void ClickCreateTakeoffButton()
+    {
+      _newTakeoffItemSidePanelPage.ClickCreateTakeoffButton();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
 
     public void EnterItemDetails(TakeoffItemDto takeoffItemDto)
     {
@@ -59,15 +69,23 @@ namespace vnui_e2e.Helper.TakeoffManager
       throw new ArgumentException($"No annotation type found for the {quantity}");
     }
 
-    public void LinkQuantitiesToAnnotationsOnTheDrawing(List<string> quantities)
+    public void LinkQuantitiesToAnnotationsOnTheDrawing(List<string> quantitiesForTheGivenItemType)
     {
-      foreach (var qty in quantities)
+      foreach (var quantity in quantitiesForTheGivenItemType)
       {
-        var quantityField = By.CssSelector("dx-number-box[id='" + qty + "']");
+        var quantityField = By.CssSelector("dx-number-box[id='" + quantity + "']");
         _actionsHelper.Click(quantityField);
-        int[] xyCoordinates = _quantityBasedXYCoordinatesData.QtyBasedCanvasCoordinatesData[qty].ToArray();
-        _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordinates);
-        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+
+        if (_quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData.ContainsKey(quantity))
+        {
+          int[] xyCoordinates = _quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData[quantity].ToArray();
+          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordinates);
+          _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+        }
+        else
+        {
+          throw new Exception($"XY coordinates data not found for the quantity \"{quantity}\"");
+        }
       }
     }
 

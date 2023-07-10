@@ -11,7 +11,7 @@ namespace vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations
   public class QuantityBasedXYCoordinatesData
   {
 
-    public Dictionary<string, List<int>> QtyBasedCanvasCoordinatesData = new Dictionary<string, List<int>>()
+    public Dictionary<string, List<int>> QuantityBasedCanvasCoordinatesData = new Dictionary<string, List<int>>()
     {
       {
         "count", new List<int>
