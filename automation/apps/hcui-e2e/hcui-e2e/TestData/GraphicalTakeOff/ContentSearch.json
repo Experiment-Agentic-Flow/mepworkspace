@@ -92,6 +92,7 @@
     "measure": "C"
   },
   //length based Trade service item in the Audit Trail grid after graphical take off
+  //length based Trade service item in the Audit Trail grid after undo and commit graphical take off
   {
     "itemDescription": "Wire THHN - Aluminum Compact",
     "catalogueNumber": "THHN-2-RED-STR-AL-1000R",
@@ -115,6 +116,7 @@
     "measure": "L"
   },
   //length based Assembly in the Audit Trail grid after graphical take off
+  //length based Assembly in the Audit Trail grid after undo and commit graphical take off
   {
     "itemDescription": "2 x 3\" EB Duct Bank",
     "catalogueNumber": "",
@@ -157,6 +159,30 @@
     "netPrice": "28.57",
     "totalPrice": "114.24",
     "totalLabor": "1.408",
+    "origin": "Manual",
+    "source": "Trimble Assemblies",
+    "measure": ""
+  },
+  // length and count based Assembly in the Audit Trail grid after undo and commit graphical take off
+  {
+    "itemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "catalogueNumber": "",
+    "itemIs": "Length Based",
+    "quantity": "8.67",
+    "wbsTag": "",
+    "sizes": "",
+    "manufacturer": "",
+    "price": "28.57",
+    "priceUnit": "1",
+    "labor": "0.455",
+    "laborUnit": "1",
+    "drawing": "SinglePage",
+    "length": "8.67",
+    "count": "3.00",
+    "discountMultiplier": "1.000",
+    "netPrice": "28.57",
+    "totalPrice": "134.25",
+    "totalLabor": "1.788",
     "origin": "Manual",
     "source": "Trimble Assemblies",
     "measure": ""
