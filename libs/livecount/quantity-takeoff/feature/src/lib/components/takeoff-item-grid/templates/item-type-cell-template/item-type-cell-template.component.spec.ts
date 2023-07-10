@@ -5,14 +5,15 @@ import { DxTemplateDirective } from 'devextreme-angular';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { of } from 'rxjs';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('ItemTypeCellTemplateComponent', () => {
   let component: ItemTypeCellTemplateComponent;
   let fixture: ComponentFixture<ItemTypeCellTemplateComponent>;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-    getUpdatedItemType$: of(1),
-    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' }),
+    getUpdatedItemType$: of(QuantityTakeoffItemType.Manual),
+    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.Manual, estimateId: '1' }),
   });
 
   beforeEach(waitForAsync(() => {
@@ -51,8 +52,8 @@ describe('ItemTypeCellTemplateComponent', () => {
     createComponent();
 
     let facadeSpy = spyOn(takeoffManagerFacade, 'itemTypeUpdated');
-    component.itemTypeChanged({ value: 1 });
-    expect(facadeSpy).toHaveBeenCalledWith(1);
+    component.itemTypeChanged({ value: QuantityTakeoffItemType.Manual });
+    expect(facadeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.Manual);
   });
 
   it('isDisabled() should return true if any of the quantities have annotation', () => {

@@ -5,7 +5,7 @@ import {
 } from './quantity-takeoff-manager.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
   let state: QuantityTakeoffManagerState;
@@ -25,7 +25,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('clearItemType', () => {
     it('should clear ItemType', () => {
-      state.updatedItemType = 1;
+      state.updatedItemType = QuantityTakeoffItemType.Manual;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearItemType());
 
       expect(result.updatedItemType).toBeUndefined;
@@ -34,7 +34,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('itemTypeUpdated', () => {
     it('should update item type', () => {
-      const value = 1;
+      const value = QuantityTakeoffItemType.Manual;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemTypeUpdated({ value }));
 
       expect(result.updatedItemType).toEqual(value);
@@ -43,7 +43,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('quantityTakeoffItemHeightUpdated', () => {
     it('should update height', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: 1 } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.Manual } as QuantityTakeoffItem;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.rowSelected({ value: row }));
 
       expect(result.selectedRowTakeoffItem).toEqual(row);

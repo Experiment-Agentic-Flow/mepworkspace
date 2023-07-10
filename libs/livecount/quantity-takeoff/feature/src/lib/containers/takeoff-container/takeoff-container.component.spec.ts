@@ -11,6 +11,7 @@ import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './takeoff-container.component';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
@@ -19,7 +20,7 @@ describe('TakeoffContainerComponent', () => {
   const newItem = {
     id: '1',
     itemDescription: 'desc',
-    itemType: 1,
+    itemType: QuantityTakeoffItemType.Manual,
     estimateId: '1',
   };
 

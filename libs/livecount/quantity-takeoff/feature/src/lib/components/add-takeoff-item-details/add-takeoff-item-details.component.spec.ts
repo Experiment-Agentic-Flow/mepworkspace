@@ -10,6 +10,7 @@ import { AddTakeoffItemDetailsComponent } from './add-takeoff-item-details.compo
 import { EMPTY, of } from 'rxjs';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('AddTakeoffItemDetailsComponent', () => {
   let component: AddTakeoffItemDetailsComponent;
@@ -20,7 +21,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
       isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of('test'),
-      takeoffItemTypeUpdated$: of(1),
+      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.Manual),
     });
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -71,9 +72,9 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let spy = spyOn(facade, 'itemTypeUpdated');
     let emitterSpy = spyOn(component.itemTypeChanged, 'emit');
 
-    component.onItemTypeChange(1);
-    expect(spy).toHaveBeenCalledOnceWith(1);
-    expect(emitterSpy).toHaveBeenCalledOnceWith(1);
+    component.onItemTypeChange(QuantityTakeoffItemType.Manual);
+    expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.Manual);
+    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.Manual);
   });
 
   it('should clear item details', () => {
