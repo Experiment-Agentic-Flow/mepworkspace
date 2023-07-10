@@ -1722,7 +1722,8 @@ describe('AnnotationEffects', () => {
     });
 
     it('should call deleteAnnotationGroupById() and dispatch deleteAnnotationGroupByIdError when the service errors', () => {
-      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById('test') });
+      const annotationGroupId = 'test';
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById(annotationGroupId) });
       annotationsService = TestBed.inject(AnnotationsService);
 
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(
@@ -1732,14 +1733,15 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
-        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() })
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError(annotationGroupId) })
       );
       expect(serviceSpy).toHaveBeenCalledWith('test');
       expect(toastService.error).toHaveBeenCalled();
     });
 
     it('should display an error toast message when the service errors', () => {
-      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById('errortest') });
+      const annotationGroupId = 'errortest';
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupById(annotationGroupId) });
       annotationsService = TestBed.inject(AnnotationsService);
       const translocoService = TestBed.inject(TranslocoService);
       const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupById').and.returnValue(
@@ -1749,7 +1751,7 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
-        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError() })
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdError(annotationGroupId) })
       );
       expect(toastService.error).toHaveBeenCalledWith(
         translocoService.translate('estimateTakeoff.deleteItem.failureDelete'),
