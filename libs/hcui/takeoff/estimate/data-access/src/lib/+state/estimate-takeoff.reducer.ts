@@ -75,7 +75,6 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.retryStateForSagaTakeoff.type:
     case EstimateTakeoffActions.initializeStateForSagaTakeoff.type:
     case EstimateTakeoffActions.createAssembly.type:
-    case EstimateTakeoffActions.createLineItems.type:
     case EstimateTakeoffActions.createLineItem.type: {
       state = {
         ...state,
@@ -86,7 +85,6 @@ export function estimatesTakeoffReducer(
     }
     case EstimateTakeoffActions.saveLineItemsBySagaSuccess.type:
     case EstimateTakeoffActions.createAssemblySuccess.type:
-    case EstimateTakeoffActions.createLineItemsSuccess.type:
     case EstimateTakeoffActions.createLineItemSuccess.type: {
       state = {
         ...state,
