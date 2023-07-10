@@ -4,7 +4,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
@@ -74,7 +73,6 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   const stateServiceStub = MockService(StateService, {
-    featureServerSideCalculations$: of(undefined),
     currencySymbol$: of(undefined),
     userId$: of(undefined),
     userName$: of(undefined),
@@ -103,7 +101,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         MockComponent(WbsExtendedSelectionComponent),
         MockLengthCountComponent,
         MockComponent(AssemblyLengthCountDetailsComponent),
-        MockComponent(PriceAndLaborComponent),
         MockComponent(TakeoffAssemblyItemSearchComponent),
       ],
       providers: [
@@ -308,9 +305,8 @@ describe('TakeoffAddAssemblyComponent', () => {
     expect(updateDescriptionSpy).toHaveBeenCalledWith('description');
   });
 
-  it('should set isServerSideCalculationsEnabled, currencySymbol and userId', () => {
+  it('should set currencySymbol and userId', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.featureServerSideCalculations$ = of(true);
     stateService.currencySymbol$ = of('currencySymbol');
     stateService.userId$ = of('userId');
 
@@ -318,7 +314,6 @@ describe('TakeoffAddAssemblyComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.isServerSideCalculationsEnabled).toEqual(true);
     expect(component.currencySymbol).toEqual('currencySymbol');
     expect(component.userId).toEqual('userId');
   });

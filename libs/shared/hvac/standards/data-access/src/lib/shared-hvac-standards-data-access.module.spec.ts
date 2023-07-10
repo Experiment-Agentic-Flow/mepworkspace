@@ -18,7 +18,7 @@ describe('SharedTermsOfServiceDataAccessModule', () => {
     const result = SharedHvacStandardsDataAccessModule.forRoot(config);
 
     expect(result.ngModule).toBe(SharedHvacStandardsDataAccessModule);
-    expect(result.providers.length).toBe(1);
+    expect(result.providers.length).toBe(3);
     expect((<any>result.providers[0]).provide).toBe(HvacStandardsConfig);
     expect((<any>result.providers[0]).useValue).toBe(config);
   });

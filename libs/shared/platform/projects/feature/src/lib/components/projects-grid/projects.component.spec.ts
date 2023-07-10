@@ -130,7 +130,7 @@ describe('ProjectsComponent', () => {
       deleteAllEstimatesForProject(projectId) {},
       clearSelectedEstimate() {},
       hasEstimatesWithoutAProject$: of(true),
-      isPojectAddressVisible$: of(false)
+      isProjectAddressVisible$: of(false)
     };
 
     const projectsFacadeStub = <any>{
@@ -425,7 +425,7 @@ describe('ProjectsComponent', () => {
       expect(component.isDataLoaded).toEqual(true);
     });
 
-    it('should delete the address when project is deleted and isPojectAddressVisible is true', async () => {
+    it('should delete the address when project is deleted and isProjectAddressVisible is true', async () => {
       const dialogService = TestBed.inject(MepDialogService);
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
@@ -495,7 +495,7 @@ describe('ProjectsComponent', () => {
       expect(component.addressUuid).toEqual('addressId');
     });
 
-    it('should load address when isPojectAddressVisible is true', () => {
+    it('should load address when isProjectAddressVisible is true', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       const addressFacadeSpy = spyOn(projectsFacade, 'loadAddress');
 

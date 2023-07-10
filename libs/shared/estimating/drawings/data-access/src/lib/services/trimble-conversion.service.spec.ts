@@ -45,12 +45,12 @@ describe('TrimbleConversionService', () => {
       );
       let flushedUploadRequest = false;
 
-      const file = { blob: {} as Blob, fileName: 'file-name.pdf' };
+      const file = { blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' };
       const callback = jasmine.createSpy('callback');
 
       trimbleConversionService.uploadFiles([file], callback).then(() => {
         expect(flushedUploadRequest).toBe(true);
-        expect(callback).toHaveBeenCalledWith('file-name.pdf', 'drawing-id');
+        expect(callback).toHaveBeenCalledWith('file-name.pdf', 'drawing-id', 'connect-file-id');
         done();
       });
 

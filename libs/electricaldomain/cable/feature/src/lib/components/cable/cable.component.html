@@ -26,6 +26,11 @@
                 [inputCableEuroClassification]="cable.euroClassification"
                 [cableEuroClassificationOptions]="cableEuroClassificationOptions">
             </mep-cable-euro-class>
+            <br>
+            <mep-cable-installation-method
+                [installationMethod]="cable.installationMethod"
+                [installationMethodOptions]="installationMethodOptions">       
+            </mep-cable-installation-method>
         </section>
         <br><br><br>
         <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>
