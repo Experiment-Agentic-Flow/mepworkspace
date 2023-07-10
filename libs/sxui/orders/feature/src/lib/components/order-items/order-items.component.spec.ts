@@ -2175,16 +2175,24 @@ describe('OrderItemsComponent', () => {
       expect(mepGrid.dxGrid.height).toEqual('500px');
     });
 
-    it('should set the height of grid to 450px when order is digital and status Draft', () => {
-      component.setGridInitialization = mepGrid;
-      mockOrder.isDigital = true;
-      mockOrder.status.value = OrderStatusEnum.Draft;
-      orderSubject.next(mockOrder);
+    [
+      { status: OrderStatusEnum.Draft },
+      { status: OrderStatusEnum.Declined },
+      { status: OrderStatusEnum.Ordered },
+      { status: OrderStatusEnum.Resubmitted },
+      { status: OrderStatusEnum.Submitted },
+    ].forEach((testData) => {
+      it('should set the height of grid to 450px when order is digital and status Draft', () => {
+        component.setGridInitialization = mepGrid;
+        mockOrder.isDigital = true;
+        mockOrder.status.value = testData.status;
+        orderSubject.next(mockOrder);
 
-      component['setGridHeight'](mockOrder);
+        component['setGridHeight'](mockOrder);
 
-      expect(mepGrid.dxGrid.height).toEqual('450px');
-    });
+        expect(mepGrid.dxGrid.height).toEqual('450px');
+      });
+   })
 
     it('should set the height of grid to 385px when order is digital and status ChangesPending', () => {
       component.setGridInitialization = mepGrid;
