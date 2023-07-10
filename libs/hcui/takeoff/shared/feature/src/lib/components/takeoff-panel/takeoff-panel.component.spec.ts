@@ -27,7 +27,9 @@ describe('TakeoffPanelComponent', () => {
       activeTakeoff$: activeTakeoffSubject.asObservable(),
     });
 
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { takeoffError$: of(undefined) });
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { 
+      takeoffError$: takeoffErrorSubject.asObservable(),
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
@@ -278,13 +280,12 @@ describe('TakeoffPanelComponent', () => {
 
   describe('Form validation', () => {
     it('should revalidate the form when a takeoff error occurs', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.takeoffError$ = takeoffErrorSubject.asObservable();
-
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       spyOn(component.takeoffPanelForm, 'updateValueAndValidity');
       fixture.detectChanges();
+
+      takeoffErrorSubject.next();
 
       expect(component.takeoffPanelForm.updateValueAndValidity).toHaveBeenCalled();
     });

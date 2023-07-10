@@ -17,7 +17,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   isDestroyed$ = new Subject<void>();
 
-  private unsubscribe$ = new Subject<void>();
   private estimationId: string = null;
   private catalog: string = null;
   private validationErrorState;
@@ -38,11 +37,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimationId) => {
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.isDestroyed$)).subscribe((estimationId) => {
       this.estimationId = estimationId;
     });
 
-    this.assemblyTakeoffFacade.assemblyCatalog$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyCatalog) => {
+    this.assemblyTakeoffFacade.assemblyCatalog$.pipe(takeUntil(this.isDestroyed$)).subscribe((assemblyCatalog) => {
       this.catalog = assemblyCatalog;
     });
 
@@ -72,7 +71,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffOnFormEdit() {
-    this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
+    this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((description) => {
       this.sharedTakeoffFacade.updateTakeoffDescription(description);
     });
   }
