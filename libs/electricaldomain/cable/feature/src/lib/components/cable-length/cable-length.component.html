@@ -16,7 +16,6 @@
               [min]="minDesignLength"
               [max]="maxDesignLength"
               [step]="designLengthStep"
-              [value]="cableLength?.length ?? 0"
               [ngClass]="{ 'design-length-value': true, 'invalid': !this.cableLengthForm.controls['length'].valid }"
               />
       </span>
@@ -30,7 +29,7 @@
     </div>
     <!-- Override Length -->
     <div class="override-value-area">
-      <div *ngIf="overriding; else overrideValueReadOnlyTemplate">
+      <div *ngIf="shouldOverrideDesignAllowance; else overrideValueReadOnlyTemplate">
         <span  class="tooltip"  [lang]="'Specify a number between ' + minOverrideDesignAllowance + ' and ' + maxOverrideDesignAllowance">
           <input type="number"
                 id="OverrideLength"
@@ -38,7 +37,6 @@
                 [min]="minOverrideDesignAllowance"
                 [max]="maxOverrideDesignAllowance"
                 [step]="overrideLengthStep"
-                [value]="cableLength?.overrideDesignAllowance ?? 0"
                 [ngClass]="{ 'override-value-writeable': true, 'invalid': !this.cableLengthForm.controls['overrideDesignAllowance'].valid }"
                 />
         </span>
@@ -49,7 +47,7 @@
     </div>
     <!-- Override Length Type -->
     <div class="override-type-area">
-      <div *ngIf="overriding; else overrideValueTypeReadOnlyTemplate">
+      <div *ngIf="shouldOverrideDesignAllowance; else overrideValueTypeReadOnlyTemplate">
         <select id="OverrideLengthType"
                 formControlName="overrideDesignAllowanceType">
           <option *ngFor="let option of cableLengthOptions?.overrideDesignAllowanceType?.availableOptions;"
@@ -70,8 +68,6 @@
       <input type="checkbox"
              id="ShouldOverride"
              formControlName="shouldOverrideDesignAllowance"
-             [value]="overriding"
-             (click)="toggleOverrideDesignAllowance()"
              />
       <label for="ShouldOverride" class="checkbox-label">Override</label>
     </div>
