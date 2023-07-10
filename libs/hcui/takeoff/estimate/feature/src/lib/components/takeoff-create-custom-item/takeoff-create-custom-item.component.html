@@ -75,22 +75,12 @@
         >
         </mep-item-details>
 
-        <div *ngIf="isFeatureServerSideCalculations$ | async">
-          <mep-price-and-labor
-            [(priceLaborQuantity)]="priceLaborQuantity"
-            [currencySymbol]="currencySymbol$ | async"
-            [isEditable]="true"
-          ></mep-price-and-labor>
-        </div>
-
-        <div *ngIf="!(isFeatureServerSideCalculations$ | async)">
           <mep-pricing-labor
             #pricingLabor
             [(priceLaborQuantity)]="priceLaborQuantity"
             [currencySymbol]="currencySymbol$ | async"
             [editable]="true"
           ></mep-pricing-labor>
-        </div>
       </form>
 
       <div class="panel-bottom-spacing"></div>

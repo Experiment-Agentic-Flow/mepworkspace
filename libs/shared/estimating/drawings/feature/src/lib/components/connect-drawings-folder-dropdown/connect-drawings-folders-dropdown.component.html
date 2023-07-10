@@ -3,7 +3,12 @@
   width="auto"
   [disabled]="!((drawingsFilesOrFolders$ | async)?.length > 0)"
   [acceptCustomValue]="true"
-  [value]="activeDrawingsConnectFolder ? activeDrawingsConnectFolder.name : t('newDrawingList.allDrawings')"
+  [value]="
+    (drawingsFacade.currentDrawingsSelection$ | async).name ??
+    ((drawingsFacade.currentDrawingsSelection$ | async).type === 'all'
+      ? t('newDrawingList.allDrawings')
+      : t('newDrawingList.unmanagedDrawings'))
+  "
   fieldTemplate="field"
   [dropDownOptions]="{ wrapperAttr: { id: 'dropdown-pop-up' } }"
 >
@@ -11,17 +16,31 @@
     <dx-text-box class="input-textbox" [value]="data" [readOnly]="true" [disabled]="true"></dx-text-box>
   </div>
   <div *dxTemplate="let data of 'content'">
-    <div class="all-drawings-button" (click)="onFolderSelectionChanged(null)">
+    <div class="all-drawings-button" (click)="onSelectAll()">
       <span>{{ t('newDrawingList.allDrawings') }}</span>
-      <i *ngIf="!activeDrawingsConnectFolder" class="ticons ticons-check check-icon"></i>
+      <i
+        *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'all'"
+        class="ticons ticons-check check-icon"
+      ></i>
     </div>
     <div class="tree-view-container">
       <mep-tree-view-folders
         [drawingsFilesOrFolders]="drawingsFilesOrFolders$ | async"
         [showCheckboxes]="false"
-        [selectedFolderId]="activeDrawingsConnectFolder"
+        [selectedFolderId]="
+          (this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'folder'
+            ? (this.drawingsFacade.currentDrawingsSelection$ | async)?.id
+            : null
+        "
         (onFolderSelected)="onFolderSelectionChanged($event)"
       ></mep-tree-view-folders>
+    </div>
+    <div class="unmanaged-drawings-button" (click)="onUnmanagedDrawingSelection()">
+      <span>{{ t('newDrawingList.unmanagedDrawings') }}</span>
+      <i
+        *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'unmanaged'"
+        class="ticons ticons-check check-icon"
+      ></i>
     </div>
   </div>
 </dx-drop-down-box>
