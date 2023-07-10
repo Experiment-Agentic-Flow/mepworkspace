@@ -276,6 +276,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     if (this.isNewEstimate) {
       this.setDefaultValues();
+      if (this.estimateViewModel.name) {
+        this.setControlValue('estimateName', this.estimateViewModel.name);
+      }
+
+      if (this.estimateViewModel.estimateid) {
+        this.setControlValue('estimateId', this.estimateViewModel.estimateid);
+      }      
     } else {
       this.mapViewModelToFormFields();
     }

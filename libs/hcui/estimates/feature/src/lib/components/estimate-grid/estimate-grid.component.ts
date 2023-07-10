@@ -149,10 +149,14 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
         if (!allowAutoCreate) {
           this.autoCreateEstimateMode = false;
-        }
-
-        //check to see if an estimate id in the correct format has beeen included in the url
-        if (!estimateId || !this.isValidGuid(estimateId)) {
+        } else if (!estimateId) {
+          // current Acceptance Criteria is that the sender of data must specify a GUID, although no other code actually assumes or requires this
+          this.autoCreateEstimateMode = false;
+        } else if (allEstimates.find(e => e.id === estimateId)) {
+          // the current design is that if the guid passed in matches an existing estimate, we do not do autoCreateEstimate
+          this.autoCreateEstimateMode = false;
+        } else if (!this.isValidGuid(estimateId)) {
+          // malformed GUID is a no go
           this.autoCreateEstimateMode = false;
         }
 
@@ -275,6 +279,20 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   createEstimate() {
     this.isNewEstimate = true;
     this.estimateViewModel = new HcuiEstimateViewModel(this.user);
+    if (this.autoCreateEstimateQueryParams) {
+      if (this.autoCreateEstimateQueryParams.estimateName) {
+        this.estimateViewModel.name = this.autoCreateEstimateQueryParams.estimateName;
+      }
+
+      if (this.autoCreateEstimateQueryParams.estimateNumber) {
+        this.estimateViewModel.estimateid = this.autoCreateEstimateQueryParams.estimateNumber;
+      }
+      
+      if (this.autoCreateEstimateQueryParams.estimateId) {
+        this.estimateViewModel.id = this.autoCreateEstimateQueryParams.estimateId;
+      }
+    }
+
     this.isCreateEstimatePopUpVisible = true;
   }
 
@@ -323,6 +341,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onClosePopup() {
+    if (this.autoCreateEstimateMode) {
+      window.history.replaceState(undefined, undefined, this.autoCreateBasePath);
+      this.autoCreateEstimateMode = false;
+    }
+
     this.isCreateEstimatePopUpVisible = false;
   }
 

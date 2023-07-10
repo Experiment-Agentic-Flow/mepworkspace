@@ -1,0 +1,46 @@
+<dx-drop-down-box
+  *transloco="let t; read: 'drawingsFeature'"
+  width="auto"
+  [disabled]="!((drawingsFilesOrFolders$ | async)?.length > 0)"
+  [acceptCustomValue]="true"
+  [value]="
+    (drawingsFacade.currentDrawingsSelection$ | async).name ??
+    ((drawingsFacade.currentDrawingsSelection$ | async).type === 'all'
+      ? t('newDrawingList.allDrawings')
+      : t('newDrawingList.unmanagedDrawings'))
+  "
+  fieldTemplate="field"
+  [dropDownOptions]="{ wrapperAttr: { id: 'dropdown-pop-up' } }"
+>
+  <div *dxTemplate="let data of 'field'">
+    <dx-text-box class="input-textbox" [value]="data" [readOnly]="true" [disabled]="true"></dx-text-box>
+  </div>
+  <div *dxTemplate="let data of 'content'">
+    <div class="all-drawings-button" (click)="onSelectAll()">
+      <span>{{ t('newDrawingList.allDrawings') }}</span>
+      <i
+        *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'all'"
+        class="ticons ticons-check check-icon"
+      ></i>
+    </div>
+    <div class="tree-view-container">
+      <mep-tree-view-folders
+        [drawingsFilesOrFolders]="drawingsFilesOrFolders$ | async"
+        [showCheckboxes]="false"
+        [selectedFolderId]="
+          (this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'folder'
+            ? (this.drawingsFacade.currentDrawingsSelection$ | async)?.id
+            : null
+        "
+        (onFolderSelected)="onFolderSelectionChanged($event)"
+      ></mep-tree-view-folders>
+    </div>
+    <div class="unmanaged-drawings-button" (click)="onUnmanagedDrawingSelection()">
+      <span>{{ t('newDrawingList.unmanagedDrawings') }}</span>
+      <i
+        *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'unmanaged'"
+        class="ticons ticons-check check-icon"
+      ></i>
+    </div>
+  </div>
+</dx-drop-down-box>

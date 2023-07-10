@@ -71,6 +71,8 @@
     "addDrawings": "Add Drawings",
     "addDrawingsModalTitle": "Add Drawings",
     "addFromFile": "Document Manager",
+    "allDrawings": "All Drawings",
+    "unmanagedDrawings": "Unmanaged Drawings",
     "upload": "Upload",
     "addDrawingsTo": "Add drawings from the Document Manager to",
     "uploadDrawingsTo": "Upload drawings to",
