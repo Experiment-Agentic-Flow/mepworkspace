@@ -14,8 +14,6 @@ import { Subject } from 'rxjs';
   styleUrls: ['./takeoff-manager-overview.component.scss'],
 })
 export class TakeoffManagerOverviewComponent implements OnInit {
-
-  newlyAddedTakeoffItem: QuantityTakeoffItem;
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
@@ -43,7 +41,6 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   onTakeoffPanelAddTakeoff() {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
     this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
-      this.newlyAddedTakeoffItem = newTakeoffItem;
       this.quantityTakeoffPanelState();
     });
   }
