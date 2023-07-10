@@ -5,6 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import { QuantityTakeoffFacade } from './quantity-takeoff.facade';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('QuantityTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -23,7 +24,7 @@ describe('QuantityTakeoffFacade', () => {
 
   describe('quantityTakeoffItem$', () => {
     it('should provide the quantity takeoff item in state', () => {
-      const expectedItemDetails = { id: '1', itemDescription: 'item 1', itemType: 1, estimateId: '1' };
+      const expectedItemDetails = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.Manual, estimateId: '1' };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffQuery.getQuantityTakeoff, expectedItemDetails);
 
@@ -74,7 +75,7 @@ describe('QuantityTakeoffFacade', () => {
 
   describe('commitSuccess', () => {
     it('should dispatch action to set item decsription unique error', () => {
-      const itemDetails = { id: '1', itemDescription: 'item 1', itemType: 1, estimateId: '1' };
+      const itemDetails = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.Manual, estimateId: '1' };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffQuery.getQuantityTakeoff, itemDetails);
       const dispatchSpy = spyOn(storeMock, 'dispatch');

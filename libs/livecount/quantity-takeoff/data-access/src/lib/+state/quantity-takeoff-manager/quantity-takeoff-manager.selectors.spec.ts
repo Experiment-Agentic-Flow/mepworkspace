@@ -12,7 +12,7 @@ import {
   initialTakeoffManagerState,
   quantityTakeoffManagerReducer,
 } from './quantity-takeoff-manager.reducer';
-import { QuantityTakeoffItem, QuantityTakeoffItemDetails } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemDetails, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('Takeoff Labor Selectors', () => {
   let storeState: QuantityTakeoffPartialState;
@@ -30,9 +30,9 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: 1,
+        itemType: QuantityTakeoffItemType.Manual,
       } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = 1;
+      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.Manual;
 
       const result = quantityTakeoffManagerQuery.getQuantityTakeoffManagerState(storeState);
 
@@ -45,9 +45,9 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: 1,
+        itemType: QuantityTakeoffItemType.Manual,
       } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = 1;
+      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.Manual;
 
       const result = quantityTakeoffManagerQuery.getSelectedRowItem(storeState);
 
@@ -60,9 +60,9 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: 1,
+        itemType: QuantityTakeoffItemType.Manual,
       } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = 1;
+      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.Manual;
 
       const result = quantityTakeoffManagerQuery.getUpdatedItemType(storeState);
 

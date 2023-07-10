@@ -8,6 +8,7 @@ import {
 import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
 import { getQuantityTakeoffState, getQuantityTakeoffIdState, getQuantityTakeoff, getPanelState } from './quantity-takeoff.selectors';
 import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('Takeoff Selectors', () => {
   let storeState: QuantityTakeoffPartialState;
@@ -30,7 +31,7 @@ describe('Takeoff Selectors', () => {
       featureState.id.value = 'id';
       featureState.quantityTakeoffItemDetails = {
         itemDescription: 'item 1',
-        itemType: 1,
+        itemType: QuantityTakeoffItemType.Manual,
         isItemDescriptionUniqueError: false,
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
@@ -54,7 +55,7 @@ describe('Takeoff Selectors', () => {
       featureState.id.value = 'id';
       featureState.quantityTakeoffItemDetails = {
         itemDescription: 'item 1',
-        itemType: 1,
+        itemType: QuantityTakeoffItemType.Manual,
         isItemDescriptionUniqueError: false,
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
@@ -84,7 +85,7 @@ describe('Takeoff Selectors', () => {
       featureState.id.value = 'id';
       featureState.quantityTakeoffItemDetails = {
         itemDescription: 'item 1',
-        itemType: 1,
+        itemType: QuantityTakeoffItemType.Manual,
         isItemDescriptionUniqueError: false,
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
