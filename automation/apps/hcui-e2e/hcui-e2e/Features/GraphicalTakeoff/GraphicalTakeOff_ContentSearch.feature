@@ -62,7 +62,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-  #length based items
 Scenario: Graphical TakeOff a length based Trade Service
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing
@@ -93,7 +92,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-# cancel
 Scenario: Cancel Graphical TakeOff for a length based Trade Service
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing
@@ -124,5 +122,33 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-  #undo
+Scenario: Undo Graphical TakeOff for a length based Trade Service
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  When the estimator selects the length for a length based Trade Service, undo once and then takeoff
+  Then the Audit Trail contains the length based Trade Service
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Undo Graphical TakeOff for a length based Assembly
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  When the estimator selects the length for a length based Assembly, undo once and then takeoff
+  Then the Audit Trail contains the length based assembly
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Undo Graphical TakeOff for a length and count based Assembly
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  When the estimator selects the length and count for a LnC based Assembly, undo once and then takeoff
+  Then the Audit Trail Grid contains the updated values for the length and count based Assembly item
+
+Examples:
+  | regionIndustry |
+  | USElec         |
 
