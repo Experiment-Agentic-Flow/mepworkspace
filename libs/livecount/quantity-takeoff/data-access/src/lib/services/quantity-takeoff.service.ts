@@ -76,13 +76,12 @@ export class QuantityTakeoffService {
     );
   }
 
-  getItemTypes(): { id: string; name: QuantityTakeoffItemType }[] {
-    let itemTypeValues = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
-    return itemTypeValues
-      .filter((value) => Number.isNaN(Number(value)))
-      .map((value) => ({
-        id: QuantityTakeoffItemType[value],
-        name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${value}`),
+  getItemTypes(): { id: string; name: string }[] {
+    let itemTypeKeys = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
+    return itemTypeKeys
+      .map((key) => ({
+        id: key,
+        name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${key.charAt(0).toLowerCase() + key.slice(1)}`),
       }));
   }
 

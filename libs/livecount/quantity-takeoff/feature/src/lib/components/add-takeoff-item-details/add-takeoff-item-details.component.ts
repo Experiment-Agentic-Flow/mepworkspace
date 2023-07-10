@@ -3,7 +3,6 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from
 import { Subject } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffItemQuantitiesFacade,
@@ -25,18 +24,17 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   @Input() isFormSubmitted: boolean;
 
   descriptionChanged = new EventEmitter<string>();
-  itemTypeChanged = new EventEmitter<QuantityTakeoffItemType>();
+  itemTypeChanged = new EventEmitter<string>();
 
   dataSource: DataSource;
-  selectedItemType: QuantityTakeoffItemType;
-  itemTypes: { id: string; name: QuantityTakeoffItemType }[];
+  itemTypes: { id: string; name: string }[];
   isItemDescriptionUniqueError = false;
   descriptionRequiredError = false;
   itemTypeRequiredError = false;
 
   readonly itemDetailsForm = this.formBuilder.group({
     description: new FormControl<string>(null, [this.whitespaceValidator]),
-    itemType: new FormControl(null, [Validators.required]),
+    itemType: new FormControl<string>(null, [Validators.required]),
   });
 
   private withoutEmit = { emitEvent: false };
@@ -95,7 +93,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
     this.descriptionChanged.emit(description);
   }
 
-  onItemTypeChange(itemType: QuantityTakeoffItemType) {
+  onItemTypeChange(itemType: string) {
     this.quantityTakeoffItemDetailsFacade.itemTypeUpdated(itemType);
     this.itemTypeChanged.emit(itemType);
   }

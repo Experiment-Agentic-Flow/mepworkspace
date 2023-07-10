@@ -35,7 +35,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
-  itemTypes: { id: string; name: QuantityTakeoffItemType }[];
+  itemTypes: { id: string; name: string }[];
   selectedRow: QuantityTakeoffItem;
   private unsubscribe$ = new Subject();
   private isColumnFilterActive = false;
@@ -169,9 +169,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.isRowDataValid = e.isValid;
   }
 
-  validateIsReadOnlyField(fieldName, itemType) {
+  validateIsReadOnlyField(fieldName: string, itemType: string) {
     if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
-      let appropriateTakeoffQuantities = this.gridConfig.getValues(itemType);
+      let appropriateTakeoffQuantities = this.gridConfig.getValues(QuantityTakeoffItemType[itemType]);
       let isExists;
       if (appropriateTakeoffQuantities) {
         isExists = appropriateTakeoffQuantities.find((tq) => tq === fieldName);
@@ -184,7 +184,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
   }
 
-  updateTakeoffItemOnItemTypeChange(itemType: QuantityTakeoffItemType) {
+  updateTakeoffItemOnItemTypeChange(itemType: string) {
     if (this.selectedRow && this.takeoffItems) {
       let takeoffItemsList: QuantityTakeoffItem[] = cloneDeep(this.takeoffItems.items());
       let index = takeoffItemsList.findIndex((item) => item.id === this.selectedRow.id);
@@ -239,13 +239,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     //Remove the below filter line once all the item types implementations are done.
     if (rows) {
       rows = rows.filter(
-        (row) => row.itemType === QuantityTakeoffItemType.pipeFitting || row.itemType === QuantityTakeoffItemType.window
+        (row) => QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.PipeFitting || QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.Window
       );
 
       const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))];
       let tempCol = [];
       uniqueItemTypes.forEach((itemType) => {
-        let columnNames = this.gridConfig.getValues(itemType);
+        let columnNames = this.gridConfig.getValues(QuantityTakeoffItemType[itemType]);
         tempCol.push(...columnNames);
       });
 
