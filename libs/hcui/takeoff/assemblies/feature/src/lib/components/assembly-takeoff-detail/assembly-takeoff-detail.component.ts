@@ -67,7 +67,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   private setUniqueDescriptionValidator(control: AbstractControl) {
     control.addAsyncValidators(
-      this.isLineItemDescriptionUnique(this.takeoffForm, this.assemblyTakeoffService, this.estimationId)
+      this.customAssemblyDescriptionUnique(this.takeoffForm, this.assemblyTakeoffService, this.estimationId)
     );
   }
 
@@ -85,7 +85,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.assemblyTakeoffFacade.lengthChanged(length);
   }
 
-  private isLineItemDescriptionUnique(
+  private customAssemblyDescriptionUnique(
     form: FormGroup,
     validationService: AssemblyTakeoffService,
     estimateId: string
