@@ -53,7 +53,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
     [When(@"clicks the Create Takeoff button")]
     public void WhenClicksTheCreateTakeoffButton()
     {
-      _newTakeoffItemSidePanelPage.ClickCreateTakeoffButton();
+      _newTakeoffItemSidePanelHelper.ClickCreateTakeoffButton();
     }
 
     [Then(@"the Takeoff Item should be added to the Takeoff Manager Table")]
@@ -67,7 +67,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
           TakeoffItemDto takeoffItemDataReturnedFromTakeoffManagerTable = new TakeoffItemDto();
           takeoffItemDataReturnedFromTakeoffManagerTable.Description = _takeoffManagerTablePage.ReturnTakeoffItemDescriptionByIndex(index);
           takeoffItemDataReturnedFromTakeoffManagerTable.ItemType = _takeoffManagerTablePage.ReturnItemTypeSelectedByIndex(index);
-          _takeoffItemDataJson.ShouldBeEquivalentTo(takeoffItemDataReturnedFromTakeoffManagerTable);
+          takeoffItemDataReturnedFromTakeoffManagerTable.ShouldBeEquivalentTo(_takeoffItemDataJson);
         }
         else
         {
