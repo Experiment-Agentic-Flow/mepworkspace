@@ -224,11 +224,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultCustomHtmlToolbarItem,
-        location: 'before',
-        id: this.connectDropdownToolbarItemId,
-      },
-      {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
         disableItem$: this.noDigitalDrawingsSelected$,
@@ -253,6 +248,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       },
       this.getDrawingUploadToolbarItem(),
     ];
+    if (this.enableOrganizeDrawings) {
+      this.gridOptions.toolbarOptions.items.push({
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.connectDropdownToolbarItemId,
+      });
+    }
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;

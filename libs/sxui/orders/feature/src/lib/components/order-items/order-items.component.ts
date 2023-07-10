@@ -643,12 +643,12 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
     if(order.isDigital){
       switch(order.status.value) {
-        case OrderStatusEnum.Draft:
-          height = '450px';
-          break;
-
         case OrderStatusEnum.ChangesPending:
           height = '385px';
+          break;
+
+        default:
+          height = '450px';
           break;
       }
     }
