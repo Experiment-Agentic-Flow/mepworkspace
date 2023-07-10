@@ -160,6 +160,14 @@ describe('TakeoffItemGridComponent', () => {
           editing: jasmine.objectContaining({
             mode: 'cell',
           }),
+          toolbarOptions: jasmine.objectContaining({
+            visible: true,
+            showColumnPicker: true,
+          }),
+          stateStoring: jasmine.objectContaining({
+            type:'localStorage',
+            enabled: true,
+          }),
         })
       );
 
@@ -281,6 +289,7 @@ describe('TakeoffItemGridComponent', () => {
       component.gridOptions.columns = [
         {
           dataField: 'itemDescription',
+          name: 'itemDescription',
           caption: 'Item Description',
           allowEditing: true,
           allowSorting: false,
@@ -290,12 +299,14 @@ describe('TakeoffItemGridComponent', () => {
         },
         {
           dataField: 'count',
+          name: 'count',
           caption: 'count',
           allowEditing: true,
           allowSorting: false,
           cssClass: 'item-description-class',
           minWidth: 200,
           width: '30%',
+          visible: false
         },
       ];
 
@@ -322,6 +333,8 @@ describe('TakeoffItemGridComponent', () => {
       component.setUpColumnsByRowsItemType();
 
       expect(spy).toHaveBeenCalled();
+      expect(component.gridOptions.columns.length).toEqual(2);
+      expect(component.gridOptions.columns[1].visible).toBeTruthy();
     });
 
   describe('updateTakeoffItemOnItemTypeChange', () => {
