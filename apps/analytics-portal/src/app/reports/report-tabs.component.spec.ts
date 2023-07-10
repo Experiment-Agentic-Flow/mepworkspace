@@ -19,7 +19,7 @@ import { ReportsService } from '../services/reports.service';
 import { StateService } from '../services/state.service';
 import { StorageService } from '../services/storage.service';
 import * as models from 'powerbi-models';
-import { ReportsComponent } from './reports.component';
+import { ReportsTabComponent } from './report-tabs.component';
 import { of, throwError } from 'rxjs';
 import { ReportViewModel } from '../models/report-view-model';
 import { ErrorComponent } from '../shared/error/error.component';
@@ -30,12 +30,12 @@ import { InternalNotificationService } from '../services/internal-notification.s
 import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
 
 describe('ReportsTabbedComponent', () => {
-  let component: ReportsComponent;
-  let fixture: ComponentFixture<ReportsComponent>;
+  let component: ReportsTabComponent;
+  let fixture: ComponentFixture<ReportsTabComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ReportsComponent ],
+      declarations: [ ReportsTabComponent ],
       providers: [
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
@@ -50,8 +50,8 @@ describe('ReportsTabbedComponent', () => {
         TabsModule.forRoot(),
         RouterTestingModule.withRoutes([
         {path: 'error', component: ErrorComponent},
-        {path: 'dummy', component: ReportsComponent},
-        {path: 'quotes', component: ReportsComponent}
+        {path: 'dummy', component: ReportsTabComponent},
+        {path: 'quotes', component: ReportsTabComponent}
       ])],
       schemas: [NO_ERRORS_SCHEMA]
     })
@@ -61,7 +61,7 @@ describe('ReportsTabbedComponent', () => {
   beforeEach(() => {
     jasmine.clock().install();
     jasmine.clock().mockDate(new Date());
-    fixture = TestBed.createComponent(ReportsComponent);
+    fixture = TestBed.createComponent(ReportsTabComponent);
     component = fixture.componentInstance;
     component.stateService.setEffectiveParentCustomer(MockFactory.getParentCompany());
     component.stateService.setEffectiveChildCustomer(MockFactory.getChildCompany());
