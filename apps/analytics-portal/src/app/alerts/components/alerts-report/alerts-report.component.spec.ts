@@ -146,7 +146,9 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return null from triggerType when they trigger is invalid', () => {
-    component.alert.trigger = 20;
+    let invalid = 20;
+
+    component.alert.trigger = invalid;
     expect(component.triggerType).toBeNull();
   });
 
@@ -173,7 +175,9 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return null from trigger for an invalid AlertTrigger', () => {
-    component.alert.trigger = 20;
+    let invalid = 20
+
+    component.alert.trigger = invalid;
     expect(component.trigger).toBeNull();
   });
 
@@ -198,7 +202,9 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should return null from monior for an invalid monitor', () => {
-    component.alert.monitor = 20;
+    let invalid = 20;
+
+    component.alert.monitor = invalid;
     expect(component.monitor).toBeNull();
   });
 

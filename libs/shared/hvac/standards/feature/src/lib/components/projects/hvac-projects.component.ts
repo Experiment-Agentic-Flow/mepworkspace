@@ -97,6 +97,10 @@ export class HvacProjectsComponent implements OnInit {
     const editItem = items.find((x) => x.template === 'editAction');
     const selectItem = additional.find((x) => x.template === 'selectAction');
 
+    editItem.itemClicked = (e) => {
+      this.editProject(e);
+    };
+
     editItem.tooltipText$ = this.editTooltipText$;
     selectItem.tooltipText$ = this.selectTooltipText$;
 
@@ -111,6 +115,14 @@ export class HvacProjectsComponent implements OnInit {
   onCloseManageProjectPopup() {
     this.projectsGrid.isManageProjectPopUpVisible = false;
     this.projectsFacade.clearSelectedProjectUsers();
+  }
+
+  onEditClick(event) {
+    this.projectsFacade.getProject(event);
+  }
+
+  editProject(e) {
+    this.projectsGrid.editProject();
   }
 
   selectProject() {

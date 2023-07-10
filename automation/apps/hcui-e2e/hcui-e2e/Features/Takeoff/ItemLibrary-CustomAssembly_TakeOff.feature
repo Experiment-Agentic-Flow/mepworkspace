@@ -49,7 +49,7 @@ Given the estimator for <regionIndustry> has logged in
   When the estimator creates an item in an item list
   And the estimator take off a LnC Assembly
   And the estimator choose to add and commit a count based item into the Custom LnC assembly
-  Then the audit trail is displayed with the Custom LnC assembly
+  Then the Audit Trail Grid contains the custom length and count Assembly
 
 Examples:
   | regionIndustry |
@@ -60,7 +60,7 @@ Scenario: Convert a LnC assembly to Custom LnC assembly by adding a length based
   When the estimator creates a Length Based item in an item list
   And the estimator take off a LnC Assembly
   And the estimator choose to add and commit a length based item into the Custom assembly
-  Then the LnC assembly that converts to Custom LnC assembly is displayed in the audit trail
+  Then the Audit Trail Grid contains the custom length and count Assembly
 
 Examples:
   | regionIndustry |
