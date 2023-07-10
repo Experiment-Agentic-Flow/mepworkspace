@@ -29,8 +29,6 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
   @Input() currency: string;
   @Input() priceColumnCaption: string = null;
   @Input() showPriceQuantity: boolean = true;
-  @Output() priceChange = new EventEmitter<number>();
-  @Output() priceQuantityChange = new EventEmitter<number>();
   unsubscribe$ = new Subject();
 
   private priceArrayStore: ArrayStore;
@@ -58,8 +56,6 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     )}  (${getCurrencySymbol(this.currency, 'narrow')})`;
     this.columnDefinitions.price.allowEditing = this.isEditable;
     this.columnDefinitions.priceQuantity.allowEditing = this.isEditable;
-    this.columnDefinitions.price.editorOptions = { valueChangeEvent: 'keyup' };
-    this.columnDefinitions.priceQuantity.editorOptions = { valueChangeEvent: 'keyup' };
 
     const columnsList = this.showPriceQuantity
       ? [this.columnDefinitions.price, this.columnDefinitions.priceQuantity, this.columnDefinitions.priceTotal]
