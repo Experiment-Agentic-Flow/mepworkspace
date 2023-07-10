@@ -55,18 +55,15 @@ on(CableActions.applyCableChangesFailure, (state, {error}) => ({...state, error:
 // and then set it to true when the action is successful, because this action is called inside the "cable-euro-class" component
 // and we don't want this component to call its constructor every time it calls the getCableEuroClassificationOptions action. 
 on(CableActions.getCableEuroClassificationOptions, (state) => ({...state, error: null})),
-on(CableActions.getCableEuroClassificationOptionsSuccess,
-   (state, {cableEuroClassificationOptions}) => ({
-    ...state,
-    cableEntity: {
-      currentState: {...state.cableEntity?.currentState}, 
-      options : {
-        euroClassification: cableEuroClassificationOptions,
+on(CableActions.getCableEuroClassificationOptionsSuccess, (state, {cableEuroClassificationOptions}) => ({...state,
+  cableEntity: 
+    {...state.cableEntity, 
+      options : 
+      {...state.cableEntity?.options, euroClassification: cableEuroClassificationOptions,
         cableLength: { ...state.cableEntity?.options?.cableLength! }
       }
     }
-  }
-  )),
+  })),
 on(CableActions.getCableEuroClassificationOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
 
 
@@ -98,7 +95,14 @@ on(CableActions.setInstallationMethod, (state, {installationMethod}) => ({...sta
       }
     }
   })),
-  
+  on(CableActions.setCableLength, (state, { cableLength }) => ({...state, 
+    cableEntity: 
+      {...state.cableEntity,
+        currentState: 
+        {...state.cableEntity?.currentState, cableLength: cableLength
+        }
+      }
+    })),
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

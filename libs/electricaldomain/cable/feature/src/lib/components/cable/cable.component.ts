@@ -3,9 +3,9 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions, AllowanceType } from "../../../../../data-access/src/lib/+state/cable.models";
+import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions, AllowanceType, CableLength } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
-import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { getCableOptions, applyCableChanges, setCableLength } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableLengthComponent } from '../cable-length/cable-length.component';
 
 @Component({
@@ -91,24 +91,17 @@ export class CableComponent implements OnInit {
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
-    console.log("cableLengthForm.valid is: ", this.cableLengthComponent?.cableLengthForm.valid);
-    if (!this.cableLengthComponent.cableLengthForm.valid) { return; }
 
-    cable.cableLength = {
-      length: this.cableLengthComponent?.length,
-      shouldOverrideDesignAllowance: this.cableLengthComponent.shouldOverrideDesignAllowance,
-      overrideDesignAllowance: this.cableLengthComponent.overrideDesignAllowance,
-      overrideDesignAllowanceType: +this.cableLengthComponent.overrideDesignAllowanceType,
-      distance: 0
-    }
-    console.log("cable.cableLength is: ", cable.cableLength);
-
+    this.store.dispatch(setCableLength({cableLength: this.cableLengthComponent.currentCableLength }));
+    // console.log("cable.cableLength is: ", cable.cableLength);
+    cable.cableLength = this.cableLengthComponent.currentCableLength;
     this.store.dispatch(applyCableChanges({projectId: projectId, cableId: cableId, cable: cable}));
     console.log('cable:', cable);
   }
 
   isFormValid(): boolean {
-    var isFormValid = this.isValidCableType;
+    // console.log("cableLengthForm.valid is: ", this.cableLengthComponent?.cableLengthForm.valid);
+    var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false);
     return isFormValid;
   }
 }
