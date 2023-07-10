@@ -41,7 +41,7 @@ import { PopoverModule } from 'ngx-bootstrap/popover';
 import { ProfileComponent } from './shared/profile/profile.component';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { RatingModule } from 'ngx-bootstrap/rating';
-import { ReportsComponent } from './reports/reports.component';
+import { ReportsTabComponent } from './reports/report-tabs.component';
 import { SharedDataSharingUtilModule } from '@hcworkspace/shared/data-sharing/util';
 import { SortableModule } from 'ngx-bootstrap/sortable';
 import { SpinnerComponent } from './shared/spinner/spinner.component';
@@ -94,7 +94,7 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     HomeComponent,
     PageNotFoundComponent,
     ProfileComponent,
-    ReportsComponent,
+    ReportsTabComponent,
     SpinnerComponent,
     SuccessMessageComponent,
     TermsComponent,

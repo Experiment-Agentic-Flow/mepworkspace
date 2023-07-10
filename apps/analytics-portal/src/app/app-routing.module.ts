@@ -26,7 +26,7 @@ import { ForecastComponent } from './forecast/forecast.component';
 import { HelpComponent } from './help/help.component';
 import { TermsComponent } from './home/components/terms/terms.component';
 import { HomeComponent } from './home/home.component';
-import { ReportsComponent } from './reports/reports.component';
+import { ReportsTabComponent } from './reports/report-tabs.component';
 import { ErrorComponent } from './shared/error/error.component';
 import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
 import { VideoIntroComponent } from './unauthenticated/features/video-intro/video-intro.component';
@@ -37,9 +37,9 @@ const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'terms', component: TermsComponent },
   { path: 'home', component: HomeComponent, canActivate: [AuthenticationGuard] },
-  { path: 'reports', component: ReportsComponent,
+  { path: 'reports', component: ReportsTabComponent,
     canActivate: [AuthenticationGuard],
-    children:[{path: ':tab', component: ReportsComponent}]
+    children:[{path: ':tab', component: ReportsTabComponent}]
   },
   { path: 'forecast', component: ForecastComponent,
     canActivate: [AuthenticationGuard]

@@ -11,7 +11,7 @@ import { AlertMonitor } from '../../../models/alert-monitor';
 import { AlertTrigger } from '../../../models/alert-trigger';
 import { CustomerRole } from '../../../models/customer-role';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
-import { ReportsComponent } from '../../../reports/reports.component';
+import { ReportsTabComponent } from '../../../reports/report-tabs.component';
 import { ModalService } from '../../../services/modal.service';
 import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
@@ -33,7 +33,7 @@ describe('AlertsReportComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: ReportsService, useClass: MockReportsService },],
       imports: [HttpClientModule, RouterTestingModule.withRoutes([
-        {path: 'quotes', component: ReportsComponent}
+        {path: 'quotes', component: ReportsTabComponent}
       ])]
     })
     .compileComponents();
