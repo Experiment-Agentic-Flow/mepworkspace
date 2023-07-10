@@ -84,10 +84,10 @@ export class TakeoffItemGridColumnDefinition {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,
       },
-      customEditCellTemplate: {
-        templateName: 'cellValidationEditTemplate',
-        component: CellValidationEditTemplateComponent,
-      },
+      // customEditCellTemplate: {
+      //   templateName: 'cellValidationEditTemplate',
+      //   component: CellValidationEditTemplateComponent,
+      // },
     });
   }
 
