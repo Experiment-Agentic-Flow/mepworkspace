@@ -50,7 +50,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   isFormSubmitted = false;
   isImperialMeasurement: boolean;
   isDrawingItems: boolean;
-  isServerSideCalculationsEnabled: boolean;
   lengthQuantity = 0;
   newAssemblyItem: EstimateLineItem;
   priceLaborQuantity: PriceLaborQuantity;
@@ -98,13 +97,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.addAssemblyForm.addControl('workBreakdowns', new FormGroup({}));
 
     combineLatest([
-      this.stateService.featureServerSideCalculations$,
       this.stateService.currencySymbol$,
       this.stateService.userId$,
     ])
       .pipe(take(1))
-      .subscribe(([serverCalcsEnabled, currencySymbol, userId]) => {
-        this.isServerSideCalculationsEnabled = serverCalcsEnabled;
+      .subscribe(([currencySymbol, userId]) => {
         this.currencySymbol = currencySymbol;
         this.userId = userId;
       });

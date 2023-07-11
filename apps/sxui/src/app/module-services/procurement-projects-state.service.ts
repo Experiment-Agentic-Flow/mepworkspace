@@ -13,6 +13,7 @@ import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({
   providedIn: 'root',
@@ -24,7 +25,7 @@ export class ProcurementProjectsStateService extends StateService {
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
   myDistributors$: Observable<Paginated<MyDistributor>>;
-  isPojectAddressVisible$: Observable<boolean>;
+  isProjectAddressVisible$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
   isCreateOrdersSuccess$: Observable<any>;
@@ -33,6 +34,7 @@ export class ProcurementProjectsStateService extends StateService {
   orderSummaries$: Observable<Paginated<OrderSummaryResponse>>;
   isCreateBomEnabled$: Observable<boolean>;
   projectInfo$: Observable<ProjectInfo>;
+  address$: Observable<AddressResponse>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -56,7 +58,8 @@ export class ProcurementProjectsStateService extends StateService {
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
     this.isCreateBomEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBOM));
     this.projectInfo$ = this.ordersFacade.projectInfo$;
-    this.isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
+    this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
+    this.address$ = this.projectsFacade.address$;
   }
 
   loadOrderSummariesByProjectId(projectId: string) {

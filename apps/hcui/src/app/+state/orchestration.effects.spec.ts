@@ -9,8 +9,6 @@ import {
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
-import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -47,6 +45,7 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -311,13 +310,6 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should dispatch an action to add in state the new custom size added after new size is created in takeoff', () => {
-    const sizes = ['1', '2', '3'];
-    actions$ = hot('a', { a: new CustomSizeAdded(sizes, '1', '7') });
-    const subject = TestBed.inject(OrchestrationEffects);
-    expect(subject.customSizeAdded$).toBeObservable(hot('a', { a: new TakeoffSetCustomSize('7') }));
-  });
-
   describe('api errors', () => {
     it('should redirect to api error on estimates api error', () => {
       const router = TestBed.inject(Router);
@@ -374,33 +366,6 @@ describe('Orchestration effects', () => {
       expect(router.navigate).toHaveBeenCalledWith(
         ['apiError'],
         Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) })
-      );
-    });
-
-    it('should redirect to api error on takeoff api error', () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.isAuthenticated$ = of(true);
-
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      const apiError: ApiErrorTakeoff = new ApiErrorTakeoff('any');
-      actions$ = hot('--a', { a: apiError, b: true });
-      const emits = [];
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.apiError$.subscribe((e) => emits.push(e));
-      getTestScheduler().flush();
-
-      expect(emits[0]).toEqual([apiError, true]);
-
-      spyOn(subject, 'navigateApiError');
-      subject.navigateApiError({});
-      expect(subject.navigateApiError).toHaveBeenCalled();
-
-      expect(router.navigate).toHaveBeenCalledWith(
-        ['apiError'],
-        Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Takeoff"}' }) })
       );
     });
   });
@@ -1276,5 +1241,26 @@ describe('Orchestration effects', () => {
         a: TakeoffOrchestratorActions.linkLineItemAnnotationCompleted(),
       })
     );
+  });
+
+  describe('getRootFoldersFailure$', () => {
+    it('should call the toastService error', () => {
+      actions$ = hot('-a', {
+        a: AssembliesActions.getRootFoldersFailure({
+          error: 'error',
+        }),
+      });
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      effect.getRootFoldersFailure$.subscribe();
+      getTestScheduler().flush();
+
+      expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
+        'en.takeoff.assemblyLibraryUnavailable',
+      ]);
+    });
   });
 });

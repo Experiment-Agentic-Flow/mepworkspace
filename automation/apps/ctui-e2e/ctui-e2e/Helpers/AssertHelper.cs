@@ -1,5 +1,7 @@
 using ctui_e2e.Helpers.Assemblies;
+using ctui_e2e.Helpers.AssemblyBuilder;
 using ctui_e2e.Pages.Assemblies;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Pages;
 using Xunit;
 
@@ -8,14 +10,24 @@ namespace ctui_e2e.Helpers
   public class AssertHelper
   {
     private AssembliesHelper _assembliesHelper;
+    private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssembliesPage _assembliesPage;
     private Spinners _spinner;
 
-    public AssertHelper(AssembliesHelper assembliesHelper, AssembliesPage assembliesPage, Spinners spinner)
+    public AssertHelper(AssembliesHelper assembliesHelper, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesPage assembliesPage, Spinners spinner)
     {
       _assembliesHelper = assembliesHelper;
+      _assemblyBuilderHelper = assemblyBuilderHelper;
       _assembliesPage = assembliesPage;
       _spinner = spinner;
+    }
+
+    public void AssertHelper_AssemblyBuilderPageOpened()
+    {
+      string URL = _assembliesHelper.GetUrl();
+      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assembly-builder");
+      _assemblyBuilderHelper.CancelCreateAssembly();
+      _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_AssembliesGrid(string assemblyName)
@@ -23,6 +35,13 @@ namespace ctui_e2e.Helpers
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
+    }
+
+    public void AssertHelper_FolderNotAdded(string warningUniqueFolderName)
+    {
+      Assert.Equal(warningUniqueFolderName, _assembliesPage.ReturnWarningTextForAssemblyUniqueName());
+      _assembliesPage.ClickCancelCreateFolder();
+      _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_FolderNotPresent(string folderName, int index)

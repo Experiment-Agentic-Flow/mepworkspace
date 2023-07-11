@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
-import { ProviderScope, TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +19,6 @@ export class DrawingCanvasSnackbarService {
   multiPageRunSelectConfig: SnackbarConfig = null;
   multiPageRunInProgressConfig: SnackbarConfig = null;
   multiPageRunNoScaleConfig: SnackbarConfig = null;
-  autoRenameSelectSnapshotConfig: SnackbarConfig = null;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -179,19 +178,6 @@ export class DrawingCanvasSnackbarService {
     }
   }
 
-  toggleAutoRenameSelectSnapshot(isShown) {
-    if (isShown) {
-      this.autoRenameSelectSnapshotConfig = {
-        id: SnackbarNames.AutoRenameSelectSnapshot,
-        content: this.translocoService.translate('sharedAutoRenameFeature.selectSnapshot.toast.toastContent'),
-        type: 'snack-info',
-        cancelBtnText: this.translocoService.translate('sharedAutoRenameFeature.selectSnapshot.toast.cancelButton'),
-      };
-    } else {
-      this.autoRenameSelectSnapshotConfig = null;
-    }
-  }
-
   hideAllSnackbars() {
     this.toggleLinkedViewNext(false);
     this.toggleAnnotationLink(false);
@@ -205,6 +191,5 @@ export class DrawingCanvasSnackbarService {
     this.toggleMultiPageRunSelect(false);
     this.toggleMultiPageRunInProgress(false);
     this.toggleMultiPageRunNoScale(false);
-    this.toggleAutoRenameSelectSnapshot(false);
   }
 }

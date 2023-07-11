@@ -44,6 +44,8 @@ export class ProjectsComponent implements OnInit {
   initialLoadDone = false;
   deleteTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');
+  isProjectAddressVisible = false;
+  addressUuid: string;
 
   constructor(
     private translocoService: TranslocoService,
@@ -54,6 +56,10 @@ export class ProjectsComponent implements OnInit {
   ) {
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
       this.currentUserId = userId;
+    });
+
+    this.stateService.isProjectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+      this.isProjectAddressVisible = data;
     });
   }
 
@@ -196,6 +202,11 @@ export class ProjectsComponent implements OnInit {
       if (dialogResult) {
         this.projectIdDeleting = project.id;
         this.projectsFacade.deleteProject(project.id);
+
+        if(this.isProjectAddressVisible) {
+          this.projectsFacade.deleteAddress(this.addressUuid);
+        }
+
         this.isDataLoaded = false;
       }
     });
@@ -205,6 +216,14 @@ export class ProjectsComponent implements OnInit {
     if (project?.length > 0) {
       this.selectedProject = project[0];
       this.projectsFacade.selectProject(this.selectedProject.id);
+
+      this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
+        this.addressUuid = project.address?.text;
+      })
+
+      if(this.isProjectAddressVisible) {
+        this.projectsFacade.loadAddress(this.addressUuid);
+      }
 
       if (this.selectedProject.currentUserRole === 'ADMIN') {
         this.toolbarItemDisabled$.next(false);

@@ -3,7 +3,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
@@ -91,10 +91,10 @@ import {
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateError,
   UpdateCustomerForDrawingsOfEstimateSuccess,
-  UploadDrawing,
-  UploadDrawingSuccess,
   UpdateDrawingOverlay,
   UpdateDrawingOverlayError,
+  UploadDrawing,
+  UploadDrawingSuccess,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -510,7 +510,9 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsService, 'saveDocumentToConvert').and.callFake(() => {
         return of({} as UploadDocument);
       });
-      actions$ = hot('-a-|', { a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id') });
+      actions$ = hot('-a-|', {
+        a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id'),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
@@ -523,7 +525,9 @@ describe('DrawingsEffects', () => {
 
     it('should dispatch SaveDocumentToConvertError on error', () => {
       spyOn(drawingsService, 'saveDocumentToConvert').and.returnValue(cold('#', {}, 'sad thing'));
-      actions$ = hot('-a-|', { a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id') });
+      actions$ = hot('-a-|', {
+        a: new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id'),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
