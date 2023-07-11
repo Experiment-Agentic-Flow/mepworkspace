@@ -31,7 +31,7 @@ export interface ViewCable {
 
 export interface CableOptions {
   cableType?: CableTypeOptions;
-  cableLength: CableLengthOptions;
+  cableLength?: CableLengthOptions;
   euroClassification?: CableEuroClassificationOptions;
   installationMethod?: InstallationMethodOptions;
 }
