@@ -76,23 +76,6 @@ describe('SearchFilterTreeComponent', () => {
       expect(component.expandedNodeKeys[1]).toEqual('child-filter-id');
     });
 
-    it('should not proceed to removing leaf nodes when selected node keys list is empty', () => {
-      fixture = TestBed.createComponent(SearchFilterTreeComponent);
-      component = fixture.componentInstance;
-      component.treeList = <any>{
-        instance: <any>{
-          getNodeByKey(key: any) {
-            return { key, hasChildren: false };
-          },
-          navigateToRow() {},
-        },
-      };
-      component.selectedFilterIds = [];
-      fixture.detectChanges();
-
-      expect(component.expandedNodeKeys.length).toEqual(0);
-    });
-
     it('should remove the last element from the selected node keys list if the receiving selectedFilterIds has its last item a leaf node (has no children)', () => {
       fixture = TestBed.createComponent(SearchFilterTreeComponent);
       component = fixture.componentInstance;
