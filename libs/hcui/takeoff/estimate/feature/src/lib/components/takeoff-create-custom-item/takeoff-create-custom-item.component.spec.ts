@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
   ItemCatalogDescriptionComponent,
   ItemDetailsComponent,
@@ -33,7 +32,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
     const stateServiceStub = MockProvider(StateService, {
       selectedDrawing$: of(<any>{}),
       selectedEstimateId$: of(''),
-      featureServerSideCalculations$: EMPTY,
       contentViewType$: of(undefined),
       currencySymbol$: of(undefined),
       userId$: of(undefined),
@@ -68,7 +66,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         MockComponent(ItemQuantityComponent),
         MockComponent(ItemCatalogDescriptionComponent),
         MockComponent(ItemDetailsComponent),
-        MockComponent(PriceAndLaborComponent),
         MockComponent(PricingLaborComponent),
         MockComponent(WbsExtendedSelectionComponent),
         MockComponent(ManageExtendedWbsComponent),
@@ -314,7 +311,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
     describe('Local calculations', () => {
       beforeEach(() => {
         stateService = TestBed.inject(StateService);
-        stateService.featureServerSideCalculations$ = of(false);
       });
 
       const getPricingLaborComponent = () => {
@@ -356,50 +352,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
       });
     });
 
-    describe('Server calculations', () => {
-      beforeEach(() => {
-        stateService = TestBed.inject(StateService);
-        stateService.featureServerSideCalculations$ = of(true);
-      });
-
-      const getPriceLaborComponent = () => {
-        return fixture.debugElement.query(By.directive(PriceAndLaborComponent)).injector.get(PriceAndLaborComponent);
-      };
-
-      it('should be configured to display the correct currency symbol', () => {
-        stateService.currencySymbol$ = of('$');
-        setupFixture();
-
-        const pricingLaborComponent = getPriceLaborComponent();
-
-        expect(pricingLaborComponent.currencySymbol).toEqual('$');
-      });
-
-      it('should be configured to be editable', () => {
-        setupFixture();
-
-        const pricingLaborComponent = getPriceLaborComponent();
-
-        expect(pricingLaborComponent.isEditable).toBeTruthy();
-      });
-
-      it('should recalculate when the quantity is changed', () => {
-        setupFixture();
-
-        const quantityComponent = fixture.debugElement
-          .query(By.directive(ItemQuantityComponent))
-          .injector.get(ItemQuantityComponent);
-
-        const pricingLaborComponent = getPriceLaborComponent();
-        const priceLaborQuantityBeforeEdit = pricingLaborComponent.priceLaborQuantity;
-
-        quantityComponent.quantityEdited.emit(100);
-        fixture.detectChanges();
-
-        expect(pricingLaborComponent.priceLaborQuantity.quantity).toEqual(100);
-        expect(pricingLaborComponent.priceLaborQuantity).not.toBe(priceLaborQuantityBeforeEdit);
-      });
-    });
   });
 
   describe('WBS', () => {

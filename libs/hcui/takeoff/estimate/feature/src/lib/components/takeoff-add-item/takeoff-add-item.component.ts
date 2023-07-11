@@ -44,7 +44,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
   viewType: ContentViewType;
   currencySymbol: string;
   userId: string = undefined;
-  isServerSideCalculationsEnabled: boolean;
   sizes: string[] = [];
   isFormSubmitted = false;
   priceLaborQuantity: PriceLaborQuantity;
@@ -101,14 +100,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
     });
 
     combineLatest([
-      this.stateService.featureServerSideCalculations$,
       this.stateService.contentViewType$,
       this.stateService.currencySymbol$,
       this.stateService.userId$,
     ])
       .pipe(take(1))
-      .subscribe(([serverCalcsEnabled, viewType, currencySymbol, userId]) => {
-        this.isServerSideCalculationsEnabled = serverCalcsEnabled;
+      .subscribe(([viewType, currencySymbol, userId]) => {
         this.viewType = viewType;
         this.currencySymbol = currencySymbol;
         this.userId = userId;

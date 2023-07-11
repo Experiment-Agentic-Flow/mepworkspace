@@ -31,6 +31,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeLayerId$ = this.layersFacade.activeLayerId$;
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allDrawings$ = this.drawingsFacade.allDrawings$;
+  currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -67,6 +68,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
+  );
+  enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_OrganizeDrawings || environment.features.organizeDrawings)
   );
   featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MeasurementSummary || environment.features.measurementSummary)

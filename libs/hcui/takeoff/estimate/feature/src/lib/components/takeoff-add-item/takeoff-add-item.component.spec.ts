@@ -54,7 +54,6 @@ describe('TakeoffAddItemComponent', () => {
     const translocoPipeStub = <any>{ transform() {} };
 
     const stateServiceStub = MockService(StateService, {
-      featureServerSideCalculations$: of(undefined),
       contentViewType$: of(undefined),
       currencySymbol$: of(undefined),
       userId$: of(undefined),
