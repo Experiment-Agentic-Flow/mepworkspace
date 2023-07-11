@@ -4556,7 +4556,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         const popup = fixture.debugElement.query(By.css('#' + parameter.input)).componentInstance as DxPopupComponent;
-        const contentElement = { style: { padding: undefined }, parentElement: { style: {} } };
+        const parentElement = document.createElement('div');
+        const contentElement = { style: { padding: undefined }, parentElement };
         const args = {
           component: { _$content: [{ style: {} }], content: () => contentElement },
           element: { id: parameter.input },
@@ -4571,7 +4572,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
         .componentInstance as DxPopupComponent;
-      const contentElement = { style: { padding: undefined }, parentElement: { style: { overflow: undefined } } };
+
+      const parentElement = document.createElement('div');
+      parentElement.classList.add('dx-popup-normal');
+      parentElement.style.overflow = undefined;
+
+      const contentElement = {
+        style: {
+          padding: undefined,
+        },
+        parentElement,
+      };
+
       const args = {
         component: { _$content: [{ style: {} }], content: () => contentElement },
         element: { id: 'autoCountSearchPatternPopup' },
@@ -4580,6 +4592,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       popup.onContentReady.emit(args);
 
       expect(contentElement.parentElement.style.overflow).toEqual('visible');
+      expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
       expect(contentElement.style.padding).toEqual('0');
     });
 

@@ -43,10 +43,7 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
-  currentDrawingsSelection:
-    | { type: 'all' }
-    | { type: 'unmanaged' }
-    | { type: 'folder'; id: string; name: string };
+  currentDrawingsSelection: { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string };
 }
 
 export const initialState: DrawingsState = {

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { AutoRenameSnapshotSelectionPanelFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-auto-rename-snapshot-selection-panel',
@@ -14,6 +15,7 @@ export class AutoRenameSnapshotSelectionPanelComponent {
   isDrawingNameSnapshotAreaSelected$: Observable<boolean>;
   isSheetNumberSnapshotAreaSelected$: Observable<boolean>;
   sheetNumberSnapshotImageUrl$: Observable<string>;
+  isDrawingSelectionDisabled$: Observable<boolean>;
 
   constructor(private autoRenameSnapshotSelectionPanelFacade: AutoRenameSnapshotSelectionPanelFacade) {}
 
@@ -25,6 +27,15 @@ export class AutoRenameSnapshotSelectionPanelComponent {
     this.isSheetNumberSnapshotAreaSelected$ =
       this.autoRenameSnapshotSelectionPanelFacade.isSheetNumberSnapshotAreaSelected$;
     this.sheetNumberSnapshotImageUrl$ = this.autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$;
+
+    this.isDrawingSelectionDisabled$ = combineLatest([
+      this.drawingNameSnapshotImageUrl$,
+      this.sheetNumberSnapshotImageUrl$,
+    ]).pipe(
+      map(([drawingNameSnapshotImageUrl, sheetNumberSnapshotImageUrl]) => {
+        return !drawingNameSnapshotImageUrl || !sheetNumberSnapshotImageUrl;
+      })
+    );
   }
 
   onDrawingNameSnapshotEditSelectionClicked() {
