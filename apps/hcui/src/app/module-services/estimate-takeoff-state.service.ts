@@ -50,7 +50,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
   isAttachmentsSliderOpened$: Observable<boolean>;
-  featureServerSideCalculations$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
@@ -140,7 +139,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
-    this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;

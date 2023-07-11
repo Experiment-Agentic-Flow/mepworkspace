@@ -1,10 +1,18 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectFileOrFolderItem, FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import {
+  DrawingsFacade,
+  DrawingsService,
+  filterAndSortFoldersWithoutDrawings,
+  mapToConnectFileOrFolderItems,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  ACCEPTED_FILE_EXTENSIONS,
+  ConnectFileOrFolderItem,
+  FILE_TYPE,
+} from '@hcworkspace/shared/estimating/drawings/model';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { FoldersTreeViewService } from '../../services/folders-tree-view.service';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -31,7 +39,28 @@ export class AddDrawingsComponent implements OnDestroy {
     uploadInProgress: boolean;
   }[] = [];
 
-  drawingsFilesOrFolders$: Observable<ConnectFileOrFolderItem[]> = this.foldersTreeViewService.drawingsFilesOrFolders$;
+  drawingsFilesOrFolders$ = combineLatest([
+    this.stateService.filesAndFolders$,
+    this.stateService.selectedProject$,
+  ]).pipe(
+    map(([filesAndFolders, selectedProject]) => {
+      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
+        filesAndFolders,
+        selectedProject.rootId
+      );
+
+      const itemsFilteredByExtension = fileOrFolderItems.filter((fileOrFolder) => {
+        if (fileOrFolder.type === FILE_TYPE) {
+          const extensionOfFile = fileOrFolder.name.split('.').pop().toLowerCase();
+          return ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile);
+        } else {
+          return true;
+        }
+      });
+
+      return filterAndSortFoldersWithoutDrawings(itemsFilteredByExtension);
+    })
+  );
 
   activeFiles$ = combineLatest([this.drawingsFilesOrFolders$, this.activeFolderId$, this.selectedFileIds$]).pipe(
     map(([drawingsFilesOrFolders, activeFolderId, selectedFileIds]) => {
@@ -55,8 +84,7 @@ export class AddDrawingsComponent implements OnDestroy {
   constructor(
     private drawingsFacade: DrawingsFacade,
     private drawingsService: DrawingsService,
-    private stateService: StateService,
-    private foldersTreeViewService: FoldersTreeViewService
+    private stateService: StateService
   ) {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
@@ -96,7 +124,7 @@ export class AddDrawingsComponent implements OnDestroy {
       filesOrFolders.forEach((fileOrFolder) => {
         if (
           fileOrFolder.type === FILE_TYPE &&
-          FoldersTreeViewService.isFileOrFolderInFolderOrNestedFolder(fileOrFolder, folder.id, filesOrFolders)
+          this.isFileOrFolderInFolderOrNestedFolder(fileOrFolder, folder.id, filesOrFolders)
         ) {
           if (folder.selected) {
             uniqueSelectedFileIds.add(fileOrFolder.id);
@@ -207,5 +235,22 @@ export class AddDrawingsComponent implements OnDestroy {
     this.uploadInProgress = false;
     this.uploadMoreEnabled = false;
     this.filesToUpload = [];
+  }
+
+  private isFileOrFolderInFolderOrNestedFolder(
+    fileOrFolder: ConnectFileOrFolderItem,
+    folderId: string,
+    allFilesOrFolders: ConnectFileOrFolderItem[]
+  ): boolean {
+    if (fileOrFolder.parentId === folderId) {
+      return true;
+    }
+
+    const parentFolder = allFilesOrFolders.find((f) => f.id === fileOrFolder.parentId);
+    if (parentFolder) {
+      return this.isFileOrFolderInFolderOrNestedFolder(parentFolder, folderId, allFilesOrFolders);
+    }
+
+    return false;
   }
 }

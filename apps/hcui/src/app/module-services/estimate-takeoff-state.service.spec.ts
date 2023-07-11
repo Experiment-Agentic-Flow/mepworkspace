@@ -414,18 +414,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(estimatesFacade.toggleAttachmentsSlider).toHaveBeenCalledWith(true);
   });
 
-  it('should return featureServerSideCalculations$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureServerSideCalculations$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.featureServerSideCalculations$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
   it('should return isDuplicateRowAuditTrailEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDuplicateRowAuditTrail$ = of(true);
