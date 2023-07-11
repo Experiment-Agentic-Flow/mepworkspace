@@ -271,10 +271,6 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         tooltip: 'Click to go to SysQue Data', dormant: null
       },
       {
-        title: 'MEPcontent', name: 'mepContent', disabled: null, report: null, element: null,
-        tooltip: 'Click to go to MEPcontent Data', dormant: null
-      },
-      {
         title: 'FabShop', name: 'fabShop', disabled: null, report: null, element: null,
         tooltip: 'Click to go to FabShop Data', dormant: null
       }
