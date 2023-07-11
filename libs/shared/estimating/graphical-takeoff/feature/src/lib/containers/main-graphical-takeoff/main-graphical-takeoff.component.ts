@@ -181,7 +181,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   navigationToolsDisabled$ = combineLatest([
     this.stateService.selectedDrawing$,
-    this.canvasManager.loadedDrawingId$,
+    this.activeCanvasService.loadedDrawingId$,
   ]).pipe(
     map(([selectedDrawing, loadedDrawingId]) => {
       const disabled = !selectedDrawing || !selectedDrawing.isDigitalDrawing || selectedDrawing.id !== loadedDrawingId;
@@ -596,7 +596,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     combineLatest([
       this.stateService.activeDrawingSearches$,
       this.stateService.isCountedUpdated$,
-      this.canvasManager.loadedDrawingId$,
+      this.activeCanvasService.loadedDrawingId$,
       this.annotationsFacade.annotationGroups$,
     ])
       .pipe(takeUntil(this.unsubscribe))
@@ -752,10 +752,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.cancelMerge();
       this.cancelSplit();
       this.isScaleSet = !!activeScale;
-      const scaleToSet = this.isScaleSet
-        ? activeScale
-        : getDefaultScale(this.translocoService.translate('graphicalTakeoff.drawingScale.noScaleSet'));
-      this.setScaleOnCanvas(scaleToSet);
     });
   }
 
@@ -997,11 +993,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onRotationChangedEvent = (event) => (this.currentRotation = this.activeDrawing.rotation);
-
-  setScaleOnCanvas(scale: Scale) {
-    this.activeScale = scale;
-    this.canvasManager.setDrawingScale(this.activeScale);
-  }
 
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
