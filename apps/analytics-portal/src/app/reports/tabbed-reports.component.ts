@@ -13,7 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { TabDirective } from 'ngx-bootstrap/tabs';
 import { models } from 'powerbi-client';
-import { Subscription} from 'rxjs';
+import { Observable, Subscription} from 'rxjs';
 import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { CustomerRole } from '../models/customer-role';
@@ -29,16 +29,15 @@ import { LogService } from '../services/log.service';
 import { ModalService } from '../services/modal.service';
 import { ReportsService } from '../services/reports.service';
 import { StateService } from '../services/state.service';
-import { ReportsBaseComponent } from './reports.component';
+import { ReportsBaseComponent } from './reports-base.component';
 
 
 @Component({
   selector: 'app-report-tabs',
-  templateUrl: './report-tabs.component.html',
+  templateUrl: './tabbed-reports.component.html',
   styleUrls: [ './reports.component.scss'],
 })
-export class ReportsTabComponent extends ReportsBaseComponent implements OnInit, OnDestroy, AfterViewInit {
-
+export class TabbedReportsComponent extends ReportsBaseComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChildren('reportViews', {read: ElementRef}) reportViews: QueryList<ElementRef>;
   @HostBinding('class') class = 'modus-content-rows';
 
@@ -76,7 +75,7 @@ export class ReportsTabComponent extends ReportsBaseComponent implements OnInit,
       logService,
       stateService,
       modalService,
-      errorService);
+      errorService);;
   }
 
 
@@ -88,6 +87,23 @@ export class ReportsTabComponent extends ReportsBaseComponent implements OnInit,
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
 
+  public handleWindowResize(): void {
+    //console.log('resizing..?');
+    const newLayoutType = this.getReportLayoutType(window.innerWidth);
+    const changeReport = newLayoutType !== this.reportLayoutType;
+    this.reportLayoutType = newLayoutType;
+
+    if (changeReport) {
+      this.displayReport();
+    }
+  }
+
+  @HostListener('window:resize', ['$event']) onResize() {
+    clearTimeout(this.resizeTimer);
+    this.resizeTimer = setTimeout(() => {
+      this.handleWindowResize();
+    }, 500);
+}
 
   async ngOnInit(): Promise<void> {
     super.ngOnInit();
@@ -106,6 +122,14 @@ export class ReportsTabComponent extends ReportsBaseComponent implements OnInit,
       if(location.pathname === '/reports' || !validName){
         this.routeChange(this.reportTabs[0].name);
       }
+
+      this.subscriptions.push(this.reportLoaded.subscribe(
+        (loaded) => {
+          if(loaded){
+            this.setTokenExpirationListener(-1) /* minutes before expiration */;
+          }
+        }
+      ));
     }
   }
 
@@ -329,12 +353,14 @@ export class ReportsTabComponent extends ReportsBaseComponent implements OnInit,
       callback();
     }
     // block if there's already a report?
+    this.reportLoaded.next(false);
     this.subscriptions.push(this.stateService.settingClaims.subscribe(
       setting => {
         if(!setting){
           if(this.activeTab.report !== null){
             return;
           }
+          this.activeTab.report = true;
           if (this.isUserInternal) {
             this.embedPowerBIReportInternal(
               this.reportIdForTab, this.activeTab.element.nativeElement);
@@ -344,26 +370,16 @@ export class ReportsTabComponent extends ReportsBaseComponent implements OnInit,
               this.reportIdForTab, this.activeTab.element.nativeElement
             );
           } else {
-            this.activeTab.report = this.embedPowerBIReport(
+            this.embedPowerBIReport(
               this.reportIdForTab, this.activeTab.element.nativeElement
               );
           }
         }
       }
     ));
-
-    this.subscriptions.push(this.reportLoaded.subscribe(
-      loaded => {
-        if(loaded){
-          this.setTokenExpirationListener(-1) /* minutes before expiration */;
-        }
-      }
-    ));
   }
 
-
-  // reuse
-  public setTokenExpirationListener(minutesToRefresh = 3): void {
+  public setTokenExpirationListener(minutesToRefresh = -1): void {
     const currentTime = Date.now();
     const expiration = Date.parse(this.embedToken.expiration);
     const safetyInterval = minutesToRefresh * 60 * 1000;
@@ -379,7 +395,8 @@ export class ReportsTabComponent extends ReportsBaseComponent implements OnInit,
         this.logService.writeLine('displayReport() called to update the expired embed token');
       });
     } else {
-      this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds.');
+      this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds. ('
+        + Math.round(timeout/60000) + ' minutes)');
 
       this.expirationTimers.push(setTimeout(() => {
         // whichever timer runs out first will reset everything
@@ -394,8 +411,6 @@ export class ReportsTabComponent extends ReportsBaseComponent implements OnInit,
         this.displayReport(() => {
           this.logService.writeLine(['displayReport() called at the requested interval', timeout]);
         });
-
-        this.setTokenExpirationListener(-1);
       }, timeout));
     }
   }

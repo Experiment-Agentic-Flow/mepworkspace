@@ -149,7 +149,8 @@ public initInternalUser(contractorList: CustomerViewModel[], manufacturerList: C
     // "Select" currently set role
     this.handleRoleChange();
     // "Select" currently set parent
-    this.parentCustomer = this.getCustomerForId(this.viewModel.parentCustomerId, this.parentCustomers);
+    const fillParent = this.parentCustomer.id ? this.parentCustomer.id : this.viewModel.parentCustomerId;
+    this.parentCustomer = this.getCustomerForId(fillParent, this.parentCustomers);
     this.parentCustomer.nameWithCount = this.getNameWithCount(this.parentCustomer);
     this.selectedNameWithCount = this.parentCustomer.nameWithCount;
     this.handleParentChange(this.parentCustomer);
@@ -199,6 +200,7 @@ public initExternalUser(childCustomers: CustomerViewModel[]) {
     const filtered = customerArray.filter(s => s.id === customerId);
     return filtered.length > 0 ? filtered[0] : new CustomerViewModel();
   }
+
  /**
   *Clear parent/child selections if role is changed
   *and populate parent customers with the correct list.
