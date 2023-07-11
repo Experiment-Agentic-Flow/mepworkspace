@@ -211,18 +211,14 @@ describe('AnnotationSplitProcessor', () => {
           selectedObject: { id: '123', type: 'circle' },
           group: annotation,
         };
-        const invocation = {
-          name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
-          type: 'notify' as const,
-        };
 
-        spyOn(CallbackInvoker, 'invoke');
+        spyOn(CallbackInvoker, 'invokeNotify');
         spyOn(annotationSplitProcessor, 'activateSplitMode');
 
         annotationSplitProcessor.splitAnnotationGroup(event);
 
         expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(event.selectedObject, event.group);
-        expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
       });
 
       it('should initiate split operation if group contains 3 or more annotations objects and selected object is of type line', () => {
@@ -238,14 +234,10 @@ describe('AnnotationSplitProcessor', () => {
           group: annotation,
         };
         const newGroup = [...annotation, addedPoint];
-        const invocation = {
-          name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
-          type: 'notify' as const,
-        };
 
         annotationSplitProcessor.temporaryPoint = null;
 
-        spyOn(CallbackInvoker, 'invoke');
+        spyOn(CallbackInvoker, 'invokeNotify');
         spyOn(annotationSplitProcessor, 'activateSplitMode');
         spyOn(utilities, 'clearSelection');
         spyOn(utilities, 'selectObjectsByGroup');
@@ -258,7 +250,7 @@ describe('AnnotationSplitProcessor', () => {
         expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledTimes(1);
         expect(annotationSplitProcessor.activateSplitMode).toHaveBeenCalledWith(addedPoint, newGroup);
         expect(annotationSplitProcessor.temporaryPoint).not.toBeNull();
-        expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
       });
 
       describe('splitLinkedLengthConnectedLineAtACirclePoint', () => {

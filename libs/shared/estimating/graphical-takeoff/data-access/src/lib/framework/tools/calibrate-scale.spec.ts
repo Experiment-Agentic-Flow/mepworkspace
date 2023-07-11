@@ -1,5 +1,6 @@
 import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CANVAS_CALLBACK_NAME, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -9,7 +10,7 @@ import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import { CanvasBackgroundManager } from '../core/canvas-background.manager';
-import Connection, { ObjectConnection } from '../core/connection';
+import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
@@ -231,7 +232,7 @@ describe('CalibrateScaleTool', () => {
       expect(canvas.remove).toHaveBeenCalledWith(line);
       expect(canvas.remove).toHaveBeenCalledTimes(3);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith('calibrationCompleteCallBack');
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
 
       expect(canvas.requestRenderAll).toHaveBeenCalled();
     });

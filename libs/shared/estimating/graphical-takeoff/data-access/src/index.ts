@@ -17,7 +17,7 @@ export {
   DeletePreventedCallbackData,
   SaveWorkspaceCallbackData,
 } from './lib/framework/core/callback-invoker';
-export { default as Connection, ObjectConnection } from './lib/framework/core/connection';
+export { default as Connection } from './lib/framework/core/connection';
 export * from './lib/framework/core/data-serializer';
 export { ObjectFactory } from './lib/framework/core/object-factory';
 export * from './lib/framework/core/utilities.pattern';

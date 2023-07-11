@@ -123,46 +123,10 @@ describe('CanvasComponent', () => {
 
     component.foregroundCanvasVisible = false;
 
-    component.appSettings = {
-      drawingId: 'drawingId',
-      drawingName: 'drawingName',
-      jobId: 'jobId',
-      jobName: 'jobName',
-      activeUser: 'activeUser',
-      detached: false,
-      activeIndustry: 'Mechanical',
-      activeLayer: 'Hot Water',
-      drawingPosition: {
-        rotate: 0,
-        scale: 0.7113610798650168,
-        url: 'https://dev-content.liberator.ninja/mep-trimble.com-81aae64171c9434eaf12eb03af172160.png',
-        x: 274.0578512396694,
-        y: 25.38166791885808,
-        xr: 385.2584278179413,
-        yr: 35.680428178154386,
-        viewWidth: 1680,
-        viewHeight: 744,
-        width: 1024,
-        height: 889,
-        loaded: true,
-      },
-    };
-
     component.userSettings = {
-      userId: 'id',
-      activeIndustry: 0,
-      activeJobId: '',
-      activeDrawingId: '',
-      activeLayerId: '',
-      activeStyleId: '',
-      drawingPosition: '',
-      shadowsEnabled: false,
-      adderValue: 0,
-      showOnDrawing: true,
-      keybindings: {},
-      subJobId: '',
+      userId: 'test-user-id',
+      subJobId: 'test-sub-job-id',
     };
-    component.runValid = true;
     component.detachedMode = false;
     component.activeAnnotations = {};
     component.masterContainerElement = {};
@@ -192,14 +156,6 @@ describe('CanvasComponent', () => {
     expect(options.polarCountEnabled).toEqual(false);
   });
 
-  it('should initialize the canvas with  default runValid', () => {
-    expect(canvasManager.init).toHaveBeenCalled();
-
-    const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0];
-
-    expect(options.runValid).toEqual(true);
-  });
-
   describe('ngOnChanges()', () => {
     it('should handle canvas command changes', fakeAsync(() => {
       const mockModeCommand: CanvasCommand = {
@@ -220,16 +176,6 @@ describe('CanvasComponent', () => {
       fixture.detectChanges();
       expect(component.processCommand).toHaveBeenCalled();
     }));
-
-    it('should handle appSettings changes', () => {
-      component.appSettings = {};
-
-      component.ngOnChanges({
-        appSettings: new SimpleChange(null, component.appSettings, true),
-      });
-      fixture.detectChanges();
-      expect(component.processStateChange).toHaveBeenCalled();
-    });
 
     it('should handle activeDrawing changes and load drawing', () => {
       (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
@@ -359,8 +305,6 @@ describe('CanvasComponent', () => {
     }));
 
     it('should handle adderValue changes', () => {
-      component.appSettings = {};
-
       component.ngOnChanges({
         adderValue: new SimpleChange(null, 35.25, true),
       });
@@ -369,8 +313,6 @@ describe('CanvasComponent', () => {
     });
 
     it('should handle isInAdderMode changes', () => {
-      component.appSettings = {};
-
       component.ngOnChanges({
         isInAdderMode: new SimpleChange(null, true, true),
       });
@@ -379,44 +321,57 @@ describe('CanvasComponent', () => {
     });
   });
 
-  it('should handle runValid changes', () => {
-    component.runValid = true;
-
-    component.ngOnChanges({
-      runValid: new SimpleChange(null, component.runValid, true),
-    });
-    fixture.detectChanges();
-    expect(component.canvasManager.setRunValid).toHaveBeenCalled();
-  });
-
   describe('ngOnInit', () => {
-    it('should set adderValue on the options object to the value of the input value', () => {
+    it('should initialize canvas manager from set inputs', () => {
       component.adderValue = 20.25;
 
       component.ngOnInit();
 
-      expect(component.options.adderValue).toEqual(20.25);
+      expect(canvasManager.init).toHaveBeenCalled();
+
+      const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0] as Parameters<
+        CanvasManager['init']
+      >[0];
+      expect(options.canvasId).toBe('annotationCanvas');
+      expect(options.activeUserId).toBe('test-user-id');
+      expect(options.detached).toBe(false);
+      expect(options.polarCountEnabled).toBe(false);
+      expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
+      expect(options.adderValue).toBe(20.25);
+      expect(options.showAdderAndElevation).toBe(undefined);
+      expect(options.canvasLock).toBe(false);
+      expect(options.callback).toBe(component.callbackDelegate);
+      expect(options.perimeterText).toBe('en.canvas.perimeter');
+      expect(options.areaText).toBe('en.canvas.area');
+      expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
+      expect(options.subJobId).toBe('test-sub-job-id');
+      expect(options.maxZoomLevel).toBe(5);
     });
 
-    it(' should set options using empty strings as default values', () => {
-      component.appSettings = null;
+    it('should initialize canvas manager with defaults if inputs are not set', () => {
       component.userSettings = null;
 
       component.ngOnInit();
 
-      const options = [
-        'drawingId',
-        'drawingName',
-        'jobId',
-        'jobName',
-        'activeUser',
-        'activeIndustry',
-        'activeLayer',
-        'subJobId',
-      ];
-      options.forEach((opt) => {
-        expect(component.options[opt]).toEqual('');
-      });
+      expect(canvasManager.init).toHaveBeenCalled();
+
+      const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0] as Parameters<
+        CanvasManager['init']
+      >[0];
+      expect(options.canvasId).toBe('annotationCanvas');
+      expect(options.activeUserId).toBe('');
+      expect(options.detached).toBe(false);
+      expect(options.polarCountEnabled).toBe(false);
+      expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
+      expect(options.adderValue).toBe(undefined);
+      expect(options.showAdderAndElevation).toBe(undefined);
+      expect(options.canvasLock).toBe(false);
+      expect(options.callback).toBe(component.callbackDelegate);
+      expect(options.perimeterText).toBe('en.canvas.perimeter');
+      expect(options.areaText).toBe('en.canvas.area');
+      expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
+      expect(options.subJobId).toBe('');
+      expect(options.maxZoomLevel).toBe(5);
     });
 
     it('should clear selection and bind objects when annotations are reverted', () => {
@@ -438,15 +393,6 @@ describe('CanvasComponent', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
-    it('should generate snap angles', () => {
-      component.polarSettings.angleInterval = 45;
-      component.ngOnInit();
-
-      expect(component.options.snapAngles.length).toBe(9);
-      expect(component.options.snapAngles[0]).toBe(0);
-      expect(component.options.snapAngles[8]).toBe(360);
-    });
-
     it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedOrDefaultStyle$ = of({ id: 'test' } as any);
@@ -454,15 +400,6 @@ describe('CanvasComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
       expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
-    });
-
-    it('should get showVerticalLength from stateService and set value to options object', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showVerticalLength$ = of(VerticalLengths.showAlways);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-      expect(component.options.showAdderAndElevation).toBeTruthy();
     });
 
     it('should get showPointText from stateService and set value to options object', () => {

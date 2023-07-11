@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { CANVAS_CALLBACK_NAME, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActionType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectStyler,
@@ -7,6 +6,11 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  CanvasTool,
+  CANVAS_CALLBACK_NAME,
+  ObjectConnection,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -14,7 +18,7 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper.s
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import CallbackInvoker from './callback-invoker';
-import Connection, { ObjectConnection } from './connection';
+import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
@@ -65,6 +69,7 @@ describe('AnnotationDeleteProcessor', () => {
     spyOn(CallbackInvoker, 'invokeDeletePrevented');
     spyOn(CallbackInvoker, 'invokeToggleLegendCallBack');
     spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeData');
 
     // TODO: test without connection call through
     spyOn(Connection, 'disconnect').and.callThrough();
@@ -830,12 +835,11 @@ describe('AnnotationDeleteProcessor', () => {
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-        name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-        type: 'data',
-        action: 'saveGroups',
-        data: { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } },
-      });
+      expect(CallbackInvoker.invokeData).toHaveBeenCalledWith(
+        CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
+        'saveGroups',
+        { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } }
+      );
 
       expect(ObjectUtils.destroy).toHaveBeenCalledWith([linkedViewObject]);
     });
@@ -869,12 +873,11 @@ describe('AnnotationDeleteProcessor', () => {
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-        name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-        type: 'data',
-        action: 'saveGroups',
-        data: { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } },
-      });
+      expect(CallbackInvoker.invokeData).toHaveBeenCalledWith(
+        CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
+        'saveGroups',
+        { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } }
+      );
 
       expect(destroySpy.calls.allArgs()[0]).toEqual([[linkViewPartner]]);
       expect(destroySpy.calls.allArgs()[1]).toEqual([[linkedViewObject]]);
@@ -910,12 +913,11 @@ describe('AnnotationDeleteProcessor', () => {
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-        name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-        type: 'data',
-        action: 'saveGroups',
-        data: { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } },
-      });
+      expect(CallbackInvoker.invokeData).toHaveBeenCalledWith(
+        CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
+        'saveGroups',
+        { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } }
+      );
 
       expect(destroySpy).toHaveBeenCalledTimes(1);
       expect(destroySpy).toHaveBeenCalledWith([linkedViewObject]);

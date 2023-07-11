@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  FabricLinkedViewAnnotation,
+  FabricNoteAnnotation,
+  FabricPolygonWorkspaceAnnotation,
+  FabricRectangularWorkspaceAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import * as $ from 'jquery';
@@ -26,9 +32,8 @@ export class ObjectFactory {
       groupId: '',
       groupType: '',
       takeoffId: ActiveTool.tool.takeoffId,
-      takeoffItem: ActiveTool.tool.takeoffItem,
-      systemId: ActiveTool.tool.takeoffItem ? ActiveTool.tool.takeoffItem.configuredSystemId : '',
-      picklistId: ActiveTool.tool.takeoffItem ? ActiveTool.tool.takeoffItem.picklistId : '',
+      systemId: '',
+      picklistId: '',
       ordinal: 0,
       left: 0,
       top: 0,
@@ -75,8 +80,6 @@ export class ObjectFactory {
       userName: ActiveUser.user.name,
       drawingId: ActiveCanvas.drawingId,
       isIsometric: Boolean(ActiveCanvas.isIsoMode),
-      jobId: ActiveCanvas.jobId,
-      jobName: ActiveCanvas.jobName,
       subJobId: ActiveCanvas.subJobId,
     };
   }
@@ -167,7 +170,7 @@ export class ObjectFactory {
     );
 
     const rectangle = new fabric.RectangleWorkspace(properties);
-    return rectangle;
+    return rectangle as FabricRectangularWorkspaceAnnotation;
   }
 
   // standard line
@@ -209,7 +212,7 @@ export class ObjectFactory {
     );
 
     const polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
-    return polygonWorkspace;
+    return polygonWorkspace as FabricPolygonWorkspaceAnnotation;
   }
 
   // standard sticky note with hard coded fonts (TODO make fonts configurable)
@@ -231,15 +234,15 @@ export class ObjectFactory {
     properties.fontFamily = 'Helvetica';
     properties.text = ActiveCanvas.stickyNoteText;
 
-    var sticky = new fabric.StickyNote(properties);
-    return sticky;
+    const note = new fabric.StickyNote(properties);
+    return note as FabricNoteAnnotation;
   }
 
   static buildLinkedView(options) {
     const properties = this.buildProperties(options);
 
     const result = new fabric.LinkedView(properties);
-    return result;
+    return result as FabricLinkedViewAnnotation;
   }
 
   // path group for SVGs
@@ -285,8 +288,6 @@ export class ObjectFactory {
     pathObj.industry = bundleOptions.industry;
     pathObj.userName = bundleOptions.userName;
     pathObj.userId = bundleOptions.userId;
-    pathObj.jobId = bundleOptions.jobId;
-    pathObj.jobName = bundleOptions.jobName;
     pathObj.stroke = bundleOptions.stroke;
     pathObj.baseStroke = bundleOptions.baseStroke;
     pathObj.strokeWidth = bundleOptions.strokeWidth;

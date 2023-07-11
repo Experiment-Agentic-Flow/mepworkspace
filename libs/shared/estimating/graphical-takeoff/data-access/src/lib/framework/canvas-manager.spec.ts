@@ -1,15 +1,4 @@
-import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import {
-  CanvasCommand,
-  CanvasTool,
-  CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
-  COMMAND,
-  ISO_METRIC_SCALE_ID,
-  MultiPageRunInfo,
-  ToolStyle,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
@@ -37,11 +26,27 @@ import {
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  CanvasCommand,
+  CanvasTool,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  CANVAS_OBJECT_TYPE,
+  COMMAND,
+  ConnectableLine,
+  ConnectedObject,
+  DecorationSpecialTypes,
+  FabricDecoration,
+  ISO_METRIC_SCALE_ID,
+  MultiPageRunInfo,
+  ObjectConnection,
+  ToolStyle,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
@@ -59,7 +64,7 @@ import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
-import Connection, { ConnectedObject, ObjectConnection } from './core/connection';
+import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
@@ -78,24 +83,23 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import { DecorationSpecialTypes } from './models/decoration-special-types';
-import ArrowLineTool from './tools/arrow-line';
+import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
+import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
-import ConnectedLineTool from './tools/connected-line';
-import DimensionLineTool from './tools/dimension-line';
-import HighlighterTool from './tools/highlighter';
-import HighlighterLineTool from './tools/highlighter-line';
-import LinkedViewTool from './tools/linked-view';
+import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
+import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
+import { LengthTakeoffAnnotationTool } from './tools/length-takeoff-annotation.tool';
+import { LineHighlighterAnnotationTool } from './tools/line-highlighter-annotation.tool';
+import { LinkedViewAnnotationTool } from './tools/linked-view-annotation.tool';
+import { ManualCountTakeoffAnnotationTool } from './tools/manual-count-takeoff-annotation.tool';
+import { NoteAnnotationTool } from './tools/note-annotation.tool';
 import PatternSearchTool from './tools/pattern-search';
-import PointGroupTool from './tools/point-group';
 import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
-import PolygonTool from './tools/polygon';
-import { PolygonWorkspaceTool } from './tools/polygon-workspace';
-import RectangleTool from './tools/rectangle';
-import RectangleWorkspaceTool from './tools/rectangle-workspace';
-import SearchResultsTool from './tools/search-result';
-import StickyNoteTool from './tools/sticky-note';
+import { PolygonAnnotationTool } from './tools/polygon-annotation.tool';
+import { PolygonWorkspaceAnnotationTool } from './tools/polygon-workspace-annotation.tool';
+import { RectangleAnnotationTool } from './tools/rectangle-annotation.tool';
+import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspace-annotation.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 
@@ -258,9 +262,10 @@ describe('CanvasManager', () => {
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'setCallbackHandler');
-    spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
+    spyOn(CallbackInvoker, 'invokeKeyboard');
     spyOn(CallbackInvoker, 'invokeNotify');
+    spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
+    spyOn(CallbackInvoker, 'setCallbackHandler');
 
     spyOn(Utilities, 'disableAll');
     spyOn(Utilities, 'resetCursorForActiveMode');
@@ -331,7 +336,7 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: AnnotationObjectLoader, useValue: annotationObjectLoader }
+        { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
       ],
     }).inject(CanvasManager);
   });
@@ -416,22 +421,25 @@ describe('CanvasManager', () => {
       canvasManager.init(initOptions);
 
       expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
-        jasmine.any(DimensionLineTool),
-        jasmine.any(HighlighterLineTool),
-        jasmine.any(LinkedViewTool),
-        jasmine.any(RectangleWorkspaceTool),
-        jasmine.any(PointGroupTool),
-        jasmine.any(PointGroupDrawingCompareTool),
-        jasmine.any(ConnectedLineTool),
-        jasmine.any(PolygonTool),
-        jasmine.any(PolygonWorkspaceTool),
-        jasmine.any(HighlighterTool),
-        jasmine.any(PatternSearchTool),
-        jasmine.any(ArrowLineTool),
-        jasmine.any(RectangleTool),
-        jasmine.any(SearchResultsTool),
+        jasmine.any(RectangularWorkspaceAnnotationTool),
+        jasmine.any(PolygonWorkspaceAnnotationTool),
+
+        jasmine.any(ManualCountTakeoffAnnotationTool),
+        jasmine.any(LengthTakeoffAnnotationTool),
+        jasmine.any(AutoCountTakeoffAnnotationTool),
+
+        jasmine.any(PolygonAnnotationTool),
+        jasmine.any(RectangleAnnotationTool),
         jasmine.any(CircleTool),
-        jasmine.any(StickyNoteTool),
+        jasmine.any(NoteAnnotationTool),
+        jasmine.any(ArrowAnnotationTool),
+        jasmine.any(LineHighlighterAnnotationTool),
+        jasmine.any(FreehandHighlighterAnnotationTool),
+        jasmine.any(DimensionAnnotationTool),
+        jasmine.any(LinkedViewAnnotationTool),
+
+        jasmine.any(PatternSearchTool),
+        jasmine.any(PointGroupDrawingCompareTool),
       ]);
       expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
         jasmine.any(CalibrateScaleTool),
@@ -439,12 +447,12 @@ describe('CanvasManager', () => {
     });
 
     it('should set PolarUtils.polarCountEnabled', () => {
-      [null, undefined, '', false, true].forEach((testCase) => {
+      [null, undefined, false, true].forEach((testCase) => {
         canvasManager.init({
           polarCountEnabled: testCase,
           snapAngles: Config.snapAngles,
           callback: CallbackInvoker.invoke,
-        });
+        } as Parameters<CanvasManager['init']>[0]);
 
         expect(PolarUtils.polarCountEnabled).toEqual(Boolean(testCase));
       });
@@ -463,7 +471,7 @@ describe('CanvasManager', () => {
         snapAngles: Config.snapAngles,
         callback: CallbackInvoker.invoke,
         canvasId: 'annotationCanvas',
-      });
+      } as Parameters<CanvasManager['init']>[0]);
 
       expect(canvasManager.setPolarMode).not.toHaveBeenCalledWith(false);
     });
@@ -1221,16 +1229,14 @@ describe('CanvasManager', () => {
       const setViewSpy = spyOn(canvasManager, 'setView');
       const viewport = { a: 1, tx: 2, ty: 3 };
       ActiveCanvas.drawingId = 'no match';
-      const invocation = {
-        name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
-        type: 'notify' as const,
-        data: 'drawingId',
-      };
 
       canvasManager.setDrawingView('drawingId', viewport);
 
       expect(setViewSpy).not.toHaveBeenCalled();
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(
+        CANVAS_CALLBACK_NAME.changeDrawingCallBack,
+        'drawingId'
+      );
     });
   });
 
@@ -1696,8 +1702,8 @@ describe('CanvasManager', () => {
       };
 
       const connections: ObjectConnection[] = [
-        { attach: 'start', line: { id: 'lineId' } },
-        { attach: 'end', line: { id: 'lineId' } },
+        { attach: 'start', line: { id: 'lineId' } as ConnectableLine },
+        { attach: 'end', line: { id: 'lineId' } as ConnectableLine },
       ];
 
       canvasManager.connectObject(annotation, connections);
@@ -2008,14 +2014,10 @@ describe('CanvasManager', () => {
 
   describe('activateMergeMode', () => {
     it('should invoke CallbackInvoker with activateMergeModeCallback and call startMerge on the annotationMergeProcessor', () => {
-      const invocation = {
-        name: CANVAS_CALLBACK_NAME.activateMergeModeCallback,
-        type: 'notify' as const,
-      };
       const contextInfo = { selectedObject: { id: 'test' } };
       canvasManager.activateMergeMode(contextInfo);
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.activateMergeModeCallback);
       expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith({ id: 'test' });
     });
   });
@@ -2046,13 +2048,9 @@ describe('CanvasManager', () => {
   });
 
   describe('toggleAddersAndElevationsMode', () => {
-    it(`should invoke CallbackInvoker with addersOrElevationsModeCallback`, () => {
-      const invocation = {
-        name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback,
-        type: 'notify' as const,
-      };
+    it(`should invoke addersOrElevationsModeCallback`, () => {
       canvasManager.toggleAddersAndElevationsMode();
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
     });
   });
 
@@ -2342,10 +2340,8 @@ describe('CanvasManager', () => {
           position: 'center',
         } as any;
 
-        const line1 = new fabric.Line([1, 3, 5, 7], options);
-
-        const line2 = new fabric.Line([2, 4, 6, 8], options);
-
+        const line1 = new fabric.Line([1, 3, 5, 7], options) as FabricDecoration<fabric.Line>;
+        const line2 = new fabric.Line([2, 4, 6, 8], options) as FabricDecoration<fabric.Line>;
         return { line1, line2 };
       });
     });
@@ -3437,10 +3433,9 @@ describe('CanvasManager', () => {
         spyOn(ObjectUtils, 'destroy');
         canvasManager.cancelGroup('groupId', value);
 
-        expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-          type: 'notify',
-          data: { isExternal: value, groupId: 'groupId' },
+        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelRunCallBack, {
+          isExternal: value,
+          groupId: 'groupId',
         });
       });
     });
@@ -4406,10 +4401,8 @@ describe('CanvasManager', () => {
 
       canvasManager.filterAnnotationsByTakeoffIds(filterTakeoffIds);
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-        name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
-        type: 'notify',
-        data: { filterTakeoffIds },
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds, {
+        filterTakeoffIds,
       });
     });
   });
@@ -4452,25 +4445,16 @@ describe('CanvasManager', () => {
   });
 
   it(`should invoke CallbackInvoker with name = "${CANVAS_CALLBACK_NAME.copyAnnotationsCallback}" when copy is called`, () => {
-    const invocation = {
-      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
-      type: 'keyboard' as const,
-      data: {},
-    };
-
     canvasManager.copy();
-    expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+
+    expect(CallbackInvoker.invokeKeyboard).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.copyAnnotationsCallback);
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
   it(`should invoke CallbackInvoker with name = "${CANVAS_CALLBACK_NAME.pasteAnnotationsCallback}" when paste is called`, () => {
     canvasManager.paste();
 
-    expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-      name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
-      type: 'keyboard',
-      data: {},
-    });
+    expect(CallbackInvoker.invokeKeyboard).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.pasteAnnotationsCallback);
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
@@ -5314,12 +5298,12 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
     });
-    it('should re-select the annotation group if the annotation exists on canvas', () => {   
+    it('should re-select the annotation group if the annotation exists on canvas', () => {
       (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue([
         { id: 'someObjectId' },
         { id: 'anotherObjectId' },
       ]);
-      
+
       const annotationGroup: AnnotationGroup = <any>{
         id: 'annotationGroupId',
       };
@@ -5337,9 +5321,9 @@ describe('CanvasManager', () => {
     it('should get and select the annotation group if the annotation does NOT exists on canvas', () => {
       (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValues(
         [],
-        [{ id: 'someObjectId' }, { id: 'anotherObjectId' }],
+        [{ id: 'someObjectId' }, { id: 'anotherObjectId' }]
       );
-      
+
       const annotationGroup = {
         id: null,
       } as AnnotationGroup;

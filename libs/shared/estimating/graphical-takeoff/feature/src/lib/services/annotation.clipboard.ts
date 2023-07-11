@@ -121,7 +121,6 @@ export class AnnotationClipboard {
       const commonProperties = Object.assign(ObjectFactory.getActiveProperties(), {
         groupId: ObjectUtils.generateGuid(),
         takeoffId: null,
-        takeoffItem: null,
       });
 
       const objectWithConnections = clonedObjects.filter((item) => item.connectionIds);
