@@ -38,8 +38,8 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
   isResolutionOptionsVisible(cell) {
     return (
       !!cell.data &&
-      cell.data.supplierQuantity > 0 &&
-      (cell.data.supplierPrice !== cell.data.totalPrice || cell.data.supplierQuantity !== cell.data.requestPricing.quantity)
+      cell.data.responsePricing.quantity > 0 &&
+      (cell.data.supplierPrice !== cell.data.totalPrice || cell.data.responsePricing.quantity !== cell.data.requestPricing.quantity)
     );
   }
 

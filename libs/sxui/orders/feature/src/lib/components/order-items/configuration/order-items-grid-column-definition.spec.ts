@@ -75,7 +75,7 @@ describe('OrderItemsGridColumnDefinitions', () => {
       {
         propertyName: 'supplierQuantity',
         expect: {
-          dataField: 'supplierQuantity',
+          dataField: 'responsePricing.quantity',
           alignment: 'right',
           name: 'supplierQuantity',
           visible: false,
