@@ -2186,7 +2186,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
 
         component.annotationGroups = groups;
-        component.onToolSelected(toolsProvider['linkedView']);
+        component.onToolSelected(toolsProvider['linkedViewAnnotation']);
 
         expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
       });
@@ -3468,7 +3468,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.lengthTakeoffAnnotation);
       });
 
       it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
@@ -3485,7 +3485,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.pointGroup);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.manualCountTakeoffAnnotation);
       });
 
       it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
