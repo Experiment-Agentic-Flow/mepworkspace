@@ -14,7 +14,7 @@ import {
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffManagerFacade, QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -35,7 +35,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
-  itemTypes: { id: string; name: string }[];
+  itemTypes: ItemType[];
   selectedRow: QuantityTakeoffItem;
   private unsubscribe$ = new Subject();
   private isColumnFilterActive = false;
@@ -239,7 +239,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     //Remove the below filter line once all the item types implementations are done.
     if (rows) {
       rows = rows.filter(
-        (row) => QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.PipeFitting || QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.Window
+        (row) => QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.pipeFitting || QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
       );
 
       const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))];

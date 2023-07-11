@@ -168,7 +168,7 @@ describe('QuantityTakeoffService', () => {
       id: Guid.create().toString(),
       estimateId: '1',
       itemDescription: 'item desc',
-      itemType: QuantityTakeoffItemType.Manual,
+      itemType: QuantityTakeoffItemType.manual,
     } as QuantityTakeoffItem;
 
     const config = TestBed.inject(QuantityTakeoffConfig);

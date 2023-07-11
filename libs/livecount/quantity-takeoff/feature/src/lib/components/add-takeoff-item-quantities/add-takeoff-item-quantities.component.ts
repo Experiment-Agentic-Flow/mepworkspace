@@ -108,7 +108,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((itemType) => {
         if (itemType) {
-          this.isWindowItemType = QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.Window;
+          this.isWindowItemType = QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window;
           this.itemQuantitiesFacade.clearState();
           this.stateService.resetCurrentTakeoff();
         }

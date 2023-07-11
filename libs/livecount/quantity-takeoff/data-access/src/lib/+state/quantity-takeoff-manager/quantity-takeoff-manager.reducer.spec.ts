@@ -25,7 +25,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('clearItemType', () => {
     it('should clear ItemType', () => {
-      state.updatedItemType = QuantityTakeoffItemType.Manual;
+      state.updatedItemType = QuantityTakeoffItemType.manual;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearItemType());
 
       expect(result.updatedItemType).toBeUndefined;
@@ -34,7 +34,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('itemTypeUpdated', () => {
     it('should update item type', () => {
-      const value = QuantityTakeoffItemType.Manual;
+      const value = QuantityTakeoffItemType.manual;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemTypeUpdated({ value }));
 
       expect(result.updatedItemType).toEqual(value);
@@ -43,7 +43,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('quantityTakeoffItemHeightUpdated', () => {
     it('should update height', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.Manual } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual } as QuantityTakeoffItem;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.rowSelected({ value: row }));
 
       expect(result.selectedRowTakeoffItem).toEqual(row);

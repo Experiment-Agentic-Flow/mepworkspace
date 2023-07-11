@@ -70,63 +70,63 @@ export class TakeoffItemGridConfig {
 
   getValues(itemType: string) {
     switch (itemType) {
-      case QuantityTakeoffItemType.Manual:
+      case QuantityTakeoffItemType.manual:
         return this.manual;
-      case QuantityTakeoffItemType.BeamProfiled:
+      case QuantityTakeoffItemType.beamProfiled:
         return this.beamProfiled;
-      case QuantityTakeoffItemType.BeamRectangular:
+      case QuantityTakeoffItemType.beamRectangular:
         return this.beamRectangular
-      case QuantityTakeoffItemType.CableTray:
+      case QuantityTakeoffItemType.cableTray:
         return this.cableTray
-      case QuantityTakeoffItemType.CableTrayFitting:
+      case QuantityTakeoffItemType.cableTrayFitting:
         return this.cableTrayFitting
-      case QuantityTakeoffItemType.ColumnProfiled:
+      case QuantityTakeoffItemType.columnProfiled:
         return this.columnProfiled
-      case QuantityTakeoffItemType.ColumnRectangular:
+      case QuantityTakeoffItemType.columnRectangular:
         return this.columnRectangular
-      case QuantityTakeoffItemType.CurtainWall:
+      case QuantityTakeoffItemType.curtainWall:
         return this.curtainWall
-      case QuantityTakeoffItemType.CurtainWallFrame:
+      case QuantityTakeoffItemType.curtainWallFrame:
         return this.curtainWallFrame
-      case QuantityTakeoffItemType.CurtainWallPanel:
+      case QuantityTakeoffItemType.curtainWallPanel:
         return this.curtainWallPanel
-      case QuantityTakeoffItemType.Door:
+      case QuantityTakeoffItemType.door:
         return this.door
-      case QuantityTakeoffItemType.DuctFitting:
+      case QuantityTakeoffItemType.ductFitting:
         return this.ductFitting
-      case QuantityTakeoffItemType.DuctRectangular:
+      case QuantityTakeoffItemType.ductRectangular:
         return this.ductRectangular
-      case QuantityTakeoffItemType.DuctRound:
+      case QuantityTakeoffItemType.ductRound:
         return this.ductRound
-      case QuantityTakeoffItemType.Equipment:
+      case QuantityTakeoffItemType.equipment:
         return this.equipment
-      case QuantityTakeoffItemType.LightFixture:
+      case QuantityTakeoffItemType.lightFixture:
         return this.lightFixture
-      case QuantityTakeoffItemType.Object:
+      case QuantityTakeoffItemType.objectType:
         return this.object
-      case QuantityTakeoffItemType.Opening:
+      case QuantityTakeoffItemType.opening:
         return this.opening
-      case QuantityTakeoffItemType.PipeAndConduit:
+      case QuantityTakeoffItemType.pipeAndConduit:
         return this.pipeAndConduit
-      case QuantityTakeoffItemType.PipeFitting:
+      case QuantityTakeoffItemType.pipeFitting:
         return this.pipeFitting
-      case QuantityTakeoffItemType.Railing:
+      case QuantityTakeoffItemType.railing:
         return this.railing
-      case QuantityTakeoffItemType.Rebar:
+      case QuantityTakeoffItemType.rebar:
         return this.rebar
-      case QuantityTakeoffItemType.Roof:
+      case QuantityTakeoffItemType.roof:
         return this.roof
-      case QuantityTakeoffItemType.Room:
+      case QuantityTakeoffItemType.room:
         return this.room
-      case QuantityTakeoffItemType.Slab:
+      case QuantityTakeoffItemType.slab:
         return this.slab
-      case QuantityTakeoffItemType.Stair:
+      case QuantityTakeoffItemType.stair:
         return this.stair
-      case QuantityTakeoffItemType.Surface:
+      case QuantityTakeoffItemType.surface:
         return this.surface
-      case QuantityTakeoffItemType.Wall:
+      case QuantityTakeoffItemType.wall:
         return this.wall
-      case QuantityTakeoffItemType.Window:
+      case QuantityTakeoffItemType.window:
         return this.window
     }
   }

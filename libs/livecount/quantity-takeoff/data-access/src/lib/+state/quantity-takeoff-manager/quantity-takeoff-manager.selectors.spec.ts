@@ -30,9 +30,9 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.Manual,
+        itemType: QuantityTakeoffItemType.manual,
       } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.Manual;
+      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.manual;
 
       const result = quantityTakeoffManagerQuery.getQuantityTakeoffManagerState(storeState);
 
@@ -45,9 +45,9 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.Manual,
+        itemType: QuantityTakeoffItemType.manual,
       } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.Manual;
+      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.manual;
 
       const result = quantityTakeoffManagerQuery.getSelectedRowItem(storeState);
 
@@ -60,9 +60,9 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.Manual,
+        itemType: QuantityTakeoffItemType.manual,
       } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.Manual;
+      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.manual;
 
       const result = quantityTakeoffManagerQuery.getUpdatedItemType(storeState);
 
