@@ -756,7 +756,6 @@ describe('PriceResultsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.groupItems[0].customizeText({ value: 2 });
 
-      // here
       expect(result).toEqual(currencyPipe.transform('2.00'));
     });
 
