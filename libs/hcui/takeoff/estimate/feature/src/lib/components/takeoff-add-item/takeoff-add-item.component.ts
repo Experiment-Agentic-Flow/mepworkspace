@@ -285,7 +285,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
       if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
       } else {
-        this.stateService.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
+        this.stateService.createLineItemsAnnotations([this.estimateLineItem], this.currentAnnotation);
       }
     } else {
       this.commitWithDistinctRequests();

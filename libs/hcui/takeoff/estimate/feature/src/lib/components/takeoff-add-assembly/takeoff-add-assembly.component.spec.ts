@@ -80,7 +80,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     userName$: of(undefined),
     currentAnnotation$: of({} as AnnotationGroup),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
-    saveTakeoff() {},
+    createLineItemsAnnotations() {},
     initializeGraphicalTakeoffStateForSaga() {},
   });
 
@@ -991,7 +991,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, []);
     });
 
-    it('should call saveTakeoff if the current line item has annotations', () => {
+    it('should call createLineItemsAnnotations if the current line item has annotations', () => {
       const estimateLineItem: EstimateLineItem = {
         id: null,
         catalog: Catalog.Luckins,
@@ -1030,7 +1030,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       } as AnnotationGroup;
 
       const stateService: StateService = TestBed.inject(StateService);
-      const saveTakeoffSpy = spyOn(stateService, 'saveTakeoff');
+      const saveTakeoffSpy = spyOn(stateService, 'createLineItemsAnnotations');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -1147,7 +1147,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       const stateService: StateService = TestBed.inject(StateService);
       stateService.currentAnnotation$ = of(annotation);
-      const saveTakeoffSpy = spyOn(stateService, 'saveTakeoff');
+      const saveTakeoffSpy = spyOn(stateService, 'createLineItemsAnnotations');
       const userId = '112221';
       const userName = 'test user';
       stateService.userId$ = of(userId);
@@ -1219,7 +1219,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       stateService.currentAnnotation$ = of(annotation);
       stateService.userId$ = of('221112');
       stateService.userName$ = of('test user 2');
-      const saveTakeoffSpy = spyOn(stateService, 'saveTakeoff');
+      const saveTakeoffSpy = spyOn(stateService, 'createLineItemsAnnotations');
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
