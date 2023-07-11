@@ -38,7 +38,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
     private router: Router,
     private translocoService: TranslocoService
   ) {
-    combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$])
+    combineLatest([this.stateService.currentDrawings$, this.stateService.drawingsListFilterText$])
       .pipe(
         takeUntil(this.unsubscribe$),
         map(([allDrawings, filterText]) => {

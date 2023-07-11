@@ -78,7 +78,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   selectedEstimateId: string;
   itemForm: FormGroup;
   priceLaborQuantity: PriceLaborQuantity;
-  isFeatureServerSideCalculations$: Observable<boolean>;
   isSubmitted = false;
   isLineItemDescriptionUniqueError$: Observable<any>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
@@ -112,7 +111,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
     this.isEUContent$ = this.stateService.isEUContent$;
-    this.isFeatureServerSideCalculations$ = this.stateService.featureServerSideCalculations$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
 

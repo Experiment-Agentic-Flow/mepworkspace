@@ -2,8 +2,6 @@ using ctui_e2e.Helpers;
 using ctui_e2e.Helpers.Assemblies;
 using ctui_e2e.TestData.AssembliesData;
 using MEP.automation.core;
-using Newtonsoft.Json;
-using System.IO;
 using TechTalk.SpecFlow;
 
 namespace ctui_e2e.Steps.Assemblies
@@ -14,7 +12,8 @@ namespace ctui_e2e.Steps.Assemblies
     private WebDriverManager _webDriverManager;
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
-    private AssembliesData _assembliesData = JsonConvert.DeserializeObject<AssembliesData>(File.ReadAllText(@"../../../TestData/Assemblies/AssembliesData.json"));
+    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+
     public DuplicateAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
     {
       _webDriverManager = webDriverManager;

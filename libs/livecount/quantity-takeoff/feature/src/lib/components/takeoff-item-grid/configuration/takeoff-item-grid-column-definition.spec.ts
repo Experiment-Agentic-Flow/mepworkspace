@@ -24,10 +24,8 @@ describe('TakeoffItemGridColumnDefinition', () => {
           dataType: "string",
           alignment: 'left',
           allowEditing: true,
-          allowSorting: true,
           allowFiltering: true,
           allowFixing: true,
-          width: '30%',
           validationRules: [{ type: 'required', message: 'caption' }],
           asyncValidationFunctions: [''],
           asyncValidationRuleData: [
@@ -45,8 +43,6 @@ describe('TakeoffItemGridColumnDefinition', () => {
           dataField: 'itemType',
           name: 'itemType',
           dataType: "string",
-          width: '30%',
-          allowSorting: true,
           allowFiltering: true,
           allowFixing: true,
           customCellTemplate: {

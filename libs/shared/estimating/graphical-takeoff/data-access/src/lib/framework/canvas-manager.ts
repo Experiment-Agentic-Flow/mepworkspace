@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   ActionType,
-  Annotation,
+  AnnotationGroup,
   AnnotationPropertiesToUpdate,
   CalibrationKnownLength,
   CountTakeoffAnnotation,
@@ -21,9 +21,11 @@ import {
   ImageName,
   ManualAlignStep,
   SCALE_TO_BE_CALIBRATED_ID,
+  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
+  AnnotationObjectLoader,
   AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
@@ -138,6 +140,7 @@ export class CanvasManager {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationObjectLoader: AnnotationObjectLoader,
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
@@ -163,6 +166,25 @@ export class CanvasManager {
     fabricExtensionsService.initialize();
 
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool);
+  }
+
+  restoreAnnotationGroup(annotationGroup: AnnotationGroup) {
+    const groupId = annotationGroup.id;
+    var objectsGroup = this.utilities.selectObjectsByGroup(groupId);
+    if (objectsGroup.length < 1) {
+      this.annotationObjectLoader.load([annotationGroup], {
+        canvas: ActiveCanvas.canvas,
+        clearCanvas: false,
+      });
+      objectsGroup = this.utilities.selectObjectsByGroup(groupId);
+      this.bindConnectedObjects();
+      this.bindObjectDecorations();
+    }
+    this.selectObjectsByIds(objectsGroup.map( x => x.id ));
+    
+    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   bindConnectedObjects(objs: any[] = null) {
@@ -765,7 +787,7 @@ export class CanvasManager {
     fabric.textureSize = size;
   }
 
-  loadAnnotations(annotations: { objects: Annotation[] }) {
+  loadAnnotations(annotations: { objects: UngroupedAnnotation[] }) {
     if (annotations) {
       const defaultSelectedIds = this.getActiveObjectIds();
 
@@ -775,7 +797,7 @@ export class CanvasManager {
         (obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true
       )?.id;
       ActiveCanvas.canvas.remove(...oldObjects);
-      const enlivenedObjects = this.enlivenObjects(annotations);
+      const enlivenedObjects = this.enlivenObjects(annotations.objects);
       ActiveCanvas.canvas.add(...enlivenedObjects);
 
       this.updateAnnotationVersion();
@@ -862,9 +884,9 @@ export class CanvasManager {
   /**
    * Converts json annotation objects into fabric objects
    */
-  enlivenObjects(annotations: { objects: Annotation[] }) {
+  enlivenObjects(annotations: UngroupedAnnotation[]) {
     const enlivenedObjects = [];
-    annotations.objects.forEach((obj) => {
+    annotations.forEach((obj) => {
       try {
         if (!obj || !obj.type) {
           throw new Error('The type of the object to be enlivened is falsy.');
