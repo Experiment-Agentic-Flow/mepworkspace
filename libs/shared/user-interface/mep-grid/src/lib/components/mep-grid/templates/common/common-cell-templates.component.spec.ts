@@ -22,6 +22,7 @@ class WrapperComponent {
   columns = [];
   extensionMethods: MEPExtensionMethods;
   isGroupingApplied: boolean;
+  currencyPipe: CurrencyPipe;
 }
 
 describe('CommonCellTemplatesComponent', () => {
@@ -512,8 +513,7 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      // needs to change
-      expect(cellTemplate.title).toEqual('1.12');
+      expect(cellTemplate.title).toEqual(component.currencyPipe.transform('1.12'));
     }));
 
     it('should show cell text with two decimal places', fakeAsync(() => {
@@ -535,7 +535,7 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      expect(cellTemplate.innerText).toEqual('1.12');
+      expect(cellTemplate.innerText).toEqual(component.currencyPipe.transform('1.12'));
     }));
 
     describe('isCellManuallyChanged', () => {
