@@ -2,8 +2,8 @@ import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   AnnotationGroup,
   AnnotationGroupType,
@@ -11,7 +11,7 @@ import {
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import {
@@ -21,7 +21,7 @@ import {
   TakeoffCommittedEventArgs,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
@@ -107,11 +107,27 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private canvasManager: CanvasManager,
+    private activeCanvasService: ActiveCanvasService,
+    private toolsProvider: ToolsProvider,
     private annotationObjectInfo: AnnotationObjectInfo
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+
+    activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((nextTakeoff: NextTakeoff): void => {
+      if (!nextTakeoff) {
+        this.openBottomPanel();
+        this.isBottomPanelOpen$.next(false);
+        this.isAnnotationDetailsPanelOpen = true;
+        this.drawingSnackbarService.toggleAnnotationLink(false);
+      } else {
+        this.closeBottomPanel();
+        this.isBottomPanelOpen$.next(true);
+        this.isAnnotationDetailsPanelOpen = false;
+        this.drawingSnackbarService.toggleAnnotationLink(true);
+      }
+    })
   }
 
   ngOnInit() {
@@ -570,27 +586,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     isAnnotationDetailsPanelVisible: boolean;
   }) {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
-    this.drawingSnackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
-    this.isAnnotationDetailsPanelOpen = linkSnackBarDetails.isAnnotationDetailsPanelVisible;
-    const lineItemType = this.getLineItemType(linkSnackBarDetails.lineItem);
-    this.isCanvasToolbarDisabled = linkSnackBarDetails.isOpen;
 
     if (linkSnackBarDetails.isOpen) {
-      const selectedAnnotationGroup = this.selectedAnnotationGroup;
-      this.disableAllTakeoffSelection(lineItemType);
-      this.closeBottomPanel();
-      this.isBottomPanelOpen$.next(true);
-      if (
-        selectedAnnotationGroup != null &&
-        this.annotationObjectInfo.canGroupBeLinkedWithEstimating(selectedAnnotationGroup, lineItemType)
-      ) {
-        // Keep the annotation selected if is not linked and has the right type
-        this.canvasManager.selectObjectsByGroupId(selectedAnnotationGroup.id, false);
-      }
+      const lineItemType: AnnotationGroupType = this.getLineItemType(linkSnackBarDetails.lineItem);
+      const takeoffTool: CanvasCommand = 
+        lineItemType === AnnotationGroupType.lengthTakeoff
+          ? this.toolsProvider.connectedLine : this.toolsProvider.pointGroup;
+
+      this.activeCanvasService.setNextTakeoff({
+        takeoffId: this.selectedLineItemId,
+        command: takeoffTool,
+        isLinkToEstimatingStep: true,
+      });
+      
     } else {
-      this.canvasManager.resetAllAnnotationsSelectionBehavior();
-      this.openBottomPanel();
-      this.isBottomPanelOpen$.next(false);
+       this.activeCanvasService.clearNextTakeoff();
     }
   }
 

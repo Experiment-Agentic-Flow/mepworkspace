@@ -17,6 +17,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
@@ -38,6 +39,7 @@ export default class Utilities implements OnDestroy {
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
     private decoration: Decoration,
+    private activeCanvasService: ActiveCanvasService,
     private stateService: StateService
   ) {
     this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
@@ -76,6 +78,10 @@ export default class Utilities implements OnDestroy {
     object.selectable = !object.locked || this.annotationObjectInfo.supportsLock(object);
 
     if (object.specialType) {
+      object.selectable = false;
+    }
+
+    if (this.activeCanvasService.nextTakeoff.isLinkToEstimatingStep && object.takeoffId) {
       object.selectable = false;
     }
 
