@@ -360,6 +360,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     autoRenameFacade = MockService(AutoRenameFacade, {
+      autoRenameCancelled$: EMPTY,
       snapshotAreaSelected$: EMPTY,
       snapshotSelectionCancelled$: EMPTY,
     });
@@ -2246,6 +2247,18 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onToolSelected(renameCanvasCommand);
 
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        const renameCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.renameCurrentDrawing,
+        };
+
+        component.onToolSelected(renameCanvasCommand);
+
+        expect(autoRenameFacade.autoRenameCancelled).toHaveBeenCalled();
       });
 
       describe('downloadActiveDrawing', () => {
@@ -4543,7 +4556,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         const popup = fixture.debugElement.query(By.css('#' + parameter.input)).componentInstance as DxPopupComponent;
-        const contentElement = { style: { padding: undefined }, parentElement: { style: {} } };
+        const parentElement = document.createElement('div');
+        const contentElement = { style: { padding: undefined }, parentElement };
         const args = {
           component: { _$content: [{ style: {} }], content: () => contentElement },
           element: { id: parameter.input },
@@ -4558,7 +4572,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
         .componentInstance as DxPopupComponent;
-      const contentElement = { style: { padding: undefined }, parentElement: { style: { overflow: undefined } } };
+
+      const parentElement = document.createElement('div');
+      parentElement.classList.add('dx-popup-normal');
+      parentElement.style.overflow = undefined;
+
+      const contentElement = {
+        style: {
+          padding: undefined,
+        },
+        parentElement,
+      };
+
       const args = {
         component: { _$content: [{ style: {} }], content: () => contentElement },
         element: { id: 'autoCountSearchPatternPopup' },
@@ -4567,6 +4592,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       popup.onContentReady.emit(args);
 
       expect(contentElement.parentElement.style.overflow).toEqual('visible');
+      expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
       expect(contentElement.style.padding).toEqual('0');
     });
 
@@ -5512,55 +5538,27 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should start auto rename process when auto rename option is selected', () => {
       component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
 
-      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith(component.activeDrawing.pngPath);
+      expect(autoRenameFacade.autoRenameStarted).toHaveBeenCalledWith({
+        id: component.activeDrawing.id,
+        name: component.activeDrawing.name,
+        imageUrl: component.activeDrawing.pngPath,
+      });
     });
 
     it('should toggle the rename drawing form on panel cancelled', () => {
-      const snapshotSelectionCancelledSubject = new Subject<any>();
+      const autoRenameCancelledSubject = new Subject<any>();
       const autoRenameFacade = TestBed.inject(AutoRenameFacade);
-      autoRenameFacade.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
+      autoRenameFacade.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      snapshotSelectionCancelledSubject.next({});
+      autoRenameCancelledSubject.next({});
 
       expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
     });
 
-    describe('Drawing snapshot', () => {
-      it('should show snackbar notification when taking snapshot for auto rename', () => {
-        drawingCanvasSnackbarService.autoRenameSelectSnapshotConfig = {
-          id: 'auto-rename-id',
-          content: 'auto-rename',
-          type: 'snack-info',
-          cancelBtnText: 'cancel',
-        };
-        fixture.detectChanges();
-
-        const autoRenameSnapshotSnackbar = fixture.debugElement
-          .query(By.directive(SnackbarComponent))
-          .injector.get(SnackbarComponent);
-        expect(autoRenameSnapshotSnackbar.config).toEqual(drawingCanvasSnackbarService.autoRenameSelectSnapshotConfig);
-      });
-
-      it('should emit snapshot called event when auto rename snapshot snackbar cancel clicked', () => {
-        drawingCanvasSnackbarService.autoRenameSelectSnapshotConfig = {
-          id: 'auto-rename-id',
-          content: 'auto-rename',
-          type: 'snack-info',
-          cancelBtnText: 'cancel',
-        };
-        fixture.detectChanges();
-
-        const autoRenameSnapshotSnackbar = fixture.debugElement
-          .query(By.directive(SnackbarComponent))
-          .injector.get(SnackbarComponent);
-        autoRenameSnapshotSnackbar.snackbarCancel.emit();
-
-        expect(autoRenameFacade.snapshotSelectionCancelled).toHaveBeenCalled();
-      });
-
+    describe('Auto Rename snapshot', () => {
       it('should place the canvas into pattern search mode', () => {
         const snapshotAreaSelectedSubject = new Subject<any>();
         const autoRenameFacade = TestBed.inject(AutoRenameFacade);
@@ -5577,20 +5575,22 @@ describe('MainGraphicalTakeoffComponent', () => {
         );
       });
 
-      it('should show the auto rename snackbar when the active tool changes and the source was auto rename drawing', () => {
-        activeCanvasService.activeTool$.next({ source: toolsProvider.autoRenameDrawing.id } as any);
-        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(true);
-      });
+      it('should reset active tool when auto rename snapshot selection cancelled ', () => {
+        const snapshotSelectionCancelledSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.snapshotSelectionCancelled$ = snapshotSelectionCancelledSubject.asObservable();
+        const canvasCommandBuilder = TestBed.inject(CanvasCommandBuilder);
+        spyOn(canvasCommandBuilder, 'buildSimpleCommand')
+          .withArgs(COMMAND.resetActiveTool, null)
+          .and.returnValue({ command: COMMAND.resetActiveTool } as CanvasCommand);
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        spyOn(component.canvasComponent, 'processCommand');
 
-      it('should NOT show the auto rename snackbar when the active tool changes and the tool was not auto rename drawing', () => {
-        activeCanvasService.activeTool$.next({ source: 'other' } as any);
-        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).not.toHaveBeenCalled();
-      });
+        snapshotSelectionCancelledSubject.next({});
 
-      it('should hide the auto rename snackbar when the canvas active tool source is no longer auto rename drawing', () => {
-        activeCanvasService.activeTool$.next({ source: toolsProvider.autoRenameDrawing.id } as any);
-        activeCanvasService.activeTool$.next({ source: 'other-tool-source' } as any);
-        expect(drawingCanvasSnackbarService.toggleAutoRenameSelectSnapshot).toHaveBeenCalledWith(false);
+        expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(jasmine.objectContaining({ command: COMMAND.resetActiveTool }));
       });
 
       it('should emit action when pattern search for auto rename completes', () => {

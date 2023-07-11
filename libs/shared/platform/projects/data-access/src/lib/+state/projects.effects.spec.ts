@@ -6,7 +6,7 @@ import { AddressRequest, AddressResponse, SaveProjectConfig } from '@hcworkspace
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProfilesService } from '../services/profiles.service';
@@ -724,10 +724,36 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.getFilesAndFolders());
     });
 
+    it('should not get files and folders if selected project id is unset', (done) => {
+      const selectedProjectIdSubject = new BehaviorSubject<string>(undefined);
+
+      projectsFacade.selectedProjectId$ = selectedProjectIdSubject;
+      const service = TestBed.inject(ProjectsService);
+      service.getFilesAndFolders = jasmine.createSpy('getFilesAndFolders').and.returnValue(
+        of({
+          items: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        })
+      );
+
+      effects = TestBed.inject(ProjectsEffects);
+      effects.getFilesAndFolders$.subscribe((result) => {
+        expect(service.getFilesAndFolders).toHaveBeenCalledOnceWith('selected-project-id');
+        done();
+      });
+
+      actions$.next(ProjectsActions.getFilesAndFolders());
+      selectedProjectIdSubject.next('selected-project-id');
+    });
+
     it('should dispatch getFilesAndFoldersFailure action when error is thrown', (done) => {
       projectsFacade.selectedProjectId$ = of('selected-project-id');
       const service = TestBed.inject(ProjectsService);
-      service.getFilesAndFolders = jasmine.createSpy('ProjectsService.getFilesAndFolders').and.returnValue(throwError('error'));
+      service.getFilesAndFolders = jasmine
+        .createSpy('ProjectsService.getFilesAndFolders')
+        .and.returnValue(throwError('error'));
 
       effects = TestBed.inject(ProjectsEffects);
       effects.getFilesAndFolders$.subscribe((result) => {
@@ -750,8 +776,8 @@ describe('ProjectsEffects', () => {
         ok: true,
         type: HttpEventType.Response,
         body: {
-          uuid: 'address-id'
-        } as any
+          uuid: 'address-id',
+        } as any,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
@@ -834,8 +860,8 @@ describe('ProjectsEffects', () => {
         ok: true,
         type: HttpEventType.Response,
         body: {
-          uuid: 'address-id'
-        } as any
+          uuid: 'address-id',
+        } as any,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
@@ -858,8 +884,8 @@ describe('ProjectsEffects', () => {
         ok: false,
         type: HttpEventType.Response,
         body: {
-          error: 'error'
-        } as any
+          error: 'error',
+        } as any,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
@@ -918,7 +944,7 @@ describe('ProjectsEffects', () => {
         status: 202,
         statusText: 'Accepted',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
@@ -932,7 +958,6 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(ProjectsActions.deleteAddressSuccess({ uuid: 'uuid' }));
     });
 
-
     it('should dispatch deleteAddressError action when status code is not 202', () => {
       effects = TestBed.inject(ProjectsEffects);
 
@@ -942,8 +967,8 @@ describe('ProjectsEffects', () => {
         ok: false,
         type: HttpEventType.Response,
         body: {
-          error: 'error'
-        } as any
+          error: 'error',
+        } as any,
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);

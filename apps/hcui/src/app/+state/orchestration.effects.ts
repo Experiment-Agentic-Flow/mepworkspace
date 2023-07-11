@@ -21,12 +21,7 @@ import {
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import { CustomSizeAdded, PicklistsActionTypes } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import {
-  CollapseTicksheetPanel,
-  TakeoffActionTypes,
-  TakeoffSetCustomSize,
-} from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { PicklistsActionTypes } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -75,13 +70,11 @@ export class OrchestrationEffects {
   navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectEstimate),
-      switchMap(() => {
-        return of(new CollapseTicksheetPanel(false));
-      }),
       tap(() => {
         this.router.navigate(['drawings'], { state: { waitForResolver: true } });
       })
-    )
+      ),
+      { dispatch: false }
   );
 
   navigateToDrawings$ = createEffect(
@@ -106,22 +99,12 @@ export class OrchestrationEffects {
     { dispatch: false }
   );
 
-  customSizeAdded$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(PicklistsActionTypes.CustomSizeAdded),
-      map((action: CustomSizeAdded) => {
-        return new TakeoffSetCustomSize(action.sizeId);
-      })
-    )
-  );
-
   apiError$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(
           CloseoutActionTypes.ApiErrorCloseout,
           EstimateActions.apiErrorEstimates,
-          TakeoffActionTypes.ApiErrorTakeoff
         ),
         withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
         filter(([action, authed]) => authed === true),

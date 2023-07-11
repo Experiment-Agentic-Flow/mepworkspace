@@ -1,11 +1,7 @@
 using ctui_e2e.Helpers;
 using ctui_e2e.Helpers.Assemblies;
-using ctui_e2e.Pages.Assemblies;
 using ctui_e2e.TestData.AssembliesData;
-using ctui_e2e.TestData.AssemblyBuilder;
 using MEP.automation.core;
-using Newtonsoft.Json;
-using System.IO;
 using TechTalk.SpecFlow;
 
 namespace ctui_e2e.Steps.DragAndDropSteps
@@ -15,33 +11,26 @@ namespace ctui_e2e.Steps.DragAndDropSteps
   {
     private WebDriverManager _webDriverManager;
     private AssembliesHelper _assembliesHelper;
-    private AssembliesPage _assembliesPage;
     private AssertHelper _assertHelper;
-    private AssembliesData _assembliesDataNames;
-    private AssemblyBuilderData _assemblyBuilderDataNames;
+    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
 
-    private AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
-
-    public MoveAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesPage assembliesPage, AssertHelper assertHelper, AssembliesData assembliesDataNames, AssemblyBuilderData assemblyBuilderDataNames)
+    public MoveAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
     {
       _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
-      _assembliesPage = assembliesPage;
       _assertHelper = assertHelper;
-      _assembliesDataNames = assembliesDataNames;
-      _assemblyBuilderDataNames = assemblyBuilderDataNames;
     }
 
     [Given(@"the estimator adds an unique folder")]
     public void GivenTheEstimatorAddsAnUniqueFolder()
     {
-      _assembliesHelper.AddFolder(_assembliesDataNames.folderUniqueName);
+      _assembliesHelper.AddFolder(_assembliesData.folderUniqueName);
     }
 
     [Given(@"the estimator creates an assembly")]
     public void GivenTheEstimatorCreatesAnAssembly()
     {
-      _assembliesHelper.CreateAssembly(_assemblyBuilderDataNames.assemblyName, _assemblyBuilderData.itemName);
+      _assembliesHelper.CreateAssembly(_assembliesData.assemblyName, _assembliesData.itemName);
     }
 
     [Given(@"the estimator selects an assembly")]
@@ -60,7 +49,7 @@ namespace ctui_e2e.Steps.DragAndDropSteps
     public void ThenTheAssemblyIsPresentInTheDestinationFolder()
     {
       _assembliesHelper.SelectFolder(1);
-      _assertHelper.AssertHelper_AssembliesGrid(_assemblyBuilderDataNames.assemblyName);
+      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
       _assembliesHelper.DeleteAllFolders();
     }
   }
