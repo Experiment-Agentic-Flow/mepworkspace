@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroupType, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ManualAlignStep, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -374,7 +375,7 @@ describe('ContextProcessor', () => {
       { groupType: GROUP_TYPE.rectangle, expected: false },
       { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
       { groupType: GROUP_TYPE.stickyNote, expected: false },
-      { groupType: GROUP_TYPE.pointGroupDrawingCompare, expected: true },
+      { groupType: MiscFabricGroupType.manualDrawingAlign, expected: true },
     ].forEach((testCase) => {
       it(`should  be ${testCase.expected} if group type is "${testCase.groupType}"`, () => {
         const result = contextProcessor.canCancelRun({
@@ -390,7 +391,7 @@ describe('ContextProcessor', () => {
     it('should return false if run is not active', () => {
       const result = contextProcessor.canNextInDrawingCompare({
         activeRun: false,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
       } as ContextInfo);
       expect(result).toBe(false);
     });
@@ -412,7 +413,7 @@ describe('ContextProcessor', () => {
       { groupType: GROUP_TYPE.rectangle, expected: false },
       { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
       { groupType: GROUP_TYPE.stickyNote, expected: false },
-      { groupType: GROUP_TYPE.pointGroupDrawingCompare, expected: true },
+      { groupType: MiscFabricGroupType.manualDrawingAlign, expected: true },
     ].forEach((testCase) => {
       it(`should  be ${testCase.expected} if group type is "${testCase.groupType}"`, () => {
         const result = contextProcessor.canNextInDrawingCompare({
@@ -455,7 +456,7 @@ describe('ContextProcessor', () => {
     it(`should return false if group type is "pointGroupDrawingCompare" and points added in the active run is greater than 1`, () => {
       const result = contextProcessor.nextDisabledInDrawingCompare({
         activeRun: true,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
         runLength: 2,
       } as ContextInfo);
 
@@ -465,7 +466,7 @@ describe('ContextProcessor', () => {
     it(`should return true if group type is "pointGroupDrawingCompare" and points added for the current manual align step is less than 2`, () => {
       const result = contextProcessor.nextDisabledInDrawingCompare({
         activeRun: true,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
         runLength: 1,
       } as ContextInfo);
 
@@ -508,7 +509,7 @@ describe('ContextProcessor', () => {
     it(`should return true if group type is "pointGroupDrawingCompare" and points added in the active run is less than 1`, () => {
       const result = contextProcessor.undoDisabled({
         activeRun: true,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
         runLength: 0,
       } as ContextInfo);
 
@@ -518,7 +519,7 @@ describe('ContextProcessor', () => {
     it(`should return false if group type is "pointGroupDrawingCompare" and points added in the active run is greater than 0`, () => {
       const result = contextProcessor.undoDisabled({
         activeRun: true,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
         runLength: 1,
       } as ContextInfo);
 
@@ -536,7 +537,7 @@ describe('ContextProcessor', () => {
     });
 
     describe('if run is active', () => {
-      [GROUP_TYPE.connectedLine, GROUP_TYPE.pointGroup, GROUP_TYPE.pointGroupDrawingCompare].forEach((groupType) =>
+      [GROUP_TYPE.connectedLine, GROUP_TYPE.pointGroup, MiscFabricGroupType.manualDrawingAlign].forEach((groupType) =>
         it(`should return true if run type is ${groupType}`, () => {
           const result = contextProcessor.canUndoInRun({
             activeRun: true,

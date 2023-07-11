@@ -8,7 +8,6 @@ import {
   CrudOperation,
   DrawingCompareConfig,
   ImageName,
-  ManualAlignStep,
   SCALE_TO_BE_CALIBRATED_ID,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -36,6 +35,7 @@ import {
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
+  ManualAlignStep,
   ObjectConnection,
   ToolStyle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -91,9 +91,9 @@ import { LengthTakeoffAnnotationTool } from './tools/length-takeoff-annotation.t
 import { LineHighlighterAnnotationTool } from './tools/line-highlighter-annotation.tool';
 import { LinkedViewAnnotationTool } from './tools/linked-view-annotation.tool';
 import { ManualCountTakeoffAnnotationTool } from './tools/manual-count-takeoff-annotation.tool';
+import { ManualDrawingAlignTool } from './tools/manual-drawing-align.tool';
 import { NoteAnnotationTool } from './tools/note-annotation.tool';
 import PatternSearchTool from './tools/pattern-search';
-import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 import { PolygonAnnotationTool } from './tools/polygon-annotation.tool';
 import { PolygonWorkspaceAnnotationTool } from './tools/polygon-workspace-annotation.tool';
 import { RectangleAnnotationTool } from './tools/rectangle-annotation.tool';
@@ -475,7 +475,7 @@ export class CanvasManager {
 
       // not (strictly) annotations
       new PatternSearchTool(this.patternUtils, this.workspaceUtil, this.utilities),
-      new PointGroupDrawingCompareTool(this.utilities),
+      new ManualDrawingAlignTool(this.utilities),
     ]);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [
