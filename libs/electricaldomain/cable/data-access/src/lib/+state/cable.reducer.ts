@@ -59,8 +59,8 @@ on(CableActions.getCableEuroClassificationOptionsSuccess, (state, {cableEuroClas
   cableEntity: 
     {...state.cableEntity, 
       options : 
-      {...state.cableEntity?.options, euroClassification: cableEuroClassificationOptions,
-        cableLength: { ...state.cableEntity?.options?.cableLength! }
+      {...state.cableEntity?.options, 
+        euroClassification: cableEuroClassificationOptions
       }
     }
   })),
