@@ -165,7 +165,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
     selectedCustomItem.priceQuantity = 1;
     selectedCustomItem.laborQuantity = 1;
     selectedCustomItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
-    selectedCustomItem.drawingName = this.activeDrawing?.name;
 
     selectedCustomItem.assemblyItemFrequency = 1;
     selectedCustomItem.assemblyItemQuantity = 1;

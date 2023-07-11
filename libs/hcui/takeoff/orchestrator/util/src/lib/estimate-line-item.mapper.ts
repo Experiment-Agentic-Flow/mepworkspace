@@ -30,7 +30,6 @@ const mapToEstimateLineItem = (takeoff: ActiveTakeoff, drawing: Drawing, estimat
     assemblyLength: estimateLineItem.isAssembly ? takeoff.length : undefined,
     children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem): null,
     drawingId: drawing?.id,
-    drawingName: drawing?.name,
     estimateId: estimateId
   };
 };
@@ -40,8 +39,7 @@ const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineIte
     return {
       ...childItem,
       id: Guid.create().toString(),
-      drawingId: drawing?.id,
-      drawingName: drawing?.name,
+      drawingId: drawing?.id,      
       estimateId: estimateId,
       discountMultiplier: 1,
       labor: childItem.laborHours,
