@@ -125,7 +125,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     
     if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
       let isExists = this.gridConfig.getValues(itemType).includes(fieldName);
-    if (!validatedResult) {
       return {isReadOnly: !isExists};
     }
     return {isReadOnly: false};
