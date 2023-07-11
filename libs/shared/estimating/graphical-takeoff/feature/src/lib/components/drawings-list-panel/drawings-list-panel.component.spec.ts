@@ -69,6 +69,16 @@ describe('DrawingsListPanelComponent', () => {
       selectDrawing: () => {},
       setDrawingsListFilterText: () => {},
       currentDrawings$: of(currentDrawings),
+      allDrawings$: of([
+        ...currentDrawings,
+        <Drawing>{
+          id: 'id:5',
+          name: 'drawing-name-5',
+          hasAnnotations: false,
+          isDigitalDrawing: false,
+          status: 0,
+        },
+      ]),
     });
     spyOnAllFunctions(stateService);
 
@@ -110,7 +120,7 @@ describe('DrawingsListPanelComponent', () => {
   describe('initial values', () => {
     it('default values', () => {
       expect(component.activeDrawing).toBeFalsy();
-      expect(component.allDrawingsCount).toEqual(4);
+      expect(component.allDrawingsCount).toEqual(5);
       expect(component.detachedMode).toEqual(false);
       expect(component.drawingSearchText).toEqual('');
       expect(component.filteredDrawings).toEqual(currentDrawings);
