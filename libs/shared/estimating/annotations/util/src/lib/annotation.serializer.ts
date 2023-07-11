@@ -49,7 +49,6 @@ export class AnnotationSerializer {
       id: obj.id,
       userId: obj.userId,
       jobId: obj.jobId,
-      jobName: obj.jobName,
       userName: obj.userName,
       groupId: obj.groupId,
       groupType: obj.groupType,

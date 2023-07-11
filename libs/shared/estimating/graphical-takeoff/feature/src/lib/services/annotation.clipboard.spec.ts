@@ -639,7 +639,6 @@ describe('AnnotationClipboard', () => {
       expect(cloneObj.left).toEqual(5);
       expect(cloneObj.top).toEqual(5);
       expect(cloneObj.takeoffId).toEqual(null);
-      expect(cloneObj.takeoffItem).toEqual(null);
       expect(cloneObj.groupId).toBeDefined();
       expect(cloneObj.groupId).not.toEqual(initialActiveObject.groupId);
       expect(cloneObj.id).toBeDefined();

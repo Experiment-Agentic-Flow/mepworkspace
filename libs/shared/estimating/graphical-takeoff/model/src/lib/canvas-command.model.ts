@@ -85,7 +85,6 @@ export enum COMMAND {
   updateObjectPointText = 'updateObjectPointText',
   updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
   updateObjectText = 'updateObjectText',
-  updateObjectTakeoff = 'updateObjectTakeoff',
   updateObjectLabel = 'updateObjectLabel',
   updateObjectDetailScale = 'updateObjectDetailScale',
   setActualSize = 'setActualSize',

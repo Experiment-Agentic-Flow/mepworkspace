@@ -59,10 +59,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       Boolean(selectedAnnotationGroup[0].takeoffId) &&
       selectedAnnotationGroup[0].groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine
     ) {
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
-        type: 'notify',
-      });
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
 
       if (selectedObject.type === CANVAS_OBJECT_TYPE.line) {
         const ids = selectedAnnotationGroup.map((x) => x.id);

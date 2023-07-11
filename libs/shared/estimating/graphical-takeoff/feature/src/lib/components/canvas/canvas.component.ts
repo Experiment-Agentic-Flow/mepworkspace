@@ -64,12 +64,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     });
   }
 
-  @Input() userSettings: any;
-  @Input() appSettings: any;
+  @Input() userSettings: {
+    userId: string;
+    subJobId: string;
+  };
   @Input() activeAnnotations: { objects?: UngroupedAnnotation[] };
   @Input() activeDrawing: Drawing;
-  @Input() tempAnnotations: any;
-  @Input() runValid: boolean;
   @Input() isInAdderMode: boolean;
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
@@ -84,7 +84,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   currentRotation = 0;
   resizeId = null;
-  options = null;
   currentViewport: { width: number; height: number };
   masterContainerElement;
   polarSettings: PolarSettings;
@@ -112,32 +111,22 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.canvasManager.togglePointText(showPointText);
     });
 
-    this.options = {
+    this.canvasManager.init({
       canvasId: 'annotationCanvas',
-      drawingId: this.appSettings ? this.appSettings.drawingId : '',
-      drawingName: this.appSettings ? this.appSettings.drawingName : '',
-      jobId: this.appSettings ? this.appSettings.jobId : '',
-      jobName: this.appSettings ? this.appSettings.jobName : '',
-      activeUser: this.userSettings ? this.userSettings.userId : '',
+      activeUserId: this.userSettings ? this.userSettings.userId : '',
       detached: this.detachedMode,
-      activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
-      activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
       snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
       adderValue: this.adderValue,
       showAdderAndElevation: showVerticalLength,
       canvasLock: false,
-      // one callback to rule them all
       callback: this.callbackDelegate,
-      perimeter: this.translocoService.translate('canvas.perimeter'),
-      area: this.translocoService.translate('canvas.area'),
+      perimeterText: this.translocoService.translate('canvas.perimeter'),
+      areaText: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
       subJobId: this.userSettings ? this.userSettings.subJobId : '',
-      runValid: this.runValid,
       maxZoomLevel: this.canvasMaxZoomLevel,
-    };
-
-    this.canvasManager.init(this.options);
+    });
 
     this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.canvasManager.clearSelection();
@@ -170,7 +159,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       });
   }
 
-  private getSnapAngles(interval) {
+  private getSnapAngles(interval: number) {
     const snapAngles = [];
     for (let i = 0; i <= 360; i += interval) {
       snapAngles.push(i);
@@ -250,10 +239,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.canvasManager.hideAnnotations();
         }
       });
-    }
-
-    if (changes.runValid) {
-      this.canvasManager.setRunValid(changes.runValid.currentValue);
     }
 
     if (changes.isInAdderMode) {

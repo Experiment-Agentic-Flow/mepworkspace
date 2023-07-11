@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActionType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { CANVAS_CALLBACK_NAME, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import groupBy from 'lodash/groupBy';
 import pull from 'lodash/pull';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CallbackInvoker from './callback-invoker';
-import Connection, { ObjectConnection } from './connection';
+import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
@@ -270,11 +270,9 @@ export class AnnotationDeleteProcessor {
       },
     ];
 
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-      type: 'data',
-      action: 'saveGroups',
-      data: { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } },
+    CallbackInvoker.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', {
+      objects: saveObjects,
+      options: { actionType: ActionType.linkedViewDelete },
     });
 
     return true;

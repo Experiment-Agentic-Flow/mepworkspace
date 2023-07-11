@@ -20,6 +20,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -242,7 +243,7 @@ export class ObjectEventsProcessor {
 
   private selObjectNotify(selObject: any, clickPoint, isExternal: boolean) {
     let group = null;
-    if (!(selObject.groupType === GROUP_TYPE.highlighterLine && selObject.type === 'circle')) {
+    if (!(selObject.groupType === AnnotationGroupType.lineHighlighter && selObject.type === AnnotationType.circle)) {
       let groupId = '';
       if (selObject.groupId === undefined) {
         if (selObject._objects && selObject._objects.length > 0) {
@@ -257,18 +258,14 @@ export class ObjectEventsProcessor {
 
     if (group) {
       this.annotationOutlineManager.create([group]);
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-        type: 'notify',
-        data: { group, targetObject: selObject, isExternal: isExternal, clickPoint },
-      });
-    } else {
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-        type: 'notify',
-        data: { group: [selObject], targetObject: selObject, isExternal: isExternal, clickPoint },
-      });
     }
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.objectsSelectedCallBack, {
+      group: group || [selObject],
+      targetObject: selObject,
+      isExternal: isExternal,
+      clickPoint,
+    });
   }
 
   onSelectionCleared() {
@@ -288,7 +285,7 @@ export class ObjectEventsProcessor {
 
     this.annotationOutlineManager.clear();
 
-    CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack, type: 'notify', data: {} });
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.selectionClearedCallBack);
   }
 
   onObjectsMoving(e: any) {
@@ -480,11 +477,7 @@ export class ObjectEventsProcessor {
     if (e.subTargets && e.subTargets.length > 0) {
       const target = e.subTargets[0];
 
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
-        type: 'legend',
-        data: { columnHeaderId: target.id },
-      });
+      CallbackInvoker.invokeLegend(CANVAS_CALLBACK_NAME.sortLegendCallBack, { columnHeaderId: target.id });
     }
   }
 

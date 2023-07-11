@@ -35,7 +35,6 @@ export interface CanvasObject {
   fontSize?: string;
   fontFamily?: string;
   drawingId?: string;
-  jobId?: string;
   id: string;
   userId?: string;
   userName?: string;
@@ -66,7 +65,6 @@ export interface CanvasObject {
   layer?: string;
   industry?: string;
   lineEnding?: string;
-  takeoffItem?: any;
   x1?: number;
   x2?: number;
   y1?: number;

@@ -1,5 +1,5 @@
-import { fabric } from 'fabric';
-import { ITextboxOptions, StickyNote } from 'fabric/fabric-impl';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ITextboxOptions } from 'fabric/fabric-impl';
 
 export class FabricExtensionsStickyNote {
   static initialize() {
@@ -7,10 +7,10 @@ export class FabricExtensionsStickyNote {
       return;
     }
 
-    const extension: Partial<StickyNote> = {
-      type: 'stickyNote',
+    const extension: Partial<fabric.StickyNote> = {
+      type: AnnotationType.note,
 
-      groupType: 'stickyNote',
+      groupType: AnnotationGroupType.note,
 
       initialize(options: ITextboxOptions = {}) {
         options.text ||= '';
@@ -26,11 +26,11 @@ export class FabricExtensionsStickyNote {
         return this.callSuper('initialize', options.text, options);
       },
 
-      toObject(this: StickyNote) {
+      toObject(this: fabric.StickyNote) {
         return fabric.util.object.extend(this.callSuper('toObject'), undefined);
       },
 
-      _render(this: StickyNote, ctx: CanvasRenderingContext2D) {
+      _render(this: fabric.StickyNote, ctx: CanvasRenderingContext2D) {
         this.textBackgroundColor = this.backgroundColor;
 
         this.fill = this.stroke;
@@ -44,16 +44,5 @@ export class FabricExtensionsStickyNote {
     fabric.StickyNote.fromObject = function (object, callback?, forceAsync?) {
       return fabric.Object._fromObject('StickyNote', object, callback, forceAsync) as fabric.StickyNote;
     };
-  }
-}
-
-declare global {
-  namespace fabric {
-    class StickyNote extends fabric.Textbox {
-      readonly type: 'stickyNote';
-      readonly groupType: 'stickyNote';
-      constructor(options?: ITextboxOptions);
-      initialize(this: StickyNote, options?: ITextboxOptions);
-    }
   }
 }

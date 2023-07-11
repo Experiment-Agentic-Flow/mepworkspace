@@ -88,6 +88,7 @@ describe('ObjectEventsProcessor', () => {
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeLegend');
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
 
@@ -655,21 +656,18 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should invoke sortLegend call back', () => {
-      const invocation = {
-        name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
-        type: 'legend' as const,
-        data: { columnHeaderId: 'columnHeaderId' },
-      };
       const subTargets = [{ id: 'columnHeaderId' }];
       objectEventsProcessor.onMouseDown({ target: legend, subTargets: subTargets });
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+      expect(CallbackInvoker.invokeLegend).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.sortLegendCallBack, {
+        columnHeaderId: 'columnHeaderId',
+      });
     });
 
     [null, undefined].forEach((item) => {
       it('should not invoke sortLegend without target', () => {
         objectEventsProcessor.onMouseDown({ target: item });
-        expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+        expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
       });
     });
 
@@ -677,14 +675,14 @@ describe('ObjectEventsProcessor', () => {
       legend.selectable = false;
       objectEventsProcessor.onMouseDown({ target: legend });
 
-      expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
     });
 
     it('should not invoke sortLegend if target is not legend', () => {
       legend.groupType = AnnotationsConstants.GROUP_TYPE.areaAnnotation;
       objectEventsProcessor.onMouseDown({ target: legend });
 
-      expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
     });
   });
 

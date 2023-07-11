@@ -1,5 +1,4 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
@@ -9,6 +8,11 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_TYPE,
+  ObjectConnection,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
@@ -22,7 +26,7 @@ import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
-import Connection, { ObjectConnection } from './connection';
+import Connection from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 
@@ -268,10 +272,9 @@ export default class Utilities implements OnDestroy {
 
     this.enableAll();
 
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.toolChangedCallBack,
-      type: 'notify',
-      data: { tool: ActiveTool.tool, activeToolId: null },
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toolChangedCallBack, {
+      tool: ActiveTool.tool,
+      activeToolId: null,
     });
   }
 

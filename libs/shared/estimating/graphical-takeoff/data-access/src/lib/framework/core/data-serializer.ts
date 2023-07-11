@@ -93,11 +93,9 @@ export default class DataSerializer {
       });
     });
 
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-      type: 'data',
-      action: 'saveGroups',
-      data: { objects: commandObjects, options: { actionType: options.actionType } },
+    CallbackInvoker.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', {
+      objects: commandObjects,
+      options: { actionType: options.actionType },
     });
   }
 
@@ -133,12 +131,7 @@ export default class DataSerializer {
 
       // prevent null saves
       if (commandData?.objects.length > 0) {
-        CallbackInvoker.invoke({
-          name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-          type: 'data',
-          action: 'save',
-          data: commandData,
-        });
+        CallbackInvoker.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'save', commandData);
       }
     });
   }
@@ -151,13 +144,7 @@ export default class DataSerializer {
       scaleX: legendObj.scaleX,
       scaleY: legendObj.scaleY,
     };
-
-    // save legend position
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
-      type: 'notify',
-      data: legendPosition,
-    });
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack, legendPosition);
   }
 
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options, takeoffIdsToDelete?) {

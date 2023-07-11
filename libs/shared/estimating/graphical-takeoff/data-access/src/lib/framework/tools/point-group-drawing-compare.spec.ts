@@ -35,6 +35,7 @@ describe('PointGroupDrawingCompareTool', () => {
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeNotify');
     spyOn(CallbackInvoker, 'invokeCancelRunCallback');
     spyOn(ObjectUtils, 'destroy');
   });
@@ -145,10 +146,9 @@ describe('PointGroupDrawingCompareTool', () => {
 
         pointGroupDrawingCompareTool.onMouseUp({ e: event });
 
-        expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-          type: 'notify',
-          data: { manualAlignStep: ManualAlignStep.step1, currentRun: expectedResult },
+        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+          manualAlignStep: ManualAlignStep.step1,
+          currentRun: expectedResult,
         });
         expect(getObjectsSpy).toHaveBeenCalled();
         expect(fabric.loadSVGFromURL).toHaveBeenCalled();
@@ -195,10 +195,9 @@ describe('PointGroupDrawingCompareTool', () => {
 
       pointGroupDrawingCompareTool.undoInRun();
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-        type: 'notify',
-        data: { manualAlignStep: ManualAlignStep.step1, currentRun: [{ id: '1', name: ManualAlignStep.step1 }] },
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+        manualAlignStep: ManualAlignStep.step1,
+        currentRun: [{ id: '1', name: ManualAlignStep.step1 }],
       });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(<any>{ id: '2', name: ManualAlignStep.step1 });
