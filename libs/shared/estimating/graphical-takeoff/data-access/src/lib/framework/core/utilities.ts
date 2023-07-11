@@ -81,7 +81,7 @@ export default class Utilities implements OnDestroy {
       object.selectable = false;
     }
 
-    if (this.activeCanvasService.nextTakeoff.isLinkToEstimatingStep && object.takeoffId) {
+    if (this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep && object.takeoffId) {
       object.selectable = false;
     }
 
