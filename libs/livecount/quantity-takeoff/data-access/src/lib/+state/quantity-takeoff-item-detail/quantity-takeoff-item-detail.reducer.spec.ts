@@ -31,8 +31,8 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('quantityTakeoffItemTypeUpdated', () => {
     it('should zero the price total', () => {
-      const itemType = QuantityTakeoffItemType.Manual;
-      const result = quantityTakeoffItemDetailReducer(state, quantityTakeoffItemDetailAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.Manual }));
+      const itemType = QuantityTakeoffItemType.manual;
+      const result = quantityTakeoffItemDetailReducer(state, quantityTakeoffItemDetailAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.manual }));
 
       expect(result.itemType).toEqual(itemType);
     });

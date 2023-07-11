@@ -12,7 +12,7 @@ import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -76,12 +76,12 @@ export class QuantityTakeoffService {
     );
   }
 
-  getItemTypes(): { id: string; name: string }[] {
+  getItemTypes(): ItemType[] {
     let itemTypeKeys = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     return itemTypeKeys
       .map((key) => ({
         id: key,
-        name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${key.charAt(0).toLowerCase() + key.slice(1)}`),
+        name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${key}`),
       }));
   }
 

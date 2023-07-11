@@ -30,7 +30,7 @@ describe('TakeoffPanelComponent', () => {
       isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of("test"),
-      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.Manual),
+      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.manual),
     });
 
     TestBed.configureTestingModule({
@@ -183,13 +183,13 @@ describe('TakeoffPanelComponent', () => {
 
       expect(component.showTakeoffQuantitiesSection).toBeFalsy();
 
-      component.onItemTypeChange(QuantityTakeoffItemType.Window);
+      component.onItemTypeChange('window');
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
 
-      component.onItemTypeChange(QuantityTakeoffItemType.Manual);
+      component.onItemTypeChange('manual');
       expect(component.showTakeoffQuantitiesSection).toBeFalsy();
 
-      component.onItemTypeChange('PipeFitting');
+      component.onItemTypeChange('pipeFitting');
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
     })
   })

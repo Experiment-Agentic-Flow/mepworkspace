@@ -20,7 +20,7 @@ describe('TakeoffContainerComponent', () => {
   const newItem = {
     id: '1',
     itemDescription: 'desc',
-    itemType: QuantityTakeoffItemType.Manual,
+    itemType: QuantityTakeoffItemType.manual,
     estimateId: '1',
   };
 

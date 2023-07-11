@@ -21,7 +21,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
       isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of('test'),
-      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.Manual),
+      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.manual),
     });
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -72,9 +72,9 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let spy = spyOn(facade, 'itemTypeUpdated');
     let emitterSpy = spyOn(component.itemTypeChanged, 'emit');
 
-    component.onItemTypeChange(QuantityTakeoffItemType.Manual);
-    expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.Manual);
-    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.Manual);
+    component.onItemTypeChange(QuantityTakeoffItemType.manual);
+    expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.manual);
+    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.manual);
   });
 
   it('should clear item details', () => {

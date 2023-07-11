@@ -9,6 +9,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { takeUntil } from 'rxjs/operators';
+import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-add-takeoff-item-details',
@@ -27,7 +28,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   itemTypeChanged = new EventEmitter<string>();
 
   dataSource: DataSource;
-  itemTypes: { id: string; name: string }[];
+  itemTypes: ItemType[];
   isItemDescriptionUniqueError = false;
   descriptionRequiredError = false;
   itemTypeRequiredError = false;
