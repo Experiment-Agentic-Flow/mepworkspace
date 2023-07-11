@@ -5,7 +5,7 @@ import { EffectsModule } from '@ngrx/effects';
 import * as fromManageContractors from './+state/manage-contractors.reducer';
 import { ManageContractorsEffects } from './+state/manage-contractors.effects';
 import { ManageContractorsFacade } from './+state/manage-contractors.facade';
-import { RelationshipsManagerDataAccessConfig } from './config/relationships-manager-data-access.config';
+import { ContractorsManagerDataAccessConfig } from './config/contractors-manager-data-access.config';
 
 @NgModule({
   imports: [
@@ -16,10 +16,12 @@ import { RelationshipsManagerDataAccessConfig } from './config/relationships-man
   providers: [ManageContractorsFacade],
 })
 export class SxuiManageContractorsDataAccessModule {
-  static forRoot(config: RelationshipsManagerDataAccessConfig): ModuleWithProviders<SxuiManageContractorsDataAccessModule> {
+  static forRoot(contractosManagerConfig: ContractorsManagerDataAccessConfig): ModuleWithProviders<SxuiManageContractorsDataAccessModule> {
     return {
       ngModule: SxuiManageContractorsDataAccessModule,
-      providers: [{ provide: RelationshipsManagerDataAccessConfig, useValue: config }],
+      providers: [
+        { provide: ContractorsManagerDataAccessConfig, useValue: contractosManagerConfig }
+      ],
     };
-  }
+  };
 }

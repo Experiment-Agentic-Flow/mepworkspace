@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, ContractorResponse, DistributorResponse, EditPopupRequest, RelationshipResponse, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const loadAllRelationships = createAction(
@@ -9,10 +9,36 @@ export const loadAllRelationships = createAction(
 
 export const loadAllRelationshipsSuccess = createAction(
   '[ManageContractors/API] Get All Relationships Success',
-  props<{ relationships: Paginated<any> }>()
+  props<{ relationships: Paginated<RelationshipResponse> }>()
 );
 
 export const loadAllRelationshipsFailure = createAction('[ManageContractors/API] Get All Relationships Failure');
+
+export const addContractor = createAction(
+  '[ManageContractors/API] Get Contractor',
+  props<{ uri: string}>()
+);
+
+
+export const addContractorSuccess = createAction(
+  '[ManageContractors/API] Get Contractor Success',
+  props<{ contractor: ContractorResponse }>()
+);
+
+
+export const addDistributor = createAction(
+  '[ManageContractors/API] Get Distributor',
+  props<{ uri: string}>()
+);
+
+
+export const addDistributorSuccess = createAction(
+  '[ManageContractors/API] Get Distributor Success',
+  props<{ distributor: DistributorResponse }>()
+);
+
+export const loadDistributorFailure = createAction('[ManageContractors/API] Get Distributor Failure');
+
 
 export const openAssignPopUp = createAction(
   '[ManageContractors/API] Open Assign Point of Contact Popup',
