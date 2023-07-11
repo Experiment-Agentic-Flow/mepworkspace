@@ -13,6 +13,7 @@
     (onShowing)="onShowing()"
     (onShown)="onShown()"
     (onContentReady)="onContentReady($event)"
+    [wrapperAttr]="{ class: 'estimate-hidden-overflow' }"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
