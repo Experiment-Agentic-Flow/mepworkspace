@@ -153,8 +153,14 @@ export class CableLengthComponent implements OnInit, OnDestroy {
 
     if (!this.shouldOverrideDesignAllowance) { return 0; }
 
+    let allowance: number = this.overrideDesignAllowance;
+
+    if (this.overrideDesignAllowanceType == AllowanceType.Percentage) {
+      allowance = this.length * (allowance / 100);
+    }
+
     return this.getRoundedNumber(
-      this.overrideDesignAllowance,
+      allowance,
       (this.cableLengthOptions?.overrideDesignAllowance?.decimalPlaces ?? 0)
     );
 }
