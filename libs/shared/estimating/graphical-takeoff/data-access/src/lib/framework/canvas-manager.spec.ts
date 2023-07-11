@@ -86,7 +86,7 @@ import { FabricExtensionsService } from './extensions/fabric.extensions.service'
 import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
 import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
 import CalibrateScaleTool from './tools/calibrate-scale';
-import CircleTool from './tools/circle';
+import { CircleAnnotationTool } from './tools/circle-annotation.tool';
 import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
 import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
 import { LengthTakeoffAnnotationTool } from './tools/length-takeoff-annotation.tool';
@@ -430,7 +430,7 @@ describe('CanvasManager', () => {
 
         jasmine.any(PolygonAnnotationTool),
         jasmine.any(RectangleAnnotationTool),
-        jasmine.any(CircleTool),
+        jasmine.any(CircleAnnotationTool),
         jasmine.any(NoteAnnotationTool),
         jasmine.any(ArrowAnnotationTool),
         jasmine.any(LineHighlighterAnnotationTool),

@@ -84,7 +84,7 @@ import { FabricExtensionsService } from './extensions/fabric.extensions.service'
 import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
 import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
 import CalibrateScaleTool from './tools/calibrate-scale';
-import CircleTool from './tools/circle';
+import { CircleAnnotationTool } from './tools/circle-annotation.tool';
 import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
 import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
 import { LengthTakeoffAnnotationTool } from './tools/length-takeoff-annotation.tool';
@@ -458,7 +458,7 @@ export class CanvasManager {
       // not (strictly) takeoff annotations
       new PolygonAnnotationTool(this.dataSerializer, this.workspaceUtil, this.utilities),
       new RectangleAnnotationTool(this.workspaceUtil, this.utilities),
-      new CircleTool(this.objectFactory, this.workspaceUtil, this.utilities),
+      new CircleAnnotationTool(this.objectFactory, this.workspaceUtil, this.utilities),
       new NoteAnnotationTool(this.utilities),
       new ArrowAnnotationTool(this.connection, this.dataSerializer, this.objectFactory, this.utilities),
       new LineHighlighterAnnotationTool(this.connection, this.dataSerializer, this.objectFactory, this.utilities),

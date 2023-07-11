@@ -1,4 +1,5 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -12,14 +13,14 @@ import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
-import CircleTool from './circle';
+import { CircleAnnotationTool } from './circle-annotation.tool';
 
-describe('Circle Tool', () => {
+describe('CircleAnnotationTool', () => {
   let spyResult: any;
   let objectFactory: ObjectFactory;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let circleTool: CircleTool;
+  let tool: CircleAnnotationTool;
   let canvas: fabric.Canvas;
 
   beforeEach(() => {
@@ -48,17 +49,17 @@ describe('Circle Tool', () => {
     spyResult = {
       ObjectFactory: {
         buildCircle: AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+          groupType: AnnotationGroupType.circle,
         })[0],
       },
     };
 
     (objectFactory.buildCircle as jasmine.Spy).and.callFake(() => spyResult.ObjectFactory.buildCircle);
 
-    circleTool = new CircleTool(objectFactory, workspaceUtil, utilities);
-    circleTool.initialize(canvas);
+    tool = new CircleAnnotationTool(objectFactory, workspaceUtil, utilities);
+    tool.initialize(canvas);
 
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.circle;
+    ActiveTool.tool.name = AnnotationGroupType.circle;
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
   });
@@ -66,22 +67,22 @@ describe('Circle Tool', () => {
   describe('isActive', () => {
     it('should return false if tool name is not circle', () => {
       ActiveTool.tool.name = '';
-      const result = circleTool.isActive();
+      const result = tool.isActive();
 
       expect(result).toBe(false);
     });
 
     it('should return false if active mode is pan', () => {
       ActiveMode.mode.name = MODES.pan;
-      const result = circleTool.isActive();
+      const result = tool.isActive();
 
       expect(result).toBe(false);
     });
 
     it('should return true if tool name is circle and mode is not pan', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.circle;
+      ActiveTool.tool.name = AnnotationGroupType.circle;
       ActiveMode.mode.name = MODES.select;
-      const result = circleTool.isActive();
+      const result = tool.isActive();
 
       expect(result).toBe(true);
     });
@@ -89,7 +90,7 @@ describe('Circle Tool', () => {
 
   describe('onMouseDown', () => {
     it('should add a circle object', () => {
-      circleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
       const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
 
       expect(canvas.getPointer).toHaveBeenCalled();
@@ -102,7 +103,7 @@ describe('Circle Tool', () => {
 
   describe('onMouseMove', () => {
     it('should do nothing if onMouseDown was not called', () => {
-      circleTool.onMouseMove({ e: new MouseEvent('test') });
+      tool.onMouseMove({ e: new MouseEvent('test') });
 
       expect(canvas.getPointer).not.toHaveBeenCalled();
       expect(Calculate.setCircleDimensions).not.toHaveBeenCalled();
@@ -118,8 +119,8 @@ describe('Circle Tool', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       Config.area = 'Area';
 
-      circleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
-      circleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
 
       expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalled();
       const areaTextOptions = (ActiveCanvas.circleAreaText.set as jasmine.Spy).calls.mostRecent().args[0];
@@ -137,8 +138,8 @@ describe('Circle Tool', () => {
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.perimeter = 'Perimeter';
 
-      circleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
-      circleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
 
       expect(ActiveCanvas.circleLengthText.set).toHaveBeenCalled();
       const perimeterTextOptions = (ActiveCanvas.circleLengthText.set as jasmine.Spy).calls.mostRecent().args[0];
@@ -150,16 +151,16 @@ describe('Circle Tool', () => {
 
   describe('onMouseUp', () => {
     it('should remove the object if the pointer did not move', () => {
-      circleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
-      circleTool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
 
       const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
       expect(canvas.remove).toHaveBeenCalledWith(circle);
     });
 
     it('should run with the object scaled if the pointer moved', () => {
-      circleTool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
-      circleTool.onMouseUp({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
+      tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 100 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
 
       const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
 
@@ -168,7 +169,7 @@ describe('Circle Tool', () => {
     });
 
     it('should do nothing if run has not started', () => {
-      circleTool.onMouseUp({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { clientX: 150, clientY: 150 }) });
 
       expect(canvas.getPointer).not.toHaveBeenCalled();
     });
