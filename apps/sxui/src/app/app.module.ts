@@ -108,14 +108,14 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
-import { RelationshipsManagerDataAccessConfig, SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { ContractorsManagerDataAccessConfig, SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatTabsModule } from '@angular/material/tabs';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
 import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
-import { relationshipsManagerDataAccessConfig } from './module-configs/relationhips-manager-data-access.config';
+import { contractorsManagerDataAccessConfig } from './module-configs/contractors-manager-data-access.config';
 
 @NgModule({
   declarations: [AppComponent],
@@ -149,8 +149,8 @@ import { relationshipsManagerDataAccessConfig } from './module-configs/relationh
       useExisting: ProcurementProjectsStateService,
     },
     {
-      provide: RelationshipsManagerDataAccessConfig,
-      useValue: relationshipsManagerDataAccessConfig,
+      provide: ContractorsManagerDataAccessConfig,
+      useValue: contractorsManagerDataAccessConfig,
     },
     {
       provide: ProjectFeatureStateServiceInterface,
@@ -239,7 +239,7 @@ import { relationshipsManagerDataAccessConfig } from './module-configs/relationh
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SxuiManageContractorsFeatureModule,
-    SxuiManageContractorsDataAccessModule.forRoot(relationshipsManagerDataAccessConfig),
+    SxuiManageContractorsDataAccessModule.forRoot(contractorsManagerDataAccessConfig),
     SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
     MatTabsModule,

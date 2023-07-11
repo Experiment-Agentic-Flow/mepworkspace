@@ -1,10 +1,22 @@
-import { AfterContentChecked, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterContentChecked,
+  Component,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   Contractor,
+  ContractorResponse,
+  DistributorResponse,
+  Relationship,
+  RelationshipResponse,
 } from '@hcworkspace/sxui/manage-contractors/model';
-import mockData from './../../assets/json/mockdata.json';
-import { ManageContractorsFacade, RelationshipManagerService } from '@hcworkspace/sxui/manage-contractors/data-access';
+import {
+  DistributorService,
+  ManageContractorsFacade,
+  RelationshipManagerService,
+} from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Observable, Subject } from 'rxjs';
 import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
@@ -12,7 +24,6 @@ import { ChangeDetectorRef } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeUntil } from 'rxjs/operators';
-import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
@@ -22,7 +33,7 @@ import { Paginated } from '@hcworkspace/sxui/orders/model';
 export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
   isDataLoaded = false;
   initialLoadDone = false;
-  contractors: Contractor[];
+  contractors: Contractor[] = [];
   contractorsDataSource: DataSource;
   hasContractors: boolean = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
@@ -35,7 +46,6 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   private unsubscribe$ = new Subject();
 
   constructor(
-    private realationshipMangerService: RelationshipManagerService,
     private manageContractorsFacade: ManageContractorsFacade,
     private cdref: ChangeDetectorRef
   ) {
@@ -48,7 +58,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     });
   }
 
-   ngOnInit() {
+  ngOnInit() {
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
     this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
@@ -89,30 +99,75 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     return statusDate1 > statusDate2 ? -1 : statusDate1 < statusDate2 ? 1 : 0;
   }
 
-  async loadAllRelationships(){
+  async loadAllRelationships() {
+    this.contractors = [];
     const response = await this.loadRelationshipsByPage();
-    this.contractors = [...response.relationships]
+    const distributors = await this.loadDistributors(response.relationships);
+    const contractors = await this.loadContractorss(response.relationships);
+    this.mapToContractor(response.relationships, distributors.distributors, contractors.contractors)
 
-    for(let index = 2; index <= response.totalPages; index++){
+    for (let index = 2; index <= response.totalPages; index++) {
       const nextPageResponse = await this.loadRelationshipsByPage(index);
-      this.contractors=[...nextPageResponse.relationships]
+      await this.loadDistributors(response.relationships);
     }
   }
 
-  async loadRelationshipsByPage(pageNumber = 1) : Promise<{relationships: any[], totalPages: number}>{
-   return new Promise((resolve)=>{
-    this.manageContractorsFacade.loadAllRelationships(pageNumber);
-    this.manageContractorsFacade.getAllRelationships$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe((response : Paginated<any>)=>{
-      if (response) {
-        resolve({ relationships: response.items, totalPages: response.totalPages })
-      }
-    })
-  });
+  async loadRelationshipsByPage(
+    pageNumber = 1
+  ): Promise<{ relationships: RelationshipResponse[]; totalPages: number }> {
+    return new Promise((resolve) => {
+      this.manageContractorsFacade.loadAllRelationships(pageNumber);
+      this.manageContractorsFacade.getAllRelationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if (response) {
+          resolve({ relationships: response.items, totalPages: response.totalPages });
+        }
+      });
+    });
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
+
+  async loadDistributors(relationships: RelationshipResponse[]) : Promise<{distributors: DistributorResponse[]}>{
+
+    return new Promise((resolve) => {
+      relationships.forEach(element=>{
+        this.manageContractorsFacade.addDistributor(element.relationship.distributor.url);
+        this.manageContractorsFacade.getDistributor$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributorResponse) => {
+          if (distributorResponse.length === relationships.length) {
+            resolve({distributors: distributorResponse})
+          }
+        });
+      })
+    })
+  }
+
+  async loadContractorss(relationships: RelationshipResponse[]) : Promise<{contractors: ContractorResponse[]}>{
+
+    return new Promise((resolve) => {
+      relationships.forEach(element=>{
+        this.manageContractorsFacade.addDistributor(element.relationship.distributor.url);
+        this.manageContractorsFacade.getDistributor$.pipe(takeUntil(this.unsubscribe$)).subscribe((contractorResponse) => {
+          if (contractorResponse.length === relationships.length) {
+            resolve({contractors: contractorResponse})
+          }
+        });
+      })
+    })
+  }
+
+ mapToContractor(relationships: RelationshipResponse[], distributors: DistributorResponse[], contractors:ContractorResponse[]) {
+
+    for(var i = 0 ; i< relationships.length; i++){
+      var contractor = new Contractor();
+      contractor.branch = distributors[i].branchName
+      contractor.address = distributors[i].address.address1;
+      contractor.status = relationships[i].relationship.status;
+      contractor.statusDate = relationships[i].relationship.statusUtc;
+      contractor.companyAddress = contractors[i].address.address1;
+      contractor.companyName = contractors[i].name;
+      this.contractors.push(contractor);
+    }
+}
 }

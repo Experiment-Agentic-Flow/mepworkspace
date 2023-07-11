@@ -1,4 +1,4 @@
-import { Contractor } from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor, ContractorResponse, DistributorResponse, Relationship, RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
@@ -11,7 +11,9 @@ export interface ManageContractorsState {
   loaded: boolean; // has the ManageContractors list been loaded
   error?: string | null; // last known error (if any)
   assignPopupVisible: boolean;
-  relationships: Paginated<any>;
+  relationships: Paginated<RelationshipResponse>;
+  distributors: DistributorResponse[];
+  contractors: ContractorResponse[];
   assignPopupData: Contractor;
   editRelationShipData: Contractor;
   uploadPopupVisible: boolean;
@@ -29,6 +31,8 @@ export const initialManageContractorsState: ManageContractorsState = {
   assignPopupVisible: false,
   assignPopupData: null,
   relationships: null,
+  distributors: [],
+  contractors: [],
   uploadPopupVisible: false,
   editPopupVisible: false,
   editRelationShipData: null,
@@ -86,9 +90,20 @@ const reducer = createReducer(
   on(ManageContractorsActions.loadAllRelationshipsSuccess, (state, action) => ({
     ...state,
     relationships: action.relationships,
+  })),
+
+  on(ManageContractorsActions.addDistributor, (state) => ({ ...state, distributors: []})),
+  on(ManageContractorsActions.addDistributorSuccess, (state, action) => ({
+    ...state,
+    distributors: [...state.distributors, action.distributor],
+  })),
+
+  on(ManageContractorsActions.addContractor, (state) => ({ ...state, contractors: []})),
+  on(ManageContractorsActions.addContractorSuccess, (state, action) => ({
+    ...state,
+    contractors: [...state.contractors, action.contractor],
   }))
 );
-
 
 
 export function manageContractorsReducer(state: ManageContractorsState | undefined, action: Action) {
