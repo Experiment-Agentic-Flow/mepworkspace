@@ -5,7 +5,7 @@ import {
   LUCKINS_IGH_PROVIDER_KEY,
   LUCKINS_PROVIDER_KEY,
 } from '@hcworkspace/hcui/content-provider/luckins/model';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   ProviderScope,
   TranslocoService,

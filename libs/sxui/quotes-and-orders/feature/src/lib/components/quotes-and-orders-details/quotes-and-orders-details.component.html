@@ -300,12 +300,14 @@
             <dxi-column
               dataField="requestQty"
               data-test-field="requestQty"
+              alignment="right"
               caption="{{ t('qty') }}"
               [minWidth]="80"
               [allowSorting]="false"
               [allowEditing]="false"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
+              cssClass="right-justify-header"
             ></dxi-column>
             <dxi-column
               dataField="requestUom"
@@ -320,12 +322,14 @@
             <dxi-column
               dataField="requestPrice"
               data-test-field="requestPrice"
+              alignment="right"
               caption="{{ t('price') }}"
               [minWidth]="80"
               [allowSorting]="false"
               [allowEditing]="false"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
+              cssClass="right-justify-header"
             ></dxi-column>
           </dxi-column>
           <dxi-column
@@ -336,13 +340,14 @@
             <dxi-column
               dataField="responseQty"
               data-test-field="responseQty"
-              alignment="left"
+              alignment="right"
               caption="{{ t('qty') }}"
               [minWidth]="80"
               [allowSorting]="false"
               [allowEditing]="true"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
+              cssClass="right-justify-header"
             ></dxi-column>
             <dxi-column
               dataField="responseUom"
@@ -357,12 +362,14 @@
             <dxi-column
               dataField="responsePrice"
               data-test-field="responsePrice"
+              alignment="right"
               caption="{{ t('price') }}"
               [minWidth]="80"
               [allowSorting]="false"
               [allowEditing]="true"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
+              cssClass="right-justify-header"
             >
             </dxi-column>
             <dxi-column

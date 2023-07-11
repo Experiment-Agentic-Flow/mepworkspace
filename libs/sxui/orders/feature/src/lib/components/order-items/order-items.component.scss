@@ -49,6 +49,8 @@
 
 #orderItemsTotals {
   margin-top: 20px;
+  padding: 0px 4px 0px 0px;
+
 
   .theme-input-label {
     border-bottom: 0px;
@@ -56,6 +58,8 @@
 
   .order-total-value {
     font-weight: bold;
+    display: flex;
+    justify-content: right;
   }
 }
 

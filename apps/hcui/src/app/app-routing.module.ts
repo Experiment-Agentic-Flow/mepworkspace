@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { Component, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {
   EquipmentResolverService,
@@ -22,12 +22,6 @@ import {
   SystemSetupEstimateResolver,
   picklistRoutes,
 } from '@hcworkspace/hcui/legacy/picklist/feature';
-import {
-  TakeoffGuard,
-  TakeoffResolverService,
-  takeoffRoutes,
-  ticksheetRoutes,
-} from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import {
@@ -46,6 +40,7 @@ import {
   AssembliesComponent,
   AssembliesGuard,
   AssembliesResolver,
+  AssembliesTakeoffResolver,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
@@ -75,8 +70,15 @@ import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
-import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+
+@Component({
+  selector: 'mep-dummy-component',
+  template: `<div>dummy component</div>`,
+})
+export class DummyComponent {
+
+}
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -234,6 +236,26 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: ':projectId/estimates/create-estimate',
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      menuType: menuType.projects,
+      menuItemIds: ['menuEstimates'],
+    },
+    pathMatch: 'full',
+    component: EstimatesComponent,
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService,
+      breadcrumbData: ProjectNameBreadcrumbResolver,
+    },
+  },
+  {
     path: 'projects',
     component: ProjectsComponent,
     pathMatch: 'full',
@@ -319,9 +341,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'takeoff',
-    children: [...takeoffRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard, TakeoffGuard],
-    resolve: { TakeoffResolverService },
+    component: DummyComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
     data: {
       breadcrumb: { skip: true },
       estimateV1Guard: {
@@ -329,16 +350,14 @@ const appRoutes: Routes = [
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       estimatesGuard: { redirectTo: 'estimates' },
-      takeoffGuard: { redirectTo: 'ticksheet' },
       menuType: menuType.estimates,
       menuItemIds: ['menuTakeoff'],
     },
   },
   {
     path: 'ticksheet',
-    children: [...ticksheetRoutes],
+    component: DummyComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
-    resolve: { TakeoffResolverService },
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
@@ -371,7 +390,7 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver },
+    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver, AssembliesTakeoffResolver },
   },
   {
     path: 'graphical-takeoff',
@@ -399,6 +418,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesTakeoffResolver,
     },
   },
   {
@@ -419,7 +439,7 @@ const appRoutes: Routes = [
   {
     path: 'drawings',
     children: [...drawingRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     resolve: [DrawingsResolver],
     data: {
       breadcrumb: { skip: true },
@@ -575,7 +595,7 @@ const appRoutes: Routes = [
 ];
 
 @NgModule({
-  providers: [RedirectGuard, EstimatesGuard, PhysicalDrawingsGuard],
+  providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
   imports: [
     RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled', relativeLinkResolution: 'legacy' }),

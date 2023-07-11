@@ -1,4 +1,5 @@
 using hcui_e2e.Helpers.Takeoff;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.Takeoff;
 using MEP.automation.core.Helpers;
@@ -7,6 +8,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using Xunit;
+using Xunit.Sdk;
 
 namespace hcui_e2e.Helpers.FavoritesLists
 {
@@ -463,6 +465,9 @@ namespace hcui_e2e.Helpers.FavoritesLists
       _favoritesListsPage.WaitForClosePanelToBeVisible();
       _addItemsPage.WaitForBeginYourSearchIconToBeVisible();
       _addItemsPage.WaitForContentSourcesToBeVisible();
+      _waitHelper.WaitUntilUrlContains("favorites");
+      _waitHelper.WaitUntilUrlContains("mycontent/favorites/");
+      _waitHelper.PowerNap("large");
       _addItemsPage.ClickContentSourcesDropdownArrow();
       WaitForAllThreeSpinnersToBeInvisible();
       _addItemsPage.WaitForContentSearchInputToBeClickable();

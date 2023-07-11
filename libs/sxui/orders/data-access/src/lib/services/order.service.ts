@@ -5,10 +5,8 @@ import { Observable, of } from 'rxjs';
 import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
-  OrderLineViewModel,
   CreateOrderResponse,
   OrderSummaryResponse,
-  OrderViewModel,
   Paginated,
   SendOrderRequest,
   OrderResponse,
@@ -53,8 +51,10 @@ export class OrderService {
     return this.httpClient.get<Paginated<OrderLineResponse>>(url);
   }
 
-  deleteOrder(id: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/${id}`);
+  deleteOrder(id: string) {
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${id}`;
+
+    return this.httpClient.delete(url, { observe: 'response' });
   }
 
   deleteOrderLine(orderLine: string) {
@@ -123,7 +123,7 @@ export class OrderService {
     orderLines.forEach((item) => {
       let orderLine: UpdateOrderLineView = {
         orderLineId: item.id,
-        quantity: item.quantity,
+        quantity: item.requestPricing.quantity,
         totalCost: item.totalCost,
         costCode: item.costCode
       }

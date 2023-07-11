@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { StateService } from '../../../application-services/state.service';
+import { map, take } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -38,11 +40,19 @@ export class TakeoffItemGridConfig {
   wall = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.netReferenceSideSurfaceArea, ColumnNames.netOppositeReferenceSideSurfaceArea, ColumnNames.referenceSideOpeningSurfaceArea, ColumnNames.oppositeReferenceSideOpeningSurfaceArea]
   window = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurfaceArea]
 
-  constructor(private columnDefinitions: TakeoffItemGridColumnDefinition) {
+  constructor(private columnDefinitions: TakeoffItemGridColumnDefinition, private stateService: StateService) {
+    const gridColumns = this.getGridColumns();
     this.options = createGridOptions({
-      columns: this.getGridColumns(),
+      columns: gridColumns,
       toolbarOptions: createToolbarOptions(),
     });
+
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map((userId) => `takeoff-manager-grid-user-state-${userId}`)
+      )
+      .subscribe((gridStorageKey) => (this.options.stateStoring.storageKey = gridStorageKey));
   }
 
   private getGridColumns() {

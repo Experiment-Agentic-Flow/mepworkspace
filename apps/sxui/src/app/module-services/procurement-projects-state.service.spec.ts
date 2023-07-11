@@ -6,12 +6,12 @@ import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/mod
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('Service: ProjectsSharedStateService', () => {
 
@@ -59,6 +59,15 @@ describe('Service: ProjectsSharedStateService', () => {
     name: 'name-test'
   } as ProjectInfo
 
+  const mockAddress = {
+    address: 'address',
+    addressLine2: 'address-line-2',
+    city: 'city',
+    country: 'country',
+    state: 'state',
+    postalCode: 'postal-code'
+  } as AddressResponse;
+
   beforeEach(() => {
     const LicenseFacadeStub = <any>{
       license$: of({
@@ -87,6 +96,7 @@ describe('Service: ProjectsSharedStateService', () => {
     });
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
+      address$: EMPTY
     });
 
     TestBed.configureTestingModule({
@@ -250,17 +260,19 @@ describe('Service: ProjectsSharedStateService', () => {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catalog-number-1',
             componentId: 'component-id-1',
-            currency: 'USD',
             componentName: 'component-name-1',
             manufacturerName: 'manufacturerName-1',
-            quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            unitPrice: 10,
-            uomQuantity: 1,
             isDigital: false,
-            costCode: 'cost-code-1'
+            costCode: 'cost-code-1',
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 10
+            }
           },
         ],
       };
@@ -350,6 +362,32 @@ describe('Service: ProjectsSharedStateService', () => {
       const subject = TestBed.inject(ProcurementProjectsStateService);
 
       subject.projectInfo$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(undefined);
+    });
+  });
+
+  describe('address$', () => {
+    it('should provide the address$', () => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      projectsFacadeStub.address$ = of(mockAddress);
+
+      const emits = [];
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+
+      subject.address$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(mockAddress);
+    });
+
+    it('should provide undefined orderSummaries$ when orderSummaries is undefined', () => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      projectsFacadeStub.address$ = of(undefined);
+
+      const emits = [];
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+
+      subject.address$.subscribe((e) => emits.push(e));
 
       expect(emits[0]).toEqual(undefined);
     });
