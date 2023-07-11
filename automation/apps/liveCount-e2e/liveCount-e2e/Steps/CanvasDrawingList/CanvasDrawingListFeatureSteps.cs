@@ -57,7 +57,8 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
-      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleAreaPerimeter>>(File.ReadAllText(@"TestData/Circle/ScaleChangeCircleData.json"));
+      //_circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleAreaPerimeter>>(File.ReadAllText(@"TestData/Circle/ScaleChangeCircleData.json"));
+      _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleAreaPerimeter>>(File.ReadAllText(@"TestData/Circle/CircleAreaPerimeter.json"));
       _imperialScaleChange = _circleScaleChangeDataAll[0];
       _metricScaleChange = _circleScaleChangeDataAll[2];
     }
