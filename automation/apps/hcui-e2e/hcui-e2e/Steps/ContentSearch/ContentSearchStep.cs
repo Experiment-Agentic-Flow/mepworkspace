@@ -35,12 +35,12 @@ namespace hcui_e2e.Steps.ContentSearch
     private Content customLengthAndCountAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[18];
     private int index = 0;
     private Content naElecCusAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[10];
-    private Content naElecLengthAndCountBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private Content naElecLengthBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
+    private Content _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
+    private Content _lengthBasedAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
     private Content naElecLnCAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[14];
     private Content naElecLnCAssemblies_ = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[16];
     private Content naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[11];
-    private Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private Content _lengthBasedTradeService = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private string quantity = "  10  ";
     private Content ukContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
 
@@ -102,12 +102,12 @@ namespace hcui_e2e.Steps.ContentSearch
       AssertHelper(naElecCusAssembliesContent);
     }
 
-    [Then(@"the length and count based assembly content is displayed in the audit trail")]
-    public void ThenTheLengthAndCountBasedAssemblyContentIsDisplayedInTheAuditTrail()
+    [Then(@"the Audit Trail Grid contains the length and count based assembly item")]
+    public void ThenTheAuditTrailGridContainsTheLengthAndCountBasedAssemblyItem()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
-      AssertHelper(naElecLengthAndCountBasedAssemblies);
+      AssertHelper(_lengthAndCountBasedAssembly);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -117,7 +117,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForNoDataTextToBeVisible();
 
-      Assert.Equal(naElecLengthAndCountBasedAssemblies.NoData, _auditTrailPage.ReturnTextForNoData());
+      Assert.Equal(_lengthAndCountBasedAssembly.NoData, _auditTrailPage.ReturnTextForNoData());
 
       _projectHelper.DeleteAllProjects();
     }
@@ -138,12 +138,12 @@ namespace hcui_e2e.Steps.ContentSearch
       AssertHelper(Cus_naElecLnCAssembliesContent);
     }
 
-    [Then(@"the length based assembly content is displayed in the audit trail")]
-    public void ThenTheLengthBasedAssemblyContentIsDisplayedInTheAuditTrail()
+    [Then(@"the Audit Trail Grid contains the length based assembly item")]
+    public void ThenTheAuditTrailGridContainsTheLengthBasedAssemblyItem()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
-      AssertHelper(naElecLengthBasedAssemblies);
+      AssertHelper(_lengthBasedAssembly);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -153,7 +153,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForNoDataTextToBeVisible();
 
-      Assert.Equal(naElecLengthBasedAssemblies.NoData, _auditTrailPage.ReturnTextForNoData());
+      Assert.Equal(_lengthBasedAssembly.NoData, _auditTrailPage.ReturnTextForNoData());
 
       _projectHelper.DeleteAllProjects();
     }
@@ -166,12 +166,12 @@ namespace hcui_e2e.Steps.ContentSearch
       AssertHelper(Cus_naElecLengthAssembliesContent);
     }
 
-    [Then(@"the length based Trade Service item is displayed in the audit trail")]
-    public void ThenTheLengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
+    [Then(@"the Audit Trail Grid contains the length based Trade Service item")]
+    public void ThenTheAuditTrailGridContainsTheLengthBasedTradeServiceItem()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
-      AssertHelper(naElecTradeServiceItem);
+      AssertHelper(_lengthBasedTradeService);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -181,7 +181,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForNoDataTextToBeVisible();
 
-      Assert.Equal(naElecTradeServiceItem.NoData, _auditTrailPage.ReturnTextForNoData());
+      Assert.Equal(_lengthBasedTradeService.NoData, _auditTrailPage.ReturnTextForNoData());
 
       _projectHelper.DeleteAllProjects();
     }
@@ -205,13 +205,13 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator cancels length and count based assembly take off")]
     public void WhenTheEstimatorCancelsLengthAndCountBasedAssemblyTakeOff()
     {
-      _contentSearchHelper.CancelTakeoffContent(naElecLengthAndCountBasedAssemblies, quantity, true);
+      _contentSearchHelper.CancelTakeoffContent(_lengthAndCountBasedAssembly, quantity, true);
     }
 
     [When(@"the estimator cancels length based assembly take off")]
     public void WhenTheEstimatorCancelsLengthBasedAssemblyTakeOff()
     {
-      _contentSearchHelper.CancelTakeoffContent(naElecLengthBasedAssemblies, quantity, true);
+      _contentSearchHelper.CancelTakeoffContent(_lengthBasedAssembly, quantity, true);
     }
 
     [When(@"the estimator cancels take off")]
@@ -223,7 +223,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator cancels the length based Trade Service item")]
     public void WhenTheEstimatorCancelsTheLengthBasedTradeServiceItem()
     {
-      _contentSearchHelper.CancelTakeoffContent(naElecTradeServiceItem, quantity, true);
+      _contentSearchHelper.CancelTakeoffContent(_lengthBasedTradeService, quantity, true);
     }
 
     [When(@"the estimator choose to Take off a count based Custom Assembly")]
@@ -265,13 +265,13 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator choose to Take off a length based Custom Assembly")]
     public void WhenTheEstimatorChooseToTakeOffALengthBasedCustomAssembly()
     {
-      _contentSearchHelper.SearchForAssemblyFromCustomItem(naElecLengthBasedAssemblies.Source, naElecLengthBasedAssemblies.SearchString);
+      _contentSearchHelper.SearchForAssemblyFromCustomItem(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
 
       _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
 
       _customAssemblyHelper.AddAssemblyItem();
 
-      _contentSearchHelper.TakeoffCustomAssembly(naElecLengthBasedAssemblies, quantity, true);
+      _contentSearchHelper.TakeoffCustomAssembly(_lengthBasedAssembly, quantity, true);
     }
 
     [When(@"the estimator choose to Take off a LnC Assembly")]
@@ -290,7 +290,7 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheEstimatorCreatesAndCommitsACountAndLengthBasedAssemblyItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      WhenTheEstimatorSearchesForLengthAndCountBasedAssemblyContent();
+      WhenTheEstimatorSearchesForLengthAndCountBasedAssembly();
       WhenTheEstimatorTakesOffTheLengthAndCountBasedAssemblyContent();
     }
 
@@ -314,7 +314,7 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheEstimatorCreatesAndCommitsALengthBasedAssemblyItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      WhenTheEstimatorSearchesForLengthBasedAssemblyContent();
+      WhenTheEstimatorSearchesForLengthBasedAssembly();
       WhenTheEstimatorTakesOffTheLengthBasedAssemblyContent();
     }
 
@@ -322,8 +322,8 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheEstimatorCreatesAndCommitsALengthBasedTradeServiceItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      WhenTheEstimatorSearchesForLengthBasedTradeServiceItem();
-      WhenTheEstimatorTakesOffTheLengthBasedTradeServiceItem();
+      WhenTheEstimatorSearchesForLengthBasedTradeService();
+      WhenTheEstimatorTakesOffTheLengthBasedTradeServiceContent();
     }
 
     [When(@"the estimator searches for a count based assembly")]
@@ -338,22 +338,22 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
     }
 
-    [When(@"the estimator searches for length and count based assembly content")]
-    public void WhenTheEstimatorSearchesForLengthAndCountBasedAssemblyContent()
+    [When(@"the estimator searches for length and count based assembly")]
+    public void WhenTheEstimatorSearchesForLengthAndCountBasedAssembly()
     {
-      _contentSearchHelper.SearchForAssembly(naElecLengthAndCountBasedAssemblies.Source, naElecLengthAndCountBasedAssemblies.SearchString);
+      _contentSearchHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
     }
 
-    [When(@"the estimator searches for length based assembly content")]
-    public void WhenTheEstimatorSearchesForLengthBasedAssemblyContent()
+    [When(@"the estimator searches for length based assembly")]
+    public void WhenTheEstimatorSearchesForLengthBasedAssembly()
     {
-      _contentSearchHelper.SearchForAssembly(naElecLengthBasedAssemblies.Source, naElecLengthBasedAssemblies.SearchString);
+      _contentSearchHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
     }
 
-    [When(@"the estimator searches for length based Trade Service item")]
-    public void WhenTheEstimatorSearchesForLengthBasedTradeServiceItem()
+    [When(@"the estimator searches for length based Trade Service")]
+    public void WhenTheEstimatorSearchesForLengthBasedTradeService()
     {
-      _contentSearchHelper.SearchContent(naElecTradeServiceItem, _scenarioRegionIndustry);
+      _contentSearchHelper.SearchContent(_lengthBasedTradeService, _scenarioRegionIndustry);
     }
 
     [When(@"the estimator takes off a count based Trade service item")]
@@ -368,8 +368,8 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheEstimatorTakesOffALengthBasedTradeServiceItem()
     {
       _contentSearchPage.ClickAuditTrailLink();
-      WhenTheEstimatorSearchesForLengthBasedTradeServiceItem();
-      WhenTheEstimatorTakesOffTheLengthBasedTradeServiceItem();
+      WhenTheEstimatorSearchesForLengthBasedTradeService();
+      WhenTheEstimatorTakesOffTheLengthBasedTradeServiceContent();
     }
 
     [When(@"the estimator takes off the count based assembly content")]
@@ -381,19 +381,19 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator takes off the length and count based assembly content")]
     public void WhenTheEstimatorTakesOffTheLengthAndCountBasedAssemblyContent()
     {
-      _contentSearchHelper.TakeoffContent(naElecLengthAndCountBasedAssemblies, quantity, true);
+      _contentSearchHelper.TakeoffContent(_lengthAndCountBasedAssembly, quantity, true);
     }
 
     [When(@"the estimator takes off the length based assembly content")]
     public void WhenTheEstimatorTakesOffTheLengthBasedAssemblyContent()
     {
-      _contentSearchHelper.TakeoffContent(naElecLengthBasedAssemblies, quantity, true);
+      _contentSearchHelper.TakeoffContent(_lengthBasedAssembly, quantity, true);
     }
 
-    [When(@"the estimator takes off the length based Trade Service item")]
-    public void WhenTheEstimatorTakesOffTheLengthBasedTradeServiceItem()
+    [When(@"the estimator takes off the length based Trade Service content")]
+    public void WhenTheEstimatorTakesOffTheLengthBasedTradeServiceContent()
     {
-      _contentSearchHelper.TakeoffContent(naElecTradeServiceItem, quantity, true);
+      _contentSearchHelper.TakeoffContent(_lengthBasedTradeService, quantity, true);
     }
 
     [When(@"the estimator take off the item")]
