@@ -1,5 +1,6 @@
-import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { FabricCircleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
@@ -9,21 +10,13 @@ import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
 
-/** Circle Tool
- *  Draws a simple circle with no connecting lines, circle area and Perimeter are calculated and displayed
- *
- *  canvas.manager.js init calls bindToolCircle
- *  set self.tool.name = 'circle' to activate
- *
- * Note: circle is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing
- *
- * Callbacks:
- *          self.CALLBACK.calibrationCompleteCallBack
- *          self.CALLBACK.presentCalibratedScaleCallBack
+/**
+ * Draws a simple circle with no connecting lines. Circle area and perimeter are calculated and displayed.
+ * @remarks circle is saved handling the "newObjectAdded" event.
  */
-export default class CircleTool extends AnnotationTool {
+export class CircleAnnotationTool extends AnnotationTool {
   private mouseState: 'up' | 'down';
-  private circle;
+  private circle: FabricCircleAnnotation;
   private mouseStartCoord: { x: number; y: number };
   private checkedDetailScale = false;
   private runStarted = false;
@@ -33,7 +26,7 @@ export default class CircleTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.circle;
+    return super.isActive() && ActiveTool.tool.name === AnnotationGroupType.circle;
   }
 
   onMouseDown(event): void {
@@ -43,7 +36,11 @@ export default class CircleTool extends AnnotationTool {
       this.mouseStartCoord = this.canvas.getPointer(event.e);
       this.options.groupId = ObjectUtils.generateGuid();
 
-      this.circle = this.objectFactory.buildCircle(this.options, this.mouseStartCoord.x, this.mouseStartCoord.y);
+      this.circle = this.objectFactory.buildCircle(
+        this.options,
+        this.mouseStartCoord.x,
+        this.mouseStartCoord.y
+      ) as FabricCircleAnnotation;
 
       this.utilities.setObjectSpecialStyle(this.circle);
       this.circle.setCoords();
