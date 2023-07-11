@@ -1683,6 +1683,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     } else if (e.element.id === this.autoCountSearchPatternPopupId) {
       contentElement.style.padding = '0';
       contentElement.parentElement.style.overflow = 'visible';
+      // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
+      contentElement.parentElement.classList.remove('dx-popup-normal');
     }
   }
 
