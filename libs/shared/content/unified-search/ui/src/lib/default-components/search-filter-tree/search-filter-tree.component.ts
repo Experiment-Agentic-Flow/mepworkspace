@@ -21,6 +21,9 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
 
   @Input() set selectedFilterIds(value: string[]) {
     this.expandedNodeKeys = value;
+
+    if (this.expandedNodeKeys.length == 0) return;
+
     this.removeLeafNode(value);
 
     if (!!this.lastSelectedKey) {
