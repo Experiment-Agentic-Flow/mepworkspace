@@ -14,9 +14,11 @@ import { AutoRenameSnapshotSelectionPanelComponent } from './auto-rename-snapsho
 describe('AutoRenameSnapshotSelectionPanelComponent', () => {
   beforeEach(waitForAsync(() => {
     const autoRenameSnapshotSelectionPanelFacadeStub = MockService(AutoRenameSnapshotSelectionPanelFacade, {
+      drawingNameSnapshotImageUrl$: EMPTY,
       isOpen$: EMPTY,
       isDrawingNameSnapshotAreaSelected$: EMPTY,
-      drawingNameSnapshotImageUrl$: EMPTY,
+      isSheetNumberSnapshotAreaSelected$: EMPTY,
+      sheetNumberSnapshotImageUrl$: EMPTY,
     });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -172,6 +174,66 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     });
   });
 
+  describe('Sheet number snapshot selection preview', () => {
+    it('should set the image url to show sheet number selection preview', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$ = of('url');
+
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const sheetNumberSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
+      expect(sheetNumberSnapshotSelectionPreview.snapshotImageURL).toEqual('url');
+    });
+
+    it('should highlight the selection preview panel as selected', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      autoRenameSnapshotSelectionPanelFacade.isSheetNumberSnapshotAreaSelected$ = of(true);
+
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const sheetNumberSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
+      expect(sheetNumberSnapshotSelectionPreview.isSnapshotAreaSelected).toBeTruthy();
+    });
+
+    it('should emit event when sheet number preview panel is selected', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotAreaSelected');
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const sheetNumberSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
+      sheetNumberSnapshotSelectionPreview.snapshotAreaSelected.emit();
+
+      expect(autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotAreaSelected).toHaveBeenCalled();
+    });
+
+    it('should emit event when sheet number preview panel edit selection is clicked', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotEditSelectionClicked');
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const sheetNumberSnapshotSelectionPreview = fixture.debugElement
+        .queryAll(By.directive(AutoRenameSelectionPreviewComponent))
+        .map((component) => component.injector.get(AutoRenameSelectionPreviewComponent))[1];
+      sheetNumberSnapshotSelectionPreview.editSelectionClicked.emit();
+
+      expect(autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotEditSelectionClicked).toHaveBeenCalled();
+    });
+  });
+
   describe('Snapshot Selection Side Panel Footer', () => {
     it('should cancel auto rename process when cancel button is clicked', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
@@ -199,6 +261,45 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
       continueButton.click();
 
       expect(autoRenameSnapshotSelectionPanelFacade.continueClicked).toHaveBeenCalled();
+    });
+
+    it('should be enabled the continue auto rename continue button when sheet number snapshot and drawing name are selected', () => {
+      const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+      autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$ = of('sheet-url');
+      autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$ = of('name-url');
+
+      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+
+      expect(continueButton.disabled).toBeFalsy();
+    });
+
+    [
+      { sheetNumberSnapshotImageUrl: undefined, drawingNameSnapshotImageUrl: 'name-url' },
+      { sheetNumberSnapshotImageUrl: 'sheet-url', drawingNameSnapshotImageUrl: undefined },
+      { sheetNumberSnapshotImageUrl: undefined, drawingNameSnapshotImageUrl: undefined },
+    ].forEach((testCases) => {
+      it(`should be disabled the continue auto rename continue button when sheet number snapshot is ${
+        testCases.sheetNumberSnapshotImageUrl ? 'selected' : 'not selected'
+      } or drawing name is ${testCases.drawingNameSnapshotImageUrl ? 'selected' : 'not selected'}
+      }`, () => {
+        const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
+        autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
+        autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$ = of(testCases.sheetNumberSnapshotImageUrl);
+        autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$ = of(testCases.drawingNameSnapshotImageUrl);
+
+        const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
+        fixture.detectChanges();
+
+        const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+          .nativeElement as HTMLButtonElement;
+
+        expect(continueButton.disabled).toBeTruthy();
+      });
     });
   });
 });

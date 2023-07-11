@@ -102,7 +102,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator edits custom item values")]
     public void WhenTheEstimatorEditsCustomItemValues()
     {
-      _customItemHelper.UpdateCustomItem(_scenarioRegionIndustry, _editCustomItem);
+      _customItemHelper.UpdateCustomItem(_editCustomItem);
     }
 
     [When(@"the estimator navigates to audit trail")]
@@ -115,7 +115,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator selects a custom item and click on takeoff button enters quantity to retakeoff item")]
     public void WhenTheEstimatorSelectsACustomItemAndClickOnTakeoffButtonEntersQuantityToRetakeoffItem()
     {
-      _customItemHelper.RetakeoffCustomItem(_scenarioRegionIndustry, 0, _reTakeoffCustomItem.itemDescription, _reTakeoffCustomItem.quantity);
+      _customItemHelper.RetakeoffCustomItem( 1, _reTakeoffCustomItem.itemDescription, _reTakeoffCustomItem.quantity);
     }
 
     [When(@"the estimator selects the custom item and click on delete icon")]
@@ -123,5 +123,12 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _auditTrailHelper.DeleteItemFromAuditTrail(0);
     }
+
+    [Given(@"the estimator retakeoff custom item")]
+    public void GivenTheEstimatorRetakeoffCustomItem()
+    {
+      _customItemHelper.RetakeoffCustomItem( 2, _reTakeoffCustomItem.itemDescription, _reTakeoffCustomItem.quantity);
+    }
+
   }
 }

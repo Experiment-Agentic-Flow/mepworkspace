@@ -6,10 +6,11 @@ import * as AutoRenameSelectors from './auto-rename.selectors';
 
 @Injectable()
 export class AutoRenameSnapshotSelectionPanelFacade {
-  isOpen$ = this.store.select(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen);
-  isDrawingNameSnapshotAreaSelected$ = this.store.select(AutoRenameSelectors.getIsDrawingNameSnapshotAreaSelected);
   drawingNameSnapshotImageUrl$ = this.store.select(AutoRenameSelectors.getDrawingNameSnapshotImageUrl);
-
+  isDrawingNameSnapshotAreaSelected$ = this.store.select(AutoRenameSelectors.getIsDrawingNameSnapshotAreaSelected);
+  isOpen$ = this.store.select(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen);
+  isSheetNumberSnapshotAreaSelected$ = this.store.select(AutoRenameSelectors.getIsSheetNumberSnapshotAreaSelected);
+  sheetNumberSnapshotImageUrl$ = this.store.select(AutoRenameSelectors.getSheetNumberSnapshotImageUrl);
 
   constructor(private store: Store) {}
 
@@ -27,5 +28,13 @@ export class AutoRenameSnapshotSelectionPanelFacade {
 
   drawingNameSnapshotEditSelectionClicked() {
     this.store.dispatch(AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
+  }
+
+  sheetNumberSnapshotAreaSelected() {
+    this.store.dispatch(AutoRenameActions.sheetNumberSnapshotAreaSelected());
+  }
+
+  sheetNumberSnapshotEditSelectionClicked() {
+    this.store.dispatch(AutoRenameActions.sheetNumberSnapshotEditSelectionClicked());
   }
 }
