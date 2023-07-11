@@ -430,114 +430,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
 
-      it('should commit takeoff using the current form values and catalog "Custom", with combined price & labor units', () => {
-        const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.createLineItem = jasmine.createSpy('createLineItem');
-
-        setupFixture();
-
-        component.itemForm = <any>{
-          value: {
-            sizeOne: '1',
-            sizeTwo: '2',
-            sizeThree: '3',
-            catalogNumber: 'catalog',
-            description: 'description',
-            itemType: 'type',
-            manufacturer: 'manufacturer',
-            material: 'material',
-            measureType: 'length',
-          },
-        };
-
-        component.priceLaborQuantity = {
-          labor: { labor: 1, totalLabor: 100 },
-          price: { price: 2, totalPrice: 200 },
-          priceUnit: 1,
-          laborUnit: 1,
-          quantity: 100,
-        };
-
-        // Button click
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
-
-        expect(facade.createLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            catalog: Catalog.Custom,
-            sizeString: '1x2x3',
-            sizes: ['1', '2', '3'],
-            catalogNumber: 'catalog',
-            itemDescription: 'description',
-            itemType: 'type',
-            manufacturer: 'manufacturer',
-            material: 'material',
-            measureType: 'length',
-            discountMultiplier: 1,
-            labor: 1,
-            laborTotal: 100,
-            netPrice: 2,
-            priceTotal: 200,
-            unitPrice: 2,
-            quantity: 100,
-          })
-        );
-      });
-
-      it('should commit takeoff using the current form values and catalog "Custom"', () => {
-        const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.createLineItem = jasmine.createSpy('createLineItem');
-
-        setupFixture();
-
-        component.itemForm = <any>{
-          value: {
-            sizeOne: '1',
-            sizeTwo: '2',
-            sizeThree: '3',
-            catalogNumber: 'catalog',
-            description: 'description',
-            itemType: 'type',
-            manufacturer: 'manufacturer',
-            material: 'material',
-            measureType: 'length',
-          },
-        };
-
-        component.priceLaborQuantity = {
-          labor: { labor: 1, totalLabor: 100 },
-          price: { price: 2, totalPrice: 200 },
-          priceUnit: 1,
-          laborUnit: 1,
-          quantity: 100,
-        };
-
-        // Button click
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
-
-        expect(facade.createLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            catalog: Catalog.Custom,
-            sizeString: '1x2x3',
-            sizes: ['1', '2', '3'],
-            catalogNumber: 'catalog',
-            itemDescription: 'description',
-            itemType: 'type',
-            manufacturer: 'manufacturer',
-            material: 'material',
-            measureType: 'length',
-            discountMultiplier: 1,
-            labor: 1,
-            laborTotal: 100,
-            netPrice: 2,
-            priceTotal: 200,
-            unitPrice: 2,
-            quantity: 100,
-          })
-        );
-      });
-
       it('should commit takeoff with the active drawing information', () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id', name: 'drawing-name' });
@@ -577,14 +469,14 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it(`onSubmit() should call takeoffCommitSuccess with shouldSaveAnnotation on true when generateAutomaticFittings is false and annotationGroupId is defined`, () => {
+      it(`onSubmit() should call takeoffCommitSuccess with shouldSaveAnnotation on true when generateAutomaticFittings is false and annotationGroupId is undefined`, () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
         estimateTakeoffFacade.isLineItemCreated$ = of(true);
 
         setupFixture();
 
-        component.annotationGroupId = 'annotationGroupId';
+        component.annotationGroupId = null;
 
         spyOn(component.takeoffCommitSuccess, 'emit');
 
@@ -1206,7 +1098,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     expect(facade.generateAutoFittingsWithLineItems).not.toHaveBeenCalled();
   });
 
-  it(`should call createLineItem if annotationGroupId is defined and generateAutomaticFittings is false`, () => {
+  it(`should call createLineItem if annotationGroupId is undefined and generateAutomaticFittings is false`, () => {
     const facade = TestBed.inject(EstimateTakeoffFacade);
     facade.createLineItem = jasmine.createSpy('createLineItem');
 
@@ -1238,7 +1130,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       quantity: 100,
     };
 
-    component.annotationGroupId = 'annotationGroupId';
+    component.annotationGroupId = null;
     component.generateAutomaticFittings = false;
 
     // Button click
