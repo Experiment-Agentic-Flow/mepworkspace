@@ -68,7 +68,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     } as ChooseCompanyViewModel;
 
     this.formGroup = new FormGroup({
-      roleFriendlyName: new FormControl(this.viewModel.roleFriendlyName, [Validators.required]),
+      roleFriendlyName: new FormControl({value: this.viewModel.roleFriendlyName, disabled:true}, [Validators.required]),
       parentCustomerId: new FormControl(this.viewModel.parentCustomerId, [Validators.required]),
       childCustomerId: new FormControl(this.viewModel.childCustomerId, [Validators.required]),
     });
@@ -129,6 +129,8 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
  * @memberof ChooseCompanyComponent
  */
 public initInternalUser(contractorList: CustomerViewModel[], manufacturerList: CustomerViewModel[]): void {
+  this.formGroup.get('roleFriendlyName')?.enable();
+
     this.contractorList = contractorList;
     this.manufacturerList = manufacturerList;
 
@@ -149,14 +151,16 @@ public initInternalUser(contractorList: CustomerViewModel[], manufacturerList: C
     // "Select" currently set role
     this.handleRoleChange();
     // "Select" currently set parent
-    const fillParent = this.parentCustomer.id ? this.parentCustomer.id : this.viewModel.parentCustomerId;
-    this.parentCustomer = this.getCustomerForId(fillParent, this.parentCustomers);
+    this.parentCustomer = this.getCustomerForId(this.viewModel.parentCustomerId, this.parentCustomers);
+
     this.parentCustomer.nameWithCount = this.getNameWithCount(this.parentCustomer);
     this.selectedNameWithCount = this.parentCustomer.nameWithCount;
     this.handleParentChange(this.parentCustomer);
 
     // Stop the spinner
     this.isLoadingParent = false;
+
+
   }
 
 public initFormExternal(): void {
