@@ -1,8 +1,10 @@
 
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
-import { AllowanceType, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { AllowanceType, CableEntity, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { setCableLength } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
   selector: 'mep-cable-length',
@@ -71,7 +73,7 @@ export class CableLengthComponent implements OnInit, OnDestroy {
   private lengthChanges: Subscription | undefined;
   private overrideDesignAllowanceChanges: Subscription | undefined;
 
-  constructor(private builder: FormBuilder) {}
+  constructor(private readonly store: Store<CableEntity>, private builder: FormBuilder) {}
 
   ngOnInit(): void {
     this.DetermineInputStepSizes();
@@ -84,7 +86,11 @@ export class CableLengthComponent implements OnInit, OnDestroy {
       this.cableLengthForm.controls['shouldOverrideDesignAllowance'].disable();
     }
 
-    this.lengthChanges = 
+    this.DetectChanges();
+  }
+
+  private DetectChanges() {
+    this.lengthChanges =
       this.cableLengthForm.controls['length'].valueChanges.subscribe(value => {
         let roundedValue = this.getFloor(value, (this.cableLengthOptions?.length?.decimalPlaces ?? 0));
         if ((roundedValue != value) && (value > 0)) { this.length = roundedValue; }
@@ -186,7 +192,14 @@ public getFloor(num: number, decimalPlaces: number): number {
   return Math.floor(num * roundingFactor) / roundingFactor;
 }
 
-logInfo(): void{
+public OnFocusOut() {
+  if (this.cableLengthForm.valid && this.cableLengthForm.dirty) {
+    this.store.dispatch(setCableLength({ cableLength: this.currentCableLength }));
+    // console.log('setCableLength dispatched', this.currentCableLength);
+  }
+}
+
+public logInfo(): void{
     console.log("cableLengthForm.value", this.cableLengthForm.value);
     console.log("cableLengthForm.valid", this.cableLengthForm.valid);
     console.log("cableLengthForm.root", this.cableLengthForm.root);
