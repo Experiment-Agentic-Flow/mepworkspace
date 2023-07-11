@@ -14,7 +14,7 @@ import { TranslocoService } from '@ngneat/transloco';
       class="distributor-stock-cell"
 
     >
-      <img [id]="getDistributorStockId(cell.column.dataField, cell.data.distributors)" [src]="getDistributorStockImage(cell.column.dataField, cell.data.distributors)"/>
+      <img [attr.data-test-field]="getDistributorStockId(cell.column.dataField, cell.data.distributors)"  [src]="getDistributorStockImage(cell.column.dataField, cell.data.distributors)"/>
 
        <dx-tooltip *ngIf="cell.data.distributors" [target]="distributorStockElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div class="multiline">{{ getDistributorStockName(cell.column.dataField, cell.data.distributors) }}</div>
@@ -72,11 +72,11 @@ export class DistributorStockCellTemplateComponent extends BaseCellTemplateCompo
 
     switch (true) {
       case supplierQuantity === null:
-        return this.translocoService.translate('priceResultsGrid.distributorNotParticipatingInStockQuantity')
+        return this.translocoService.translate('distributorPricing.priceResultsGrid.distributorNotParticipatingInStockQuantity')
       case supplierQuantity === 0:
-        return this.translocoService.translate('priceResultsGrid.itemNotInStock')
+        return this.translocoService.translate('distributorPricing.priceResultsGrid.itemNotInStock')
       case supplierQuantity > 0:
-        return this.translocoService.translate('priceResultsGrid.itemStock')
+        return this.translocoService.translate('distributorPricing.priceResultsGrid.itemStock')
     }
   }
 
