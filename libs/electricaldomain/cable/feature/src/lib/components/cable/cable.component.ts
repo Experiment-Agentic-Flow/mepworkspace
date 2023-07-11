@@ -91,16 +91,11 @@ export class CableComponent implements OnInit {
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
-
-    this.store.dispatch(setCableLength({cableLength: this.cableLengthComponent.currentCableLength }));
-    // console.log("cable.cableLength is: ", cable.cableLength);
-    cable.cableLength = this.cableLengthComponent.currentCableLength;
     this.store.dispatch(applyCableChanges({projectId: projectId, cableId: cableId, cable: cable}));
     console.log('cable:', cable);
   }
 
   isFormValid(): boolean {
-    // console.log("cableLengthForm.valid is: ", this.cableLengthComponent?.cableLengthForm.valid);
     var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false);
     return isFormValid;
   }
