@@ -5,11 +5,11 @@ using hcui_e2e.Helpers.DrawingHelper;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
-using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.TestData.CustomItems;
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.Canvas;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
@@ -41,26 +41,37 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CustomItemsData _countBasedTradeService = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[1];
     private CustomItemsData _countBasedTradeServiceAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[2];
     private Content _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
+    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private DrawingHelper _hcuiDrawingHelper;
     private DrawingsHelper _lcuiDrawingHelper;
-    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
-    private GraphicalTakeOffPage _graphicalTakeOffPage;
+    private CustomItemsData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[6];
+    private CustomItemsData _lengthAndCountBasedAssemblyAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[7];
+    private Content _lengthAndCountBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
+    private CustomItemsData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[5];
+    private Content _lengthBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
+    private CustomItemsData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[4];
+    private Content _lengthBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
+    private WaitHelper _waitHelper;
+
+    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
-    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+
     private int[] xyCoords = { 85, 85, 200, 200 };
 
     public GraphicalTakeOff_ContentSearchSteps(
       AssertHelper assertHelper, ContentSearchPage contentSearchPage,
       AuditTrailPage auditTrailPage, CommonHelper commonHelper, DrawingHelper hcuiDrawingHelper,
-      DrawingsHelper lcuiDrawingsHelper, CanvasSetupHelper canvasSetupHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
-      GraphicalTakeOffPage graphicalTakeOffPage, ContentSearchHelper contentSearchHelper,
+      ContentSearchHelper contentSearchHelper,
+      DrawingsHelper lcuiDrawingsHelper, CanvasSetupHelper canvasSetupHelper,
+      GraphicalTakeOffHelper graphicalTakeOffHelper,
       ProjectHelper projectHelper, ScenarioContext scenarioContext,
-      Spinners spinners, CanvasAnnotationHelper canvasAnnotationHelper
+      Spinners spinners, CanvasAnnotationHelper canvasAnnotationHelper,
+      WaitHelper waitHelper
       )
     {
       _assertHelper = assertHelper;
@@ -71,13 +82,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _contentSearchHelper = contentSearchHelper;
       _contentsearchPage = contentSearchPage;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
-      _graphicalTakeOffPage = graphicalTakeOffPage;
       _hcuiDrawingHelper = hcuiDrawingHelper;
       _lcuiDrawingHelper = lcuiDrawingsHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
+      _waitHelper = waitHelper;
     }
 
     [Given(@"the estimator creates a project, estimate and uploads a drawing")]
@@ -107,6 +118,33 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Audit Trail contains the length and count based assembly")]
+    public void ThenTheAuditTrailContainsTheLengthAndCountBasedAssembly()
+    {
+      _contentsearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail contains the length based assembly")]
+    public void ThenTheAuditTrailContainsTheLengthBasedAssembly()
+    {
+      _contentsearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedAssembly, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail contains the length based Trade Service")]
+    public void ThenTheAuditTrailContainsTheLengthBasedTradeService()
+    {
+      _contentsearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedTradeService, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
     [Then(@"the Audit Trail Grid contains the updated values for the count based Assembly item")]
     public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheCountBasedAssemblyItem()
     {
@@ -125,6 +163,15 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Audit Trail Grid contains the updated values for the length and count based Assembly item")]
+    public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheLengthAndCountBasedAssemblyItem()
+    {
+      _contentsearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssemblyAfterUndo, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
     [When(@"the estimator cancels takeoff for a count based Assembly")]
     public void WhenTheEstimatorCancelsTakeOffForACountBasedAssembly()
     {
@@ -133,7 +180,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
       _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
 
-      SelectCountAndCancelInCanvas();
+      SelectMeasureTypeAndCancelInCanvas();
       _contentsearchPage.ClickAuditTrailLink();
     }
 
@@ -145,30 +192,44 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
       _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
 
-      SelectCountAndCancelInCanvas();
+      SelectMeasureTypeAndCancelInCanvas();
       _contentsearchPage.ClickAuditTrailLink();
     }
 
-    [When(@"the estimator takeoff a count based assembly")]
-    public void WhenTheEstimatorTakeOffACountBasedAssembly()
+    [When(@"the estimator cancels takeoff for a length and count based assembly")]
+    public void WhenTheEstimatorCancelsTakeoffForALengthAndCountBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
 
-      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
       _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
 
-      SelectCountAndCommitInCanvas();
+      SelectMeasureTypeAndCancelInCanvas();
+      _contentsearchPage.ClickAuditTrailLink();
     }
 
-    [When(@"the estimator takeoff a count based Trade Service")]
-    public void WhenTheEstimatorTakeOffACountBasedTradeService()
+    [When(@"the estimator cancels takeoff for a length based assembly")]
+    public void WhenTheEstimatorCancelsTakeoffForALengthBasedAssembly()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
 
-      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+
+      SelectMeasureTypeAndCancelInCanvas();
+      _contentsearchPage.ClickAuditTrailLink();
+    }
+
+    [When(@"the estimator cancels takeoff for a length based Trade Service")]
+    public void WhenTheEstimatorCancelsTakeoffForALengthBasedTradeService()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber);
       _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
 
-      SelectCountAndCommitInCanvas();
+      SelectMeasureTypeAndCancelInCanvas();
+      _contentsearchPage.ClickAuditTrailLink();
     }
 
     [When(@"the estimator selects the count for a count based Assembly, undo once and then takeoff")]
@@ -193,17 +254,111 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       SelectCountAndUndoThenCommitInCanvas();
     }
 
-    private void SelectCountAndCancelInCanvas()
+    [When(@"the estimator selects the length and count for a LnC based Assembly, undo once and then takeoff")]
+    public void WhenTheEstimatorSelectsTheLengthAndCountForALnCBasedAssemblyUndoOnceAndThenTakeoff()
     {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+
+      SelectLengthOrLnCAndUndoThenCommitInCanvas();
+    }
+
+    [When(@"the estimator selects the length for a length based Assembly, undo once and then takeoff")]
+    public void WhenTheEstimatorSelectsTheLengthForALengthBasedAssemblyUndoOnceAndThenTakeoff()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+
+      SelectLengthOrLnCAndUndoThenCommitInCanvas();
+    }
+
+    [When(@"the estimator selects the length for a length based Trade Service, undo once and then takeoff")]
+    public void WhenTheEstimatorSelectsTheLengthForALengthBasedTradeServiceUndoOnceAndThenTakeoff()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber);
+      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
+
+      SelectLengthOrLnCAndUndoThenCommitInCanvas();
+    }
+
+    [When(@"the estimator takeoff a count based assembly")]
+    public void WhenTheEstimatorTakeOffACountBasedAssembly()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+
+      SelectMeasureTypeAndCommitInCanvas();
+    }
+
+    [When(@"the estimator takeoff a count based Trade Service")]
+    public void WhenTheEstimatorTakeOffACountBasedTradeService()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
+
+      SelectMeasureTypeAndCommitInCanvas();
+    }
+
+    [When(@"the estimator takeoff a length and count based assembly")]
+    public void WhenTheEstimatorTakeoffALengthAndCountBasedAssembly()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+
+      SelectMeasureTypeAndCommitInCanvas();
+    }
+
+    [When(@"the estimator takeoff a length based assembly")]
+    public void WhenTheEstimatorTakeoffALengthBasedAssembly()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+
+      SelectMeasureTypeAndCommitInCanvas();
+    }
+
+    [When(@"the estimator takeoff a length based Trade Service")]
+    public void WhenTheEstimatorTakeoffALengthBasedTradeService()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber);
+      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
+
+      SelectMeasureTypeAndCommitInCanvas();
+    }
+
+    #region private methods
+
+    private void SelectMeasureTypeAndCancelInCanvas()
+    {
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "cancel");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    private void SelectCountAndCommitInCanvas()
+    private void SelectMeasureTypeAndCommitInCanvas()
     {
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -211,11 +366,32 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
     private void SelectCountAndUndoThenCommitInCanvas()
     {
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
+    private void SelectLengthOrLnCAndUndoThenCommitInCanvas()
+    {
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
+
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    #endregion private methods
   }
 }
