@@ -1,6 +1,7 @@
 import { FabricAnnotation } from './annotation/fabric.annotation';
+import { FabricManualDrawingAlignPoint } from './fabric.drawing-compare-point';
 
-export type FabricObject = FabricAnnotation;
+export type FabricObject = FabricAnnotation | FabricManualDrawingAlignPoint;
 
 type FilteredUnion<T, K extends string> = T extends { [Key in K]?: any } ? T : never;
 /**

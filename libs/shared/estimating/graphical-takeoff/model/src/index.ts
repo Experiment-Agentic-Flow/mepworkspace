@@ -21,8 +21,11 @@ export * from './lib/fabric-objects/annotation/fabric.polygon-workspace-annotati
 export * from './lib/fabric-objects/annotation/fabric.rectangle-annotation';
 export * from './lib/fabric-objects/annotation/fabric.rectangular-workspace-annotation';
 export * from './lib/fabric-objects/common-fabric-props';
+export * from './lib/fabric-objects/fabric.drawing-compare-point';
+export * from './lib/fabric-objects/fabric.group-type';
 export * from './lib/fabric-objects/fabric.object';
 export * from './lib/link-types.enum';
+export * from './lib/manual-align-step';
 export * from './lib/multi-page-run-info';
 export * from './lib/scale-constants';
 export * from './lib/shared-estimating-graphical-takeoff-model.module';

@@ -4,8 +4,8 @@ import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-tak
 import { MODES, TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasCommand,
-  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
+  MiscFabricGroupType,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -286,7 +286,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: 'Manual Align Drawing',
       tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.pointGroupDrawingCompare,
+        name: MiscFabricGroupType.manualDrawingAlign,
         pointStyleSVG: this.assetPath('gps_fixed.svg'),
         drawingCompare: true,
       },

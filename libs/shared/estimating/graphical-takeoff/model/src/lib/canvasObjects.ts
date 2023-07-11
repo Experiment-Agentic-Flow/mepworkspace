@@ -122,7 +122,6 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   legend = 'legend',
   drawReviewResult = 'drawReviewResult',
   secondarySearchAreaRectangle = 'secondarySearchAreaRectangle',
-  pointGroupDrawingCompare = 'pointGroupDrawingCompare',
 }
 
 export interface StyleProperties {

@@ -27,7 +27,6 @@ export class AnnotationsConstants {
     polygonWorkspaceCircle: 'polygonWorkspaceCircle',
     secondarySearchAreaRectangle: 'secondarySearchAreaRectangle',
     drawReviewResult: 'drawReviewResult',
-    pointGroupDrawingCompare: 'pointGroupDrawingCompare',
   };
 
   /**

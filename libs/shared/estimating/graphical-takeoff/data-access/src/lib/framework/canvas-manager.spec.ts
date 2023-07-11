@@ -10,7 +10,6 @@ import {
   CircleStyle,
   CrudOperation,
   ImageName,
-  ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -38,6 +37,7 @@ import {
   DecorationSpecialTypes,
   FabricDecoration,
   ISO_METRIC_SCALE_ID,
+  ManualAlignStep,
   MultiPageRunInfo,
   ObjectConnection,
   ToolStyle,
@@ -93,9 +93,9 @@ import { LengthTakeoffAnnotationTool } from './tools/length-takeoff-annotation.t
 import { LineHighlighterAnnotationTool } from './tools/line-highlighter-annotation.tool';
 import { LinkedViewAnnotationTool } from './tools/linked-view-annotation.tool';
 import { ManualCountTakeoffAnnotationTool } from './tools/manual-count-takeoff-annotation.tool';
+import { ManualDrawingAlignTool } from './tools/manual-drawing-align.tool';
 import { NoteAnnotationTool } from './tools/note-annotation.tool';
 import PatternSearchTool from './tools/pattern-search';
-import PointGroupDrawingCompareTool from './tools/point-group-drawing-compare';
 import { PolygonAnnotationTool } from './tools/polygon-annotation.tool';
 import { PolygonWorkspaceAnnotationTool } from './tools/polygon-workspace-annotation.tool';
 import { RectangleAnnotationTool } from './tools/rectangle-annotation.tool';
@@ -439,7 +439,7 @@ describe('CanvasManager', () => {
         jasmine.any(LinkedViewAnnotationTool),
 
         jasmine.any(PatternSearchTool),
-        jasmine.any(PointGroupDrawingCompareTool),
+        jasmine.any(ManualDrawingAlignTool),
       ]);
       expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
         jasmine.any(CalibrateScaleTool),

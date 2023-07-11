@@ -1,5 +1,9 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  FabricManualDrawingAlignPoint,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -9,8 +13,7 @@ import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker
 import { ObjectFactory } from '../core/object-factory';
 import { AnnotationTool } from './tool.annotation';
 
-/* To be refactored as a part of https://jira.trimble.tools/browse/HON-14546 */
-export default class PointGroupDrawingCompareTool extends AnnotationTool {
+export class ManualDrawingAlignTool extends AnnotationTool {
   onMouseUp(event) {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
@@ -22,21 +25,20 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
     const pointsForThisStep = this.getPointsInCurrentManualAlignStep();
 
     if (pointsForThisStep.length < 2) {
-      let pCoords: { x: number; y: number };
-
-      pCoords = this.canvas.getPointer(event.e);
+      const pCoords = this.canvas.getPointer(event.e);
 
       const svgPath = ActiveTool.tool.pointStyleSVG;
 
+      // TODO: reuse SvgRenderer https://jira.trimble.tools/browse/HON-14546
       fabric.loadSVGFromURL(svgPath, (objects) => {
-        const point = ObjectFactory.buildPathGroup(this.options, objects, pCoords);
+        const point = ObjectFactory.buildPathGroup(this.options, objects, pCoords) as FabricManualDrawingAlignPoint;
         point.scaleToWidth(25);
         point.scaleToHeight(25);
         point.name = ActiveCanvas.manualAlignStep;
         this.canvas.add(point);
         pointsForThisStep.push(point);
 
-        //Only set active run to the current points on the current manual align step, this is so activerun.run.length can be used on undo
+        // setting active run to the current points on the current manual align step, so ActiveRun.run.length can be used on undo
         ActiveRun.run = pointsForThisStep;
 
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
@@ -54,7 +56,7 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
+    return super.isActive() && ActiveTool.tool.name === MiscFabricGroupType.manualDrawingAlign;
   }
 
   endRun() {
@@ -63,7 +65,6 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
 
   undoInRun() {
     const pointsForThisStep = this.getPointsInCurrentManualAlignStep();
-
     if (pointsForThisStep.length < 1) {
       return;
     }
@@ -98,7 +99,7 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare,
+      groupType: MiscFabricGroupType.manualDrawingAlign,
       ordinal: 0,
       counted: true,
       decorationText: null,
