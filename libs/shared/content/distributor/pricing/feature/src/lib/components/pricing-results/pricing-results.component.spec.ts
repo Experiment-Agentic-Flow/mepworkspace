@@ -18,12 +18,14 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { SelectedPriceItemsCountDetails } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { CurrencyPipe } from '@angular/common';
 
 class StubComponent {}
 
 describe('PriceResultsComponent', () => {
   let component: PricingResultsComponent;
   let fixture: ComponentFixture<PricingResultsComponent>;
+  let currencyPipe: CurrencyPipe;
   let dataSourceMock;
 
   beforeEach(async () => {
@@ -754,7 +756,8 @@ describe('PriceResultsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.groupItems[0].customizeText({ value: 2 });
 
-      expect(result).toEqual('2.00');
+      // here
+      expect(result).toEqual(currencyPipe.transform('2.00'));
     });
 
     it('should customize text for budgetTotal', () => {
@@ -764,7 +767,7 @@ describe('PriceResultsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.groupItems[1].customizeText({ value: 2 });
 
-      expect(result).toEqual('2.00');
+      expect(result).toEqual(currencyPipe.transform('2.00'));
     });
 
     it('should customize text for dynamic distributor column', () => {
@@ -849,7 +852,7 @@ describe('PriceResultsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.totalItems[1].customizeText({ value: 2 });
 
-      expect(result).toEqual('2.00');
+      expect(result).toEqual(currencyPipe.transform('2.00'));
     });
 
     it('should customize text for dynamic distributors columns', () => {
@@ -862,7 +865,7 @@ describe('PriceResultsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.totalItems[2].customizeText({ value: 2.2 });
 
-      expect(result).toEqual('2.20');
+      expect(result).toEqual(currencyPipe.transform('2.20'));
     });
   });
 });

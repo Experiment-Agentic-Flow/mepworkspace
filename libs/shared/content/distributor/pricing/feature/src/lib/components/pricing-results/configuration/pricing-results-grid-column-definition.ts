@@ -43,7 +43,7 @@ export class PricingResultsGridColumnDefinition {
       dataField: 'acceptedPrice',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice'),
       alignment: 'right',
-      cellTemplate: 'precisionTwoCell',
+      cellTemplate: 'currencyCell',
       allowFiltering: true,
       dataType:'number'
     });
@@ -53,7 +53,7 @@ export class PricingResultsGridColumnDefinition {
       dataField: 'budget',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.budget'),
       alignment: 'right',
-      cellTemplate: 'precisionTwoCell',
+      cellTemplate: 'currencyCell',
       allowFiltering: true,
     });
   }

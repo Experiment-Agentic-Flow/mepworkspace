@@ -7,6 +7,7 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { amberCellNotificationOption, greenCellNotificationOption } from '../../options/mep-cell-notification-options';
 import { CommonCellTemplatesComponent } from './common-cell-templates.component';
+import { CurrencyPipe } from '@angular/common';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -27,7 +28,7 @@ describe('CommonCellTemplatesComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), CurrencyPipe],
         declarations: [WrapperComponent, CommonCellTemplatesComponent],
       }).compileComponents();
     })
@@ -467,6 +468,151 @@ describe('CommonCellTemplatesComponent', () => {
       }));
     });
   });
+
+  describe('currencyCell', () => {
+    it('should have data test tags for precision cell template', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = [
+        {
+          unitPrice: 1.1234,
+        },
+      ];
+      component.columns = [
+        {
+          dataField: 'unitPrice',
+          cellTemplate: 'currencyCell',
+        },
+      ];
+      fixture.detectChanges();
+      tick(100);
+
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+      expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
+      expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('unitPrice');
+    }));
+
+    it('should show cell text tooltip for precision cell template', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = [
+        {
+          unitPrice: 1.12,
+        },
+      ];
+      component.columns = [
+        {
+          dataField: 'unitPrice',
+          cellTemplate: 'currencyCell',
+        },
+      ];
+      fixture.detectChanges();
+      tick(100);
+
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+      // needs to change
+      expect(cellTemplate.title).toEqual('1.12');
+    }));
+
+    it('should show cell text with two decimal places', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = [
+        {
+          unitPrice: 1.1234,
+        },
+      ];
+      component.columns = [
+        {
+          dataField: 'unitPrice',
+          cellTemplate: 'precisionTwoCell',
+        },
+      ];
+      fixture.detectChanges();
+      tick(100);
+
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+      expect(cellTemplate.innerText).toEqual('1.12');
+    }));
+
+    describe('isCellManuallyChanged', () => {
+      it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const component = fixture.componentInstance;
+        component.dataSource = [
+          {
+            unitPrice: 1.1234,
+          },
+        ];
+        component.columns = [
+          {
+            dataField: 'unitPrice',
+            cellTemplate: 'precisionTwoCell',
+          },
+        ];
+        component.extensionMethods = { isCellManuallyChanged: () => true };
+        component.isGroupingApplied = false;
+        fixture.detectChanges();
+        tick(100);
+
+        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+        expect(cellTemplate.classList).toContain('cell-value-manually-changed');
+      }));
+
+      it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const component = fixture.componentInstance;
+        component.dataSource = [
+          {
+            unitPrice: 1.1234,
+          },
+        ];
+        component.columns = [
+          {
+            dataField: 'unitPrice',
+            cellTemplate: 'precisionTwoCell',
+          },
+        ];
+        component.extensionMethods = { isCellManuallyChanged: () => true };
+        component.isGroupingApplied = true;
+        fixture.detectChanges();
+        tick(100);
+
+        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
+      }));
+
+      it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const component = fixture.componentInstance;
+        component.dataSource = [
+          {
+            unitPrice: 1.1234,
+          },
+        ];
+        component.columns = [
+          {
+            dataField: 'unitPrice',
+            cellTemplate: 'precisionTwoCell',
+          },
+        ];
+        component.extensionMethods = { isCellManuallyChanged: () => false };
+        component.isGroupingApplied = false;
+        fixture.detectChanges();
+        tick(100);
+
+        const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
+      }));
+    });
+  });
+
 
   describe('precisionThreeCell', () => {
     it('should have data test tags for precision cell template', fakeAsync(() => {
