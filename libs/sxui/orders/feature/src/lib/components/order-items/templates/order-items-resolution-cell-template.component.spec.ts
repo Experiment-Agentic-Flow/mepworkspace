@@ -107,12 +107,12 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
 
   describe('isResolutionOptionsVisible', () => {
     [
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 0, totalPrice: 10, supplierPrice: 10 } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 0, totalPrice: 10, supplierPrice: 100 } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 } }, expect: true },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 10, totalPrice: 10, supplierPrice: 100 } }, expect: true },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 5, totalPrice: 10, supplierPrice: 100 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 0 }, totalPrice: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 0 }, totalPrice: 10, supplierPrice: 100 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 10 }, totalPrice: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 5 }, totalPrice: 10, supplierPrice: 10 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 10 }, totalPrice: 10, supplierPrice: 100 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 5 }, totalPrice: 10, supplierPrice: 100 } }, expect: true },
     ].forEach((testData) => {
       it('should return visibility of resolution cell', () => {
         const result = component.isResolutionOptionsVisible(testData.cell);
