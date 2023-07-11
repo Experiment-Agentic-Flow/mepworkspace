@@ -281,7 +281,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
         this.stateService.initializeGraphicalTakeoffStateForSaga();
 
-        this.stateService.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
+        this.stateService.createLineItemsAnnotations([this.estimateLineItem], this.currentAnnotation);
       } else {
         this.shouldSaveAnnotation = true;
         this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);

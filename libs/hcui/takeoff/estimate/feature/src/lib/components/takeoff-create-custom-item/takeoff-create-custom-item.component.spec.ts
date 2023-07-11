@@ -42,7 +42,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         return of(false);
       },
       currentAnnotation$: of({} as AnnotationGroup),
-      saveTakeoff() {},
+      createLineItemsAnnotations() {},
       initializeGraphicalTakeoffStateForSaga() {},
     });
     const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
@@ -1064,7 +1064,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     expect(component.currentAnnotation).toEqual(annotation);
   });
 
-  it('should call saveTakeoff if the current line item has annotations and generateAutomaticFittings is false', () => {
+  it('should call createLineItemsAnnotations if the current line item has annotations and generateAutomaticFittings is false', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const annotation = {
       drawingId: 'drawingId',
@@ -1076,7 +1076,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       },
     } as AnnotationGroup;
     stateService.currentAnnotation$ = of(annotation);
-    stateService.saveTakeoff = jasmine.createSpy('saveTakeoff');
+    stateService.createLineItemsAnnotations = jasmine.createSpy('createLineItemsAnnotations');
 
     const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
     const component = fixture.componentInstance;
@@ -1114,7 +1114,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     commitButton.nativeElement.click(new Event('click'));
     const expectedAnnotation = { ...annotation, description: 'description' };
 
-    expect(stateService.saveTakeoff).toHaveBeenCalledOnceWith(
+    expect(stateService.createLineItemsAnnotations).toHaveBeenCalledOnceWith(
       [
         jasmine.objectContaining({
           catalog: Catalog.Custom,
@@ -1328,7 +1328,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     const userName = 'test user';
     stateService.userId$ = of(userId);
     stateService.userName$ = of(userName);
-    stateService.saveTakeoff = jasmine.createSpy('saveTakeoff');
+    stateService.createLineItemsAnnotations = jasmine.createSpy('createLineItemsAnnotations');
 
     const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
     const component = fixture.componentInstance;
@@ -1374,7 +1374,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       description: 'description'
     } as AnnotationGroup;
 
-    expect(stateService.saveTakeoff).toHaveBeenCalledOnceWith(
+    expect(stateService.createLineItemsAnnotations).toHaveBeenCalledOnceWith(
       [
         jasmine.objectContaining({
           catalog: Catalog.Custom,
@@ -1414,7 +1414,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     stateService.currentAnnotation$ = of(annotation);
     stateService.userId$ = of('221112');
     stateService.userName$ = of('test user 2');
-    stateService.saveTakeoff = jasmine.createSpy('saveTakeoff');
+    stateService.createLineItemsAnnotations = jasmine.createSpy('createLineItemsAnnotations');
 
     const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
     const component = fixture.componentInstance;
@@ -1451,7 +1451,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
     const expectedAnnotation = { ...annotation, description: 'description' };
 
-    expect(stateService.saveTakeoff).toHaveBeenCalledOnceWith(
+    expect(stateService.createLineItemsAnnotations).toHaveBeenCalledOnceWith(
       [
         jasmine.objectContaining({
           catalog: Catalog.Custom,

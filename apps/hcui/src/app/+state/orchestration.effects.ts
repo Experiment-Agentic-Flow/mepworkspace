@@ -310,7 +310,7 @@ export class OrchestrationEffects {
       ),
       map(([action, _, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
-        return TakeoffOrchestratorActions.saveTakeoff({
+        return TakeoffOrchestratorActions.createLineItemsAnnotations({
           lineItems: lineItemsToCreate,
           annotationGroup: annotationGroup,
         });

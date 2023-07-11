@@ -123,7 +123,7 @@ describe('EstimateTakeoffStateService', () => {
     get isUnlinkedSuccessfully$() {
       return EMPTY;
     },
-    saveTakeoff() {},
+    createLineItemsAnnotations() {},
     unlinkLineItemAnnotation() {},
     get isDeleteTakeoffSuccessfully$() {
       return EMPTY;
@@ -817,9 +817,9 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it('should call saveTakeoff on the TakeoffOrchestratorFacade', () => {
+  it('should call createLineItemsAnnotations on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'saveTakeoff');
+    spyOn(takeoffOrchestratorFacade, 'createLineItemsAnnotations');
     const lineItems: EstimateLineItem[] = [<any>{ itemDescription: 'Bend 1' }, <any>{ itemDescription: 'Bend 2' }];
     const annotationGroup = <AnnotationGroup>{
       id: '1',
@@ -827,9 +827,9 @@ describe('EstimateTakeoffStateService', () => {
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.saveTakeoff(lineItems, annotationGroup);
+    service.createLineItemsAnnotations(lineItems, annotationGroup);
 
-    expect(takeoffOrchestratorFacade.saveTakeoff).toHaveBeenCalledWith(lineItems, annotationGroup);
+    expect(takeoffOrchestratorFacade.createLineItemsAnnotations).toHaveBeenCalledWith(lineItems, annotationGroup);
   });
 
   it('should set selectedProject$ with the selectedProject$ from ProjectsFacade', () => {

@@ -854,7 +854,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('createLineItemsWithAutomaticFittings$', () => {
-    it('should dispatch saveTakeoff action with the automatic fittings lineItems and the annotationGroup', () => {
+    it('should dispatch createLineItemsAnnotations action with the automatic fittings lineItems and the annotationGroup', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
@@ -882,7 +882,7 @@ describe('Orchestration effects', () => {
 
       expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
         cold('b', {
-          b: TakeoffOrchestratorActions.saveTakeoff({
+          b: TakeoffOrchestratorActions.createLineItemsAnnotations({
             lineItems: [estimateLineItem, ...automaticFittings],
             annotationGroup: currentAnnotationGroup,
           }),

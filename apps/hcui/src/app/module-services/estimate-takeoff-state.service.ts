@@ -207,8 +207,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.estimatesFacade.toggleAttachmentsSlider(isOpened);
   }
 
-  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
+  createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+    this.takeoffOrchestratorFacade.createLineItemsAnnotations(lineItems, annotationGroup);
   }
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
