@@ -140,6 +140,17 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddItemListButton();
     }
 
+    public void FirstCommonStepsBeforeAddEditDeleteMyContent()
+    {
+      WaitForAllThreeSpinnersToBeInvisible();
+      _itemLibraryPage.ClickMenuProjects();
+      _waitHelper.WaitUntilUrlContains("projects");
+      _projectsPage.WaitUntilCreateButtonVisible();
+      _itemLibraryPage.ClickMenuMyContent();
+      _waitHelper.WaitUntilUrlContains("mycontent");
+      WaitForAllThreeSpinnersToBeInvisible();
+    }
+
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
       _spinner.WaitForBigOrangerSpinnerToBeInvisible();
@@ -169,17 +180,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
     {
       CommonStepsBeforeAddingAnItemList(itemListName);
       _itemLibraryPage.WaitForSecondItemListToBeVisible();
-    }
-
-    public void FirstCommonStepsBeforeAddEditDeleteMyContent()
-    {
-      WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickMenuProjects();
-      _waitHelper.WaitUntilUrlContains("projects");
-      _projectsPage.WaitUntilCreateButtonVisible();
-      _itemLibraryPage.ClickMenuMyContent();
-      _waitHelper.WaitUntilUrlContains("mycontent");
-      WaitForAllThreeSpinnersToBeInvisible();
     }
   }
 }
