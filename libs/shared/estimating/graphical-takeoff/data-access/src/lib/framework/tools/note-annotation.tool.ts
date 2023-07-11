@@ -14,12 +14,12 @@ export class NoteAnnotationTool extends AnnotationTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: AnnotationGroupType.stickyNote,
+      groupType: AnnotationGroupType.note,
     };
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool && ActiveTool.tool.name === AnnotationGroupType.stickyNote;
+    return super.isActive() && ActiveTool.tool && ActiveTool.tool.name === AnnotationGroupType.note;
   }
 
   onMouseDown(ev: IEvent<Event>): void {
