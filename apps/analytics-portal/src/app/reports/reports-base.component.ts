@@ -14,7 +14,7 @@ import { EmbedTokenViewModel } from '../models/embed-token-view-model';
 
 @Component({
   selector: 'app-reports',
-  templateUrl: './report-tabs.component.html',
+  templateUrl: './tabbed-reports.component.html',
   styleUrls: [ './reports.component.scss'],
 })
 
@@ -57,13 +57,6 @@ export class ReportsBaseComponent implements OnInit {
     return this.user.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase();
   }
 
-  // @HostListener('window:resize', ['$event']) onResize() {
-  //     clearTimeout(this.resizeTimer);
-  //     this.resizeTimer = setTimeout(() => {
-  //       this.handleWindowResize();
-  //     }, 500);
-  // }
-
   async ngOnInit(): Promise<void> {
     const user = this.stateService.currentUser;
     this.user = user;
@@ -73,16 +66,6 @@ export class ReportsBaseComponent implements OnInit {
     this.expirationTimers.forEach(e => clearInterval(e));
     this.subscriptions.forEach(s => s.unsubscribe());
   }
-
-  // public handleWindowResize(): void {
-  //   const newLayoutType = this.getReportLayoutType(window.innerWidth);
-  //   const changeReport = newLayoutType !== this.reportLayoutType;
-  //   this.reportLayoutType = newLayoutType;
-
-  //   if (changeReport) {
-  //     this.displayReport();
-  //   }
-  // }
 
   public getReportLayoutType(viewWidth: number): models.LayoutType {
     if (viewWidth <= 576) {

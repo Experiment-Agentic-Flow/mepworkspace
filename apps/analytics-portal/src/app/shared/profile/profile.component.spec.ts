@@ -28,7 +28,7 @@ import { ProfileComponent } from './profile.component';
 import { HttpClientModule } from '@angular/common/http';
 import { CustomerRole } from '../../models/customer-role';
 import { ErrorComponent } from '../error/error.component';
-import {TypeaheadModule} from 'ngx-bootstrap/typeahead';import { ReportsTabComponent } from '../../reports/report-tabs.component';
+import {TypeaheadModule} from 'ngx-bootstrap/typeahead';import { TabbedReportsComponent } from '../../reports/tabbed-reports.component';
 import { ReportsService } from '../../services/reports.service';
 import { MockReportsService } from '../../../testing/mocks/mock-reports.service';
 import { CustomerService } from '../../services/customer.service';
@@ -61,7 +61,7 @@ describe('ProfileComponent', () => {
       imports: [FormsModule, ReactiveFormsModule, HttpClientModule, TypeaheadModule.forRoot(),
         RouterTestingModule.withRoutes([
         {path: 'error', component: ErrorComponent},
-        {path: 'dummy', component: ReportsTabComponent}
+        {path: 'dummy', component: TabbedReportsComponent}
       ])]
     });
 
