@@ -101,7 +101,6 @@ import {
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
-  SetConnectFolderDropdownSelectedValue,
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
