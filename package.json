@@ -192,6 +192,7 @@
   "overrides": {
     "@microsoft/signalr": {
       "eventsource": "2.0.2"
-    }
+    },
+    "fast-xml-parser": "4.2.5"
   }
 }
