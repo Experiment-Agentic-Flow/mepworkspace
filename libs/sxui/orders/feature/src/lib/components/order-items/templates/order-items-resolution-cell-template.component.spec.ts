@@ -107,12 +107,12 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
 
   describe('isResolutionOptionsVisible', () => {
     [
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 0, totalPrice: 10, supplierPrice: 10 } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 0, totalPrice: 10, supplierPrice: 100 } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 10, totalPrice: 10, supplierPrice: 10 } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 5, totalPrice: 10, supplierPrice: 10 } }, expect: true },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 10, totalPrice: 10, supplierPrice: 100 } }, expect: true },
-      { cell: { data: { requestPricing: { quantity: 10 }, supplierQuantity: 5, totalPrice: 10, supplierPrice: 100 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 0 }, totalPrice: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 0 }, totalPrice: 10, supplierPrice: 100 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 10 }, totalPrice: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 5 }, totalPrice: 10, supplierPrice: 10 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 10 }, totalPrice: 10, supplierPrice: 100 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 5 }, totalPrice: 10, supplierPrice: 100 } }, expect: true },
     ].forEach((testData) => {
       it('should return visibility of resolution cell', () => {
         const result = component.isResolutionOptionsVisible(testData.cell);
@@ -228,6 +228,34 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
       fixture.detectChanges();
 
       expect(component.orderLines.length).toEqual(4);
+    });
+  });
+
+  describe('OnClickEvent', () => {
+    it('should set the resolution of item to accepted when isAccepted is true', () => {
+      const ordersFcade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(OrderItemsResolutionCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(ordersFcade, 'setOrderLineResolution');
+      fixture.detectChanges();
+
+      component.onClickEvent('id-1', true);
+
+      expect(ordersFcade.setOrderLineResolution).toHaveBeenCalledWith('id-1', ResolutionEnum.Accepted);
+    });
+
+    it('should set the resolution of item to declined when isAccepted is false', () => {
+      const ordersFcade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(OrderItemsResolutionCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(ordersFcade, 'setOrderLineResolution');
+      fixture.detectChanges();
+
+      component.onClickEvent('id-1', false);
+
+      expect(ordersFcade.setOrderLineResolution).toHaveBeenCalledWith('id-1', ResolutionEnum.Declined);
     });
   });
 });
