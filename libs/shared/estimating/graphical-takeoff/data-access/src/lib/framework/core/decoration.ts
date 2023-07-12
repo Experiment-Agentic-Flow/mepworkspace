@@ -299,7 +299,7 @@ export default class Decoration {
         point = Calculate.getCircleOffsetPoint(
           object.left,
           object.top,
-          object.radius,
+          'radius' in object && object.radius || undefined,
           decoration.offset,
           decoration.position
         );

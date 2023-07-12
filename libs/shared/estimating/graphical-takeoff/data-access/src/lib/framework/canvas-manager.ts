@@ -83,7 +83,6 @@ import { PositionSettings } from './extensions/fabric.extensions.annotation-canv
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
 import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
-import CalibrateScaleTool from './tools/calibrate-scale';
 import { CircleAnnotationTool } from './tools/circle-annotation.tool';
 import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
 import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
@@ -98,6 +97,7 @@ import { PolygonAnnotationTool } from './tools/polygon-annotation.tool';
 import { PolygonWorkspaceAnnotationTool } from './tools/polygon-workspace-annotation.tool';
 import { RectangleAnnotationTool } from './tools/rectangle-annotation.tool';
 import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspace-annotation.tool';
+import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 
@@ -476,7 +476,7 @@ export class CanvasManager {
     ]);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [
-      new CalibrateScaleTool(this.connection, this.objectFactory, this.utilities),
+      new ScaleCalibrationTool(this.connection, this.objectFactory, this.utilities),
     ]);
 
     Utilities.resetCursorForActiveMode();

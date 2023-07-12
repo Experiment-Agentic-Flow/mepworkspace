@@ -14,10 +14,10 @@ import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
-import CalibrateScaleTool from './calibrate-scale';
+import { ScaleCalibrationTool } from './scale-calibration.tool';
 
 describe('CalibrateScaleTool', () => {
-  let calibrateScaleTool: CalibrateScaleTool;
+  let tool: ScaleCalibrationTool;
   let connection: Connection;
   let objectFactory: ObjectFactory;
   let utilities: Utilities;
@@ -78,8 +78,8 @@ describe('CalibrateScaleTool', () => {
       y: e.clientY,
     }));
 
-    calibrateScaleTool = new CalibrateScaleTool(connection, objectFactory, utilities);
-    calibrateScaleTool.initialize(canvas);
+    tool = new ScaleCalibrationTool(connection, objectFactory, utilities);
+    tool.initialize(canvas);
 
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
@@ -89,28 +89,28 @@ describe('CalibrateScaleTool', () => {
 
   describe('isActive', () => {
     it('should return true if isPanning is false, mode is different then pan and calibratingScale is true', () => {
-      const result = calibrateScaleTool.isActive();
+      const result = tool.isActive();
 
       expect(result).toEqual(true);
     });
 
     it('should return false if calibratingScale is false', () => {
       ActiveCanvas.calibratingScale = false;
-      const result = calibrateScaleTool.isActive();
+      const result = tool.isActive();
 
       expect(result).toEqual(false);
     });
 
     it('should return false if isPanning is true', () => {
       ActiveMode.isPanning = true;
-      const result = calibrateScaleTool.isActive();
+      const result = tool.isActive();
 
       expect(result).toEqual(false);
     });
 
     it('should return false if mode is pan', () => {
       ActiveMode.mode.name = MODES.pan;
-      const result = calibrateScaleTool.isActive();
+      const result = tool.isActive();
 
       expect(result).toEqual(false);
     });
@@ -118,18 +118,18 @@ describe('CalibrateScaleTool', () => {
 
   describe('onMouseUp', () => {
     it('should do nothing if pressing right click', () => {
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 2, clientX: 100, clientY: 400 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 2, clientX: 100, clientY: 400 }) });
 
       expect(canvas.add).not.toHaveBeenCalled();
     });
 
     it('should add line and two circles after two left clicks', () => {
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
       const circle1 = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
       const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
       const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
 
@@ -139,7 +139,7 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should connect line to two circles after two left clicks', () => {
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
       const circle1 = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
       const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
@@ -147,7 +147,7 @@ describe('CalibrateScaleTool', () => {
 
       expect(connection.connect).toHaveBeenCalledWith(circle1, connectionStart, true);
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
       const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
       const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line }];
@@ -156,19 +156,18 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should set scaleX and scaleY on line', () => {
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
       const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
 
-      expect(line.set).toHaveBeenCalledWith('scaleX', 1);
-      expect(line.set).toHaveBeenCalledWith('scaleY', 1);
+      expect(line.set).toHaveBeenCalledWith({ scaleX: 1, scaleY: 1 });
       expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
   describe('onMouseMove', () => {
     it('should do nothing if left click was not pressed', () => {
-      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
 
       expect(canvas.requestRenderAll).not.toHaveBeenCalled();
       expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
@@ -179,9 +178,9 @@ describe('CalibrateScaleTool', () => {
       (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
       (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
       const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
-      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
 
       expect(line.set).toHaveBeenCalledWith({ x2: 2, y2: 3 });
       expect(line.rawLength).toBe(4);
@@ -195,14 +194,14 @@ describe('CalibrateScaleTool', () => {
       (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
       (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
       const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
 
-      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
 
       (Calculate.getLineLength as jasmine.Spy).and.returnValue(5);
-      calibrateScaleTool.onObjectModified();
+      tool.onObjectModified();
 
       expect(line.rawLength).toBe(5);
     });
@@ -213,16 +212,16 @@ describe('CalibrateScaleTool', () => {
       (PolarUtils.getPointerOrPolarCoords as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
       (Calculate.getLineLength as jasmine.Spy).and.returnValue(4);
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
       const circle1 = (canvas.add as jasmine.Spy).calls.argsFor(0)[0];
       const line = (canvas.add as jasmine.Spy).calls.argsFor(1)[0];
 
-      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 450, clientY: 550 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 450, clientY: 550 }) });
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 600, clientY: 700 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 600, clientY: 700 }) });
       const circle2 = (canvas.add as jasmine.Spy).calls.argsFor(2)[0];
 
-      calibrateScaleTool.cleanupCalibration();
+      tool.cleanupCalibration();
 
       const calibratingScale = ActiveCanvas.calibratingScale;
       expect(calibratingScale).toBe(false);
@@ -238,12 +237,12 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should create a new line after cleaning up calibration', () => {
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      calibrateScaleTool.cleanupCalibration();
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      tool.cleanupCalibration();
 
       (ObjectFactory.buildLine as jasmine.Spy).calls.reset();
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
 
       expect(ObjectFactory.buildLine).toHaveBeenCalledTimes(1);
     });
@@ -256,9 +255,9 @@ describe('CalibrateScaleTool', () => {
 
       ActiveCanvas.knownLength = undefined;
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
       expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
     });
@@ -269,9 +268,9 @@ describe('CalibrateScaleTool', () => {
 
       ActiveCanvas.knownLength = null;
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
       expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
     });
@@ -288,9 +287,9 @@ describe('CalibrateScaleTool', () => {
       };
       ActiveCanvas.knownLength.value = undefined;
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
       expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
     });
@@ -304,7 +303,7 @@ describe('CalibrateScaleTool', () => {
       };
       ActiveCanvas.knownLength.value = 4;
 
-      calibrateScaleTool.calculateCalibration();
+      tool.calculateCalibration();
 
       expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
     });
@@ -322,9 +321,9 @@ describe('CalibrateScaleTool', () => {
       ActiveCanvas.knownLength.value = 4;
       let simplifiedScaleLength = 0.6;
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
       const calculatedScale = {
         screenLength: 1,
@@ -350,9 +349,9 @@ describe('CalibrateScaleTool', () => {
       ActiveCanvas.knownLength.value = 4;
       let simplifiedScaleLength = 0.24;
 
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
-      calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
+      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
+      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
       const calculatedScale = {
         screenLength: 1,
