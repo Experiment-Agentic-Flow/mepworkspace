@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
   AnnotationSerializer,
@@ -16,6 +15,7 @@ import CallbackInvoker from './callback-invoker';
 import Selector from './selector';
 import Utilities from './utilities';
 import WorkspaceUtil from './utilities.workspace';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 
 /**
  * data persistence functions

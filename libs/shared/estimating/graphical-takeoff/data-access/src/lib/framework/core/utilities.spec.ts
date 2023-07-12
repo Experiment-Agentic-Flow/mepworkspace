@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
   AnnotationObjectInfo,
-  AnnotationObjectStyler,
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
@@ -27,6 +26,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';

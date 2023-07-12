@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationsConstants } from './../config/annotation-constants';
 import { RuleResult, RuleResultFactory } from './../rule-result';
-import ObjectValidator from './../object.validator';
+import { ObjectValidator } from './../object.validator';
 import { ObjectUtils } from './../utilities.object';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { StyleConstants } from '../config/style-constants';
-import { AnnotationObjectInfo } from './annotation.object.info';
 
 @Injectable({
   providedIn: 'root',

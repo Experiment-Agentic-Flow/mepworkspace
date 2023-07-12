@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
   AnnotationSerializer,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
-import { AnnotationSerializer } from './annotation.serializer';
-import { StateService } from './application-services/state-service';
-import { AnnotationObjectStyler } from './canvas/annotation.object.styler';
-import ObjectValidator from './object.validator';
+import { ObjectValidator } from 'libs/shared/estimating/annotations/util/src/lib/object.validator';
+import { SymbolPointRenderer } from '../renderers/symbol-point.renderer';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +13,7 @@ export class AnnotationObjectLoader {
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationSerializer: AnnotationSerializer,
-    private stateService: StateService
+    private symbolPointRenderer: SymbolPointRenderer
   ) {}
 
   /**
@@ -101,7 +101,7 @@ export class AnnotationObjectLoader {
       }
     });
 
-    const loadSymbolPoints = this.stateService.cacheSymbolPoints([...symbolPointIdsToLoad]);
+    const loadSymbolPoints = this.symbolPointRenderer.cacheSymbolPoints([...symbolPointIdsToLoad]);
     await loadSymbolPoints;
 
     return result;

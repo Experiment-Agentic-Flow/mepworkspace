@@ -1,9 +1,10 @@
-import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
+import { StyleConstants } from '../config/style-constants';
 import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';

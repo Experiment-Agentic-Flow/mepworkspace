@@ -4,7 +4,7 @@ import AnnotationsHelper from '../../../test/helpers/annotations/annotations-hel
 import { ClipboardRulesService } from './clipboard.rules.service';
 import { AnnotationsConstants } from './../config/annotation-constants';
 import { RuleResultFactory } from './../rule-result';
-import ObjectValidator from './../object.validator';
+import { ObjectValidator } from './../object.validator';
 import { ObjectUtils } from './../utilities.object';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 

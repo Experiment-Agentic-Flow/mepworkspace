@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectLoader } from './annotation-object.loader';
 import { AnnotationReverter } from './annotation.reverter';
-import { AnnotationSerializer } from './annotation.serializer';
 import { MockService } from 'ng-mocks';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 
 describe('AnnotationReverter', () => {
   let annotationObjectLoader: AnnotationObjectLoader;

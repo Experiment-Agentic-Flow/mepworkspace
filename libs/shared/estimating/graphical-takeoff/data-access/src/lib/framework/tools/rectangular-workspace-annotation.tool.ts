@@ -1,8 +1,10 @@
 import { AnnotationGroupType, WorkspaceDetailScale } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectStyler, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricRectangularWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
+import { StyleConstants } from '../config/style-constants';
+import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';

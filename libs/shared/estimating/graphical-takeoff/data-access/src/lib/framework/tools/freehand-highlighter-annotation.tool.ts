@@ -1,9 +1,11 @@
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectStyler, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
+import { StyleConstants } from '../config/style-constants';
+import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { CancelRunCallBackData } from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';

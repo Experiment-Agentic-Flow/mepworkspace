@@ -1,21 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationSerializer, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import FabricCanvasMock from '../../test/helpers/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import { SymbolPointRenderer } from '../renderers/symbol-point.renderer';
 import { AnnotationObjectLoader } from './annotation-object.loader';
-import { AnnotationSerializer } from './annotation.serializer';
-import { StateService } from './application-services/state-service';
-import { AnnotationObjectStyler } from './canvas/annotation.object.styler';
-import ObjectValidator from './object.validator';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 
 describe('AnnotationReverter', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationSerializer: AnnotationSerializer;
-  const stateServiceStub = {
-    cacheSymbolPoints(symbolPoints: string[]) {},
-  };
+  let symbolPointRenderer: SymbolPointRenderer;
 
   let spies;
   beforeEach(() => {
@@ -28,6 +25,9 @@ describe('AnnotationReverter', () => {
     (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group: AnnotationGroup) =>
       group.annotations.map((annotation) => ({ deserialized: true, ...annotation }))
     );
+
+    symbolPointRenderer = MockService(SymbolPointRenderer);
+    spyOnAllFunctions(symbolPointRenderer);
 
     spyOn(console, 'error').and.callThrough();
 
@@ -65,8 +65,8 @@ describe('AnnotationReverter', () => {
           useValue: annotationSerializer,
         },
         {
-          provide: StateService,
-          useFactory: () => stateServiceStub,
+          provide: SymbolPointRenderer,
+          useValue: symbolPointRenderer,
         },
       ],
     }).inject(AnnotationObjectLoader);
