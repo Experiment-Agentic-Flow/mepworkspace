@@ -1,0 +1,19 @@
+{
+  "name": "hcui-takeoff-favorites-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/favorites/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/favorites/feature/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/favorites/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/favorites/feature/karma.conf.js",
+        "polyfills": ["zone.js", "zone.js/testing"]
+      }
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}
