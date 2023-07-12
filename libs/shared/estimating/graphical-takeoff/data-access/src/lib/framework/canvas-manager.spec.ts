@@ -98,6 +98,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -128,6 +129,7 @@ describe('CanvasManager', () => {
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let annotationObjectLoader: AnnotationObjectLoader;
+  let annotationsFacade: AnnotationsFacade;
 
   let spyResults;
   let spies;
@@ -219,6 +221,9 @@ describe('CanvasManager', () => {
 
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
+
+    annotationsFacade = MockService(AnnotationsFacade, { isAutoAlignError$: of(false) })
+    spyOnAllFunctions(annotationsFacade);
 
     fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
@@ -331,7 +336,8 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: AnnotationObjectLoader, useValue: annotationObjectLoader }
+        { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
+        { provide: AnnotationsFacade, useValue: annotationsFacade}
       ],
     }).inject(CanvasManager);
   });
@@ -395,7 +401,8 @@ describe('CanvasManager', () => {
         patternUtils,
         translocoService,
         utilities,
-        workspaceUtil
+        workspaceUtil,
+        annotationsFacade
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -4077,6 +4084,64 @@ describe('CanvasManager', () => {
       flush();
 
       expect(confirmSpy).toHaveBeenCalledTimes(1);
+      expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
+    }));
+
+    it('should call the dialog service if the autoAlignError is true and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 100,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        width: 0,
+        opacity: 0.65,
+        name: 'revised',
+      };
+      spyOn(canvasManager, 'resetDrawingCompare');
+      const dialogService = TestBed.inject(MepDialogService);
+      const confirmSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
+
+      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+      annotationsFacadeStub.isAutoAlignError$ = of(true);
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(confirmSpy).toHaveBeenCalledTimes(1); 
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
     }));

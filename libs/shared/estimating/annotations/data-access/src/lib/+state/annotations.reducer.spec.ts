@@ -2286,6 +2286,7 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b: 4, c: 2, d: 5, tx: 3, ty: 6 });
+      expect(result.isAutoAlignError).toBeFalse();
       expect(result.isAutoAlignComplete).toBeTrue();
     });
   });
@@ -2301,6 +2302,7 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.currentDrawingCompareMatrix).toBeNull();
+      expect(result.isAutoAlignError).toBeFalse();
       expect(result.isAutoAlignComplete).toBeFalse();
     });
   });
@@ -2442,6 +2444,7 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.automaticallyAlignDrawingsError();
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
+      expect(result.isAutoAlignError).toBeTrue();
       expect(result.currentDrawingCompareMatrix).toEqual({});
     });
   });

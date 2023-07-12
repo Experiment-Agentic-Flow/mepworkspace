@@ -96,7 +96,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
         this.currentMatrix = returnedMatrix;
 
-        if (this.drawingCompareMode === DrawingCompareMode.auto) {
+        let autoAlignError = false;
+        this.annotationsFacade.isAutoAlignError$.pipe(take(1)).subscribe((error) => {
+          autoAlignError = error;
+        })
+
+        if (this.drawingCompareMode === DrawingCompareMode.auto && !autoAlignError) {
           this.snackbarService.toggleAutoAlignSuccess(true);
         } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
           this.snackbarService.toggleManualAlignSuccess(true);

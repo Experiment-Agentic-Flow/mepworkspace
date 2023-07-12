@@ -102,6 +102,7 @@ describe('CompareDrawingsComponent', () => {
 
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();
+    annotationsFacade.isAutoAlignError$ = of(false);
     fixture = TestBed.createComponent(CompareDrawingsComponent);
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
@@ -363,6 +364,29 @@ describe('CompareDrawingsComponent', () => {
         annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
         component.drawingCompareMode = null;
+
+        component.ngOnInit();
+
+        expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
+        expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
+      });
+
+      it('should NOT display a snackbar if autoAlignError is true', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(canvasManager, 'loadDrawingsForCompare');
+
+        const returnedMatrix = {};
+
+        const drawingCompareConfig = <any>{
+          originalDrawing: { id: '123456' },
+          revisedDrawing: { id: '5779877' },
+        };
+
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
+        annotationsFacade.isAutoAlignError$ = of(true);
+        component.drawingCompareConfig = drawingCompareConfig;
+        component.drawingCompareMode = DrawingCompareMode.auto;
 
         component.ngOnInit();
 
