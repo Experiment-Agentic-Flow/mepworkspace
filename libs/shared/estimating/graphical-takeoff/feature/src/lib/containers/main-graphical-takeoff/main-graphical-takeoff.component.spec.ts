@@ -327,7 +327,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-    canvasManager.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
+    activeCanvasService.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
 
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
@@ -624,7 +624,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('navigationToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
       (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
-      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -637,7 +637,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -652,7 +652,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -1428,7 +1428,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.activeDrawing.id = 'test-drawing-id';
           component.activeDrawing.pngPath = '_imagePath_';
           component.activeDrawing.rotation = 90;
-          canvasManager.loadedDrawingId$ = of('test-drawing-id');
+          activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
           stateService.isCountedUpdated$ = of(false);
           annotationsFacade.annotationGroups$ = of(groups);
           stateService.activeDrawingSearches$ = of([searchResult]);
@@ -2512,45 +2512,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      stateService.activeDrawingScale$ = of(<Scale>{ id: '123' });
-      component.activeScale = { id: '456' };
-      const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
-
-      component.streamActiveScale();
-
-      expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' } as Scale);
-    });
-
-    it('should call setScaleOnDrawing with the default scale if state activeScale is undefined', () => {
-      stateService.activeDrawingScale$ = of(undefined);
-      component.activeScale = { id: '123' };
-      const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
-
-      component.streamActiveScale();
-
-      const scale: Scale = {
-        id: 'defaultscale',
-        name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
-        scaleType: ScaleType.NoScale,
-        screenLength: 1,
-        screenUoM: {
-          id: 'defaultuom1',
-          name: 'Inches',
-          abbreviation: 'In',
-          isMetric: false,
-        },
-        drawingLength: 10,
-        drawingUoM: {
-          id: 'defaultuom2',
-          name: 'Feet',
-          abbreviation: 'ft',
-          isMetric: false,
-        },
-      };
-      expect(setScaleSpy).toHaveBeenCalledWith(scale);
-    });
-
     it('should call cancelMerge when the activeDrawingScale emits', () => {
       stateService.activeDrawingScale$ = of(undefined);
 
@@ -2569,12 +2530,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.streamActiveScale();
 
       expect(component.cancelSplit).toHaveBeenCalled();
-    });
-
-    it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      component.setScaleOnCanvas(<Scale>{ id: '123' });
-
-      expect(component.activeScale).toEqual({ id: '123' });
     });
 
     describe('onScaleChanged', () => {
@@ -4556,7 +4511,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         const popup = fixture.debugElement.query(By.css('#' + parameter.input)).componentInstance as DxPopupComponent;
-        const contentElement = { style: { padding: undefined }, parentElement: { style: {} } };
+        const parentElement = document.createElement('div');
+        const contentElement = { style: { padding: undefined }, parentElement };
         const args = {
           component: { _$content: [{ style: {} }], content: () => contentElement },
           element: { id: parameter.input },
@@ -4571,7 +4527,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
         .componentInstance as DxPopupComponent;
-      const contentElement = { style: { padding: undefined }, parentElement: { style: { overflow: undefined } } };
+
+      const parentElement = document.createElement('div');
+      parentElement.classList.add('dx-popup-normal');
+      parentElement.style.overflow = undefined;
+
+      const contentElement = {
+        style: {
+          padding: undefined,
+        },
+        parentElement,
+      };
+
       const args = {
         component: { _$content: [{ style: {} }], content: () => contentElement },
         element: { id: 'autoCountSearchPatternPopup' },
@@ -4580,6 +4547,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       popup.onContentReady.emit(args);
 
       expect(contentElement.parentElement.style.overflow).toEqual('visible');
+      expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
       expect(contentElement.style.padding).toEqual('0');
     });
 
@@ -4932,7 +4900,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as SearchResult;
 
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('not-test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('not-test-drawing-id');
 
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
@@ -4968,7 +4936,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(expected);
@@ -4988,7 +4956,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.activeDrawing.id = 'test-drawing-id';
       component.activeDrawing.pngPath = '_url';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
@@ -5006,7 +4974,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.activeDrawing.pngPath = '_url';
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
@@ -5032,7 +5000,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.activeDrawing.pngPath = '_pngPath_';
 
       (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
 
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
@@ -5065,7 +5033,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnotations);

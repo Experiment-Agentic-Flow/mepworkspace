@@ -122,6 +122,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     TakeoffOptionsComponent,
     AddDrawingsComponent,
     FoldersTreeViewComponent,
+    ConnectDrawingsDropdownFoldersComponent,
   ],
   providers: [
     {
