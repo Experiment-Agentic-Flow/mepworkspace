@@ -7,7 +7,6 @@ export class AnnotationsConstants {
   static GROUP_TYPE = {
     areaAnnotation: 'areaAnnotation',
     arrow: 'arrow',
-    calibrationLine: 'calibrationLine',
     circle: 'circle',
     connectedLine: 'connectedLine',
     connectedPolygon: 'connectedPolygon',

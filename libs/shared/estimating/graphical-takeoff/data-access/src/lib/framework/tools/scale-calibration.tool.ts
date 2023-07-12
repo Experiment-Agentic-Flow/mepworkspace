@@ -1,6 +1,11 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CANVAS_CALLBACK_NAME, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  FabricScaleCalibrationCircle,
+  FabricScaleCalibrationLine,
+  MiscFabricGroupType,
+  ObjectConnection,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -13,20 +18,16 @@ import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
 
-/** Scale calibration Tool
- *  captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature
+/**
+ * Captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature.
  *
- *  canvas.manager.js init calls bindToolCalibrateScale
- *  set ActiveCanvas.calibratingScale = true to activate
- *
- * Callbacks:
- *          CALLBACK.calibrationCompleteCallBack
- *          CALLBACK.presentCalibratedScaleCallBack
+ * @fires CALLBACK.calibrationCompleteCallBack
+ * @fires CALLBACK.presentCalibratedScaleCallBack
  */
-export default class CalibrateScaleTool extends AnnotationTool {
-  private line;
-  private circle;
-  private circle2;
+export class ScaleCalibrationTool extends AnnotationTool {
+  private line: FabricScaleCalibrationLine;
+  private circle: FabricScaleCalibrationCircle;
+  private circle2: FabricScaleCalibrationCircle;
   private runStarted = false;
 
   constructor(private connection: Connection, private objectFactory: ObjectFactory, utilities: Utilities) {
@@ -40,7 +41,7 @@ export default class CalibrateScaleTool extends AnnotationTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
+      groupType: MiscFabricGroupType.scaleCalibration,
       ordinal: 0,
     };
   }
@@ -52,19 +53,35 @@ export default class CalibrateScaleTool extends AnnotationTool {
       if (this.line === null || this.line === undefined) {
         this.runStarted = true;
 
-        this.line = ObjectFactory.buildLine(this.options, [pointer.x, pointer.y, pointer.x, pointer.y]);
+        this.line = ObjectFactory.buildLine(this.options, [
+          pointer.x,
+          pointer.y,
+          pointer.x,
+          pointer.y,
+        ]) as FabricScaleCalibrationLine;
 
         const connection: ObjectConnection[] = [{ attach: 'start', line: this.line }];
-        this.circle = this.objectFactory.buildCircle(this.options, this.line.x1, this.line.y1);
+        this.circle = this.objectFactory.buildCircle(
+          this.options,
+          this.line.x1,
+          this.line.y1
+        ) as FabricScaleCalibrationCircle;
         this.connection.connect(this.circle, connection, true);
         this.canvas.add(this.circle);
         this.canvas.add(this.line);
       } else if (this.runStarted) {
-        this.line.set('scaleX', 1).set('scaleY', 1);
+        this.line.set({
+          scaleX: 1,
+          scaleY: 1,
+        });
 
         const connections2: ObjectConnection[] = [{ attach: 'end', line: this.line }];
 
-        this.circle2 = this.objectFactory.buildCircle(this.options, this.line.x2, this.line.y2);
+        this.circle2 = this.objectFactory.buildCircle(
+          this.options,
+          this.line.x2,
+          this.line.y2
+        ) as FabricScaleCalibrationCircle;
         this.connection.connect(this.circle2, connections2, true);
         this.runStarted = false;
         this.canvas.add(this.circle2);

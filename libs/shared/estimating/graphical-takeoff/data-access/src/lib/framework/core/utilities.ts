@@ -11,6 +11,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_TYPE,
+  MiscFabricGroupType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -402,7 +403,7 @@ export default class Utilities implements OnDestroy {
 
       line2.setCoords();
 
-      if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') {
+      if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line2.decorations) {
           line2.updateDecorations(true);
@@ -423,7 +424,7 @@ export default class Utilities implements OnDestroy {
 
       line1.setCoords();
 
-      if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') {
+      if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line1.decorations) {
           line1.updateDecorations(true);

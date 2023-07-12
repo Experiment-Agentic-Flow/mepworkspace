@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
@@ -77,7 +77,12 @@ export class ObjectEventsProcessor {
   }
 
   private onObjectModified(object, objectsToSave: Set<any>) {
-    if (!object || object.id === undefined || !object.canvas || object.groupType === GROUP_TYPE.calibrationLine) {
+    if (
+      !object ||
+      object.id === undefined ||
+      !object.canvas ||
+      object.groupType === MiscFabricGroupType.scaleCalibration
+    ) {
       return;
     }
 

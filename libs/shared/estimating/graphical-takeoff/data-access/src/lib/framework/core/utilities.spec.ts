@@ -14,6 +14,7 @@ import {
   ConnectableLine,
   ConnectedObject,
   FabricDecoration,
+  MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -402,7 +403,7 @@ describe('Utilities', () => {
       AnnotationsConstants.GROUP_TYPE.searchResults,
       AnnotationsConstants.GROUP_TYPE.highlighterLine,
       AnnotationsConstants.GROUP_TYPE.arrow,
-      AnnotationsConstants.GROUP_TYPE.calibrationLine,
+      MiscFabricGroupType.scaleCalibration,
     ].forEach((groupType) => {
       it(`should set behavior for unlocked circle from ${groupType}`, () => {
         const object = {

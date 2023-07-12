@@ -6,6 +6,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
 import { Injectable } from '@angular/core';
 import { fabric } from 'fabric';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -107,8 +108,8 @@ export default class WorkspaceUtil {
 
   getCollidingObjects(workspace) {
     let objects = ActiveCanvas.canvas.getObjects() as Array<any>;
-    // do not identify objects with specialType and groupType !== 'calibrationLine'
-    objects = objects.filter((a) => !a.specialType && a.groupType !== 'calibrationLine');
+    // do not identify objects with specialType (decorations) and
+    objects = objects.filter((a) => !a.specialType && a.groupType !== MiscFabricGroupType.scaleCalibration);
 
     objects.forEach((o) => o.setCoords());
 

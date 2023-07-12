@@ -24,6 +24,7 @@ export * from './lib/fabric-objects/common-fabric-props';
 export * from './lib/fabric-objects/fabric.drawing-compare-point';
 export * from './lib/fabric-objects/fabric.group-type';
 export * from './lib/fabric-objects/fabric.object';
+export * from './lib/fabric-objects/fabric.scale-calibration';
 export * from './lib/link-types.enum';
 export * from './lib/manual-align-step';
 export * from './lib/multi-page-run-info';

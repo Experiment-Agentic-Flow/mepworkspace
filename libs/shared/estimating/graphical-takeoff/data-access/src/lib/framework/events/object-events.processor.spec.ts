@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, CANVAS_CALLBACK_NAME, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -221,9 +221,9 @@ describe('ObjectEventsProcessor', () => {
         });
       });
 
-      it('should not save calibrationLine circle', () => {
+      it('should not save scale calibration circle', () => {
         const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
+          groupType: MiscFabricGroupType.scaleCalibration,
         })[0];
 
         const args = { target: circle };
@@ -232,9 +232,9 @@ describe('ObjectEventsProcessor', () => {
         expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       });
 
-      it('should not save calibrationLine line', () => {
+      it('should not save scale calibration line', () => {
         const line = AnnotationsHelper.generateAnnotationObjects_lines(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
+          groupType: MiscFabricGroupType.scaleCalibration,
         })[0];
 
         const args = { target: line };
@@ -338,8 +338,8 @@ describe('ObjectEventsProcessor', () => {
       { groupType: GROUP_TYPE.arrow, type: 'line', expected: true },
       { groupType: GROUP_TYPE.arrow, type: 'circle', expected: true },
       { groupType: GROUP_TYPE.arrow, type: 'triangle', expected: true },
-      { groupType: GROUP_TYPE.calibrationLine, type: 'circle', expected: true },
-      { groupType: GROUP_TYPE.calibrationLine, type: 'line', expected: true },
+      { groupType: MiscFabricGroupType.scaleCalibration, type: 'circle', expected: true },
+      { groupType: MiscFabricGroupType.scaleCalibration, type: 'line', expected: true },
       { groupType: GROUP_TYPE.connectedPolygon, type: 'polyVertex', expected: true },
       { groupType: GROUP_TYPE.connectedPolygon, type: 'polygon', expected: true },
       { groupType: GROUP_TYPE.circle, type: 'circle', expected: true },
