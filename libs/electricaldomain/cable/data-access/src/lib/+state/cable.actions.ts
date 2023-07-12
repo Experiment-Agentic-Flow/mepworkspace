@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod } from './cable.models';
+import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength } from './cable.models';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
@@ -21,3 +21,4 @@ export const getCableEuroClassificationOptionsFailure = createAction('[Get Cable
 export const setCableType = createAction('[Set Cable Type]', props<{cableType: CableType}>());
 export const setCableEuroClassification = createAction('[Set Cable Euro Classification]', props<{cableEuroClassification: CableEuroClassification}>());
 export const setInstallationMethod = createAction('[Set Installation Method]', props<{installationMethod: InstallationMethod}>());
+export const setCableLength = createAction('[Set Cable Length]', props<{cableLength: CableLength}>());

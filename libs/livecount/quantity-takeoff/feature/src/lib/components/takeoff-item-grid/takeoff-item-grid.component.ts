@@ -14,7 +14,7 @@ import {
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffManagerFacade, QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -35,7 +35,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
-  itemTypes: { id: string; name: QuantityTakeoffItemType }[];
+  itemTypes: ItemType[];
   selectedRow: QuantityTakeoffItem;
   private unsubscribe$ = new Subject();
   private isColumnFilterActive = false;
@@ -169,9 +169,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.isRowDataValid = e.isValid;
   }
 
-  validateIsReadOnlyField(fieldName, itemType) {
+  validateIsReadOnlyField(fieldName: string, itemType: string) {
     if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
-      let appropriateTakeoffQuantities = this.gridConfig.getValues(itemType);
+      let appropriateTakeoffQuantities = this.gridConfig.getValues(QuantityTakeoffItemType[itemType]);
       let isExists;
       if (appropriateTakeoffQuantities) {
         isExists = appropriateTakeoffQuantities.find((tq) => tq === fieldName);
@@ -184,7 +184,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
   }
 
-  updateTakeoffItemOnItemTypeChange(itemType: QuantityTakeoffItemType) {
+  updateTakeoffItemOnItemTypeChange(itemType: string) {
     if (this.selectedRow && this.takeoffItems) {
       let takeoffItemsList: QuantityTakeoffItem[] = cloneDeep(this.takeoffItems.items());
       let index = takeoffItemsList.findIndex((item) => item.id === this.selectedRow.id);
@@ -239,13 +239,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     //Remove the below filter line once all the item types implementations are done.
     if (rows) {
       rows = rows.filter(
-        (row) => row.itemType === QuantityTakeoffItemType.pipeFitting || row.itemType === QuantityTakeoffItemType.window
+        (row) => QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.pipeFitting || QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
       );
 
       const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))];
       let tempCol = [];
       uniqueItemTypes.forEach((itemType) => {
-        let columnNames = this.gridConfig.getValues(itemType);
+        let columnNames = this.gridConfig.getValues(QuantityTakeoffItemType[itemType]);
         tempCol.push(...columnNames);
       });
 
