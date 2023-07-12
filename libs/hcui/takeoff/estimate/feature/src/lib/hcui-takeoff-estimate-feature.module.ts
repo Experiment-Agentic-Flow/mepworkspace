@@ -107,6 +107,17 @@ export const estimateTakeoffRoutes = (menuType) => [
         },
       },
       {
+        path: 'favorite',
+        loadChildren: () =>
+          import('@hcworkspace/hcui/takeoff/favorites/feature').then((m) => m.HcuiTakeoffFavoritesFeatureModule),
+        data: {
+          breadcrumb: { skip: true },
+          estimatesGuard: { redirectTo: 'estimates' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
+        },
+      },
+      {
         path: 'audit-trail',
         children: [
           {

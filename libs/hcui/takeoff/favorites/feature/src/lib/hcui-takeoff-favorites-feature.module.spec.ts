@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { HcuiTakeoffFavoritesFeatureModule } from './hcui-takeoff-favorites-feature.module';
 
 describe('HcuiTakeoffFavoritesFeatureModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [HcuiTakeoffFavoritesFeatureModule],
     }).compileComponents();

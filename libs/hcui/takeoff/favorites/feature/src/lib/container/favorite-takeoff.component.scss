@@ -1,0 +1,26 @@
+@import 'trimbleThemes/theme.scss';
+
+#favoritesTakeoffContainer {
+  width: 100%;
+  overflow: hidden;
+
+  .marker {
+    display: block;
+    margin: 0 auto;
+    border-bottom: 1px solid $col_gray_2;
+    padding-left: 5px;
+  }
+}
+
+:host ::ng-deep #favoritesTakeoffContainer {
+  #header-container {
+    border-left: 1px solid $col_gray_2;
+    border-right: 1px solid $col_gray_2;
+    max-height: 48px;
+  }
+
+  #searchPanelView,
+  #action-panel-view {
+    padding: 8px;
+  }
+}
