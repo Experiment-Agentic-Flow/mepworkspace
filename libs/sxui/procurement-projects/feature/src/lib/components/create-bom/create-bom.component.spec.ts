@@ -10,7 +10,7 @@ import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspac
 import { BehaviorSubject, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { CreateBomDefinitionRequest, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('CreateBomComponent', () => {
@@ -150,7 +150,7 @@ describe('CreateBomComponent', () => {
         sourceId: '',
         applicationName: 'AccubidClassic',
         projectId: '1234'
-      }, undefined);
+      }, undefined, JobContentsSource.Estimation);
 
   })
 

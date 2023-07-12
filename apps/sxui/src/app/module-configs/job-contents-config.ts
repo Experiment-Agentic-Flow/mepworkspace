@@ -2,5 +2,6 @@ import { JobContentsConfig } from '@hcworkspace/sxui/procurement-projects/data-a
 import { environment } from '../../environments/environment';
 
 export const jobContentsConfig: JobContentsConfig = {
-  jobContentURI: environment.jobContentUrl
+  jobContentURI: environment.jobContentUrl,
+  modelItemURI: environment.modelItemUrl
 };

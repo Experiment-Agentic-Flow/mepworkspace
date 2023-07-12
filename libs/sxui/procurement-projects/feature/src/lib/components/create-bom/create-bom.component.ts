@@ -5,6 +5,7 @@ import {  CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspa
 import { take } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomConstants } from '../../assets/constants/create-bom-constants';
+import { JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-app-create-bom',
@@ -77,16 +78,16 @@ export class CreateBomComponent implements OnInit {
   }
 
   submit(){
-    var applicationName = this.bomFormatList.find(x => x.displayName === this.createBomForm.get('bomFormat').value).applicationName;
-    var projectId = this.projectList.find(x => x.name === this.createBomForm.get('assignToProject').value).id;
+    const format = this.bomFormatList.find(x => x.displayName === this.createBomForm.get('bomFormat').value);
+    const projectId = this.projectList.find(x => x.name === this.createBomForm.get('assignToProject').value).id;
     this.projectsFacade.createBomDefinition({
-      applicationName: applicationName,
+      applicationName: format.applicationName,
       projectId: projectId,
       name: this.createBomForm.get('bomName').value,
       createdByName: this.userName,
       sourceId: '',
       description: this.createBomForm.get('bomDescription').value
-    }, this.file)
+    }, this.file, format.source)
   }
 
 

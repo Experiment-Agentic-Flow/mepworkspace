@@ -1,6 +1,6 @@
 import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TestBed } from '@angular/core/testing';
-import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel, ErpProjectResponse, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -300,10 +300,10 @@ describe('ProjectsFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
       subject.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
-      new File([], ''));
+      new File([], ''), JobContentsSource.Estimation);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
-      new File([], '')));
+      new File([], ''), JobContentsSource.Estimation));
     });
   });
 });

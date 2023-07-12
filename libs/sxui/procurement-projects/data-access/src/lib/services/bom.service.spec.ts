@@ -9,6 +9,7 @@ import * as $ from 'jquery';
 import { loadBomLinesSuccess } from '../+state/projects.actions';
 import CustomStore from 'devextreme/data/custom_store';
 import { JobContentsConfig } from '../config/job-contents.config';
+import { JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('BomService', () => {
   const getStore = (options: any) => {
@@ -213,7 +214,7 @@ describe('BomService', () => {
 
       const bomService = TestBed.inject(BomService);
 
-      bomService.getBomFileUploadUri('Accubid').subscribe();
+      bomService.getBomFileUploadUri('Accubid', JobContentsSource.Estimation).subscribe();
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne('https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1/UploadRequest?application-name=Accubid');
