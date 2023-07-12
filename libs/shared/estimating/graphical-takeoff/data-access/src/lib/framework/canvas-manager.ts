@@ -13,8 +13,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationObjectLoader,
-  AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
   ObjectUtils,
@@ -58,7 +56,9 @@ import Config from './config/config';
 import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
+import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
+import { AnnotationObjectStyler } from './core/annotation.object.styler';
 import Calculate from './core/calculate';
 import CallbackInvoker, { SaveWorkspaceCallbackData } from './core/callback-invoker';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';

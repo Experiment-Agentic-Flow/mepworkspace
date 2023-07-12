@@ -1,10 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import {
   AnnotationObjectInfo,
-  AnnotationObjectStyler,
   AnnotationsConstants,
   ObjectUtils,
-  StyleConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -25,6 +23,8 @@ import ActiveTool from '../+state/active-tool';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { StyleConstants } from '../config/style-constants';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';

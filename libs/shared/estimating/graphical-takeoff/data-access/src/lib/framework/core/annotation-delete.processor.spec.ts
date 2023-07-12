@@ -1,11 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActionType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectStyler,
-  AnnotationReverter,
-  AnnotationsConstants,
-  ObjectUtils,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasTool,
   CANVAS_CALLBACK_NAME,
@@ -17,6 +12,8 @@ import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
+import { AnnotationObjectStyler } from './annotation.object.styler';
+import { AnnotationReverter } from './annotation.reverter';
 import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import DataSerializer from './data-serializer';

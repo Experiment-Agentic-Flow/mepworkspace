@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Subject } from 'rxjs';
 import { AnnotationObjectLoader } from './annotation-object.loader';
-import { AnnotationSerializer } from './annotation.serializer';
 
 @Injectable({
   providedIn: 'root',

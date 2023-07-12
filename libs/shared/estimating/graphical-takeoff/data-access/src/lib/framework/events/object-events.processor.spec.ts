@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasTool, CANVAS_CALLBACK_NAME, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  CanvasTool,
+  CANVAS_CALLBACK_NAME,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -10,6 +14,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
+import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';

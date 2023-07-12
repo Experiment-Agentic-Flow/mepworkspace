@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { AnnotationsConstants } from '../config/annotation-constants';
 import { StyleConstants } from '../config/style-constants';
-import { AnnotationObjectInfo } from './annotation.object.info';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 
 describe('AnnotationObjectStyler', () => {
