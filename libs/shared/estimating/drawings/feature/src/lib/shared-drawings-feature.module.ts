@@ -51,6 +51,7 @@ import { ManageDrawingsComponent } from './components/manage-drawings/manage-dra
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -105,6 +106,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     AddDrawingsComponent,
     FoldersTreeViewComponent,
     ConnectDrawingsDropdownFoldersComponent,
+    DrawingFolderOptionsComponent,
   ],
   exports: [
     DrawingScaleComponent,
