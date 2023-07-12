@@ -35,6 +35,12 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
     return this.orderLines.find((orderLine) => orderLine.id === cell.data.id)?.resolution === ResolutionEnum.Declined;
   }
 
+  onClickEvent(orderId: string, isAccepted: boolean) {
+    let resolution = isAccepted ? ResolutionEnum.Accepted : ResolutionEnum.Declined;
+
+    this.ordersFacade.setOrderLineResolution(orderId, resolution);
+  }
+
   isResolutionOptionsVisible(cell) {
     let supplierPrice = this.getSupplierPrice(cell.data.responsePricing.unitPrice, cell.data.responsePricing.quantity, cell.data.responsePricing.uomQuantity);
 
