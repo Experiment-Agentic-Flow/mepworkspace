@@ -58,6 +58,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
   }[];
   public activeTab: any;
   public storedTab: TabDirective;
+  public resizeTimer: any;
 
 
   constructor(
@@ -83,12 +84,20 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
     return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
   }
 
+  public get isUserInternal(): boolean {
+    return this.user.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase();
+  }
+
+  public get isChildCustomerSelected(): boolean {
+    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
+  }
+
+
   public cap(str: string){
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
 
   public handleWindowResize(): void {
-    //console.log('resizing..?');
     const newLayoutType = this.getReportLayoutType(window.innerWidth);
     const changeReport = newLayoutType !== this.reportLayoutType;
     this.reportLayoutType = newLayoutType;
@@ -332,13 +341,10 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
     });
   }
 
-
-  // can't reuse cause it sets this.activetab.report UNLESS - return. can't return have to call the call back. unless? can call it early
-  // can call the callback early, it's just logging
   public displayReport(callback: any = null, ): void {
     if(this.activeTab.dormant !== null || this.activeTab.disabled !== null){
       return;
-   } // break out so that this just prevents calling the function
+   }
     this.reportLayoutType = this.getReportLayoutType(window.innerWidth);
     if(!this.loading && !this.activeTab.report) {
       this.loading = true;
@@ -348,7 +354,6 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
     if (callback) {
       callback();
     }
-    // block if there's already a report?
     this.reportLoaded.next(false);
     this.subscriptions.push(this.stateService.settingClaims.subscribe(
       setting => {

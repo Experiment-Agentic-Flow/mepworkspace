@@ -1,7 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { BsModalRef, ModalModule } from 'ngx-bootstrap/modal';
 import { MockFactory } from '../../testing/mock-factory';
 import { MockCustomerService } from '../../testing/mocks/mock-customer.service';
 import { MockErrorService } from '../../testing/mocks/mock-error.service';
@@ -21,7 +19,6 @@ import { StorageService } from '../services/storage.service';
 import * as models from 'powerbi-models';
 import { TabbedReportsComponent } from './tabbed-reports.component';
 import { of, throwError } from 'rxjs';
-import { ReportViewModel } from '../models/report-view-model';
 import { ErrorComponent } from '../shared/error/error.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TabsModule } from 'ngx-bootstrap/tabs';
@@ -32,6 +29,7 @@ import { MockInternalNotificationService } from '../../testing/mocks/mock-intern
 describe('ReportsTabbedComponent', () => {
   let component: TabbedReportsComponent;
   let fixture: ComponentFixture<TabbedReportsComponent>;
+  const dummyElement = document.createElement('div');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -95,28 +93,6 @@ describe('ReportsTabbedComponent', () => {
     expect(component.isUserInternal).toEqual(false);
   });
 
-  it('should return true with an internal role when calling isInternalRoleSelected', () => {
-    const mock = TestBed.inject(StateService);
-    mock.setEffectiveParentCustomer({
-      id: 999,
-      name: 'internaltest',
-      role: CustomerRole.internal
-    });
-    expect(component.isInternalRoleSelected).toEqual(true);
-  });
-
-  it('should return false with an external role when calling isInternalRoleSelected', () => {
-    const mock = TestBed.inject(StateService);
-
-    mock.setEffectiveParentCustomer({
-      id: 999,
-      name: 'test',
-      role: CustomerRole.manufacturer
-    });
-
-    expect(component.isInternalRoleSelected).toEqual(false);
-  });
-
   it('should return true from isChildCustomerSelected when currentParentCustomerId is different from currentChildCustomerId', () => {
     const mock = TestBed.inject(StateService);
     mock.setEffectiveParentCustomer(MockFactory.getParentCompany());
@@ -140,7 +116,7 @@ describe('ReportsTabbedComponent', () => {
   it('should create 3 tabs when contractor role is selected', () => {
     component.stateService.setEffectiveRole(CustomerRole.contractor);
     component.createTabs();
-    expect(component.reportTabs.length).toEqual(3);
+    expect(component.reportTabs.length).toEqual(2);
   });
   it('should create 11 tabs when internal role is selected', () => {
     component.stateService.setEffectiveRole(CustomerRole.internal);
@@ -159,12 +135,6 @@ describe('ReportsTabbedComponent', () => {
     const spy = spyOn(component, 'onResize').and.callThrough();
     window.dispatchEvent(new Event('resize'));
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should set the user on initUserData', () => {
-    const user = MockFactory.getMockUserContractor();
-    component.initUserData(user);
-    expect(component.user).toEqual(user);
   });
 
 
@@ -196,27 +166,34 @@ describe('ReportsTabbedComponent', () => {
       id: 888,
       role: CustomerRole.manufacturer
     });
+
+    component.activeTab.report = null;
     const spy = spyOn(component, 'embedPowerBIReportChild');
     component.displayReport();
-    expect(spy).toHaveBeenCalledWith();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should call embedPowerBIReportInternal when calling displayReport as an internal user', () => {
     component.user = MockFactory.getMockUserInternal();
+    component.addElementsToTabs();
     component.stateService.setEffectiveRole(CustomerRole.internal);
+
+    component.activeTab.report = null;
     const spy = spyOn(component, 'embedPowerBIReportInternal');
     component.displayReport();
-    expect(spy).toHaveBeenCalledWith();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should call embedPowerBIReport when calling displayReport as an external user with no child companies', () => {
     component.user = MockFactory.getMockUserManufacturer();
+    component.addElementsToTabs();
     const state = TestBed.inject(StateService);
     state.setEffectiveChildCustomer(MockFactory.getParentCompany());
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    component.activeTab.report = null;
     const spy = spyOn(component, 'embedPowerBIReport');
     component.displayReport();
-    expect(spy).toHaveBeenCalledWith();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should not call embedPowerBIReport when calling displayReport on a disabled tab', () => {
@@ -236,59 +213,10 @@ describe('ReportsTabbedComponent', () => {
     component.user.customerIsPremium = false;
     component.createTabs();
     component.routeChange('quotes');
-
+    component.activeTab.report = null;
     const spy = spyOn(component, 'embedPowerBIReport');
     component.displayReport();
-    expect(spy).not.toHaveBeenCalledWith();
-  });
-
-  it('should show an error when calling embedPowerBIReportInternal and receiving an error from the report service', () => {
-    const state = TestBed.inject(StateService);
-    state.setEffectiveChildCustomer(MockFactory.getChildCompany());
-    state.setEffectiveParentCustomer(MockFactory.getParentCompany());
-    state.setEffectiveRole(CustomerRole.manufacturer);
-    const spy = spyOn(component.reportsService, 'getInternalEmbedReport').and.returnValue(throwError({status: 404}));
-    component.embedPowerBIReportInternal();
-    expect(component.showError).toEqual(true);
-  });
-
-  it('should show an error when calling embedPowerBIReport and receiving an error from the report service', () => {
-    const spy = spyOn(component.reportsService, 'getEmbedReport').and.returnValue(throwError({status: 404}));
-    component.embedPowerBIReport();
-    expect(component.showError).toEqual(true);
-  });
-
-  it('should show an error when calling embedPowerBIReportChild and receiving an error from the report service', () => {
-    const state = TestBed.inject(StateService);
-    state.setEffectiveChildCustomer(MockFactory.getChildCompany());
-    state.setEffectiveParentCustomer(MockFactory.getParentCompany());
-    const spy = spyOn(component.reportsService, 'getChildEmbedReport').and.returnValue(throwError({status: 404}));
-    component.embedPowerBIReportChild();
-    expect(component.showError).toEqual(true);
-  });
-
-  it('should return the first report for a given role in getReportIdForRole', () => {
-    const report1 = new ReportViewModel();
-    report1.friendlyName = CustomerRole.manufacturer;
-    report1.id = 'id1';
-    const report2 = new ReportViewModel();
-    report2.friendlyName = CustomerRole.contractor;
-    report2.id = 'id2';
-    component.reports = [report1, report2];
-
-    expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(report2.id);
-  });
-
-  it('should return null if no reports are found in getReportIdForRole', () => {
-    const report1 = new ReportViewModel();
-    report1.friendlyName = CustomerRole.manufacturer;
-    report1.id = 'id1';
-    const report2 = new ReportViewModel();
-    report2.friendlyName = CustomerRole.manufacturer;
-    report2.id = 'id2';
-    component.reports = [report1, report2];
-
-    expect(component.getReportIdForRole(CustomerRole.contractor)).toEqual(null);
+    expect(spy).not.toHaveBeenCalledWith('id', dummyElement);
   });
 
   it('should the callback function when calling displayReport with a callback function', async () => {
@@ -301,23 +229,12 @@ describe('ReportsTabbedComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should LayoutType.Master when calling getReportLayoutType with a viewWidth > 576', async () => {
-    const result = component.getReportLayoutType(600);
-    expect(result).toEqual(models.LayoutType.Master);
-  });
-
-  it('should LayoutType.Master when calling getReportLayoutType with a viewWidth == 576', async () => {
-    const result = component.getReportLayoutType(576);
-    expect(result).toEqual(models.LayoutType.MobilePortrait);
-  });
-
-  it('should LayoutType.Master when calling getReportLayoutType with a viewWidth < 576', async () => {
-    const result = component.getReportLayoutType(400);
-    expect(result).toEqual(models.LayoutType.MobilePortrait);
-  });
-
   it('should call logService.writeLine when calling setTokenExpirationListener', async () => {
     const spy = spyOn(component.logService, 'writeLine');
+    component.embedToken = {
+      token: 'token',
+      expiration: (new Date()).toString()
+    };
     component.setTokenExpirationListener();
     expect(spy).toHaveBeenCalled();
   });

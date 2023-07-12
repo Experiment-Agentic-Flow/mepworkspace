@@ -28,7 +28,6 @@ export class ReportsBaseComponent implements OnInit {
   public loading = false;
   public report: any;
   public expirationTimers: any[] = [];
-  public resizeTimer: number;
 
   constructor(
     public reportsService: ReportsService,
@@ -40,10 +39,6 @@ export class ReportsBaseComponent implements OnInit {
 
   }
 
-  public get isChildCustomerSelected(): boolean {
-    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
-  }
-
   public get role(): string {
     return this.stateService.effectiveParentCustomer.role;
 
@@ -51,10 +46,6 @@ export class ReportsBaseComponent implements OnInit {
 
   public get isInternalRoleSelected(): boolean {
     return this.role.toLowerCase() === CustomerRole.internal.toLowerCase();
-  }
-
-  public get isUserInternal(): boolean {
-    return this.user.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase();
   }
 
   async ngOnInit(): Promise<void> {
@@ -75,7 +66,6 @@ export class ReportsBaseComponent implements OnInit {
     }
   }
 
-    // reuse
     public embedPowerBIReport(reportId: string, element: HTMLElement): void {
       this.subscriptions.push(this.reportsService
         .getEmbedReport(this.user.customerCTidv1, reportId)
@@ -95,7 +85,6 @@ export class ReportsBaseComponent implements OnInit {
         ));
     }
 
-    // reuse ig
     public embedPowerBIReportInternal(reportId: string, element: HTMLElement): void {
       const customerId = this.isInternalRoleSelected? '' : this.stateService.effectiveChildCustomer.id.toString();
       this.subscriptions.push(this.reportsService
@@ -117,7 +106,6 @@ export class ReportsBaseComponent implements OnInit {
         ));
     }
 
-    // reuse
     public embedPowerBIReportChild(reportId: string, element: HTMLElement): void {
       this.subscriptions.push(this.reportsService
         .getChildEmbedReport(this.user.customerCTidv1, this.stateService.effectiveChildCustomer.id.toString(), reportId)
@@ -138,7 +126,6 @@ export class ReportsBaseComponent implements OnInit {
         ));
     }
 
-    // reuse
     public embedBIReport(embedReport: EmbedReportViewModel, element: HTMLElement): void {
       this.embedToken = embedReport.embedToken;
 

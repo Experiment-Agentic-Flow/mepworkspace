@@ -9,6 +9,7 @@ import { ErrorService } from '../services/error.service';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CustomerRole } from '../models/customer-role';
+import { environment } from '../../environments/environment';
 
 
 @Component({
@@ -49,21 +50,22 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
   }
 
   public get reportId(): string {
-    switch(this.reportName){
-      case('sysQue'):
-        return '865a9159-dab8-43cb-8124-69c27e44a402';
-      case('mepContent'):
-        return '443247a1-8107-41e6-91b7-4a9df494c4b7';
-      case('fabShop'):
-        return '3d22e6f2-0111-44a6-8fc7-d751927f1004';
+    switch(this.reportName.toLowerCase()){
+      case('sysque'):
+        return environment.reportIds.contractor.sysque;
+      case('fabshop'):
+        return environment.reportIds.contractor.fabShop;
       default:
-        return 'aah';
+        this.showError = true;
+        return null;
     }
   }
 
   async ngOnInit(): Promise<void> {
-    if(this.customerService.getCustomerRoleFromString(
-      this.stateService.currentUser.customerRole) !== CustomerRole.contractor){
+    if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
+      !== CustomerRole.contractor &&
+      this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
+      !== CustomerRole.internal){
       this.router.navigateByUrl('/home');
     }
     super.ngOnInit();
