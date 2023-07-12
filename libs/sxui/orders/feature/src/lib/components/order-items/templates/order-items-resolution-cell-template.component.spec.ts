@@ -231,6 +231,34 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     });
   });
 
+  describe('OnClickEvent', () => {
+    it('should set the resolution of item to accepted when isAccepted is true', () => {
+      const ordersFcade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(OrderItemsResolutionCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(ordersFcade, 'setOrderLineResolution');
+      fixture.detectChanges();
+
+      component.onClickEvent('id-1', true);
+
+      expect(ordersFcade.setOrderLineResolution).toHaveBeenCalledWith('id-1', ResolutionEnum.Accepted);
+    });
+
+    it('should set the resolution of item to declined when isAccepted is false', () => {
+      const ordersFcade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(OrderItemsResolutionCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(ordersFcade, 'setOrderLineResolution');
+      fixture.detectChanges();
+
+      component.onClickEvent('id-1', false);
+
+      expect(ordersFcade.setOrderLineResolution).toHaveBeenCalledWith('id-1', ResolutionEnum.Declined);
+    });
+  });
+  
   describe('getSupplierPrice', () => {
     [
       { unitPrice: 1, quantity: 20, uomQuantity: 10, expectedResult: 2 },
