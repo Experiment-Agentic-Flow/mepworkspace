@@ -162,7 +162,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   onCellPrepared(e) {
     let inputElement: any;
-    let columnName = e.column.dataField;
+    let columnName = e.column.name;
 
     switch (columnName) {
       case 'costCode':
