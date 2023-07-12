@@ -44,6 +44,9 @@ export class CableComponent implements OnInit {
   isValidCableType: boolean;
 
   ngOnInit(): void {
+    // Do an async call to isFormValid() to ensure that Change Detection doesn't find any inconsistencies:
+    Promise.resolve().then( () => { this.isFormValid(); });
+
     this.route.params.subscribe(routeParams => {
       this.isLoaded$ = this.cableFacade.isLoaded$;
 
