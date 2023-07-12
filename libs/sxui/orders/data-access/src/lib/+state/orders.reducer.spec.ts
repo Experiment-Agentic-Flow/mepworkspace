@@ -609,6 +609,30 @@ describe('Orders Reducer', () => {
     });
   });
 
+  describe('Set Order Line Resolution', () => {
+    it('should set the resolution to order line given by lineId', () => {
+      const orderLines = [
+        {
+          id: 'id-1',
+          requestPricing: {
+            quantity: 10
+          },
+          totalCost: 100,
+        }
+      ] as OrderLineResponse[];
+
+      const action = OrdersActions.setOrderLineResolution({
+        lineId: 'id-1',
+        resolution: ResolutionEnum.Accepted,
+      });
+
+      const originalState = { ...initialState, orderLines: { items: orderLines } as Paginated<OrderLineResponse> };
+      const result = reducer(originalState, action);
+
+      expect(result.orderLines.items[0].resolution).toEqual(ResolutionEnum.Accepted);
+    });
+  });
+
   describe('confirm Order Success', () => {
     it('should set the status of the order to resubmited', () => {
       const action = OrdersActions.confirmOrderSuccess();

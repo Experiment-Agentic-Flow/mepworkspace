@@ -1,7 +1,8 @@
 @import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/theme.scss';
 
 #centralContainer {
-  max-height: calc(100% - 40px);
+  max-height: calc(100% - 56px);
   .sidebar-collapsed{
     flex: 1 1 56px;
     box-sizing: border-box;
@@ -97,4 +98,8 @@
 
 .xng-breadcrumb {
   height: 36px;
+}
+
+.fx-flex-56{
+  @include fx-flex(56px);
 }

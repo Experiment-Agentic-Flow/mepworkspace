@@ -6,6 +6,7 @@ using OpenQA.Selenium.Interactions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Xunit.Sdk;
 
 namespace MEP.automation.drawingUpload.Helper
@@ -122,6 +123,7 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void SetSingleScaleMultipleDrawings(int index)
     {
+      Thread.Sleep(3000);
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _waitHelper.PowerNap();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
@@ -145,7 +147,7 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void ClickScaleDropdownUpdateScale(int index, string drawingScale)
     {
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("medium");
       _drawingsPage.ClickAssignedDrawingScale();
       _waitHelper.PowerNap();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
