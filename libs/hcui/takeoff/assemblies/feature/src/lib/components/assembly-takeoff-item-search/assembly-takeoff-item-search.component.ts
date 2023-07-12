@@ -70,18 +70,17 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
 
   onLibraryContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
-      //this.addAssemblyItem.emit(e.data[0] as EstimateLineItem);
       const content = e.data[0] as any;
-      const catalog = e.providerKey;  //TODO: is this the catalog?
+      const catalog = e.providerKey;
       this.assemblySearchItemsFacade.assemblyLibraryItemAdded(content.id, catalog);
     });
   }
 
   onFavoritesContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {    
-      //this.addAssemblyItem.emit(e.data[0] as EstimateLineItem);
       const content = e.data[0] as any;
-      const catalog = e.providerKey;  //TODO: is this the catalog?
+      //const catalog = e.providerKey;  //TODO: for favorite items provider, this is just "favorites"?
+      const catalog = content?.source;  //TODO: but is this the real catalog of a favorite item?
       this.assemblySearchItemsFacade.assemblyFavoriteItemAdded(content.id, catalog);
     });
   }
