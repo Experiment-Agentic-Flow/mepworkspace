@@ -2073,7 +2073,7 @@ describe('OrderItemsComponent', () => {
     ['costCode', 'quantity'].forEach((columnName) => {
       it(`should set the id of input for column = ${columnName}`, () => {
         const fakeElement = <any>{
-          column: { dataField: columnName },
+          column: { name: columnName },
           cellElement: {
             querySelector: () => {},
             querySelectorAll: () => {},
