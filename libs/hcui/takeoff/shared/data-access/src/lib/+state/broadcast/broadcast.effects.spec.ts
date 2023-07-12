@@ -74,7 +74,7 @@ describe('BroadcastEffects', () => {
   
   describe('takeoffPriceCleared$', () => {
     it('should dispatch a takeoffPriceCleared action with the updated price from a takeoffPriceCleared action', () => {
-      actions$.next(broadcastEvents.takeoffPriceCleared());
+      actions$.next(takeoffPriceCleared());
       const effect = TestBed.inject(BroadcastEffects);
 
       const emits = [];

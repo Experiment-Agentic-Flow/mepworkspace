@@ -53,16 +53,18 @@ describe('CreateCustomItemPanelComponent', () => {
     expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.customItemTitle');
   });
   
-  it('should set currency value from stateService', () => {
+  it('should set currency value from stateService', (done) => {
+    initComponent();
     const expectedCurrency = 'USD';
     let stateService = TestBed.inject(StateService);
     stateService.currencySymbol$ = of(expectedCurrency);
 
     component.ngOnInit();
-    let result;
-    component.currency$.subscribe((currency) => (result = currency));
+    component.currency$.subscribe((currency) => {
+      expect(currency).toEqual(expectedCurrency);
+      done();
+    });
 
-    expect(result).toEqual(expectedCurrency);
   });
 
   describe('TakeoffLaborComponent', () => {
