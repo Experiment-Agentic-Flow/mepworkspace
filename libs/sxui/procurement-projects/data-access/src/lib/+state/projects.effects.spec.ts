@@ -11,7 +11,7 @@ import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsEffects } from './projects.effects';
 import { SxuiProjectsFacade } from './projects.facade';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
-import { BomMetaData, BomModel, ErpProjectResponse, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomMetaData, BomModel, ErpProjectResponse, JobContentsSource, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
@@ -303,7 +303,8 @@ describe('ProjectsEffects', () => {
           description: '', 
           name: ''
         }, 
-        new File([], '')));
+        new File([], ''),
+        JobContentsSource.Estimation));
 
       expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
       expect(bomService.createBomDefinition).toHaveBeenCalledTimes(1);
@@ -334,7 +335,8 @@ describe('ProjectsEffects', () => {
           description: '', 
           name: ''
         }, 
-        new File([], '')));
+        new File([], ''),
+        JobContentsSource.Estimation));
 
       expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
       expect(bomService.createBomDefinition).toHaveBeenCalledTimes(0);

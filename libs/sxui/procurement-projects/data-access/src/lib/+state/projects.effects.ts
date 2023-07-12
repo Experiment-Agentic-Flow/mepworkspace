@@ -103,7 +103,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
   createBomDefinition$ = createEffect(() => 
     this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinition),
     switchMap((action) => {
-      return this.bomService.getBomFileUploadUri(action.createBomDefinitionRequest.applicationName).pipe(
+      return this.bomService.getBomFileUploadUri(action.createBomDefinitionRequest.applicationName, action.source).pipe(
         switchMap((uploadResponse) => {
           this.signalRService.createBomRequest.next(uploadResponse.metadata.sourceId);
           action.createBomDefinitionRequest.sourceId = uploadResponse.metadata.sourceId;

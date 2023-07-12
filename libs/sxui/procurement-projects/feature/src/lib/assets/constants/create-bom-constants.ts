@@ -1,3 +1,5 @@
+import { JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
+
 export class CreateBomConstants {
     static readonly costCodes = [
         'Sort Code 1',
@@ -12,14 +14,15 @@ export class CreateBomConstants {
     ];
 
     static readonly bomFormatList = [
-        {displayName: 'Accubid Anywhere', applicationName: 'AccubidAnywhere'},
-        {displayName: 'Accubid Classic', applicationName: 'AccubidClassic'},
-        {displayName: 'Autobid', applicationName: 'Autobid'},
-        {displayName: 'Excel Estimating Download Template', applicationName: 'ExcelEstimatingDownloadTemplate'},
-        {displayName: 'Contract Master', applicationName: 'ContractMaster'},
-        {displayName: 'Conest', applicationName: 'Conest'},
-        {displayName: 'McCormick', applicationName: 'McCormick'},
-        {displayName: 'Sysque/Fabrication', applicationName: 'Sysque'},
-        {displayName: 'Excel Model Template', applicationName: 'ExcelModelTemplate'},
+        {displayName: 'Accubid Anywhere', applicationName: 'AccubidAnywhere', source: JobContentsSource.Estimation },
+        {displayName: 'Accubid Classic', applicationName: 'AccubidClassic', source: JobContentsSource.Estimation },
+        {displayName: 'Autobid', applicationName: 'Autobid', source: JobContentsSource.Estimation},
+        {displayName: 'Excel Estimating Download Template', applicationName: 'ExcelEstimatingDownloadTemplate', source: JobContentsSource.Estimation },
+        {displayName: 'Contract Master', applicationName: 'ContractMaster', source: JobContentsSource.Estimation},
+        {displayName: 'Conest', applicationName: 'Conest', source: JobContentsSource.Estimation },
+        {displayName: 'McCormick', applicationName: 'McCormick', source: JobContentsSource.Estimation },
+        {displayName: 'Sysque/Fabrication', applicationName: 'Sysque', source: JobContentsSource.Estimation },
+        {displayName: 'Excel Model Template', applicationName: 'ExcelModelTemplate', source: JobContentsSource.ModelItem },
+        {displayName: 'Excel Fabrication Download Template', applicationName: 'ExcelFabricationDownloadTemplate', source: JobContentsSource.ModelItem }
     ];
 }
