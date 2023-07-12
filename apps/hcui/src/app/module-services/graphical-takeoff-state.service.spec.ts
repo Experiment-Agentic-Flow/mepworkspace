@@ -744,4 +744,18 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(deleteErrorInformation);
   });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureRefactorFavoriteTakeoff$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_RefactorFavoriteTakeoff: testcase } as FeatureToggleData);
+
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureRefactorFavoriteTakeoff$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
 });
