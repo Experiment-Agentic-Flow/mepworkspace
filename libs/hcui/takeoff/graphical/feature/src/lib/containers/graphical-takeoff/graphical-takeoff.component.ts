@@ -118,15 +118,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((nextTakeoff: NextTakeoff): void => {
       if (!nextTakeoff) {
         this.openBottomPanel();
-        this.isBottomPanelOpen$.next(false);
-        this.isAnnotationDetailsPanelOpen = true;
-        this.drawingSnackbarService.toggleAnnotationLink(false);
       } else {
         this.closeBottomPanel();
-        this.isBottomPanelOpen$.next(true);
-        this.isAnnotationDetailsPanelOpen = false;
-        this.drawingSnackbarService.toggleAnnotationLink(true);
       }
+      this.isBottomPanelOpen$.next(!!nextTakeoff);
+      this.isAnnotationDetailsPanelOpen = !nextTakeoff;
+      this.drawingSnackbarService.toggleAnnotationLink(!!nextTakeoff);
     })
   }
 
@@ -588,17 +585,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
 
     if (linkSnackBarDetails.isOpen) {
-      const lineItemType: AnnotationGroupType = this.getLineItemType(linkSnackBarDetails.lineItem);
-      const takeoffTool: CanvasCommand = 
-        lineItemType === AnnotationGroupType.lengthTakeoff
-          ? this.toolsProvider.connectedLine : this.toolsProvider.pointGroup;
+      const lineItemType = this.getLineItemType(linkSnackBarDetails.lineItem);
+      const takeoffTool = lineItemType === AnnotationGroupType.lengthTakeoff
+                            ? this.toolsProvider.connectedLine : this.toolsProvider.pointGroup;
 
       this.activeCanvasService.setNextTakeoff({
         takeoffId: this.selectedLineItemId,
         command: takeoffTool,
         isLinkToEstimatingStep: true,
       });
-      
+
     } else {
        this.activeCanvasService.clearNextTakeoff();
     }
