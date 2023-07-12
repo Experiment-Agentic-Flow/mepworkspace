@@ -174,6 +174,18 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyType: recalculateAssemblyType(items)
     };
   }),
+  on(AssemblyTakeoffAction.assemblyCustomItemAdded, (state, action) => {
+    const items = cloneDeep(state.assemblyItems);
+    const assemblyItem = cloneDeep(action.item);
+
+    items.unshift(assemblyItem);
+
+    return {
+      ...state,
+      assemblyItems: items,
+      assemblyType: recalculateAssemblyType(items)
+    };
+  }),
   on(AssemblyTakeoffAction.assemblyItemDeleted, (state, action) => {
     const assemblyItems = state.assemblyItems.filter((assemblyItem) => assemblyItem.itemId !== action.itemId);
 
