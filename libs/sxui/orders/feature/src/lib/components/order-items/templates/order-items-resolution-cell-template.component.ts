@@ -35,11 +35,17 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
     return this.orderLines.find((orderLine) => orderLine.id === cell.data.id)?.resolution === ResolutionEnum.Declined;
   }
 
+  onClickEvent(orderId: string, isAccepted: boolean) {
+    let resolution = isAccepted ? ResolutionEnum.Accepted : ResolutionEnum.Declined;
+
+    this.ordersFacade.setOrderLineResolution(orderId, resolution);
+  }
+
   isResolutionOptionsVisible(cell) {
     return (
       !!cell.data &&
-      cell.data.supplierQuantity > 0 &&
-      (cell.data.supplierPrice !== cell.data.totalPrice || cell.data.supplierQuantity !== cell.data.requestPricing.quantity)
+      cell.data.responsePricing.quantity > 0 &&
+      (cell.data.supplierPrice !== cell.data.totalPrice || cell.data.responsePricing.quantity !== cell.data.requestPricing.quantity)
     );
   }
 

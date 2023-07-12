@@ -5,6 +5,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
 import { OrderItemsResolutionCellTemplateComponent } from '../templates/order-items-resolution-cell-template.component';
 import { TotalCostCellTemplateComponent } from '../templates/total-cost-cell-template.component';
+import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
 
 @Injectable()
 export class OrderItemsGridColumnDefinitions {
@@ -75,8 +76,8 @@ export class OrderItemsGridColumnDefinitions {
       visible: false,
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
-        templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
+        templateName: 'supplierPriceCellTemplate',
+        component: SupplierPriceCellTemplateComponent
       }
     });
   }
@@ -118,7 +119,7 @@ export class OrderItemsGridColumnDefinitions {
         templateName: 'orderItemsNotificationCellTemplate',
         component: OrderItemsCellTemplateComponent
       },
-      dataField: 'supplierQuantity',
+      dataField: 'responsePricing.quantity',
       alignment: 'right',
       name: 'supplierQuantity',
       visible: false,

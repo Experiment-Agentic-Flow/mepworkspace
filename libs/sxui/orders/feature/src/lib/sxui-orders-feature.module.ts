@@ -35,6 +35,7 @@ import {MatExpansionModule} from '@angular/material/expansion';
 import { OrderErpSyncStatusCellTemplateComponent } from './components/order-list-grid/templates/order-erp-sync-status-cell-template.component';
 import { TotalCostCellTemplateComponent } from './components/order-items/templates/total-cost-cell-template.component';
 import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { SupplierPriceCellTemplateComponent } from './components/order-items/templates/supplier-price-cell-template.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -101,7 +102,8 @@ export const ordersFeatureRoutes: Route[] = [
     OrderProjectNameCellTemplateComponent,
     BomCellTemplateComponent,
     TotalCostCellTemplateComponent,
-    OrderErpSyncStatusCellTemplateComponent
+    OrderErpSyncStatusCellTemplateComponent,
+    SupplierPriceCellTemplateComponent
   ],
   providers: [
     {
