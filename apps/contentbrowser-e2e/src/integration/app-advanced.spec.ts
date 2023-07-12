@@ -137,10 +137,9 @@ test.describe('Content Browser advanced tests', () => {
     const selectedFilterInput = pageObject.getSelectionFilterInput(selectedFilter);
 
     await selectedFilterInput.fill('random');
-    await pageObject.waitForFilterInputError();
 
-    const ariaLabel = await selectedFilterInput.getAttribute('aria-label');
-    expect(ariaLabel).toBe('No results');
+    await expect(selectedFilter).toHaveClass(ClassNames.redMargins);
+    expect(selectedFilterInput).not.toHaveProperty('aria-activedescendant');
   });
 
   test('Test if multiple manufacturers can be selected', async () => {

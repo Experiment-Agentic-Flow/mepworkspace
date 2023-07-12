@@ -612,10 +612,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
+    let supplierPrice = this.getSupplierPrice(orderLine.responsePricing?.unitPrice, orderLine.responsePricing?.quantity, orderLine.responsePricing?.uomQuantity);
+
     return (
-      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.requestPricing.quantity) &&
-      orderLine.supplierQuantity > 0
+      (supplierPrice !== orderLine.totalCost || orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
+      orderLine.responsePricing?.quantity > 0
     );
+  }
+
+  getSupplierPrice(unitPrice: number, quantity: number, uomQuantity: number): number {
+    return uomQuantity > 0 ? (unitPrice * quantity) / uomQuantity : 0;
   }
 
   ngOnDestroy(): void {
