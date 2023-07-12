@@ -1359,14 +1359,6 @@
     "logOut": "Ausloggen"
   },
   "breadcrumb": {
-    "estimates": "Offerten",
-    "labor": "Arbeit",
-    "rentalEquipment": "Mietausrüstung",
-    "generalExpenses": "Allgemeine Kosten",
-    "subContractors": "Subunternehmer",
-    "finalPricing": "Endgültige Preisgestaltung",
-    "directLabor": "Direkte Arbeit",
-    "breakdownFactoring": "Gruppenfaktoren",
-    "indirectLabor": "Indirekte Arbeit"
+    "estimates": "Offerten"
   }
 }

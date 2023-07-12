@@ -1361,14 +1361,6 @@
     "logOut": "Se déconnecter"
   },
   "breadcrumb": {
-    "estimates": "Offres",
-    "labor": "Main d'œuvre",
-    "rentalEquipment": "Matériel de location",
-    "generalExpenses": "Frais généraux",
-    "subContractors": "Sous-traitants",
-    "finalPricing": "Prix final",
-    "directLabor": "Main d'œuvre directe",
-    "breakdownFactoring": "Facteurs de groupe",
-    "indirectLabor": "Main d'œuvre indirecte"
+    "estimates": "Offres"
   }
 }
