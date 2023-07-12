@@ -2,9 +2,10 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { SharedTakeoffFacade, TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { filter, map, skip, takeUntil } from 'rxjs/operators';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
@@ -23,9 +24,27 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
-  constructor(private assemblyTakeoffFacade: AssemblyTakeoffFacade, private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor(
+    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private takeoffMeasureFacade: TakeoffMeasureFacade
+  ) {}
 
   ngOnInit(): void {
+    this.assemblyTakeoffFacade.assemblyType$.pipe(
+      takeUntil(this.isDestroyed$),
+      skip(1))
+      .subscribe((assemblyType) => {
+        console.log(assemblyType)
+      if (assemblyType === AssemblyType.Count){
+        this.takeoffMeasureFacade.measureTypeSelected(ItemMeasureType.Count);
+      }
+      else{
+        this.takeoffMeasureFacade.measureTypeSelected(ItemMeasureType.Length);
+      }
+     
+    });
+
     this.setupTakeoffForm();
 
     this.sharedTakeoffFacade.activeTakeoff$
