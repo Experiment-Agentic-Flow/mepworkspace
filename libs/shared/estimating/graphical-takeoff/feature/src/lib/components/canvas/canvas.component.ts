@@ -9,16 +9,7 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
-  COMMAND,
-  CanvasCallback,
-  CanvasCommand,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -26,8 +17,22 @@ import {
   PolarSettings,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  CanvasMode,
+  MODES,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_CALLBACK_TYPE,
+  COMMAND,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject, combineLatest } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -111,52 +116,54 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.canvasManager.togglePointText(showPointText);
     });
 
-    this.canvasManager.init({
-      canvasId: 'annotationCanvas',
-      activeUserId: this.userSettings ? this.userSettings.userId : '',
-      detached: this.detachedMode,
-      polarCountEnabled: this.polarSettings.polarCountEnabled,
-      snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-      adderValue: this.adderValue,
-      showAdderAndElevation: showVerticalLength,
-      canvasLock: false,
-      callback: this.callbackDelegate,
-      perimeterText: this.translocoService.translate('canvas.perimeter'),
-      areaText: this.translocoService.translate('canvas.area'),
-      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
-      subJobId: this.userSettings ? this.userSettings.subJobId : '',
-      maxZoomLevel: this.canvasMaxZoomLevel,
-    });
-
-    this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.canvasManager.clearSelection();
-      this.canvasManager.bindConnectedObjects();
-      this.canvasManager.bindObjectDecorations();
-    });
-
-    this.canvasManager.changeMode({ name: MODES.select });
-
-    this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedStyle) => {
-      this.canvasManager.changeToolProperties(selectedStyle);
-    });
-
-    this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
-      this.isCrosshairEnabled = status;
-    });
-
-    combineLatest([this.activeCanvasService.nextTakeoff$, this.activeCanvasService.takeoffEditingDisabled$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([nextTakeOff, takeoffToolsDisabled]) => {
-        if (this.detachedMode) {
-          return;
-        }
-
-        if ((nextTakeOff && nextTakeOff.isLinkToEstimatingStep) || takeoffToolsDisabled) {
-          this.canvasManager.disableAllTakeoffSelection();
-        } else {
-          this.canvasManager.resetTakeoffSelectionBehavior();
-        }
+    setTimeout(() => {
+      this.canvasManager.init({
+        canvasId: 'annotationCanvas',
+        activeUserId: this.userSettings ? this.userSettings.userId : '',
+        detached: this.detachedMode,
+        polarCountEnabled: this.polarSettings.polarCountEnabled,
+        snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
+        adderValue: this.adderValue,
+        showAdderAndElevation: showVerticalLength,
+        canvasLock: false,
+        callback: this.callbackDelegate,
+        perimeterText: this.translocoService.translate('canvas.perimeter'),
+        areaText: this.translocoService.translate('canvas.area'),
+        stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+        subJobId: this.userSettings ? this.userSettings.subJobId : '',
+        maxZoomLevel: this.canvasMaxZoomLevel,
       });
+
+      this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.canvasManager.clearSelection();
+        this.canvasManager.bindConnectedObjects();
+        this.canvasManager.bindObjectDecorations();
+      });
+
+      this.canvasManager.changeMode({ name: MODES.select });
+
+      this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedStyle) => {
+        this.canvasManager.changeToolProperties(selectedStyle);
+      });
+
+      this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
+        this.isCrosshairEnabled = status;
+      });
+
+      combineLatest([this.activeCanvasService.nextTakeoff$, this.activeCanvasService.takeoffEditingDisabled$])
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(([nextTakeOff, takeoffToolsDisabled]) => {
+          if (this.detachedMode) {
+            return;
+          }
+
+          if ((nextTakeOff && nextTakeOff.isLinkToEstimatingStep) || takeoffToolsDisabled) {
+            this.canvasManager.disableAllTakeoffSelection();
+          } else {
+            this.canvasManager.resetTakeoffSelectionBehavior();
+          }
+        });
+    });
   }
 
   private getSnapAngles(interval: number) {
@@ -173,8 +180,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   ngAfterViewInit() {
-    this.masterContainerElement = document.getElementById('takeoffMasterContainer');
-    this.currentViewport = this.calculateCanvasSize();
+    setTimeout(() => {
+      this.masterContainerElement = document.getElementById('takeoffMasterContainer');
+      this.currentViewport = this.calculateCanvasSize();
+    });
   }
 
   onMouseMove(event: any) {

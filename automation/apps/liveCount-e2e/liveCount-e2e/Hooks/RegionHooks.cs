@@ -39,7 +39,9 @@ namespace liveCount_e2e.Hooks
       LcSelenium,
       LcPerformance,
       LcQaDaniel,
-      LcQaRyan
+      LcQaRyan,
+      LcSeleniumImperial,
+      LcSeleniumMetric
     }
 
     [AfterTestRun]

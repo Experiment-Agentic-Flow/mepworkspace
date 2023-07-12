@@ -81,18 +81,36 @@ describe('Drawings Reducer', () => {
   });
 
   describe('valid Drawings actions ', () => {
-    it('EffectsInit - should remove the drawing conversion list', () => {
-      const state = { convertingList: [{}] };
-      const result = drawingsReducer(<any>state, new EffectsInit());
+    describe('EffectsInit', () => {
+      it('should remove the drawing conversion list', () => {
+        const state = { convertingList: [{}] } as DrawingsState;
+        const result = drawingsReducer(state, new EffectsInit());
 
-      expect(result.convertingList).toEqual([]);
-    });
+        expect(result.convertingList).toEqual([]);
+      });
 
-    it('EffectsInit - should reset busy', () => {
-      const state = { busy: true };
-      const result = drawingsReducer(<any>state, new EffectsInit());
+      it('should reset busy', () => {
+        const state = { busy: true } as DrawingsState;
+        const result = drawingsReducer(state, new EffectsInit());
 
-      expect(result.busy).toBe(false);
+        expect(result.busy).toBe(false);
+      });
+
+      it('should set missing properties to initial state, but not ones that already have values', () => {
+        const state = {
+          // initial active sort would be by name, expecting this not to be applied
+          activeSort: { sortBy: 'drawingStatus', sortOrder: 'desc' },
+
+          // currentDrawingsSelection not defined, expecting this to be applied
+        } as DrawingsState;
+
+        const result = drawingsReducer(state, new EffectsInit());
+
+        expect(result.activeSort).toBe(state.activeSort);
+        expect(result.activeSort).toEqual({ sortBy: 'drawingStatus', sortOrder: 'desc' });
+        expect(state.currentDrawingsSelection).not.toBeDefined();
+        expect(result.currentDrawingsSelection).toEqual({ type: 'all' });
+      });
     });
 
     it('SaveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
