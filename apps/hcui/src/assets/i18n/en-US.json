@@ -1361,14 +1361,6 @@
     "logOut": "Log out"
   },
   "breadcrumb": {
-    "estimates": "Estimates",
-    "labor": "Labor",
-    "rentalEquipment": "Rental Equipment",
-    "generalExpenses": "General Expenses",
-    "subContractors": "Sub-contractors",
-    "finalPricing": "Final Pricing",
-    "directLabor": "Direct Labor",
-    "breakdownFactoring": "Breakdown Factoring",
-    "indirectLabor": "Indirect Labor"
+    "estimates": "Estimates"
   }
 }
