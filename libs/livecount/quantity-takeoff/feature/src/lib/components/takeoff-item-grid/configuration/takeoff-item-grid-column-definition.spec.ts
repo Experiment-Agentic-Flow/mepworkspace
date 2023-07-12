@@ -45,7 +45,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
           dataType: "string",
           allowFiltering: true,
           allowFixing: true,
-          customCellTemplate: {
+          customEditCellTemplate: {
             templateName: 'itemTypeLookupTemplate',
             component: ItemTypeCellTemplateComponent,
           },
