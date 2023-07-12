@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
@@ -15,7 +15,13 @@ export class TakeoffLaborGridColumnDefinition {
     caption: `${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.labor')} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
     cellTemplate: 'precisionThreeCell',
     minWidth: 100,
-    width: '33%'
+    width: '33%',
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborValidationMessage'),
+      }),
+    ],
   });
 
   laborQuantity = createColumnOptions({
@@ -26,7 +32,13 @@ export class TakeoffLaborGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
     caption: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborQuantity'),
     minWidth: 100,
-    width: '33%'
+    width: '33%',
+    validationRules: [
+      createRangeRule({
+        min: 1.0,
+        message: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborUnitValidationMessage'),
+      }),
+    ],
   });
 
   laborTotal = createColumnOptions({
