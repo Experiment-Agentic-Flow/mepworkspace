@@ -28,6 +28,7 @@ export class BroadcastEffects {
 
   takeoffPriceChanged$ = createEffect(() =>
     this.actions$.pipe(
+      ofType(takeoffPriceUpdated),
       map((action) => broadcastEvents.takeoffPriceChanged({ updatedValue: action.price }))
     )
   );
@@ -52,8 +53,10 @@ export class BroadcastEffects {
       map((action) => broadcastEvents.takeoffPriceQuantityCleared())
     )
   );
+
   takeoffLaborChanged$ = createEffect(() =>
     this.actions$.pipe(
+      ofType(updateLabor),
       map((action) => broadcastEvents.takeoffLaborChanged({ updatedValue: action.labor }))
     )
   );
@@ -61,7 +64,7 @@ export class BroadcastEffects {
   takeoffLaborUnitChanged$ = createEffect(() =>
     this.actions$.pipe(
       ofType(updateLaborUnit),
-      map((action) => broadcastEvents.takeoffLaborUnitChanged({ updatedValue: action.laborUnit  }))
+      map((action) => broadcastEvents.takeoffLaborUnitChanged({ updatedValue: action.laborUnit }))
     )
   );
 
@@ -73,10 +76,11 @@ export class BroadcastEffects {
   );
 
   takeoffLaborUnitCleared$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(laborUnitCleared),
-    map((action) => broadcastEvents.takeoffLaborUnitCleared())
-  )
-);
-
-  constructor(private actions$: Actions) {}
+    this.actions$.pipe(
+      ofType(laborUnitCleared),
+      map((action) => broadcastEvents.takeoffLaborUnitCleared())
+    )
+  );
+  
+  constructor(private actions$: Actions) { }
+}
