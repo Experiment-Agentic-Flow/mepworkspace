@@ -121,7 +121,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
           estimateId: selectedEstimateId,
           contentProvider: this.getContentProvider(addedItem.providerKey, addedItemArgs, contentProviders),
           drawingId: selectedDrawing?.id ?? selectedEstimateId,
-          drawingName: selectedDrawing?.name,
         };
         this.isSpinnerVisible = true;
 
