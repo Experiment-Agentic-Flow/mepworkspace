@@ -51,12 +51,12 @@ Examples:
   | USElec         |
 
 @contentSearch
-Scenario: Content Search for NA Elec length based Assemblies
+Scenario: Search and Takeoff a length based assembly in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
-  When the estimator searches for length based assembly content
+  When the estimator searches for length based assembly
   And the estimator takes off the length based assembly content
-  Then the length based assembly content is displayed in the audit trail
+  Then the Audit Trail Grid contains the length based assembly item
 
 Examples:
   | regionIndustry |
@@ -66,7 +66,7 @@ Examples:
 Scenario: Cancel Content Search for NA Elec length based Assemblies
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
-  When the estimator searches for length based assembly content
+  When the estimator searches for length based assembly
   And the estimator cancels length based assembly take off
   Then the length based assembly content is not displayed in the audit trail
 
@@ -75,12 +75,12 @@ Examples:
   | USElec         |
 
 @contentSearch
-Scenario: Content Search for NA Elec length and count based Assemblies
+Scenario: Search and Takeoff a length and count based assembly in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
-  When the estimator searches for length and count based assembly content
+  When the estimator searches for length and count based assembly
   And the estimator takes off the length and count based assembly content
-  Then the length and count based assembly content is displayed in the audit trail
+  Then the Audit Trail Grid contains the length and count based assembly item
 
 Examples:
   | regionIndustry |
@@ -90,7 +90,7 @@ Examples:
 Scenario: Cancel Content Search for NA Elec length and count based Assemblies
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
-  When the estimator searches for length and count based assembly content
+  When the estimator searches for length and count based assembly
   And the estimator cancels length and count based assembly take off
   Then the length and count based assembly content is not displayed in the audit trail
 
@@ -99,12 +99,12 @@ Examples:
   | USElec         |
 
 @contentSearch
-Scenario: Takeoff a length based Trade Service item
+Scenario: Search and Takeoff a length based Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
-  When the estimator searches for length based Trade Service item
-  And the estimator takes off the length based Trade Service item
-  Then the length based Trade Service item is displayed in the audit trail
+  When the estimator searches for length based Trade Service
+  And the estimator takes off the length based Trade Service content
+  Then the Audit Trail Grid contains the length based Trade Service item
 
 Examples:
   | regionIndustry |
@@ -114,7 +114,7 @@ Examples:
 Scenario: Cancel Takeoff a length based Trade Service item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the take off without drawings button
-  When the estimator searches for length based Trade Service item
+  When the estimator searches for length based Trade Service
   And the estimator cancels the length based Trade Service item
   Then the length based Trade Service item is not displayed in the audit trail
 

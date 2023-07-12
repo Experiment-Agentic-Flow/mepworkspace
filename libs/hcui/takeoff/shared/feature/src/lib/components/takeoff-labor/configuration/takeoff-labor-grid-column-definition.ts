@@ -23,7 +23,7 @@ export class TakeoffLaborGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     dataField: 'laborQuantity',
-    cellTemplate: 'defaultCell',
+    cellTemplate: 'precisionThreeCell',
     caption: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborQuantity'),
     minWidth: 100,
     width: '33%'
