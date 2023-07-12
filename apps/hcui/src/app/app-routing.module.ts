@@ -502,8 +502,6 @@ const appRoutes: Routes = [
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
     },
-    resolve: { breadcrumbData: BreadcrumbRoutingResolver },
-    runGuardsAndResolvers: 'always',
   },
   {
     path: 'invalidLicense',
