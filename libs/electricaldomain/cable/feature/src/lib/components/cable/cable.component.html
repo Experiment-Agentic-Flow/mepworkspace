@@ -26,6 +26,11 @@
                 [inputCableEuroClassification]="cable.euroClassification"
                 [cableEuroClassificationOptions]="cableEuroClassificationOptions">
             </mep-cable-euro-class>
+            <mep-cable-length #cableLength
+                    [storedCableLength]="cable.cableLength"
+                    [cableLengthOptions]="cableLengthOptions"
+                    >
+            </mep-cable-length>
             <br>
             <mep-cable-installation-method
                 [installationMethod]="cable.installationMethod"

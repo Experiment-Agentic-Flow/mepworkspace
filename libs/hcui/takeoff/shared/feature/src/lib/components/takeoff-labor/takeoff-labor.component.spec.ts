@@ -1,15 +1,14 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
 import { TakeoffLaborComponent } from './takeoff-labor.component';
-import { Component, ViewChild } from '@angular/core';
+
 
 describe('TakeoffLaborComponent', () => {
   const columnDefinitionsStub = {
@@ -55,18 +54,15 @@ describe('TakeoffLaborComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set the column definition data', (done) => {
+    it('should set the column definition data', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-
-      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45 });
 
       component.ngOnInit();
 
       expect(component.gridOptions).toEqual(
         jasmine.objectContaining({
-          keyExpr: 'id',
           allowColumnReordering: false,
           allowColumnResizing: false,
           editing: jasmine.objectContaining({
@@ -93,23 +89,13 @@ describe('TakeoffLaborComponent', () => {
           caption: 'en.sharedTakeoffFeature.takeoffLabor.totalLabor (en.sharedTakeoffFeature.takeoffLabor.hrs)',
         })
       );
-
-      (component.gridOptions.dataSource as DataSource).load().then(() => {
-        expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-          { labor: 38.79, laborQuantity: 9, laborTotal: 78.45 },
-        ]);
-        done();
-      });
+      expect(component.gridOptions.dataSource).toBeDefined();
     });
 
-    it('should reload the datasource when labor is updated', (done) => {
+    it('should set the datasource with takeoffLabor from state', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-
-      component.ngOnInit();
-
-      const reloadSpy = spyOn(component.gridOptions.dataSource as DataSource, 'reload');
 
       takeoffLaborSubject.next({
         labor: 10,
@@ -117,15 +103,12 @@ describe('TakeoffLaborComponent', () => {
         laborTotal: 20,
       });
 
-      (component.gridOptions.dataSource as DataSource).load().then(() => {
-        expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-          { labor: 10, laborQuantity: 5, laborTotal: 20 },
-        ]);
-        done();
-      });
+      component.ngOnInit();
+
+      expect(component.gridOptions.dataSource).toEqual([{ labor: 10, laborQuantity: 5, laborTotal: 20 }]);
     });
 
-    it('should hide the laborQuantity column and change column sizes if showLaborQuantity is false', (done) => {
+    it('should hide the laborQuantity column and change column sizes if showLaborQuantity is false', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -149,16 +132,10 @@ describe('TakeoffLaborComponent', () => {
           width: '50%',
         })
       );
-
-      (component.gridOptions.dataSource as DataSource).load().then(() => {
-        expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-          { labor: 38.79, laborQuantity: 9, laborTotal: 78.45 },
-        ]);
-        done();
-      });
+      expect(component.gridOptions.columns.length).toEqual(2);
     });
 
-    it('shouldupdate the laborColumn caption if laborColumnCaption has a value', (done) => {
+    it('should update the laborColumn caption if laborColumnCaption has a value', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -174,13 +151,42 @@ describe('TakeoffLaborComponent', () => {
           caption: 'new caption (en.sharedTakeoffFeature.takeoffLabor.hrs)',
         })
       );
+    });
 
-      (component.gridOptions.dataSource as DataSource).load().then(() => {
-        expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-          { labor: 38.79, laborQuantity: 9, laborTotal: 78.45 },
-        ]);
-        done();
-      });
+    it('should set the takeoffForm and add validator function to the form if isEditable is true', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      const validatorSpy = spyOn(component.takeoffForm, 'addValidators');
+      component.isEditable = true;
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(validatorSpy).toHaveBeenCalled();
+    });
+
+    it('should set the labor and laborQuantity editable if isEditable is true', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.columns[0]).toEqual(
+        jasmine.objectContaining({
+          allowEditing: true,
+          caption: 'en.sharedTakeoffFeature.takeoffLabor.labor (en.sharedTakeoffFeature.takeoffLabor.hrs)',
+        })
+      );
+      expect(component.gridOptions.columns[1]).toEqual(
+        jasmine.objectContaining({
+          allowEditing: true,
+          caption: 'en.sharedTakeoffFeature.takeoffLabor.laborQuantity',
+        })
+      );
     });
   });
 
@@ -188,11 +194,93 @@ describe('TakeoffLaborComponent', () => {
     it('should unsubscribe observables', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
-      spyOn(component.unsubscribe$,'next');
+      spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
       expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('validate', () => {
+    it('should validate input', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const validationResult = component.validate({} as  AbstractControl<any, any>);
+
+      expect(validationResult).toBeNull();
+    });
+  });
+
+  describe('onRowUpdating', () => {
+    it('should call laborCleared of TakeoffLaborFacade when the labor cell has been deleted', () => {
+      const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
+      spyOn(takeoffLaborFacade, 'laborCleared');
+
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onEditingEvent = { column: { dataField: 'labor' } };
+      const onRowUpdatingEvent = { newData: { labor: null } };
+      component.onEditingStart(onEditingEvent);
+
+      component.onRowUpdating(onRowUpdatingEvent);
+
+      expect(takeoffLaborFacade.laborCleared).toHaveBeenCalledWith();
+    });
+
+    it('should call updateLabor of TakeoffLaborFacade when the labor cell has been updated', () => {
+      const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
+      spyOn(takeoffLaborFacade, 'updateLabor');
+
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onEditingEvent = { column: { dataField: 'labor' } };
+      const onRowUpdatingEvent = { newData: { labor: 5 } };
+      component.onEditingStart(onEditingEvent);
+
+      component.onRowUpdating(onRowUpdatingEvent);
+
+      expect(takeoffLaborFacade.updateLabor).toHaveBeenCalledWith(5);
+    });
+
+    it('should call laborUnitCleared of TakeoffLaborFacade when the laborQuantity cell has been deleted', () => {
+      const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
+      spyOn(takeoffLaborFacade, 'laborUnitCleared');
+
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onEditingEvent = { column: { dataField: 'laborQuantity' } };
+      const onRowUpdatingEvent = { newData: { laborQuantity: null } };
+      component.onEditingStart(onEditingEvent);
+
+      component.onRowUpdating(onRowUpdatingEvent);
+
+      expect(takeoffLaborFacade.laborUnitCleared).toHaveBeenCalledWith();
+    });
+
+    it('should call updateLaborUnit of TakeoffLaborFacade when the laborQuantity cell has been updated', () => {
+      const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
+      spyOn(takeoffLaborFacade, 'updateLaborUnit');
+
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onEditingEvent = { column: { dataField: 'laborQuantity' } };
+      const onRowUpdatingEvent = { newData: { laborQuantity: 5 } };
+      component.onEditingStart(onEditingEvent);
+
+      component.onRowUpdating(onRowUpdatingEvent);
+
+      expect(takeoffLaborFacade.updateLaborUnit).toHaveBeenCalledWith(5);
     });
   });
 });
