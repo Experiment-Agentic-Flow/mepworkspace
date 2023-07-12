@@ -1,7 +1,11 @@
 import { createReducer, on, Action, ActionReducer, INIT } from '@ngrx/store';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+import {
+  DrawingImage,
+  DrawingRename,
+  SnapshotMode,
+} from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
 
@@ -12,9 +16,12 @@ export interface AutoRenameState {
   activeDrawingImage: DrawingImage;
   drawingNameSnapshotCoordinates: PatternSearchArea;
   drawingNameSnapshotImageUrl: string;
+  isDrawingsRenameReviewPopupOpen: boolean;
   isDrawingsSelectionPopupOpen: boolean;
+  isImageTextExtractionInProgress: boolean;
   isSnapshotSelectionPanelOpen: boolean;
-  selectedDrawingImages: DrawingImage[];
+  renameDrawings: Array<DrawingRename>;
+  selectedDrawingImages: Array<DrawingImage>;
   sheetNumberSnapshotCoordinates: PatternSearchArea;
   sheetNumberSnapshotImageUrl: string;
 }
@@ -28,8 +35,11 @@ export const initialAutoRenameState: AutoRenameState = {
   activeDrawingImage: undefined,
   drawingNameSnapshotCoordinates: undefined,
   drawingNameSnapshotImageUrl: undefined,
+  isDrawingsRenameReviewPopupOpen: false,
   isDrawingsSelectionPopupOpen: false,
+  isImageTextExtractionInProgress: false,
   isSnapshotSelectionPanelOpen: false,
+  renameDrawings: [],
   selectedDrawingImages: [],
   sheetNumberSnapshotCoordinates: undefined,
   sheetNumberSnapshotImageUrl: undefined,
@@ -39,9 +49,8 @@ const reducer = createReducer(
   initialAutoRenameState,
   on(AutoRenameActions.autoRenameStarted, (state, action) => ({
     ...state,
-    isSnapshotSelectionPanelOpen: true,
     activeDrawingImage: action.activeDrawingImage,
-    selectedDrawingImages: [action.activeDrawingImage],
+    isSnapshotSelectionPanelOpen: true,
   })),
   on(AutoRenameActions.drawingNameSnapshotAreaSelected, (state) => ({
     ...state,
@@ -63,14 +72,54 @@ const reducer = createReducer(
     ...state,
     activeSnapshotMode: undefined,
   })),
+  on(AutoRenameActions.drawingsRenameReviewCancelled, (state) => ({
+    ...state,
+    isDrawingsRenameReviewPopupOpen: false,
+    isDrawingsSelectionPopupOpen: true,
+  })),
+  on(AutoRenameActions.drawingsSelectionContinueClicked, (state) => ({
+    ...state,
+    isImageTextExtractionInProgress: true,
+    renameDrawings: [],
+  })),
   on(AutoRenameActions.drawingsSelectionCancelClicked, (state) => ({
     ...state,
     isDrawingsSelectionPopupOpen: false,
-    selectedDrawingImages: [state.activeDrawingImage],
   })),
   on(AutoRenameActions.drawingImagesSelected, (state, action) => ({
     ...state,
     selectedDrawingImages: action.selectedDrawingImages,
+  })),
+  on(AutoRenameActions.imageTextExtractionSuccess, (state, action) => {
+    const renameDrawings = action.extractedImageTexts.map((extractedImageText) => {
+      let drawingName;
+      let sheetNumber;
+
+      if (extractedImageText.extractedTexts.length == 2) {
+        drawingName = extractedImageText.extractedTexts[0].trim();
+        sheetNumber = extractedImageText.extractedTexts[1].trim();
+      }
+
+      const drawingImage = state.selectedDrawingImages.find(
+        (selectedDrawingImage) => selectedDrawingImage.imageUrl === extractedImageText.imageUrl
+      );
+      return {
+        originalDrawingName: drawingImage.name,
+        extractedDrawingName: !!drawingName && !!sheetNumber ? `${sheetNumber} - ${drawingName}` : '',
+      } as DrawingRename;
+    });
+
+    return {
+      ...state,
+      isDrawingsRenameReviewPopupOpen: true,
+      isDrawingsSelectionPopupOpen: false,
+      isImageTextExtractionInProgress: false,
+      renameDrawings,
+    };
+  }),
+  on(AutoRenameActions.imageTextExtractionFailure, (state) => ({
+    ...state,
+    isImageTextExtractionInProgress: false,
   })),
   on(AutoRenameActions.sheetNumberSnapshotAreaSelected, (state) => ({
     ...state,
@@ -95,6 +144,7 @@ const reducer = createReducer(
   on(AutoRenameActions.snapshotSelectionPanelContinueClicked, (state) => ({
     ...state,
     isDrawingsSelectionPopupOpen: true,
+    selectedDrawingImages: [state.activeDrawingImage],
   }))
 );
 
