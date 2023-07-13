@@ -43,7 +43,7 @@ export class TakeoffLaborGridColumnDefinition {
     width: '33%',
     validationRules: [
       createRangeRule({
-        min: 1.0,
+        min: 0.001,
         message: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborUnitValidationMessage'),
       }),
     ],
