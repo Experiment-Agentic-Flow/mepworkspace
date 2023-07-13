@@ -30,7 +30,6 @@ export class AssemblyTakeoffEffects {
     )
   );
 
-  //TODO: why is this effect not getting called while the similar one below for assemblyLibraryItemAdded is getting called?
   loadAssemblyFavoriteItemDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblyFavoriteItemAdded),
