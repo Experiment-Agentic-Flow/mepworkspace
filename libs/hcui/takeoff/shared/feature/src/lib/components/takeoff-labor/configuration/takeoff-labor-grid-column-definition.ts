@@ -11,6 +11,7 @@ export class TakeoffLaborGridColumnDefinition {
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
+    allowReordering: false,
     dataField: 'labor',
     caption: `${this.translocoService.translate(
       'sharedTakeoffFeature.takeoffLabor.labor'
@@ -33,6 +34,7 @@ export class TakeoffLaborGridColumnDefinition {
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
+    allowReordering: false,
     dataField: 'laborQuantity',
     cellTemplate: 'defaultCell',
     editorOptions: {
@@ -53,6 +55,7 @@ export class TakeoffLaborGridColumnDefinition {
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
+    allowReordering: false,
     caption: `${this.translocoService.translate(
       'sharedTakeoffFeature.takeoffLabor.totalLabor'
     )} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
