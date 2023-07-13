@@ -15,12 +15,14 @@ import { AbstractControl, FormGroup, NG_VALIDATORS, ValidationErrors, Validator 
   selector: 'mep-takeoff-pricing',
   templateUrl: './takeoff-pricing.component.html',
   styleUrls: ['./takeoff-pricing.component.scss'],
-  providers: [TakeoffPricingGridColumnDefinition,
+  providers: [
+    TakeoffPricingGridColumnDefinition,
     {
       provide: NG_VALIDATORS,
       useExisting: TakeoffPricingComponent,
       multi: true,
-    },],
+    },
+  ],
 })
 export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
   gridOptions: MEPGridOptions;
@@ -38,8 +40,8 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     private takeoffPricingFacade: TakeoffPricingFacade,
     private columnDefinitions: TakeoffPricingGridColumnDefinition,
     private translocoService: TranslocoService
-  ) { }
-  
+  ) {}
+
   validate(control: AbstractControl<any, any>): ValidationErrors {
     return null;
   }
@@ -56,7 +58,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     )}  (${getCurrencySymbol(this.currency, 'narrow')})`;
     this.columnDefinitions.price.allowEditing = this.isEditable;
     this.columnDefinitions.priceQuantity.allowEditing = this.isEditable;
-
+    this.columnDefinitions.priceTotal;
     const columnsList = this.showPriceQuantity
       ? [this.columnDefinitions.price, this.columnDefinitions.priceQuantity, this.columnDefinitions.priceTotal]
       : [this.columnDefinitions.price, this.columnDefinitions.priceTotal];
@@ -71,13 +73,17 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
       dataSource: new DataSource({
         store: this.priceArrayStore,
       }),
-      allowColumnReordering: false,
-      allowColumnResizing: false,
+      allowColumnResizing: true,
       editing: createEditingOptions({
         mode: 'cell',
       }),
       onRowUpdating: this.onRowUpdating.bind(this),
       onEditingStart: this.onEditingStart.bind(this),
+      onRowClick: (e) => {
+        const dataGrid = e.component;
+        const keys = dataGrid.getSelectedRowKeys();
+        dataGrid.deselectRows(keys);
+      },
     });
 
     this.takeoffPricingFacade.takeoffPricing$.pipe(takeUntil(this.unsubscribe$)).subscribe((pricing) => {
@@ -93,7 +99,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     this.cellEditDataField = e.column.dataField;
   };
 
-  onRowUpdating(e: any) : void {
+  onRowUpdating(e: any): void {
     const newData = e.newData;
     switch (this.cellEditDataField) {
       case this.columnDefinitions.price.dataField:
