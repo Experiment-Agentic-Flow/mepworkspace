@@ -106,7 +106,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterLabor(customItemData.labor);
     }
 
-    public void CreateCustomItem()
+    public void OpenCreateAndTakeoffCustomItemSlider()
     {
       if (_actionsHelper.GetUrl() == ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail")
       {

@@ -61,10 +61,10 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _takeoffPage = takeoffPage;
     }
 
-    [Given(@"the estimator choose to create a custom item")]
-    public void GivenTheEstimatorChooseToCreateACustomItem()
+    [Given(@"the estimator selects to Create and Takeoff Custom Item slider")]
+    public void GivenTheEstimatorSelectsToCreateAndTakeoffCustomItemSlider()
     {
-      _customItemHelper.CreateCustomItem();
+      _customItemHelper.OpenCreateAndTakeoffCustomItemSlider();
     }
 
     [Given(@"the estimator creates a count based Custom item")]
