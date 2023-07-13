@@ -496,15 +496,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('loadedDrawingId$', () => {
-    it('should emit null initially', (done) => {
-      canvasManager.loadedDrawingId$.pipe(take(1)).subscribe((url) => {
-        expect(url).toBe(null);
-        done();
-      });
-    });
-  });
-
   describe('bindConnectedObjects', () => {
     it('should bind all canvas connected objects when no other objects are specified ', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
@@ -1667,10 +1658,8 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawing({ id: 'some-drawing-id' } as Drawing).then(() => {
         canvasManager.teardown();
 
-        canvasManager.loadedDrawingId$.pipe(take(1)).subscribe((url) => {
-          expect(url).toBe(null);
-          done();
-        });
+        expect(activeCanvasService.setLoadedDrawingId).toHaveBeenCalledWith(null);
+        done();
       });
     });
 
@@ -4559,7 +4548,7 @@ describe('CanvasManager', () => {
       } as any);
     });
 
-    it('should load new annotations on the canvas and remove old ones', () => {
+    it('should load new annotations on the canvas and remove old ones', async function () {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4571,12 +4560,20 @@ describe('CanvasManager', () => {
 
       const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
+
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
 
-      canvasManager.loadAnnotations(annotationObject);
+      await canvasManager.loadAnnotations(annotationObject);
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...oldCanvasObjects);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
@@ -4586,7 +4583,7 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
-    it('should load annotations on the canvas and select previously selected objects by id', () => {
+    it('should load annotations on the canvas and select previously selected objects by id', async function () {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4597,6 +4594,14 @@ describe('CanvasManager', () => {
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
       const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
+
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0], oldObjects[1]]);
@@ -4607,7 +4612,7 @@ describe('CanvasManager', () => {
         canvas: ActiveCanvas.canvas,
       });
 
-      canvasManager.loadAnnotations(annotationObject);
+      await canvasManager.loadAnnotations(annotationObject);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
@@ -4618,7 +4623,7 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
-    it('should load annotations on the canvas and select only one previously selected object by id', () => {
+    it('should load annotations on the canvas and select only one previously selected object by id', async function () {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4630,12 +4635,20 @@ describe('CanvasManager', () => {
 
       const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
+
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
 
-      canvasManager.loadAnnotations(annotationObject);
+      await canvasManager.loadAnnotations(annotationObject);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
@@ -4646,7 +4659,7 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
-    it('should load polygon annotation on the canvas and select the previously selected polygon', () => {
+    it('should load polygon annotation on the canvas and select the previously selected polygon', async function () {
       const oldObjects: any[] = [AnnotationsHelper.generateAnnotationObjects.connectedPolygon()];
       const objects: any[] = [AnnotationsHelper.generateAnnotationObjects.connectedPolygon()];
       const annotationObject = { objects };
@@ -4654,12 +4667,20 @@ describe('CanvasManager', () => {
 
       const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
+
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([{ polygon: oldObjects[0] }]);
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
 
-      canvasManager.loadAnnotations(annotationObject);
+      await canvasManager.loadAnnotations(annotationObject);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
@@ -4670,7 +4691,7 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
-    it('should disable takeoffs when loading annotations if takeoffEditing is disabled', () => {
+    it('should disable takeoffs when loading annotations if takeoffEditing is disabled', async function () {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4683,7 +4704,13 @@ describe('CanvasManager', () => {
       const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
       ActiveCanvas.detached = true;
-
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(false);
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
@@ -4692,7 +4719,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'disableAllTakeoffSelection');
 
-      canvasManager.loadAnnotations(annotationObject);
+      await canvasManager.loadAnnotations(annotationObject);
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...oldCanvasObjects);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
@@ -4704,7 +4731,7 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
-    it('should not call disableAllTakeoffSelection and disableSelectionByGroupType if takeoff editing is enabled and detached mode is not active', () => {
+    it('should not call disableAllTakeoffSelection and disableSelectionByGroupType if takeoff editing is enabled and detached mode is not active', async function () {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4717,6 +4744,13 @@ describe('CanvasManager', () => {
       const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject.objects);
 
       ActiveCanvas.detached = false;
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
@@ -4726,7 +4760,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'disableAllTakeoffSelection');
       spyOn(canvasManager, 'disableSelectionByGroupType');
 
-      canvasManager.loadAnnotations(annotationObject);
+      await canvasManager.loadAnnotations(annotationObject);
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...oldCanvasObjects);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
@@ -4739,7 +4773,7 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
-    it(`should set the workspaces position to 'Send To Back'`, () => {
+    it(`should set the workspaces position to 'Send To Back'`, async function () {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4766,6 +4800,13 @@ describe('CanvasManager', () => {
         ] as (Annotation & fabric.Object)[],
       };
 
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
       spyOn(canvasManager, 'updateAnnotationVersion');
       spyOn(canvasManager, 'bindConnectedObjects');
@@ -4774,14 +4815,14 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'disableAllTakeoffSelection');
       spyOn(canvasManager, 'disableSelectionByGroupType');
 
-      canvasManager.loadAnnotations(annotations);
+      await canvasManager.loadAnnotations(annotations);
 
       expect(annotations.objects[0].sendToBack).toHaveBeenCalled();
       expect(annotations.objects[1].sendToBack).not.toHaveBeenCalled();
       expect(annotations.objects[2].sendToBack).toHaveBeenCalled();
     });
 
-    it('should activate the editing mode for sticky note on creation', () => {
+    it('should activate the editing mode for sticky note on creation', async function () {
       const annotations = <Annotation[]>[
         <Annotation>{
           id: 'stickyId',
@@ -4815,6 +4856,13 @@ describe('CanvasManager', () => {
       ];
 
       ActiveCanvas.detached = false;
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
 
       spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
@@ -4827,13 +4875,13 @@ describe('CanvasManager', () => {
       const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
       const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
 
-      canvasManager.loadAnnotations(annotationsObj);
+      await canvasManager.loadAnnotations(annotationsObj);
 
       expect(enterEditingSpy).toHaveBeenCalledTimes(1);
       expect(selectAllSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not activate the editing mode for sticky note when it is not in editing', () => {
+    it('should not activate the editing mode for sticky note when it is not in editing', async function () {
       const annotations = <Annotation[]>[
         <Annotation>{
           id: 'stickyId',
@@ -4867,6 +4915,13 @@ describe('CanvasManager', () => {
       ];
 
       ActiveCanvas.detached = false;
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
 
       spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
@@ -4879,13 +4934,13 @@ describe('CanvasManager', () => {
       const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
       const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
 
-      canvasManager.loadAnnotations(annotationsObj);
+      await canvasManager.loadAnnotations(annotationsObj);
 
       expect(enterEditingSpy).not.toHaveBeenCalled();
       expect(selectAllSpy).not.toHaveBeenCalled();
     });
 
-    it('should not activate the editing mode for sticky note when the note annotations are not displayed in canvas', () => {
+    it('should not activate the editing mode for sticky note when the note annotations are not displayed in canvas', async function () {
       const annotations = <Annotation[]>[
         <Annotation>{
           id: 'stickyId',
@@ -4909,6 +4964,13 @@ describe('CanvasManager', () => {
       const enlivenedObjects = [];
 
       ActiveCanvas.detached = false;
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(true);
+          });
+        });
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
 
       spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
@@ -4919,9 +4981,43 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'disableAllTakeoffSelection');
       spyOn(canvasManager, 'disableSelectionByGroupType');
 
-      canvasManager.loadAnnotations(annotationsObj);
+      await canvasManager.loadAnnotations(annotationsObj);
 
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it('should NOT load annotations if drawing was NOT loaded (see scenario of HON-22361)', async function () {
+      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'tid1',
+      });
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
+        takeoffId: 'tid1',
+      });
+      const annotationObject = { objects };
+      const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
+
+      activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
+        .createSpy('waitDrawingLoadedForAnnotations')
+        .and.callFake(() => {
+          return new Promise<boolean>((resolve) => {
+            resolve(false);
+          });
+        });
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+
+      await canvasManager.loadAnnotations(annotationObject);
+
+      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...oldCanvasObjects);
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
+      expect(activeCanvasService.setAnyAnnotationsLoaded).not.toHaveBeenCalled();
     });
   });
 
@@ -5379,12 +5475,12 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
     });
-    it('should re-select the annotation group if the annotation exists on canvas', () => {   
+    it('should re-select the annotation group if the annotation exists on canvas', () => {
       (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValue([
         { id: 'someObjectId' },
         { id: 'anotherObjectId' },
       ]);
-      
+
       const annotationGroup: AnnotationGroup = <any>{
         id: 'annotationGroupId',
       };
@@ -5402,9 +5498,9 @@ describe('CanvasManager', () => {
     it('should get and select the annotation group if the annotation does NOT exists on canvas', () => {
       (utilities.selectObjectsByGroup as jasmine.Spy).and.returnValues(
         [],
-        [{ id: 'someObjectId' }, { id: 'anotherObjectId' }],
+        [{ id: 'someObjectId' }, { id: 'anotherObjectId' }]
       );
-      
+
       const annotationGroup = {
         id: null,
       } as AnnotationGroup;

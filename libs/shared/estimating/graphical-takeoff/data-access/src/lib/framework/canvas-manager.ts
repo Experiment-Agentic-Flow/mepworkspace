@@ -1,16 +1,5 @@
 import { Injectable } from '@angular/core';
 import {
-  CanvasCommand,
-  CanvasTool,
-  CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
-  COMMAND,
-  ISO_IMPERIAL_SCALE_ID,
-  ISO_METRIC_SCALE_ID,
-  ToolStyle,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import {
   ActionType,
   AnnotationGroup,
   AnnotationPropertiesToUpdate,
@@ -38,13 +27,24 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  CanvasCommand,
+  CanvasTool,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  CANVAS_OBJECT_TYPE,
+  COMMAND,
+  ISO_IMPERIAL_SCALE_ID,
+  ISO_METRIC_SCALE_ID,
+  ToolStyle,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, map, take } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
@@ -105,9 +105,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
   providedIn: 'root',
 })
 export class CanvasManager {
-  private readonly loadedDrawingIdBehaviorSubject = new BehaviorSubject<string>(null);
-  loadedDrawingId$ = this.loadedDrawingIdBehaviorSubject.asObservable();
-
   private readonly activeOverlayColorSubject$ = new BehaviorSubject<string>(null);
 
   private readonly backgroundFilterFunc$ = this.activeOverlayColorSubject$.pipe(
@@ -182,8 +179,8 @@ export class CanvasManager {
       this.bindConnectedObjects();
       this.bindObjectDecorations();
     }
-    this.selectObjectsByIds(objectsGroup.map( x => x.id ));
-    
+    this.selectObjectsByIds(objectsGroup.map((x) => x.id));
+
     this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
 
     ActiveCanvas.canvas.requestRenderAll();
@@ -503,8 +500,7 @@ export class CanvasManager {
 
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
-    this.loadedDrawingIdBehaviorSubject.next(null);
-
+    this.activeCanvasService.setLoadedDrawingId(null);
     this.activeCanvasService.setAnyAnnotationsLoaded(false);
 
     this.cancelRun(false);
@@ -668,7 +664,7 @@ export class CanvasManager {
         this.fitToViewport();
       }
 
-      this.loadedDrawingIdBehaviorSubject.next(drawing.id);
+      this.activeCanvasService.setLoadedDrawingId(drawing.id);
     }
 
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
@@ -794,54 +790,67 @@ export class CanvasManager {
     fabric.textureSize = size;
   }
 
-  loadAnnotations(annotations: { objects: UngroupedAnnotation[] }) {
-    if (annotations) {
-      const defaultSelectedIds = this.getActiveObjectIds();
-
-      ActiveCanvas.processEvent.select = false;
-      const oldObjects = ActiveCanvas.canvas.getObjects();
-      const editingStickyId = (oldObjects as any[]).find(
-        (obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true
-      )?.id;
-      ActiveCanvas.canvas.remove(...oldObjects);
-      const enlivenedObjects = this.enlivenObjects(annotations.objects);
-      ActiveCanvas.canvas.add(...enlivenedObjects);
-
-      this.updateAnnotationVersion();
-      ActiveCanvas.processEvent.select = true;
-      ActiveCanvas.activeSelectionGroupId = null;
-      this.bindConnectedObjects();
-      this.bindObjectDecorations();
-      this.toggleShadows(Config.renderShadows);
-
-      this.selectObjectsByIds(defaultSelectedIds);
-
-      if (editingStickyId) {
-        const editingSticky = enlivenedObjects.find((obj) => obj.id === editingStickyId);
-        if (editingSticky) {
-          editingSticky.enterEditing();
-          editingSticky.selectAll();
-        }
-      }
-
-      if (ActiveCanvas.detached) {
-        this.disableAllTakeoffSelection();
-        this.disableSelectionByGroupType('linkedView');
-      } else if (!this.activeCanvasService.takeoffEditingEnabled) {
-        this.disableAllTakeoffSelection();
-      }
-
-      enlivenedObjects.forEach((obj) => {
-        if (
-          obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace ||
-          obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace
-        ) {
-          (obj as fabric.Object).sendToBack();
-        }
-      });
-
-      this.activeCanvasService.setAnyAnnotationsLoaded(true);
+  async loadAnnotations(annotations: { objects: UngroupedAnnotation[] }) {
+    if (!annotations) {
+      return;
     }
+
+    this.activeCanvasService.emitLoadAnnotationsRequested();
+
+    const defaultSelectedIds = this.getActiveObjectIds();
+
+    ActiveCanvas.processEvent.select = false;
+    const oldObjects = ActiveCanvas.canvas.getObjects();
+    const editingStickyId = (oldObjects as any[]).find(
+      (obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true
+    )?.id;
+    ActiveCanvas.canvas.remove(...oldObjects);
+
+    ActiveCanvas.requestRenderAll();
+
+    // waiting for drawing to be loaded to ensure that the scale is set correctly
+    const drawingLoaded = await this.activeCanvasService.waitDrawingLoadedForAnnotations(annotations.objects);
+    if (!drawingLoaded) {
+      return;
+    }
+
+    const enlivenedObjects = this.enlivenObjects(annotations.objects);
+    ActiveCanvas.canvas.add(...enlivenedObjects);
+
+    this.updateAnnotationVersion();
+    ActiveCanvas.processEvent.select = true;
+    ActiveCanvas.activeSelectionGroupId = null;
+    this.bindConnectedObjects();
+    this.bindObjectDecorations();
+    this.toggleShadows(Config.renderShadows);
+
+    this.selectObjectsByIds(defaultSelectedIds);
+
+    if (editingStickyId) {
+      const editingSticky = enlivenedObjects.find((obj) => obj.id === editingStickyId);
+      if (editingSticky) {
+        editingSticky.enterEditing();
+        editingSticky.selectAll();
+      }
+    }
+
+    if (ActiveCanvas.detached) {
+      this.disableAllTakeoffSelection();
+      this.disableSelectionByGroupType('linkedView');
+    } else if (!this.activeCanvasService.takeoffEditingEnabled) {
+      this.disableAllTakeoffSelection();
+    }
+
+    enlivenedObjects.forEach((obj) => {
+      if (
+        obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace ||
+        obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace
+      ) {
+        (obj as fabric.Object).sendToBack();
+      }
+    });
+
+    this.activeCanvasService.setAnyAnnotationsLoaded(true);
   }
 
   private getActiveObjectIds(): string[] {
