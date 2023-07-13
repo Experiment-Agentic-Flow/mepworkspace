@@ -495,7 +495,7 @@ describe('DrawingGridComponent', () => {
       expect(folderDropdownItem).toBeDefined();
     });
   });
-  //probabily somewhere around here
+  
   describe('No Data Infographic', () => {
     it('should set a translate no data infographic title', () => {
       const translocoService = TestBed.inject(TranslocoService);
