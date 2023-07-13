@@ -2,7 +2,7 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { SharedTakeoffFacade, TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Subject } from 'rxjs';
 import { filter, map, skip, takeUntil } from 'rxjs/operators';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
