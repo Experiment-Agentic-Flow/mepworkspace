@@ -92,6 +92,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
 
   private setupGridOptions() {
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.selection.mode = 'none';
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.allowColumnResizing = false;
     this.gridOptions.onRowUpdating = this.onRowUpdating.bind(this);
