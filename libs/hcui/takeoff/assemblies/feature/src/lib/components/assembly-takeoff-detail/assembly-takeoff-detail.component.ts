@@ -26,8 +26,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   constructor(
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
-    private takeoffMeasureFacade: TakeoffMeasureFacade
+    private sharedTakeoffFacade: SharedTakeoffFacade    
   ) {}
 
   ngOnInit(): void {
@@ -36,10 +35,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       skip(1))
       .subscribe((assemblyType) => {
         if (assemblyType === AssemblyType.Count){
-          this.takeoffMeasureFacade.measureTypeSelected(ItemMeasureType.Count);
+          this.sharedTakeoffFacade.measureTypeChanged(ItemMeasureType.Count);
         }
         else{
-          this.takeoffMeasureFacade.measureTypeSelected(ItemMeasureType.Length);
+          this.sharedTakeoffFacade.measureTypeChanged(ItemMeasureType.Length);
         }
       });
 
