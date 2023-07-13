@@ -74,6 +74,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
         store: this.priceArrayStore,
       }),
       allowColumnResizing: true,
+      allowColumnReordering: false,
       editing: createEditingOptions({
         mode: 'cell',
       }),

@@ -27,7 +27,6 @@ describe('TakeoffPricingComponent', () => {
     priceTotal: 78.45,
   });
 
-
   beforeEach(waitForAsync(() => {
     const takeoffPricingFacade = MockService(TakeoffPricingFacade, {
       takeoffPricing$: takeoffPricingSubject.asObservable(),
@@ -45,8 +44,8 @@ describe('TakeoffPricingComponent', () => {
     }).compileComponents();
   }));
 
-  beforeEach(() => { });
-  
+  beforeEach(() => {});
+
   function initComponent() {
     fixture = TestBed.createComponent(TakeoffPricingComponent);
     component = fixture.componentInstance;
@@ -71,7 +70,7 @@ describe('TakeoffPricingComponent', () => {
       expect(component.gridOptions).toEqual(
         jasmine.objectContaining({
           allowColumnReordering: false,
-          allowColumnResizing: false,
+          allowColumnResizing: true,
           editing: jasmine.objectContaining({
             mode: 'cell',
           }),
@@ -97,9 +96,7 @@ describe('TakeoffPricingComponent', () => {
         })
       );
 
-      expect(component.gridOptions.dataSource).toEqual([
-        { price: 38.79, priceQuantity: 9, priceTotal: 78.45 },
-      ]);
+      expect(component.gridOptions.dataSource).toEqual([{ price: 38.79, priceQuantity: 9, priceTotal: 78.45 }]);
     });
 
     it('should set the column definition data depending on the isEditable', () => {
@@ -143,9 +140,7 @@ describe('TakeoffPricingComponent', () => {
         priceTotal: 20,
       });
 
-      expect(component.gridOptions.dataSource).toEqual([
-        { price: 10, priceQuantity: 5, priceTotal: 20 },
-      ]);
+      expect(component.gridOptions.dataSource).toEqual([{ price: 10, priceQuantity: 5, priceTotal: 20 }]);
     });
 
     it('should hide the priceQuantity column and change column sizes if showPricingQuantity is false', () => {
@@ -172,9 +167,7 @@ describe('TakeoffPricingComponent', () => {
         })
       );
 
-      expect(component.gridOptions.dataSource).toEqual([
-        { price: 38.79, priceQuantity: 9, priceTotal: 78.45 },
-      ]);
+      expect(component.gridOptions.dataSource).toEqual([{ price: 38.79, priceQuantity: 9, priceTotal: 78.45 }]);
     });
 
     it('should update the priceColumn caption if priceColumnCaption has a value', () => {
@@ -193,9 +186,7 @@ describe('TakeoffPricingComponent', () => {
         })
       );
 
-      expect(component.gridOptions.dataSource).toEqual([
-        { price: 38.79, priceQuantity: 9, priceTotal: 78.45 },
-      ]);
+      expect(component.gridOptions.dataSource).toEqual([{ price: 38.79, priceQuantity: 9, priceTotal: 78.45 }]);
     });
   });
 
@@ -203,7 +194,7 @@ describe('TakeoffPricingComponent', () => {
     it('should validate input', () => {
       initComponent();
 
-      const validationResult = component.validate({} as  AbstractControl<any, any>);
+      const validationResult = component.validate({} as AbstractControl<any, any>);
 
       expect(validationResult).toBeNull();
     });
@@ -213,7 +204,7 @@ describe('TakeoffPricingComponent', () => {
     it('should call priceClear of TakeoffPricingFacade when the price cell has been deleted', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
       spyOn(takeoffPricingFacade, 'clearPrice');
-      
+
       initComponent();
 
       const onEditingEvent = { column: { dataField: 'price' } };
@@ -275,7 +266,7 @@ describe('TakeoffPricingComponent', () => {
     it('should unsubscribe observables', () => {
       const fixture = TestBed.createComponent(TakeoffPricingComponent);
       const component = fixture.componentInstance;
-      spyOn(component.unsubscribe$,'next');
+      spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
