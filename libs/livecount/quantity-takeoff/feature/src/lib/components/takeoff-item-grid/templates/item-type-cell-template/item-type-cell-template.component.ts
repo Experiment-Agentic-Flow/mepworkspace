@@ -22,7 +22,7 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
   };
 
   itemTypeChanged(event: any) {
-    let itemType: QuantityTakeoffItemType = event.value;
+    let itemType: string = event.value;
     this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType);
   }
 

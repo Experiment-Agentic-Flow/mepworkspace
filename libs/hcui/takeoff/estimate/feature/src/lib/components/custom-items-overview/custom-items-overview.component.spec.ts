@@ -31,7 +31,6 @@ describe('CustomItemsOverviewComponent', () => {
       isEUContent$: EMPTY,
       estimateIndustry$: EMPTY,
       isSwissRegion$: EMPTY,
-      featureServerSideCalculations$: EMPTY,
       selectedDrawing$: EMPTY,
       featureDevBreadcrumbs$: of(false),
     });

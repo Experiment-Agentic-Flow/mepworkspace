@@ -242,11 +242,7 @@ export class AppPage {
   async waitForFiltersInputToLoad() {
     await this.page.waitForSelector('//input[@aria-activedescendant]');
   }
-
-  async waitForFilterInputError() {
-    await this.page.waitForSelector('//input[@aria-label]');
-  }
-
+  
   async selectFilterElement(index: number) {
     const filterElement = await this.getFilterActiveElement(index);
     await filterElement.click();
