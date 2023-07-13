@@ -15,7 +15,7 @@ import { environment } from '../../environments/environment';
 @Component({
   selector: 'app-contractor-reports',
   templateUrl: './contractor-reports.component.html',
-  styleUrls: [ './reports.component.scss'] //will need its own scss - i doubt the report sizing
+  styleUrls: [ './contractor-reports.component.scss'] //will need its own scss - i doubt the report sizing
   //will work the same, and we don't need all the tab stuff
 })
 
@@ -55,6 +55,18 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         return environment.reportIds.contractor.sysque;
       case('fabshop'):
         return environment.reportIds.contractor.fabShop;
+      default:
+        this.showError = true;
+        return null;
+    }
+  }
+
+  public get reportFriendlyName(): string {
+    switch(this.reportName.toLowerCase()){
+      case('sysque'):
+        return 'Sysque';
+      case('fabshop'):
+        return 'fabShop';
       default:
         this.showError = true;
         return null;
