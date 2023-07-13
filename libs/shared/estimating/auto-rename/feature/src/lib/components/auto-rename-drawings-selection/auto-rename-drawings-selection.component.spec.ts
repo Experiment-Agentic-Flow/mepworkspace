@@ -208,6 +208,18 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
       expect(continueButton.disabled).toBeTruthy();
     });
 
+    it('should disable the continue button when image text extraction is inprogress', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([{} as DrawingImage]);
+      autoRenameDrawingsSelectionFacade.isImageTextExtractionInProgress$ = of(true);
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      expect(continueButton.disabled).toBeTruthy();
+    });
+
     it('should dispatch an action when continue button is clicked', () => {
       const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([{} as DrawingImage]);

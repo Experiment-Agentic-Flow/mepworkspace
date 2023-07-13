@@ -6,7 +6,7 @@ import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 describe('AutoRenameService', () => {
   const config: AutoRenameConfig = {
-    autoRenameURI: '',
+    patternURI: '',
   };
 
   beforeEach(() =>
@@ -25,7 +25,7 @@ describe('AutoRenameService', () => {
     it('should call the specified URI with selected drawing image and drawing name, sheet number coordinates ', () => {
       const config = TestBed.inject(AutoRenameConfig);
       const uri = 'https://auto-rename-config';
-      config.autoRenameURI = uri;
+      config.patternURI = uri;
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(AutoRenameService);
@@ -40,8 +40,8 @@ describe('AutoRenameService', () => {
           { patternHeight: 101, patternWidth: 201, patternX: 301, patternY: 401 }
         )
         .subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.autoRenameURI}/autocount/ImageTextExtraction`);
-      testRequest.flush({});
+      const testRequest = httpTestingController.expectOne(`${config.patternURI}/autocount/ImageTextExtraction`);
+      testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.body).toEqual({
@@ -69,14 +69,16 @@ describe('AutoRenameService', () => {
     it('should call the specified URI to verify image text extraction status with id', () => {
       const config = TestBed.inject(AutoRenameConfig);
       const uri = 'https://auto-rename-config';
-      config.autoRenameURI = uri;
+      config.patternURI = uri;
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(AutoRenameService);
       const emits = [];
       subject.verifyImageTextExtractionStatus('id-1').subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.autoRenameURI}/autocount/ImageTextExtraction/image-text-extraction-status/id-1`);
-      testRequest.flush({});
+      const testRequest = httpTestingController.expectOne(
+        `${config.patternURI}/autocount/ImageTextExtraction/image-text-extraction-status/id-1`
+      );
+      testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('GET');
       expect(emits[0]).toEqual({});
