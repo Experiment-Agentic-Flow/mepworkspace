@@ -152,7 +152,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           itemDescription: 'description',
           annotationGroupId: "ann_12345",
           drawingId: "draw_123456",
-          drawingName: "test drawing",
           estimateId: "est_1234"
         })
       }));
@@ -212,7 +211,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           itemDescription: 'description',
           annotationGroupId: undefined,
           drawingId: "draw_123456",
-          drawingName: "test drawing",
           estimateId: "est_1234"
         })
       }));
@@ -278,7 +276,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           itemDescription: 'description',
           annotationGroupId: "ann_12345",
           drawingId: "draw_123456",
-          drawingName: "test drawing",
           estimateId: "est_1234"
         })],
         annotationGroup: <any>{
@@ -350,7 +347,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           itemDescription: 'description',
           annotationGroupId: "ann_12345",
           drawingId: "draw_123456",
-          drawingName: "test drawing",
           estimateId: "est_1234"
         })],
         annotationGroup: <any>{
@@ -433,7 +429,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         itemDescription: 'description',
         annotationGroupId: "ann_12345",
         drawingId: "draw_123456",
-        drawingName: "test drawing",
         estimateId: "est_1234"
       }),selectedNodes)
 
@@ -447,7 +442,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           itemDescription: 'description',
           annotationGroupId: "ann_12345",
           drawingId: "draw_123456",
-          drawingName: "test drawing",
           estimateId: "est_1234",
         })],
         annotationGroup: <any>{
@@ -458,7 +452,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         }
       }));
     });
-
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createLineItem action if a non assembly item', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
@@ -514,7 +507,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           itemDescription: 'description',
           annotationGroupId: undefined,
           drawingId: "draw_123456",
-          drawingName: "test drawing",
           estimateId: "est_1234",         
         })
       }));
@@ -574,7 +566,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           itemDescription: 'description',
           annotationGroupId: undefined,
           drawingId: "draw_123456",
-          drawingName: "test drawing",
           estimateId: "est_1234"
         })
       }));
@@ -602,7 +593,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         itemDescription: 'description',
         annotationGroupId: "ann_12345",
         drawingId: "draw_123456",
-        drawingName: "test drawing",
         estimateId: "est_1234"
       }
 
@@ -633,7 +623,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             itemDescription: 'description',
             annotationGroupId: "ann_12345",
             drawingId: "draw_123456",
-            drawingName: "test drawing",
             estimateId: "est_1234"
           },
           {id: "12345"}
