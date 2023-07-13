@@ -23,12 +23,13 @@ describe('TakeoffFavoritesStateService', () => {
   });
 
   it('should provide favorite search configuration', () => {
+    const expectedConfig = { providerKey: 'favorites' } as any;
     const providerFactory = TestBed.inject(FavoritesContentProvider);
-    providerFactory.providerKey = 'test-favorites-key'
+    providerFactory.contentSearchConfig = expectedConfig;
 
     let configs = [];
     const subject = TestBed.inject(TakeoffFavoritesFeatureStateService);
     subject.searchProviderConfigs$.subscribe((searchConfigs) => configs = searchConfigs);
-    expect(configs[0].providerKey).toEqual('test-favorites-key');
+    expect(configs[0]).toEqual(expectedConfig);
   });
 });
