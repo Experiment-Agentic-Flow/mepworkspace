@@ -87,21 +87,24 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           returnedMatrix = {a:1, b:0, c:0, d:1, tx:0, ty:0};
         }
 
+        let autoAlignError = false;
+        this.annotationsFacade.isAutoAlignError$.pipe(take(1)).subscribe((error) => {
+          autoAlignError = error;
+          this.onCancelDrawingCompareMode();
+        })
+
         //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
         if (this.drawingCompareMode === DrawingCompareMode.manual && returnedMatrix) {
           returnedMatrix.b = -returnedMatrix.b;
           returnedMatrix.c = -returnedMatrix.c;
         }
 
-        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
         this.currentMatrix = returnedMatrix;
+        if (autoAlignError) return;
 
-        let autoAlignError = false;
-        this.annotationsFacade.isAutoAlignError$.pipe(take(1)).subscribe((error) => {
-          autoAlignError = error;
-        })
+        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
 
-        if (this.drawingCompareMode === DrawingCompareMode.auto && !autoAlignError) {
+        if (this.drawingCompareMode === DrawingCompareMode.auto) {
           this.snackbarService.toggleAutoAlignSuccess(true);
         } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
           this.snackbarService.toggleManualAlignSuccess(true);

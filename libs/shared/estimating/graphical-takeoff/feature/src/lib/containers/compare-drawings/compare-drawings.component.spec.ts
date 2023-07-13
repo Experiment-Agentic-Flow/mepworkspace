@@ -371,7 +371,8 @@ describe('CompareDrawingsComponent', () => {
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
       });
 
-      it('should NOT display a snackbar if autoAlignError is true', () => {
+      it('should call onCancelDrawingCompareMode and NOT display snackbar if autoAlignError is true', () => {
+        const onCancelDrawingCompareModeSpy = spyOn(component, 'onCancelDrawingCompareMode');
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -390,6 +391,7 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
+        expect(onCancelDrawingCompareModeSpy).toHaveBeenCalled();
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
       });
