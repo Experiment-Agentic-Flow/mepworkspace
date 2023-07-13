@@ -1,7 +1,7 @@
 import { getCurrencySymbol } from '@angular/common';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { createEditingOptions } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/options/editing-options';
@@ -79,12 +79,9 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
       }),
       onRowUpdating: this.onRowUpdating.bind(this),
       onEditingStart: this.onEditingStart.bind(this),
-      onRowClick: (e) => {
-        const dataGrid = e.component;
-        const keys = dataGrid.getSelectedRowKeys();
-        dataGrid.deselectRows(keys);
-      },
     });
+
+    this.gridOptions.selection.mode = 'none';
 
     this.takeoffPricingFacade.takeoffPricing$.pipe(takeUntil(this.unsubscribe$)).subscribe((pricing) => {
       this.gridOptions.dataSource = [
