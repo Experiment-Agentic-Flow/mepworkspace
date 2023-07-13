@@ -3,14 +3,21 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { StateService } from '../../../application-services/state.service';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
+    const stateServiceStub = MockService(StateService, {
+      isVendorCodeVisible$: of(true)
+    });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         DistributorsGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -43,7 +50,8 @@ describe('DistributorsGridColumnDefinition', () => {
           editCellTemplate: 'text',
           editorOptions: {
             maxLength: null
-          }
+          },
+          visible: true
         },
       },
       {
