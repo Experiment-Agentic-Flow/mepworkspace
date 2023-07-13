@@ -14,6 +14,7 @@ export class QuantityTakeoffManagerFacade {
   isTakeoffManagerLoaded$ = this.store.select(quantityTakeoffManagerQuery.getTakeoffManagerLoaded);
   selectedRowItem$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRowItem);
   getUpdatedItemType$ = this.store.select(quantityTakeoffManagerQuery.getUpdatedItemType);
+  isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
   
   constructor(private store: Store<any>, actions$: Actions) { }
 
@@ -32,4 +33,9 @@ export class QuantityTakeoffManagerFacade {
   resetIsTakeoffManagerLoaded() {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
   }
+
+  deleteQuantityTakeoffItem(itemId: string){
+    this.store.dispatch(quantityTakeoffManagerAction.itemDelete({itemId}));
+  }
+
 }

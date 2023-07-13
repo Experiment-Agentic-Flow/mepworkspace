@@ -76,6 +76,10 @@ export class QuantityTakeoffService {
     );
   }
 
+  deleteTakeoffItems(takeoffItemIds: string[]) {
+    return this.httpClient.delete<boolean>(`${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`, {body:takeoffItemIds});
+  }
+
   getItemTypes(): { id: string; name: QuantityTakeoffItemType }[] {
     let itemTypeValues = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     return itemTypeValues

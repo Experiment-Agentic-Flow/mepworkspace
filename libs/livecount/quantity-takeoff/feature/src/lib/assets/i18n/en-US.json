@@ -94,6 +94,11 @@
       }
     }
   },
+  "deleteTakeoff":{
+    "deleteItem":"Delete Item",
+    "deleteSucessfull":"Successfully deleted",
+    "deleteFailed":"Failed to delete"
+  },
   "takeoffManager":{
     "noDataClearFiltersText": "There are no items to display. Clear the filters."
   }
