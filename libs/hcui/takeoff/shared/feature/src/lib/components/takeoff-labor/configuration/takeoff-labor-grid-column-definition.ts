@@ -12,8 +12,13 @@ export class TakeoffLaborGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     dataField: 'labor',
-    caption: `${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.labor')} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
+    caption: `${this.translocoService.translate(
+      'sharedTakeoffFeature.takeoffLabor.labor'
+    )} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
     cellTemplate: 'precisionThreeCell',
+    editorOptions: {
+      format: '#,##0.###',
+    },
     minWidth: 100,
     width: '33%',
     validationRules: [
@@ -29,7 +34,10 @@ export class TakeoffLaborGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     dataField: 'laborQuantity',
-    cellTemplate: 'precisionThreeCell',
+    cellTemplate: 'defaultCell',
+    editorOptions: {
+      format: '#,##0.###',
+    },
     caption: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborQuantity'),
     minWidth: 100,
     width: '33%',
@@ -45,10 +53,12 @@ export class TakeoffLaborGridColumnDefinition {
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
-    caption: `${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.totalLabor')} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
+    caption: `${this.translocoService.translate(
+      'sharedTakeoffFeature.takeoffLabor.totalLabor'
+    )} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
     cellTemplate: 'precisionThreeCell',
     dataField: 'laborTotal',
     minWidth: 100,
-    width: '33%'
+    width: '33%',
   });
 }
