@@ -64,7 +64,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricLengthScaleChange.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(metricLengthScaleChange.totalLengthOneTo1000, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(metricLengthScaleChange.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(metricLengthScaleChange.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
