@@ -147,15 +147,39 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     describe('Favorites', () => {
+      const setupFixture = () => {
+        fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+        component = fixture.componentInstance;
+        component.activePanel = TakeoffBottomPanelType.Favorites;
+        fixture.detectChanges();
+      };
+
       it('should show the new favorite takeoff container when the feature flag is enabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureRefactorFavoriteTakeoff$ = of(true);
+        setupFixture();
+
+        const favorites = fixture.debugElement.query(By.directive(FavoriteTakeoffComponent));
+        expect(favorites).not.toBeNull();
 
       });
 
       it('should show the old favorite takeoff container when the feature flag is disabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureRefactorFavoriteTakeoff$ = of(false);
+        setupFixture();
 
+        const favorites = fixture.debugElement.query(By.directive(FavoritesTakeoffComponent));
+        expect(favorites).not.toBeNull();
       });
 
-      it('should NOT show the new favorite takeoff container when the feature flag is enabled', () => {
+      it('should NOT show the new favorite takeoff container when the feature flag is disabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureRefactorFavoriteTakeoff$ = of(false);
+        setupFixture();
+
+        const favorites = fixture.debugElement.query(By.directive(FavoriteTakeoffComponent));
+        expect(favorites).toBeNull();
 
       });
     });
