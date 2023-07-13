@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions, AllowanceType, CableLength } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
-import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { getCableOptions, applyCableChanges, setCableLength } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { CableLengthComponent } from '../cable-length/cable-length.component';
 
 @Component({
   selector: 'mep-cable',
@@ -20,6 +22,7 @@ export class CableComponent implements OnInit {
     this.cable = {};
     this.cableTypeOptions = {} as CableTypeOptions;
     this.cableEuroClassificationOptions = {} as CableEuroClassificationOptions;
+    this.cableLengthOptions = {} as CableLengthOptions;
 
     // Proprieties used for Validation
     this.isValidCableType = true;
@@ -33,11 +36,17 @@ export class CableComponent implements OnInit {
   cableTypeOptions: CableTypeOptions | undefined;
   cableEuroClassificationOptions: CableEuroClassificationOptions | undefined;
   installationMethodOptions: InstallationMethodOptions | undefined;
+  cableLengthOptions: CableLengthOptions | undefined;
 
+  @ViewChild(CableLengthComponent) cableLengthComponent!: CableLengthComponent;
+  
   // Proprieties used for Validation
   isValidCableType: boolean;
 
   ngOnInit(): void {
+    // Do an async call to isFormValid() to ensure that Change Detection doesn't find any inconsistencies:
+    Promise.resolve().then( () => { this.isFormValid(); });
+
     this.route.params.subscribe(routeParams => {
       this.isLoaded$ = this.cableFacade.isLoaded$;
 
@@ -50,6 +59,7 @@ export class CableComponent implements OnInit {
 
   initializeCable(projectId: string, cableId: string): void {
     this.store.dispatch(getCableOptions({projectId: projectId, cableId: cableId}));
+
     this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
       console.log('%cIn onFetchedCable$.pipe()', 'background: black; color: LightGreen');
 
@@ -72,18 +82,24 @@ export class CableComponent implements OnInit {
 
     this.cableFacade.fetchedInstallationMethodOptions$.pipe().subscribe(installationMethodOpts => {
       //console.log('%cIn fetchedInstallationMethodOptions$.pipe()', 'background: black; color: LightGreen');
-
+      
       this.installationMethodOptions = installationMethodOpts
+    });
+
+    this.cableFacade.fetchedLengthOptions$.pipe().subscribe(options => {
+      console.log('%cIn fetchedLengthOptions$.pipe()', 'background: black; color: LightBlue');
+
+      this.cableLengthOptions = options
     });
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
     this.store.dispatch(applyCableChanges({projectId: projectId, cableId: cableId, cable: cable}));
-    console.log(cable);
+    console.log('cable:', cable);
   }
 
   isFormValid(): boolean {
-    var isFormValid = this.isValidCableType;
+    var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false);
     return isFormValid;
   }
 }
