@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { from, of } from 'rxjs';
-import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { from, of, race } from 'rxjs';
+import { catchError, delay, filter, map, mapTo, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
 import { ImageTextExtractionStatus, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -55,16 +55,24 @@ export class AutoRenameEffects {
         this.store.select(AutoRenameSelectors.getSheetNumberSnapshotCoordinates)
       ),
       switchMap(([_, selectedDrawingImages, drawingNameSnapshotCoordinates, sheetNumberSnapshotCoordinates]) =>
-        this.autoRenameService
-          .imageTextExtraction(selectedDrawingImages, drawingNameSnapshotCoordinates, sheetNumberSnapshotCoordinates)
-          .pipe(
-            map((response) => AutoRenameActions.verifyImageTextExtractionStatus({ response })),
-            catchError(() => {
-              return of(AutoRenameActions.imageTextExtractionFailure());
-            })
-          )
+        race(
+          this.imageTextExtractionCancel$,
+          this.autoRenameService
+            .imageTextExtraction(selectedDrawingImages, drawingNameSnapshotCoordinates, sheetNumberSnapshotCoordinates)
+            .pipe(
+              map((response) => AutoRenameActions.verifyImageTextExtractionStatus({ response })),
+              catchError(() => {
+                return of(AutoRenameActions.imageTextExtractionFailure());
+              })
+            )
+        )
       )
     )
+  );
+
+  imageTextExtractionCancel$ = this.actions$.pipe(
+    ofType(AutoRenameActions.drawingsSelectionCancelClicked),
+    mapTo(AutoRenameActions.imageTextExtractionCancelled())
   );
 
   sheetNumberSnapshotCrop$ = createEffect(() =>
@@ -103,11 +111,19 @@ export class AutoRenameEffects {
           case ImageTextExtractionStatus.FINISHED:
             return of(AutoRenameActions.imageTextExtractionSuccess({ extractedImageTexts: action.response.data }));
           case ImageTextExtractionStatus.PROCESSING:
-            return this.autoRenameService.verifyImageTextExtractionStatus(action.response.id).pipe(
-              map((response) => AutoRenameActions.verifyImageTextExtractionStatus({ response })),
-              catchError(() => {
-                return of(AutoRenameActions.imageTextExtractionFailure());
-              })
+            return race(
+              this.imageTextExtractionCancel$,
+              of(action.response).pipe(
+                delay(5000),
+                switchMap(() =>
+                  this.autoRenameService.verifyImageTextExtractionStatus(action.response.id).pipe(
+                    map((response) => AutoRenameActions.verifyImageTextExtractionStatus({ response })),
+                    catchError(() => {
+                      return of(AutoRenameActions.imageTextExtractionFailure());
+                    })
+                  )
+                )
+              )
             );
         }
       })

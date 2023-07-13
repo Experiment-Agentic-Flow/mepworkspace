@@ -146,6 +146,15 @@ describe('AutoRename Reducer', () => {
 
       expect(result.isDrawingsSelectionPopupOpen).toBeFalsy();
     });
+
+    it('should hide image text extraction busy spinner when drawings selection cancel clicked', () => {
+      const result = autoRenameReducer(
+        { ...state, isImageTextExtractionInProgress: true },
+        AutoRenameActions.drawingsSelectionCancelClicked()
+      );
+
+      expect(result.isImageTextExtractionInProgress).toBeFalsy();
+    });
   });
 
   describe('drawingsSelectionContinueClicked', () => {

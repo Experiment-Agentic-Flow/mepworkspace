@@ -85,6 +85,7 @@ const reducer = createReducer(
   on(AutoRenameActions.drawingsSelectionCancelClicked, (state) => ({
     ...state,
     isDrawingsSelectionPopupOpen: false,
+    isImageTextExtractionInProgress: false
   })),
   on(AutoRenameActions.drawingImagesSelected, (state, action) => ({
     ...state,

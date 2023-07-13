@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { AutoRenameConfig } from '../config/auto-rename.config';
 import { DrawingImage, ImageTextExtractionResponse } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -34,15 +35,19 @@ export class AutoRenameService {
       ],
     };
 
-    return this.httpClient.post<ImageTextExtractionResponse>(
-      this.autoRenameConfig.autoRenameURI + '/autocount/ImageTextExtraction',
-      body
-    );
+    return this.httpClient
+      .post<{ data: ImageTextExtractionResponse }>(
+        this.autoRenameConfig.patternURI + '/autocount/ImageTextExtraction',
+        body
+      )
+      .pipe(map((response) => response.data));
   }
 
   verifyImageTextExtractionStatus(id: string): Observable<ImageTextExtractionResponse> {
-    return this.httpClient.get<ImageTextExtractionResponse>(
-      `${this.autoRenameConfig.autoRenameURI}/autocount/ImageTextExtraction/image-text-extraction-status/${id}`
-    );
+    return this.httpClient
+      .get<{ data: ImageTextExtractionResponse }>(
+        `${this.autoRenameConfig.patternURI}/autocount/ImageTextExtraction/image-text-extraction-status/${id}`
+      )
+      .pipe(map((response) => response.data));
   }
 }

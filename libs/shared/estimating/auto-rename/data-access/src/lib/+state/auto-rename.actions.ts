@@ -40,6 +40,8 @@ export const drawingsSelectionContinueClicked = createAction('[AutoRename] Drawi
 
 export const drawingsSelectionCancelClicked = createAction('[AutoRename] Drawings Selection Cancel Clicked');
 
+export const imageTextExtractionCancelled = createAction('[AutoRename] Image Text Extraction Cancelled');
+
 export const imageTextExtractionSuccess = createAction(
   '[AutoRename] Image Text Extraction Success',
   props<{ extractedImageTexts: Array<ExtractedImageText> }>()
