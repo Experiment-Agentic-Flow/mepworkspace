@@ -45,7 +45,7 @@ import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import { distinctUntilChanged, map, take } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -99,7 +99,6 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -159,8 +158,7 @@ export class CanvasManager {
     private patternUtils: PatternUtils,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    private annotationsFacade: AnnotationsFacade
+    private workspaceUtil: WorkspaceUtil
   ) {
     fabricExtensionsService.initialize();
 
@@ -728,13 +726,8 @@ export class CanvasManager {
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {
       console.error(error);
     });
-    
-    let autoAlignError = false;
-    this.annotationsFacade.isAutoAlignError$.pipe(take(1)).subscribe((error) => {
-      autoAlignError = error;
-    })
 
-    if (!originalImage || !revisedImage || autoAlignError) {
+    if (!originalImage || !revisedImage) {
       const dialogOptions = createDialogOptions({
         message: this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
         primaryButtonText: this.translocoService.translate('ok'),
