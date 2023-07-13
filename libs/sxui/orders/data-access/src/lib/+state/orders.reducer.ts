@@ -107,6 +107,15 @@ const ordersReducer = createReducer(
       orderLines,
     };
   }),
+  on(OrdersActions.setOrderLineResolution, (state, { lineId, resolution }) => {
+    const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
+    const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
+    orderLine.resolution = resolution;
+    return {
+      ...state,
+      orderLines
+    }
+  }),
   on(OrdersActions.saveOrderSuccess, (state) => {
     const cloneOrderLines = cloneDeep(state.orderLines);
     const orderLines = cloneOrderLines.items.filter((orderLine) => !orderLine.isDeleted);
