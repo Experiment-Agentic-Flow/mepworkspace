@@ -24,7 +24,7 @@ describe('TakeoffItemGridComponent', () => {
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
-    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' }),
+    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual, estimateId: '1' }),
     isTakeoffManagerLoaded$: EMPTY,
     clearItemTypeSelection: () => {
       return of(undefined);
@@ -209,7 +209,7 @@ describe('TakeoffItemGridComponent', () => {
           name: 'count',
         },
         row: {
-          data: { itemType: 29 },
+          data: { itemType: 'window' },
         },
       };
 
@@ -249,7 +249,7 @@ describe('TakeoffItemGridComponent', () => {
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
       let spy = spyOn(facade, 'rowSelected');
-      let row = { id: '1', itemDescription: 'item', itemType: 1, estimateId: '1' };
+      let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual, estimateId: '1' };
       component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
       component.gridOptions.onRowValidating({ isValid: true } as any);
 
@@ -299,7 +299,7 @@ describe('TakeoffItemGridComponent', () => {
         },
       ];
 
-      let row1 = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.window, estimateId: '1' };
+      let row1 = { id: '1', itemDescription: 'item', itemType: 'window', estimateId: '1' };
       dataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
@@ -356,10 +356,10 @@ describe('TakeoffItemGridComponent', () => {
       component.takeoffItems = dataSource;
 
       let spy = spyOn(component, 'setUpColumnsByRowsItemType');
-      let row1 = { id: '1', itemDescription: 'item 1', itemType: 1, estimateId: '1' };
+      let row1 = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.manual, estimateId: '1' };
       component.selectedRow = row1;
 
-      component.updateTakeoffItemOnItemTypeChange(1);
+      component.updateTakeoffItemOnItemTypeChange(QuantityTakeoffItemType.manual);
       expect(spy).toHaveBeenCalled();
     });
   });
