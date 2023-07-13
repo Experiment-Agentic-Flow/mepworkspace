@@ -60,7 +60,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   enableOrganizeDrawings: boolean;
   enableTrimbleConnectProjects: boolean;
-  isAddDrawingsModalVisible: boolean = false;
+  isAddDrawingsModalVisible = false;
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
 
