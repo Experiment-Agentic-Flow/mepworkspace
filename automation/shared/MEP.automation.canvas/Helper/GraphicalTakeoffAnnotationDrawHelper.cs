@@ -4,6 +4,7 @@ using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
+using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
