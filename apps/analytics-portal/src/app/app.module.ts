@@ -28,7 +28,7 @@ import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { ButtonsModule } from 'ngx-bootstrap/buttons';
 import { CarouselModule } from 'ngx-bootstrap/carousel';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
-import { BsDatepickerModule, DatepickerModule } from 'ngx-bootstrap/datepicker';
+import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { HelpComponent } from './help/help.component';
@@ -136,7 +136,7 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     CollapseModule.forRoot(),
     CommonModule,
     SharedDataSharingUtilModule.forRoot(dataSharingConfig),
-    DatepickerModule.forRoot(),
+    BsDatepickerModule.forRoot(),
     FormsModule,
     NgSelectModule,
     HttpClientModule,
