@@ -5,7 +5,7 @@ import { EstimateNameBreadcrumbResolver, ProjectNameBreadcrumbResolver } from "@
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from "@ngneat/transloco";
 import { combineLatest, zip } from "rxjs";
 import { map, switchMap, take } from "rxjs/operators";
-import { scopeName as closeoutScopeName } from "../../translocoFeatureScope";
+import { scopeName as closeoutScopeName } from "../transloco.scope";
 
 @Injectable({
     providedIn: 'any',
