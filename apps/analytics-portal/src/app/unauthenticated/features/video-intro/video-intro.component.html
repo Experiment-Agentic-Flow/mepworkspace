@@ -1,4 +1,4 @@
-<div *ngIf="!showManufacturerFeatureFlag && !showDistributorFeatureFlag && !showContractorFeatureFlag">
+<div *ngIf="!showManufacturerFeatureFlag && !showDistributorFeatureFlag">
   <!-- Hero -->
   <div class="hero hero-1 hero-analytics">
     <div class="container-fluid wrap hero-content">
@@ -125,4 +125,3 @@
   </section>
 </div>
 <app-bpm *ngIf="showManufacturerFeatureFlag"></app-bpm>
-<app-gc *ngIf="showContractorFeatureFlag"></app-gc>

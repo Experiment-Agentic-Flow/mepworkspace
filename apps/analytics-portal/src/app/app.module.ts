@@ -60,7 +60,6 @@ import { AuthenticatedHeaderComponent } from './authenticated/components/authent
 import { AuthenticatedFooterComponent } from './authenticated/components/authenticated-footer/authenticated-footer.component';
 import { AuthenticatedNavComponent } from './authenticated/components/authenticated-nav/authenticated-nav.component';
 import { VideoIntroComponent } from './unauthenticated/features/video-intro/video-intro.component';
-import { GcComponent } from './unauthenticated/features/gc/gc.component';
 import { BpmComponent } from './unauthenticated/features/bpm/bpm.component';
 import { ReleaseNotesComponent } from './help/components/release-notes/release-notes.component';
 import { CustomScrollDirective } from './directives/custom-scroll.directive';
@@ -100,7 +99,6 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     TermsComponent,
     UnauthenticatedHeaderComponent,
     UnauthenticatedFooterComponent,
-    GcComponent,
     BpmComponent,
     AuthenticatedHeaderComponent,
     AuthenticatedFooterComponent,
