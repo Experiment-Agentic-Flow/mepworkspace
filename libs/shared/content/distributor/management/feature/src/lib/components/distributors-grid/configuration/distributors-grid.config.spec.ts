@@ -16,7 +16,7 @@ describe('DistributorsGridConfig', () => {
   });
 
   it('should provide the right columns to item list grid', () => {
-    const dataFields = ['name', 'distributorAddress', 'statusUtc', 'status'];
+    const dataFields = ['name', 'distributorAddress', 'vendorCode', 'statusUtc', 'status'];
     const config = TestBed.inject(DistributorsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

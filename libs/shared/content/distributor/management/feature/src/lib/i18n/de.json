@@ -9,6 +9,7 @@
     "disableDeleteTooltipOnSubmittedStatus": "Eingereichte Lieferanten können nicht entfernt werden",
     "distributorId": "Lieferant-ID",
     "distributorName": "Name des Lieferanten",
+    "vendorCode": "ERP Vendor Code",
     "distributorAddress": "Anschrift des Lieferanten",
     "statusChangeDate": "Datum der Statusänderung",
     "status": "Status",

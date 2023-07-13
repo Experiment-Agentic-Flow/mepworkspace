@@ -28,12 +28,24 @@ export class DistributorsGridColumnDefinition {
     });
   }
 
+  get vendorCode(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'vendorCode',
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.vendorCode'),
+      allowEditing: true,
+      editCellTemplate: 'text',
+      editorOptions: {
+        maxLength: null
+      }
+    });
+  }
+
   get statusUtc(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'statusUtc',
       dataType: 'datetime',
       format: this.translocoService.translate('dateTimeFormat'),
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate')    
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate')
     });
   }
 

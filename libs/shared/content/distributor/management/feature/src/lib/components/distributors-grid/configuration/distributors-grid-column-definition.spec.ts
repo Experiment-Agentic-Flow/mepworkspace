@@ -36,6 +36,17 @@ describe('DistributorsGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'vendorCode',
+        expected: {
+          dataField: 'vendorCode',
+          allowEditing: true,
+          editCellTemplate: 'text',
+          editorOptions: {
+            maxLength: null
+          }
+        },
+      },
+      {
         propertyName: 'statusUtc',
         expected: {
           dataType: 'datetime',
