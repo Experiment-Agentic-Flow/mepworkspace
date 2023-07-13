@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { BomMetaData, BomModel, CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel, CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
 import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
-import { Actions } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
@@ -24,6 +24,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   bom$ = this.store.select(projectsQuery.getBom);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
+
+  isCreateBomSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionSuccess));
+  isCreateBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));
