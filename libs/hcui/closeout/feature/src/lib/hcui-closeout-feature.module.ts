@@ -62,8 +62,7 @@ import { WorkBreakdownCategoryColorDirective } from './components/break-work-bre
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
-import { scopeName } from '../translocoFeatureScope';
-import { scopeLoader } from './transloco.scope';
+import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
 
 export const closeoutRoutes: Route[] = [
@@ -270,7 +269,7 @@ export const estimateCloseoutRoutes = (menuType) => [
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: scopeName,
-        loader: scopeLoader,
+        loader: featureScopeLoader,
       },
       multi: true,
     }
