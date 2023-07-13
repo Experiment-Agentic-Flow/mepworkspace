@@ -12,6 +12,7 @@
   }
 }
 
+// Resolve search overrides: https://jira.trimble.tools/browse/HON-22634
 :host ::ng-deep #favoritesTakeoffContainer {
   #header-container {
     border-left: 1px solid $col_gray_2;
