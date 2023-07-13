@@ -5,6 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffItemDetailsAction from './quantity-takeoff-item-detail.actions';
 import { QuantityTakeoffItemDetailsFacade } from './quantity-takeoff-item-detail.facade';
 import * as QuantityTakeoffItemDetailsSelector from './quantity-takeoff-item-detail.selectors';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('QuantityTakeoffItemDetailsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -23,7 +24,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
   describe('quantityTakeoffItemDetails$', () => {
     it('should provide the quantity takeoff item details in state', () => {
-      const expectedItemDetails = {itemDescription: 'item 1', itemType: 1};
+      const expectedItemDetails = {itemDescription: 'item 1', itemType: QuantityTakeoffItemType.manual};
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemDetailsSelector.getQuantityTakeoffItemDetails, expectedItemDetails);
 
@@ -81,9 +82,9 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-      subject.itemTypeUpdated(1);
+      subject.itemTypeUpdated(QuantityTakeoffItemType.manual);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemDetailsAction.quantityTakeoffItemTypeUpdated({ value: 1 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemDetailsAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.manual }));
     });
 
   });
