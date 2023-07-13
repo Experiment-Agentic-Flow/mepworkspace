@@ -228,8 +228,12 @@ describe('TakeoffItemGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
+
       const result = component.readOnlyCellLookupData(cellData);
 
+      expect(spy).toHaveBeenCalled();
       expect(result).toEqual({ isReadOnly: false });
     });
   });
