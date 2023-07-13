@@ -115,6 +115,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
 
+    this.setDetailWhenIsLinkToEstimateStep(activeCanvasService);
+  }
+
+  private setDetailWhenIsLinkToEstimateStep(activeCanvasService: ActiveCanvasService) {
     activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((nextTakeoff: NextTakeoff): void => {
       if (!nextTakeoff) {
         this.openBottomPanel();
@@ -124,7 +128,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isBottomPanelOpen$.next(!!nextTakeoff);
       this.isAnnotationDetailsPanelOpen = !nextTakeoff;
       this.drawingSnackbarService.toggleAnnotationLink(!!nextTakeoff);
-    })
+    });
   }
 
   ngOnInit() {
@@ -594,6 +598,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         command: takeoffTool,
         isLinkToEstimatingStep: true,
       });
+
+      const selectedAnnotationGroup = this.selectedAnnotationGroup;
+      this.disableAllTakeoffSelection(lineItemType);
+
+      if (
+        selectedAnnotationGroup != null &&
+        this.annotationObjectInfo.canGroupBeLinkedWithEstimating(selectedAnnotationGroup, lineItemType)
+      ) {
+        // Keep the annotation selected if is not linked and has the right type
+        this.canvasManager.selectObjectsByGroupId(selectedAnnotationGroup.id, false);
+      }
 
     } else {
        this.activeCanvasService.clearNextTakeoff();

@@ -26,6 +26,7 @@ import CallbackInvoker from './callback-invoker';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -73,17 +74,6 @@ export default class Utilities implements OnDestroy {
   setObjectSelectionBehavior(object) {
     object.perPixelTargetFind = true;
     object.hasControls = object.hasBorders = true;
-
-    // locked objects that can be unlocked should still be selectable per HON-20144
-    object.selectable = !object.locked || this.annotationObjectInfo.supportsLock(object);
-
-    if (object.specialType) {
-      object.selectable = false;
-    }
-
-    if (this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep && object.takeoffId) {
-      object.selectable = false;
-    }
 
     this.setObjectSelectionStyle(object);
 
@@ -202,10 +192,8 @@ export default class Utilities implements OnDestroy {
         break;
       }
     }
-    if (object.reviewCircle) {
-      object.lockMovementY = object.lockMovementX = true;
-      object.selectable = false;
-    }
+
+    this.setAnnotationSelectionBehavior(object);
 
     // TODO: verify linked view by type?
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
@@ -216,6 +204,33 @@ export default class Utilities implements OnDestroy {
       object.hasControls = false;
       object.lockMovementX = Boolean(object.locked);
       object.lockMovementY = Boolean(object.locked);
+    }
+  }
+
+  private setAnnotationSelectionBehavior(object: any) {
+    // locked objects that can be unlocked should still be selectable per HON-20144
+    object.selectable = !object.locked || this.annotationObjectInfo.supportsLock(object);
+
+    if (object.specialType) {
+      object.selectable = false;
+    } else if (!this.activeCanvasService.takeoffEditingEnabled && object.takeoffId) {
+      object.selectable = false;
+    }
+
+    if (
+      this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep &&
+      !this.annotationObjectInfo.canBeLinkedWithEstimating(
+        object,
+        this.activeCanvasService.nextTakeoff?.command.tool.name as AnnotationGroupType
+      )
+    ) {
+      object.selectable = false;
+      object.active = false;
+    }
+
+    if (object.reviewCircle) {
+      object.lockMovementY = object.lockMovementX = true;
+      object.selectable = false;
     }
   }
 
