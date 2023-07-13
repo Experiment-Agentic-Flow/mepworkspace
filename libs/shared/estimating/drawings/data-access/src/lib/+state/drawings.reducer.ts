@@ -77,9 +77,19 @@ export const initialState: DrawingsState = {
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
-    // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
     case DrawingsActionTypes.EffectsInit: {
+      // Remove any converting items when ngrx bootstraps
+      // (otherwise stale data may be restored from local storage)
       state = { ...state, busy: false, convertingList: [] };
+
+      // restore initial values for keys that are not already in state
+      // (otherwise state restored from local storage may not contain those properties leading to runtime errors)
+      Object.keys(initialState).forEach((key) => {
+        if (!(key in state)) {
+          state[key] = initialState[key];
+        }
+      });
+
       break;
     }
     case DrawingsActionTypes.SaveDocumentToConvert: {
