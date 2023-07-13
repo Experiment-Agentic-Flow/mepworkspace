@@ -122,15 +122,6 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       this.createTabs();
       //sets page to ads to start
       this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
-      let validName = false;
-      for(const link of this.reportTabs){
-        if(location.pathname === ('/reports/' + link.name)) {
-          validName = true;
-        }
-      }
-      if(location.pathname === '/reports' || !validName){
-        this.routeChange(this.reportTabs[0].name);
-      }
 
       this.subscriptions.push(this.reportLoaded.subscribe(
         (loaded) => {
@@ -144,6 +135,16 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
 
   ngAfterViewInit(): void {
     this.addElementsToTabs();
+    let validName = false;
+      for(const link of this.reportTabs){
+        if(location.pathname === ('/reports/' + link.name)) {
+          validName = true;
+        }
+      }
+      if(location.pathname === '/reports' || !validName){
+        this.routeChange(this.reportTabs[0].name);
+      }
+
   }
 
 
