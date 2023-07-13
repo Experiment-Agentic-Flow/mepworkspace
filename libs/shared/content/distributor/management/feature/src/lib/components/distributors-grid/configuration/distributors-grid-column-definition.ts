@@ -3,10 +3,17 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@ngneat/transloco';
 import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { StateService } from '../../../application-services/state.service';
 
 @Injectable()
 export class DistributorsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  isVendorCodeVisible: boolean;
+
+  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+    this.stateService.isVendorCodeVisible$.subscribe((isVisible: boolean) => {
+      this.isVendorCodeVisible = isVisible;
+    });
+  }
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
@@ -35,8 +42,9 @@ export class DistributorsGridColumnDefinition {
       allowEditing: true,
       editCellTemplate: 'text',
       editorOptions: {
-        maxLength: null
-      }
+        maxLength: null,
+      },
+      visible: this.isVendorCodeVisible
     });
   }
 
@@ -45,7 +53,7 @@ export class DistributorsGridColumnDefinition {
       dataField: 'statusUtc',
       dataType: 'datetime',
       format: this.translocoService.translate('dateTimeFormat'),
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate')
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate'),
     });
   }
 
