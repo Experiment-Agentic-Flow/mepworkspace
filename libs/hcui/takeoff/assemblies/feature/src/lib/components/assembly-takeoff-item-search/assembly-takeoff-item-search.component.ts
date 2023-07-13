@@ -79,9 +79,9 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   onFavoritesContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {    
       const content = e.data[0] as any;
-      //const catalog = e.providerKey;  //TODO: for favorite items provider, this is just "favorites"?
-      const catalog = content?.source;  //TODO: but is this the real catalog of a favorite item?
-      this.assemblySearchItemsFacade.assemblyFavoriteItemAdded(content.id, catalog);
+      const itemId = content?.sourceId; // Not source.id, source.sourceId is the id of the item the favorite references
+      const catalog = content?.source;  // The catalog of the favorite item
+      this.assemblySearchItemsFacade.assemblyFavoriteItemAdded(itemId, catalog);
     });
   }
 
