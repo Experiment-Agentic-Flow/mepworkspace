@@ -5,6 +5,7 @@ import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/a
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { LiveCountGraphicalTakeoffComponent } from './containers/graphical-takeoff/live-count-graphical-takeoff.component';
+import { LinkTakeoffComponent } from './containers/link-takeoff/link-takeoff.component';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -21,7 +22,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedLegacyUiModule,
   ],
-  declarations: [LiveCountGraphicalTakeoffComponent],
-  exports: [RouterModule],
+  declarations: [LiveCountGraphicalTakeoffComponent, LinkTakeoffComponent],
+  exports: [RouterModule, LinkTakeoffComponent],
 })
 export class LivecountGraphicalTakeoffFeatureModule {}
