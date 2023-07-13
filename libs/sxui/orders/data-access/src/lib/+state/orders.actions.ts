@@ -117,6 +117,11 @@ export const setOrderLinesResolution = createAction(
   props<{ linesIds: string[]; resolution: ResolutionEnum }>()
 );
 
+export const setOrderLineResolution = createAction(
+  '[Orders] Set Order Line Resolution',
+  props<{ lineId: string; resolution: ResolutionEnum }>()
+)
+
 export const setOrdersBreadcrumbs = createAction(
   '[Orders] Set Orders BreadCrumbs',
   props<{ ordersBreadcrumbs: Breadcrumb[] }>()

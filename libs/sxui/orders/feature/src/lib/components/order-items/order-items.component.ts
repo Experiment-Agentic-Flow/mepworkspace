@@ -162,7 +162,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   onCellPrepared(e) {
     let inputElement: any;
-    let columnName = e.column.dataField;
+    let columnName = e.column.name;
 
     switch (columnName) {
       case 'costCode':
@@ -324,10 +324,12 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.order?.isDigital &&
       (this.order?.status.value === OrderStatusEnum.ChangesPending ||
         this.order.status.value === OrderStatusEnum.Resubmitted) &&
-      !(event.data.responsePricing?.quantity > 0)
+      (!(event.data.responsePricing?.quantity > 0) || event.data.resolution === ResolutionEnum.Declined)
     ) {
       Array.from(event.rowElement.children).forEach((cell: any) => {
-        cell.style.textDecoration = 'line-through';
+        if(cell.cellIndex !== 8) {
+          cell.style.textDecoration = 'line-through';
+        }
       });
     }
   }
