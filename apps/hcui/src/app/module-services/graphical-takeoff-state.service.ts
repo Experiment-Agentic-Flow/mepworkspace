@@ -8,7 +8,7 @@ import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map, takeWhile } from 'rxjs/operators';
-import { AssemblyType, CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { environment } from '../../environments/environment';
@@ -16,7 +16,6 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -50,7 +49,6 @@ export class GraphicalTakeoffStateService extends StateService {
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  assemblyType$: Observable<AssemblyType>; 
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -70,8 +68,7 @@ export class GraphicalTakeoffStateService extends StateService {
     private assembliesHelper: AssembliesHelper,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService,
-    private assembliesFacade: AssembliesFacade,
-    private assemblyTakeoffFacade: AssemblyTakeoffFacade
+    private assembliesFacade: AssembliesFacade
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -120,7 +117,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
-    this.assemblyType$ = this.assemblyTakeoffFacade.assemblyType$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
