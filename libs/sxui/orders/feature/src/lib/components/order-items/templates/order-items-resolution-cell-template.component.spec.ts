@@ -107,12 +107,12 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
 
   describe('isResolutionOptionsVisible', () => {
     [
-      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 0 }, totalPrice: 10, supplierPrice: 10 } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 0 }, totalPrice: 10, supplierPrice: 100 } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 10 }, totalPrice: 10, supplierPrice: 10 } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 5 }, totalPrice: 10, supplierPrice: 10 } }, expect: true },
-      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 10 }, totalPrice: 10, supplierPrice: 100 } }, expect: true },
-      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 5 }, totalPrice: 10, supplierPrice: 100 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 0, unitPrice: 0, uomQuantity: 0 }, totalCost: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 0,unitPrice: 0, uomQuantity: 0 }, totalCost: 10, supplierPrice: 100 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 10, unitPrice: 1, uomQuantity: 1 }, totalCost: 10, supplierPrice: 10 } }, expect: false },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 5, unitPrice: 1, uomQuantity: 1 }, totalCost: 10, supplierPrice: 10 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 10, unitPrice: 5, uomQuantity: 1 }, totalCost: 10, supplierPrice: 100 } }, expect: true },
+      { cell: { data: { requestPricing: { quantity: 10 }, responsePricing:{ quantity: 5, unitPrice: 1, uomQuantity: 1 }, totalCost: 10, supplierPrice: 100 } }, expect: true },
     ].forEach((testData) => {
       it('should return visibility of resolution cell', () => {
         const result = component.isResolutionOptionsVisible(testData.cell);
@@ -230,4 +230,65 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
       expect(component.orderLines.length).toEqual(4);
     });
   });
+
+  describe('OnClickEvent', () => {
+    it('should set the resolution of item to accepted when isAccepted is true', () => {
+      const ordersFcade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(OrderItemsResolutionCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(ordersFcade, 'setOrderLineResolution');
+      fixture.detectChanges();
+
+      component.onClickEvent('id-1', true);
+
+      expect(ordersFcade.setOrderLineResolution).toHaveBeenCalledWith('id-1', ResolutionEnum.Accepted);
+    });
+
+    it('should set the resolution of item to declined when isAccepted is false', () => {
+      const ordersFcade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(OrderItemsResolutionCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(ordersFcade, 'setOrderLineResolution');
+      fixture.detectChanges();
+
+      component.onClickEvent('id-1', false);
+
+      expect(ordersFcade.setOrderLineResolution).toHaveBeenCalledWith('id-1', ResolutionEnum.Declined);
+    });
+  });
+  
+  describe('getSupplierPrice', () => {
+    [
+      { unitPrice: 1, quantity: 20, uomQuantity: 10, expectedResult: 2 },
+      { unitPrice: 100, quantity: 3, uomQuantity: 10, expectedResult: 30 },
+      { unitPrice: 15, quantity: 2, uomQuantity: 5, expectedResult: 6 },
+    ].forEach((testData) => {
+      it('should calcuated the supplier price', () => {
+        const fixture = TestBed.createComponent(OrderItemsResolutionCellTemplateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let expected = component.getSupplierPrice(testData.unitPrice, testData.quantity, testData.uomQuantity);
+
+        expect(expected).toEqual(testData.expectedResult);
+      });
+    });
+
+    [
+      { uomQuantity: 0 },
+      { uomQuantity: -1 },
+      ].forEach((testData) => {
+      it('should not calcuated the supplier price when uomQuantity is less then 0', () => {
+        const fixture = TestBed.createComponent(OrderItemsResolutionCellTemplateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let expected = component.getSupplierPrice(0, 0, testData.uomQuantity);
+
+        expect(expected).toEqual(0);
+      });
+    });
+  })
 });

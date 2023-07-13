@@ -6,7 +6,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
-import { CableEntity, CableEuroClassificationOptions } from './cable.models';
+import { CableEntity, CableEuroClassificationOptions, CableLengthOptions } from './cable.models';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { CableFacade } from './cable.facade';
 
@@ -23,7 +23,11 @@ this.actions$.pipe(
     action => {
       return this.cableService$.getCableOptions(action.projectId, action.cableId).pipe(
         map(
-          (response: CableEntity) => CableActions.getCableOptionsSuccess({projectId: action.projectId, cableId: action.cableId, cable: response})
+          (response: CableEntity) => {
+            return CableActions.getCableOptionsSuccess({
+              projectId: action.projectId, cableId: action.cableId, cable: response
+            });
+          }
         ),
         catchError((error) => of(CableActions.getCableOptionsFailure({error})))
       )

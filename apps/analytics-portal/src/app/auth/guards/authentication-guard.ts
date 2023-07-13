@@ -24,6 +24,8 @@ import { Subscription } from 'rxjs';
 import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import { StorageService } from 'apps/analytics-portal/src/app/services/storage.service';
 import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
+import { CustomerRole } from '../../models/customer-role';
+import { CustomerService } from '../../services/customer.service';
 
 @Injectable()
 export class AuthenticationGuard implements CanActivate, OnDestroy{
@@ -35,7 +37,8 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
     public profilesService: ProfilesService,
     private router: Router,
     public storageService: StorageService,
-    public lifeCycleService: LifeCycleService) { }
+    public lifeCycleService: LifeCycleService,
+    public customerService: CustomerService) { }
 
   ngOnDestroy() {
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
@@ -48,6 +51,15 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
     if(this.stateService.currentUser.customerId === -1){
       return false;
     }
+    // TODO auth
+    // if(this.customerService.getCustomerRoleFromString(
+    //  this.stateService.currentUser.customerRole)
+    //  === CustomerRole.contractor &&
+    //   !this.storageService.getRedirectUrl().includes('contractor')) {
+    //     this.storageService.setRedirectUrl('/contractor/redirected');
+    //     this.router.navigateByUrl('/contractor/redirected');
+    //     return false;
+    // }
     else if(!this.stateService.currentUser.tosAccepted &&
       !this.storageService.getRedirectUrl().includes('data-sharing')) {
       this.router.navigateByUrl('/terms');

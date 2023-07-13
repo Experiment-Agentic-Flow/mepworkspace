@@ -74,11 +74,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.stateService.enableOrganizeDrawings$.subscribe((enableState) => {
+    this.stateService.enableOrganizeDrawings$.pipe(take(1)).subscribe((enableState) => {
       this.enableOrganizeDrawings = enableState;
     });
 
-    this.stateService.enableTrimbleConnectProjects$.subscribe((enableState) => {
+    this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableState) => {
       this.enableTrimbleConnectProjects = enableState;
     });
 
