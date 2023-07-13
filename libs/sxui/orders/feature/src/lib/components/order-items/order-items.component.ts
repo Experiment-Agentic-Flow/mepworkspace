@@ -257,7 +257,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private showSupplierQuantityCellNotification = (cell) => {
     let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
     const isSupplierQuantityExisting = cell.data.responsePricing['quantity'] > 0;
-    const isSupplierQuantityDifferentThanRequested = cell.data.responsePricing['quantity'] !== cell.data.requestPricing['quantity'];
+    const isSupplierQuantityDifferentThanRequested = cell.data.responsePricing['quantity'] < cell.data.requestPricing['quantity'];
 
     if (!isSupplierQuantityExisting) {
       notification = redCellNotificationOptions;
@@ -326,8 +326,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.order.status.value === OrderStatusEnum.Resubmitted) &&
       (!(event.data.responsePricing?.quantity > 0) || event.data.resolution === ResolutionEnum.Declined)
     ) {
-      Array.from(event.rowElement.children).forEach((cell: any) => {
-        if(cell.cellIndex !== 8) {
+      const cells = Array.from(event.rowElement.children);
+      const lastCellIndex = cells.length - 1;
+
+      cells.forEach((cell: any, index: number) => {
+        if(index !== lastCellIndex) {
           cell.style.textDecoration = 'line-through';
         }
       });
