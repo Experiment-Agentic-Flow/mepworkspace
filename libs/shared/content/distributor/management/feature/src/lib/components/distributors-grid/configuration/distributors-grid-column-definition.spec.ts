@@ -99,7 +99,7 @@ describe('DistributorsGridColumnDefinition', () => {
 
       expect(definitions.status.customCellTemplate.templateName).toEqual('statusTemplate');
     });
-    it('should provide the right columns to item list grid when isVendorCodeVisible is true', () => {
+    it('should set vendorCode visibility to true when isVendorCodeVisible is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isVendorCodeVisible$ = of(true);
 
@@ -107,7 +107,7 @@ describe('DistributorsGridColumnDefinition', () => {
 
       expect(config.vendorCode.visible).toEqual(true);
     });
-    it('should provide the right columns to item list grid when isVendorCodeVisible is false', () => {
+    it('should set vendorCode visibility to false when isVendorCodeVisible is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isVendorCodeVisible$ = of(false);
 
