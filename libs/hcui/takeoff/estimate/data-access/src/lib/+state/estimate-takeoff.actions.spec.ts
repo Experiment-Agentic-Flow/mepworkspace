@@ -168,9 +168,9 @@ describe('EstimateTakeoff Actions', () => {
     expect(EstimateTakeoffActions.saveTakeoffBySagaError().type).toBe('[EstimateTakeoff] Save Takeoff By Saga Error');
   });
 
-  it('should return initializeStateForSagaTakeoff action', () => {
-    expect(EstimateTakeoffActions.initializeStateForSagaTakeoff().type).toBe(
-      '[EstimateTakeoff] Initialize State For Saga Takeoff'
+  it('should return initializeStateForCreateLineItemsAnnotation action', () => {
+    expect(EstimateTakeoffActions.initializeStateForCreateLineItemsAnnotation().type).toBe(
+      '[EstimateTakeoff] Initialize State For Create Line Items Annotation'
     );
   });
 

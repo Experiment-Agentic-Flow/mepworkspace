@@ -276,7 +276,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
       }
       //when the takeoff by SAGA is started, state properties should be re-initialized
       //the properties set by these actions are used for showing/hiding the slider and the grid during takeoff
-      this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
+      this.estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
       this.stateService.initializeGraphicalTakeoffStateForSaga();
 
       if (this.generateAutomaticFittings) {

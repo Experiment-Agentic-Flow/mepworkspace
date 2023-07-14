@@ -52,7 +52,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         return of(false);
       },
       retryStateForSagaTakeoff() {},
-      initializeStateForSagaTakeoff() {},
+      initializeStateForCreateLineItemsAnnotation() {},
     });
     const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
       setWbsPropertiesForLineItem: () => {},
@@ -1341,7 +1341,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
   });
 
   describe('initialize states for graphicalTakeoff and estimateTakeoff', () => {
-    it('should call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if annotationGroupId is defined', () => {
+    it('should call initializeGraphicalTakeoffStateForSaga and initializeStateForCreateLineItemsAnnotation if annotationGroupId is defined', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const annotation = {
         drawingId: 'drawingId',
@@ -1356,7 +1356,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy('initializeGraphicalTakeoffStateForSaga');
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
+      estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation = jasmine.createSpy('initializeStateForCreateLineItemsAnnotation');
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
@@ -1390,10 +1390,10 @@ describe('TakeoffCreateCustomItemComponent', () => {
       commitButton.nativeElement.click(new Event('click'));
 
       expect(stateService.initializeGraphicalTakeoffStateForSaga).toHaveBeenCalledTimes(1);
-      expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
+      expect(estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation).toHaveBeenCalledTimes(1);
     });
 
-    it(`should not call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if annotationGroupId is undefined`, () => {
+    it(`should not call initializeGraphicalTakeoffStateForSaga and initializeStateForCreateLineItemsAnnotation if annotationGroupId is undefined`, () => {
       const stateService: StateService = TestBed.inject(StateService);
       const annotation = {
         drawingId: 'drawingId',
@@ -1410,7 +1410,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       );
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
+      estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation = jasmine.createSpy('initializeStateForCreateLineItemsAnnotation');
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
@@ -1442,7 +1442,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       commitButton.nativeElement.click(new Event('click'));
 
       expect(stateService.initializeGraphicalTakeoffStateForSaga).not.toHaveBeenCalled();
-      expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).not.toHaveBeenCalled();
+      expect(estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation).not.toHaveBeenCalled();
     });
   });
 });

@@ -72,7 +72,7 @@ describe('TakeoffAddItemComponent', () => {
       get isAutoFittingsToggled$() {
         return of(false);
       },
-      initializeStateForSagaTakeoff() {},
+      initializeStateForCreateLineItemsAnnotation() {},
     });
     const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
       assemblyItemExists() {
@@ -1598,12 +1598,12 @@ describe('TakeoffAddItemComponent', () => {
   });
 
   describe('initialize states for graphicalTakeoff and estimateTakeoff', () => {
-    it('should call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if annotationGroupId is defined', () => {
+    it('should call initializeGraphicalTakeoffStateForSaga and initializeStateForCreateLineItemsAnnotation if annotationGroupId is defined', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy('initializeGraphicalTakeoffStateForSaga');
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
+      estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation = jasmine.createSpy('initializeStateForCreateLineItemsAnnotation');
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1637,10 +1637,10 @@ describe('TakeoffAddItemComponent', () => {
       commitButton.nativeElement.click(new Event('click'));
 
       expect(stateService.initializeGraphicalTakeoffStateForSaga).toHaveBeenCalledTimes(1);
-      expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
+      expect(estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation).toHaveBeenCalledTimes(1);
     });
 
-    it(`should not call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if annotationGroupId is undefined`, () => {
+    it(`should not call initializeGraphicalTakeoffStateForSaga and initializeStateForCreateLineItemsAnnotation if annotationGroupId is undefined`, () => {
       const stateService: StateService = TestBed.inject(StateService);
 
       stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy(
@@ -1648,7 +1648,7 @@ describe('TakeoffAddItemComponent', () => {
       );
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
+      estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation = jasmine.createSpy('initializeStateForCreateLineItemsAnnotation');
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1682,7 +1682,7 @@ describe('TakeoffAddItemComponent', () => {
       commitButton.nativeElement.click(new Event('click'));
 
       expect(stateService.initializeGraphicalTakeoffStateForSaga).not.toHaveBeenCalled();
-      expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).not.toHaveBeenCalled();
+      expect(estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation).not.toHaveBeenCalled();
     });
   });
 
