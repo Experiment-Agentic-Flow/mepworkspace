@@ -13,6 +13,17 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+Scenario: Replace Multiple Instance Count based Custom item with Length based Custom item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a count based custom item and length based custom item
+  And the estimator retakeoff custom item
+  When the estimator choose to replace the multiple instance Custom item with another Custom item
+  Then the multiple instance count based Custom item should replace with the length based Custom item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
 Scenario: Replace Multiple Instance Length based Custom item with Length based Custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates two length based custom items

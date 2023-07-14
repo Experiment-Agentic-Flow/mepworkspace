@@ -425,13 +425,26 @@ describe('OrderItemsComponent', () => {
       expect(result.visible).toEqual(true);
     });
 
-    it('should show warning notification if order item supplier quantity is different than submitted quantity', () => {
+    it('should show warning notification if order item supplier quantity is smaller than submitted quantity', () => {
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: { responsePricing: { quantity: 10 }, requestPricing: { quantity: 20 } },
+        column: { dataField: 'responsePricing.quantity' },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should show warning notification if order item supplier quantity is bigger than submitted quantity', () => {
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { responsePricing: { quantity: 100 }, requestPricing: { quantity: 20 } },
         column: { dataField: 'responsePricing.quantity' },
       });
 
@@ -1589,6 +1602,11 @@ describe('OrderItemsComponent', () => {
             {
               style: {
                 textDecoration: '',
+              },
+            },
+            {
+              style: {
+                textDecoration: 'line-through',
               },
             },
           ],

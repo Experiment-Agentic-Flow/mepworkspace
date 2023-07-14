@@ -86,7 +86,8 @@
     "totalQuantity": "Quantité totale de la commande",
     "quantityTooltip": "La quantité doit être supérieure à 0 ou l'article doit être supprimé",
     "noSupplierQuantityTooltip": "Le fournisseur ne peut pas fournir cet article.",
-    "supplierQuantityDifferentTooltip": "Le fournisseur ne peut pas fournir la quantité soumise pour cet article.",
+    "smallerSupplierQuantityTooltip": "Le fournisseur ne peut pas fournir la quantité soumise pour cet article.",
+    "biggerSupplierQuantityTooltip": "The supplier requires a larger order quantity",
     "quantityRangeWarning": "La quantité doit être supérieure à 0",
     "deleteIconTooltip": {
       "enabled": "Supprimer l'article de la commande",
