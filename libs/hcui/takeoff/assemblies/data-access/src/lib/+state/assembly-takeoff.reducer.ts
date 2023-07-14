@@ -156,15 +156,16 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyType: recalculateAssemblyType(items)
     };
   }),
-  on(AssemblyTakeoffAction.assemblyTypeChanged, (state, action) => {
-    return {
-      ...state,
-      assemblyType: action.assemblyType,
-    };
-  }),
   on(AssemblyTakeoffAction.assemblyItemDetailsLoaded, (state, action) => {
     const items = cloneDeep(state.assemblyItems);
-    const assemblyItem = cloneDeep(action.item);
+    const assemblyItem = {
+      ...action.item,
+      totalQuantity: 0,
+      priceQuantity: action.item.priceQuantity ?? 1,
+      laborQuantity: action.item.laborQuantity ?? 1,
+      assemblyItemFrequency: 1,
+      quantity: action.item.quantity ?? 1
+    };
 
     items.unshift(assemblyItem);
 

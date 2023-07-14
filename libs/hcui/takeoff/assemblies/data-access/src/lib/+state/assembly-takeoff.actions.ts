@@ -73,11 +73,6 @@ export const assemblyItemMeasureTypeChanged = createAction(
   props<{ itemId: string; measureType: ItemMeasureType }>()
 );
 
-export const assemblyTypeChanged = createAction(
-  '[Assembly Takeoff] Assembly Type Changed',
-  props<{ assemblyType: AssemblyType }>()
-);
-
 export const assemblyItemDeleted = createAction(
   '[Assembly Takeoff] Assembly Item Deleted',
   props<{ itemId: string }>()
