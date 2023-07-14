@@ -256,22 +256,37 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private showSupplierQuantityCellNotification = (cell) => {
     let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
-    const isSupplierQuantityExisting = cell.data.responsePricing['quantity'] > 0;
-    const isSupplierQuantityDifferentThanRequested = cell.data.responsePricing['quantity'] < cell.data.requestPricing['quantity'];
 
-    if (!isSupplierQuantityExisting) {
-      notification = redCellNotificationOptions;
-      notification.tooltip = this.translocoService.translate(
-        `${this.translationBaseSelector}.noSupplierQuantityTooltip`
-      );
-      notification.visible = true;
-    } else if (isSupplierQuantityDifferentThanRequested) {
-      notification = amberCellNotificationOption;
-      notification.notificationCssClass = 'notification';
-      notification.tooltip = this.translocoService.translate(
-        `${this.translationBaseSelector}.supplierQuantityDifferentTooltip`
-      );
-      notification.visible = true;
+    const isSupplierQuantityExisting = cell.data.responsePricing['quantity'] > 0;
+    const isSupplierQuantityBigger = cell.data.responsePricing['quantity'] > cell.data.requestPricing['quantity'];
+    const isSupplierQuantitySmaller = cell.data.responsePricing['quantity'] < cell.data.requestPricing['quantity'];
+
+    switch (true) {
+      case !isSupplierQuantityExisting:
+        notification = redCellNotificationOptions;
+        notification.tooltip = this.translocoService.translate(
+          `${this.translationBaseSelector}.noSupplierQuantityTooltip`
+        );
+        notification.visible = true;
+        break;
+
+      case isSupplierQuantityBigger:
+        notification = amberCellNotificationOption;
+        notification.notificationCssClass = 'notification';
+        notification.tooltip = this.translocoService.translate(
+          `${this.translationBaseSelector}.biggerSupplierQuantityTooltip`
+        );
+        notification.visible = true;
+        break;
+
+      case isSupplierQuantitySmaller:
+        notification = amberCellNotificationOption;
+        notification.notificationCssClass = 'notification';
+        notification.tooltip = this.translocoService.translate(
+          `${this.translationBaseSelector}.smallerSupplierQuantityTooltip`
+        );
+        notification.visible = true;
+        break;
     }
 
     return notification;
