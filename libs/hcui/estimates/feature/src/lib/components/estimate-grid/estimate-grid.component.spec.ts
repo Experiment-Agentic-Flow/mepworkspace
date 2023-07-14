@@ -393,6 +393,8 @@ describe('EstimateGridComponent', () => {
       stateService.featureFlagData$ = of({ LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: false } as FeatureToggleData);
             
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));      
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
 
@@ -415,7 +417,39 @@ describe('EstimateGridComponent', () => {
       expect(component.isValidGuid("ABCD12345678901234*")).toBe(false);
       expect(component.isValidGuid("df137761-46f7-491a-bff5-ee762b129a95")).toBe(true);
       expect(component.isValidGuid("zf137761-46f7-491a-bff5-ee762b129a95")).toBe(false);
+    });   
+      
+    it('should set noValidGuidForQueryParamId on invalid estimate guid or missing guid', () => {
+      const ffData = { LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: true } as FeatureToggleData;
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+
+      let estimateId = 'ABCDEF$*123456';  
+      component.autoCreateEstimateMode = true;
+      component.noValidGuidForQueryParamId = false;
+      component.validateAutoCreateEstimate(ffData, estimateId, []);
+      expect(component.autoCreateEstimateMode).toBe(false);
+      expect(component.noValidGuidForQueryParamId).toBe(true);
+      
+      estimateId = undefined;
+      component.autoCreateEstimateMode = true;
+      component.noValidGuidForQueryParamId = false;
+      component.validateAutoCreateEstimate(ffData, estimateId, []);
+      expect(component.autoCreateEstimateMode).toBe(false);
+      expect(component.noValidGuidForQueryParamId).toBe(true);
     });    
+
+    it('should clear autoCreateEstimateMode when estimate guid matches existing estimate', () => {
+      const ffData = { LC_TrimbleConnectProjects: true, TruEst_OpenFromProjectSight: true } as FeatureToggleData;
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+
+      let estimateId = 'ABCDEF123456';  
+      component.autoCreateEstimateMode = true;
+      component.validateAutoCreateEstimate(ffData, estimateId, [{id: estimateId}]);
+      expect(component.autoCreateEstimateMode).toBe(false);
+    });  
+
   });
 
   describe('Edit estimate', () => {

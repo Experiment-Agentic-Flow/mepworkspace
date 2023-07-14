@@ -72,9 +72,11 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let spy = spyOn(facade, 'itemTypeUpdated');
     let emitterSpy = spyOn(component.itemTypeChanged, 'emit');
 
+    component.itemDetailsForm.setValue({description: 'new', itemType: QuantityTakeoffItemType.manual})
     component.onItemTypeChange(QuantityTakeoffItemType.manual);
     expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.manual);
     expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.manual);
+    expect(component.itemType.value).toEqual(QuantityTakeoffItemType.manual);
   });
 
   it('should clear item details', () => {
