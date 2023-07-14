@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -213,30 +213,36 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       component.selectedCustomItems.push(<any>{itemId: "abc"});
       spyOn((<any>component).assemblySearchItemsFacade, 'assemblyCustomItemAdded');
       component.addCustomItemToAssembly();
-      expect((<any>component).assemblySearchItemsFacade.assemblyCustomItemAdded).toHaveBeenCalledWith(<any>{itemId: "abc"});
+      expect((<any>component).assemblySearchItemsFacade.assemblyCustomItemAdded).toHaveBeenCalledWith(<any>{itemId: 'abc', manufacturerName: undefined, size: undefined, quantity: 1, materialName: undefined, laborHours: undefined, assemblyItemFrequency: 1, totalQuantity: 0});
     });
   });
 
   describe('onLibraryContentSearchReady', () => {
-    it('should add library item to the assembly', () => {
+    it('should add library item to the assembly', fakeAsync(() => {
       TestBed.inject(Store);
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
       spyOn((<any>component).assemblySearchItemsFacade, 'assemblyLibraryItemAdded');
       component.onLibraryContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of({data: [{id: 'abc123'}], providerKey: 'cat'}) } } });
+      //fixture.detectChanges();
+      //tick(500);
       expect((<any>component).assemblySearchItemsFacade.assemblyLibraryItemAdded).toHaveBeenCalledWith('abc123', 'cat');
-    });
+      flush();
+    }));
   });
 
   describe('onFavoritesContentSearchReady', () => {
-    it('should add favorite item to the assembly', () => {
+    it('should add favorite item to the assembly', fakeAsync(() => {
       TestBed.inject(Store);
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
       spyOn((<any>component).assemblySearchItemsFacade, 'assemblyFavoriteItemAdded');
       component.onFavoritesContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of({data: [{sourceId: 'abc456', source: "cat"}]}) } } });
+      //fixture.detectChanges();
+      //tick(500);
       expect((<any>component).assemblySearchItemsFacade.assemblyFavoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
-    });
+      flush();
+    }));
   });
 
   describe('onCustomItemSelectionChanged', () => {
