@@ -124,7 +124,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy, AfterViewInit
         //retry the current takeoff in case of an error
         this.showBusy = false;
         this.isCommitted = false;
-        this.estimateTakeoffFacade.retryStateForSagaTakeoff();
+        this.estimateTakeoffFacade.retryCreateLineItemsAnnotation();
       });
 
     this.estimateTakeoffFacade.selectedLineItem$

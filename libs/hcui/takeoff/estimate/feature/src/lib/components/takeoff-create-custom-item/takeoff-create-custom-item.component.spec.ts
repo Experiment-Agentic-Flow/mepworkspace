@@ -51,7 +51,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       get isAutoFittingsToggled$() {
         return of(false);
       },
-      retryStateForSagaTakeoff() {},
+      retryCreateLineItemsAnnotation() {},
       initializeStateForCreateLineItemsAnnotation() {},
     });
     const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
@@ -1320,11 +1320,11 @@ describe('TakeoffCreateCustomItemComponent', () => {
     );
   });
 
-  describe('retryStateForSagaTakeoff', () => {
-    it('should call retryStateForSagaTakeoff() from EstimateTakeoffFacade when isLineItemError$ has a value', () => {
+  describe('retryCreateLineItemsAnnotation', () => {
+    it('should call retryCreateLineItemsAnnotation() from EstimateTakeoffFacade when isLineItemError$ has a value', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemError$ = of(true);
-      const retryStateForSagaTakeoffSpy = spyOn(estimateTakeoffFacade, 'retryStateForSagaTakeoff');
+      const retryCreateLineItemsAnnotationSpy = spyOn(estimateTakeoffFacade, 'retryCreateLineItemsAnnotation');
 
       const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
       const component = fixture.componentInstance;
@@ -1336,7 +1336,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       const commitButton = fixture.debugElement.query(By.css('#submitButton'));
       commitButton.nativeElement.click(new Event('click'));
 
-      expect(retryStateForSagaTakeoffSpy).toHaveBeenCalledTimes(1);
+      expect(retryCreateLineItemsAnnotationSpy).toHaveBeenCalledTimes(1);
     });
   });
 

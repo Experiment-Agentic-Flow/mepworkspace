@@ -411,7 +411,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
         this.isSubmitted = false;
 
         //retry the current takeoff in case of an error
-        this.estimateTakeoffFacade.retryStateForSagaTakeoff();
+        this.estimateTakeoffFacade.retryCreateLineItemsAnnotation();
       });
   }
 }

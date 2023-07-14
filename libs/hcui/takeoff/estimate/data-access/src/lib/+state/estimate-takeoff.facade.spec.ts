@@ -445,14 +445,14 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   });
 
-  it('retryStateForSagaTakeoff should dispatch an retryStateForSagaTakeoff() action', () => {
+  it('retryCreateLineItemsAnnotation should dispatch an retryCreateLineItemsAnnotation() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.retryStateForSagaTakeoff();
+    subject.retryCreateLineItemsAnnotation();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.retryStateForSagaTakeoff());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.retryCreateLineItemsAnnotation());
   });
 
   it('replaceEstimateLineItem() should dispatch a replaceEstimateLineItem() action to replace the LineItem', () => {
