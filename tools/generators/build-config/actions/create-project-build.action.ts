@@ -1,4 +1,4 @@
-import { getProjects, Tree } from "@nrwl/devkit";
+import { Tree } from "@nrwl/devkit";
 import { addEslintConf } from "./project-actions/add-eslint-conf.action";
 import { updateKarmaConf } from "./project-actions/update-karma-conf.action";
 import { updateModuleSpec } from "./project-actions/update-module-spec.action";
