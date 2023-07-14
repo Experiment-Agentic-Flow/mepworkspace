@@ -16,9 +16,13 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
+  const assemblyCatalogSubject = new Subject<string>();
   beforeEach(waitForAsync(() => {
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
-    const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { assemblyType$: assemblyTypeSubject, assemblyCatalog$: of(undefined) });
+    const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { 
+      assemblyType$: assemblyTypeSubject, 
+      assemblyCatalog$: assemblyCatalogSubject 
+    });
     const stateServiceSpy = {
       selectedEstimateId$: EMPTY,
     };
