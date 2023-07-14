@@ -36,8 +36,4 @@ export class AssemblyTakeoffFacade {
   lengthChanged(length: number) {
     this.store.dispatch(AssemblyTakeoffAction.assemblyLengthChanged({ length: length }));
   }
-
-  typeChanged(assemblyType: AssemblyType) {
-    this.store.dispatch(AssemblyTakeoffAction.assemblyTypeChanged({ assemblyType: assemblyType }));
-  }
 }
