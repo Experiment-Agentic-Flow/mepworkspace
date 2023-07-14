@@ -8,11 +8,9 @@ import { MockService } from '../services/mock.service';
 export class QuantityTakeoffDataAccessStateService extends StateService {
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string> = of(this.mockService.loadEstimate().id);
-  userId$: Observable<string>;
 
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private mockService: MockService) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.userId$ = this.mepAuthenticateFacade.userId$;
   }
 }

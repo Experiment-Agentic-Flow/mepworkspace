@@ -11,6 +11,7 @@ import {
   MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -30,6 +31,7 @@ import { DrawingGridConfig } from './configuration/drawing-grid.config';
 })
 export class DrawingGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
 
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
@@ -60,6 +62,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   enableTrimbleConnectProjects: boolean;
   isAddDrawingsModalVisible = false;
 
+  private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: DrawingGridConfig,
@@ -70,11 +74,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.stateService.enableOrganizeDrawings$.subscribe((enableState) => {
+    this.stateService.enableOrganizeDrawings$.pipe(take(1)).subscribe((enableState) => {
       this.enableOrganizeDrawings = enableState;
     });
 
-    this.stateService.enableTrimbleConnectProjects$.subscribe((enableState) => {
+    this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableState) => {
       this.enableTrimbleConnectProjects = enableState;
     });
 
@@ -127,7 +131,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit(): void {
-    this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
+    this.drawings$ = combineLatest([
+      this.drawingsFacade.currentDrawings$,
+      this.drawingsFacade.convertingDrawings$,
+    ]).pipe(
       map(([all, converting]) => [
         ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
         ...(converting as Drawing[]),
@@ -156,7 +163,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
           return drawing;
         });
-
         this.scalesData = [...this.oldScales, ...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
@@ -242,6 +248,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       },
       this.getDrawingUploadToolbarItem(),
     ];
+    if (this.enableOrganizeDrawings) {
+      this.gridOptions.toolbarOptions.items.push({
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.connectDropdownToolbarItemId,
+      });
+    }
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -269,8 +282,14 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   onToolbarPreparing(e) {
     const { items } = e.toolbarOptions;
-    const index = items.findIndex((item) => item.name === 'searchPanel');
-    items[index].location = 'before';
+    const searchPanelIndex = items.findIndex((item) => item.name === 'searchPanel');
+    items[searchPanelIndex].location = 'before';
+    items.unshift(items.splice(searchPanelIndex, 1)[0]);
+
+    const connectDropdownIndex = items.findIndex((item) => item.id === this.connectDropdownToolbarItemId);
+    if (connectDropdownIndex != -1) {
+      items[connectDropdownIndex].htmlTemplateRef = this.connectFoldersDropdown;
+    }
   }
 
   onOptionChanged(e) {
@@ -533,7 +552,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   uploadChunk = (file: File) => {
-    return this.drawingsFacade.uploadDrawings([{ blob: file, fileName: file.name }], this.selectedEstimateId);
+    return this.drawingsFacade.uploadDrawings(
+      [{ blob: file, fileName: file.name, connectFileId: null }],
+      this.selectedEstimateId
+    );
   };
 
   onChunkUploaded(e) {

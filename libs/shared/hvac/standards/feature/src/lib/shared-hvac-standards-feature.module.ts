@@ -34,11 +34,12 @@ import { CreatePopoverMenuComponent } from './components/standards/create-popove
 import { DimensionsComponent } from './components/dimensions/dimensions.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { DimensionPanelComponent } from './components/dimensions/dimension-panel/dimension-panel.component';
-import { ProjectsComponent } from './components/projects/projects.component';
+import { HvacProjectsComponent } from './components/projects/hvac-projects.component';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
-import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsEffects, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AdditionalProjectFieldsComponent } from './components/projects/additional-project-fields/additional-project-fields.component';
+import { EffectsModule } from '@ngrx/effects';
 
 @NgModule({
   imports: [
@@ -69,11 +70,12 @@ import { AdditionalProjectFieldsComponent } from './components/projects/addition
     SharedHvacStandardsModelModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSliderPanelModule,
+    EffectsModule.forFeature([ProjectsEffects]),
   ],
   declarations: [
     ShellComponent,
     MaterialsComponent,
-    ProjectsComponent,
+    HvacProjectsComponent,
     ManageDialogComponent,
     MaterialDetailsComponent,
     WeightCellTemplateComponent,

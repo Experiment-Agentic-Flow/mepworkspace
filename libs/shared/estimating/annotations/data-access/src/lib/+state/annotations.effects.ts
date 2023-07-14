@@ -197,7 +197,7 @@ export class AnnotationsEffects {
               this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'),
               'error'
             );
-            return of(AnnotationActions.deleteAnnotationGroupByIdError());
+            return of(AnnotationActions.deleteAnnotationGroupByIdError(action.payload));
           })
         );
       })
@@ -431,6 +431,8 @@ export class AnnotationsEffects {
           .updateAnnotationsOnScaleChange(action.drawingId, action.scaleMultiplierRatio)
           .pipe(
             map((_) => {
+              this.stateService.notifyActiveAnnotationsUpdated();
+
               return AnnotationActions.updateAnnotationScaleSuccess(action.drawingId, action.scaleMultiplierRatio);
             }),
             catchError((_) => {

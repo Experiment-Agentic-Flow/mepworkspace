@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -13,6 +13,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 
 class MockRouter {
   public navigate() {}
@@ -35,12 +36,15 @@ describe('EstimatesComponent', () => {
         },
         loadThumbNails(a) {},
         clearSelectedEstimate() {},
+        selectEstimate(id: string) {},        
       };
 
       const activatedRouteMock = <any>{
         paramMap: of({
           get() {},
         }),
+        queryParams: of({}),
+        url: of([])        
       };
 
       const stateServiceStub = <any>{
@@ -48,7 +52,9 @@ describe('EstimatesComponent', () => {
           return of();
         },
         selectedProjectId$: of(),
-        featureFlagData$: EMPTY,
+        featureFlagData$: of({
+          TruEst_OpenFromProjectSight: true
+        }),
         setProjectId() {},
       };
 
@@ -108,6 +114,69 @@ describe('EstimatesComponent', () => {
     expect(viewEstimateStub).toBeUndefined();
   });
 
+  it('should load from queryParams, with non-existant estimate', () => {
+    const testId = '1234';
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
+    let estimates = [{ id: 'some other id'}  as Estimate];
+    
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.featureFlagData$ = <any>of({
+      TruEst_OpenFromProjectSight: true
+    });
+
+    activatedRouteSub.paramMap = <any>of({
+      get(param) {
+        return null;
+      },
+    });
+    activatedRouteSub.queryParams = <any>of({ id: testId });
+    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+
+    const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
+    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of(estimates));
+    spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
+
+    spyOn(estimateFacadeStub, 'selectEstimate');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const component = fixture.componentInstance as EstimatesComponent;
+
+    fixture.detectChanges();
+    expect(component.queryParamsEstimateId).toBe(testId);
+    expect(estimateFacadeStub.selectEstimate).not.toHaveBeenCalled();
+  });
+
+  it('should load from queryParams with existing estimate', () => {
+    const testId = '1234';
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
+    let estimates = [{ id: testId}  as Estimate];
+ 
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.featureFlagData$ = of({
+      TruEst_OpenFromProjectSight: true
+    } as FeatureToggleData);
+
+    activatedRouteSub.paramMap = of({
+      get(param) {
+        return null;
+      },
+    });
+    
+    activatedRouteSub.queryParams = of({ id: testId });
+    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+    
+    const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
+    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of(estimates));
+    spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
+
+    spyOn(estimateFacadeStub, 'selectEstimate');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+
+    fixture.detectChanges();
+    expect(estimateFacadeStub.selectEstimate).toHaveBeenCalled();
+  });
+
   it('should call setProjectId with the projectId if the projectId is not null and not empty', () => {
     const stateServiceStub = TestBed.inject(StateService);
     const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
@@ -116,6 +185,8 @@ describe('EstimatesComponent', () => {
         return 'test';
       },
     });
+    activatedRouteSub.queryParams = of({});
+    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
 
     stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
 
@@ -135,6 +206,8 @@ describe('EstimatesComponent', () => {
         return null;
       },
     });
+    activatedRouteSub.queryParams = of({});
+    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
 
     stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
     stateServiceStub.selectedProjectId$ = of('test');

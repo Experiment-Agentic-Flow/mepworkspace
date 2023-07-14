@@ -417,18 +417,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(estimatesFacade.toggleAttachmentsSlider).toHaveBeenCalledWith(true);
   });
 
-  it('should return featureServerSideCalculations$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureServerSideCalculations$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.featureServerSideCalculations$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
   it('should return isDuplicateRowAuditTrailEnabled$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDuplicateRowAuditTrail$ = of(true);
@@ -761,11 +749,11 @@ describe('EstimateTakeoffStateService', () => {
         expected: false,
       },
     ].forEach((testCase) => {
-      it(`should emit ${testCase.expected} based on 
-        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag}, 
-        load rooted folders is ${testCase.isRootFoldersLoaded}, 
-        region ${testCase.region}, 
-        estimate industry ${testCase.estimateIndustry} 
+      it(`should emit ${testCase.expected} based on
+        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag},
+        load rooted folders is ${testCase.isRootFoldersLoaded},
+        region ${testCase.region},
+        estimate industry ${testCase.estimateIndustry}
         and isNaLicenseFlag ${testCase.isNaLicenseFlag}`, () => {
 
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);

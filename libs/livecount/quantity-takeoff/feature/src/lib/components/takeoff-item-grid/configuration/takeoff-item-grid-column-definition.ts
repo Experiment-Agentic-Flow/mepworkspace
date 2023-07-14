@@ -16,12 +16,9 @@ export class TakeoffItemGridColumnDefinition {
     dataType: "string",
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.itemDescription'),
     allowEditing: true,
-    allowSorting: true,
     allowFiltering: true,
     cssClass: 'item-description-class',
-    width: '30%',
     allowFixing: true,
-    allowResizing: true,
     fixed: true,
     validationRules: [
       createRequiredRule({
@@ -42,20 +39,21 @@ export class TakeoffItemGridColumnDefinition {
     name: 'itemType',
     dataType: "string",
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.itemType'),
-    allowSorting: true,
     cssClass: 'item-type-class',
-    width: '30%',
     allowFixing: true,
-    allowResizing: true,
     allowFiltering: true,
+    allowEditing: true,
     fixed: true,
-    customCellTemplate: {
+    calculateDisplayValue: this.itemTypeDisplayValue.bind(this),
+    customEditCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
     },
   });
 
-  
+  itemTypeDisplayValue(data){
+    return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${data.itemType}`)
+  }
 
   private validateItemDescriptionUnique(event) {
     let takeoffItems: { id: string; itemDescription: string; itemType: string }[] = mockTakeoffItems;
@@ -73,11 +71,9 @@ export class TakeoffItemGridColumnDefinition {
       dataType: "number",
       name: field,
       caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.'+caption),
-      allowSorting: true,
       allowEditing: true,
       allowSearch: true,
       allowFiltering: true,
-      width: '30%',
       visible: false,
       customCellTemplate: {
         templateName: 'cellValidationTemplate',

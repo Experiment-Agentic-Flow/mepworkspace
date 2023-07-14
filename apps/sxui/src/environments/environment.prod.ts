@@ -13,7 +13,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
-  connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
+  connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   consumerKey: 'f6995a2e-1804-4498-a435-67e368fd132b',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
@@ -22,6 +22,7 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  jobContentUrl: 'https://cloud.api.trimblecloud.com/estimation-mep/fileuploads/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
@@ -48,7 +49,7 @@ export const environment: IEnvironment = {
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    isPojectAddressVisible: true,
+    isProjectAddressVisible: true,
     showDistributorStock: true
   }
 };

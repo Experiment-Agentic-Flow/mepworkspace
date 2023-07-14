@@ -8,6 +8,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { of } from 'rxjs';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -17,7 +18,7 @@ describe('TakeoffManagerOverviewComponent', () => {
     const newItem = {
       id: '1',
       itemDescription: 'desc',
-      itemType: 1,
+      itemType: QuantityTakeoffItemType.manual,
       estimateId: '1'
     };
 
@@ -70,9 +71,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should add the new Item on TakeoffPanel Add Takeoff', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
-    component.newlyAddedTakeoffItem = undefined;
     component.onTakeoffPanelAddTakeoff();
-    expect(component.newlyAddedTakeoffItem).toBeDefined;
     expect(commitSpy).toHaveBeenCalled();
   });
 

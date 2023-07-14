@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { StateService } from '../../../application-services/state.service';
 import { map, take } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
@@ -68,7 +68,7 @@ export class TakeoffItemGridConfig {
   }
 
 
-  getValues(itemType: QuantityTakeoffItemType) {
+  getValues(itemType: string) {
     switch (itemType) {
       case QuantityTakeoffItemType.manual:
         return this.manual;
@@ -102,7 +102,7 @@ export class TakeoffItemGridConfig {
         return this.equipment
       case QuantityTakeoffItemType.lightFixture:
         return this.lightFixture
-      case QuantityTakeoffItemType.object:
+      case QuantityTakeoffItemType.objectType:
         return this.object
       case QuantityTakeoffItemType.opening:
         return this.opening

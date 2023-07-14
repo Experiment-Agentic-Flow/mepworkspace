@@ -10,8 +10,8 @@
     displayExpr="name"
     [value]="cell.value"
     [dropDownOptions]="{ maxHeight: 180 }"
-    (onValueChanged)="itemTypeChanged($event)"
-    [disabled]="hasAnnotation(cell.data)"
+    (onValueChanged)="itemTypeChanged(cell, $event)"
+    [disabled]="isDisabled(cell)"
   >
   </dx-select-box>
 </div>

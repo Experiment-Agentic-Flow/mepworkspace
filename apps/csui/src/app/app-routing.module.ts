@@ -13,15 +13,16 @@ import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
   MaterialsComponent,
-  ProjectsComponent,
+  HvacProjectsComponent,
   ShellComponent,
-  UnderConstructionComponent, 
-  StandardsComponent, 
-  ProjectsResolverService
+  UnderConstructionComponent,
+  StandardsComponent,
 } from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
+import { ProjectIdGuard, ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -46,7 +47,7 @@ const routes: Routes = [
   {
     path: 'materials',
     component: MaterialsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -62,7 +63,7 @@ const routes: Routes = [
   {
     path: 'standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -77,8 +78,8 @@ const routes: Routes = [
   },
   {
     path: 'projects',
-    component: ProjectsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    component: HvacProjectsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     resolve: { data: ProjectsResolverService },
     data: {
       topBarElements: {
@@ -95,7 +96,7 @@ const routes: Routes = [
   {
     path: 'projects/:projectId/standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard, ProjectIdGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,

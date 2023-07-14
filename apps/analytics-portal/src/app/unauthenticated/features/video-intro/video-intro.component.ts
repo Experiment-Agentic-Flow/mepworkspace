@@ -32,7 +32,6 @@ export class VideoIntroComponent implements OnInit, OnDestroy {
   currentRoute = '';
   public showManufacturerFeatureFlag = false;
   public showDistributorFeatureFlag = false;
-  public showContractorFeatureFlag = false;
   private subscriptions: Subscription[] = [];
 
   constructor(
@@ -78,21 +77,11 @@ export class VideoIntroComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.subscriptions.push(
-      this.publicService.showContractorFeature$.subscribe((showFeature: boolean) => {
-        this.showContractorFeatureFlag = showFeature;
-      })
-    );
+
   }
 
   public showManufacturerFeature() {
     this.publicService.setShowManufacturerFeature(true);
-    this.publicService.setShowContractorFeature(false);
-  }
-
-  public showContractorFeature() {
-    this.publicService.setShowContractorFeature(true);
-    this.publicService.setShowManufacturerFeature(false);
   }
 
   ngOnDestroy(): void {

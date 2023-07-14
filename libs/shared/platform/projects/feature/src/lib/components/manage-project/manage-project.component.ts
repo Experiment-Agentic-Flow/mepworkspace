@@ -61,7 +61,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private translocoService: TranslocoService,
   ) {
-    this.stateService.isPojectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+    this.stateService.isProjectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
       this.isProjectAddressVisible = data;
     });
 
@@ -128,13 +128,16 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
         this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
           this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
           this.closePopUp();
+          this.showSpinner = false;
         });
       } else {
+        this.showSpinner = false;
         this.changeTab(this.projectForm.valid, civicAddressForm.valid);
       }
     } else {
       //the below code from this if block is used on the MEPEstimation project to create only project
       if (this.projectForm.invalid) {
+        this.showSpinner = false;
         return;
       }
 
@@ -167,13 +170,20 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
           this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
             this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
             this.closePopUp();
+            this.showSpinner = false;
           });
         }
       } else {
+        this.showSpinner = false;
         this.changeTab(this.projectForm.valid, civicAddressForm.valid);
       }
     } else {
       //the below code from this if block is used on the MEPEstimation project to update only project
+      if (this.projectForm.invalid) {
+        this.showSpinner = false;
+        return;
+      }
+
       this.updatePorject();
     }
   }
