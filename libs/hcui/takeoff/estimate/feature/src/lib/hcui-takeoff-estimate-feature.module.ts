@@ -114,6 +114,7 @@ export const estimateTakeoffRoutes = (menuType) => [
           import('@hcworkspace/hcui/takeoff/favorites/feature').then((m) => m.HcuiTakeoffFavoritesFeatureModule),
         data: {
           breadcrumb: { skip: true },
+          estimatesGuard: { redirectTo: 'estimates' },
           featureFlagGuard: { name: 'TruEst_RefactorFavoriteTakeoff' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
