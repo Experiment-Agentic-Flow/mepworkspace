@@ -59,6 +59,7 @@ import { overrideTranslations, scopeLoader } from './transloco.scope';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { scopeName } from '../translocoFeatureScope';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -108,11 +109,12 @@ export const estimateTakeoffRoutes = (menuType) => [
       },
       {
         path: 'favorite',
+        canActivate:[FeatureFlagGuard],
         loadChildren: () =>
           import('@hcworkspace/hcui/takeoff/favorites/feature').then((m) => m.HcuiTakeoffFavoritesFeatureModule),
         data: {
           breadcrumb: { skip: true },
-          estimatesGuard: { redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_RefactorFavoriteTakeoff' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },

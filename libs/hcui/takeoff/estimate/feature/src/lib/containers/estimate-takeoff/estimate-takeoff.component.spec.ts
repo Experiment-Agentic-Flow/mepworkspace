@@ -122,7 +122,7 @@ describe('EstimateTakeoffComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
     });
 
-    it('should navigate to /estimate-takeoff/favorite/takeoff on onTakeOffToolbarFavoritesTakeoff call with refactor flag is ON', () => {
+    it('should navigate to /estimate-takeoff/favorite/takeoff on onTakeOffToolbarFavoritesTakeoff call with refactor flag ON', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
       const stateService = TestBed.inject(StateService);
