@@ -58,7 +58,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
-    [Given(@"the estimator creates a project, estimate and clicks the take off without drawings button")]
+    [Given(@"the estimator creates a project, estimate and clicks the takeoff without drawings button")]
     public void GivenTheEstimatorCreatesAProjectEstimateAndClicksTheTakeOffWithoutDrawingsButton()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();

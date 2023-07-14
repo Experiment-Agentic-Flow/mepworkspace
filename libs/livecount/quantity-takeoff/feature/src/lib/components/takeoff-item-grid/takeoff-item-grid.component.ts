@@ -122,36 +122,46 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   readOnlyCellLookupData = (cell) => {
     let fieldName = cell.column.name;
     let itemType = cell.row.data.itemType;
-    let isReadOnlyCell = false;
-
-    let validatedResult = this.validateIsReadOnlyField(fieldName, itemType);
-
-    if (!validatedResult) {
-      isReadOnlyCell = true;
+    
+    if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
+      let isExists = this.gridConfig.getValues(QuantityTakeoffItemType[itemType])?.includes(fieldName);
+      return {isReadOnly: !isExists};
     }
-    return {
-      isReadOnly: isReadOnlyCell,
-    };
+    return {isReadOnly: false};
   };
 
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.scrolling = {
+      showScrollbar : 'onHover',
+      rowRenderingMode: 'virtual',
+      mode: 'virtual'
+    };
+    this.gridOptions.paging.pageSize = 100;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
-    this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.selection.mode = 'single';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.stateStoring.type = 'localStorage';
-    this.gridOptions.stateStoring.enabled = true;
+
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
       readOnlyCellLookupData: this.readOnlyCellLookupData,
     });
+    this.gridOptions.onSelectionChanged = (e) => this.onGridRowSelectionChange(e);
+    this.gridOptions.onContentReady = this.onContentReady;
+    this.gridOptions.onOptionChanged = this.onOptionChanged;
+    this.gridOptions.onRowValidating = (e) => this.onRowValidating(e);
+
+    this.setUpToolbarOptions();
+  }
+
+  setUpToolbarOptions(){
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCreateToolbarItem,
@@ -159,25 +169,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         itemClicked: (_) => this.addTakeoff.emit(),
       },
     ];
-    this.gridOptions.onSelectionChanged = (e) => this.onGridRowSelectionChange(e);
-    this.gridOptions.onContentReady = this.onContentReady;
-    this.gridOptions.onOptionChanged = this.onOptionChanged;
-    this.gridOptions.onRowValidating = (e) => this.onRowValidating(e);
   }
 
   onRowValidating(e) {
     this.isRowDataValid = e.isValid;
-  }
-
-  validateIsReadOnlyField(fieldName: string, itemType: string) {
-    if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
-      let appropriateTakeoffQuantities = this.gridConfig.getValues(QuantityTakeoffItemType[itemType]);
-      let isExists;
-      if (appropriateTakeoffQuantities) {
-        isExists = appropriateTakeoffQuantities.find((tq) => tq === fieldName);
-      }
-      return isExists;
-    }
   }
 
   onGridRowSelectionChange(e) {
@@ -220,14 +215,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       });
     }
     //before grid initialization, update the grid option
-    else {
-      this.gridOptions.columns?.map((column) => {
-        let columnName = column?.name;
-        if (columnName !== 'itemDescription' && columnName !== 'itemType' && columnsToShow) {
-          column.visible = columnsToShow.indexOf(columnName) > -1;
-        }
-      });
-    }
+    this.gridOptions.columns?.map((column) => {
+      let columnName = column?.name;
+      if (columnName !== 'itemDescription' && columnName !== 'itemType' && columnsToShow) {
+        column.visible = columnsToShow.indexOf(columnName) > -1;
+      }
+    });
   }
 
   /**
@@ -265,7 +258,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private onContentReady = (event) => {
-    this.addNoDataText(event);
+    if (this.isColumnFilterActive) {
+      this.addNoDataText(event);
+    }
   };
 
   private onOptionChanged = (event) => {
