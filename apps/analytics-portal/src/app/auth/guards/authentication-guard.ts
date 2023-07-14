@@ -45,6 +45,7 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
   }
   async canActivate(): Promise<boolean>  {
     if (!this.stateService.hasValidToken) {
+      this.stateService.setHideHeaderFooterAndNav(true);
       this.identityService.navigateToTIDLogin(location.pathname);
       return false;
     }
@@ -55,7 +56,7 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
     // if(this.customerService.getCustomerRoleFromString(
     //  this.stateService.currentUser.customerRole)
     //  === CustomerRole.contractor &&
-    //   !this.storageService.getRedirectUrl().includes('contractor')) {
+    //   !this.storageService.getRedirectUrl().includes('contractor/')) {
     //     this.storageService.setRedirectUrl('/contractor/redirected');
     //     this.router.navigateByUrl('/contractor/redirected');
     //     return false;
