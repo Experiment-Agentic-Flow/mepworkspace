@@ -25,7 +25,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byAllTilesTextDescriptions = By.CssSelector("p[id^=\"helpPara\"]");
     private By _byContactInfoLinks = By.CssSelector("li > a[title= 'Opens in a new window']");
     private By _byContactInfoModal = By.CssSelector("div > app-contact-information");
-    private By _byContactInfoModalTitle = By.CssSelector("h5#contactinformation-title");
+    private By _byContactInfoModalTitle = By.Id("contactInformationTitle");        // 
     private By _byContactInfoModalTwitter = By.CssSelector("a[href= 'https://twitter.com/TrimbleMEP']");
     private By _byContactInfoModalFacebook = By.CssSelector("a[href= 'https://www.facebook.com/TrimbleMEP/']");
     private By _byContactInfoModalYoutube = By.CssSelector("a[href= 'https://www.youtube.com/c/TrimbleMEP']");
@@ -36,7 +36,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byLicensingPortalButton = By.Id("helpButtonLicensing");
     private By _byTOSButton = By.Id("helpButtonTos");
     private By _byTOSmodalCloseButton = By.CssSelector("div.tos > div > button.close");
-    private By _byTosModalTitle = By.Id("terms-title");
+    private By _byTosModalTitle = By.Id("termsOfServiceTitle");
     private By _byTosModalBody = By.CssSelector("div.modal-body");
     private By _byTosModalBodyHeaderText = By.CssSelector("div.modal-body > p");
     private By _byTosDisagreeButton = By.Id("disagree-button");
