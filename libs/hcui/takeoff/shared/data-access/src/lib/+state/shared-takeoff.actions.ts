@@ -81,3 +81,8 @@ export const takeoffPriceAndLaborCalculated = createAction(
 );
 
 export const takeoffPriceAndLaborCalculatedFailure = createAction('[Shared Takeoff] Takeoff Price And Labor Calculated Failure');
+
+export const measureTypeChanged = createAction(
+  '[Shared Takeoff] Measure Type Changed',
+  props<{ measureType: ItemMeasureType }>()
+);

@@ -1,4 +1,4 @@
-<div *ngIf="!showManufacturerFeatureFlag && !showDistributorFeatureFlag && !showContractorFeatureFlag">
+<div *ngIf="!showManufacturerFeatureFlag && !showDistributorFeatureFlag">
   <!-- Hero -->
   <div class="hero hero-1 hero-analytics">
     <div class="container-fluid wrap hero-content">
@@ -103,26 +103,6 @@
       <div class="ter-feat-8__grid-item">
         <article class="ter-card">
           <figure class="ter-card__image">
-            <img src="./assets/images/contractors_350x233.jpg" alt="Contractors" typeof="foaf:Image" />
-          </figure>
-          <div class="ter-card__body">
-            <h4 class="ter-card__header">Contractor Solutions</h4>
-            <div class="ter-card__cta">
-              <p>
-                See your progress on projects, project-by-project and
-                level-by-level. Understand which Manufacturers’ content you’re
-                using at a deeper level. See risks in your projects before they
-                become big problems. See how you are performing against your
-                competition. Be more competitive.
-              </p>
-              <a (click)="showContractorFeature()" routerLinkActive="active">Learn More</a>
-            </div>
-          </div>
-        </article>
-      </div>
-      <div class="ter-feat-8__grid-item">
-        <article class="ter-card">
-          <figure class="ter-card__image">
             <img src="./assets/images/Manufacturer_350x233.jpg" width="1600" height="900" alt="Building Parts"
               typeof="foaf:Image" />
           </figure>
@@ -145,4 +125,3 @@
   </section>
 </div>
 <app-bpm *ngIf="showManufacturerFeatureFlag"></app-bpm>
-<app-gc *ngIf="showContractorFeatureFlag"></app-gc>
