@@ -34,7 +34,7 @@ namespace analyticsPortal_e2e.Helper
     public SummaryData AddNewAlertSearch(string testName, SummaryData summData)   // select all fields for creating the Alert
     {
       _alertsPage.SelectItemSearchRadioButton();
-      SelectFrequency(summData.trigger);                                      
+      SelectFrequency(summData.trigger);
       _alertsPage.ClickPage1NextButton();
       _alertsPage.WaitForGettingFiltersModalToBeVisible();                        // Page 2
       _alertsPage.WaitForGettingFiltersModalToClose();
@@ -53,8 +53,8 @@ namespace analyticsPortal_e2e.Helper
       Assert.True(_alertsPage.Page3TextAtTop());                                 // Page 3
       summData.alertName = "ItemSearch " + testName + " entered " + _modusPageHelper.CurrentDateTime();
       _alertsPage.EnterAlertName(summData.alertName);
-      summData.notificationEndDate = NotificationEnddate(summData.notificationEndDate); 
-      summData.emailAddresses = EmailAddresses(summData.emailAddresses);    
+      summData.notificationEndDate = NotificationEnddate(summData.notificationEndDate);
+      summData.emailAddresses = EmailAddresses(summData.emailAddresses);
       _alertsPage.ClickPage3NextButton();
       Assert.True(_alertsPage.Page4TextAtTop());                                 // Page 4
       SummaryData sps = SummaryPageItemSearch(summData.trigger);        // capture all values from Page4/Summary page
@@ -64,18 +64,18 @@ namespace analyticsPortal_e2e.Helper
     public SummaryData AddNewAlertAds(string testName, SummaryData summData)
     {
       if (summData.monitor == "AdImpression") _alertsPage.SelectAdImpressionRadioButton();
-      else  _alertsPage.SelectAdClickRadioButton();
+      else _alertsPage.SelectAdClickRadioButton();
 
-      SelectFrequency(summData.trigger); 
+      SelectFrequency(summData.trigger);
       _alertsPage.ClickPage1NextButton();
       Assert.True(_alertsPage.Page2TextAtTop());                                  // Page 2
-      int numberAds = SelectAllAds(summData.ads);
+      int numberAds = SelectAds(summData.ads);
       _alertsPage.ClickPage2NextButton();
       Assert.True(_alertsPage.Page3TextAtTop());                                 // Page 3
-      summData.alertName = summData.monitor + " " + testName + " entered " + _modusPageHelper.CurrentDateTime();
+      summData.alertName = testName + " entered " + _modusPageHelper.CurrentDateTime();
       _alertsPage.EnterAlertName(summData.alertName);
-      summData.notificationEndDate = NotificationEnddate(summData.notificationEndDate);  
-      summData.emailAddresses = EmailAddresses(summData.emailAddresses);  
+      summData.notificationEndDate = NotificationEnddate(summData.notificationEndDate);
+      summData.emailAddresses = EmailAddresses(summData.emailAddresses);
       _alertsPage.ClickPage3NextButton();
       Assert.True(_alertsPage.Page4TextAtTop());                                 // Page 4
       SummaryData sps = SummaryPageAdSettings(summData.trigger, numberAds);
@@ -84,7 +84,7 @@ namespace analyticsPortal_e2e.Helper
 
     public SummaryData SummaryPageItemSearch(string frequency)        // capture all values from Page4/Summary page
     {
-      SummaryData summPg = new SummaryData
+      SummaryData summaryPageValues = new SummaryData
       {
         monitor = _alertsPage.SummaryMonitorItemSearch() ? "ItemSearchCount" : "not ItemSearch",
         trigger = (frequency == "Daily" && _alertsPage.SummaryMonitorItemSearch()) ? "Daily" : "Weekly",
@@ -96,11 +96,11 @@ namespace analyticsPortal_e2e.Helper
         emailAddresses = _alertsPage.GetSummaryEmails()
       };
 
-      return summPg;
+      return summaryPageValues;
     }
 
     public SummaryData SummaryPageAdSettings(string frequency, int adQuantity)        // capture all values from Page4/Summary page
-    {       
+    {
       var numAdsSelected = _alertsPage.GetSummaryNumberOfAds();
       Assert.Equal(adQuantity, int.Parse(numAdsSelected));
 
@@ -112,7 +112,7 @@ namespace analyticsPortal_e2e.Helper
         alertName = _alertsPage.GetSummaryAlertnameText(),
         notificationEndDate = _alertsPage.GetSummaryNotifEndDateText(),
         emailAddresses = _alertsPage.GetSummaryEmails()
-    };
+      };
       return summaryPageValues;
     }
 
@@ -124,7 +124,7 @@ namespace analyticsPortal_e2e.Helper
       validationDict.Add("Monitor", jsonData["Monitor"] == summaryData.monitor);
       validationDict.Add("Trigger", jsonData["Trigger"] == summaryData.trigger);
 
-      if (jsonData["Monitor"]  == "ItemSearchCount")
+      if (jsonData["Monitor"] == "ItemSearchCount")
       {
         validationDict.Add("FilterStates", jsonData["FilterStates"] == summaryData.filterStates);
         validationDict.Add("FilterCounties", jsonData["FilterCounties"] == summaryData.filterCounties);
@@ -135,25 +135,45 @@ namespace analyticsPortal_e2e.Helper
       {
         if (jsonData["Ads"] == "All") validationDict.Add("Ads", int.Parse(summaryData.ads) > 0);
         else if (jsonData["Ads"] == "one") validationDict.Add("Ads", summaryData.ads == "1");
+        else if (jsonData["Ads"] == "two") validationDict.Add("Ads", summaryData.ads == "2");
       }
 
-      if (jsonData["AlertName"] == "default")  validationDict.Add("AlertName", summaryData.alertName.Contains(testName));
+      if (jsonData["AlertName"] == "default") validationDict.Add("AlertName", summaryData.alertName.Contains(testName));
 
-      if (jsonData["NotifEndDate"] == "default")  validationDict.Add("NotifEndDate", summaryData.notificationEndDate.Contains("/202"));
+      if (jsonData["NotifEndDate"] == "default") validationDict.Add("NotifEndDate", summaryData.notificationEndDate.Contains("/202"));
 
-      if (jsonData["NotifEmail"] == "default")  validationDict.Add("NotifEmail", summaryData.emailAddresses.Contains("mep1-nibco@trimbleautomation.com"));
+      if (jsonData["NotifEmail"] == "default") validationDict.Add("NotifEmail", summaryData.emailAddresses.Contains("mep1-nibco@trimbleautomation.com"));
 
       return validationDict;
     }
 
-    public void SubmitAlert()
+    public void SubmitAlert(string alertAction)
     {
-      _alertsPage.MoveToSubmitBtn();
-      _alertsPage.ClickSubmitBtn();
-      _alertsPage.WaitForSubmittingAlertModalToBeVisible();
-      _alertsPage.WaitForSubmittingAlertModalToClose();
-      _alertsPage.WaitForAlertCreatedToastMsgToBeVisible();
-      _alertsPage.WaitForAlertCreatedToastMsgToClose();
+      if (alertAction == "create")
+      {
+        _alertsPage.MoveToSubmitBtn();
+        _alertsPage.ClickSubmitBtn();
+        _alertsPage.WaitForSubmittingAlertModalToBeVisible();
+        _alertsPage.WaitForSubmittingAlertModalToClose();
+        _alertsPage.WaitForAlertCreatedToastMsgToBeVisible();
+      }
+      else if (alertAction == "edit")
+      {
+        _alertsPage.MoveToSubmitBtn();
+        _alertsPage.ClickSubmitBtn();
+        _alertsPage.WaitForSubmittingAlertModalToBeVisible();
+        _alertsPage.WaitForSubmittingAlertModalToClose();
+        _alertsPage.WaitForAlertSavedToastMsgToBeVisible();
+      }
+      else
+      {
+        _alertsPage.ClickAlertDeleteButton();
+        _alertsPage.ClickDeleteButtonDeleteModal();
+        _alertsPage.WaitForDataLoadingModalToBeVisible("Deleting Alert...");
+        _alertsPage.WaitForDataLoadingModalToClose();
+        _alertsPage.WaitForToastMsgToBeVisible("Alert deleted.");
+      }
+      _alertsPage.WaitForToastMsgToClose();
       return;
     }
 
@@ -162,7 +182,7 @@ namespace analyticsPortal_e2e.Helper
     #region Other Methods
 
     private void SelectFrequency(string frequency)
-    { 
+    {
       switch (frequency)
       {
         case "Daily":
@@ -182,7 +202,7 @@ namespace analyticsPortal_e2e.Helper
           break;
         case "Count":
           _alertsPage.SelectCountRadioButton();
-          _alertsPage.EnterTriggerCount(999);         
+          _alertsPage.EnterTriggerCount(999);
           break;
         default:
           _output.WriteLine("Invalid selection");
@@ -190,7 +210,7 @@ namespace analyticsPortal_e2e.Helper
       }
     }
 
-    private int SelectAllAds(string adQuantity)
+    private int SelectAds(string adQuantity)
     {
       if (adQuantity == "All")
       {
@@ -204,14 +224,21 @@ namespace analyticsPortal_e2e.Helper
         }
         return count;
       }
-      else
+      else if (adQuantity == "one")
       {
         _alertsPage.SelectAdsFirstCheckbox();
         return 1;
       }
+      else
+      {
+        bool test = _alertsPage.IsElementSelected("alertSetupAdsCheckbox0");
+        if (!test) _alertsPage.SelectAdsFirstCheckbox();
+        _alertsPage.SelectAdsSecondCheckbox();
+        return 2;
+      }
     }
 
-    private void SelectFilters(string states= "All", string counties= "All", string catalogItems= "All")
+    private void SelectFilters(string states = "All", string counties = "All", string catalogItems = "All")
     {
       switch (states)
       {
@@ -299,7 +326,7 @@ namespace analyticsPortal_e2e.Helper
       string newEmail = "";
       switch (email)
       {
-        case "default":            
+        case "default":
           newEmail = _alertsPage.ReturnNotificationEmailAddresses();
           break;
         case "AddOneEmail":
@@ -311,6 +338,21 @@ namespace analyticsPortal_e2e.Helper
           break;
       }
       return newEmail;
+    }
+
+    public void SelectAlert(string alertName)
+    {
+      Regex regx = new Regex(@"\r\nnotifications");
+      string[] adCountArray = regx.Split(_alertsPage.CaptureAlertsList());
+      int position = 100;
+      for (int a = 0; a < adCountArray.Length; a++)
+      {
+        if (adCountArray[a].Contains(alertName))
+        {
+          position = a;
+        }
+      }
+      _alertsPage.ClickById("alertsListItem" + position.ToString());
     }
 
     #endregion

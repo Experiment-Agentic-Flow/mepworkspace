@@ -22,8 +22,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   @Input() takeoffItemForm: FormGroup;
   @Input() isOpen: boolean;
   @Input() isFormSubmitted: boolean;
-  @Input() selectedItemType: QuantityTakeoffItemType;
-
+  
   isWindowItemType: boolean;
   takeoffQuantitiesExpanded = true;
   readonly takeoffQuantitiesForm = this.formBuilder.group({
@@ -109,7 +108,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((itemType) => {
         if (itemType) {
-          this.isWindowItemType = itemType === QuantityTakeoffItemType.window;
+          this.isWindowItemType = QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window;
           this.itemQuantitiesFacade.clearState();
           this.stateService.resetCurrentTakeoff();
         }
