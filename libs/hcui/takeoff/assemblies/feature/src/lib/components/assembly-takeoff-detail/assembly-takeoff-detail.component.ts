@@ -6,7 +6,7 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
 import { AssemblyTakeoffService } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/services/assembly-takeoff.service';
 import { Observable, Subject, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
-import { TakeoffOrchestratorDataAccessStateServiceInterface } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
@@ -17,7 +17,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   isDestroyed$ = new Subject<void>();
 
-  private estimationId: string = null;
+  private estimateId: string = null;
   private catalog: string = null;
   private validationErrorState;
 
@@ -33,12 +33,12 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     private assemblyTakeoffFacade: AssemblyTakeoffFacade, 
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
-    private stateService: TakeoffOrchestratorDataAccessStateServiceInterface,
+    private stateService: TakeoffAssembliesFeatureStateServiceInterface
   ) {}
 
   ngOnInit(): void {
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.isDestroyed$)).subscribe((estimationId) => {
-      this.estimationId = estimationId;
+      this.estimateId = estimationId;
     });
 
     this.assemblyTakeoffFacade.assemblyCatalog$.pipe(takeUntil(this.isDestroyed$)).subscribe((assemblyCatalog) => {
@@ -66,7 +66,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   private setUniqueDescriptionValidator(control: AbstractControl) {
     control.addAsyncValidators(
-      this.customAssemblyDescriptionUnique(this.takeoffForm, this.assemblyTakeoffService, this.estimationId)
+      this.customAssemblyDescriptionUnique(this.takeoffForm, this.assemblyTakeoffService, this.estimateId)
     );
   }
 

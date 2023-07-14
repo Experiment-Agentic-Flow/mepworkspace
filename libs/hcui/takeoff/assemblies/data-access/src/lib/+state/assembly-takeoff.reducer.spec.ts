@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
+import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffReducer', () => {
@@ -668,31 +669,54 @@ describe('AssemblyTakeoffReducer', () => {
       ]);
       expect(result.assemblyType).toEqual(AssemblyType.Length);
     });
-  });
 
-  it('should change catalog from Assemblies to Custom when item is deleted from the assemblyItems list', () => {
-    const testState: AssemblyTakeoffState = {
-      ...state,
-      contentCatalog: Catalog.Assemblies,
-      assemblyItems: [
-        <any> { measureType: ItemMeasureType.Count, quantity: 1, itemId:"1234" },
+    it('should change catalog from Assemblies to Custom when item is deleted from the assemblyItems list', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies,
+        assemblyItems: [
+          <any> { measureType: ItemMeasureType.Count, quantity: 1, itemId:"1234" },
+          <any> { measureType: ItemMeasureType.Count, quantity: 2, itemId:"5678" },
+          <any> { measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId:"9101112" },
+          <any> { measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId:"131415" },
+        ],
+        assemblyType: AssemblyType.LengthAndCount
+      }
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemDeleted({ itemId: "1234" })
+      );
+      expect(result.assemblyItems).toEqual([
         <any> { measureType: ItemMeasureType.Count, quantity: 2, itemId:"5678" },
         <any> { measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId:"9101112" },
         <any> { measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId:"131415" },
-      ],
-      assemblyType: AssemblyType.LengthAndCount
-    }
+      ]);
+      expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+      expect(result.contentCatalog).toEqual(Catalog.Custom);
+    });  
+  });
+  
+  describe('SharedTakeoffAction.updateTakeoffDescription', () => {
+    it('should change catalog from Assemblies to Custom when description is modified', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies,
+        assemblyItems: [
+          <any> { measureType: ItemMeasureType.Count, quantity: 1, itemId:"1234" },
+          <any> { measureType: ItemMeasureType.Count, quantity: 2, itemId:"5678" },
+          <any> { measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId:"9101112" },
+          <any> { measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId:"131415" },
+        ],
+        assemblyType: AssemblyType.LengthAndCount
+      }
 
-    const result = assemblyTakeoffReducer(
-      testState,
-      AssemblyTakeoffAction.assemblyItemDeleted({ itemId: "1234" })
-    );
-    expect(result.assemblyItems).toEqual([
-      <any> { measureType: ItemMeasureType.Count, quantity: 2, itemId:"5678" },
-      <any> { measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId:"9101112" },
-      <any> { measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId:"131415" },
-    ]);
-    expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
-    expect(result.contentCatalog).toEqual(Catalog.Custom);
-  });  
+      const result = assemblyTakeoffReducer(
+        testState,
+        SharedTakeoffAction.updateTakeoffDescription({ description: "test" })
+      );
+
+      expect(result.contentCatalog).toEqual(Catalog.Custom);
+    });  
+  });
 });
