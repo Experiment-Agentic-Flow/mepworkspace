@@ -78,17 +78,17 @@ export class QuantityTakeoffService {
 
   getItemTypes(): ItemType[] {
     let itemTypeKeys = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
-    return itemTypeKeys
-      .map((key) => ({
-        id: key,
-        name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${key}`),
-      }));
+    return itemTypeKeys.map((key) => ({
+      id: key,
+      name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${key}`),
+    }));
   }
-  
-    deleteTakeoffItems(takeoffItemIds: string[]) {
-    return this.httpClient.delete<boolean>(`${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`, {body:takeoffItemIds});
+
+  deleteTakeoffItems(takeoffItemIds: string[]) {
+    return this.httpClient.delete<boolean>(`${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`, {
+      body: takeoffItemIds,
+    });
   }
-  
 
   private buildFilter(filterOptions: FilterOptions) {
     const filter = [['estimateId', '=', filterOptions.estimateId]];
