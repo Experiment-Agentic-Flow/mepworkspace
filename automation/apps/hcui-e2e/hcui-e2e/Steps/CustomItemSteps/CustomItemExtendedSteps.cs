@@ -30,6 +30,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private CustomItemsData _editCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[2];
     private ProjectHelper _projectHelper;
     private CustomItemsData _reTakeoffCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[3];
+    private CustomItemsData _reTakeoffCustomItemLengthBasedAsLength = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[16];
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
@@ -130,5 +131,10 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _customItemHelper.RetakeoffCustomItem( 2, _reTakeoffCustomItem.itemDescription, _reTakeoffCustomItem.quantity);
     }
 
+    [Given(@"the estimator retakeoff length based custom item as length based")]
+    public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAsLengthBased()
+    {
+      _customItemHelper.RetakeoffCustomItem(2, _reTakeoffCustomItemLengthBasedAsLength.itemDescription, _reTakeoffCustomItemLengthBasedAsLength.quantity);
+    }
   }
 }
