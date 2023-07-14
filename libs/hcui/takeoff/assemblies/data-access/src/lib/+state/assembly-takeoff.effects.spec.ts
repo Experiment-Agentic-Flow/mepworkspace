@@ -27,7 +27,8 @@ describe('AssemblyTakeoffEffects', () => {
     actions$ = new ReplaySubject(1);
 
     let mockStateService = {
-      contentProviders$: [],
+      assembliesContentProviders$: [],
+      libraryContentProviders$: []
     };
 
     assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, {
@@ -85,14 +86,13 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('loadContent$', () => {
-    //TODO: fix this test
-    xit('should load additional content details from the correct provider when content has been selected for takeoff', () => {
+    it('should load additional content details from the correct provider when content has been selected for takeoff', () => {
       const expectedProvider = {
         providerKey: 'test-catalog',
         getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({})),
       };
-
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
 
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
       actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));
@@ -102,11 +102,10 @@ describe('AssemblyTakeoffEffects', () => {
       effect.loadContent$.subscribe();
 
       // Assert
-      expect(expectedProvider.getContentDetails).toHaveBeenCalled();
+      expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id-1');
     });
 
-    //TODO: fix this test
-    xit('should dispatch a content details loaded action containing the loaded details', () => {
+    it('should dispatch a content details loaded action containing the loaded details', () => {
       const contentDetails = {
         catalog: 'test-catalog',
         itemId: 'item-id',
@@ -122,6 +121,7 @@ describe('AssemblyTakeoffEffects', () => {
       };
 
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
 
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
       actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));
@@ -135,10 +135,91 @@ describe('AssemblyTakeoffEffects', () => {
       expect(emits[0]).toEqual(AssemblyTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
     });
 
-    //TODO: fix this test
-    xit('should dispatch a takeoff content loading failure action when failing to load content', () => {
+    it('should dispatch a takeoff content loading failure action when failing to load content', () => {
+      const mockError = {
+        status: 0,
+        message: 'A error happened',
+      };
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: () => {return of(null)},
+          
+      };
+      
+      spyOn(expectedProvider,"getContentDetails").and.returnValue(throwError(mockError));
+
+      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));    
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      // Act
+      const emits = [];
+      effect.loadContent$.subscribe((action) => emits.push(action));
+
+      // Assert     
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoadingFailure({ error : mockError as any }));
+    })
+  });
+
+  describe('loadAssemblyItemDetails$', () => {
+    it('should load additional content details from the correct provider and emit an assemblyItemDetailsLoaded action when a library item has been added', () => {
+      const contentDetails = {
+        catalog: 'test-catalog',
+        itemId: 'item-id',
+        catalogNumber: 'cat-no',
+        itemDescription: 'assembly',
+        measureType: ItemMeasureType.Count,
+        manufacturerName: 'Trimble',
+      };
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of(contentDetails)),
+      };
+      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.libraryContentProviders$ = of(<any>[expectedProvider]);
+
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+      actions$ = of(AssemblyTakeoffAction.assemblyLibraryItemAdded(selectedContent));
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
+      const emits = [];
+      effect.loadAssemblyItemDetails$.subscribe((action) => emits.push(action));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyTakeoffAction.assemblyItemDetailsLoaded({ item: contentDetails as any }));
+    });
+
+    it('should load additional content details from the correct provider and emit an assemblyItemDetailsLoaded action when a favorite item has been added', () => {
+      const contentDetails = {
+        catalog: 'test-catalog',
+        itemId: 'item-id',
+        catalogNumber: 'cat-no',
+        itemDescription: 'assembly',
+        measureType: ItemMeasureType.Count,
+        manufacturerName: 'Trimble',
+      };
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of(contentDetails)),
+      };
+      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.libraryContentProviders$ = of(<any>[expectedProvider]);
+
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
+      actions$ = of(AssemblyTakeoffAction.assemblyFavoriteItemAdded(selectedContent));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.loadAssemblyItemDetails$.subscribe((action) => emits.push(action));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyTakeoffAction.assemblyItemDetailsLoaded({ item: contentDetails as any }));
+    });
+
+    it('should dispatch a takeoff content loading failure action when failing to load content', () => {
       const mockError = {
         status: 0,
         message: 'A error happened',
@@ -149,17 +230,15 @@ describe('AssemblyTakeoffEffects', () => {
       };
 
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      mockStateService.libraryContentProviders$ = of(<any>[expectedProvider]);
 
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
-      //actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));
-      AssemblyTakeoffAction.contentSelected(selectedContent);
+      actions$ = of(AssemblyTakeoffAction.assemblyLibraryItemAdded(selectedContent));  
+      const effect = TestBed.inject(AssemblyTakeoffEffects);  
 
-      // Act
-      const emits = [];
-      effect.loadContent$.subscribe((action) => emits.push(action));
-
-      // Assert
-      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoadingFailure({ error: mockError }));
+      effect.loadAssemblyItemDetails$.subscribe((result) => {
+        expect(result).toEqual(SharedTakeoffAction.takeoffContentLoadingFailure({ error: mockError }));
+      });
     })
   });
 
@@ -315,6 +394,124 @@ describe('AssemblyTakeoffEffects', () => {
             laborQuantity: 1, 
             laborTotal: 22 
           }),
+        }));
+      });
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56,5,<any>[{itemId: 5678}]);
+    });
+
+    it(`should call assemblyTakeoffService 
+    and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item from favorites or library details are loaded`, () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      assemblyTakeoffFacade.assemblyItems$ = of(<any>[{itemId: 5678}])
+      assemblyTakeoffFacade.assemblyCount$ = of(5);
+      assemblyTakeoffFacade.assemblyLength$ = of(10.56);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const scheduler = getTestScheduler();
+      scheduler.run(() => {
+        const actions =  'a 200ms a b';
+        const expected = '100ms a - 200ms b';
+
+        actions$ = hot(actions, {
+          a: AssemblyTakeoffAction.assemblyItemDetailsLoaded(<any>{item: {itemId: "1234"}}),
+          b: AssemblyTakeoffAction.assemblyItemDetailsLoaded(<any>{item: {itemId: "1234"}}),
+        });
+
+        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(cold(expected, {
+          a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            price: 1, 
+            priceQuantity: 1, 
+            priceTotal: 11, 
+            labor: 2, 
+            laborQuantity: 1, 
+            laborTotal: 22 
+        }),
+          b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            price: 1, 
+            priceQuantity: 1, 
+            priceTotal: 11, 
+            labor: 2, 
+            laborQuantity: 1, 
+            laborTotal: 22 
+          }),
+        }));
+      });
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56,5,<any>[{itemId: 5678}]);
+    });
+
+    it(`should call assemblyTakeoffService 
+    and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item from custom items is added`, () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      assemblyTakeoffFacade.assemblyItems$ = of(<any>[{itemId: 5678}])
+      assemblyTakeoffFacade.assemblyCount$ = of(5);
+      assemblyTakeoffFacade.assemblyLength$ = of(10.56);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const scheduler = getTestScheduler();
+      scheduler.run(() => {
+        const actions =  'a 200ms a b';
+        const expected = '100ms a - 200ms b';
+
+        actions$ = hot(actions, {
+          a: AssemblyTakeoffAction.assemblyCustomItemAdded(<any>{item: {itemId: "1234"}}),
+          b: AssemblyTakeoffAction.assemblyCustomItemAdded(<any>{item: {itemId: "1234"}}),
+        });
+
+        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(cold(expected, {
+          a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            price: 1, 
+            priceQuantity: 1, 
+            priceTotal: 11, 
+            labor: 2, 
+            laborQuantity: 1, 
+            laborTotal: 22 
+        }),
+          b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            price: 1, 
+            priceQuantity: 1, 
+            priceTotal: 11, 
+            labor: 2, 
+            laborQuantity: 1, 
+            laborTotal: 22 
+          }),
+        }));
+      });
+
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledTimes(2);
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56,5,<any>[{itemId: 5678}]);
+    });
+
+    it(`should call assemblyTakeoffService 
+    and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculatedFailure on failure`, () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.returnValue(throwError(""));
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      assemblyTakeoffFacade.assemblyItems$ = of(<any>[{itemId: 5678}])
+      assemblyTakeoffFacade.assemblyCount$ = of(5);
+      assemblyTakeoffFacade.assemblyLength$ = of(10.56);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const scheduler = getTestScheduler();
+      scheduler.run(() => {
+        const actions =  'a 200ms a b';
+        const expected = '100ms a - 200ms b';
+
+        actions$ = hot(actions, {
+          a: AssemblyTakeoffAction.assemblyCustomItemAdded(<any>{item: {itemId: "1234"}}),
+          b: AssemblyTakeoffAction.assemblyCustomItemAdded(<any>{item: {itemId: "1234"}}),
+        });
+
+        expect(effect.calculateAssemblyPriceLabor$).toBeObservable(cold(expected, {
+          a: SharedTakeoffAction.takeoffPriceAndLaborCalculatedFailure(),
+          b: SharedTakeoffAction.takeoffPriceAndLaborCalculatedFailure(),
         }));
       });
 
