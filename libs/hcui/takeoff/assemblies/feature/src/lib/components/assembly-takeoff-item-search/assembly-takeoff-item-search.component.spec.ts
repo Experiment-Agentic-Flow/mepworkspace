@@ -13,9 +13,16 @@ import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { Store } from '@ngrx/store';
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
   beforeEach(waitForAsync(() => {
+    const storeStub = {
+      select: () => of(),
+      dispatch: jasmine.createSpy('Store.dispatch'),
+      pipe: () => of(),
+    };
+
     const takeoffAssembliesFeatureStateServiceInterfaceStub = MockService(
       TakeoffAssembliesFeatureStateServiceInterface
     );
@@ -38,6 +45,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
         MockComponent(CustomItemGridComponent),
       ],
       providers: [
+        { provide: Store, useFactory: () => storeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: TakeoffAssembliesFeatureStateServiceInterface,
@@ -105,6 +113,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     let fixture: ComponentFixture<AssemblyTakeoffItemSearchComponent>;
 
     beforeEach(() => {
+      TestBed.inject(Store);
       fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       fixture.detectChanges();
       takeoffToolbarComponent = fixture.debugElement
@@ -147,6 +156,10 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('onTakeoffToolbarItemClick', () => {
+    beforeEach((() => {
+      TestBed.inject(Store);
+    }));
+
     it('should emit the current toolbar option and clear the selected custom items', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
@@ -184,54 +197,51 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   });
 
   describe('addCustomItemToAssembly', () => {
-    it('should not emit', () => {
+    it('should not add custom item', () => {
+      TestBed.inject(Store);
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(component.addAssemblyItem, 'emit');
-
+      spyOn((<any>component).assemblySearchItemsFacade, 'assemblyCustomItemAdded');
       component.addCustomItemToAssembly();
-
-      expect(component.addAssemblyItem.emit).not.toHaveBeenCalledWith();
+      expect((<any>component).assemblySearchItemsFacade.assemblyCustomItemAdded).not.toHaveBeenCalled();
     });
 
-    it('should emit', () => {
+    it('should add custom item', () => {
+      TestBed.inject(Store);
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
       component.selectedCustomItems.push(<any>{itemId: "abc"});
-      spyOn(component.addAssemblyItem, 'emit');
-
+      spyOn((<any>component).assemblySearchItemsFacade, 'assemblyCustomItemAdded');
       component.addCustomItemToAssembly();
-
-      expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(<any>{itemId: "abc"});
+      expect((<any>component).assemblySearchItemsFacade.assemblyCustomItemAdded).toHaveBeenCalledWith(<any>{itemId: "abc"});
     });
   });
 
   describe('onLibraryContentSearchReady', () => {
-    it('should emit when a item is added to the assembly', () => {
+    it('should add library item to the assembly', () => {
+      TestBed.inject(Store);
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(component.addAssemblyItem, 'emit');
-
-      component.onLibraryContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of({data: [{itemId: 'abc123'}]}) } } });
-
-      expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(<any>{itemId: 'abc123'});
+      spyOn((<any>component).assemblySearchItemsFacade, 'assemblyLibraryItemAdded');
+      component.onLibraryContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of({data: [{id: 'abc123'}], providerKey: 'cat'}) } } });
+      expect((<any>component).assemblySearchItemsFacade.assemblyLibraryItemAdded).toHaveBeenCalledWith('abc123', 'cat');
     });
   });
 
   describe('onFavoritesContentSearchReady', () => {
-    it('should emit when a item is added to the assembly', () => {
+    it('should add favorite item to the assembly', () => {
+      TestBed.inject(Store);
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(component.addAssemblyItem, 'emit');
-
-      component.onFavoritesContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of({data: [{itemId: 'abc456'}]}) } } });
-
-      expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(<any>{itemId: 'abc456'});
+      spyOn((<any>component).assemblySearchItemsFacade, 'assemblyFavoriteItemAdded');
+      component.onFavoritesContentSearchReady(<any>{ api: <any>{ events: <any>{ searchItemsAdded$: of({data: [{sourceId: 'abc456', source: "cat"}]}) } } });
+      expect((<any>component).assemblySearchItemsFacade.assemblyFavoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
     });
   });
 
   describe('onCustomItemSelectionChanged', () => {
     it('should set the selectedCustomItems', () => {
+      TestBed.inject(Store);
       const fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       const component = fixture.componentInstance;
       component.selectedCustomItems = null;
@@ -261,6 +271,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     let fixture: ComponentFixture<AssemblyTakeoffItemSearchComponent>;
 
     beforeEach(() => {
+      TestBed.inject(Store);
       fixture = TestBed.createComponent(AssemblyTakeoffItemSearchComponent);
       fixture.detectChanges();
       sliderPanelComponent = fixture.debugElement

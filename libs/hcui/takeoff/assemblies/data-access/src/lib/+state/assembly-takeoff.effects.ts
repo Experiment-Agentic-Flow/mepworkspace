@@ -33,8 +33,7 @@ export class AssemblyTakeoffEffects {
   loadAssemblyFavoriteItemDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblyFavoriteItemAdded),
-      //withLatestFrom(this.stateService.favoriteItemsContentProviders$), //this just gives us one provider with providerKey == "favorites" and its getContentDetails just returns null
-      withLatestFrom(this.stateService.allContentProviders$), //this finds the item but there is an error thrown in getContentDetails: cannot read properties of null (reading 'references')
+      withLatestFrom(this.stateService.allContentProviders$),
       switchMap(([action, providers]) =>
         providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
           map((content) => {

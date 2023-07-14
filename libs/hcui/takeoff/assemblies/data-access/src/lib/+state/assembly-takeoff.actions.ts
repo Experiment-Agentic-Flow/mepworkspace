@@ -39,7 +39,9 @@ export const calculateAssemblyPriceLaborSuccess = createAction(
   '[Assembly Takeoff] Calculate Assembly Price Labor Success'
 );
 
-export const calculateAssemblyPriceLaborError = createAction('[Assembly Takeoff] Calculate Assembly Price Labor Error');
+export const calculateAssemblyPriceLaborError = createAction(
+  '[Assembly Takeoff] Calculate Assembly Price Labor Error'
+);
 
 export const assemblyLibraryItemAdded = createAction(
   '[Assembly Takeoff] Assembly Library Item Added',
