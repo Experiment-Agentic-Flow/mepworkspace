@@ -12,8 +12,6 @@ import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -23,8 +21,6 @@ export class AssemblyTakeoffEffects {
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private store: Store,
-    private toastService: ToastService,
-    private translocoService: TranslocoService
   ) {}
 
   contentLoading$ = createEffect(() =>
