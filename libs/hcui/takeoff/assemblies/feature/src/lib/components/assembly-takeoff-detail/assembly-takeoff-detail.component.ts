@@ -5,7 +5,8 @@ import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { AssemblyTakeoffService } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/services/assembly-takeoff.service';
 import { Observable, Subject, of } from 'rxjs';
-import { catchError, filter, map, take, takeUntil } from 'rxjs/operators';
+import { catchError, filter, map, skip, take, takeUntil } from 'rxjs/operators';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
@@ -44,6 +45,18 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.assemblyTakeoffFacade.assemblyCatalog$.pipe(takeUntil(this.isDestroyed$)).subscribe((assemblyCatalog) => {
       this.catalog = assemblyCatalog;
     });
+
+    this.assemblyTakeoffFacade.assemblyType$.pipe(
+      takeUntil(this.isDestroyed$),
+      skip(1))
+      .subscribe((assemblyType) => {
+        if (assemblyType === AssemblyType.Count){
+          this.sharedTakeoffFacade.measureTypeChanged(ItemMeasureType.Count);
+        }
+        else{
+          this.sharedTakeoffFacade.measureTypeChanged(ItemMeasureType.Length);
+        }
+      });
 
     this.setupTakeoffForm();
 
