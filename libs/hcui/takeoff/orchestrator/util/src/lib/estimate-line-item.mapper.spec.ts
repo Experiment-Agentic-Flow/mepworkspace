@@ -282,7 +282,6 @@ describe('Estimate Line Item Mapper', () => {
         assemblyCount: undefined,
         assemblyLength: undefined,
         drawingId: "draw_123",
-        drawingName: "Test Drawing",
         estimateId: "EST_1234",
         children: [
           jasmine.objectContaining({
@@ -312,7 +311,6 @@ describe('Estimate Line Item Mapper', () => {
             totalQuantity: 11,
             manufacturerName: "Trimble Generic",
             drawingId: "draw_123",
-            drawingName: "Test Drawing",
             estimateId: "EST_1234"
           })
         ]
