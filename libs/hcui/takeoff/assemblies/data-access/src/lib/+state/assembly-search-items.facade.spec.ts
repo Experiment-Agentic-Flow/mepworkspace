@@ -44,4 +44,15 @@ describe('AssemblySearchItemsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyCustomItemAdded({item: <any>{id: 'abc', catalog: 'cat'}}));
     });
   });
+  describe('assemblyLibraryItemAdded', () => {
+    it('should dispatch the assemblyLibraryItemAdded action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblySearchItemsFacade);
+      subject.assemblyLibraryItemAdded('abc', 'cat');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyLibraryItemAdded({itemId: 'abc', catalog: 'cat'}));
+    });
+  });
 });

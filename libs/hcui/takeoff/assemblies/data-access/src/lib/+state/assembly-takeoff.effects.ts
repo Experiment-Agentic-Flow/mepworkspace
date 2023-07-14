@@ -33,27 +33,14 @@ export class AssemblyTakeoffEffects {
       map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
+  
 
-  loadAssemblyFavoriteItemDetails$ = createEffect(() =>
+  loadAssemblyItemDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.assemblyFavoriteItemAdded),
-      withLatestFrom(this.stateService.allContentProviders$),
-      switchMap(([action, providers]) =>
-        providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
-          map((content) => {
-            return AssemblyTakeoffAction.assemblyItemDetailsLoaded({ item: content })
-          }),
-          catchError((error) => {
-            return of(SharedTakeoffActions.takeoffContentLoadingFailure({ error }));
-          })
-        )
+      ofType(
+        AssemblyTakeoffAction.assemblyLibraryItemAdded,
+        AssemblyTakeoffAction.assemblyFavoriteItemAdded
       ),
-    )
-  );
-
-  loadAssemblyLibraryItemDetails$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.assemblyLibraryItemAdded),
       withLatestFrom(this.stateService.libraryContentProviders$),
       switchMap(([action, providers]) =>
         providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(

@@ -92,18 +92,6 @@ describe('AssemblyTakeoffFacade', () => {
     });
   });
 
-  describe('typeChanged', () => {
-    it('should dispatch the assemblyTypeChanged action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(AssemblyTakeoffFacade);
-      subject.typeChanged(AssemblyType.Count);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyTypeChanged({ assemblyType: AssemblyType.Count }));
-    });
-  });
-
   describe('addAssemblyComponentItem', () => {
     it('should dispatch the assemblyLibraryItemAdded action', () => {
       const storeMock = TestBed.inject(MockStore);

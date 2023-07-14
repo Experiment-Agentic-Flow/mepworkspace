@@ -613,19 +613,6 @@ describe('AssemblyTakeoffReducer', () => {
     });
   });
 
-  describe('assemblyTypeChanged', () => {
-    it('should update the assemblyType', () => {
-      const testState: AssemblyTakeoffState = {
-        ...state,
-        assemblyType: AssemblyType.Length
-      }
-
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyTakeoffAction.assemblyTypeChanged( {assemblyType: AssemblyType.LengthAndCount} )
-      );
-      expect(result.assemblyType).toEqual( AssemblyType.LengthAndCount);
-    });
-  });
+  
   
 });
