@@ -167,16 +167,17 @@ describe('AssemblyItemsGridComponent', () => {
       expect(assemblyItemsFacade.assemblyItemDeleted).not.toHaveBeenCalled();
     }));
 
-    it('should not deleteRow if there is takeoff count or length', fakeAsync(() => {
+    it('should not deleteRow if user cancels confermation', fakeAsync(() => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(assemblyItemsFacade, 'assemblyItemDeleted').and.returnValue(null);
       TestBed.inject(AssemblyTakeoffFacade);
+      const dialog = TestBed.inject(MepDialogService);
+      spyOn(dialog, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
+
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
       fixture.detectChanges();
-      component.count = 0;
-      component.length = 1;
 
       component.deleteSelectedAssemblyItem('1234');
 

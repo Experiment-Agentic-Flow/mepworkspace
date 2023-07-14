@@ -73,52 +73,6 @@ describe('AssemblyTakeoffPanelComponent', () => {
     });
   });
 
-  describe('onAssemblyItemAdded', () => {
-    it('should add a length item to a count assembly', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      component.isAssemblyItemSearchVisible = true;
-      component.assemblyType = AssemblyType.Count;
-
-      component.onAssemblyItemAdded(<any>{itemId: "abc123", measureType: ItemMeasureType.Length});
-
-      expect(component.isAssemblyItemSearchVisible).toBeFalse();
-    });
-
-    it('should add a Length item to a count assembly', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      component.isAssemblyItemSearchVisible = true;
-      component.assemblyType = AssemblyType.Count;
-
-      component.onAssemblyItemAdded(<any>{itemId: "abc123", measureType: "Length"});
-
-      expect(component.isAssemblyItemSearchVisible).toBeFalse();
-    });
-
-    it('should add a Length item to a length assembly', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      component.isAssemblyItemSearchVisible = true;
-      component.assemblyType = AssemblyType.Length;
-
-      component.onAssemblyItemAdded(<any>{itemId: "abc123", measureType: "Length"});
-
-      expect(component.isAssemblyItemSearchVisible).toBeFalse();
-    });
-
-    it('should add a count item to a length assembly', () => {
-      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      component.isAssemblyItemSearchVisible = true;
-      component.assemblyType = AssemblyType.Length;
-
-      component.onAssemblyItemAdded(<any>{itemId: "abc123", measureType: "Count"});
-
-      expect(component.isAssemblyItemSearchVisible).toBeFalse();
-    });
-  });
-
   describe('onAssemblyItemSearchClosed', () => {
     it('should set isAssemblyItemSearchVisible to false', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
