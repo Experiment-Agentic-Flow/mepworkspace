@@ -17,7 +17,7 @@ import { DistributorStatus } from '@hcworkspace/shared/content/distributor/manag
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { HttpErrorResponse } from '@angular/common/http';
+import { StateService } from '../../application-services/state.service';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -77,6 +77,10 @@ describe('DistributorsGridComponent', () => {
         error: () => {},
       });
 
+      const stateServiceStub = MockService(StateService, {
+        isVendorCodeVisible$: EMPTY,
+      });
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
         declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
@@ -87,6 +91,7 @@ describe('DistributorsGridComponent', () => {
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
           { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
         ],
       }).compileComponents();
 

@@ -1,16 +1,16 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
-      isVendorCodeVisible$: of(true)
+      isVendorCodeVisible$: EMPTY,
     });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -74,6 +74,8 @@ describe('DistributorsGridColumnDefinition', () => {
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
+        const stateService = TestBed.inject(StateService);
+        stateService.isVendorCodeVisible$ = of(true);
         transloco.translate = <T>() => {
           return <any>'caption';
         };
@@ -96,6 +98,22 @@ describe('DistributorsGridColumnDefinition', () => {
       const definitions = TestBed.inject(DistributorsGridColumnDefinition);
 
       expect(definitions.status.customCellTemplate.templateName).toEqual('statusTemplate');
+    });
+    it('should provide the right columns to item list grid when isVendorCodeVisible is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(true);
+
+      const config = TestBed.inject(DistributorsGridColumnDefinition);
+
+      expect(config.vendorCode.visible).toEqual(true);
+    });
+    it('should provide the right columns to item list grid when isVendorCodeVisible is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(false);
+
+      const config = TestBed.inject(DistributorsGridColumnDefinition);
+
+      expect(config.vendorCode.visible).toEqual(false);
     });
   });
 });
