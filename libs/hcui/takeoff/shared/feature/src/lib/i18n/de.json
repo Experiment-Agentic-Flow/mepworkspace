@@ -29,7 +29,9 @@
     "labor": "Arbeit",
     "laborQuantity": "Arbeit Einheit",
     "totalLabor": "Gesamtarbeit",
-    "hrs": "Std"
+    "hrs": "Std",
+    "laborValidationMessage": "Arbeit muss eine Zahl grösser oder gleich 0.000 sein",
+    "laborUnitValidationMessage": "Die Arbeitseinheit muss eine Zahl grösser als 0 sein"
   },
   "auditTrailAttachments": {
     "title": "Anhänge"
