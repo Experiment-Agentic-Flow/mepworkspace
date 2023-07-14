@@ -16,6 +16,7 @@ import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import { AssemblyTakeoffPartialState, AssemblyTakeoffState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Observable<Action>;
@@ -49,11 +50,13 @@ describe('AssemblyTakeoffEffects', () => {
     let initialState = {} as any;
 
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
         AssemblyTakeoffEffects,
         { provide: AssemblyTakeoffDataAccessStateServiceInterface, useFactory: () => mockStateService },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
       ],
@@ -90,10 +93,6 @@ describe('AssemblyTakeoffEffects', () => {
       };
 
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-      mockStateService.allContentProviders$ = of([
-        expectedProvider,
-        { providerKey: 'other-provider', getContentDetails: () => undefined },
-      ] as any);
 
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
       actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));
@@ -123,7 +122,6 @@ describe('AssemblyTakeoffEffects', () => {
       };
 
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-      mockStateService.allContentProviders$ = of([expectedProvider] as any);
 
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
       actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));
@@ -151,7 +149,6 @@ describe('AssemblyTakeoffEffects', () => {
       };
 
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-      mockStateService.allContentProviders$ = of([expectedProvider] as any);
 
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
       //actions$ = of(AssemblyTakeoffAction.contentSelected(selectedContent));

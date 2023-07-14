@@ -16,6 +16,5 @@ export class AssemblyTakeoffDataAccessStateService extends AssemblyTakeoffDataAc
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
     this.favoriteItemsContentProviders$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$;
     this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
-    this.allContentProviders$ = this.contentProviderFactory.contentProviders$;
   }
 }
