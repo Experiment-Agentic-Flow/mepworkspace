@@ -21,8 +21,9 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
     return super.loadCellLookupData(rowData).itemTypes;
   };
 
-  itemTypeChanged(event: any) {
+  itemTypeChanged(cell, event: any) {
     let itemType: string = event.value;
+    cell.setValue(itemType);
     this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType);
   }
 
