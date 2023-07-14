@@ -8,6 +8,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblySearchItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-assembly-takeoff-item-search',
@@ -36,7 +37,8 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   constructor(
     private assemblySearchItemsFacade: AssemblySearchItemsFacade,
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toastService: ToastService
   ) {}
 
   ngOnInit() {
@@ -70,18 +72,30 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
 
   onLibraryContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
+      this.isSpinnerVisible = true; 
       const content = e.data[0] as any;
       const catalog = e.providerKey;
       this.assemblySearchItemsFacade.assemblyLibraryItemAdded(content.id, catalog);
+      this.toastService.success(
+        this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+      );
+      options.api?.clearSelectedResults();
+      this.isSpinnerVisible = false;
     });
   }
 
   onFavoritesContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {    
+    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {   
+      this.isSpinnerVisible = true; 
       const content = e.data[0] as any;
       const itemId = content?.sourceId; // Not source.id, source.sourceId is the id of the item the favorite references
       const catalog = content?.source;  // The catalog of the favorite item
       this.assemblySearchItemsFacade.assemblyFavoriteItemAdded(itemId, catalog);
+      this.toastService.success(
+        this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+      );
+      options.api?.clearSelectedResults();
+      this.isSpinnerVisible = false;
     });
   }
 
