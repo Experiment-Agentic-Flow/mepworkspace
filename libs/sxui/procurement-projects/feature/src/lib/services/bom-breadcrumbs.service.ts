@@ -10,8 +10,8 @@ export class BomBreadcrumbsService {
     private projectsFacade: SxuiProjectsFacade,
     private translocoService: TranslocoService) {}
 
-  projectBreadCrumbs$ = combineLatest([this.projectsFacade.selectedProject$, this.projectsFacade.selectedBom$]).pipe(
-    map(([selectedProject, selectedBom]) => {
+  projectBreadCrumbs$ = combineLatest([this.projectsFacade.selectedProject$, this.projectsFacade.bom$]).pipe(
+    map(([selectedProject, bom]) => {
       return [
         {
           id: 'projects',
@@ -24,19 +24,14 @@ export class BomBreadcrumbsService {
           path: '/projects/' + selectedProject.id,
         },
         {
-          id: 'orderList',
-          name: this.translocoService.translateObject('procurementProjects.orders'),
-          path: '/orderlist'
-        },
-        {
           id: 'bomList',
           name: this.translocoService.translateObject('procurementProjects.bomList'),
           path: '/bomlist',
         },
         {
           id: 'bomName',
-          name: selectedBom.name,
-          path: `/bom/${selectedBom.id}`
+          name: bom.name,
+          path: `/bom/${bom.id}`
         },
       ];
     })
