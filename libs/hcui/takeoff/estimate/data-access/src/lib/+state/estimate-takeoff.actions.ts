@@ -184,7 +184,7 @@ export const saveLineItemsBySagaSuccess = createAction(
 
 export const saveTakeoffBySagaError = createAction('[EstimateTakeoff] Save Takeoff By Saga Error');
 
-export const initializeStateForSagaTakeoff = createAction('[EstimateTakeoff] Initialize State For Saga Takeoff');
+export const initializeStateForCreateLineItemsAnnotation = createAction('[EstimateTakeoff] Initialize State For Create Line Items Annotation');
 
 export const retryStateForSagaTakeoff = createAction('[EstimateTakeoff] Retry State For Saga Takeoff');
 
@@ -241,7 +241,7 @@ const estimateTakeoffActions = union({
   updateAssemblyComponentItem,
   saveLineItemsBySagaSuccess,
   saveTakeoffBySagaError,
-  initializeStateForSagaTakeoff,
+  initializeStateForCreateLineItemsAnnotation,
   retryStateForSagaTakeoff,
   replaceEstimateLineItem,
   replaceEstimateLineItemSuccess

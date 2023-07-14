@@ -214,7 +214,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }
 
   initializeGraphicalTakeoffStateForSaga() {
-    this.graphicalTakeoffFacade.initializeStateForSagaTakeoff();
+    this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {

@@ -149,7 +149,7 @@ describe('EstimateTakeoffStateService', () => {
   };
 
   const graphicalTakeoffFacadeStub = <any>{
-    initializeStateForSagaTakeoff() {},
+    initializeStateForCreateLineItemsAnnotation() {},
   };
 
   const applicationSettingsStub = <any>{
@@ -849,14 +849,14 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  it('should call initializeStateForSagaTakeoff on the GraphicalTakeoffFacade', () => {
+  it('should call initializeStateForCreateLineItemsAnnotation on the GraphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    spyOn(graphicalTakeoffFacade, 'initializeStateForSagaTakeoff');
+    spyOn(graphicalTakeoffFacade, 'initializeStateForCreateLineItemsAnnotation');
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     service.initializeGraphicalTakeoffStateForSaga();
 
-    expect(graphicalTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
+    expect(graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation).toHaveBeenCalledTimes(1);
   });
 
   [true, false].forEach((testcase) => {
