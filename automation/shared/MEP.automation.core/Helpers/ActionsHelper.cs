@@ -73,9 +73,7 @@ namespace MEP.automation.core.Helpers
 
       if (index.HasValue)
       {
-        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
-        _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
+        element = _waitHelper.WaitUntilElementAtIndexIsClickable(locator, index.Value, maxWaitMs);
       }
       else
       {
@@ -83,6 +81,7 @@ namespace MEP.automation.core.Helpers
       }
       element.Click();
     }
+
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public void Click(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)

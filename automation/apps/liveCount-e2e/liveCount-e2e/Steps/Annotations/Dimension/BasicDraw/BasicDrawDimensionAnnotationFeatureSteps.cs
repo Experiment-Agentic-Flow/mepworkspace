@@ -74,10 +74,12 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords);
+
+     // _graphicalTakeoffAnnotationSidePanelPage.WaitAnnotationDetailsTitleToBeVisible();
     }
 
     [Then(@"the estimator validates the dimension annotation drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
@@ -117,7 +119,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();

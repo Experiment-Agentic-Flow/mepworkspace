@@ -102,6 +102,22 @@ namespace MEP.automation.core.Helpers
       });
     }
 
+    public IWebElement WaitUntilElementAtIndexIsClickable(By locator, int index, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      return WaitUntil(driver =>
+      {
+        var elements = driver.FindElements(locator);
+        var element = elements.ElementAtOrDefault(index);
+        if (element is null || !IsElementClickable(element))
+        {
+          return null;
+        }
+
+        return element;
+      });
+    }
+
     public void WaitUntilElementToBeClickable(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);

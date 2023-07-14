@@ -6,6 +6,7 @@ namespace liveCount_e2e.TestData.Dimension
     public string AnnotationType { get; set; }
     public string DefaultTotalLength { get; set; }
     public string PolarModeTotalLength { get; set; }
+    public string MoveTotalLength { get; set; }
 
     public static DimensionDrawData GetAnnotationPropertiesImperialDimension()
     {
@@ -13,6 +14,7 @@ namespace liveCount_e2e.TestData.Dimension
       {
         DefaultTotalLength = "6.13 ft",
         PolarModeTotalLength = "8.67 ft",
+        MoveTotalLength = "7.05 ft",
       };
     }
 
@@ -22,6 +24,7 @@ namespace liveCount_e2e.TestData.Dimension
       {
         DefaultTotalLength = "9.74 m",
         PolarModeTotalLength = "13.77 m",
+        MoveTotalLength = "11.04 m",
       };
     }
 
