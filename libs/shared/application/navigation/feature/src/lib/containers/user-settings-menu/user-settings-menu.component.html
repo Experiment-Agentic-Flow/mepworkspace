@@ -2,14 +2,15 @@
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
     <mep-gainsight-help-center *ngIf="!(isGainsightHidden$ | async)"></mep-gainsight-help-center>
 
-    <div
-      *ngIf="!(isUserSettingsHidden$ | async)"
-      id="userSettings"
-      class="settings-icon-holder"
-      [ngClass]="{ 'menu-active': isUserSettingsPopoverVisible$ | async }"
-      (click)="togglePopover()"
-    >
-      <i class="ticons ticons-account_circle"></i>
+    <div class="user-settings-wrapper">
+      <button
+        type="button"
+        id="userSettings"
+        *ngIf="!(isUserSettingsHidden$ | async)"
+        class="t-input-icon ticons ticons-account_circle"
+        [ngClass]="{ 'menu-active': isUserSettingsPopoverVisible$ | async }"
+        (click)="togglePopover()"
+      ></button>
       <dx-tooltip target="#userSettings" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
         <div *dxTemplate="let data of 'content'">
           <p>{{ t('tooltip.profile') }}</p>

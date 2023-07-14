@@ -1,10 +1,9 @@
-import { QuantityTakeoffItemType } from "./quantity-takeoff-item-type";
 import { QuantityValue } from "./quantity-value";
 
 export interface QuantityTakeoffItem {
     id: string;
     itemDescription: string;
-    itemType: QuantityTakeoffItemType;
+    itemType: string;
     estimateId: string;
     count?: QuantityValue;
     width?: QuantityValue;
