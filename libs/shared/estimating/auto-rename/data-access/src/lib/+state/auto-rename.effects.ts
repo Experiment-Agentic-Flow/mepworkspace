@@ -13,6 +13,8 @@ import { AutoRenameService } from '../services/auto-rename.service';
 
 @Injectable()
 export class AutoRenameEffects {
+  private readonly DELAY_VERIFY_IMAGE_TEXT_EXTRACTION_EXECUTION_STATUS = 5000;
+
   constructor(
     private actions$: Actions,
     private autoRenameDrawingImageService: AutoRenameDrawingImageService,
@@ -114,7 +116,7 @@ export class AutoRenameEffects {
             return race(
               this.imageTextExtractionCancel$,
               of(action.response).pipe(
-                delay(5000),
+                delay(this.DELAY_VERIFY_IMAGE_TEXT_EXTRACTION_EXECUTION_STATUS),
                 switchMap(() =>
                   this.autoRenameService.verifyImageTextExtractionStatus(action.response.id).pipe(
                     map((response) => AutoRenameActions.verifyImageTextExtractionStatus({ response })),

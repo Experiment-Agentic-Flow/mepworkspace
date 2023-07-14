@@ -46,7 +46,7 @@ export class AutoRenameService {
   verifyImageTextExtractionStatus(id: string): Observable<ImageTextExtractionResponse> {
     return this.httpClient
       .get<{ data: ImageTextExtractionResponse }>(
-        `${this.autoRenameConfig.patternURI}/autocount/ImageTextExtraction/image-text-extraction-status/${id}`
+        `${this.autoRenameConfig.patternURI}/autocount/ImageTextExtraction/${id}`
       )
       .pipe(map((response) => response.data));
   }
