@@ -18,12 +18,18 @@
 
 import * as models from 'powerbi-models';
 import { IEmbedConfigurationBase } from 'embed';
+import { EmbedTokenViewModel } from '../../app/models/embed-token-view-model';
 
 export class MockEmbedConfiguration implements IEmbedConfigurationBase {
   type = 'report';
   id = 'MockEmbedConfiguration_id';
   embedUrl = 'MockEmbedConfiguration_embedUrl';
   accessToken = 'MockEmbedConfiguration_accessToken';
+  embedToken = {
+    token: 'MockEmbedConfiguration_embedToken',
+    expiration: 'MockEmbedConfiguration_expiration'
+  };
+  enableFilterPane = false;
   tokenType = models.TokenType.Embed;
   permissions = models.Permissions.Read;
   viewMode = models.ViewMode.View;
