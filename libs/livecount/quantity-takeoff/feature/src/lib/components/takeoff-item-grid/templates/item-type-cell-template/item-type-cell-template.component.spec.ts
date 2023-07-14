@@ -50,9 +50,10 @@ describe('ItemTypeCellTemplateComponent', () => {
 
   it('should update state on Item manager itemType Change', () => {
     createComponent();
+    const cellInfo: any = { value: ['window'], setValue: () => {} };
 
     let facadeSpy = spyOn(takeoffManagerFacade, 'itemTypeUpdated');
-    component.itemTypeChanged({ value: QuantityTakeoffItemType.manual });
+    component.itemTypeChanged(cellInfo, { value: QuantityTakeoffItemType.manual });
     expect(facadeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.manual);
   });
 
