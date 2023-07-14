@@ -42,14 +42,18 @@ export class TakeoffItemGridColumnDefinition {
     cssClass: 'item-type-class',
     allowFixing: true,
     allowFiltering: true,
+    allowEditing: true,
     fixed: true,
-    customCellTemplate: {
+    calculateDisplayValue: this.itemTypeDisplayValue.bind(this),
+    customEditCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
     },
   });
 
-  
+  itemTypeDisplayValue(data){
+    return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${data.itemType}`)
+  }
 
   private validateItemDescriptionUnique(event) {
     let takeoffItems: { id: string; itemDescription: string; itemType: string }[] = mockTakeoffItems;
