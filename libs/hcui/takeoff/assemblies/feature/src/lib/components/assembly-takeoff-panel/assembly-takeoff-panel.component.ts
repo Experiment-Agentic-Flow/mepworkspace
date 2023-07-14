@@ -2,10 +2,6 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import cloneDeep from 'lodash/cloneDeep';
-import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assembly-takeoff-panel',
@@ -18,12 +14,6 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
 
   isAssemblyItemSearchVisible = false;
 
-  //count, length or both
-  assemblyType: AssemblyType;
-  //the measurements:
-  count: number;
-  length: number;
-
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade
@@ -31,17 +21,6 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.currency$ = this.stateService.currency$;
-    this.assemblyTakeoffFacade.assemblyType$.pipe(takeUntil(this.isDestroyed$)).subscribe((assemblyType) => {
-      this.assemblyType = assemblyType;
-    });
-
-    this.assemblyTakeoffFacade.assemblyCount$.pipe(takeUntil(this.isDestroyed$)).subscribe((count) => {
-      this.count = count;
-    });
-
-    this.assemblyTakeoffFacade.assemblyLength$.pipe(takeUntil(this.isDestroyed$)).subscribe((length) => {
-      this.length = length;
-    });
   }
 
   onTakeoffCommitted() {
@@ -49,8 +28,7 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onAddAssemblyItemClicked() {
-    if (!this.count && !this.length)
-      this.isAssemblyItemSearchVisible = true;
+    this.isAssemblyItemSearchVisible = true;
   }
 
   onAssemblyItemSearchClosed() {

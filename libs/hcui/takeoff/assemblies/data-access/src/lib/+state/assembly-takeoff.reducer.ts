@@ -39,8 +39,8 @@ function calculateCountBasedTotalQuantity(quantity: number, count: number): numb
 }
 
 function recalculateAssemblyType(items: AssemblyContentItem[]) {
-  const countEnabled = items.some((item) => item.measureType === ItemMeasureType.Count || item.measureType as string === "Count");
-  const lengthEnabled = items.some((item) => item.measureType === ItemMeasureType.Length || item.measureType as string === "Length");
+  const countEnabled = items.some((item) => item.measureType === ItemMeasureType.Count);
+  const lengthEnabled = items.some((item) => item.measureType === ItemMeasureType.Length);
 
   if (countEnabled && lengthEnabled) {
     return AssemblyType.LengthAndCount;

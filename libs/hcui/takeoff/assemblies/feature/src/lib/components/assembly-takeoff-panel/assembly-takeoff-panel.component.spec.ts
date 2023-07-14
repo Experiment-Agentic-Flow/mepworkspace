@@ -8,17 +8,9 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
-import { of } from 'rxjs'
-import { AssemblyType, ItemMeasureType} from '@hcworkspace/data-models/estimate-models'
 
 describe('AssemblyTakeoffPanelComponent', () => {
-  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { 
-    takeoffCommitted: () => {}, 
-    assemblyType$: of(AssemblyType.Length),
-    assemblyCount$: of(0),
-    assemblyLength$: of(0),
-    assemblyItems$: of([])
-  });
+  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { takeoffCommitted: () => {} });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
