@@ -15,7 +15,6 @@ import ArrayStore from 'devextreme/data/array_store';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -53,9 +52,6 @@ describe('TakeoffItemGridComponent', () => {
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
     quantityTakeoffCommitted$: EMPTY,
   });
-  const toastServiceStub = MockService(MepToastService, {
-    createToast: () => {},
-  });
   
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -68,7 +64,6 @@ describe('TakeoffItemGridComponent', () => {
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
-        { provide: MepToastService, useFactory: () => toastServiceStub },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -92,7 +87,6 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.selectedEstimateId$ = of('1');
-    const toastService = TestBed.inject(MepToastService);
     fixture = TestBed.createComponent(TakeoffItemGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -446,8 +440,6 @@ describe('TakeoffItemGridComponent', () => {
   });
   describe('deleteSelectedRow', () => {
     it('should call deleteLineItem if row has been seleceted', () => {
-      const toastServiceStub = TestBed.inject(MepToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'createToast');
       const fixture = TestBed.createComponent(TakeoffItemGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -482,7 +474,6 @@ describe('TakeoffItemGridComponent', () => {
       item.itemClicked(undefined);
       fixture.detectChanges();
       expect(deleteLineItemSpy).toHaveBeenCalledWith('123456');
-      expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
   });
 

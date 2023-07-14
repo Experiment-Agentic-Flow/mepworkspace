@@ -96,7 +96,7 @@
   },
   "deleteTakeoff":{
     "deleteItem":"Delete Item",
-    "deleteSucessfull":"Successfully deleted",
+    "deleteSuccessful":"Successfully deleted",
     "deleteFailed":"Failed to delete"
   },
   "takeoffManager":{
