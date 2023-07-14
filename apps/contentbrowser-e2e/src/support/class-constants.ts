@@ -9,4 +9,5 @@ export class ClassNames {
   static readonly disabledClass = new RegExp('dx-state-disabled');
   static readonly disabledNavbarClass = new RegExp('disabled');
   static readonly emptyFilter = new RegExp('dx-texteditor-empty');
+  static readonly redMargins = new RegExp('red-margins');
 }
