@@ -1591,6 +1591,11 @@ describe('OrderItemsComponent', () => {
                 textDecoration: '',
               },
             },
+            {
+              style: {
+                textDecoration: 'line-through',
+              },
+            },
           ],
         },
       };
