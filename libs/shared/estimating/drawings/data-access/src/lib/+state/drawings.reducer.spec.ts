@@ -37,7 +37,6 @@ import {
   QueryUploadedDrawingsSuccess,
   RefreshDrawingsSuccess,
   ReplaceDrawingOverlaySuccess,
-  UpdateDrawingOverlaySuccess,
   RequestUploadDrawingBatch,
   SaveAndSwapDrawingOverlaySuccess,
   SaveDocumentToConvert,
@@ -50,6 +49,7 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
+  SetCurrentDrawingsSelection,
   SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
@@ -58,6 +58,7 @@ import {
   SwapDrawingsError,
   SwapDrawingsSuccess,
   UnitsOfMeasurementLoaded,
+  UpdateDrawingOverlaySuccess,
   UploadDrawing,
   UploadDrawingSuccess,
 } from './drawings.actions';
@@ -80,23 +81,44 @@ describe('Drawings Reducer', () => {
   });
 
   describe('valid Drawings actions ', () => {
-    it('EffectsInit - should remove the drawing conversion list', () => {
-      const state = { convertingList: [{}] };
-      const result = drawingsReducer(<any>state, new EffectsInit());
+    describe('EffectsInit', () => {
+      it('should remove the drawing conversion list', () => {
+        const state = { convertingList: [{}] } as DrawingsState;
+        const result = drawingsReducer(state, new EffectsInit());
 
-      expect(result.convertingList).toEqual([]);
-    });
+        expect(result.convertingList).toEqual([]);
+      });
 
-    it('EffectsInit - should reset busy', () => {
-      const state = { busy: true };
-      const result = drawingsReducer(<any>state, new EffectsInit());
+      it('should reset busy', () => {
+        const state = { busy: true } as DrawingsState;
+        const result = drawingsReducer(state, new EffectsInit());
 
-      expect(result.busy).toBe(false);
+        expect(result.busy).toBe(false);
+      });
+
+      it('should set missing properties to initial state, but not ones that already have values', () => {
+        const state = {
+          // initial active sort would be by name, expecting this not to be applied
+          activeSort: { sortBy: 'drawingStatus', sortOrder: 'desc' },
+
+          // currentDrawingsSelection not defined, expecting this to be applied
+        } as DrawingsState;
+
+        const result = drawingsReducer(state, new EffectsInit());
+
+        expect(result.activeSort).toBe(state.activeSort);
+        expect(result.activeSort).toEqual({ sortBy: 'drawingStatus', sortOrder: 'desc' });
+        expect(state.currentDrawingsSelection).not.toBeDefined();
+        expect(result.currentDrawingsSelection).toEqual({ type: 'all' });
+      });
     });
 
     it('SaveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
       const state = { convertingList: [] };
-      const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id'));
+      const result = drawingsReducer(
+        <any>state,
+        new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id', 'connect-file-id')
+      );
 
       expect(result.convertingList).toEqual(
         jasmine.arrayContaining(<Drawing[]>[
@@ -1442,17 +1464,22 @@ describe('Drawings Reducer', () => {
 
   describe('UpdateDrawingOverlaySuccess', () => {
     it('should update the overlay that has the same id overlay from state', () => {
-      const action = new UpdateDrawingOverlaySuccess( { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay);
+      const action = new UpdateDrawingOverlaySuccess({
+        id: '789',
+        name: 'fake_new',
+        initialDrawingId: 'DRAW_1',
+        revisedDrawingId: 'DRAW_2',
+      } as DrawingOverlay);
       const state: DrawingsState = <DrawingsState>{
         drawingOverlayList: [
-          { id: '789', name: 'fake', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+          { id: '789', name: 'fake', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
           { id: '456', name: 'fake-2' } as DrawingOverlay,
         ],
       };
       const result: DrawingsState = drawingsReducer(state, action);
 
-      expect(result.drawingOverlayList).toEqual( [
-        { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+      expect(result.drawingOverlayList).toEqual([
+        { id: '789', name: 'fake_new', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
         { id: '456', name: 'fake-2' } as DrawingOverlay,
       ]);
     });
@@ -1471,5 +1498,13 @@ describe('Drawings Reducer', () => {
 
       expect(result.drawingOverlayList).toEqual([<any>{ id: '123', name: 'fake' }]);
     });
+  });
+
+  it('SetConnectFolderDropdownSelectedValue - should set the connect folder dropdown selected value', () => {
+    const state = { currentDrawingsSelection: { type: 'folder', id: 'abc', name: 'abc' } };
+    const action = new SetCurrentDrawingsSelection({ type: 'all' });
+    const result: DrawingsState = drawingsReducer(<any>state, action);
+
+    expect(result.currentDrawingsSelection).toEqual({ type: 'all' });
   });
 });

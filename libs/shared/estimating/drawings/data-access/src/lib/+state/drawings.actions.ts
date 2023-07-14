@@ -2,6 +2,7 @@ import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-sca
 import {
   Drawing,
   DrawingOverlay,
+  ConnectFileOrFolderItem,
   Legend,
   Page,
   TransformMatrix,
@@ -68,6 +69,7 @@ export enum DrawingsActionTypes {
   EditDrawingRotationError = '[Drawings] Revert Drawing Scale Rotation',
   SelectDrawingIds = '[Drawings] Select Multiple Drawing Ids',
   ClearSelectedDrawingIds = '[Drawings] Clear Selected Drawing Ids',
+  SetCurrentDrawingsSelection = '[Drawing] Set Current Drawings Selection',
 
   // Drawing Scales TODO verify this goes here and not somewhere else
   LoadDrawingScales = '[Drawing Scales] Load Scales',
@@ -174,7 +176,12 @@ export class BeginConversionError implements Action {
 
 export class SaveDocumentToConvert implements Action {
   readonly type = DrawingsActionTypes.SaveDocumentToConvert;
-  constructor(public fileName: string, public estimateId: string, public drawingId: string) {}
+  constructor(
+    public fileName: string,
+    public estimateId: string,
+    public drawingId: string,
+    public connectFileId: string
+  ) {}
 }
 
 export class SaveDocumentToConvertError implements Action {
@@ -549,6 +556,16 @@ export class ClearSelectedDrawingIds implements Action {
   constructor() {}
 }
 
+export class SetCurrentDrawingsSelection implements Action {
+  readonly type = DrawingsActionTypes.SetCurrentDrawingsSelection;
+  constructor(
+    public currentDrawingsSelection:
+      | { type: 'all' }
+      | { type: 'unmanaged' }
+      | { type: 'folder'; id: string; name: string }
+  ) {}
+}
+
 export class RefreshDrawings implements Action {
   readonly type = DrawingsActionTypes.RefreshDrawings;
   constructor(public estimateId: string) {}
@@ -715,6 +732,7 @@ export type DrawingsAction =
   | DrawingScalesLoadError
   | SelectDrawingScale
   | UnitsOfMeasurementLoaded
+  | SetCurrentDrawingsSelection
   // Conversion Serverless
   | RequestUploadDrawingBatch
   | RequestUploadDrawingBatchError
@@ -824,6 +842,8 @@ export const fromDrawingsActions = {
   SaveCalibratedDrawingScaleError,
 
   UnitsOfMeasurementLoaded,
+
+  SetCurrentDrawingsSelection,
 
   // Conversion Serverless
   RequestUploadDrawingBatch,

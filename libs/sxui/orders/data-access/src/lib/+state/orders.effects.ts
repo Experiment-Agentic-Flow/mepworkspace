@@ -79,8 +79,8 @@ export class OrdersEffects {
       ofType(OrdersActions.deleteOrder),
       switchMap((action) => {
         return this.orderService.deleteOrder(action.id).pipe(
-          map((isDeleted) => {
-            if (isDeleted) {
+          map((response) => {
+            if (response.status === 204) {
               return OrdersActions.deleteOrderSuccess({ id: action.id });
             } else {
               return OrdersActions.deleteOrderFailure();
@@ -223,7 +223,7 @@ export class OrdersEffects {
       switchMap(([action, orderLines]) => {
         let orderLineItem = orderLines.items.find((ol) => ol.id === action.lineId);
         return this.orderService
-          .calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uomQuantity, action.newQuantity)
+          .calculateOrderLineTotalPrice(orderLineItem.requestPricing.unitPrice, orderLineItem.requestPricing.uomQuantity, action.newQuantity)
           .pipe(
             map((totalPrice) =>
               OrdersActions.orderLineRecalculateSuccess({
@@ -236,7 +236,7 @@ export class OrdersEffects {
               return of(
                 OrdersActions.orderLineRecalculateFailure({
                   lineId: action.lineId,
-                  oldQuantity: orderLineItem.quantity,
+                  oldQuantity: orderLineItem.requestPricing.quantity,
                 })
               );
             })

@@ -18,18 +18,21 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
   }
 
   getLookupDataSource = (rowData) => {
-    return super.loadCellLookupData(rowData);
+    return super.loadCellLookupData(rowData).itemTypes;
   };
 
-  itemTypeChanged(event: any) {
-    let itemType: QuantityTakeoffItemType = event.value;
+  itemTypeChanged(cell, event: any) {
+    let itemType: string = event.value;
+    cell.setValue(itemType);
     this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType);
   }
 
-  hasAnnotation = (data) => {
-    let quantitiesHasAnnotations = Object.values(data).filter(
+  isDisabled = (rowData) => {
+    let lookupData = super.loadCellLookupData(rowData);
+
+    let quantitiesHasAnnotations = Object.values(rowData.data).filter(
       (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
     );
-    return quantitiesHasAnnotations.length >= 1;
+    return quantitiesHasAnnotations.length >= 1 || !lookupData.isRowDataValid;
   };
 }

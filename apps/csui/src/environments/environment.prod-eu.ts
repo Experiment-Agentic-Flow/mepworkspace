@@ -11,9 +11,11 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
-  connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
+  connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
+  profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   consumerKey: '4fcfde90-3d97-4ed6-8025-de3449236c45',
-  extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
+  extendedProjectsURI: 'https://eu1.api.trimble.com/estimation-mep/extendedprojects/v1',
   hvacShopDataURI: '',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
@@ -35,6 +37,6 @@ export const environment: IEnvironment = {
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    isPojectAddressVisible: false,
+    isProjectAddressVisible: false,
   },
 };

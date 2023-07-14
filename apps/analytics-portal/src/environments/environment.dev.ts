@@ -106,7 +106,6 @@ export const environment = {
     },
     contractor: {
       sysque: '865a9159-dab8-43cb-8124-69c27e44a402',
-      mepContent: '443247a1-8107-41e6-91b7-4a9df494c4b7',
       fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004'
     },
     internal: {

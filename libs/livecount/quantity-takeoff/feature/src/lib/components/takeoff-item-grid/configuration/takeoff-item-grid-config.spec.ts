@@ -3,7 +3,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, isNumber } from '@ngneat/tran
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { StateService } from '../../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
@@ -80,13 +80,11 @@ describe('TakeoffItemGridConfig', () => {
 
   it('should get quantity values for the item types', () => {
     const config = TestBed.inject(TakeoffItemGridConfig);
-    let itemtypes = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
+    let itemtypes = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     itemtypes.forEach((itemType) => {
-      if (isNumber(itemType)) {
         let columns = [];
-        columns = config.getValues(itemType);
+        columns = config.getValues(QuantityTakeoffItemType[itemType]);
         expect(columns.length).toBeGreaterThan(0);
-      }
     });
   });
 });

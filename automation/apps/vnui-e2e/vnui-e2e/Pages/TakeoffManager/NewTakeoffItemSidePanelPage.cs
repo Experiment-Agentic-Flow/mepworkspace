@@ -19,6 +19,11 @@ namespace vnui_e2e.Pages.TakeoffManager
     private By _byItemDescriptionTextInput = By.Id("txtItemDescription");
     private By _byItemTypeComboBox = By.Id("itemTypeSelect");
     private By _byItemTypeOptions = By.CssSelector("div[role='option']");
+    private By _byCountTextInput = By.Id("count");
+    private By _byWidthTextInput = By.Id("width");
+    private By _byHeightTextInput = By.Id("height");
+    private By _byPerimeterTextInput = By.Id("perimeter");
+    private By _byElementSurfaceArea = By.Id("elementSurfaceArea");
 
     #endregion // By Locators
 
@@ -32,9 +37,19 @@ namespace vnui_e2e.Pages.TakeoffManager
 
     public void ClickItemTypeComboBox() => ActionsHelper.Click(_byItemTypeComboBox);
 
+    public void ClickCountQuantityField() => ActionsHelper.Click(_byCountTextInput);
+
+    public void ClickWidthQuantityField() => ActionsHelper.Click(_byWidthTextInput);
+
+    public void ClickHeightQuantityField() => ActionsHelper.Click(_byHeightTextInput);
+
+    public void ClickPerimeterQuantityField() => ActionsHelper.Click(_byPerimeterTextInput);
+
+    public void ClickElementSurfaceAreaQuantityField() => ActionsHelper.Click(_byElementSurfaceArea);
+
     public void EnterTakeoffItemDescription(string description) => ActionsHelper.SendKeys(_byItemDescriptionTextInput, description);
 
-    public bool IsSidePanelDisplayed() => ActionsHelper.IsElementDisplayed(_bySidePanel, Times.ONE_SECOND);
+    public bool IsSidePanelDisplayed() => ActionsHelper.IsElementDisplayed(_bySidePanel, Times.FIVE_SECONDS);
 
     public void SelectItemType(string typeName)
     {
