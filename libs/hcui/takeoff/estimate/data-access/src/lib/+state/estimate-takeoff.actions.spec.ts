@@ -174,9 +174,9 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
-  it('should return retryStateForSagaTakeoff action', () => {
-    expect(EstimateTakeoffActions.retryStateForSagaTakeoff().type).toBe(
-      '[EstimateTakeoff] Retry State For Saga Takeoff'
+  it('should return retryCreateLineItemsAnnotation action', () => {
+    expect(EstimateTakeoffActions.retryCreateLineItemsAnnotation().type).toBe(
+      '[EstimateTakeoff] Retry Create Line Items Annotation'
     );
   });
 

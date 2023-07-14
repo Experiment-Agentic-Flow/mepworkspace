@@ -186,7 +186,7 @@ export const saveTakeoffBySagaError = createAction('[EstimateTakeoff] Save Takeo
 
 export const initializeStateForCreateLineItemsAnnotation = createAction('[EstimateTakeoff] Initialize State For Create Line Items Annotation');
 
-export const retryStateForSagaTakeoff = createAction('[EstimateTakeoff] Retry State For Saga Takeoff');
+export const retryCreateLineItemsAnnotation = createAction('[EstimateTakeoff] Retry Create Line Items Annotation');
 
 export const replaceEstimateLineItem = createAction(
   '[EstimateTakeoff] Replace Estimate Line Item',
@@ -242,7 +242,7 @@ const estimateTakeoffActions = union({
   saveLineItemsBySagaSuccess,
   saveTakeoffBySagaError,
   initializeStateForCreateLineItemsAnnotation,
-  retryStateForSagaTakeoff,
+  retryCreateLineItemsAnnotation,
   replaceEstimateLineItem,
   replaceEstimateLineItemSuccess
 });

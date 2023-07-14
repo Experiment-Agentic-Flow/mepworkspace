@@ -1579,10 +1579,10 @@ describe('TakeoffAddItemComponent', () => {
     expect(stateService.createLineItemsAnnotations).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
   });
 
-  it('should call retryStateForSagaTakeoff when an error is thrown for the retry flow', () => {
+  it('should call retryCreateLineItemsAnnotation when an error is thrown for the retry flow', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.isLineItemError$ = of(true);
-    const retryStateSpy = spyOn(estimateTakeoffFacade, 'retryStateForSagaTakeoff');
+    const retryStateSpy = spyOn(estimateTakeoffFacade, 'retryCreateLineItemsAnnotation');
 
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;

@@ -24,7 +24,7 @@ export class EstimateTakeoffFacade {
   isAutoFittingsToggled$ = this.store.select(estimateTakeoffQuery.getIsAutoFittingsToggled);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
 
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
+  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
 
   createAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.createAssembly({ assembly }));
@@ -128,8 +128,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  retryStateForSagaTakeoff() {
-    this.store.dispatch(EstimateTakeoffActions.retryStateForSagaTakeoff());
+  retryCreateLineItemsAnnotation() {
+    this.store.dispatch(EstimateTakeoffActions.retryCreateLineItemsAnnotation());
   }
 
   replaceEstimateLineItem(

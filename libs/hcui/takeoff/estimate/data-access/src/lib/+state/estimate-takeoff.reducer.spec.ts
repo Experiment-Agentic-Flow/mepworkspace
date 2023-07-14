@@ -1087,9 +1087,9 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('retryStateForSagaTakeoff', () => {
-    it('should set the isEstimateItemCreated and isEstimateItemError on false when retryStateForSagaTakeoff()', () => {
-      const action = EstimateTakeoffActions.retryStateForSagaTakeoff();
+  describe('retryCreateLineItemsAnnotation', () => {
+    it('should set the isEstimateItemCreated and isEstimateItemError on false when retryCreateLineItemsAnnotation()', () => {
+      const action = EstimateTakeoffActions.retryCreateLineItemsAnnotation();
       const currentState: EstimateTakeoffState = {
         ...initialState,
         isEstimateItemCreated: true,
