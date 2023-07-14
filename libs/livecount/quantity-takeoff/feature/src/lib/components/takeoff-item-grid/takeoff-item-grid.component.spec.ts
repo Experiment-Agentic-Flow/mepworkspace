@@ -160,6 +160,14 @@ describe('TakeoffItemGridComponent', () => {
           editing: jasmine.objectContaining({
             mode: 'cell',
           }),
+          toolbarOptions: jasmine.objectContaining({
+            visible: true,
+            showColumnPicker: true,
+          }),
+          stateStoring: jasmine.objectContaining({
+            type:'localStorage',
+            enabled: true,
+          }),
         })
       );
 
@@ -203,7 +211,7 @@ describe('TakeoffItemGridComponent', () => {
 
   describe('readOnlyCellLookupData() ', () => {
     it('should set the cell as read only or not bassed on the item type ', () => {
-      const cellData = {
+      let cellData = {
         column: {
           dataField: 'count',
           name: 'count',
@@ -220,9 +228,27 @@ describe('TakeoffItemGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const result = component.readOnlyCellLookupData(cellData);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
 
+      let result = component.readOnlyCellLookupData(cellData);
+
+      expect(spy).toHaveBeenCalled();
       expect(result).toEqual({ isReadOnly: false });
+
+      cellData = {
+        column: {
+          dataField: 'itemType',
+          name: 'itemType',
+        },
+        row: {
+          data: { itemType: 'window' },
+        },
+      };
+      result = component.readOnlyCellLookupData(cellData);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(result).toEqual({ isReadOnly: false });
+
     });
   });
 
@@ -281,6 +307,7 @@ describe('TakeoffItemGridComponent', () => {
       component.gridOptions.columns = [
         {
           dataField: 'itemDescription',
+          name: 'itemDescription',
           caption: 'Item Description',
           allowEditing: true,
           allowSorting: false,
@@ -290,12 +317,14 @@ describe('TakeoffItemGridComponent', () => {
         },
         {
           dataField: 'count',
+          name: 'count',
           caption: 'count',
           allowEditing: true,
           allowSorting: false,
           cssClass: 'item-description-class',
           minWidth: 200,
           width: '30%',
+          visible: false
         },
       ];
 
@@ -322,6 +351,8 @@ describe('TakeoffItemGridComponent', () => {
       component.setUpColumnsByRowsItemType();
 
       expect(spy).toHaveBeenCalled();
+      expect(component.gridOptions.columns.length).toEqual(2);
+      expect(component.gridOptions.columns[1].visible).toBeTruthy();
     });
 
   describe('updateTakeoffItemOnItemTypeChange', () => {
