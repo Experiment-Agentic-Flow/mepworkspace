@@ -12,7 +12,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffService } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/services/assembly-takeoff.service';
-import { TakeoffOrchestratorDataAccessStateServiceInterface } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 describe('AssemblyTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -38,7 +38,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
-        { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useValue: stateServiceSpy },
+        { provide: TakeoffAssembliesFeatureStateServiceInterface, useValue: stateServiceSpy },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -233,7 +233,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       },
     ].forEach((testCase) => {
       it('should not call assembly validation when catalog is Assemblies, all cases are valid.', () => {
-        const stateServiceStub = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        const stateServiceStub = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
         const estimateId = '123estimateId';
         stateServiceStub.selectedEstimateId$ = of(estimateId);
 
@@ -271,7 +271,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       },
     ].forEach((testCase) => {
       it('should call validation for custom assembly when description is given, all cases are valid.', () => {
-        const stateServiceStub = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        const stateServiceStub = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
         const estimateId = '123estimateId';
         stateServiceStub.selectedEstimateId$ = of(estimateId);
 
@@ -309,7 +309,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       },
     ].forEach((testCase) => {
       it('should set validationErrorState when custom assemblyItemExists with same description', () => {
-        const stateServiceStub = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        const stateServiceStub = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
         const estimateId = '123estimateId';
         stateServiceStub.selectedEstimateId$ = of(estimateId);
 
