@@ -365,7 +365,7 @@
     "source": "Custom",
     "measure": "C"
   },
-  // 1st Instance - Two Instance of count based custom item replaced with another count based custom item
+  // 2nd Instance - Two Instance of count based custom item replaced with another count based custom item
   {
     "itemDescription": "CountBasedCustomitem2",
     "catalogueNumber": "CountBasedCustomitem2",
@@ -393,6 +393,7 @@
     "source": "Custom",
     "measure": "C"
   },
+  // 2nd Instance - Two Instance of count based custom item replaced with another length based custom item
   {
     "itemDescription": "CustomItem1",
     "catalogueNumber": "Cat123",
