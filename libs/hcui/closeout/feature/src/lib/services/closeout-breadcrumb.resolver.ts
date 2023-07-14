@@ -40,7 +40,8 @@ export class CloseoutBreadcrumbResolver implements Resolve<BreadcrumbData[]>
                 if (route.data?.routeTranslationKey) {
                     breadcrumbInformation = [
                         {
-                            key: route.data?.routeTranslationKey
+                            key: route.data?.routeTranslationKey,
+                            path: route.routeConfig.path
                         }
                     ]
                 }
@@ -86,6 +87,7 @@ export class CloseoutBreadcrumbResolver implements Resolve<BreadcrumbData[]>
                             breadcrumbInformation = [
                                 {
                                     key: 'labor',
+                                    path: '/estimate-closeout/labor'
                                 },
                             ];
                             break;
