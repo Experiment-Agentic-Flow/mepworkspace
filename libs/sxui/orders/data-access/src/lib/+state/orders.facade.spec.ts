@@ -614,6 +614,23 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('setOrderLineResolution', () => {
+    it('should dispatch an action to set the resolution of order line', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.setOrderLineResolution('id-1', ResolutionEnum.Accepted);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.setOrderLineResolution({
+          lineId: 'id-1',
+          resolution: ResolutionEnum.Accepted,
+        })
+      );
+    });
+  });
+
   describe('confirmOrderSuccess', () => {
     it('should dispatch an action to confirm Order Success', () => {
       const storeMock = TestBed.inject(Store);
