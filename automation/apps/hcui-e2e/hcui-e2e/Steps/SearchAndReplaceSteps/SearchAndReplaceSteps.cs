@@ -103,6 +103,15 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
     }
 
+    [Given(@"the estimator creates a length based custom item and count based custom item")]
+    public void GivenTheEstimatorCreatesALengthBasedCustomItemAndCountBasedCustomItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
+    }
+
     [Given(@"the estimator creates two count based custom items")]
     public void GivenTheEstimatorCreatesTwoCountBasedCustomItems()
     {
@@ -437,6 +446,20 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
     {
       var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceItemsList[16], customItemsList[13], searchReplaceItemsList[15] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+    [Then(@"the multiple instance length based Custom item should replace with the length based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceItemsList[18], customItemsList[14], searchReplaceItemsList[17] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+    [Then(@"the multiple instance length based Custom item should replace with the count based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceItemsList[19], customItemsList[1], customItemsList[12] };
       VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
     }
 
