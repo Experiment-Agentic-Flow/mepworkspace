@@ -13,6 +13,7 @@ import { ContractorIntegrationService } from '../services/contractor-integration
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
 import { ProfilesService } from 'libs/shared/platform/projects/data-access/src/lib/services/profiles.service';
 import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -122,12 +123,12 @@ export class SxuiProjectsEffects extends ProjectsEffects {
 
           }))
         }),
-        catchError((error: string) => of('Error: ' + error )),
+        catchError((error: string) => of(error)),
         mergeMap((response: any) => {
-          if (!response.bomDefinitionId) {
-            return of(SxuiProjectsActions.createBomDefinitionFailed({errorMessage: response}));
+          if (response instanceof HttpErrorResponse) {
+            return of(SxuiProjectsActions.createBomDefinitionFailed({errorMessage: response.statusText ?? response.message}));
           } else {
-            return of(SxuiProjectsActions.createBomDefinitionSuccess(response));
+            return of(SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: response.bomDefinitionId}));
           }
         })
       )
