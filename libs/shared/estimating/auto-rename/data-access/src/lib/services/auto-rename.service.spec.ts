@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AutoRenameConfig } from '../config/auto-rename.config';
 import { AutoRenameService } from './auto-rename.service';
-import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 describe('AutoRenameService', () => {
   const config: AutoRenameConfig = {
@@ -76,7 +75,7 @@ describe('AutoRenameService', () => {
       const emits = [];
       subject.verifyImageTextExtractionStatus('id-1').subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
-        `${config.patternURI}/autocount/ImageTextExtraction/image-text-extraction-status/id-1`
+        `${config.patternURI}/autocount/ImageTextExtraction/id-1`
       );
       testRequest.flush({ data: {} });
 
