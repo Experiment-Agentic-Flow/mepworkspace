@@ -59,7 +59,8 @@ on(CableActions.getCableEuroClassificationOptionsSuccess, (state, {cableEuroClas
   cableEntity: 
     {...state.cableEntity, 
       options : 
-      {...state.cableEntity?.options, euroClassification: cableEuroClassificationOptions
+      {...state.cableEntity?.options, 
+        euroClassification: cableEuroClassificationOptions
       }
     }
   })),
@@ -94,7 +95,14 @@ on(CableActions.setInstallationMethod, (state, {installationMethod}) => ({...sta
       }
     }
   })),
-  
+  on(CableActions.setCableLength, (state, { cableLength }) => ({...state, 
+    cableEntity: 
+      {...state.cableEntity,
+        currentState: 
+        {...state.cableEntity?.currentState, cableLength: cableLength
+        }
+      }
+    })),
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {
