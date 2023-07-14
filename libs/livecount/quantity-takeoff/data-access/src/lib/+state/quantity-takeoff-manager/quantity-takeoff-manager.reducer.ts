@@ -1,10 +1,10 @@
 import { createFeatureSelector, createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
-  updatedItemType: QuantityTakeoffItemType;
+  updatedItemType: string;
   isTakeoffManagerLoaded: boolean;
   isTakeoffItemDeleted: boolean;
 }

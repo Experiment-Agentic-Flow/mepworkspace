@@ -31,17 +31,10 @@ export class UnauthenticatedHeaderComponent implements OnInit {
 
   public showVideoComponent() {
     this.publicService.setShowManufacturerFeature(false);
-    this.publicService.setShowContractorFeature(false);
   }
 
   public showManufacturerFeature() {
     this.publicService.setShowManufacturerFeature(true);
-    this.publicService.setShowContractorFeature(false);
   }
 
-
-  public showContractorFeature() {
-    this.publicService.setShowContractorFeature(true);
-    this.publicService.setShowManufacturerFeature(false);
-  }
 }
