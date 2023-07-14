@@ -527,7 +527,7 @@ describe('CommonCellTemplatesComponent', () => {
       component.columns = [
         {
           dataField: 'unitPrice',
-          cellTemplate: 'precisionTwoCell',
+          cellTemplate: 'currencyCell',
         },
       ];
       fixture.detectChanges();
