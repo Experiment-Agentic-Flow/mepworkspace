@@ -141,7 +141,9 @@ export class AssemblyTakeoffEffects {
         AssemblyTakeoffAction.assemblyItemHowManyChanged,
         AssemblyTakeoffAction.assemblyItemHowOftenChanged,
         AssemblyTakeoffAction.assemblyItemMeasureTypeChanged,
-        AssemblyTakeoffAction.assemblyItemDeleted
+        AssemblyTakeoffAction.assemblyItemDeleted,
+        AssemblyTakeoffAction.assemblyItemDetailsLoaded,
+        AssemblyTakeoffAction.assemblyCustomItemAdded
       ),
       withLatestFrom(
         this.assemblyTakeoffFacade.assemblyCount$,

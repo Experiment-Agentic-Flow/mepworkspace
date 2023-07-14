@@ -101,8 +101,23 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
 
   addCustomItemToAssembly() { 
     if (this.selectedCustomItems.length) {
-      this.assemblySearchItemsFacade.assemblyCustomItemAdded(<any>this.selectedCustomItems[0] as AssemblyContentItem);
+      const customItem = this.selectedCustomItems[0]
+      const assemblyCustomItem = {
+        ...customItem,
+        manufacturerName: customItem.manufacturer,
+        size: customItem.sizeString,
+        quantity: 1,
+        materialName: customItem.material,
+        laborHours: customItem.labor,
+        assemblyItemFrequency: 1,
+        totalQuantity: 0
+      }
+      this.assemblySearchItemsFacade.assemblyCustomItemAdded(<any>assemblyCustomItem as AssemblyContentItem);
     }
+    this.toastService.success(
+      this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+    );
+    this.shouldDeselectRow.next(true);
   }
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
     this.selectedCustomItems = selectedItems;
