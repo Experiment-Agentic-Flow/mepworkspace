@@ -1,4 +1,4 @@
-import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, PopupType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import * as stylesActions from './styles.actions';
 import { initialState, reducer, StylesState } from './styles.reducer';
@@ -378,11 +378,11 @@ describe('styles Reducer', () => {
   ];
 
   describe('stylesEffectsInit',()=>{
-    it('should set popupVisible to false',()=>{
+    it('should set popupType to None',()=>{
       const action = stylesActions.stylesEffectsInit();
-      const result = reducer({ ...initialState, popupVisible: true }, action);
+      const result = reducer({ ...initialState, popupType: PopupType.None }, action);
 
-      expect(result.popupVisible).toEqual(false);
+      expect(result.popupType).toEqual(PopupType.None);
     })
   })
 
@@ -632,52 +632,71 @@ describe('styles Reducer', () => {
   });
 
   describe('toggleCreateStyleDialog', () => {
-    it('should set popupVisible to true', () => {
-      const action = stylesActions.toggleCreateStyleDialog({ payload: true });
+    it('should set popupType to CreateDialog', () => {
+      const action = stylesActions.toggleCreateStyleDialog();
 
       const result: StylesState = reducer(initialState, action);
 
-      expect(result.popupVisible).toBeTruthy();
+      expect(result.popupType).toBe(PopupType.CreateDialog);
       expect(result.layerIdForNewStyle).toBe(null);
       expect(result.layerNameForNewStyle).toBe(null);
     });
 
-    it('should set popupVisible to false', () => {
-      const action = stylesActions.toggleCreateStyleDialog({ payload: false });
+    it('should set popupType to None', () => {
+      const action = stylesActions.toggleCreateStyleDialog();
 
-      const result: StylesState = reducer(initialState, action);
+      reducer(initialState, action); // open dialog
+      const result: StylesState = reducer(initialState, action); // close dialog
 
-      expect(result.popupVisible).toBeFalsy();
+      expect(result.popupType).toBe(PopupType.None);
       expect(result.layerIdForNewStyle).toBe(null);
       expect(result.layerNameForNewStyle).toBe(null);
     });
   });
 
+  describe('toggleAddCompanyStylesDialog', () => {
+    it('should set popupType to AddDialog', () => {
+      const action = stylesActions.toggleAddCompanyStylesDialog();
+
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result.popupType).toBe(PopupType.CreateDialog);
+    });
+
+    it('should set popupType to None', () => {
+      const action = stylesActions.toggleAddCompanyStylesDialog();
+
+      reducer(initialState, action); // open dialog
+      const result: StylesState = reducer(initialState, action); // close dialog
+
+      expect(result.popupType).toBe(PopupType.None);
+    });
+  });
+
   describe('toggleCreateStyleForLayerDialog', () => {
-    it('should set popupVisible to true, layerId and layerName for new style', () => {
+    it('should set popupType to CreateDialog, layerId and layerName for new style', () => {
       const action = stylesActions.toggleCreateStyleForLayerDialog({
         layerId: 'layer-id',
-        layerName: 'layer-name',
-        toggleDialog: true,
+        layerName: 'layer-name'
       });
 
       const result: StylesState = reducer(initialState, action);
 
-      expect(result.popupVisible).toBeTruthy();
+      expect(result.popupType).toBe(PopupType.CreateDialog);
       expect(result.layerIdForNewStyle).toEqual('layer-id');
       expect(result.layerNameForNewStyle).toEqual('layer-name');
     });
 
-    it('should set popupVisible to false', () => {
+    it('should set popupType to false', () => {
       const action = stylesActions.toggleCreateStyleForLayerDialog({
         layerId: 'layer-id',
-        layerName: 'layer-name',
-        toggleDialog: false,
+        layerName: 'layer-name'
       });
 
-      const result: StylesState = reducer(initialState, action);
+      reducer(initialState, action); // open dialog
+      const result: StylesState = reducer(initialState, action); // close dialog
 
-      expect(result.popupVisible).toBeFalsy();
+      expect(result.popupType).toBe(PopupType.None);
       expect(result.layerIdForNewStyle).toEqual('layer-id');
       expect(result.layerNameForNewStyle).toEqual('layer-name');
     });
@@ -714,7 +733,7 @@ describe('styles Reducer', () => {
       expect(result).toBeDefined();
       expect(result.companyStyles).toEqual(COMPANY_STYLES_MOCK);
       expect(result.jobStyles).toEqual([]);
-      expect(result.popupVisible).toBeFalsy();
+      expect(result.popupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
     });
 
@@ -743,7 +762,7 @@ describe('styles Reducer', () => {
       expect(result).toBeDefined();
       expect(result.jobStyles).toEqual(JOB_STYLES_MOCK);
       expect(result.companyStyles).toEqual([]);
-      expect(result.popupVisible).toBeFalsy();
+      expect(result.popupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
     });
 
@@ -800,7 +819,7 @@ describe('styles Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.companyStyles).toEqual([expectedPayload]);
-      expect(result.popupVisible).toBeFalsy();
+      expect(result.popupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
       expect(result.layerIdForNewStyle).toBe(null);
       expect(result.layerNameForNewStyle).toBe(null);
@@ -835,7 +854,7 @@ describe('styles Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.jobStyles).toEqual([expectedPayload]);
-      expect(result.popupVisible).toBeFalsy();
+      expect(result.popupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
       expect(result.layerIdForNewStyle).toBe(null);
       expect(result.layerNameForNewStyle).toBe(null);
@@ -930,7 +949,7 @@ describe('styles Reducer', () => {
       const result = reducer(<any>state, stylesActions.editCompanyStyleSuccess({ style: mockPayload }));
 
       expect(result).toBeDefined();
-      expect(result.popupVisible).toBeFalsy();
+      expect(result.popupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
     });
 
@@ -959,7 +978,7 @@ describe('styles Reducer', () => {
       const result = reducer(<any>state, stylesActions.editJobStyleSuccess({ style: mockPayload }));
 
       expect(result).toBeDefined();
-      expect(result.popupVisible).toBeFalsy();
+      expect(result.popupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
     });
 
@@ -1120,5 +1139,33 @@ describe('styles Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.activeStyleId).toEqual('default');
+  });
+
+  describe('addCompanyStylesToJobSuccess', () => {
+    it('should set job styles payload and stylesLoaded to true', () => {
+      const action = stylesActions.addCompanyStylesToJobSuccess({ styles: JOB_STYLES_MOCK });
+
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual(JOB_STYLES_MOCK);
+      expect(result.popupType).toBe(PopupType.None);
+      expect(result.stylesLoaded).toBeTruthy();
+    });
+
+    it('should set opacity for new job styles', () => {
+      const mockPayload: Style = <any>{
+        id: 'style-id',
+        jobId: 'job-id',
+        name: 'name',
+        transparency: 20,
+        opacity: 0.8,
+      };
+      const action = stylesActions.addCompanyStylesToJobSuccess({ styles: [mockPayload] });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual([mockPayload]);
+    });
   });
 });

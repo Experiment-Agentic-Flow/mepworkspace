@@ -420,7 +420,7 @@
 ></mep-scale-change-notification-pop-up>
 
 <dx-popup
-  *ngIf="isStylePopupVisible$ | async"
+  *ngIf="isCreateDialogPopup"
   [width]="450"
   [height]="'auto'"
   [showTitle]="true"
@@ -429,7 +429,7 @@
   [hideOnOutsideClick]="false"
   [showCloseButton]="true"
   (onHiding)="onCreateStyleCanceled()"
-  [visible]="isStylePopupVisible$ | async"
+  [visible]="isCreateDialogPopup"
   [mepSpinner]="isStyleSaving$ | async"
   mepSpinnerSize="large"
 >

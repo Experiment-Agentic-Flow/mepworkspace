@@ -18,6 +18,7 @@ export enum StylesActionTypes {
   copyCompanyStylesToJobFailure = '[Styles] Copy Company Styles To Job Failure',
 
   toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog',
+  toggleAddCompanyStylesDialog = '[Styles] Toggle Add Company Styles Dialog',
   toggleCreateStyleForLayerDialog = '[Styles] Toggle Create Style Dialog For Layer',
 
   createCompanyStyleForNewLayer = '[Styles] Create Company Style For New Layer',
@@ -59,6 +60,10 @@ export enum StylesActionTypes {
   deleteJobStyle = '[Style] Delete Job Style',
   deleteJobStyleSuccess = '[Style] Delete Job Style Success',
   deleteJobStyleError = '[Style] Delete Job Style Failure',
+
+  addCompanyStylesToJob = '[Styles] Add Company Styles To Job',
+  addCompanyStylesToJobSuccess = '[Styles] Add Company Styles To Job Success',
+  addCompanyStylesToJobError = '[Styles] Add Company Styles To Job Failure',
 }
 
 export const stylesEffectsInit = createAction(StylesActionTypes.stylesEffectsInit);
@@ -90,14 +95,13 @@ export const copyCompanyStylesToJobSuccess = createAction(StylesActionTypes.copy
 
 export const copyCompanyStylesToJobFailure = createAction(StylesActionTypes.copyCompanyStylesToJobFailure);
 
-export const toggleCreateStyleDialog = createAction(
-  StylesActionTypes.toggleCreateStyleDialog,
-  props<{ payload: boolean }>()
-);
+export const toggleCreateStyleDialog = createAction(StylesActionTypes.toggleCreateStyleDialog);
+
+export const toggleAddCompanyStylesDialog = createAction(StylesActionTypes.toggleAddCompanyStylesDialog);
 
 export const toggleCreateStyleForLayerDialog = createAction(
   StylesActionTypes.toggleCreateStyleForLayerDialog,
-  props<{ toggleDialog: boolean; layerId: string; layerName: string }>()
+  props<{ layerId: string; layerName: string }>()
 );
 
 export const createCompanyStyle = createAction(StylesActionTypes.createCompanyStyle, props<{ style: Style }>());
@@ -169,3 +173,9 @@ export const deleteJobStyle = createAction(StylesActionTypes.deleteJobStyle);
 export const deleteJobStyleSuccess = createAction(StylesActionTypes.deleteJobStyleSuccess, props<{ styleId: string }>());
 
 export const deleteJobStyleError = createAction(StylesActionTypes.deleteJobStyleError);
+
+export const addCompanyStylesToJob = createAction(StylesActionTypes.addCompanyStylesToJob, props<{ styleIds: string[], jobId: string }>());
+
+export const addCompanyStylesToJobSuccess = createAction(StylesActionTypes.addCompanyStylesToJobSuccess, props<{ styles: Style[]}>());
+
+export const addCompanyStylesToJobError = createAction(StylesActionTypes.addCompanyStylesToJobError);

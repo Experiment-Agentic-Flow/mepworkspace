@@ -5,7 +5,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
-import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../application-services/state.service';
@@ -88,7 +88,7 @@ describe('StylesOverviewComponent', () => {
       companyStyles$: EMPTY,
       jobStyles$: of([]),
       isStylesLoaded$: EMPTY,
-      isPopupVisible$: EMPTY,
+      popupType$: EMPTY,
       toggleCreateStyleDialog() {},
       isStyleSaving$: EMPTY,
       menuItemDisabled$: EMPTY,
@@ -163,7 +163,7 @@ describe('StylesOverviewComponent', () => {
 
       createComponent();
 
-      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith();
     });
   });
 
@@ -312,6 +312,18 @@ describe('StylesOverviewComponent', () => {
     const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
     component.onCreateStyleCanceled();
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  it('should call toggleAddCompanyStylesDialog() on style facade when onAddCompanyStylesCanceled emits', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    const stylesFacade = TestBed.inject(StylesFacade);
+    const expectedSpy = spyOn(stylesFacade, 'toggleAddCompanyStylesDialog');
+
+    component.onAddCompanyStylesCanceled();
     fixture.detectChanges();
 
     expect(expectedSpy).toHaveBeenCalled();
@@ -578,7 +590,7 @@ describe('StylesOverviewComponent', () => {
       expect(component.style.fillColor).toEqual('fill-color');
       expect(component.isDuplicateStyle).toBeTrue();
       expect(component.styleTitle).toEqual('en.stylesFeature.style.duplicateStyle');
-      expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith(true);
+      expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith();
     });
   });
 
@@ -645,7 +657,6 @@ describe('StylesOverviewComponent', () => {
       component.ngOnDestroy();
 
       expect(component.alive).toEqual(false);
-      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
     })
   });
 });

@@ -1,4 +1,4 @@
-import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, PopupType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as stylesActions from './styles.actions';
@@ -9,7 +9,7 @@ export interface StylesState {
   jobStyles: Style[];
   stylesLoaded: boolean;
   error: boolean;
-  popupVisible: boolean;
+  popupType: PopupType;
   isStyleSaving: boolean;
   selectedStyleId: string;
   activeStyleId: string;
@@ -22,7 +22,7 @@ export const initialState: StylesState = {
   jobStyles: [],
   stylesLoaded: false,
   error: false,
-  popupVisible: false,
+  popupType: PopupType.None,
   isStyleSaving: false,
   selectedStyleId: null,
   activeStyleId: 'default',
@@ -58,13 +58,13 @@ const defaultJobStyle: Style = { ...defaultCompanyStyle, jobId: DEFAULT_STYLE_ID
 const stylesReducer = createReducer(
   initialState,
   on(stylesActions.stylesEffectsInit, (state) => {
-    return { ...state, popupVisible: false };
+    return { ...state, popupType: PopupType.None };
   }),
 
   on(stylesActions.loadCompanyStyles, stylesActions.loadJobStyles, (state) => {
     return { ...state, stylesLoaded: false };
   }),
-  
+
   on(stylesActions.loadCompanyStylesSuccess, (state, action) => {
     const styles = action.payload;
     const existingDefaultStyle = getExistingDefaultStyle(styles);
@@ -105,19 +105,29 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.toggleCreateStyleDialog, (state, action) => {
+  on(stylesActions.toggleCreateStyleDialog, (state) => {
+    const popupType = state.popupType;
     return {
       ...state,
-      popupVisible: action.payload,
+      popupType: popupType === PopupType.CreateDialog ? PopupType.None : PopupType.CreateDialog,
       layerIdForNewStyle: null,
       layerNameForNewStyle: null,
     };
   }),
 
-  on(stylesActions.toggleCreateStyleForLayerDialog, (state, action) => {
+  on(stylesActions.toggleAddCompanyStylesDialog, (state) => {
+    const popupType = state.popupType;
     return {
       ...state,
-      popupVisible: action.toggleDialog,
+      popupType: popupType === PopupType.AddDialog ? PopupType.None : PopupType.AddDialog
+    };
+  }),
+
+  on(stylesActions.toggleCreateStyleForLayerDialog, (state, action) => {
+    const popupType = state.popupType;
+    return {
+      ...state,
+      popupType: popupType === PopupType.AddDialog ? PopupType.None : PopupType.AddDialog,
       layerIdForNewStyle: action.layerId,
       layerNameForNewStyle: action.layerName,
     };
@@ -135,7 +145,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       companyStyles: [...state.companyStyles, action.style],
-      popupVisible: false,
+      popupType: PopupType.None,
       isStyleSaving: false,
     };
   }),
@@ -145,7 +155,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       jobStyles: [...state.jobStyles, action.style],
-      popupVisible: false,
+      popupType: PopupType.None,
       isStyleSaving: false,
     };
   }),
@@ -162,7 +172,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       companyStyles: [...state.companyStyles, action.style],
-      popupVisible: false,
+      popupType: PopupType.None,
       isStyleSaving: false,
       layerIdForNewStyle: null,
       layerNameForNewStyle: null,
@@ -174,7 +184,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       jobStyles: [...state.jobStyles, action.style],
-      popupVisible: false,
+      popupType: PopupType.None,
       isStyleSaving: false,
       layerIdForNewStyle: null,
       layerNameForNewStyle: null,
@@ -185,6 +195,17 @@ const stylesReducer = createReducer(
     return {
       ...state,
       isStyleSaving: false,
+    };
+  }),
+
+  on(stylesActions.addCompanyStylesToJobSuccess, (state, action) => {
+    action.styles.forEach(style => style.opacity = transparencyToOpacity(style.transparency));
+    const adjustedStyles = state.jobStyles.concat(action.styles);
+    return {
+      ...state,
+      jobStyles: adjustedStyles,
+      stylesLoaded: true,
+      popupType: PopupType.None,
     };
   }),
 
@@ -269,7 +290,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       companyStyles: stylesList,
-      popupVisible: false,
+      popupType: PopupType.None,
       isStyleSaving: false,
     };
   }),
@@ -289,7 +310,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       jobStyles: stylesList,
-      popupVisible: false,
+      popupType: PopupType.None,
       isStyleSaving: false,
     };
   }),

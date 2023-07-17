@@ -98,12 +98,23 @@ describe('StylesFacade', () => {
   });
 
   it('toggleCreateStyleDialog() should dispatch the action toggleCreateStyleDialog', () => {
-    const action = StylesActions.toggleCreateStyleDialog({ payload: true });
+    const action = StylesActions.toggleCreateStyleDialog();
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
 
     const subject = TestBed.inject(StylesFacade);
-    subject.toggleCreateStyleDialog(true);
+    subject.toggleCreateStyleDialog();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('toggleAddCompanyStylesDialog() should dispatch the action toggleAddCompanyStylesDialog', () => {
+    const action = StylesActions.toggleAddCompanyStylesDialog();
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.toggleAddCompanyStylesDialog();
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
@@ -111,14 +122,13 @@ describe('StylesFacade', () => {
   it('toggleCreateStyleForLayerDialog() should dispatch the action toggleCreateStyleForLayerDialog', () => {
     const action = StylesActions.toggleCreateStyleForLayerDialog({
       layerId: 'layer-id',
-      layerName: 'layer-name',
-      toggleDialog: true,
+      layerName: 'layer-name'
     });
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
 
     const subject = TestBed.inject(StylesFacade);
-    subject.toggleCreateStyleForLayerDialog(true, 'layer-id', 'layer-name');
+    subject.toggleCreateStyleForLayerDialog('layer-id', 'layer-name');
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
@@ -288,6 +298,18 @@ describe('StylesFacade', () => {
 
     const subject = TestBed.inject(StylesFacade);
     subject.deleteJobStyle();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('addCompanyStylesToJob() should dispatch the action addCompanyStylesToJob', () => {
+    const mockInput = <any>{ styleIds: ["test"], jobId: "test"};
+    const action = StylesActions.addCompanyStylesToJob(mockInput);
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.addCompanyStylesToJob(["test"], "test");
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
