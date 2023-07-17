@@ -125,8 +125,8 @@ export class SxuiProjectsEffects extends ProjectsEffects {
         }),
         catchError((error: string) => of(error)),
         mergeMap((response: any) => {
-          if (response instanceof HttpErrorResponse) {
-            return of(SxuiProjectsActions.createBomDefinitionFailed({errorMessage: response.statusText ?? response.message}));
+          if (!response.bomDefinitionId) {
+            return of(SxuiProjectsActions.createBomDefinitionFailed({errorMessage: response.message}));
           } else {
             return of(SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: response.bomDefinitionId}));
           }
