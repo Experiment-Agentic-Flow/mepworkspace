@@ -111,7 +111,6 @@ describe('CloseoutBreadcrumbResolver', () => {
 
             const closeoutBreadcrumb: BreadcrumbData = testcase.closeoutBreadcrumb;
 
-
             const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
             spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
