@@ -5,18 +5,22 @@ import { DialogRef } from '@ngneat/dialog';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CreateBomComponent } from './create-bom.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('CreateBomComponent', () => {
   let component: CreateBomComponent;
   let fixture: ComponentFixture<CreateBomComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
+  let router: Router;
 
   const dialogRefStub = {
     close() {}
@@ -32,13 +36,13 @@ describe('CreateBomComponent', () => {
 
   const mockProjectFacade = <any>{
     createBomDefinition: (bomDefinition: CreateBomDefinitionRequest, file: File) => {},
-    
+
     allUserProjects$: of([{name: 'Company Inc.', id: '1234'}])
   };
 
   beforeEach(async() => {
     TestBed.configureTestingModule({
-      imports: [DxSelectBoxModule, DxFileUploaderModule, TranslocoTestingModule],
+      imports: [DxSelectBoxModule, DxFileUploaderModule, TranslocoTestingModule, RouterTestingModule],
       declarations: [ CreateBomComponent ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [
@@ -96,7 +100,7 @@ describe('CreateBomComponent', () => {
   })
 
   it('should change the validation when the application is changed', () => {
-    
+
     const fixture = TestBed.createComponent(CreateBomComponent);
     const formSpy = spyOn(component.createBomForm.controls['costCode'], 'setValidators');
 
@@ -111,7 +115,7 @@ describe('CreateBomComponent', () => {
   })
 
   it('should clear the validation when the application is changed', () => {
-    
+
     const fixture = TestBed.createComponent(CreateBomComponent);
     const formSpy = spyOn(component.createBomForm.controls['costCode'], 'clearValidators');
 
@@ -125,33 +129,79 @@ describe('CreateBomComponent', () => {
     expect(formSpy).toHaveBeenCalled();
   })
 
-  it('should call the propjects facade on submit', () => {
-    
-    const fixture = TestBed.createComponent(CreateBomComponent);
+  describe('OnSubmit', () => {
+    let toastService: MepToastService;
+    let projectsFacade: SxuiProjectsFacade;
+    let isCreatedBomDefinitionSuccessSubject: Subject<any>;
+    let isCreatedBomDefinitionFailureSubject: Subject<any>;
 
-    const createSpy = spyOn(component.projectsFacade, 'createBomDefinition');
+    beforeEach(() => {
+      isCreatedBomDefinitionSuccessSubject = new Subject();
+      isCreatedBomDefinitionFailureSubject = new Subject();
 
-    component.createBomForm.patchValue({bomName: 'name'});
-    component.createBomForm.patchValue({bomDescription: 'description'});
-    component.createBomForm.patchValue({bomFormat: 'Accubid Classic'});
-    component.createBomForm.patchValue({assignToProject: 'Company Inc.'});
+      toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
 
-    fixture.detectChanges();
+      router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
 
-    component.submit();
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'createBomDefinition');
+      projectsFacade.isCreatedBomDefinitionSuccess$ = isCreatedBomDefinitionSuccessSubject.asObservable();
+      projectsFacade.isCreatedBomDefinitionFailure$ = isCreatedBomDefinitionFailureSubject.asObservable();
 
-    fixture.detectChanges();
+      component.createBomForm.patchValue({bomName: 'name'});
+      component.createBomForm.patchValue({bomDescription: 'description'});
+      component.createBomForm.patchValue({bomFormat: 'Accubid Classic'});
+      component.createBomForm.patchValue({assignToProject: 'Company Inc.'});
 
-    expect(createSpy).toHaveBeenCalledOnceWith(
-      {
-        name: 'name', 
-        description: 'description', 
-        createdByName: 'First Last',
-        sourceId: '',
-        applicationName: 'AccubidClassic',
-        projectId: '1234'
-      }, undefined);
+      component.submit();
+    });
 
+    it('the bom should be succesfully created', () => {
+      component.showSpinner = true;
+      isCreatedBomDefinitionSuccessSubject.next({ bomDefinitionId: '1' });
+
+      fixture.detectChanges();
+
+      expect(projectsFacade.createBomDefinition).toHaveBeenCalledOnceWith(
+        {
+          name: 'name',
+          description: 'description',
+          createdByName: 'First Last',
+          sourceId: '',
+          applicationName: 'AccubidClassic',
+          projectId: '1234'
+        }, undefined);
+
+      expect(component.showSpinner).toEqual(false);
+      expect(router.navigate).toHaveBeenCalledWith(['/bom/1']);
+    });
+
+    it('the bom should not be succesfully created and should be displayed an error message', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+
+      spyOn(translocoService, 'translateObject')
+      .withArgs('procurementProjects.createBomFailure' as any, { bomName: 'name' } as any)
+      .and.returnValue(<any>'The BOM name was not successfully created');
+
+      component.showSpinner = true;
+      isCreatedBomDefinitionFailureSubject.next(true);
+
+      fixture.detectChanges();
+
+      expect(projectsFacade.createBomDefinition).toHaveBeenCalledOnceWith(
+        {
+          name: 'name',
+          description: 'description',
+          createdByName: 'First Last',
+          sourceId: '',
+          applicationName: 'AccubidClassic',
+          projectId: '1234'
+        }, undefined);
+
+      expect(component.showSpinner).toEqual(false);
+      expect(toastService.error).toHaveBeenCalledWith('The BOM name was not successfully created', null, 4000);
+    });
   })
-
 });
