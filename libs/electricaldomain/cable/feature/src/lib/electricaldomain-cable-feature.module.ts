@@ -11,6 +11,7 @@ import { CableTypeComponent } from './components/cable-type/cable-type.component
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
 import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
 import { CableLengthComponent } from './components/cable-length/cable-length.component';
+import { CableDepthOfLayComponent } from './components/cable-depth-of-lay/cable-depth-of-lay.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -29,7 +30,14 @@ export const cableRoutes: Route[] = [
     MatTooltipModule,
     MatProgressSpinnerModule,
   ],
-  declarations: [CableComponent, CableTypeComponent, CableEuroClassComponent, CableInstallationMethodComponent, CableLengthComponent],
+  declarations: [
+    CableComponent,
+    CableTypeComponent,
+    CableEuroClassComponent,
+    CableInstallationMethodComponent,
+    CableLengthComponent,
+    CableDepthOfLayComponent,
+  ],
 
   exports: [CableComponent],
 })
