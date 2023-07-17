@@ -6,12 +6,14 @@ export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
   updatedItemType: string;
   isTakeoffManagerLoaded: boolean;
+  isTakeoffItemDeleted: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   selectedRowTakeoffItem: undefined,
   updatedItemType: undefined,
   isTakeoffManagerLoaded: false,
+  isTakeoffItemDeleted: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -35,5 +37,14 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded, (state) => ({
     ...state,
     isTakeoffManagerLoaded: false,
+    isTakeoffItemDeleted: false,
+  })),
+  on(quantityTakeoffManagerAction.itemDeleteSuccess, (state) => ({
+    ...state,
+    isTakeoffItemDeleted: true,
+  })),
+  on(quantityTakeoffManagerAction.itemDeleteFailed, (state) => ({
+    ...state,
+    isTakeoffItemDeleted: false,
   })),
 );
