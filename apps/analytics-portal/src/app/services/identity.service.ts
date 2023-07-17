@@ -114,7 +114,8 @@ export class IdentityService {
       this.userService.addClaim(claims).subscribe(
         (session: AuthorizationSession) => {
           if(session !== null){
-            this.stateService.setAccessToken(session.accessToken);
+            this.stateService.setAccessToken(session.token); //session.token is the jwtToken after adding custom claim
+            //this.stateService.setAccessToken(session.accessToken);
             //this.stateService.setIdToken(session.token);
             //this.stateService.setTokenTimeout(moment(session.expires));
           //set effective child
