@@ -29,6 +29,8 @@ export class StylesFacade {
   toggleCreateStyleForLayerDialog = (layerId: string, layerName: string) =>
     this.store.dispatch(StylesActions.toggleCreateStyleForLayerDialog({ layerId, layerName }));
 
+  forceClosingPopupDialogs = () => this.store.dispatch(StylesActions.forceClosingPopupDialogs());
+
   constructor(private store: Store<StylesPartialState>) {}
 
   loadCompanyStyles() {

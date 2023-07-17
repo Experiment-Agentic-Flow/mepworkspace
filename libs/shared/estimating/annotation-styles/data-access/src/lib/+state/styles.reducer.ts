@@ -133,6 +133,13 @@ const stylesReducer = createReducer(
     };
   }),
 
+  on(stylesActions.forceClosingPopupDialogs, (state) => {
+    return {
+      ...state,
+      activePopupType: PopupType.None,
+    };
+  }),
+
   on(stylesActions.createCompanyStyle, stylesActions.createJobStyle, (state) => {
     return {
       ...state,

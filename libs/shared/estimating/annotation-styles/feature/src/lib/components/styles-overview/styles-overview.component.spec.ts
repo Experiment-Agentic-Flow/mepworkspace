@@ -88,8 +88,10 @@ describe('StylesOverviewComponent', () => {
       companyStyles$: EMPTY,
       jobStyles$: of([]),
       isStylesLoaded$: EMPTY,
-      popupType$: EMPTY,
+      activePopupType$: EMPTY,
       toggleCreateStyleDialog() {},
+      toggleAddCompanyStylesDialog() {},
+      forceClosingPopupDialogs() {},
       isStyleSaving$: EMPTY,
       menuItemDisabled$: EMPTY,
       toggleCreateStyleForLayerDialog: () => {},
@@ -159,11 +161,11 @@ describe('StylesOverviewComponent', () => {
 
     it('should close style dialog which remained opened from past interactions', () => {
       const stylesFacadeStub = TestBed.inject(StylesFacade);
-      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+      spyOn(stylesFacadeStub, 'forceClosingPopupDialogs');
 
       createComponent();
 
-      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith();
+      expect(stylesFacadeStub.forceClosingPopupDialogs).toHaveBeenCalled();
     });
   });
 
@@ -229,7 +231,7 @@ describe('StylesOverviewComponent', () => {
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[4]).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(args.toolbarOptions.items[5]).toEqual({ location: 'before', name: 'searchPanel' });
     });
 
     it('should call createStyle when create button is clicked', () => {
@@ -303,6 +305,31 @@ describe('StylesOverviewComponent', () => {
 
       expect(duplicateStyleSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should call addCompanyStyle when import styles button is clicked', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const createSpy = spyOn(component, 'addCompanyStyle');
+
+    const args = <any>{
+      toolbarOptions: {
+        items: [
+          { location: 'before', name: 'searchPanel' },
+          { location: 'after', name: 'secondaryButtonAction' },
+        ],
+      },
+    };
+    component.onToolbarPreparing(args);
+    fixture.detectChanges();
+
+    const item = args.toolbarOptions.items.find((x) => x.template === 'secondaryButtonAction');
+    item.itemClicked(undefined);
+    fixture.detectChanges();
+
+    expect(createSpy).toHaveBeenCalled();
   });
 
   it('should call toggleCreateStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
@@ -594,6 +621,21 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
+  describe('addCompanyStyle', () => {
+    it('should call toggleAddCompanyStylesDialog on the styles facade', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'toggleAddCompanyStylesDialog');
+
+      component.addCompanyStyle();
+      fixture.detectChanges();
+
+      expect(expectedSpy).toHaveBeenCalled();
+      expect(component.styleTitle).toEqual('en.stylesFeature.style.addCompanyStyles');
+    });
+  });
+
   describe('Styles tabs', () => {
     it('should show company and job tabs and job context is present', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
@@ -649,14 +691,32 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
+  describe('isCreateDialogPopup', () => {
+    it('should determine if the active popup type is CreateDialog',()=>{
+      component.activePopupType = PopupType.CreateDialog;
+
+      expect(component.isCreateDialogPopup).toEqual(true);
+    })
+  });
+
+
+  describe('isAddDialogPopup', () => {
+    it('should determine if the active popup type is AddDialog',()=>{
+      component.activePopupType = PopupType.AddDialog;
+
+      expect(component.isAddDialogPopup).toEqual(true);
+    })
+  });
+
   describe('ngOnDestroy', () => {
-    it('should destroy the component and cancel the "create style" popup',()=>{
+    it('should destroy the component and cancel popup dialogs',()=>{
       const stylesFacadeStub = TestBed.inject(StylesFacade);
-      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+      spyOn(stylesFacadeStub, 'forceClosingPopupDialogs');
 
       component.ngOnDestroy();
 
       expect(component.alive).toEqual(false);
+      expect(stylesFacadeStub.forceClosingPopupDialogs).toHaveBeenCalled();
     })
   });
 });
