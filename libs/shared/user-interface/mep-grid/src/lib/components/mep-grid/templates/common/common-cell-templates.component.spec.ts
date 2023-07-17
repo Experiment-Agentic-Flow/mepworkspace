@@ -22,7 +22,6 @@ class WrapperComponent {
   columns = [];
   extensionMethods: MEPExtensionMethods;
   isGroupingApplied: boolean;
-  currencyPipe: CurrencyPipe;
 }
 
 describe('CommonCellTemplatesComponent', () => {
@@ -31,6 +30,7 @@ describe('CommonCellTemplatesComponent', () => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), CurrencyPipe],
         declarations: [WrapperComponent, CommonCellTemplatesComponent],
+        providers: [ CurrencyPipe ]
       }).compileComponents();
     })
   );
@@ -496,6 +496,7 @@ describe('CommonCellTemplatesComponent', () => {
 
     it('should show cell text tooltip for precision cell template', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
+      const currencyPipe = TestBed.inject(CurrencyPipe);
       const component = fixture.componentInstance;
       component.dataSource = [
         {
@@ -513,11 +514,12 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      expect(cellTemplate.title).toEqual(component.currencyPipe.transform('1.12'));
+      expect(cellTemplate.title).toEqual(currencyPipe.transform('1.12'));
     }));
 
     it('should show cell text with two decimal places', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
+      const currencyPipe = TestBed.inject(CurrencyPipe);
       const component = fixture.componentInstance;
       component.dataSource = [
         {
@@ -535,7 +537,7 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      expect(cellTemplate.innerText).toEqual(component.currencyPipe.transform('1.12'));
+      expect(cellTemplate.innerText).toEqual(currencyPipe.transform('1.12'));
     }));
 
     describe('isCellManuallyChanged', () => {
