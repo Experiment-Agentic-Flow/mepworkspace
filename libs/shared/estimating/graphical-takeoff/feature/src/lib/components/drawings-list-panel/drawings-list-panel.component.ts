@@ -38,19 +38,25 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
     private router: Router,
     private translocoService: TranslocoService
   ) {
-    combineLatest([this.stateService.currentDrawings$, this.stateService.drawingsListFilterText$])
+    combineLatest([
+      this.stateService.currentDrawings$,
+      this.stateService.allDrawings$,
+      this.stateService.drawingsListFilterText$,
+    ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        map(([allDrawings, filterText]) => {
+        map(([currentDrawings, allDrawings, filterText]) => {
           this.allDrawingsCount = allDrawings.length;
           this.drawingSearchText = filterText;
           let filtered: Drawing[] = [];
 
-          if (allDrawings && allDrawings.length > 0) {
+          if (currentDrawings && currentDrawings.length > 0) {
             if (!filterText) {
-              filtered = allDrawings;
+              filtered = currentDrawings;
             } else {
-              filtered = allDrawings.filter((drawing) => drawing.name.toLowerCase().includes(filterText.toLowerCase()));
+              filtered = currentDrawings.filter((drawing) =>
+                drawing.name.toLowerCase().includes(filterText.toLowerCase())
+              );
             }
           }
 
