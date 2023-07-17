@@ -62,6 +62,41 @@ describe('HttpInterceptService', () => {
     expect(headerDeleteSpy).toHaveBeenCalled();
   });
 
+  fit('should set noAuthorization based on header values and handle the case of noAuthorization', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of('auth-token');
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+
+    const fakeRequest = <any>{
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+      headers: {
+        has: (value) => value === 'noAuthorization',
+        delete() {},
+      },
+    };
+
+    const hasSpy = spyOn(fakeRequest.headers, 'has').and.callThrough();
+    const headerDeleteSpy = spyOn(fakeRequest.headers, 'delete');
+
+    const translation = TestBed.inject(TranslocoService);
+    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.and.returnValue('fr-CH');
+
+    const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect(hasSpy).toHaveBeenCalledWith('noAuthorization');
+    expect(headerDeleteSpy).toHaveBeenCalled();
+  });
+
   it('should include authentication credentials for all http requests', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');
