@@ -26,12 +26,7 @@ describe('TakeoffItemGridComponent', () => {
     getUpdatedItemType$: EMPTY,
     selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual, estimateId: '1' }),
     isTakeoffManagerLoaded$: EMPTY,
-    clearItemTypeSelection: () => {
-      return of(undefined);
-    },
-    itemTypeUpdated: () => {
-      return EMPTY;
-    },
+    resetIsTakeoffManagerLoaded: () => {},
     rowSelected: () => {
       return of(undefined);
     },
@@ -203,9 +198,8 @@ describe('TakeoffItemGridComponent', () => {
       createComponent();
       fixture.detectChanges();
 
-      component.isRowDataValid = true;
       const cell = { column: { dataField: 'itemType' } };
-      expect(component.loadCellLookupData(cell)).toEqual({itemTypes: component.itemTypes, isRowDataValid: component.isRowDataValid});
+      expect(component.loadCellLookupData(cell)).toEqual(component.itemTypes);
     });
   });
 
@@ -277,7 +271,6 @@ describe('TakeoffItemGridComponent', () => {
       let spy = spyOn(facade, 'rowSelected');
       let row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual, estimateId: '1' };
       component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
-      component.gridOptions.onRowValidating({ isValid: true } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
     });
@@ -355,46 +348,6 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.gridOptions.columns[1].visible).toBeTruthy();
     });
 
-  describe('updateTakeoffItemOnItemTypeChange', () => {
-    it('should update Takeoff manager columns On ItemType Change', () => {
-      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
-        dataField: 'itemType',
-        caption: 'Item Type',
-      });
-
-      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
-        dataField: 'itemDescription',
-        caption: 'Item Description',
-        allowEditing: true,
-        allowSorting: false,
-        cssClass: 'item-description-class',
-        minWidth: 200,
-        width: '30%',
-      });
-
-      createComponent();
-      fixture.detectChanges();
-
-      let row = { id: '1', itemDescription: 'item 1', itemType: 1 };
-      dataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: [row],
-        }),
-      });
-      dataSource.load();
-      component.takeoffItems = dataSource;
-
-      let spy = spyOn(component, 'setUpColumnsByRowsItemType');
-      let row1 = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.manual, estimateId: '1' };
-      component.selectedRow = row1;
-
-      component.updateTakeoffItemOnItemTypeChange(QuantityTakeoffItemType.manual);
-      expect(spy).toHaveBeenCalled();
-    });
-  });
-
   describe('itemClicked', () => {
     it('should emit when add takeoff button clicked', () => {
       const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
@@ -424,23 +377,15 @@ describe('TakeoffItemGridComponent', () => {
   it('should set up columns by rows item type when takeoff manager is loaded', () => {
     let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
+
+    const resetIsTakeoffManagerLoadedSpy = spyOn(quantityTakeoffManagerFacade, 'resetIsTakeoffManagerLoaded');
     createComponent();
     fixture.detectChanges();
 
     let setUpColumnsByRowsItemTypeSpy = spyOn(component, 'setUpColumnsByRowsItemType');
     component.ngOnInit();
     expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
-  });
-
-  it('should update takeoff item type when the store is updated', () => {
-    let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.manual);
-    createComponent();
-    fixture.detectChanges();
-
-    let updateTakeoffItemOnItemTypeChangeSpy = spyOn(component, 'updateTakeoffItemOnItemTypeChange');
-    component.ngOnInit();
-    expect(updateTakeoffItemOnItemTypeChangeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.manual);
+    expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
   });
 
   it('should select the row item when the store is updated', () => {
@@ -491,14 +436,5 @@ describe('TakeoffItemGridComponent', () => {
 
       expect(noDataSpan.innerText).toEqual('noDataClearFiltersText');
     }));
-  });
-
-  it('should set isRowDataValid based on the valid value onRowValidating', () => {
-    createComponent();
-    fixture.detectChanges();
-
-    component.onRowValidating({ isValid: true } as any);
-
-    expect(component.isRowDataValid).toBeTruthy();
   });
 });
