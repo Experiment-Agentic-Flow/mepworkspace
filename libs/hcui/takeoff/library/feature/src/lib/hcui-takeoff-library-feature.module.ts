@@ -16,6 +16,9 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
   {
     path: 'takeoff',
     component: LibraryTakeoffComponent,
+    data: {
+      breadcrumb: { skip: true }
+    }
   },
 ];
 
@@ -35,4 +38,4 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
   declarations: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
   exports: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
 })
-export class HcuiTakeoffLibraryFeatureModule {}
+export class HcuiTakeoffLibraryFeatureModule { }
