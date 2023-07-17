@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile } from 'rxjs/operators';
@@ -22,7 +23,11 @@ export class AddCompanyStylesComponent implements OnInit {
   private estimateId: string;
 
 
-  constructor(private stylesFacade: StylesFacade, public stateService: StateService) {}
+  constructor(
+    private stylesFacade: StylesFacade,
+    public stateService: StateService,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     this.stylesFacade.companyStyles$
@@ -61,6 +66,10 @@ export class AddCompanyStylesComponent implements OnInit {
 
   onClose() {
     this.stylesFacade.toggleAddCompanyStylesDialog();
+  }
+
+  onContentReady(e: any) {
+    e.component.option('selectAllText', this.translocoService.translate('stylesFeature.style.selectAll'));
   }
 
   ngOnDestroy() {
