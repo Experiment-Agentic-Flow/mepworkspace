@@ -1596,6 +1596,18 @@ describe('DrawingsEffects', () => {
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       expect(drawingsEffects.previousDrawing$).toBeObservable(hot('-', {}));
     });
+
+    it('should return the first drawing from the list if selected drawing is not from the drawings list', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.selectedId$ = of('drawing-not-from-list');
+      actions$ = hot('a', { a: new PreviousDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.previousDrawing$).toBeObservable(
+        hot('a', {
+          a: new PreviousDrawingSuccess('drawing-1'),
+        })
+      );
+    });
   });
 
   describe('saveDrawingOverlay$', () => {

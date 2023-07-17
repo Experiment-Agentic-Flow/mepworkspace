@@ -583,6 +583,11 @@ export class DrawingsEffects implements OnInitEffects {
       filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
+        if (drawingIndex == -1) {
+          const firstDrawingId = drawings[0].id;
+          return of(new PreviousDrawingSuccess(firstDrawingId));
+        }
+
         const previousDrawingId = drawingIndex == 0 ? drawings[drawings.length - 1].id : drawings[drawingIndex - 1].id;
         return of(new PreviousDrawingSuccess(previousDrawingId));
       })
