@@ -109,5 +109,6 @@
     "country": "Country",
     "postalCode": "PostalCode",
     "state": "State / Province"
-  }
+  },
+  "createBomFailure": "The BOM {{bomName}} was not successfully created"
 }

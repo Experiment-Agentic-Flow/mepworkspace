@@ -22,6 +22,7 @@ import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -60,6 +61,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   autoCreateEstimateMode = false;
   autoCreateBasePath = '';
+  noValidGuidForQueryParamId = false;
 
   @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
@@ -143,21 +145,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId, ffData, hasProjectsFeatureOnLC]) => {
-        let allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
-        const estimateId = this.autoCreateEstimateQueryParams.estimateId;
         this.projectId = projectId;
 
-        if (!allowAutoCreate) {
-          this.autoCreateEstimateMode = false;
-        } else if (!estimateId) {
-          // current Acceptance Criteria is that the sender of data must specify a GUID, although no other code actually assumes or requires this
-          this.autoCreateEstimateMode = false;
-        } else if (allEstimates.find(e => e.id === estimateId)) {
-          // the current design is that if the guid passed in matches an existing estimate, we do not do autoCreateEstimate
-          this.autoCreateEstimateMode = false;
-        } else if (!this.isValidGuid(estimateId)) {
-          // malformed GUID is a no go
-          this.autoCreateEstimateMode = false;
+        if (this.autoCreateEstimateMode) {
+          this.validateAutoCreateEstimate(ffData, this.autoCreateEstimateQueryParams.estimateId, allEstimates);
         }
 
         if (loaded) {
@@ -216,6 +207,30 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.selectEstimate(e.data.id);
     this.stateService.resetUsedWorkBreakdowns();
   };
+
+  // check that everything is in order for proceeding with the create-estimate request
+  validateAutoCreateEstimate(ffData: FeatureToggleData, estimateId: string, allEstimates: {id: string}[]) {
+    let allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
+
+    this.noValidGuidForQueryParamId = false;
+
+    if (!allowAutoCreate) {
+      this.autoCreateEstimateMode = false;
+    } else {
+      if (!estimateId) {
+        // current Acceptance Criteria is that the sender of data must specify a GUID, although no other code actually assumes or requires this
+        this.autoCreateEstimateMode = false;
+        this.noValidGuidForQueryParamId = true;
+      } else if (allEstimates.find(e => e.id === estimateId)) {
+        // the current design is that if the guid passed in matches an existing estimate, we do not do autoCreateEstimate
+        this.autoCreateEstimateMode = false;
+      } else if (!this.isValidGuid(estimateId)) {
+        // malformed GUID is a no go
+        this.autoCreateEstimateMode = false;
+        this.noValidGuidForQueryParamId = true;
+      }
+    }
+  }
 
   private configureGridOptions() {
     this.gridOptions = this.gridConfig.options;

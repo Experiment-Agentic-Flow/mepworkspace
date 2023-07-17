@@ -26,6 +26,7 @@
   },
   "assemblyItemSearch": {
     "title": "Add Item to Assembly",
-    "add": "Add"
+    "add": "Add",
+    "assemblyAddItemSuccess": "Successfully added item to the assembly"
   }
 }

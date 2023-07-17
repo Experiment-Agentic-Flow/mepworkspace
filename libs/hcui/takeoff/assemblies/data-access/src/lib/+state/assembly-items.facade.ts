@@ -27,6 +27,6 @@ export class AssemblyItemsFacade {
   }
 
   assemblyItemDeleted(itemId){
-    this.store.dispatch(AssemblyTakeoffAction.assemblyItemDeleted({itemId}));
+    this.store.dispatch(AssemblyTakeoffAction.assemblyItemDeleted({itemId: itemId}));
   }
 }

@@ -62,10 +62,6 @@ namespace analyticsPortal_e2e.Hooks
             outputHelper.WriteLine(" >>> For this test - start at Default page");
             new Helper.CANavHelper(webDriverManager, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
           }
-          else
-          {
-            new Helper.CALoginHelper(webDriverManager, outputHelper).WaitForPageToRefresh();
-          }
         }
       }
 
