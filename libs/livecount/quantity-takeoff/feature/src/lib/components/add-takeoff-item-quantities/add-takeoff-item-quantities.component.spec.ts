@@ -272,7 +272,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
   it('should clear state if the takeoff item type is updated', () => {
     const quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of(QuantityTakeoffItemType.window);
+    quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$ = of('window');
     const stateService = TestBed.inject(StateService);
     let resetCurrentTakeoffSpy = spyOn(stateService, 'resetCurrentTakeoff');
 
