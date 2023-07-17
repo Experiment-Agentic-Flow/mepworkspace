@@ -19,10 +19,8 @@ import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep
 import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffManagerFacade, QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
 import * as $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 
@@ -41,7 +39,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private isColumnFilterActive = false;
   filter: FilterOptions;
   takeoffItems: DataSource;
-  isRowDataValid = true;
 
   @Output() addTakeoff = new EventEmitter();
   constructor(
@@ -76,9 +73,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       });
 
     this.quantityTakeoffFacade.quantityTakeoffCommitted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.takeoffItems.reload().then((done) => {
-        this.setUpColumnsByRowsItemType();
-      });
+      this.takeoffItems.reload();
     });
 
     this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
@@ -91,13 +86,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.setUpColumnsByRowsItemType();
         //on grid setup, all collumns are not available so do this after populating columns
         this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
-      });
 
-    this.quantityTakeoffManagerFacade.getUpdatedItemType$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
-      if (itemType) {
-        this.updateTakeoffItemOnItemTypeChange(itemType);
-      }
-    });
+        this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+      });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
       if (row && row[0]) {
@@ -115,7 +106,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   loadCellLookupData = (cell) => {
     switch (cell.column.dataField) {
       case this.takeoffItemGridColumnDefinition.itemType.dataField:
-        return { itemTypes: this.itemTypes, isRowDataValid: this.isRowDataValid };
+        return this.itemTypes;
     }
   };
 
@@ -154,8 +145,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSelectionChanged = (e) => this.onGridRowSelectionChange(e);
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
-    this.gridOptions.onRowValidating = (e) => this.onRowValidating(e);
-
     this.setUpToolbarOptions();
   }
 
@@ -171,35 +160,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     ];
   }
 
-  onRowValidating(e) {
-    this.isRowDataValid = e.isValid;
-  }
-
   onGridRowSelectionChange(e) {
     this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
-  }
-
-  updateTakeoffItemOnItemTypeChange(itemType: string) {
-    if (this.selectedRow && this.takeoffItems) {
-      let takeoffItemsList: QuantityTakeoffItem[] = cloneDeep(this.takeoffItems.items());
-      let index = takeoffItemsList.findIndex((item) => item.id === this.selectedRow.id);
-      takeoffItemsList[index].itemType = itemType;
-      this.gridOptions.dataSource = takeoffItemsList;
-
-      let dataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: [...takeoffItemsList],
-        }),
-        pageSize: 500,
-      });
-      dataSource.load();
-      this.takeoffItems = dataSource;
-
-      this.setUpColumnsByRowsItemType();
-      //clear takeoff manager item type selection state after updating the grid
-      this.quantityTakeoffManagerFacade.clearItemTypeSelection();
-    }
   }
 
   setUpColumnsByRowsItemType() {
