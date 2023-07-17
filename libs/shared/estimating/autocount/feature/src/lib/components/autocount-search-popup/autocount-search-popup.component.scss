@@ -10,16 +10,13 @@
 
 #createSearchLeftSide {
   width: 45%;
-  padding-right: $spacing-03;
-  padding-left: $spacing-03;
+  padding: $spacing-03;
 }
 
 #createSearchRightSide {
   width: 55%;
   background-color: $col_gray_0;
   padding-right: $spacing-03;
-  margin-top: -$spacing-03;
-  margin-bottom: -$spacing-03;
   text-align: center;
 }
 
@@ -67,6 +64,7 @@
     color: black !important;
     transform: translate(-7px, -10px) !important;
     box-shadow: none;
+
 
     & .dx-popover-arrow {
       // transform: translate(2px, -18px) !important;

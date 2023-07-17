@@ -6,7 +6,7 @@
   [isHeaderHidden]="false"
   [isOpen]="isSliderOpened" 
   [panelHeight]="'calc(100% - 103px)'"
-  [panelTopPosition]="'103px'"
+  [panelTopPosition]="'119px'"
   [panelWidth]="382"
   [showCloseBtn]="true"
   (close)="onClose()"
@@ -44,7 +44,7 @@
   <dx-popup
     *ngIf="isPopupVisible$ | async"
     [width]="420"
-    [height]="260"
+    [height]="250"
     [showTitle]="true"
     title="{{ !layer ? t('createLayer') : t('editLayer') }}"
     [dragEnabled]="false"

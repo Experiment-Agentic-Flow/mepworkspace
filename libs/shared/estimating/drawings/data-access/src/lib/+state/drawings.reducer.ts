@@ -5,9 +5,9 @@ import {
   DrawingOverlay,
   Page,
   UploadRequestResponse,
-  ConnectFileOrFolderItem,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
+import isEqual from 'lodash/isEqual';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -43,8 +43,7 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
-  connectFolderDropdownSelectedValue: ConnectFileOrFolderItem;
-  connectSelectedDrawingFiles: ConnectFileOrFolderItem[];
+  currentDrawingsSelection: { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string };
 }
 
 export const initialState: DrawingsState = {
@@ -73,15 +72,24 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
-  connectFolderDropdownSelectedValue: null,
-  connectSelectedDrawingFiles: null,
+  currentDrawingsSelection: { type: 'all' },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
   switch (action.type) {
-    // Remove any converting items when ngrx bootstraps (stale data will be restored from local storage otherwise).
     case DrawingsActionTypes.EffectsInit: {
+      // Remove any converting items when ngrx bootstraps
+      // (otherwise stale data may be restored from local storage)
       state = { ...state, busy: false, convertingList: [] };
+
+      // restore initial values for keys that are not already in state
+      // (otherwise state restored from local storage may not contain those properties leading to runtime errors)
+      Object.keys(initialState).forEach((key) => {
+        if (!(key in state)) {
+          state[key] = initialState[key];
+        }
+      });
+
       break;
     }
     case DrawingsActionTypes.SaveDocumentToConvert: {
@@ -768,17 +776,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.SetConnectFolderDropdownSelectedValue: {
+    case DrawingsActionTypes.SetCurrentDrawingsSelection: {
+      if (isEqual(state.currentDrawingsSelection, action.currentDrawingsSelection)) {
+        break;
+      }
+
       state = {
         ...state,
-        connectFolderDropdownSelectedValue: action.connectFolderDropdownSelectedValue,
-      };
-      break;
-    }
-    case DrawingsActionTypes.SetConnectSelectedDrawingFiles: {
-      state = {
-        ...state,
-        connectSelectedDrawingFiles: action.connectSelectedDrawingFiles,
+        currentDrawingsSelection: action.currentDrawingsSelection,
       };
       break;
     }
