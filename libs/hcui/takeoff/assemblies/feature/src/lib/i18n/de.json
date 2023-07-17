@@ -27,6 +27,7 @@
   },
   "assemblyItemSearch": {
     "title": "Element zur Baugruppe hinzufügen",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt"
   }
 }
