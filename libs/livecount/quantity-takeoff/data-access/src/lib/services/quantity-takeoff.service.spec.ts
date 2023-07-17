@@ -183,4 +183,19 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(newTakeoffItem);
   });
+  it('should make a service call to delete takeoff item', () => {
+    const deleteTakeoffItems = ['ItemID'];
+
+    const config = TestBed.inject(QuantityTakeoffConfig);
+    config.quantityTakeoffURI = 'http://quantityTakeoff.service';
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    service.deleteTakeoffItems(deleteTakeoffItems).subscribe();
+
+    const request = httpTestingController.expectOne(`${config.quantityTakeoffURI}/QuantityTakeoffItem`);
+    expect(request.request.method).toEqual('DELETE');
+    expect(request.request.body).toEqual(deleteTakeoffItems);
+  });
 });
