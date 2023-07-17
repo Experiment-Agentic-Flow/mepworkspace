@@ -222,7 +222,7 @@ export class StylesEffects implements OnInitEffects {
       ofType(StylesActions.addCompanyStylesToJob),
       switchMap((action: any) => {
         return this.stylesService.addCompanyStylesToJob(action.styleIds, action.jobId).pipe(
-          map((data: any) => {
+          map((data: Style[]) => {
             return StylesActions.addCompanyStylesToJobSuccess({ styles: data });
           }),
           catchError((_) => {

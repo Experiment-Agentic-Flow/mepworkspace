@@ -9,7 +9,7 @@ export interface StylesState {
   jobStyles: Style[];
   stylesLoaded: boolean;
   error: boolean;
-  popupType: PopupType;
+  activePopupType: PopupType;
   isStyleSaving: boolean;
   selectedStyleId: string;
   activeStyleId: string;
@@ -22,7 +22,7 @@ export const initialState: StylesState = {
   jobStyles: [],
   stylesLoaded: false,
   error: false,
-  popupType: PopupType.None,
+  activePopupType: PopupType.None,
   isStyleSaving: false,
   selectedStyleId: null,
   activeStyleId: 'default',
@@ -58,7 +58,7 @@ const defaultJobStyle: Style = { ...defaultCompanyStyle, jobId: DEFAULT_STYLE_ID
 const stylesReducer = createReducer(
   initialState,
   on(stylesActions.stylesEffectsInit, (state) => {
-    return { ...state, popupType: PopupType.None };
+    return { ...state, activePopupType: PopupType.None };
   }),
 
   on(stylesActions.loadCompanyStyles, stylesActions.loadJobStyles, (state) => {
@@ -106,28 +106,28 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.toggleCreateStyleDialog, (state) => {
-    const popupType = state.popupType;
+    const activePopupType = state.activePopupType;
     return {
       ...state,
-      popupType: popupType === PopupType.CreateDialog ? PopupType.None : PopupType.CreateDialog,
+      activePopupType: activePopupType === PopupType.CreateDialog ? PopupType.None : PopupType.CreateDialog,
       layerIdForNewStyle: null,
       layerNameForNewStyle: null,
     };
   }),
 
   on(stylesActions.toggleAddCompanyStylesDialog, (state) => {
-    const popupType = state.popupType;
+    const activePopupType = state.activePopupType;
     return {
       ...state,
-      popupType: popupType === PopupType.AddDialog ? PopupType.None : PopupType.AddDialog
+      activePopupType: activePopupType === PopupType.AddDialog ? PopupType.None : PopupType.AddDialog
     };
   }),
 
   on(stylesActions.toggleCreateStyleForLayerDialog, (state, action) => {
-    const popupType = state.popupType;
+    const activePopupType = state.activePopupType;
     return {
       ...state,
-      popupType: popupType === PopupType.CreateDialog ? PopupType.None : PopupType.CreateDialog,
+      activePopupType: activePopupType === PopupType.CreateDialog ? PopupType.None : PopupType.CreateDialog,
       layerIdForNewStyle: action.layerId,
       layerNameForNewStyle: action.layerName,
     };
@@ -145,7 +145,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       companyStyles: [...state.companyStyles, action.style],
-      popupType: PopupType.None,
+      activePopupType: PopupType.None,
       isStyleSaving: false,
     };
   }),
@@ -155,7 +155,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       jobStyles: [...state.jobStyles, action.style],
-      popupType: PopupType.None,
+      activePopupType: PopupType.None,
       isStyleSaving: false,
     };
   }),
@@ -172,7 +172,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       companyStyles: [...state.companyStyles, action.style],
-      popupType: PopupType.None,
+      activePopupType: PopupType.None,
       isStyleSaving: false,
       layerIdForNewStyle: null,
       layerNameForNewStyle: null,
@@ -184,7 +184,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       jobStyles: [...state.jobStyles, action.style],
-      popupType: PopupType.None,
+      activePopupType: PopupType.None,
       isStyleSaving: false,
       layerIdForNewStyle: null,
       layerNameForNewStyle: null,
@@ -205,7 +205,7 @@ const stylesReducer = createReducer(
       ...state,
       jobStyles: adjustedStyles,
       stylesLoaded: true,
-      popupType: PopupType.None,
+      activePopupType: PopupType.None,
     };
   }),
 
@@ -290,7 +290,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       companyStyles: stylesList,
-      popupType: PopupType.None,
+      activePopupType: PopupType.None,
       isStyleSaving: false,
     };
   }),
@@ -310,7 +310,7 @@ const stylesReducer = createReducer(
     return {
       ...state,
       jobStyles: stylesList,
-      popupType: PopupType.None,
+      activePopupType: PopupType.None,
       isStyleSaving: false,
     };
   }),

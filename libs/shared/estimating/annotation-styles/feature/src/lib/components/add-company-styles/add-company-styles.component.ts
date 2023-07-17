@@ -13,52 +13,50 @@ const DEFAULT_STYLE_ID = 'default';
   templateUrl: './add-company-styles.component.html',
   styleUrls: ['./add-company-styles.component.scss'],
 })
-
 export class AddCompanyStylesComponent implements OnInit {
-  alive = true;
   styles: DataSource;
-  companyStyles: Style[];
-  jobStyles: Style[];
-  estimateId: string;
   selectedIds: string[] = [];
+  private alive = true;
+  private companyStyles: Style[];
+  private jobStyles: Style[];
+  private estimateId: string;
 
-  constructor(
-    private stylesFacade: StylesFacade,
-    public stateService: StateService
-  ) {
-  }
+
+  constructor(private stylesFacade: StylesFacade, public stateService: StateService) {}
 
   ngOnInit(): void {
-    this.setupStyleForm();
-  }
-
-  setupStyleForm() {
-    this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => this.companyStyles = styles);
-    this.stylesFacade.jobStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => this.jobStyles = styles);
-    this.stateService.estimateId$?.pipe(takeWhile(() => this.alive)).subscribe((estimateId) => this.estimateId = estimateId);
+    this.stylesFacade.companyStyles$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((styles) => (this.companyStyles = styles));
+    this.stylesFacade.jobStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => (this.jobStyles = styles));
+    this.stateService.estimateId$
+      ?.pipe(takeWhile(() => this.alive))
+      .subscribe((estimateId) => (this.estimateId = estimateId));
 
     this.setupStylesDataSource();
   }
 
-  setupStylesDataSource(){
+  setupStylesDataSource() {
     this.styles = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: this.getStyles()
-      })
+        data: this.getStyles(),
+      }),
     });
   }
 
-  getStyles(): Style[]{
-    return this.companyStyles.filter(s => !this.jobStyles.map(s => s.sourceId).includes(s.id)).filter(s => s.id !== DEFAULT_STYLE_ID);
+  getStyles(): Style[] {
+    return this.companyStyles.filter(
+      (style) => !this.jobStyles.map((style) => style.sourceId).includes(style.id) && style.id !== DEFAULT_STYLE_ID
+    );
   }
 
   onAddCompanyStyles() {
     this.stylesFacade.addCompanyStylesToJob(this.selectedIds, this.estimateId);
   }
 
-  disableAddStylesButton(): boolean{
-    return this.selectedIds.length == 0;
+  disableAddStylesButton(): boolean {
+    return this.selectedIds.length === 0;
   }
 
   onClose() {
