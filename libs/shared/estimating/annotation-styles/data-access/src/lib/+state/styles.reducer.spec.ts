@@ -645,8 +645,8 @@ describe('styles Reducer', () => {
     it('should set popupType to None', () => {
       const action = stylesActions.toggleCreateStyleDialog();
 
-      reducer(initialState, action); // open dialog
-      const result: StylesState = reducer(initialState, action); // close dialog
+      const intermediateState: StylesState = reducer(initialState, action); // open dialog
+      const result: StylesState = reducer(intermediateState, action); // close dialog
 
       expect(result.popupType).toBe(PopupType.None);
       expect(result.layerIdForNewStyle).toBe(null);
@@ -660,14 +660,14 @@ describe('styles Reducer', () => {
 
       const result: StylesState = reducer(initialState, action);
 
-      expect(result.popupType).toBe(PopupType.CreateDialog);
+      expect(result.popupType).toBe(PopupType.AddDialog);
     });
 
     it('should set popupType to None', () => {
       const action = stylesActions.toggleAddCompanyStylesDialog();
 
-      reducer(initialState, action); // open dialog
-      const result: StylesState = reducer(initialState, action); // close dialog
+      const intermediateState: StylesState = reducer(initialState, action); // open dialog
+      const result: StylesState = reducer(intermediateState, action); // close dialog
 
       expect(result.popupType).toBe(PopupType.None);
     });
@@ -693,8 +693,8 @@ describe('styles Reducer', () => {
         layerName: 'layer-name'
       });
 
-      reducer(initialState, action); // open dialog
-      const result: StylesState = reducer(initialState, action); // close dialog
+      const intermediateState: StylesState = reducer(initialState, action); // open dialog test
+      const result: StylesState = reducer(intermediateState, action); // close dialog
 
       expect(result.popupType).toBe(PopupType.None);
       expect(result.layerIdForNewStyle).toEqual('layer-id');

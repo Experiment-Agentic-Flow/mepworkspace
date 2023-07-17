@@ -127,7 +127,7 @@ const stylesReducer = createReducer(
     const popupType = state.popupType;
     return {
       ...state,
-      popupType: popupType === PopupType.AddDialog ? PopupType.None : PopupType.AddDialog,
+      popupType: popupType === PopupType.CreateDialog ? PopupType.None : PopupType.CreateDialog,
       layerIdForNewStyle: action.layerId,
       layerNameForNewStyle: action.layerName,
     };
