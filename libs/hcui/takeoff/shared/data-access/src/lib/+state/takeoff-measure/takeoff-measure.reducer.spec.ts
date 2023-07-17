@@ -83,6 +83,17 @@ describe('TakeoffMeasureReducer', () => {
     });
   });
 
+  describe('measureTypeChanged', () => {
+    it('should update the measure type', () => {
+      const result = takeoffMeasureReducer(
+        state,
+        SharedTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length })
+      );
+
+      expect(result.measureType).toEqual(ItemMeasureType.Length);
+    });
+  });
+
   describe('updateTakeoffCount', () => {
     it('should flag the measure type as readonly', () => {
       const result = takeoffMeasureReducer(state, SharedTakeoffAction.updateTakeoffCount({ quantity: 0 }));
