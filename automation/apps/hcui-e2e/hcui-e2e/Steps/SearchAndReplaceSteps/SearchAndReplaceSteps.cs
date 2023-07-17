@@ -86,15 +86,6 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _spinner = spinners;
     }
 
-    [Given(@"the estimator creates two custom items")]
-    public void GivenTheEstimatorCreatesTwoCustomItems()
-    {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
-    }
-
     [Given(@"the estimator creates a count based custom item and length based custom item")]
     public void GivenTheEstimatorCreatesACountBasedCustomItemAndLengthBasedCustomItem()
     {
