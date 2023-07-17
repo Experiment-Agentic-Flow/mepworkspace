@@ -16,13 +16,14 @@
 * Trimble Inc.
 */
 
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from "@angular/core";
-import { FormControl, FormGroup, Validators } from "@angular/forms";
-import moment from "moment";
-import { ForecastRequestModel } from "../../models/requests/forecast-request";
-import { ErrorService } from "../../services/error.service";
-import { ReportsService } from "../../services/reports.service";
-import { StateService } from "../../services/state.service";
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import moment from 'moment';
+import { ForecastRequestModel } from '../../models/requests/forecast-request';
+import { ErrorService } from '../../services/error.service';
+import { ReportsService } from '../../services/reports.service';
+import { StateService } from '../../services/state.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
     selector: 'app-forecast-selection',
@@ -42,7 +43,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
     public currentPage: number = 1;
     public maxPage: number = 2; /* REPLACE WITH TOTAL PAGES FROM API */
     public filterText: string;
-    public loading = false;
+    public loading = new BehaviorSubject<boolean>(false);
 
     constructor(
         public stateService: StateService,
@@ -51,7 +52,6 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
     ) { }
 
     ngOnInit(): void {
-        this.loading = true;
         this.getCommoditiesForDropdown(1);
 
         this.forecastForm = new FormGroup({
@@ -88,10 +88,9 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
         this.filterText = e.term;
         this.itemList = [];
         this.totalItems = 0;
-        this.maxItems = 101
+        this.maxItems = 101;
         this.currentPage = 0;
         this.maxPage = 2;
-        this.loading = true;
 
         this.getCommoditiesForDropdown(1);
     }
@@ -117,12 +116,12 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
             return;
         }
 
-        this.loading = true;
         this.getCommoditiesForDropdown(this.currentPage + 1);
     }
 
     getCommoditiesForDropdown(page: number) {
-        this.reportService.getCommodities(page, 100, this.filterText).subscribe(x => {
+      this.loading.next(true);
+        this.reportService.getCommodities(page, 20, this.filterText).subscribe(x => {
             this.totalItems += x.itemCount;
             this.maxItems = x.totalItems;
             this.currentPage = x.pageNumber;
