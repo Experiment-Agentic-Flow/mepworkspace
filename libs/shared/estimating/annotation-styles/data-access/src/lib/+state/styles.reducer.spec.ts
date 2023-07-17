@@ -702,6 +702,17 @@ describe('styles Reducer', () => {
     });
   });
 
+  describe('forceClosingPopupDialogs', () => {
+    it('should set activePopupType to None', () => {
+      const action = stylesActions.forceClosingPopupDialogs();
+
+      initialState.activePopupType = PopupType.CreateDialog;
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result.activePopupType).toBe(PopupType.None);
+    });
+  });
+
   describe('createCompanyStyle', () => {
     it('should set isStyleSaving to true', () => {
       const action = stylesActions.createCompanyStyle({ style: COMPANY_STYLES_MOCK[0] });

@@ -20,6 +20,7 @@ export enum StylesActionTypes {
   toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog',
   toggleAddCompanyStylesDialog = '[Styles] Toggle Add Company Styles Dialog',
   toggleCreateStyleForLayerDialog = '[Styles] Toggle Create Style Dialog For Layer',
+  forceClosingPopupDialogs = '[Styles] Force Closing Popup Dialogs',
 
   createCompanyStyleForNewLayer = '[Styles] Create Company Style For New Layer',
   createCompanyStyleForNewLayerSuccess = '[Styles] Create Company Style For New Layer Success',
@@ -103,6 +104,8 @@ export const toggleCreateStyleForLayerDialog = createAction(
   StylesActionTypes.toggleCreateStyleForLayerDialog,
   props<{ layerId: string; layerName: string }>()
 );
+
+export const forceClosingPopupDialogs = createAction(StylesActionTypes.forceClosingPopupDialogs);
 
 export const createCompanyStyle = createAction(StylesActionTypes.createCompanyStyle, props<{ style: Style }>());
 
