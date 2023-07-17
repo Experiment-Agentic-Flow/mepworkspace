@@ -79,8 +79,8 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
       this.toastService.success(
         this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
       );
-      if (options && options.api && options.api.clearSelectedResults) // a guard needed for tests
-        options.api.clearSelectedResults();
+
+      options.api.clearSelectedResults();
       this.isSpinnerVisible = false;
     });
   }
@@ -95,8 +95,8 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
       this.toastService.success(
         this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
       );
-      if (options && options.api && options.api.clearSelectedResults) // a guard needed for tests
-        options.api.clearSelectedResults();
+      
+      options.api.clearSelectedResults();
       this.isSpinnerVisible = false;
     });
   }
