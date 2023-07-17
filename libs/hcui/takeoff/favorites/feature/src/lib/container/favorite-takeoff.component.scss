@@ -1,19 +1,26 @@
 @import 'trimbleThemes/theme.scss';
 
-#favoritesTakeoffContainer {
+#favoriteTakeoffContainer {
   width: 100%;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 
   .marker {
-    display: block;
-    margin: 0 auto;
     border-bottom: 1px solid $col_gray_2;
+    margin: 0 auto;
     padding-left: 5px;
+    width: 100%;
+  }
+
+  #favoritesTakeoffSearch {
+    flex: 1;
+    overflow: hidden;
   }
 }
 
 // Resolve search overrides: https://jira.trimble.tools/browse/HON-22634
-:host ::ng-deep #favoritesTakeoffContainer {
+:host ::ng-deep #favoriteTakeoffContainer {
   #header-container {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;
