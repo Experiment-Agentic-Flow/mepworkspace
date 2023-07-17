@@ -212,6 +212,8 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
+import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -375,6 +377,7 @@ const env = browserWindow['__environment'] || {};
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],
   bootstrap: [AppComponent],
 })
