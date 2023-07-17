@@ -84,7 +84,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   onCreateNewBomClicked(): void{
-    const dialog = this.dialog.open(CreateBomComponent);
+    this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false });
   }
 
   private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
