@@ -115,11 +115,12 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _customItemPage.ClickCreateButton();
     }
 
-    public void RetakeoffCustomItem(int lineItemIndex, string itemDescription, string quantity)
+    public void RetakeoffCustomItem(int lineItemIndex,string itemDescription,string itemIs,string quantity)
     {
       _customItemPage.ClickOnLineItem(lineItemIndex);
       _customItemPage.WaitForTakeoffButtonToBeClickableAndVisible();
       _customItemPage.ClickTakeoffButton();
+      _createAndTakeoffItemSliderPage.SelectItemIs(itemIs);
       _takeoffCustomItemSliderPage.EnterQuantity(quantity);
       _takeoffCustomItemSliderPage.ClickCommitButton();
       _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(itemDescription);
