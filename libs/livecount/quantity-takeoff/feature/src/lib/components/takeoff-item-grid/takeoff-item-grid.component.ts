@@ -96,6 +96,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$
+      .pipe(
+        filter((deleted) => deleted),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.takeoffItems.reload().then(() => {
+          this.onSelectionChanged([]);
+        });
+      });
+
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
@@ -263,13 +274,5 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
   deleteSelectedRow() {
     this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
-    this.deleteSuccess();
-  }
-  private deleteSuccess() {
-    this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.takeoffItems.reload().then(() => {
-        this.onSelectionChanged([]);
-      });
-    });
   }
 }
