@@ -153,13 +153,13 @@ describe('TakeoffLaborComponent', () => {
       );
     });
 
-    it('should set the takeoffForm and add validator function to the form if isEditable is true', () => {
+    it('should add laborForm to the takeoffForm and add validator function to the laborForm if isEditable is true', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup([]);
-      const validatorSpy = spyOn(component.takeoffForm, 'addValidators');
       component.isEditable = true;
       fixture.detectChanges();
+      const validatorSpy = spyOn(component.takeoffForm.controls.takeoffLabor, 'addValidators');
 
       component.ngOnInit();
 
@@ -203,12 +203,30 @@ describe('TakeoffLaborComponent', () => {
   });
 
   describe('validate', () => {
-    it('should validate input', () => {
+    it('should validate input in the grid and return invalid result if the input is incorrect', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
       fixture.detectChanges();
+      const onRowValidatingEvent = { isValid: false };
+      component.onRowValidating(onRowValidatingEvent);
 
-      const validationResult = component.validate({} as  AbstractControl<any, any>);
+      const validationResult = component.validate();
+
+      expect(validationResult).toEqual({ invalid: true });
+    });
+
+    it('should validate input in the grid and return null if the input is correct', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
+      fixture.detectChanges();
+      const onRowValidatingEvent = { isValid: true };
+      component.onRowValidating(onRowValidatingEvent);
+
+      const validationResult = component.validate();
 
       expect(validationResult).toBeNull();
     });
@@ -281,6 +299,34 @@ describe('TakeoffLaborComponent', () => {
       component.onRowUpdating(onRowUpdatingEvent);
 
       expect(takeoffLaborFacade.updateLaborUnit).toHaveBeenCalledWith(5);
+    });
+  });
+
+  describe('onRowValidating', () => {
+    it('should call updateValueAndValidity for the nested laborForm of the takeoffForm', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
+      fixture.detectChanges();
+      const updateValueAndValiditySpy = spyOn(component.takeoffForm.controls.takeoffLabor, 'updateValueAndValidity');
+
+      const onRowValidatingEvent = { isValid: false };
+      component.onRowValidating(onRowValidatingEvent);
+
+      expect(updateValueAndValiditySpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe observables', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.unsubscribe$,'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });
 });

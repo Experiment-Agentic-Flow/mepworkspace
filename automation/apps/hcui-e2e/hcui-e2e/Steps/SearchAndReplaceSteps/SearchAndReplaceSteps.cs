@@ -440,6 +440,14 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
     }
 
+    [Then(@"the multiple instance count based Custom item should replace with the length based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceItemsList[17], customItemsList[0], customItemsList[6] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+
     #region private methods
 
     public void VerifyAfterReplaceInTheAuditGrid(string region, CustomItemsData customItemData, int lineItemRowindex)

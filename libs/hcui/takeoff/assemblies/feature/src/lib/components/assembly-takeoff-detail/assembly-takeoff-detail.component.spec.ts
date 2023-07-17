@@ -1,7 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
@@ -13,9 +13,10 @@ import { of, Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 
 describe('AssemblyTakeoffDetailComponent', () => {
+  const assemblyTypeSubject = new Subject<AssemblyType>();
   beforeEach(waitForAsync(() => {
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
-    const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { assemblyType$: of(undefined) });
+    const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { assemblyType$: assemblyTypeSubject });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
@@ -55,6 +56,20 @@ describe('AssemblyTakeoffDetailComponent', () => {
     const formDirective = fixture.debugElement.query(By.directive(FormGroupDirective)).injector.get(FormGroupDirective);
 
     expect(formDirective.form).toBe(expectedForm);
+  });
+
+  describe('ngOnInit', () =>{
+    it('should skip first emit of assemblyType after initialise', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade,"measureTypeChanged");     
+
+      const fixture = setupFixture();
+      fixture.detectChanges();
+      assemblyTypeSubject.next(AssemblyType.Length)
+      
+
+      expect(sharedTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled()
+    });
   });
 
   describe('description', () =>{
@@ -100,66 +115,105 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should be configured with the components takeoff form', () => {
       const fixture = setupFixture();
   
-      const descriptionComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
+      const takeoffMeasureComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
   
-      expect(descriptionComponent.takeoffForm).toEqual(fixture.componentInstance.takeoffForm);
+      expect(takeoffMeasureComponent.takeoffForm).toEqual(fixture.componentInstance.takeoffForm);
     });
 
     it('should be configure to have a minimum cout value of 1', () => {
       const fixture = setupFixture();
   
-      const descriptionComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
+      const takeoffMeasureComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
   
-      expect(descriptionComponent.minCountValue).toBe(1);
+      expect(takeoffMeasureComponent.minCountValue).toBe(1);
     });
 
     it('should be configure to have a minimum length value of 0.01', () => {
       const fixture = setupFixture();
   
-      const descriptionComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
+      const takeoffMeasureComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
   
-      expect(descriptionComponent.minLengthValue).toBe(0.01);
+      expect(takeoffMeasureComponent.minLengthValue).toBe(0.01);
     });
 
     it('should be configure to hide the measure type selector', () => {
       const fixture = setupFixture();
   
-      const descriptionComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
+      const takeoffMeasureComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
   
-      expect(descriptionComponent.isMeasureTypeVisible).toBeFalse();
+      expect(takeoffMeasureComponent.isMeasureTypeVisible).toBeFalse();
     });
 
     it('should disable the length input when assembly type is count', () => {
-      const assemblyFacade = TestBed.inject(AssemblyTakeoffFacade);
-      assemblyFacade.assemblyType$ = of(AssemblyType.Count);
       const fixture = setupFixture();
+      assemblyTypeSubject.next(AssemblyType.Count);
+      fixture.detectChanges();
+      const takeoffMeasureComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
   
-      const descriptionComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
-  
-      expect(descriptionComponent.isLengthDisabled).toBeTrue();
+      expect(takeoffMeasureComponent.isLengthDisabled).toBeTrue();
+      expect(takeoffMeasureComponent.isCountDisabled).toBeFalse();
     });
 
     it('should disable the count input when assembly type is length', () => {
-      const assemblyFacade = TestBed.inject(AssemblyTakeoffFacade);
-      assemblyFacade.assemblyType$ = of(AssemblyType.Length);
-
       const fixture = setupFixture();
+      assemblyTypeSubject.next(AssemblyType.Length);
+      fixture.detectChanges();
+      const takeoffMeasureComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
   
-      const descriptionComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
-  
-      expect(descriptionComponent.isCountDisabled).toBeTrue();
+      expect(takeoffMeasureComponent.isCountDisabled).toBeTrue();
+      expect(takeoffMeasureComponent.isLengthDisabled).toBeFalse();
     });
 
-    it('should enable both count and length when when assembly type is lnc', () => {
-      const assemblyFacade = TestBed.inject(AssemblyTakeoffFacade);
-      assemblyFacade.assemblyType$ = of(AssemblyType.LengthAndCount);
-
+    it('should enable both length and count inputs when assembly type is length and count', () => {
       const fixture = setupFixture();
+      assemblyTypeSubject.next(AssemblyType.LengthAndCount);
+      fixture.detectChanges();
+      const takeoffMeasureComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
   
-      const descriptionComponent = fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
-  
-      expect(descriptionComponent.isCountDisabled).toBeFalse();
-      expect(descriptionComponent.isLengthDisabled).toBeFalse();
+      expect(takeoffMeasureComponent.isCountDisabled).toBeFalse();
+      expect(takeoffMeasureComponent.isLengthDisabled).toBeFalse();
+    });
+
+
+    it('should call measureTypeChanged with a measure type of length on the sharedTakeoffFacade if the assembly type changes and the type is length', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade,"measureTypeChanged");     
+
+      setupFixture();
+
+      //will skip first time it emits
+      assemblyTypeSubject.next(AssemblyType.Count)
+      assemblyTypeSubject.next(AssemblyType.Length)
+
+      expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
+      expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call measureTypeChanged with a measure type of length on the sharedTakeoffFacade if the assembly type changes and the type is Length and count', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade,"measureTypeChanged");     
+
+      setupFixture();
+
+      //will skip first time it emits
+      assemblyTypeSubject.next(AssemblyType.Count)
+      assemblyTypeSubject.next(AssemblyType.LengthAndCount)
+
+      expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
+      expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call measureTypeChanged with a measure type of count on the sharedTakeoffFacade if the assembly type changes and the type is count', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade,"measureTypeChanged");     
+
+      setupFixture();
+      //will skip first time it emits
+      assemblyTypeSubject.next(AssemblyType.Length)
+      assemblyTypeSubject.next(AssemblyType.Count)
+
+      expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Count);
+      expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
     });
   });
   
