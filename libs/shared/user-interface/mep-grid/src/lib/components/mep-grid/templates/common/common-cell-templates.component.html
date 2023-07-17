@@ -28,19 +28,6 @@
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 } }}
 </div>
 
-<!-- Currency -->
-<div
-  *dxTemplate="let cell of 'currencyCell'"
-  [attr.data-test-row]="cell.rowIndex"
-  [attr.data-test-field]="cell.column.dataField"
-  [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } | currency"
-  [ngClass]="{
-    'cell-value-manually-changed': isCellManuallyChanged(cell)
-  }"
->
-  {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } | currency }}
-</div>
-
 <div
   *dxTemplate="let cell of 'precisionTwoCell'"
   [attr.data-test-row]="cell.rowIndex"

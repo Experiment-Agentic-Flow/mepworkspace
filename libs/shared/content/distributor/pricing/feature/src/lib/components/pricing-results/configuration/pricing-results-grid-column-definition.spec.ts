@@ -47,7 +47,7 @@ describe('PricingResultsGridColumnDefinition', () => {
         expected: {
           dataField: 'acceptedPrice',
           alignment: 'right',
-          cellTemplate: 'currencyCell',
+          cellTemplate: 'precisionTwoCell',
           dataType:'number'
         },
       },
@@ -56,7 +56,7 @@ describe('PricingResultsGridColumnDefinition', () => {
         expected: {
           dataField: 'budget',
           alignment: 'right',
-          cellTemplate: 'currencyCell',
+          cellTemplate: 'precisionTwoCell',
         },
       },
     ];
