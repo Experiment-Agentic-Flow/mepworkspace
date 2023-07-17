@@ -118,7 +118,6 @@ export class CloseoutBreadcrumbResolver implements Resolve<BreadcrumbData[]>
                     })
                 );
             }
-
             ),
         );
         return result$;

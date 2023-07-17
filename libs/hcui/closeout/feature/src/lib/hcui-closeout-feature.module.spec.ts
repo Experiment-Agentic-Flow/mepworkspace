@@ -78,7 +78,6 @@ describe('HcuiCloseoutFeatureModule', () => {
       );
     });
   });
-
 });
 
 [
