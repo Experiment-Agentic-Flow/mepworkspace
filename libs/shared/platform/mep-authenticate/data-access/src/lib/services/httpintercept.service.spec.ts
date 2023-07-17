@@ -62,7 +62,7 @@ describe('HttpInterceptService', () => {
     expect(headerDeleteSpy).toHaveBeenCalled();
   });
 
-  fit('should set noAuthorization based on header values and handle the case of noAuthorization', () => {
+  it('should set noAuthorization based on header values and handle the case of noAuthorization', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');
 
