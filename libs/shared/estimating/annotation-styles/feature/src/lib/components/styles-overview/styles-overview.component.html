@@ -28,7 +28,7 @@
 
   <div *transloco="let t; read: 'stylesFeature'">
     <dx-popup
-      *ngIf="isPopupVisible$ | async"
+      *ngIf="isCreateDialogPopup"
       [width]="450"
       [height]="'auto'"
       [showTitle]="true"
@@ -37,12 +37,27 @@
       [hideOnOutsideClick]="false"
       [showCloseButton]="true"
       (onHiding)="onCreateStyleCanceled()"
-      [visible]="isPopupVisible$ | async"
+      [visible]="isCreateDialogPopup"
       [mepSpinner]="isStyleSaving$ | async"
       mepSpinnerSize="large"
       [wrapperAttr]="{ class: 'style-dialog' }"
     >
       <mep-new-style [style]="style" [styleLevel]="activeTab" [isDuplicateStyle]="isDuplicateStyle"></mep-new-style>
+    </dx-popup>
+
+    <dx-popup
+      *ngIf="isAddDialogPopup"
+      [width]="450"
+      [height]="'auto'"
+      [showTitle]="true"
+      title="{{ styleTitle }}"
+      [dragEnabled]="false"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="true"
+      (onHiding)="onAddCompanyStylesCanceled()"
+      [visible]="isAddDialogPopup"
+    >
+      <mep-add-company-styles></mep-add-company-styles>
     </dx-popup>
   </div>
 </div>

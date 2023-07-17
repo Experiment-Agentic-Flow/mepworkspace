@@ -1,4 +1,4 @@
-import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, PopupType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { initialState, StylesPartialState } from './styles.reducer';
 import { stylesQuery } from './styles.selectors';
@@ -194,15 +194,15 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('isPopupVisible() should return the true when set', () => {
+    it('popupType() should return the CreateDialog when set', () => {
       storeState = {
         styles: {
           ...initialState,
-          popupVisible: true,
+          popupType: PopupType.CreateDialog,
         },
       };
-      const result = stylesQuery.isPopupVisible(storeState);
-      expect(result).toEqual(true);
+      const result = stylesQuery.popupType(storeState);
+      expect(result).toEqual(PopupType.CreateDialog);
     });
 
     it('getActiveStyleId() should return the selected company style id when called from company context', () => {

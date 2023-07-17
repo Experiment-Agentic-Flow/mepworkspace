@@ -1,0 +1,35 @@
+<div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
+  <div class="custom-style-content">
+    <div class="row">
+      <div class="form-group col">
+        <label class="theme-input-label">{{ t('addCompanyStylesDialogDescription') }}</label>
+      </div>
+    </div>
+    <div class="widget-container">
+      <dx-list
+        #list
+        [dataSource]="styles"
+        [height]="'auto'"
+        [selectionMode]="'all'"
+        [showSelectionControls]="true"
+        [(selectedItemKeys)]="selectedIds"
+        itemTemplate="item"
+      >
+        <div *dxTemplate="let item of 'item'">
+          <div class="style">
+            <div>{{ item.name }}</div>
+          </div>
+        </div>
+      </dx-list>
+    </div>
+  </div>
+
+  <div class="buttons-section">
+    <button class="btn btn-secondary" (click)="onClose()">
+      {{ t('cancel') }}
+    </button>
+    <button class="btn btn-primary" [disabled]="disableAddStylesButton()" (click)="onAddCompanyStyles()">
+      {{ t('addStyles') }}
+    </button>
+  </div>
+</div>

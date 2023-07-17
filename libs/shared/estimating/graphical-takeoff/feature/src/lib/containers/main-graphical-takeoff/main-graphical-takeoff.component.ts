@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade, CanvasCommandBuilder } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
@@ -233,7 +233,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAnnotationPanelEnabled$: Observable<boolean>;
   isAnnotationPropertiesOpen$: Observable<boolean>;
 
-  isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
+  popupType: PopupType;
+  get isCreateDialogPopup(){
+    return this.popupType === PopupType.CreateDialog;
+  }
+
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
 
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
@@ -302,6 +306,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.stylesFacade.popupType$.pipe( takeUntil(this.unsubscribe)).subscribe((popupType) => {
+      this.popupType = popupType;
+    });
+
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
@@ -1895,7 +1903,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCreateStyleCanceled() {
-    this.stylesFacade.toggleCreateStyleDialog(false);
+    this.stylesFacade.toggleCreateStyleDialog();
   }
 
   onCancelCurrentTakeoff() {
