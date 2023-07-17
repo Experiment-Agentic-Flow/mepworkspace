@@ -1,5 +1,5 @@
 [
-  //Retakeoff count based custom item as count based
+  //Retakeoff count based custom item as count based custom item
   //Assert retake of the item in audit trail grid
   {
     "itemDescription": "CustomItem2",
@@ -28,7 +28,7 @@
     "source": "Custom",
     "measure": "C"
   },
-  //Retakeoff length Based custom item as length based
+  //Retakeoff length Based custom item as length based custom item
   {
     "itemDescription": "CustomItem1",
     "catalogueNumber": "Cat123",
@@ -56,7 +56,7 @@
     "source": "Custom",
     "measure": "L"
   },
-  //Retakeoff count based custom item as length based
+  //Retakeoff count based custom item as length based custom item
   {
     "itemDescription": "CustomItem2",
     "catalogueNumber": "Cat456",
