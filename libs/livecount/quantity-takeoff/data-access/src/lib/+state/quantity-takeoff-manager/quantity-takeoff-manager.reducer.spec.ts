@@ -62,9 +62,11 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   describe('resetIsTakeoffManagerLoaded', () => {
     it('should set isTakeoffManagerLoaded false', () => {
       state.isTakeoffManagerLoaded = true;
+      state.isTakeoffItemDeleted = true;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
 
       expect(result.isTakeoffManagerLoaded).toBeFalsy();
+      expect(result.isTakeoffItemDeleted).toBeFalsy();
     });
   });
 
