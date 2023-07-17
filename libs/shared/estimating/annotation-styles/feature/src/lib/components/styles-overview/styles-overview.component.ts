@@ -5,8 +5,8 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { take, takeWhile } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
@@ -22,7 +22,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
-  popupType: PopupType;
+  activePopupType: PopupType;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
@@ -33,6 +33,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   isDuplicateStyle = false;
   activeTab: StyleLevel;
   tabs: any[];
+  isAddCompanyStylesHidden$ = new BehaviorSubject(true);
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -47,8 +48,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
-    this.stylesFacade.popupType$.pipe(takeWhile(() => this.alive)).subscribe((popupType) => {
-      this.popupType = popupType;
+    this.stylesFacade.activePopupType$.pipe(takeWhile(() => this.alive)).subscribe((activePopupType) => {
+      this.activePopupType = activePopupType;
     });
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
 
@@ -120,7 +121,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         template: 'secondaryButtonAction',
         text: this.translocoService.translate(`${scopeName}.style.addCompanyStyles`),
         itemClicked: (_) => this.addCompanyStyle(),
-        hideItem$: this.stylesFacade.jobStyles$.pipe(map((styles => styles.length === 0))),
+        hideItem$: this.isAddCompanyStylesHidden$,
       },
       {
         location: 'after',
@@ -244,9 +245,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   private setupDataSource(styleLevel: StyleLevel) {
     switch (styleLevel) {
       case StyleLevel.Job:
+        this.isAddCompanyStylesHidden$.next(false);
         this.gridOptions.dataSource = this.jobStyles;
         break;
       case StyleLevel.Company:
+        this.isAddCompanyStylesHidden$.next(true);
         this.gridOptions.dataSource = this.companyStyles;
         break;
     }
@@ -257,11 +260,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
 
   get isCreateDialogPopup(){
-    return this.popupType === PopupType.CreateDialog;
+    return this.activePopupType === PopupType.CreateDialog;
   }
 
   get isAddDialogPopup(){
-    return this.popupType === PopupType.AddDialog;
+    return this.activePopupType === PopupType.AddDialog;
   }
 
   ngOnDestroy() {

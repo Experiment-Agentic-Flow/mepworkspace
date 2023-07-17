@@ -11,7 +11,7 @@ export class StylesFacade {
   companyStyles$ = this.store.select(stylesQuery.getCompanyStyles);
   jobStyles$ = this.store.select(stylesQuery.getJobStyles);
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
-  popupType$ = this.store.select(stylesQuery.popupType);
+  activePopupType$ = this.store.select(stylesQuery.activePopupType);
   isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
   menuItemDisabled$ = this.store.select(stylesQuery.menuItemDisabled);
   activeStyleId$ = this.store.select(stylesQuery.getActiveStyleId);

@@ -233,9 +233,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAnnotationPanelEnabled$: Observable<boolean>;
   isAnnotationPropertiesOpen$: Observable<boolean>;
 
-  popupType: PopupType;
+  activePopupType: PopupType;
   get isCreateDialogPopup(){
-    return this.popupType === PopupType.CreateDialog;
+    return this.activePopupType === PopupType.CreateDialog;
   }
 
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
@@ -306,8 +306,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stylesFacade.popupType$.pipe( takeUntil(this.unsubscribe)).subscribe((popupType) => {
-      this.popupType = popupType;
+    this.stylesFacade.activePopupType$.pipe( takeUntil(this.unsubscribe)).subscribe((activePopupType) => {
+      this.activePopupType = activePopupType;
     });
 
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {

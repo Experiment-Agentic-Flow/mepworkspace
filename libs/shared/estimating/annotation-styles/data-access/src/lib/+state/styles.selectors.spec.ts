@@ -194,14 +194,14 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('popupType() should return the CreateDialog when set', () => {
+    it('activePopupType() should return the CreateDialog when set', () => {
       storeState = {
         styles: {
           ...initialState,
-          popupType: PopupType.CreateDialog,
+          activePopupType: PopupType.CreateDialog,
         },
       };
-      const result = stylesQuery.popupType(storeState);
+      const result = stylesQuery.activePopupType(storeState);
       expect(result).toEqual(PopupType.CreateDialog);
     });
 
