@@ -1,5 +1,7 @@
 [
   {
+    //Create a length based custom item
+    //Assert the created length based custom item in custom item grid and audit trail grid
     "itemDescription": "CustomItem1",
     "catalogueNumber": "Cat123",
     "itemIs": "Length Based",
@@ -26,6 +28,8 @@
     "source": "Custom",
     "measure": "L"
   },
+  //Create a count based custom item
+  //Assert the created count based custom item in custom item grid and audit trail grid
   {
     "itemDescription": "CustomItem2",
     "catalogueNumber": "Cat456",
@@ -53,6 +57,8 @@
     "source": "Custom",
     "measure": "C"
   },
+  //Edit custom item values
+  //Assert the edited values in custom item grid and audit trail grid
   {
     "itemDescription": "EditCustomItem1",
     "catalogueNumber": "EditCat123",
@@ -107,6 +113,8 @@
     "source": "Custom",
     "measure": "C"
   },
+  //Create a custom item with wbs tag - Data 1
+  //Assert the created custom item with wbs in audit trail grid
   {
     "itemDescription": "CustomItemWbs1",
     "catalogueNumber": "CatWbs1",
@@ -134,6 +142,8 @@
     "source": "Custom",
     "measure": "C"
   },
+  //Create a custom item with wbs tag - Data 2
+  //Assert the wbs tag is retained across different takeoff
   {
     "itemDescription": "CustomItemWbs2",
     "catalogueNumber": "CatWbs2",
@@ -435,34 +445,6 @@
     "netPrice": "20.22",
     "totalPrice": "67.33",
     "totalLabor": "35.132",
-    "origin": "Manual",
-    "source": "Custom",
-    "measure": "L"
-  },
-  //Retakeoff Length Based Custom Item
-  {
-    "itemDescription": "CustomItem1",
-    "catalogueNumber": "Cat123",
-    "itemIs": "Length Based",
-    "quantity": "7.30",
-    "wbsTag": "",
-    "sizeOne": "1",
-    "sizeTwo": "2",
-    "sizeThree": "3",
-    "sizes": "1x2x3",
-    "itemType": "Cable",
-    "manufacturer": "Manufacturer1",
-    "price": "9.99",
-    "priceUnit": "1",
-    "labor": "2.250",
-    "laborUnit": "1",
-    "drawing": "No drawing",
-    "length": "7.30",
-    "count": "",
-    "discountMultiplier": "1.000",
-    "netPrice": "9.99",
-    "totalPrice": "72.93",
-    "totalLabor": "16.425",
     "origin": "Manual",
     "source": "Custom",
     "measure": "L"
