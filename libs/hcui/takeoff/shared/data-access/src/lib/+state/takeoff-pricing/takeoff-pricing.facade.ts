@@ -4,6 +4,7 @@ import { Actions } from "@ngrx/effects";
 import { Store } from "@ngrx/store";
 import { Observable } from "rxjs";
 import * as TakeoffPricingQuery from './takeoff-pricing.selectors';
+import * as TakeoffPricingActions from './takeoff-pricing.actions';
 
 /**
  * Ngrx facade for the TakeoffPricingComponent 
@@ -15,5 +16,21 @@ export class TakeoffPricingFacade {
 
   constructor(private actions$: Actions, private store: Store<any>) {
     this.takeoffPricing$ = this.store.select(TakeoffPricingQuery.getTakeoffPricing);
+  }
+
+  updatePrice(price: number) {
+      this.store.dispatch(TakeoffPricingActions.takeoffPriceUpdated({ price }));
+  }
+
+  clearPrice() {
+    this.store.dispatch(TakeoffPricingActions.takeoffPriceCleared());
+  }
+
+  updatePriceQuantity(priceQuantity: number) {
+      this.store.dispatch(TakeoffPricingActions.takeoffPriceQuantityUpdated({ priceQuantity }));
+  }
+
+  clearPriceQuantity() {
+    this.store.dispatch(TakeoffPricingActions.takeoffPriceQuantityCleared());
   }
 }

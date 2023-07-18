@@ -4224,6 +4224,24 @@ describe('CanvasManager', () => {
 
       expect(fabric.textureSize).toBe(42);
     });
+
+    it('should throw error if textureSize is to large', () => {
+      const consoleErrorSpy = spyOn(console, 'error');
+      spyOn(fabric, 'isWebglSupported').and.returnValue(false);
+
+      canvasManager.setTextureSize(60000);
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Unsupported textureSize, failed with size 60000');
+    });
+
+    it('should NOT throw error if textureSize is NOT to large', () => {
+      const consoleErrorSpy = spyOn(console, 'error');
+      spyOn(fabric, 'isWebglSupported').and.returnValue(true);
+
+      canvasManager.setTextureSize(2048);
+
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('activateManualAlignmentMode()', () => {

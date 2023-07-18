@@ -175,6 +175,8 @@ import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/d
 import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
+import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -246,6 +248,7 @@ import { AutoRenameFeatureStateService } from './module-services/auto-rename-fea
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
     LivecountModelsDataAccessModule,
+    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],
   providers: [
     JobsGuard,

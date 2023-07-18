@@ -338,6 +338,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.prepareAutoRenameCancelled();
     this.prepareAutoRenameSnapshotAreaSelected();
     this.prepareAutoRenameSnapshotSelectionCancelled();
+    this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
   }
 
   getScalesData() {

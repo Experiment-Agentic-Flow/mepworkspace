@@ -51,7 +51,7 @@
     "ductRound": "Duct Round",
     "equipment": "Equipment",
     "lightFixture": "Light Fixture",
-    "object": "Object",
+    "objectType": "Object",
     "opening": "Opening",
     "pipeAndConduit": "Pipe and Conduit",
     "pipeFitting": "Pipe Fitting",
@@ -93,6 +93,11 @@
         "elementSurfaceArea": "Element surface area"
       }
     }
+  },
+  "deleteTakeoff":{
+    "deleteItem":"Delete Item",
+    "deleteSuccessful":"Successfully deleted",
+    "deleteFailed":"Failed to delete"
   },
   "takeoffManager":{
     "noDataClearFiltersText": "There are no items to display. Clear the filters."

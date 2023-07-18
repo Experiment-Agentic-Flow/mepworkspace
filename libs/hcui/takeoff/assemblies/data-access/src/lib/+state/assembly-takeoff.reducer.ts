@@ -49,6 +49,7 @@ function recalculateAssemblyType(items: AssemblyContentItem[]) {
   if (countEnabled) {
     return AssemblyType.Count;
   }
+  
   return AssemblyType.Length;
 }
 
@@ -65,8 +66,8 @@ export const assemblyTakeoffReducer = createReducer(
       return {
         ...item,
         totalQuantity: 0,
-        priceQuantity: item.priceQuantity ?? 1,
-        laborQuantity: item.laborQuantity ?? 1,
+        priceQuantity: (!isNaN(item.priceQuantity) && item.priceQuantity) ? item.priceQuantity : 1,
+        laborQuantity: (!isNaN(item.laborQuantity) && item.laborQuantity) ? item.laborQuantity : 1,
       };
     }),
   })),
@@ -148,6 +149,62 @@ export const assemblyTakeoffReducer = createReducer(
       item.measureType = action.measureType;
       item.totalQuantity = totalQuantity;
     }
+
+    return {
+      ...state,
+      assemblyItems: items,
+      assemblyType: recalculateAssemblyType(items)
+    };
+  }),
+  on(AssemblyTakeoffAction.assemblyItemDetailsLoaded, (state, action) => {
+    const items = cloneDeep(state.assemblyItems);
+    const assemblyItem = {
+      ...action.item,
+      totalQuantity: 0,
+      priceQuantity: action.item.priceQuantity ?? 1,
+      laborQuantity: action.item.laborQuantity ?? 1,
+      assemblyItemFrequency: 1,
+      quantity: action.item.quantity ?? 1
+    };
+    
+    let totalQuantity = 0;
+    if (assemblyItem.measureType === ItemMeasureType.Count) {
+      totalQuantity = calculateCountBasedTotalQuantity(assemblyItem.quantity, state.assemblyCount);
+    } else if (assemblyItem.measureType === ItemMeasureType.Length) {
+      totalQuantity = calculateLengthBasedTotalQuantity(
+        assemblyItem.quantity,
+        state.assemblyLength,
+        assemblyItem.assemblyItemFrequency
+      );
+    }
+
+    assemblyItem.totalQuantity = totalQuantity;
+
+    items.unshift(assemblyItem);
+
+    return {
+      ...state,
+      assemblyItems: items,
+      assemblyType: recalculateAssemblyType(items)
+    };
+  }),
+  on(AssemblyTakeoffAction.assemblyCustomItemAdded, (state, action) => {
+    const items = cloneDeep(state.assemblyItems);
+    const assemblyItem = cloneDeep(action.item);
+
+    let totalQuantity = 0;
+    if (assemblyItem.measureType === ItemMeasureType.Count) {
+      totalQuantity = calculateCountBasedTotalQuantity(assemblyItem.quantity, state.assemblyCount);
+    } else if (assemblyItem.measureType === ItemMeasureType.Length) {
+      totalQuantity = calculateLengthBasedTotalQuantity(
+        assemblyItem.quantity,
+        state.assemblyLength,
+        assemblyItem.assemblyItemFrequency
+      );
+    }
+    assemblyItem.totalQuantity = totalQuantity;
+
+    items.unshift(assemblyItem);
 
     return {
       ...state,
