@@ -67,8 +67,8 @@ export const assemblyTakeoffReducer = createReducer(
       return {
         ...item,
         totalQuantity: 0,
-        priceQuantity: item.priceQuantity ?? 1,
-        laborQuantity: item.laborQuantity ?? 1,
+        priceQuantity: (!isNaN(item.priceQuantity) && item.priceQuantity) ? item.priceQuantity : 1,
+        laborQuantity: (!isNaN(item.laborQuantity) && item.laborQuantity) ? item.laborQuantity : 1,
       };
     }),
   })),

@@ -25,7 +25,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
       setWbsPropertiesForLineItem: () => {},
     });
-    
+
     const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
       featureDevRefactorTakeoff$: of(false),
       selectedEstimateId$: of(''),
@@ -128,7 +128,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         },
         measureType: 'length',
       });
-     
+
       autoFittings.isFittingGenerationEnabled$ = of(true);
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
@@ -162,7 +162,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
-      
+
       autoFittings.isFittingGenerationEnabled$ = of(true);
       stateService.currentAnnotation$ = of(null);
       stateService.selectedDrawing$ = of(<any>{
@@ -218,7 +218,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       }));
     });
 
-    it('should dispatch the saveTakeoff action if auto fitting are enabled but line item is count based', () => {
+    it('should dispatch the createLineItemsAnnotations action if auto fitting are enabled but line item is count based', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
@@ -254,7 +254,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         },
         measureType: 'count',
       });
-     
+
       autoFittings.isFittingGenerationEnabled$ = of(true);
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
@@ -268,7 +268,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(TakeoffOrchestratorAction.saveTakeoff(<any>{
+      expect(emits[0]).toEqual(TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
         lineItems: [jasmine.objectContaining(<any>{
           id: "123456",
           material: "copper",
@@ -290,7 +290,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       }));
     });
 
-    it('should dispatch the saveTakeoff action if auto fittings are not enabled', () => {
+    it('should dispatch the createLineItemsAnnotations action if auto fittings are not enabled', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
@@ -326,7 +326,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         },
         measureType: 'length',
       });
-     
+
       autoFittings.isFittingGenerationEnabled$ = of(false);
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
@@ -340,7 +340,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(TakeoffOrchestratorAction.saveTakeoff(<any>{
+      expect(emits[0]).toEqual(TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
         lineItems: [jasmine.objectContaining(<any>{
           id: "123456",
           material: "copper",
@@ -411,7 +411,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         },
         measureType: 'length',
       });
-     
+
       autoFittings.isFittingGenerationEnabled$ = of(false);
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
@@ -437,7 +437,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         estimateId: "est_1234"
       }),selectedNodes)
 
-      expect(emits[0]).toEqual(TakeoffOrchestratorAction.saveTakeoff(<any>{
+      expect(emits[0]).toEqual(TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
         lineItems: [jasmine.objectContaining(<any>{
           id: "123456",
           material: "copper",
@@ -464,7 +464,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
-      
+
       stateService.currentAnnotation$ = of(null);
       stateService.selectedDrawing$ = of(<any>{
         id: "draw_123456",
@@ -515,7 +515,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           annotationGroupId: undefined,
           drawingId: "draw_123456",
           drawingName: "test drawing",
-          estimateId: "est_1234",         
+          estimateId: "est_1234",
         })
       }));
     });
@@ -524,7 +524,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
-      
+
       stateService.currentAnnotation$ = of(null);
       stateService.selectedDrawing$ = of(<any>{
         id: "draw_123456",
@@ -582,15 +582,15 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   });
 
   describe('createLineItemsWithAutoFittings$', () => {
-    it('should dispatch the saveTakeoff action if the RefactorTakeoff feature flag is enabled ', () => {   
+    it('should dispatch the createLineItemsAnnotations action if the RefactorTakeoff feature flag is enabled ', () => {
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
-      
+
       stateService.currentAnnotation$ = of(<any>{
         id: "ann_12345",
         annotations: [
           {id:"5678"}
         ]
-      });      
+      });
       stateService.featureDevRefactorTakeoff$ = of(true);
 
       const estimateLineItem = <any>{
@@ -622,7 +622,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         })
       );
 
-      expect(emits[0]).toEqual(TakeoffOrchestratorAction.saveTakeoff(<any>{
+      expect(emits[0]).toEqual(TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
         lineItems: [
           <any>{
             id: "123456",

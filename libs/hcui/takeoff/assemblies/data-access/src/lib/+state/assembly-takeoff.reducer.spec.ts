@@ -59,6 +59,27 @@ describe('AssemblyTakeoffReducer', () => {
         jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 1, laborQuantity: 1 })
       );
     });
+
+    it('should account for possible NaN values in the assembly items priceQuantity or laborQuantity and default to 1', () => {
+      const items = <any>[
+        {priceQuantity: NaN, laborQuantity: 2},
+        {priceQuantity: 100, laborQuantity: NaN}
+      ];
+
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyTakeoffAction.assemblyDetailsLoaded({
+          details: { assemblyType: AssemblyType.LengthAndCount, assemblyItems: items },
+        })
+      );
+      expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+      expect(result.assemblyItems[0]).toEqual(
+        jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 1, laborQuantity: 2 })
+      );
+      expect(result.assemblyItems[1]).toEqual(
+        jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 100, laborQuantity: 1 })
+      );
+    });
   });
 
   describe('assemblyCountChanged', () => {

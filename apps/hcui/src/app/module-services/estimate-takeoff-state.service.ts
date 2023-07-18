@@ -59,7 +59,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
-  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
@@ -78,6 +77,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
+  featureRefactorFavoriteTakeoff$: Observable<boolean>
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -171,7 +171,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
+    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map(flags => flags.TruEst_RefactorFavoriteTakeoff));
+
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
@@ -207,8 +208,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.estimatesFacade.toggleAttachmentsSlider(isOpened);
   }
 
-  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
+  createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+    this.takeoffOrchestratorFacade.createLineItemsAnnotations(lineItems, annotationGroup);
   }
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
@@ -216,7 +217,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }
 
   initializeGraphicalTakeoffStateForSaga() {
-    this.graphicalTakeoffFacade.initializeStateForSagaTakeoff();
+    this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
