@@ -5,6 +5,7 @@ using hcui_e2e.TestData.CustomItems;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -14,21 +15,27 @@ namespace hcui_e2e.Helpers.CustomItemHelper
   {
     private ActionsHelper _actionsHelper;
     private AuditTrailPage _auditTrailPage;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
     private CustomItemPage _customItemPage;
     private Spinners _spinners;
     private TakeoffCustomItemSliderPage _takeoffCustomItemSliderPage;
+    private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
 
-    public CustomItemHelper(ActionsHelper actionsHelper, AuditTrailPage auditTrailPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
-      CustomItemPage customItemPage, Spinners spinners, TakeoffCustomItemSliderPage takeoffCustomItemSliderPage, WBSHelper wbsHelper)
+    public CustomItemHelper(ActionsHelper actionsHelper, AuditTrailPage auditTrailPage,
+      CanvasAnnotationHelper canvasAnnotationHelper, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
+      CustomItemPage customItemPage, Spinners spinners, TakeoffCustomItemSliderPage takeoffCustomItemSliderPage,
+      WaitHelper waitHelper, WBSHelper wbsHelper)
     {
       _actionsHelper = actionsHelper;
       _auditTrailPage = auditTrailPage;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
       _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
       _customItemPage = customItemPage;
       _spinners = spinners;
       _takeoffCustomItemSliderPage = takeoffCustomItemSliderPage;
+      _waitHelper = waitHelper;
       _wbsHelper = wbsHelper;
     }
 
@@ -72,7 +79,31 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterLabor(customItemData.labor);
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
       _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(customItemData.itemDescription);
+    }
 
+    public void CreateCustomItemUsingCoordinatesInTheCanvas
+      (CustomItemsData customItemData, int[] xyCoords)
+    {
+      _customItemPage.ClickCreateButton();
+      _createAndTakeoffItemSliderPage.EnterItemDescription(customItemData.itemDescription);
+      _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.catalogueNumber);
+      _createAndTakeoffItemSliderPage.SelectItemIs(customItemData.itemIs);
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+
+      if (customItemData.wbsTag != "")
+      {
+        _wbsHelper.SetWBSTag(customItemData.wbsTag);
+      }
+
+      _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.sizeOne);
+      _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.sizeTwo);
+      _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.sizeThree);
+      _createAndTakeoffItemSliderPage.EnterItemType(customItemData.itemType);
+      _createAndTakeoffItemSliderPage.EnterManufacturer(customItemData.manufacturer);
+      _createAndTakeoffItemSliderPage.EnterPrice(customItemData.price);
+      _createAndTakeoffItemSliderPage.EnterLabor(customItemData.labor);
     }
 
     public void OpenCreateAndTakeoffCustomItemSlider()
@@ -84,11 +115,12 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _customItemPage.ClickCreateButton();
     }
 
-    public void RetakeoffCustomItem(int lineItemIndex,string itemDescription,string quantity)
+    public void RetakeoffCustomItem(int lineItemIndex,string itemDescription,string itemIs,string quantity)
     {
       _customItemPage.ClickOnLineItem(lineItemIndex);
       _customItemPage.WaitForTakeoffButtonToBeClickableAndVisible();
       _customItemPage.ClickTakeoffButton();
+      _createAndTakeoffItemSliderPage.SelectItemIs(itemIs);
       _takeoffCustomItemSliderPage.EnterQuantity(quantity);
       _takeoffCustomItemSliderPage.ClickCommitButton();
       _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(itemDescription);

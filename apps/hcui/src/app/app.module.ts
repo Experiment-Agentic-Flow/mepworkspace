@@ -374,6 +374,9 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
+
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
@@ -655,6 +658,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiSharedUtilBreadcrumbsModule,
     HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig),
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
+    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],
   bootstrap: [AppComponent],
 })
