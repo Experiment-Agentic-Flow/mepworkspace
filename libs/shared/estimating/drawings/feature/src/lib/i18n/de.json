@@ -59,7 +59,8 @@
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
-    "message": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
+    "messageAddDrawings": "Tippen Sie auf „Zeichnungen hinzufügen“, um Ihre erste Zeichnung in diese Liste einzutragen.",
+    "messageUploadDrawings": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
   },
   "newDrawingList": {
     "download": "Herunterladen",

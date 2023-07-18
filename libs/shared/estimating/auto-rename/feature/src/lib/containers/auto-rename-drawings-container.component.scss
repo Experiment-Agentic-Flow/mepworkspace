@@ -1,0 +1,9 @@
+::ng-deep .auto-rename-dialog {
+  & .dx-popup-content {
+    max-width: none;
+  }
+
+  & .dx-popup-normal {
+    padding: 1rem 0;
+  }
+}

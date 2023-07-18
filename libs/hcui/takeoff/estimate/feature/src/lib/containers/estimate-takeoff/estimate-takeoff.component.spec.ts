@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -165,7 +165,7 @@ describe('EstimateTakeoffComponent', () => {
       { page: 'New Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
       { page: 'New Custom Items', path: './custom-items/takeoff', toolbarOption: ToolbarOptions.CustomItem },
     ].forEach(({ page, path, toolbarOption }) => {
-      it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, () => {
+      it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, fakeAsync (() => {
         routerEvent$.next(new NavigationEnd(1, path, '/'));
 
         const fixture = TestBed.createComponent(EstimateTakeoffComponent);
@@ -175,7 +175,8 @@ describe('EstimateTakeoffComponent', () => {
           .query(By.directive(TakeoffToolbarComponent))
           .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
-      });
+        flush();
+      }));
     });
   });
 

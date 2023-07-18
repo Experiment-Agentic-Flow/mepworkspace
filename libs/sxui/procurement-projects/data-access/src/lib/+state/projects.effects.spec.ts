@@ -22,15 +22,15 @@ describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxuiProjectsEffects;
 
-  const mockMetaDataResonse = { 
-    applicationName: '', 
-    userId: '', 
-    sourceId: '', 
-    customerId: '', 
-    fileName: '', 
-    batchStatus: '', 
-    uploadedUtc: '', 
-    contentType:'' 
+  const mockMetaDataResonse = {
+    applicationName: '',
+    userId: '',
+    sourceId: '',
+    customerId: '',
+    fileName: '',
+    batchStatus: '',
+    uploadedUtc: '',
+    contentType:''
   } as BomMetaData;
 
   const hubConnectionBuilderStub = <HubConnectionBuilder>{
@@ -275,34 +275,32 @@ describe('ProjectsEffects', () => {
     it('should GET the file upload url, POST the bom definition, and PATCH the file upload', () => {
       const bomService = TestBed.inject(BomService);
       const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
-
-
-      const mockUploadResponse = 
+      const mockUploadResponse =
         {
-          metadata: mockMetaDataResonse, 
-          fileUrn: '', 
-          sharedUploadUrl: '', 
+          metadata: mockMetaDataResonse,
+          fileUrn: '',
+          sharedUploadUrl: '',
           metadataHeaderKey: ''
         } as UploadBomFileResponse;
+
       bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(of(mockUploadResponse));
       signalRService.createBomRequest = new BehaviorSubject<string>('');
       signalRService.createBomRequest.next = jasmine.createSpy('next');
-      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of('bc6cb418-236c-44b8-aef1-4da4826e42d3'));
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
       bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
-
 
       let result;
       effects.createBomDefinition$.subscribe((action) => (result = action));
 
       actions$.next(SxuiProjectsActions.createBomDefinition(
         {
-          createdByName: '', 
-          sourceId: '', 
-          applicationName: '', 
-          projectId: '', 
-          description: '', 
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
           name: ''
-        }, 
+        },
         new File([], '')));
 
       expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
@@ -315,31 +313,30 @@ describe('ProjectsEffects', () => {
       const bomService = TestBed.inject(BomService);
       const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
 
-      bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(throwError('error'));
+      bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(throwError({ message: 'error' }));
       signalRService.createBomRequest = new BehaviorSubject<string>('');
       signalRService.createBomRequest.next = jasmine.createSpy('next');
-      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of('bc6cb418-236c-44b8-aef1-4da4826e42d3'));
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
       bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
-
 
       let result;
       effects.createBomDefinition$.subscribe((action) => (result = action));
 
       actions$.next(SxuiProjectsActions.createBomDefinition(
         {
-          createdByName: '', 
-          sourceId: '', 
-          applicationName: '', 
-          projectId: '', 
-          description: '', 
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
           name: ''
-        }, 
+        },
         new File([], '')));
 
       expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
       expect(bomService.createBomDefinition).toHaveBeenCalledTimes(0);
       expect(bomService.uploadBomFile).toHaveBeenCalledTimes(0);
-      expect(result).toEqual(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: 'Error: error' }));
+      expect(result).toEqual(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: 'error' }));
     });
   });
 });
