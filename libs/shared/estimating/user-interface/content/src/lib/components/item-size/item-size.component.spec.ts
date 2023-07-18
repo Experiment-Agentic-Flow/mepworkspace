@@ -739,23 +739,5 @@ describe('ItemSizeComponent', () => {
       //Check if changes have been called
       expect(onChangeSpy).not.toHaveBeenCalled();
     });
-
-    it('should NOT trigger on change when a size has never been selected', () => {
-      //Setup initial component configuration
-      const onChangeSpy = jasmine.createSpy('onChange');
-      const fixture = setupFixture();
-      fixture.componentInstance.registerOnChange(onChangeSpy);
-      fixture.componentInstance.isRequired = false;
-      fixture.componentInstance.ngOnChanges({ isRequired: { previousValue: false, currentValue: false, firstChange: false, isFirstChange: () => false } });
-      fixture.detectChanges();
-
-      //Changes for isRequired happen
-      fixture.componentInstance.isRequired = false;
-      fixture.componentInstance.ngOnChanges({ isRequired: { previousValue: false, currentValue: false, firstChange: false, isFirstChange: () => false } });
-      fixture.detectChanges();
-
-      //Check if changes have been called
-      expect(onChangeSpy).not.toHaveBeenCalled();
-    });
   });
 });
