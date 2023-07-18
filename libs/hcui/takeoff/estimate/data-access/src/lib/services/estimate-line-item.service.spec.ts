@@ -976,7 +976,6 @@ describe('EstimateLineItemService', () => {
         estimateId: '1',
         contentProvider: contentProvider,
         drawingId: 'drawing id 1',
-        drawingName: 'drawing 1',
       };
 
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -992,7 +991,6 @@ describe('EstimateLineItemService', () => {
         catalog: Catalog.TopazNaElectrical,
         discountMultiplier: 1,
         drawingId: 'drawing id 1',
-        drawingName: 'drawing 1',
         estimateId: '1',
         manufacturer: 'manufacturerName',
         catalogNumber: 'catalogNumber',
@@ -1020,7 +1018,7 @@ describe('EstimateLineItemService', () => {
       expect(mockCreationConfig.contentProvider.getContentDetails).toHaveBeenCalledWith(mockCreationConfig.itemId);
     });
 
-    it('should set drawingId, drawingName to null if the content item does not contain them', () => {
+    it('should set drawingId to null if the content item does not contain them', () => {
       const contentItem: ContentItem = <any>{
         itemId: 'itemId',
         itemDescription: 'itemDescription',
@@ -1052,7 +1050,6 @@ describe('EstimateLineItemService', () => {
         itemDescription: 'itemDescription',
         catalog: Catalog.TopazNaElectrical,
         drawingId: null,
-        drawingName: null,
         estimateId: '1',
       };
 
