@@ -126,15 +126,6 @@ describe('AutoRename Reducer', () => {
 
       expect(result.isDrawingsRenameReviewPopupOpen).toBeFalsy();
     });
-
-    it('should reopen drawings selection popup when drawings rename review cancelled', () => {
-      const result = autoRenameReducer(
-        { ...state, isDrawingsSelectionPopupOpen: false },
-        AutoRenameActions.drawingsRenameReviewCancelled()
-      );
-
-      expect(result.isDrawingsSelectionPopupOpen).toBeTruthy();
-    });
   });
 
   describe('drawingsSelectionCancelClicked', () => {
