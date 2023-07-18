@@ -90,7 +90,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         let autoAlignError = false;
         this.annotationsFacade.isAutoAlignError$.pipe(take(1)).subscribe((error) => {
           autoAlignError = error;
-          this.onCancelDrawingCompareMode();
+          if (autoAlignError) this.onCancelDrawingCompareMode();
         })
 
         //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
