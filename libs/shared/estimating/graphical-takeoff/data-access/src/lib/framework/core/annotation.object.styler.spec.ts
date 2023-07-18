@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { StyleConstants } from '../config/style-constants';
@@ -267,7 +268,7 @@ describe('AnnotationObjectStyler', () => {
         },
         {
           type: 'rect',
-          groupType: AnnotationsConstants.GROUP_TYPE.searchBox,
+          groupType: MiscFabricGroupType.patternSearchBox,
         },
       ].forEach((testCase) =>
         it(`should set fill when type = '${testCase.type}' and groupType='${testCase.groupType}'`, () => {
@@ -288,9 +289,9 @@ describe('AnnotationObjectStyler', () => {
         })
       );
 
-      it(`should convert fill from hex to rgba when groupType = ${AnnotationsConstants.GROUP_TYPE.searchBox}`, () => {
+      it(`should convert fill from hex to rgba when groupType = ${MiscFabricGroupType.patternSearchBox}`, () => {
         const obj = {
-          groupType: AnnotationsConstants.GROUP_TYPE.searchBox,
+          groupType: MiscFabricGroupType.patternSearchBox,
           fill: '#CEFF33',
           set: jasmine.createSpy('set'),
         };

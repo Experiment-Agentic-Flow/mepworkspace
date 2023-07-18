@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { StyleConstants } from '../config/style-constants';
 
@@ -100,7 +101,7 @@ export class AnnotationObjectStyler {
       obj.type === AnnotationType.polygonWorkspace ||
       obj.type === AnnotationType.rectangle ||
       obj.type === AnnotationType.polygon ||
-      obj.groupType === 'searchBox'
+      obj.groupType === MiscFabricGroupType.patternSearchBox
     ) {
       objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
     }

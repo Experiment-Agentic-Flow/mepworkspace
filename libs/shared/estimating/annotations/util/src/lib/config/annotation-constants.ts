@@ -18,7 +18,6 @@ export class AnnotationsConstants {
     pointGroup: 'pointGroup',
     rectangle: 'rectangle',
     rectangleWorkspace: 'rectangleWorkspace',
-    searchBox: 'searchBox',
     stickyNote: 'stickyNote',
     legend: 'legend',
     searchResults: 'searchResults',
