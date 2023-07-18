@@ -669,7 +669,11 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   });
 
   describe('takeoffError$', () => {
-    [TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError].forEach((errorAction) => {
+    [
+      TakeoffOrchestratorAction.takeoffError, 
+      EstimateTakeoffAction.estimateTakeoffError, 
+      EstimateTakeoffAction.setIsLineItemDescriptionUniqueError
+    ].forEach((errorAction) => {
       it('should dispatch the takeoffCommitFailure action when an error occurs creating takeoff', () => {
         const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
         stateService.featureDevRefactorTakeoff$ = of(true);
@@ -683,7 +687,11 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       });
     });
 
-    [TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError].forEach((errorAction) => {
+    [
+      TakeoffOrchestratorAction.takeoffError, 
+      EstimateTakeoffAction.estimateTakeoffError, 
+      EstimateTakeoffAction.setIsLineItemDescriptionUniqueError
+    ].forEach((errorAction) => {
       it('should NOT dispatch the takeoffCommitFailure action when the refactor flag is disabled', () => {
         const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
         stateService.featureDevRefactorTakeoff$ = of(false);
