@@ -48,5 +48,22 @@ export const customItemsTakeoffReducer = createReducer(
   on(CustomItemsTakeoffAction.updateSizeDimensions, (state, action) => ({
     ...state,
     sizeDimensions: action.sizeDimensions,
+    contentSize: formatSizes(action.sizeDimensions),
   }))
 );
+
+const formatSizes = (sizeDimensions: string[]) => {
+  let sizesFormat = null;
+  if (sizeDimensions?.length) {
+    if (sizeDimensions[0]) {
+      sizesFormat = sizeDimensions[0];
+    }
+    if (sizeDimensions[1]) {
+      sizesFormat = sizesFormat + 'x' + sizeDimensions[1];
+    }
+    if (sizeDimensions[2]) {
+      sizesFormat = sizesFormat + 'x' + sizeDimensions[2];
+    }
+  }
+  return sizesFormat;
+};
