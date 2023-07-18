@@ -233,11 +233,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAnnotationPanelEnabled$: Observable<boolean>;
   isAnnotationPropertiesOpen$: Observable<boolean>;
 
-  activePopupType: PopupType;
-  get isCreateDialogPopup(){
-    return this.activePopupType === PopupType.CreateDialog;
-  }
-
+  isCreateStylePopupVisible$ = this.stylesFacade.activePopupType$.pipe(
+    map((activePopupType) => activePopupType === PopupType.CreateDialog)
+  );
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
 
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
@@ -306,10 +304,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stylesFacade.activePopupType$.pipe( takeUntil(this.unsubscribe)).subscribe((activePopupType) => {
-      this.activePopupType = activePopupType;
-    });
-
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
