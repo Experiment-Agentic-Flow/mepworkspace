@@ -53,14 +53,14 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
       return false;
     }
     // TODO auth
-    // if(this.customerService.getCustomerRoleFromString(
-    //  this.stateService.currentUser.customerRole)
-    //  === CustomerRole.contractor &&
-    //   !this.storageService.getRedirectUrl().includes('contractor/')) {
-    //     this.storageService.setRedirectUrl('/contractor/redirected');
-    //     this.router.navigateByUrl('/contractor/redirected');
-    //     return false;
-    // }
+    if(this.customerService.getCustomerRoleFromString(
+     this.stateService.currentUser.customerRole)
+     === CustomerRole.contractor &&
+      !this.storageService.getRedirectUrl().includes('contractor/')) {
+        this.storageService.setRedirectUrl('/contractor/redirected');
+        this.router.navigateByUrl('/contractor/redirected');
+        return false;
+    }
     else if(!this.stateService.currentUser.tosAccepted &&
       !this.storageService.getRedirectUrl().includes('data-sharing')) {
       this.router.navigateByUrl('/terms');
