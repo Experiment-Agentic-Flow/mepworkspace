@@ -2217,10 +2217,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   focusedItemRowCallback(rowIndex: number, multiWindowServiceAdd: boolean) {
-    if ( ! multiWindowServiceAdd)
-      this.showSnackbar(this.translation.translate("estimates.snackbar.noAddedItemIsInView"), SnackbarEntryMessageType.Warning);
-    else if (rowIndex < 0)
+    if ( ! multiWindowServiceAdd) {
+      if (rowIndex < 0) {
+        this.showSnackbar(this.translation.translate("estimates.snackbar.noAddedItemIsInView"), SnackbarEntryMessageType.Warning);
+      }
+    } else if (rowIndex < 0) {
       this.sendMultiWindowMessage("estimateItemAddedNotVisible");
+    }
   }
 
   addedItemsCompleted(count: number) {
