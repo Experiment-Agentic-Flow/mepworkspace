@@ -31,6 +31,7 @@ export class ToolbarHelper {
       new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
       new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
       new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo),
+      new ToolbarItem('addNew', 'add', SpreadsheetRowCellCommandNames.AddNew),
       new ToolbarItem('delete', 'delete', SpreadsheetRowCellCommandNames.Delete),
       new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
       new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),

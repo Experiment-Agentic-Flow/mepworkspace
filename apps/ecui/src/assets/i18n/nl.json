@@ -951,7 +951,9 @@
         "noWbsAvailable": "nl - No WBS available",
         "none": "nl - None"
       },
-      "addItemsButton": "nl - Add",
+      "addItemsFromCostLibraryButton": "nl - Add",
+      "addItemsFromCostLibraryTooltip": "nl - Add from Cost Library",
+      "newItemDefaultDescription": "nl - (new item)",
       "manageTotalsPage": {
         "defaultNetCostsName": "nl - Net Costs",
         "defaultGrandTotalName": "nl - Grand Total",
@@ -1637,6 +1639,7 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "nl - Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "nl - Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "nl - Paste Insert",
+      "spreadsheetRowCell.AddNew": "nl - Add New Item",
       "spreadsheetRowCell.Delete": "nl - Delete",
       "spreadsheetRowCell.Filldown": "nl - Fill Down",
       "spreadsheetRowCell.Refresh": "nl - Refresh",

@@ -950,7 +950,9 @@
         "noWbsAvailable": "No WBS available",
         "none": "None"
       },
-      "addItemsButton": "Add",
+      "addItemsFromCostLibraryButton": "Add",
+      "addItemsFromCostLibraryTooltip": "Add from Cost Library",
+      "newItemDefaultDescription": "(new item)",
       "manageTotalsPage": {
         "defaultNetCostsName": "Net Costs",
         "defaultGrandTotalName": "Grand Total",
@@ -1636,6 +1638,7 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "Paste Insert",
+      "spreadsheetRowCell.AddNew": "Add New Item",
       "spreadsheetRowCell.Delete": "Delete",
       "spreadsheetRowCell.Filldown": "Fill Down",
       "spreadsheetRowCell.Refresh": "Refresh",

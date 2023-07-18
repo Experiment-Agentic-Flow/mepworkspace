@@ -1026,6 +1026,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case "refresh":
         this.executeRefresh();
         break;
+      case "addNew":
+        this.executeAddNew();
+        break;      
       case "delete":
         this.executeDelete();
         break;
@@ -4098,6 +4101,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //if (this.isClipboardDeleteEnabled) {
     if (this.queryDelete()) {
       executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Delete);
+    }
+    //}
+
+    this.spreadSheetSelectionChanged();
+    return executed;
+  }
+
+  queryAddNew(reloadFromCommandState = false): boolean {
+    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.Delete);
+    return this.queryCommand(SpreadsheetRowCellCommandNames.AddNew, reloadFromCommandState);
+  }
+
+  executeAddNew() {
+    let executed = false;
+    //To make sure delete key is not working when delete icon is in disabled state
+    //if (this.isClipboardDeleteEnabled) {
+    if (this.queryAddNew()) {
+      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.AddNew);
     }
     //}
 
