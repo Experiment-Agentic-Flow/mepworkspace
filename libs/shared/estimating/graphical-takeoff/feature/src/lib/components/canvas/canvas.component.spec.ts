@@ -1,7 +1,6 @@
 import { Component, Input, SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
@@ -10,6 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   ActiveCanvasService,
+  AnnotationReverter,
   CanvasManager,
   NextTakeoff,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -136,7 +136,6 @@ describe('CanvasComponent', () => {
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
     spyOn(component.canvasResized, 'emit');
-    spyOn(component, 'processStateChange').and.callThrough();
     spyOn(component, 'processCommand').and.callThrough();
     spyOn(window.console, 'log');
 
@@ -1036,12 +1035,6 @@ describe('CanvasComponent', () => {
     component.processCommand(mockModeCommand);
 
     expect(component.canvasManager.changeTool).toHaveBeenCalled();
-  });
-
-  //DEV Note: app setting changes are not fully implemented but will be coming soon, placeholder test
-  it('should clear annotations in the canvas library', () => {
-    component.processStateChange({});
-    expect(1).toBe(1);
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {

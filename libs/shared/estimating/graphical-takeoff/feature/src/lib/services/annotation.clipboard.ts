@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
+import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AnnotationObjectInfo,
+  AnnotationsConstants,
+  ClipboardRulesService,
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectStyler,
   CanvasManager,
   CursorEventsProcessor,
   ObjectFactory,
   WorkspaceUtil,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationObjectStyler,
-  AnnotationsConstants,
-  ClipboardRulesService,
-  ObjectUtils,
-} from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import sortBy from 'lodash/sortBy';
