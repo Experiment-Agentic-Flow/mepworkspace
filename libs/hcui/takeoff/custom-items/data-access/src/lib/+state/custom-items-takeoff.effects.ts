@@ -59,7 +59,7 @@ export class CustomItemsTakeoffEffects {
             itemId: '',
             measureType: ItemMeasureType.Count,
             manufacturer: '',
-            itemType: ''
+            itemType: '',
           },
         })
       )
@@ -97,6 +97,7 @@ export class CustomItemsTakeoffEffects {
       map(([_, state]) => {
         const line: Partial<EstimateLineItem> = {
           sizeString: state.contentSize,
+          sizes: state.sizeDimensions,
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })

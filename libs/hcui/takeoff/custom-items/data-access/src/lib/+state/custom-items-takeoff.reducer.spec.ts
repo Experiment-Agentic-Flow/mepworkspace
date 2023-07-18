@@ -80,6 +80,20 @@ describe('CustomItemsTakeoffReducer', () => {
 
       expect(result.sizeDimensions).toEqual(sizeDimensions);
     });
+
+    [
+      { sizeDimensions: undefined, expectedResult: null },
+      { sizeDimensions: [], expectedResult: null },
+      { sizeDimensions: ["12'"], expectedResult: "12'" },
+      { sizeDimensions: ["12'", '2'], expectedResult: "12'x2" },
+      { sizeDimensions: ["12'", '2', 'dim'], expectedResult: "12'x2xdim" },
+    ].forEach(({ sizeDimensions, expectedResult }) => {
+      it('should set the content size string', () => {
+        const result = customItemsTakeoffReducer( state, CustomItemsTakeoffAction.updateSizeDimensions({ sizeDimensions }));
+
+        expect(result.contentSize).toEqual(expectedResult);
+      });
+    });
   });
 
 });
