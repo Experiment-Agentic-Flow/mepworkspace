@@ -1,3 +1,4 @@
+import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ConnectableLine, ConnectedObject } from './common-fabric-props';
 import { MiscFabricGroupType } from './fabric.group-type';
 
@@ -7,7 +8,9 @@ type FabricScaleCalibrationCommonProps = {
 
 export type FabricScaleCalibrationCircle = FabricScaleCalibrationCommonProps &
   ConnectedObject<FabricScaleCalibrationLine> &
-  fabric.Circle;
+  fabric.Circle & {
+    type: AnnotationType.circle;
+  };
 
 export type FabricScaleCalibrationLine = FabricScaleCalibrationCommonProps & ConnectableLine;
 

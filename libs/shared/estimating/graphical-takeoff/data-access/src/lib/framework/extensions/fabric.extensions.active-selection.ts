@@ -133,7 +133,7 @@ export class FabricExtensionsActiveSelection {
         return true;
       }
 
-      const containsLineConnectedToSelectedObjects = canvas.getObjects(AnnotationType.line).some((line: ConnectableLine) => {
+      const containsLineConnectedToSelectedObjects = canvas.getObjects(AnnotationType.line).some((line) => {
         const isBetween =
           line && connection.isLineFullyConnectedToObjects(line, selectedObjects as Partial<ConnectedObject>[]);
         const contains = isBetween && canvas.searchPossibleTarget(line, point);

@@ -92,8 +92,6 @@ export enum COMMAND {
   setDrawingScale = 'setDrawingScale',
   setElevation = 'setElevation',
   deleteAnnotationById = 'deleteAnnotationById',
-  convertSVGStringToObject = 'convertSVGStringToObject',
-  drawPaths = 'drawPaths',
   calibrateScaleMode = 'calibrateScaleMode',
   setCalibrateKnownLength = 'setCalibrateKnownLength',
   cleanupCalibration = 'cleanupCalibration',

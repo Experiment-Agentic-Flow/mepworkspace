@@ -1552,13 +1552,6 @@ export class CanvasManager {
     this.bindObjectDecorations();
   }
 
-  convertSVGStringToObject(svgString: any) {
-    fabric.loadSVGFromString(svgString, function (objects, options) {
-      var obj = fabric.util.groupSVGElements(objects, options);
-      ActiveCanvas.canvas.add(obj).requestRenderAll();
-    });
-  }
-
   private changeReviewAnnotationZOrder(objects: any) {
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -1993,22 +1986,6 @@ export class CanvasManager {
       ActiveCanvas.backgroundCanvas.overlayImage = null;
     }
     this.activeOverlayColorSubject$.next(null);
-  }
-
-  drawPaths(paths: any) {
-    for (var obj in paths) {
-      if (paths.hasOwnProperty(obj)) {
-        var newPath = new fabric.Path(paths[obj].Data, {
-          fill: 'red',
-          stroke: 'red',
-          strokeWidth: 5,
-          //  transformMatrix: paths[obj].Transform no longer exists on type options
-        });
-
-        ActiveCanvas.canvas.add(newPath);
-      }
-    }
-    ActiveCanvas.canvas.requestRenderAll();
   }
 
   /* istanbul ignore next */
