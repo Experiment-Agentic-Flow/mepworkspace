@@ -6,6 +6,8 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { LiveCountGraphicalTakeoffComponent } from './containers/graphical-takeoff/live-count-graphical-takeoff.component';
 import { LinkTakeoffComponent } from './containers/link-takeoff/link-takeoff.component';
+import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -24,5 +26,15 @@ export const graphicalTakeoffRoutes: Route[] = [
   ],
   declarations: [LiveCountGraphicalTakeoffComponent, LinkTakeoffComponent],
   exports: [RouterModule, LinkTakeoffComponent],
+  providers:[
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    }
+  ]
 })
 export class LivecountGraphicalTakeoffFeatureModule {}

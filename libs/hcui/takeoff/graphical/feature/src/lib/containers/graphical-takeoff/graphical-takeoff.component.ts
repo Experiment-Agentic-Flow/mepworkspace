@@ -593,6 +593,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       const takeoffTool = lineItemType === AnnotationGroupType.lengthTakeoff
                             ? this.toolsProvider.connectedLine : this.toolsProvider.pointGroup;
 
+      this.isCanvasToolbarDisabled = linkSnackBarDetails.isOpen;
       this.activeCanvasService.setNextTakeoff({
         takeoffId: this.selectedLineItemId,
         command: takeoffTool,
