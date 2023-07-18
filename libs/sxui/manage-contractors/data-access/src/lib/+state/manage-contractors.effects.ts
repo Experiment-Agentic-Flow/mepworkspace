@@ -6,12 +6,10 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, switchMap } from 'rxjs/operators';
 import { RelationshipManagerService } from '../services/relationship-manager.service';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
-import { forkJoin, of } from 'rxjs';
-import { DistributorResponse, RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import { BatchResponse, ContactResponse, ContactResponseItem, DistributorResponse, Relationship } from '@hcworkspace/sxui/manage-contractors/model';
 import { DistributorService } from '../services/distributor.service';
-import { ManageContractorsFacade } from './manage-contractors.facade';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { ContractorService } from '../services/contractor.service';
+import { of } from 'rxjs';
 
 @Injectable()
 export class ManageContractorsEffects {
@@ -22,8 +20,8 @@ export class ManageContractorsEffects {
   this.actions$.pipe(
     ofType(ManageContractorsActions.loadAllRelationships),
     switchMap((action) =>
-      this.relationshipMangerService.getRelationships(action.pageNumber, action.pageSize).pipe(
-        map((relationships: Paginated<RelationshipResponse>) => ManageContractorsActions.loadAllRelationshipsSuccess({ relationships })),
+      this.relationshipMangerService.getRelationships(action.pageNumber, action.pageSize, action.distributorIds).pipe(
+        map((relationships: Paginated<Relationship>) => ManageContractorsActions.loadAllRelationshipsSuccess({ relationships })),
         catchError(() => {
           return of(ManageContractorsActions.loadAllRelationshipsFailure());
         })
@@ -32,28 +30,28 @@ export class ManageContractorsEffects {
   )
 );
 
-getDistributor$ = createEffect(() =>
+getContractorDetails$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(ManageContractorsActions.addDistributor),
+    ofType(ManageContractorsActions.addContractorDetails),
     mergeMap((action) =>
-      this.distributorService.getDistributor(action.uri).pipe(
-        map((distributor: DistributorResponse) => ManageContractorsActions.addDistributorSuccess({ distributor  })),
+      this.contractorService.getContractorDetails(action.contractorIds).pipe(
+        map((contractorDetails: BatchResponse<ContactResponseItem>) => ManageContractorsActions.addContractorDetailsSuccess({ contractorDetails })),
         catchError(() => {
-          return of(ManageContractorsActions.loadDistributorFailure());
+          return of(ManageContractorsActions.loadAllRelationshipsFailure());
         })
       )
     )
   )
 );
 
-getContractor$ = createEffect(() =>
+getDistributorBranches$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(ManageContractorsActions.addContractor),
+    ofType(ManageContractorsActions.loadDistributorBranches),
     mergeMap((action) =>
-      this.contractorService.getContractor(action.uri).pipe(
-        map((contractor: ContractorResponse) => ManageContractorsActions.addContractorSuccess({ contractor  })),
+      this.distributorService.getBranches(action.pageNumber, action.pageSize).pipe(
+        map((distributorBranches: Paginated<DistributorResponse>) => ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches  })),
         catchError(() => {
-          return of(ManageContractorsActions.loadDistributorFailure());
+          return of(ManageContractorsActions.loadDistributorBranchesFailure());
         })
       )
     )

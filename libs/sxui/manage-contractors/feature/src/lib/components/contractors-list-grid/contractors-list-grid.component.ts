@@ -6,16 +6,13 @@ import {
 } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
+  ContactResponseItem,
   Contractor,
-  ContractorResponse,
   DistributorResponse,
   Relationship,
-  RelationshipResponse,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import {
-  DistributorService,
   ManageContractorsFacade,
-  RelationshipManagerService,
 } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Observable, Subject } from 'rxjs';
 import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
@@ -34,6 +31,8 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   isDataLoaded = false;
   initialLoadDone = false;
   contractors: Contractor[] = [];
+  distributorsBranches: DistributorResponse[] = [];
+  relationships: Relationship[] = [];
   contractorsDataSource: DataSource;
   hasContractors: boolean = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
@@ -101,24 +100,33 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
 
   async loadAllRelationships() {
     this.contractors = [];
-    const response = await this.loadRelationshipsByPage();
-    const distributors = await this.loadDistributors(response.relationships);
-    const contractors = await this.loadContractorss(response.relationships);
-    this.mapToContractor(response.relationships, distributors.distributors, contractors.contractors)
+    const distributorBranches = await this.loadDistributorBranches();
+    this.distributorsBranches = this.distributorsBranches.concat(distributorBranches.distributors);
+    const relationships = await this.loadRelationshipsByPage();
+    this.relationships = this.relationships.concat(relationships.relationships);
+    const contractorDetails = await this.loadContractorDetails();
+    this.mapToContractor(contractorDetails.contractorDetails)
 
-    for (let index = 2; index <= response.totalPages; index++) {
-      const nextPageResponse = await this.loadRelationshipsByPage(index);
-      await this.loadDistributors(response.relationships);
+    for (let index = 2; index <= distributorBranches.totalPages; index++) {
+      const nextBranchesPageResponse = await this.loadDistributorBranches(index);
+      const nextRelationshipsPageResponse = await this.loadRelationshipsByPage(index);
+      this.distributorsBranches = this.distributorsBranches.concat(nextBranchesPageResponse.distributors)
+      this.relationships = this.relationships.concat(nextRelationshipsPageResponse.relationships)
     }
   }
 
   async loadRelationshipsByPage(
     pageNumber = 1
-  ): Promise<{ relationships: RelationshipResponse[]; totalPages: number }> {
+  ): Promise<{ relationships: Relationship[]; totalPages: number }> {
     return new Promise((resolve) => {
-      this.manageContractorsFacade.loadAllRelationships(pageNumber);
+
+      var distributorIds = [];
+      this.distributorsBranches.forEach(distributor =>{
+        distributorIds.push(distributor.id)
+      })
+      this.manageContractorsFacade.loadAllRelationships(pageNumber, 100, distributorIds);
       this.manageContractorsFacade.getAllRelationships$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-        if (response) {
+        if (response !== null && response.items.length > 0) {
           resolve({ relationships: response.items, totalPages: response.totalPages });
         }
       });
@@ -129,44 +137,66 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     this.unsubscribe$.next();
   }
 
-  async loadDistributors(relationships: RelationshipResponse[]) : Promise<{distributors: DistributorResponse[]}>{
+  async loadDistributorBranches(pageNumber = 1) : Promise<{distributors: DistributorResponse[], totalPages: number}>{
 
     return new Promise((resolve) => {
-      relationships.forEach(element=>{
-        this.manageContractorsFacade.addDistributor(element.relationship.distributor.url);
-        this.manageContractorsFacade.getDistributor$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributorResponse) => {
-          if (distributorResponse.length === relationships.length) {
-            resolve({distributors: distributorResponse})
-          }
-        });
-      })
+      this.manageContractorsFacade.loadDistributorBranches(pageNumber);
+      this.manageContractorsFacade.getDistributorBranches$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributorResponse) => {
+        if (distributorResponse !== null && distributorResponse.items.length > 0) {
+          resolve({distributors: distributorResponse.items, totalPages: distributorResponse.totalPages})
+        }
+      });
     })
   }
 
-  async loadContractorss(relationships: RelationshipResponse[]) : Promise<{contractors: ContractorResponse[]}>{
+
+  async loadContractorDetails() : Promise<{contractorDetails: ContactResponseItem[]}>{
 
     return new Promise((resolve) => {
-      relationships.forEach(element=>{
-        this.manageContractorsFacade.addDistributor(element.relationship.distributor.url);
-        this.manageContractorsFacade.getDistributor$.pipe(takeUntil(this.unsubscribe$)).subscribe((contractorResponse) => {
-          if (contractorResponse.length === relationships.length) {
-            resolve({contractors: contractorResponse})
-          }
-        });
+
+      var contractorUserIds = [];
+      this.relationships.forEach(element=>{
+        contractorUserIds.push(element.contractorPointOfContact);
       })
+
+      this.manageContractorsFacade.addContractorDetails(contractorUserIds);
+      this.manageContractorsFacade.getContractorDetails$.pipe(takeUntil(this.unsubscribe$)).subscribe((contractorDetailsResponse) => {
+        if (contractorDetailsResponse) {
+          resolve({ contractorDetails: contractorDetailsResponse.items});
+        }
+      });
     })
   }
 
- mapToContractor(relationships: RelationshipResponse[], distributors: DistributorResponse[], contractors:ContractorResponse[]) {
+ mapToContractor(contractorDetails: ContactResponseItem[]) {
 
-    for(var i = 0 ; i< relationships.length; i++){
+    for(var i = 0 ; i< this.distributorsBranches.length; i++){
+
       var contractor = new Contractor();
-      contractor.branch = distributors[i].branchName
-      contractor.address = distributors[i].address.address1;
-      contractor.status = relationships[i].relationship.status;
-      contractor.statusDate = relationships[i].relationship.statusUtc;
-      contractor.companyAddress = contractors[i].address.address1;
-      contractor.companyName = contractors[i].name;
+      var relationship = this.relationships.find(x=>x.relationship.distributor.id === this.distributorsBranches[i].id);
+
+      var contractorDetail = contractorDetails.find(x=>x.item.contractor.id === relationship.relationship.contractor.id);
+
+      if(relationship === null || contractorDetail === undefined){
+        continue;
+      }
+
+      contractor.users = [];
+      contractor.branch = this.distributorsBranches[i].branchName
+      contractor.address = this.distributorsBranches[i].address.address1;
+      contractor.status = relationship.relationship.status;
+      contractor.statusDate =  relationship.relationship.statusUtc;
+      contractor.companyAddress = contractorDetail.item.contractor.address.address1;
+      contractor.contractorEmail = contractorDetail.item.email;
+      contractor.priceColumn = relationship.priceColumn;
+      contractor.accountNumber = relationship.accountNumber;
+      contractor.supplierCompanyName = this.distributorsBranches[i].branchName;
+      contractor.user = contractorDetail.item.name;
+      contractor.phone = this.distributorsBranches[i].phone;
+      contractor.contractorName = contractorDetail.item.contractor.name;
+      contractor.companyName = contractorDetail.item.contractor.name;
+      contractor.contactPerson = contractorDetail.item.name;
+      contractor.contractorPhone = contractorDetail.item.contractor.phone;
       this.contractors.push(contractor);
     }
 }

@@ -1,15 +1,15 @@
 import { createAction, props } from '@ngrx/store';
-import { AssignPopupRequest, ContractorResponse, DistributorResponse, EditPopupRequest, RelationshipResponse, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse, DistributorResponse, EditPopupRequest, Relationship, RelationshipResponse, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const loadAllRelationships = createAction(
   '[ManageContractors/API] Get All Relationships',
-  props<{ pageNumber: number; pageSize: number }>()
+  props<{ pageNumber: number; pageSize: number, distributorIds: string[] }>()
 );
 
 export const loadAllRelationshipsSuccess = createAction(
   '[ManageContractors/API] Get All Relationships Success',
-  props<{ relationships: Paginated<RelationshipResponse> }>()
+  props<{ relationships: Paginated<Relationship> }>()
 );
 
 export const loadAllRelationshipsFailure = createAction('[ManageContractors/API] Get All Relationships Failure');
@@ -20,24 +20,33 @@ export const addContractor = createAction(
 );
 
 
+export const addContractorDetails = createAction('[ManageContractors/API] Get Contractor Details',
+props<{contractorIds: string[] }>());
+
+export const addContractorDetailsSuccess = createAction('[ManageContractors/API] Get Contractor Details Success',
+props<{ contractorDetails: BatchResponse<ContactResponseItem> }>());
+
+export const addContractorDetailsFailure = createAction('[ManageContractors/API] Get Contractor Details Failure')
+
+
 export const addContractorSuccess = createAction(
   '[ManageContractors/API] Get Contractor Success',
   props<{ contractor: ContractorResponse }>()
 );
 
 
-export const addDistributor = createAction(
-  '[ManageContractors/API] Get Distributor',
-  props<{ uri: string}>()
+export const loadDistributorBranches = createAction(
+  '[ManageContractors/API] Get Distributor Branches',
+  props<{ pageNumber: number, pageSize: number}>()
 );
 
 
-export const addDistributorSuccess = createAction(
-  '[ManageContractors/API] Get Distributor Success',
-  props<{ distributor: DistributorResponse }>()
+export const loadDistributorBranchesSuccess = createAction(
+  '[ManageContractors/API] Get Distributor Branches Success',
+  props<{ distributorBranches: Paginated<DistributorResponse> }>()
 );
 
-export const loadDistributorFailure = createAction('[ManageContractors/API] Get Distributor Failure');
+export const loadDistributorBranchesFailure = createAction('[ManageContractors/API] Get Distributor Branches Failure');
 
 
 export const openAssignPopUp = createAction(

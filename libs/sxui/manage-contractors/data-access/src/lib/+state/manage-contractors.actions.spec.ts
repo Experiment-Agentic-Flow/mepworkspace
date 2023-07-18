@@ -34,4 +34,15 @@ describe('Manage Contractors Actions', () => {
       '[ManageContractors/API] Close Edit Relationship Popup'
     );
   });
+
+  it('should return all relationships action', () => {
+    expect(ManageContractorsActions.loadAllRelationships.type).toEqual(
+      '[ManageContractors/API] Get All Relationships'
+    );
+  });
+  it('should return all relationships success action', () => {
+    expect(ManageContractorsActions.loadAllRelationshipsSuccess.type).toEqual(
+      '[ManageContractors/API] Get All Relationships Success'
+    );
+  });
 });
