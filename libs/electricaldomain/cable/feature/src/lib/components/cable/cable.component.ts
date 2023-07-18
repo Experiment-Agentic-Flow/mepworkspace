@@ -3,9 +3,10 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions, AllowanceType, CableLength } from "../../../../../data-access/src/lib/+state/cable.models";
+import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions,
+  InGroundPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
-import { getCableOptions, applyCableChanges, setCableLength } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableLengthComponent } from '../cable-length/cable-length.component';
 
 @Component({
@@ -22,10 +23,14 @@ export class CableComponent implements OnInit {
     this.cable = {};
     this.cableTypeOptions = {} as CableTypeOptions;
     this.cableEuroClassificationOptions = {} as CableEuroClassificationOptions;
+    this.installationMethodOptions = {} as InstallationMethodOptions;
     this.cableLengthOptions = {} as CableLengthOptions;
+    this.inGroundPropertiesOptions = {} as InGroundPropertiesOptions;
+    this.calculatedCd = {} as number | undefined;
 
     // Proprieties used for Validation
     this.isValidCableType = true;
+    this.isValidDepthOfLay = true;
   }
 
   isLoaded$: Observable<boolean>;
@@ -37,11 +42,14 @@ export class CableComponent implements OnInit {
   cableEuroClassificationOptions: CableEuroClassificationOptions | undefined;
   installationMethodOptions: InstallationMethodOptions | undefined;
   cableLengthOptions: CableLengthOptions | undefined;
+  inGroundPropertiesOptions: InGroundPropertiesOptions | undefined;
+  calculatedCd: number | undefined;
 
   @ViewChild(CableLengthComponent) cableLengthComponent!: CableLengthComponent;
   
   // Proprieties used for Validation
   isValidCableType: boolean;
+  isValidDepthOfLay: boolean;
 
   ngOnInit(): void {
     // Do an async call to isFormValid() to ensure that Change Detection doesn't find any inconsistencies:
@@ -87,9 +95,22 @@ export class CableComponent implements OnInit {
     });
 
     this.cableFacade.fetchedLengthOptions$.pipe().subscribe(options => {
-      console.log('%cIn fetchedLengthOptions$.pipe()', 'background: black; color: LightBlue');
+      //console.log('%cIn fetchedLengthOptions$.pipe()', 'background: black; color: LightBlue');
 
       this.cableLengthOptions = options
+    });
+
+    this.cableFacade.fetchedInGroundPropertiesOptions$.pipe().subscribe(inGroundPropertiesOpts => {
+      //console.log('%cIn fetchedInGroundPropertiesOptions$.pipe()', 'background: black; color: LightGreen');
+      
+      this.inGroundPropertiesOptions = inGroundPropertiesOpts
+    });
+
+    this.cableFacade.fetchedCalculatedCd$.pipe().subscribe(calculatedCd => {
+      //console.log('%cIn fetchedCalculatedCd$.pipe()', 'background: black; color: LightGreen');
+      //console.log("calculatedCd: ", calculatedCd);
+
+      this.calculatedCd = calculatedCd
     });
   }
 
@@ -99,7 +120,7 @@ export class CableComponent implements OnInit {
   }
 
   isFormValid(): boolean {
-    var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false);
+    var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false) && this.isValidDepthOfLay;
     return isFormValid;
   }
 }

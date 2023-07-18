@@ -26,15 +26,15 @@ namespace vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations
       {
         "width", new List<int>
         {
-          100, 100,
-          200, 200
+          25, 100,
+          50, 200
         }
       },
       {
         "height", new List<int>
         {
-          150, 150,
-          250, 250
+          10, 150,
+          25, 250
         }
       },
       {
@@ -49,10 +49,10 @@ namespace vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations
       {
         "elementSurfaceArea", new List<int>
         {
-          85, 150,
-          290, 100,
-          200, 290,
-          85, 290
+          75, 150,
+          150, 75,
+          100, 150,
+          85, 175
         }
       }
     };

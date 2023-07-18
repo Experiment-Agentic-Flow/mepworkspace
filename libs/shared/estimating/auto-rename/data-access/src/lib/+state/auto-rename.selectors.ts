@@ -21,6 +21,11 @@ export const getDrawingNameSnapshotImageUrl = createSelector(
   (state: AutoRenameState) => state.drawingNameSnapshotImageUrl
 );
 
+export const getDrawingNameSnapshotCoordinates = createSelector(
+  getAutoRenameState,
+  (state: AutoRenameState) => state.drawingNameSnapshotCoordinates
+);
+
 export const getIsDrawingsSelectionPopupOpen = createSelector(
   getAutoRenameState,
   (state: AutoRenameState) => state.isDrawingsSelectionPopupOpen
@@ -29,6 +34,16 @@ export const getIsDrawingsSelectionPopupOpen = createSelector(
 export const getIsDrawingNameSnapshotAreaSelected = createSelector(
   getAutoRenameState,
   (state: AutoRenameState) => state.activeSnapshotMode === SnapshotMode.DrawingName
+);
+
+export const getIsDrawingsRenameReviewPopupOpen = createSelector(
+  getAutoRenameState,
+  (state: AutoRenameState) => state.isDrawingsRenameReviewPopupOpen
+);
+
+export const getIsImageTextExtractionInProgress = createSelector(
+  getAutoRenameState,
+  (state: AutoRenameState) => state.isImageTextExtractionInProgress
 );
 
 export const getIsSheetNumberSnapshotAreaSelected = createSelector(
@@ -41,7 +56,6 @@ export const getIsSnapshotSelectionPanelOpen = createSelector(
   (state: AutoRenameState) => state.isSnapshotSelectionPanelOpen
 );
 
-
 export const getSelectedDrawingImages = createSelector(
   getAutoRenameState,
   (state: AutoRenameState) => state.selectedDrawingImages
@@ -50,4 +64,9 @@ export const getSelectedDrawingImages = createSelector(
 export const getSheetNumberSnapshotImageUrl = createSelector(
   getAutoRenameState,
   (state: AutoRenameState) => state.sheetNumberSnapshotImageUrl
+);
+
+export const getSheetNumberSnapshotCoordinates = createSelector(
+  getAutoRenameState,
+  (state: AutoRenameState) => state.sheetNumberSnapshotCoordinates
 );
