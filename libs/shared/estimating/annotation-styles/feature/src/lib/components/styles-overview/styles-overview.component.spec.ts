@@ -307,12 +307,12 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
-  it('should call addCompanyStyle when import styles button is clicked', () => {
+  it('should call addCompanyStyles when import styles button is clicked', () => {
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const createSpy = spyOn(component, 'addCompanyStyle');
+    const addCompanyStyleSpy = spyOn(component, 'addCompanyStyles');
 
     const args = <any>{
       toolbarOptions: {
@@ -326,10 +326,10 @@ describe('StylesOverviewComponent', () => {
     fixture.detectChanges();
 
     const item = args.toolbarOptions.items.find((x) => x.template === 'secondaryButtonAction');
-    item.itemClicked(undefined);
+    item.itemClicked();
     fixture.detectChanges();
 
-    expect(createSpy).toHaveBeenCalled();
+    expect(addCompanyStyleSpy).toHaveBeenCalled();
   });
 
   it('should call toggleCreateStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
@@ -628,7 +628,7 @@ describe('StylesOverviewComponent', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       const expectedSpy = spyOn(stylesFacade, 'toggleAddCompanyStylesDialog');
 
-      component.addCompanyStyle();
+      component.addCompanyStyles();
       fixture.detectChanges();
 
       expect(expectedSpy).toHaveBeenCalled();
@@ -689,23 +689,6 @@ describe('StylesOverviewComponent', () => {
       const grid = fixture.debugElement.query(By.css(`#jobStylesGrid`)).injector.get(MEPGridComponent);
       expect(grid).toBeTruthy();
     });
-  });
-
-  describe('isCreateDialogPopup', () => {
-    it('should determine if the active popup type is CreateDialog',()=>{
-      component.activePopupType = PopupType.CreateDialog;
-
-      expect(component.isCreateDialogPopup).toEqual(true);
-    })
-  });
-
-
-  describe('isAddDialogPopup', () => {
-    it('should determine if the active popup type is AddDialog',()=>{
-      component.activePopupType = PopupType.AddDialog;
-
-      expect(component.isAddDialogPopup).toEqual(true);
-    })
   });
 
   describe('ngOnDestroy', () => {
