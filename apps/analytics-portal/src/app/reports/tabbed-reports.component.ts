@@ -13,7 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { TabDirective } from 'ngx-bootstrap/tabs';
 import { models } from 'powerbi-client';
-import { Subscription} from 'rxjs';
+import { Observable, Subscription} from 'rxjs';
 import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { CustomerRole } from '../models/customer-role';
@@ -29,32 +29,23 @@ import { LogService } from '../services/log.service';
 import { ModalService } from '../services/modal.service';
 import { ReportsService } from '../services/reports.service';
 import { StateService } from '../services/state.service';
-import { StorageService } from '../services/storage.service';
-import { UserService } from '../services/user.service';
+import { ReportsBaseComponent } from './reports-base.component';
 
 
 @Component({
-  selector: 'app-reports',
-  templateUrl: './reports.component.html',
+  selector: 'app-report-tabs',
+  templateUrl: './tabbed-reports.component.html',
   styleUrls: [ './reports.component.scss'],
 })
-export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
-
+export class TabbedReportsComponent extends ReportsBaseComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChildren('reportViews', {read: ElementRef}) reportViews: QueryList<ElementRef>;
   @HostBinding('class') class = 'modus-content-rows';
 
-
-  public childCustomers: CustomerViewModel[];
-  public isBookmarkStateSet = false;
-  public isPageBookmarked = false;
   public reports: ReportViewModel[] = [];
-  public showChooseCompanyButton = false;
-  public showError = false;
+
   public showInvalidCustomerError = false;
   public supportEmailAddress = environment.supportEmailAddress;
-  public user: UserViewModel;
   public bsModalRef: BsModalRef;
-  public reportLayoutType: models.LayoutType;
   public reportBookmarkName = '';
   public reportTabs: {
     title: string;
@@ -66,53 +57,54 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     dormant: string;
   }[];
   public activeTab: any;
-  public loading = false;
   public storedTab: TabDirective;
+  public resizeTimer: any;
 
-  public embedToken: EmbedTokenViewModel;
-  private report: any;
-  private resizeTimer: any;
-  private subscriptions: Subscription[] = [];
-
-  private expirationTimers: any[] = [];
 
   constructor(
     public reportsService: ReportsService,
     public customerService: CustomerService,
     public logService: LogService,
     public stateService: StateService,
-    public storageService: StorageService,
-    public userService: UserService,
     public modalService: ModalService,
     public errorService: ErrorService,
     public internalNotificationService: InternalNotificationService,
     private router: Router,
     private route: ActivatedRoute
-  ) { }
-
-  public get isChildCustomerSelected(): boolean {
-    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
+  ) {
+    super(reportsService,
+      logService,
+      stateService,
+      modalService,
+      errorService);;
   }
 
-  public get role(): string {
-    return this.stateService.effectiveParentCustomer.role;
 
-  }
-
-  public get isInternalRoleSelected(): boolean {
-    return this.role.toLowerCase() === CustomerRole.internal.toLowerCase();
+  public get reportIdForTab() {
+    return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
   }
 
   public get isUserInternal(): boolean {
     return this.user.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase();
   }
 
-  public get reportIdForTab() {
-    return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
+  public get isChildCustomerSelected(): boolean {
+    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
   }
+
 
   public cap(str: string){
     return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  public handleWindowResize(): void {
+    const newLayoutType = this.getReportLayoutType(window.innerWidth);
+    const changeReport = newLayoutType !== this.reportLayoutType;
+    this.reportLayoutType = newLayoutType;
+
+    if (changeReport) {
+      this.displayReport();
+    }
   }
 
   @HostListener('window:resize', ['$event']) onResize() {
@@ -120,19 +112,30 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.resizeTimer = setTimeout(() => {
       this.handleWindowResize();
     }, 500);
-  }
+}
 
   async ngOnInit(): Promise<void> {
-    const user = this.stateService.currentUser;
-    if (user.customerId === -1) {
+    super.ngOnInit();
+    if (this.user.customerId === -1) {
       this.showInvalidCustomerError = true;
     } else {
-      this.initUserData(user);
-      this.initReportAndChildData();
       this.createTabs();
       //sets page to ads to start
       this.activeTab = this.reportTabs.find(obj => obj.name === this.reportTabs[0].name);
-      let validName = false;
+
+      this.subscriptions.push(this.reportLoaded.subscribe(
+        (loaded) => {
+          if(loaded){
+            this.setTokenExpirationListener(-1) /* minutes before expiration */;
+          }
+        }
+      ));
+    }
+  }
+
+  ngAfterViewInit(): void {
+    this.addElementsToTabs();
+    let validName = false;
       for(const link of this.reportTabs){
         if(location.pathname === ('/reports/' + link.name)) {
           validName = true;
@@ -141,21 +144,9 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
       if(location.pathname === '/reports' || !validName){
         this.routeChange(this.reportTabs[0].name);
       }
-    }
+
   }
 
-  ngAfterViewInit(): void {
-    this.addElementsToTabs();
-  }
-
-  ngOnDestroy(): void {
-    this.expirationTimers.forEach(e => clearInterval(e));
-    this.subscriptions.forEach(s => s.unsubscribe());
-  }
-
-  public initUserData(user: UserViewModel): void {
-    this.user = user;
-  }
 
   public createTabs() {
     const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
@@ -290,10 +281,6 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
         tooltip: 'Click to go to SysQue Data', dormant: null
       },
       {
-        title: 'MEPcontent', name: 'mepContent', disabled: null, report: null, element: null,
-        tooltip: 'Click to go to MEPcontent Data', dormant: null
-      },
-      {
         title: 'FabShop', name: 'fabShop', disabled: null, report: null, element: null,
         tooltip: 'Click to go to FabShop Data', dormant: null
       }
@@ -348,32 +335,14 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
       }
 	  ];
   }
+
   public addElementsToTabs() {
     this.reportViews.forEach((reportElement, index) => {
       this.reportTabs[index].element = reportElement;
     });
   }
 
-  public initReportAndChildData(): void {
-    // Get Reports List and Child Customer List
-  }
-
-  public initReportDisplay(reports: ReportViewModel[], childCustomers: CustomerViewModel[]): void {
-    this.displayReport();
-  }
-
-
-  public handleWindowResize(): void {
-    const newLayoutType = this.getReportLayoutType(window.innerWidth);
-    const changeReport = newLayoutType !== this.reportLayoutType;
-    this.reportLayoutType = newLayoutType;
-
-    if (changeReport) {
-      this.displayReport();
-    }
-  }
-
-  public displayReport(callback: any = null): void {
+  public displayReport(callback: any = null, ): void {
     if(this.activeTab.dormant !== null || this.activeTab.disabled !== null){
       return;
    }
@@ -382,138 +351,42 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
       this.loading = true;
       this.stateService.showModalProgress('Loading data...');
     }
+
+    if (callback) {
+      callback();
+    }
+    this.reportLoaded.next(false);
     this.subscriptions.push(this.stateService.settingClaims.subscribe(
       setting => {
         if(!setting){
           if(this.activeTab.report !== null){
             return;
           }
+          this.activeTab.report = true;
           if (this.isUserInternal) {
-            this.embedPowerBIReportInternal();
+            this.embedPowerBIReportInternal(
+              this.reportIdForTab, this.activeTab.element.nativeElement);
           }
           else if (this.isChildCustomerSelected) {
-            this.embedPowerBIReportChild();
+            this.embedPowerBIReportChild(
+              this.reportIdForTab, this.activeTab.element.nativeElement
+            );
           } else {
-            this.embedPowerBIReport();
+            this.embedPowerBIReport(
+              this.reportIdForTab, this.activeTab.element.nativeElement
+              );
           }
         }
       }
     ));
-
-
-    if (callback) {
-      callback();
-    }
   }
 
-  public getReportLayoutType(viewWidth: number): models.LayoutType {
-    if (viewWidth <= 576) {
-      return models.LayoutType.MobilePortrait;
-    } else {
-      return models.LayoutType.Master;
-    }
-  }
-
-  public getReportIdForRole(role: string): string {
-    const result = this.reports.filter(x => x.friendlyName === role);
-    return result.length > 0 ? result[0].id : null;
-  }
-
-  public embedPowerBIReport(): void {
-    this.subscriptions.push(this.reportsService
-      .getEmbedReport(this.user.customerCTidv1, this.reportIdForTab)
-      .pipe(take(1))
-      .subscribe(
-        (embedReport: EmbedReportViewModel) => {
-          if(!this.activeTab.report){
-            this.embedBIReport(embedReport);
-          }
-          // indicates that tab has been loaded
-          this.activeTab.report = embedReport;
-          this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
-        },
-        (error) => {
-          this.showError = true;
-          this.stateService.hideModalProgress();
-          console.error('Get Embed Report Error:', error);
-        }
-      ));
-  }
-
-  public embedPowerBIReportInternal(): void {
-    const customerId = this.isInternalRoleSelected? '' : this.stateService.effectiveChildCustomer.id.toString();
-    this.subscriptions.push(this.reportsService
-      .getInternalEmbedReport(customerId, this.reportIdForTab, this.role)
-      .pipe(take(1))
-      .subscribe(
-        (embedReport: EmbedReportViewModel) => {
-          if(!this.activeTab.report){
-            this.embedBIReport(embedReport);
-          }
-          // indicates that tab has been loaded
-          this.activeTab.report = embedReport;
-          this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
-        },
-        (error) => {
-          console.log(customerId);
-          this.stateService.hideModalProgress();
-          this.showError = true;
-          console.error('Get Embed Report Error:', error);
-        }
-      ));
-  }
-
-  public embedPowerBIReportChild(): void {
-    this.subscriptions.push(this.reportsService
-      .getChildEmbedReport(this.user.customerCTidv1, this.stateService.effectiveChildCustomer.id.toString(), this.reportIdForTab)
-      .pipe(take(1))
-      .subscribe(
-        (embedReport: EmbedReportViewModel) => {
-          if(!this.activeTab.report){
-            this.embedBIReport(embedReport);
-          }
-          // indicates that tab has been loaded
-          this.activeTab.report = embedReport;
-          this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
-        },
-        (error) => {
-          this.stateService.hideModalProgress();
-          this.showError = true;
-          console.error('Get Embed Report Error:', error);
-        }
-      ));
-  }
-
-  public embedBIReport(embedReport: EmbedReportViewModel): void {
-    this.embedToken = embedReport.embedToken;
-
-    const config = this.reportsService.getIEmbedConfigurationBase(embedReport, this.reportLayoutType);
-    this.report = this.reportsService.embedPowerBiReport(this.activeTab.element.nativeElement, config);
-
-    this.report.off('loaded');
-    this.report.on('loaded', () => {
-      setTimeout(() => {
-        this.setTokenExpirationListener(-1) /* minutes before expiration */;
-        this.loading = false;
-        this.stateService.hideModalProgress();
-      }, 2000);
-    });
-
-    this.report.off('error');
-    this.report.on('error', (event) => {
-      console.error('Report Display Error:', event.detail);
-      setTimeout(() => {
-        this.setTokenExpirationListener(-1) /* minutes before expiration */;
-        this.loading = false;
-        this.stateService.hideModalProgress();
-      }, 2000);
-    });
-  }
-
-  public setTokenExpirationListener(minutesToRefresh = 3): void {
+  public setTokenExpirationListener(minutesToRefresh = -1): void {
     const currentTime = Date.now();
     const expiration = Date.parse(this.embedToken.expiration);
     const safetyInterval = minutesToRefresh * 60 * 1000;
+
+    // How long until refresh
     const timeout = expiration - currentTime - safetyInterval;
 
     // if token already expired, generate new token and set the access token
@@ -524,7 +397,8 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
         this.logService.writeLine('displayReport() called to update the expired embed token');
       });
     } else {
-      this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds.');
+      this.logService.writeLine('Report Embed Token will be updated in ' + timeout + ' milliseconds. ('
+        + Math.round(timeout/60000) + ' minutes)');
 
       this.expirationTimers.push(setTimeout(() => {
         // whichever timer runs out first will reset everything
@@ -539,8 +413,6 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
         this.displayReport(() => {
           this.logService.writeLine(['displayReport() called at the requested interval', timeout]);
         });
-
-        this.setTokenExpirationListener(-1);
       }, timeout));
     }
   }

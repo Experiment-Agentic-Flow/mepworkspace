@@ -121,7 +121,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
           estimateId: selectedEstimateId,
           contentProvider: this.getContentProvider(addedItem.providerKey, addedItemArgs, contentProviders),
           drawingId: selectedDrawing?.id ?? selectedEstimateId,
-          drawingName: selectedDrawing?.name,
         };
         this.isSpinnerVisible = true;
 
@@ -165,7 +164,6 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
     selectedCustomItem.priceQuantity = 1;
     selectedCustomItem.laborQuantity = 1;
     selectedCustomItem.drawingId = this.activeDrawing?.id ?? this.selectedEstimateId;
-    selectedCustomItem.drawingName = this.activeDrawing?.name;
 
     selectedCustomItem.assemblyItemFrequency = 1;
     selectedCustomItem.assemblyItemQuantity = 1;

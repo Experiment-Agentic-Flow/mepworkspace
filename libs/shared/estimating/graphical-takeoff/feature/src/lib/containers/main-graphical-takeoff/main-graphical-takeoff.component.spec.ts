@@ -2244,6 +2244,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           command: COMMAND.renameCurrentDrawing,
         };
 
+        (annotationsFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
         component.onToolSelected(renameCanvasCommand);
 
         expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
@@ -5501,12 +5502,15 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should toggle the rename drawing form on panel cancelled', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const autoRenameCancelledSubject = new Subject<any>();
       const autoRenameFacade = TestBed.inject(AutoRenameFacade);
       autoRenameFacade.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
+
+      (annotationsFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
 
       autoRenameCancelledSubject.next({});
 

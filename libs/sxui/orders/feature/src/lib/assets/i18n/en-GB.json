@@ -86,7 +86,8 @@
     "totalQuantity": "Total Quantity of Order",
     "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
     "noSupplierQuantityTooltip": "The supplier cannot provide this item",
-    "supplierQuantityDifferentTooltip": "The supplier cannot provide the submitted quantity for this item",
+    "smallerSupplierQuantityTooltip": "The supplier cannot provide the submitted quantity for this item",
+    "biggerSupplierQuantityTooltip": "The supplier requires a larger order quantity",
     "quantityRangeWarning": "The quantity needs to be greater than 0",
     "deleteIconTooltip": {
       "enabled": "Remove item from order",

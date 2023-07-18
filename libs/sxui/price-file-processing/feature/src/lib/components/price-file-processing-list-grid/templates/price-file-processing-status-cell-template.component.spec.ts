@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PriceFileProcessingStatusCellTemplateComponent } from './price-file-processing-status-cell-template.component';
+import { Directive, Input } from '@angular/core';
 
 describe('PriceFileProcessingStatusCellTemplateComponent', () => {
   let component: PriceFileProcessingStatusCellTemplateComponent;
@@ -22,9 +23,16 @@ describe('PriceFileProcessingStatusCellTemplateComponent', () => {
     }
   ];
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PriceFileProcessingStatusCellTemplateComponent],
+      declarations: [PriceFileProcessingStatusCellTemplateComponent, DxTemplateStubDirective],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);

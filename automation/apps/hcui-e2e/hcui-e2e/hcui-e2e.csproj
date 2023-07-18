@@ -28,6 +28,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\GraphicalTakeOff_ContentSearch - Copy.feature.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <UpToDateCheckBuild Remove="Features\Drawing\ContinueWithDrawingFeature.feature.cs" />
   </ItemGroup>
 
@@ -81,7 +85,13 @@
     <None Update="TestData\CustomItems\CustomItemsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\CustomItems\RetakeoffCustomItemsData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\EditAuditTrail.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\GraphicalTakeOff\CustomItem.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\GraphicalTakeOff\ContentSearch.json">
@@ -91,6 +101,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\SearchReplace.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\SearchReplaceMultipleInstance.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Summary\SummaryGridDataEditLabor.json">
@@ -129,6 +142,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\GraphicalTakeOff_CustomItem.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\MyContent\ItemLibraryStageTesting.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
@@ -136,6 +153,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Features\GraphicalTakeoff\GraphicalTakeOff_CustomItem.feature.cs">
+      <DependentUpon>GraphicalTakeOff_CustomItem.feature</DependentUpon>
+    </Compile>
     <Compile Update="Features\MyContent\ItemLibrary - Copy.feature.cs">
       <Visible>true</Visible>
       <DependentUpon>ItemLibraryStageTesting.feature</DependentUpon>
