@@ -36,6 +36,15 @@ describe('OrderListGridColumnDefinition', () => {
         }
       },
       {
+        propertyName: 'type',
+        expectec: {
+          dataField: 'type',
+          name: 'type',
+          allowResizing: true,
+          allowSearch: true
+        }
+      },
+      {
         propertyName: 'projectName',
         expectec: {
           dataField: 'projectName',
