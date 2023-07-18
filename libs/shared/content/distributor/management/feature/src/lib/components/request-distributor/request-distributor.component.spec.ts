@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
@@ -38,7 +38,7 @@ describe('RequestDistributorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, ReactiveFormsModule],
       declarations: [
         RequestDistributorComponent,
         MockComponent(CountrySelectComponent),
