@@ -1887,7 +1887,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.unsubscribe.next();
     this.unsubscribe.complete();
 
-    this.translationLanguageChanged.destroy();
+    if (this.translationLanguageChanged) {
+      this.translationLanguageChanged.destroy();
+      this.translationLanguageChanged = undefined;
+    }
 
     // It's a singleton hence no need to undef
     /* if (this.transition) {

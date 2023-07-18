@@ -876,6 +876,11 @@
   },
   "insertColumns": {
     "title": "Select Fields to Insert",
+    "searchTextPlaceholder": "Search or explore available fields",
+    "applyButton": "Apply"
+  },
+  "repriceItems": {
+    "originalCostlibrary": "(Original Cost Library)",
     "repriceEstimateItemTitle": "Update Estimate Item Fields",
     "repriceCostLibraryItemTitle": "Update Cost Library Item Fields",
     "searchTextPlaceholder": "Search or explore available fields",
