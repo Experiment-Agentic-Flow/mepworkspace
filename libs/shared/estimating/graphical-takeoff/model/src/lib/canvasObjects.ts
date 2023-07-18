@@ -116,7 +116,6 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   polygonCircle = 'polygonCircle',
   polygonWorkspaceCircle = 'polygonWorkspaceCircle',
   searchResults = 'searchResults',
-  searchBox = 'searchBox',
   stickyNote = 'stickyNote',
   legend = 'legend',
   drawReviewResult = 'drawReviewResult',

@@ -1,4 +1,5 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -12,9 +13,8 @@ import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
-const { GROUP_TYPE } = AnnotationsConstants;
 
-export default class PatternSearchTool extends AnnotationTool {
+export class PatternSearchTool extends AnnotationTool {
   private mouseState: 'down' | 'up';
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
@@ -30,7 +30,7 @@ export default class PatternSearchTool extends AnnotationTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: GROUP_TYPE.searchBox,
+      groupType: MiscFabricGroupType.patternSearchBox,
       detailScaleMultiplier: null,
       workspaceId: '',
       baseStrokeDashArray: [4, 4],

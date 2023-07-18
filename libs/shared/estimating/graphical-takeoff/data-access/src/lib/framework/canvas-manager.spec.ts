@@ -94,7 +94,7 @@ import { LinkedViewAnnotationTool } from './tools/linked-view-annotation.tool';
 import { ManualCountTakeoffAnnotationTool } from './tools/manual-count-takeoff-annotation.tool';
 import { ManualDrawingAlignTool } from './tools/manual-drawing-align.tool';
 import { NoteAnnotationTool } from './tools/note-annotation.tool';
-import PatternSearchTool from './tools/pattern-search';
+import { PatternSearchTool } from './tools/pattern-search.tool';
 import { PolygonAnnotationTool } from './tools/polygon-annotation.tool';
 import { PolygonWorkspaceAnnotationTool } from './tools/polygon-workspace-annotation.tool';
 import { RectangleAnnotationTool } from './tools/rectangle-annotation.tool';

@@ -8,4 +8,5 @@ export type FabricObjectGroupType = AnnotationGroupType | MiscFabricGroupType;
 export enum MiscFabricGroupType {
   manualDrawingAlign = 'manualDrawingAlign',
   scaleCalibration = 'scaleCalibration',
+  patternSearchBox = 'patternSearchBox',
 }

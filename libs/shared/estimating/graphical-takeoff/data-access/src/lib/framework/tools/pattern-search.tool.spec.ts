@@ -18,7 +18,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
-import PatternSearchTool from './pattern-search';
+import { PatternSearchTool } from './pattern-search.tool';
 
 describe('PatternSearchTool', () => {
   let patternSearchTool: PatternSearchTool;
@@ -338,7 +338,7 @@ describe('PatternSearchTool', () => {
     });
 
     it('should include tool source property in callback args', () => {
-      ActiveTool.tool.source = "tool-source";
+      ActiveTool.tool.source = 'tool-source';
 
       const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
       (Calculate.getPatternCoordsFromCanvasCoords as jasmine.Spy).and.returnValue(coord);

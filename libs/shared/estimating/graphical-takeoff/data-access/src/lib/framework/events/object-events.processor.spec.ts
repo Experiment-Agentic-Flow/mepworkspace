@@ -339,7 +339,7 @@ describe('ObjectEventsProcessor', () => {
       { groupType: GROUP_TYPE.polygonWorkspaceCircle, type: 'polygonWorkspaceCircle', expected: false },
       { groupType: GROUP_TYPE.polygonCircle, type: 'polygonCircle', expected: false },
 
-      { groupType: GROUP_TYPE.searchBox, type: 'rectangle', expected: true },
+      { groupType: MiscFabricGroupType.patternSearchBox, type: 'rectangle', expected: true },
       { groupType: GROUP_TYPE.arrow, type: 'line', expected: true },
       { groupType: GROUP_TYPE.arrow, type: 'circle', expected: true },
       { groupType: GROUP_TYPE.arrow, type: 'triangle', expected: true },
