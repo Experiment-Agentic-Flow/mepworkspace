@@ -82,7 +82,6 @@ describe('CustomItemsTakeoffReducer', () => {
     });
 
     [
-      { sizeDimensions: undefined, expectedResult: undefined },
       { sizeDimensions: [], expectedResult: '' },
       { sizeDimensions: ["12'"], expectedResult: "12'" },
       { sizeDimensions: ["12'", '2'], expectedResult: "12'x2" },
