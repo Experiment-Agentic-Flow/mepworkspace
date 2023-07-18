@@ -105,11 +105,44 @@ describe('DistributorsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   describe('Grid configuration', () => {
-    it('should not allow grid editing', () => {
+    it('should allow grid editing when allowUpdating is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(true);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
+
+      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
+    });
+
+    it('should not allow grid editing when allowUpdating is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(false);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(false);
+    });
+    
+    it('should exclude vendorCode column from grid when it is configured not to show it', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(false);
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      component.isVendorCodeVisible = false;
+
+      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'vendorCode')).toEqual(undefined);
     });
   });
 

@@ -7,13 +7,8 @@ import { StateService } from '../../../application-services/state.service';
 
 @Injectable()
 export class DistributorsGridColumnDefinition {
-  isVendorCodeVisible: boolean;
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    this.stateService.isVendorCodeVisible$.subscribe((isVisible: boolean) => {
-      this.isVendorCodeVisible = isVisible;
-    });
-  }
+  constructor(private translocoService: TranslocoService, private stateService: StateService) {}
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
@@ -39,12 +34,7 @@ export class DistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'vendorCode',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.vendorCode'),
-      allowEditing: true,
-      editCellTemplate: 'text',
-      editorOptions: {
-        maxLength: null,
-      },
-      visible: this.isVendorCodeVisible
+      allowEditing: true
     });
   }
 

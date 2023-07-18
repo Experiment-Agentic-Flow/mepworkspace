@@ -47,10 +47,6 @@ describe('DistributorsGridColumnDefinition', () => {
         expected: {
           dataField: 'vendorCode',
           allowEditing: true,
-          editCellTemplate: 'text',
-          editorOptions: {
-            maxLength: null
-          },
           visible: true
         },
       },
@@ -98,22 +94,6 @@ describe('DistributorsGridColumnDefinition', () => {
       const definitions = TestBed.inject(DistributorsGridColumnDefinition);
 
       expect(definitions.status.customCellTemplate.templateName).toEqual('statusTemplate');
-    });
-    it('should set vendorCode visibility to true when isVendorCodeVisible is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isVendorCodeVisible$ = of(true);
-
-      const config = TestBed.inject(DistributorsGridColumnDefinition);
-
-      expect(config.vendorCode.visible).toEqual(true);
-    });
-    it('should set vendorCode visibility to false when isVendorCodeVisible is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isVendorCodeVisible$ = of(false);
-
-      const config = TestBed.inject(DistributorsGridColumnDefinition);
-
-      expect(config.vendorCode.visible).toEqual(false);
     });
   });
 });

@@ -14,6 +14,7 @@ import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import CustomStore from 'devextreme/data/custom_store';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -27,6 +28,7 @@ export class DistributorsGridComponent implements OnInit {
   private selectedRows = new BehaviorSubject<MyDistributor[]>([]);
   private unsubscribe = new Subject();
   showBusy = false;
+  isVendorCodeVisible: boolean;
 
   constructor(
     private router: Router,
@@ -34,12 +36,21 @@ export class DistributorsGridComponent implements OnInit {
     private translocoService: TranslocoService,
     private distributorManagementFacade: DistributorManagementFacade,
     private toastService: ToastService,
-    private distributorManagementService: DistributorManagementService
+    private distributorManagementService: DistributorManagementService,
+    private stateService: StateService
   ) {}
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
+    this.removeVendorCodeColumn();
     this.setupDatasource();
+  }
+  
+  removeVendorCodeColumn(): void {
+    if(!this.isVendorCodeVisible) {
+      this.gridOptions.columns = this.gridOptions.columns
+        .filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
+    }
   }
 
   private setupGridOptions(): MEPGridOptions {
@@ -86,7 +97,10 @@ export class DistributorsGridComponent implements OnInit {
       },
     ];
 
-    options.editing.allowUpdating = false;
+    this.stateService.isVendorCodeVisible$.subscribe((isVisible: boolean) => {
+      options.editing.allowUpdating = isVisible;
+      this.isVendorCodeVisible = isVisible;
+    });
     options.scrolling.showScrollbar = 'onHover';
 
     options.noDataInfoGraphic = {
