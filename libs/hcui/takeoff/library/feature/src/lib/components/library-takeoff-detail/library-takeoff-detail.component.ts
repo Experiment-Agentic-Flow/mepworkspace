@@ -48,7 +48,6 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe((size) => {
-        console.log("updating state, sizeSelected", size);
         this.libraryTakeoffFacade.sizeSelected(size);
       });
   }
