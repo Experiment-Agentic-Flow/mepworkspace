@@ -83,7 +83,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public queryFilldown(state: CommandState, arg?: any): boolean {
-    const allow = this.viewState.queryFilldown(false);
+    const allow = ! this.isReadOnlyEstimate() && this.viewState.queryFilldown(false);
     if (state) 
       state.isDisabled = !allow;
 
@@ -203,6 +203,13 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public queryDelete(state: CommandState, arg?: any): boolean {
+    // initially disabled
+    if (state) 
+      state.isDisabled = true;
+
+    if (this.isReadOnlyEstimate())
+      return false;
+
     let canDelete = false;
     const selection = this.viewState.getSelection();
     if (selection.isRowSelection) {
@@ -238,6 +245,13 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public queryClipboardCut(state: CommandState, arg?: any): boolean {
+    // initially disabled
+    if (state) 
+      state.isDisabled = true;
+
+    if (this.isReadOnlyEstimate())
+      return false;
+
     let canCut = false;
     const selection = this.viewState.getSelection();
 
@@ -921,6 +935,10 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     if (state) 
       state.isDisabled = true;
 
+    if (this.isReadOnlyEstimate())
+      return false;
+
+
     if (this.clipboard.isEmpty) 
       return false;
 
@@ -1232,6 +1250,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     if (state) 
       state.isDisabled = true;
 
+    if (this.isReadOnlyEstimate())
+      return false;
+
     // Must be Takeoff view
     const viewInfo = this.viewState.getViewInfo();
     // tslint:disable-next-line: triple-equals
@@ -1329,5 +1350,59 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       return false;
     }
     return true;
+  }
+
+  public executeAddNew(arg?: any): boolean {
+    if (!this.queryAddNew(undefined)) {
+      return false;
+    }
+
+    const viewState = this.viewState;
+    const vrm = viewState.viewRecManager as EstimateViewRecManager;
+    let addNewCompleted = false;
+    let estimate = vrm.viewRecParent as Estimate;
+
+    const estimateItem = new EstimateItem(estimate, estimate.getNewRecordId())
+    estimateItem.order = estimate.getNextEstimateItemOrder();
+    estimateItem.description = this.translation.translate("estimates.estimate.newItemDefaultDescription");
+    EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
+    if (vrm.estimateDataAccess) {
+      vrm.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
+      const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.RowPaste);
+      vrm.trackableChangeHappened(trackableChangeAdd);
+
+      this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);
+      addNewCompleted = true;
+    }
+
+    viewState.gridDataHasChanged();
+
+    // This will cause the new view to be built according to whatever the viewInfo says
+    viewState.refreshGrid(ViewTableRowsChangedReason.rows, (rows: ViewRow[]) => {
+      if (rows.firstOrDefault(row => row.dataItem.id === estimateItem.id)) {
+        viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof("description"));
+        viewState.gridSelectedItemChangedHandler();
+      } else {
+        const message = this.translation.translate("estimates.snackbar.noAddedItemIsInView");
+        this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
+      }          
+    });
+
+    return addNewCompleted;
+  }
+
+  public queryAddNew(state: CommandState, arg?: any): boolean {
+    const allow = ! this.isReadOnlyEstimate();
+    if (state) 
+      state.isDisabled = !allow;
+
+    return allow;
+  }
+
+  isReadOnlyEstimate(): boolean {
+    const viewState = this.viewState;
+    const vrm = viewState.viewRecManager as EstimateViewRecManager;
+    const estimate = vrm.viewRecParent as Estimate;
+    return estimate && estimate.readOnly;
   }
 }

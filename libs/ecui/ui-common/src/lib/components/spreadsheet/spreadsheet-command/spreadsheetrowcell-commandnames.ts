@@ -1,4 +1,6 @@
 export class SpreadsheetRowCellCommandNames {
+  //static get EditDetails(): string { return "spreadsheetRowCell.EditDetails"; } // Item Explorer
+  static get AddNew(): string { return "spreadsheetRowCell.AddNew"; }
   static get Delete(): string { return "spreadsheetRowCell.Delete"; }
   static get ClipboardCut(): string { return "spreadsheetRowCell.ClipboardCut"; }
   static get ClipboardCopy(): string { return "spreadsheetRowCell.ClipboardCopy"; }
