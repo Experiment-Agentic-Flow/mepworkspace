@@ -44,7 +44,7 @@ export const ordersFeatureRoutes: Route[] = [
     canDeactivate: [CanDeactivateGuard]
   },
   {
-    path: 'myorders',
+    path: 'myquotesandorders',
     component: MyOrdersComponent,
     data:{
       menuType: "Home",
