@@ -11,32 +11,41 @@ export class TakeoffPricingGridColumnDefinition {
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
+    allowReordering: false,
     dataField: 'price',
     caption: 'Price',
     cellTemplate: 'precisionTwoCell',
     minWidth: 100,
-    width: '33%'
+    width: '33%',
+    editorOptions: {
+      format: '#,##0.##',
+    },
   });
 
   priceQuantity = createColumnOptions({
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
+    allowReordering: false,
     dataField: 'priceQuantity',
     cellTemplate: 'defaultCell',
-    caption: "Price Unit",
+    caption: 'Price Unit',
     minWidth: 100,
-    width: '33%'
+    width: '33%',
+    editorOptions: {
+      format: '#,##0.###',
+    },
   });
 
   priceTotal = createColumnOptions({
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
-    caption: "Total Price",
+    allowReordering: false,
+    caption: 'Total Price',
     cellTemplate: 'precisionTwoCell',
     dataField: 'priceTotal',
     minWidth: 100,
-    width: '33%'
+    width: '33%',
   });
 }

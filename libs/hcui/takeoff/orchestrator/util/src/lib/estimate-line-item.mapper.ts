@@ -5,7 +5,12 @@ import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model'
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Guid } from 'guid-typescript';
 
-const mapToEstimateLineItem = (takeoff: ActiveTakeoff, drawing: Drawing, estimateId, estimateLineItem: Partial<EstimateLineItem>): Partial<EstimateLineItem> => {
+const mapToEstimateLineItem = (
+  takeoff: ActiveTakeoff,
+  drawing: Drawing,
+  estimateId,
+  estimateLineItem: Partial<EstimateLineItem>
+): Partial<EstimateLineItem> => {
   return {
     id: takeoff.id,
     catalog: takeoff.catalog as any,
@@ -26,11 +31,10 @@ const mapToEstimateLineItem = (takeoff: ActiveTakeoff, drawing: Drawing, estimat
     priceTotal: takeoff.pricing.priceTotal,
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
     unitPrice: takeoff.pricing.price,
-    assemblyCount: estimateLineItem.isAssembly ? takeoff.count : undefined,
-    assemblyLength: estimateLineItem.isAssembly ? takeoff.length : undefined,
-    children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem): null,
+    assemblyCount: estimateLineItem.isAssembly ? (takeoff.count === null ? undefined : takeoff.count) : undefined,
+    assemblyLength: estimateLineItem.isAssembly ? (takeoff.length === null ? undefined : takeoff.length) : undefined,
+    children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
     drawingId: drawing?.id,
-    drawingName: drawing?.name,
     estimateId: estimateId
   };
 };
@@ -40,8 +44,7 @@ const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineIte
     return {
       ...childItem,
       id: Guid.create().toString(),
-      drawingId: drawing?.id,
-      drawingName: drawing?.name,
+      drawingId: drawing?.id,      
       estimateId: estimateId,
       discountMultiplier: 1,
       labor: childItem.laborHours,
@@ -53,10 +56,10 @@ const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineIte
       assemblyItemQuantity: childItem.quantity,
       laborTotal: 0,
       netPrice: 0,
-      priceTotal: 0
-    }
+      priceTotal: 0,
+    };
   });
-}
+};
 
 export const estimateLineItemMapper = {
   mapToEstimateLineItem,

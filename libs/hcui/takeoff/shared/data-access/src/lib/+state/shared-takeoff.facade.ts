@@ -23,6 +23,7 @@ export class SharedTakeoffFacade {
   takeoffQuantityCleared$: Observable<void>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   takeoffFinished$: Observable<void>;
+  takeoffError$: Observable<void>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
@@ -31,7 +32,7 @@ export class SharedTakeoffFacade {
       ofType(SharedTakeoffAction.takeoffDetailsLoaded),
       switchMap(() => this.store.select(TakeoffQuery.getTakeoff).pipe(take(1))),
     );
-    this.measureTypeChanged$ = this.actions$.pipe(ofType(TakeoffMeasureAction.measureTypeSelected));
+    this.measureTypeChanged$ = this.actions$.pipe(ofType(TakeoffMeasureAction.measureTypeSelected,SharedTakeoffAction.measureTypeChanged));
 
     this.takeoffQuantityCleared$ = this.actions$.pipe(
       ofType(TakeoffMeasureAction.takeoffCountCleared, TakeoffMeasureAction.takeoffLengthCleared)
@@ -42,6 +43,8 @@ export class SharedTakeoffFacade {
     );
 
     this.measureReadOnly$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureTypeReadOnly);
+
+    this.takeoffError$ = this.actions$.pipe(ofType(SharedTakeoffAction.takeoffCommitFailure));
   }
 
   updateTakeoffCount(quantity: number) {
@@ -74,5 +77,9 @@ export class SharedTakeoffFacade {
 
   updateTakeoffManufacturer(manufacturer: string) {
     this.store.dispatch(SharedTakeoffAction.updateTakeoffManufacturer({ manufacturer }));
+  }
+
+  measureTypeChanged(measureType: ItemMeasureType) {
+    this.store.dispatch(SharedTakeoffAction.measureTypeChanged({ measureType }));
   }
 }
