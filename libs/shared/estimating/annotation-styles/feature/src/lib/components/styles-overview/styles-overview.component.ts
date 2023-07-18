@@ -121,7 +121,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         location: 'after',
         template: 'secondaryButtonAction',
         text: this.translocoService.translate(`${scopeName}.style.addCompanyStyles`),
-        itemClicked: (_) => this.addCompanyStyle(),
+        itemClicked: (_) => this.addCompanyStyles(),
         hideItem$: this.isAddCompanyStylesHidden$,
       },
       {
@@ -183,7 +183,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.stylesFacade.toggleCreateStyleDialog();
   }
 
-  addCompanyStyle() {
+  addCompanyStyles() {
     this.stylesFacade.toggleAddCompanyStylesDialog();
     this.styleTitle = this.translocoService.translate(`${scopeName}.style.addCompanyStyles`);
   }
