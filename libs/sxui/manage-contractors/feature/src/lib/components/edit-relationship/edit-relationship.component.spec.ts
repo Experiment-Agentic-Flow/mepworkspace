@@ -8,7 +8,7 @@ import { Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contr
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
-fdescribe('EditRelationshipComponent', () => {
+describe('EditRelationshipComponent', () => {
   let component: EditRelationshipComponent;
   let fixture: ComponentFixture<EditRelationshipComponent>;
   const statusMockData = [
