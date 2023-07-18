@@ -63,7 +63,7 @@ export class GraphicalTakeoffFacade {
     );
   }
 
-  initializeStateForSagaTakeoff() {
-    this.store.dispatch(GraphicalTakeoffActions.initializeStateForSagaTakeoff());
+  initializeStateForCreateLineItemsAnnotation() {
+    this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 }
