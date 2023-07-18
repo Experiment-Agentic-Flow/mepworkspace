@@ -65,19 +65,5 @@ describe('Library Takeoff Selectors', () => {
 
       expect(result).toEqual({ size: 'size-b', unitPrice: 3, laborHours: 4});
     });
-
-    it('should return an empty object when no size can be found', () => {
-      featureState.itemSize = 'size-b';
-
-      const expectedSizes = [
-        { size: 'size-a', unitPrice: 1, laborHours: 2 },
-        { size: 'size-b', unitPrice: 3, laborHours: 4 },
-      ];
-      featureState.availableSizes = expectedSizes;
-
-      const result = getSelectedSizePriceLabor(storeState);
-
-      expect(result).toEqual({ size: 'size-b', unitPrice: 3, laborHours: 4});
-    });
   });
 });
