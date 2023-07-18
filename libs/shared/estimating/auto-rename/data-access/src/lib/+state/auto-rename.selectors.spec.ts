@@ -1,6 +1,7 @@
 import cloneDeep from 'lodash/cloneDeep';
 
 import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 
 import {
   AUTO_RENAME_FEATURE_KEY,
@@ -19,6 +20,10 @@ import {
   getSelectedDrawingImages,
   getIsSheetNumberSnapshotAreaSelected,
   getSheetNumberSnapshotImageUrl,
+  getDrawingNameSnapshotCoordinates,
+  getSheetNumberSnapshotCoordinates,
+  getIsDrawingsRenameReviewPopupOpen,
+  getIsImageTextExtractionInProgress,
 } from './auto-rename.selectors';
 
 describe('Auto Rename Selectors', () => {
@@ -64,6 +69,15 @@ describe('Auto Rename Selectors', () => {
     });
   });
 
+  describe('getDrawingNameSnapshotCoordinates', () => {
+    it('should return the drawing name snapshot coordinates', () => {
+      featureState.drawingNameSnapshotCoordinates = {} as PatternSearchArea;
+      const result = getDrawingNameSnapshotCoordinates(storeState);
+
+      expect(result).toEqual({} as PatternSearchArea)
+    });
+  });
+
   describe('getIsDrawingsSelectionPopupOpen', () => {
     it('should return the drawings selection popup open', () => {
       featureState.isDrawingsSelectionPopupOpen = true;
@@ -77,6 +91,24 @@ describe('Auto Rename Selectors', () => {
     it('should return the drawing name snapshot area is selected', () => {
       featureState.activeSnapshotMode = SnapshotMode.DrawingName;
       const result = getIsDrawingNameSnapshotAreaSelected(storeState);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('getIsDrawingsRenameReviewPopupOpen', () => {
+    it('should return the drawings rename review popup open', () => {
+      featureState.isDrawingsRenameReviewPopupOpen = true;
+      const result = getIsDrawingsRenameReviewPopupOpen(storeState);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('getIsImageTextExtractionInProgress', () => {
+    it('should return the image text extraction in progress', () => {
+      featureState.isImageTextExtractionInProgress = true;
+      const result = getIsImageTextExtractionInProgress(storeState);
 
       expect(result).toBeTruthy();
     });
@@ -115,6 +147,15 @@ describe('Auto Rename Selectors', () => {
       const result = getSheetNumberSnapshotImageUrl(storeState);
 
       expect(result).toEqual('url');
+    });
+  });
+
+  describe('getSheetNumberSnapshotCoordinates', () => {
+    it('should return the sheet number snapshot coordinates', () => {
+      featureState.sheetNumberSnapshotCoordinates = {} as PatternSearchArea;
+      const result = getSheetNumberSnapshotCoordinates(storeState);
+
+      expect(result).toEqual({} as PatternSearchArea)
     });
   });
 });

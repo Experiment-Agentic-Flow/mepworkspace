@@ -69,6 +69,18 @@ describe('AutoRenameDrawingsSelectionFacade', () => {
     });
   });
 
+  describe('continueClicked', () => {
+    it('should dispatch the drawings selection continue clicked action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      subject.continueClicked();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.drawingsSelectionContinueClicked());
+    });
+  });
+
   describe('drawingImagesSelected', () => {
     it('should dispatch the drawing images selected action', () => {
       const storeMock = TestBed.inject(MockStore);

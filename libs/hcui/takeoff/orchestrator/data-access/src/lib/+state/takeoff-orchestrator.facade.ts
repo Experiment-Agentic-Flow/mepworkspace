@@ -55,9 +55,9 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+  createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     this.store.dispatch(
-      TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotationGroup })
+      TakeoffOrchestratorActions.createLineItemsAnnotations({ lineItems: lineItems, annotationGroup: annotationGroup })
     );
   }
 
