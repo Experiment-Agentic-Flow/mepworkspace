@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { AbstractControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -102,6 +102,7 @@ describe('TakeoffPricingComponent', () => {
     it('should set the column definition data depending on the isEditable', () => {
       initComponent();
       component.isEditable = true;
+      component.takeoffForm = new FormGroup([]);
       component.currency = 'USD';
 
       takeoffPricingSubject.next({ price: 38.79, priceQuantity: 9, priceTotal: 78.45 });
@@ -188,13 +189,46 @@ describe('TakeoffPricingComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual([{ price: 38.79, priceQuantity: 9, priceTotal: 78.45 }]);
     });
+
+    it('should add pricingForm to the takeoffForm and add validator function to the pricingForm if isEditable is true', () => {
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
+      fixture.detectChanges();
+      const validatorSpy = spyOn(component.takeoffForm.controls.takeoffPricing, 'addValidators');
+
+      component.ngOnInit();
+
+      expect(validatorSpy).toHaveBeenCalled();
+    });
   });
 
   describe('validate', () => {
-    it('should validate input', () => {
-      initComponent();
+    it('should validate input in the grid and return invalid result if the input is incorrect', () => {
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
+      fixture.detectChanges();
+      const onRowValidatingEvent = { isValid: false };
+      component.onRowValidating(onRowValidatingEvent);
 
-      const validationResult = component.validate({} as AbstractControl<any, any>);
+      const validationResult = component.validate();
+
+      expect(validationResult).toEqual({ invalid: true });
+    });
+
+    it('should validate input in the grid and return null if the input is correct', () => {
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
+      fixture.detectChanges();
+      const onRowValidatingEvent = { isValid: true };
+      component.onRowValidating(onRowValidatingEvent);
+
+      const validationResult = component.validate();
 
       expect(validationResult).toBeNull();
     });
@@ -259,6 +293,22 @@ describe('TakeoffPricingComponent', () => {
       component.onRowUpdating(onRowUpdatingEvent);
 
       expect(takeoffPricingFacade.updatePriceQuantity).toHaveBeenCalledWith(5);
+    });
+  });
+
+  describe('onRowValidating', () => {
+    it('should call updateValueAndValidity for the nested laborForm of the takeoffForm', () => {
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
+      fixture.detectChanges();
+      const updateValueAndValiditySpy = spyOn(component.takeoffForm.controls.takeoffPricing, 'updateValueAndValidity');
+
+      const onRowValidatingEvent = { isValid: false };
+      component.onRowValidating(onRowValidatingEvent);
+
+      expect(updateValueAndValiditySpy).toHaveBeenCalled();
     });
   });
 
