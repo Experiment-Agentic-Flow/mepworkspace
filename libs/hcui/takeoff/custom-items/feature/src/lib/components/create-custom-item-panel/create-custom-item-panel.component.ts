@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
@@ -10,9 +11,13 @@ export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   @Input() isAutoFittingsEnabled = false;
 
-  constructor() {}
+  currency$: Observable<string>;
 
-  ngOnInit(): void {}
+  constructor(private takeoffStateService: StateService) {}
+
+  ngOnInit() {
+    this.currency$ = this.takeoffStateService.currencySymbol$;
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();

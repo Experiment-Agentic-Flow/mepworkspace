@@ -231,13 +231,6 @@ export class EstimateLineItemService {
     );
   }
 
-  createMultipleEstimateLineItems(estimateLineItems: EstimateLineItem[]) {
-    return this.httpClient.post<EstimateLineItem[]>(
-      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
-      estimateLineItems
-    );
-  }
-
   getContentItemDetails(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
     return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
       map((contentItem) => {
