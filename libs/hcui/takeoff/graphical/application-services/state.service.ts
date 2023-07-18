@@ -15,7 +15,6 @@ export abstract class StateService {
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
-  abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract isAutoFittingsToggled$: Observable<boolean>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;

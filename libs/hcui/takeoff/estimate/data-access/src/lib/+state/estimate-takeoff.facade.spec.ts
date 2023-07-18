@@ -359,17 +359,6 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('createLineItems should dispatch createLineItems action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-    const lineItems: EstimateLineItem[] = [<any>{}];
-
-    subject.createLineItems(lineItems);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.createLineItems({ lineItems: lineItems }));
-  });
-
   it('updateSelectedAssemblyQuantities should dispatch an action with the assemblyLength and assemblyCount quantities', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -446,24 +435,24 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('initializeStateForSagaTakeoff should dispatch an initializeStateForSagaTakeoff() action', () => {
+  it('initializeStateForCreateLineItemsAnnotation should dispatch an initializeStateForCreateLineItemsAnnotation() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.initializeStateForSagaTakeoff();
+    subject.initializeStateForCreateLineItemsAnnotation();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.initializeStateForSagaTakeoff());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   });
 
-  it('retryStateForSagaTakeoff should dispatch an retryStateForSagaTakeoff() action', () => {
+  it('retryCreateLineItemsAnnotation should dispatch an retryCreateLineItemsAnnotation() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.retryStateForSagaTakeoff();
+    subject.retryCreateLineItemsAnnotation();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.retryStateForSagaTakeoff());
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.retryCreateLineItemsAnnotation());
   });
 
   it('replaceEstimateLineItem() should dispatch a replaceEstimateLineItem() action to replace the LineItem', () => {
