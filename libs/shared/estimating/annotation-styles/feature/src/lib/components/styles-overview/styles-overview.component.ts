@@ -22,7 +22,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
-  activePopupType: PopupType;
+  activePopupType$: Observable<PopupType>;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
@@ -49,9 +49,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
-    this.stylesFacade.activePopupType$.pipe(takeWhile(() => this.alive)).subscribe((activePopupType) => {
-      this.activePopupType = activePopupType;
-    });
+    this.activePopupType$ = this.stylesFacade.activePopupType$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
 
     this.stylesFacade.jobStyles$
@@ -260,12 +258,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     return StyleLevel;
   }
 
-  get isCreateDialogPopup(){
-    return this.activePopupType === PopupType.CreateDialog;
-  }
-
-  get isAddDialogPopup(){
-    return this.activePopupType === PopupType.AddDialog;
+  get PopupType() {
+    return PopupType;
   }
 
   ngOnDestroy() {
