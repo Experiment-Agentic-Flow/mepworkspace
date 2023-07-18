@@ -317,7 +317,7 @@ describe('LandingPageComponent', () => {
         {
           id: "orderCard",
           titleId: "orderCardTitle",
-          title: "procurementProjects.orders",
+          title: "procurementProjects.quotesAndOrders",
           imageId: "orderCardImage",
           image: "orders",
           totalId: "orderTotal",
