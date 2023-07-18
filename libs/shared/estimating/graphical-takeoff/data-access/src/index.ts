@@ -11,7 +11,10 @@ export * from './lib/framework/canvas-manager';
 export * from './lib/framework/config/constants';
 export * from './lib/framework/core/annotation-add-point.processor';
 export * from './lib/framework/core/annotation-delete.processor';
+export * from './lib/framework/core/annotation-object.loader';
 export * from './lib/framework/core/annotation-split.processor';
+export * from './lib/framework/core/annotation.object.styler';
+export * from './lib/framework/core/annotation.reverter';
 export {
   CancelRunCallBackData,
   DeletePreventedCallbackData,

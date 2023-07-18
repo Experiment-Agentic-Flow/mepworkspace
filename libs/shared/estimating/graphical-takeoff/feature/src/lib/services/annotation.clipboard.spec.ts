@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationObjectStyler,
   AnnotationsConstants,
   ClipboardRulesService,
   ObjectUtils,
   RuleResultFactory,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
+  AnnotationObjectStyler,
   CanvasManager,
   CursorEventsProcessor,
   ObjectFactory,

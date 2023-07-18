@@ -10,7 +10,6 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
@@ -19,6 +18,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   ActiveCanvasService,
+  AnnotationReverter,
   CanvasManager,
   CanvasMode,
   MODES,
@@ -229,10 +229,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       }
     }
 
-    if (changes.appSettings) {
-      this.processStateChange(changes.appSettings.currentValue);
-    }
-
     if (changes.activeDrawing) {
       this.activeCanvasService.whenViewportIsSet(() => {
         this.canvasManager.loadDrawing({ ...this.activeDrawing });
@@ -379,12 +375,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   private saveLegendPosition(legendPosition: LegendPosition) {
     this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
-  }
-
-  processStateChange(change) {
-    // console.log(
-    //   'settings change handler'
-    // );
   }
 
   // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event
