@@ -73,7 +73,6 @@ const reducer = createReducer(
   on(AutoRenameActions.drawingsRenameReviewCancelled, (state) => ({
     ...state,
     isDrawingsRenameReviewPopupOpen: false,
-    isDrawingsSelectionPopupOpen: true,
   })),
   on(AutoRenameActions.drawingsSelectionContinueClicked, (state) => ({
     ...state,
