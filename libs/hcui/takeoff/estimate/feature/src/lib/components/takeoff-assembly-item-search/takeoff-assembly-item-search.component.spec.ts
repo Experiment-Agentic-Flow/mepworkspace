@@ -349,7 +349,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           estimateId: 'estimate-1',
           contentProvider: contentProviders[0],
           drawingId: 'estimate-1',
-          drawingName: undefined,
         };
         expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig);
         expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
@@ -426,8 +425,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           itemId: '1',
           estimateId: expectedId,
           contentProvider: contentProviders[0],
-          drawingId: expectedId,
-          drawingName: expectedName,
+          drawingId: expectedId
         };
         expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig);
       });
@@ -707,13 +705,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
 
       fixture.detectChanges();
 
-      const expectedCreationConfig: EstimateLineItemCreationConfig = {
-        itemId: '1',
-        estimateId: 'estimate-1',
-        contentProvider: contentProviders[0],
-        drawingId: 'estimate-1',
-        drawingName: undefined,
-      };
       expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
       expect(options.api?.clearSelectedResults).toHaveBeenCalled();
       expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(response);
@@ -813,7 +804,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           ...testcase.expectedAssembly,
           id: expectedId,
           drawingId: selectedDrawing.id,
-          drawingName: selectedDrawing.name,
         };
         expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedAssembly);
         expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
@@ -834,12 +824,11 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           assemblyItemQuantity: 1,
           assemblyItemFrequency: 1,
           priceQuantity: 1,
-          laborQuantity: 1,
-          drawingName: undefined,
+          laborQuantity: 1,         
         },
       },
     ].forEach((testcase) => {
-      it('should emit addAssemblyItem with drawingId set to estimateId and drawingName undefined when activeDrawing is undefined or null', () => {
+      it('should emit addAssemblyItem with drawingId set to estimateId when activeDrawing is undefined or null', () => {
         const stateService: StateService = TestBed.inject(StateService);
         stateService.selectedDrawing$ = of(testcase.activeDrawing);
         const estimateId = '112346';
