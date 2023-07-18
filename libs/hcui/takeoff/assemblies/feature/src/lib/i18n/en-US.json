@@ -2,7 +2,8 @@
   "takeoffPanel": {
     "takeoffAssembly": "Takeoff Assembly",
     "priceColumnCaption": "Price per Unit",
-    "laborColumnCaption": "Labor per Unit"
+    "laborColumnCaption": "Labor per Unit",
+    "assemblyDescriptionNotUnique": "Assembly Description must be unique"
   },
   "assemblyItems": {
     "header": "Details",
@@ -26,6 +27,7 @@
   },
   "assemblyItemSearch": {
     "title": "Add Item to Assembly",
-    "add": "Add"
+    "add": "Add",
+    "assemblyAddItemSuccess": "Successfully added item to the assembly"
   }
 }

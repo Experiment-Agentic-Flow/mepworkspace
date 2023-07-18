@@ -7,7 +7,7 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -514,7 +514,7 @@ describe('OrderDetailsComponent', () => {
       const emailToSupplier = fixture.debugElement
         .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
-      emailToSupplier.onValueChanged.emit(false);
+      emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
 
       expect(component.isSendSubmitted).toBeFalsy();
     });
@@ -525,7 +525,7 @@ describe('OrderDetailsComponent', () => {
       const emailToSupplier = fixture.debugElement
         .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
-      emailToSupplier.onValueChanged.emit(false);
+      emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
 
       expect(component.contactEmailsControl.updateValueAndValidity).toHaveBeenCalled();
     });
@@ -536,7 +536,7 @@ describe('OrderDetailsComponent', () => {
       const emailToSupplier = fixture.debugElement
         .query(By.css('#emailOrderToSupplierCheckbox'))
         .injector.get(DxCheckBoxComponent);
-      emailToSupplier.onValueChanged.emit(false);
+      emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
 
       expect(component.requiredByDateControl.updateValueAndValidity).toHaveBeenCalled();
     });
@@ -672,26 +672,24 @@ describe('OrderDetailsComponent', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
       const transloco = TestBed.inject(TranslocoService);
-    
+
       const translationMap = new Map<string, string>([
         ['orders.delivery', 'Delivery'],
         ['orders.pickup', 'Pickup'],
       ]);
-    
+
       spyOn(transloco, 'translate').and.callFake((key: string) => {
         return translationMap.get(key) || key as any;
       });
-    
+
       fixture.detectChanges();
       const deliveryMethods = component.deliveryMethods;
-    
+
       expect(deliveryMethods.length).toBe(2);
       expect(deliveryMethods[0]).toBe('Delivery');
       expect(deliveryMethods[1]).toBe('Pickup');
     });
-    
-    
-    
+
     it('should order form as pristine when save order got success', () => {
       spyOn(component.orderForm, 'markAsPristine');
 
