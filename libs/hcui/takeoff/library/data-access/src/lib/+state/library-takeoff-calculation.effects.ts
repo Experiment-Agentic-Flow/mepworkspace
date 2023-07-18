@@ -59,7 +59,7 @@ export class LibraryTakeoffCalculationEffects {
   calculateSelectedSizePriceLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.sizeSelected),
-      switchMap((action) =>
+      switchMap(_ =>
         this.store.select(LibraryTakeoffQuery.getSelectedSizePriceLabor).pipe(take(1))
       ),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),

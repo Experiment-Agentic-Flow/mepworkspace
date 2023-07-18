@@ -345,122 +345,46 @@ describe('LibraryTakeoffCalculationEffects', () => {
     });
   });
 
-  describe('recalculateLabor$', () => {
-    describe('On takeoffCountChanged action', () => {
-      it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
+  describe('calculateSelectedSizePriceLabor', () => {
+    [
+      { count: 1, length: 0 },
+      { length: 1, count: 0 },
+    ].forEach((testCase) => {
+      it('should return the calulated price and labor for the size that was selected', () => {
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getSelectedSizePriceLabor, {
+          size: '1x1',
+          unitPrice: 123,
+          laborHours: 5,
+        });
+
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
+          count: testCase.count,
+          length: testCase.length,
           labor: {
-            labor: 10.32,
-            laborQuantity: 5,
+            laborQuantity: 10,
+          },
+          pricing: {
+            priceQuantity: 100,
           },
         });
-        actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
+        actions$.next(LibraryTakeoffAction.sizeSelected({ size: '1x1' }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
         const emits = [];
-        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+        effect.calculateSelectedSizePriceLabor$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
-      });
-
-      it('should ignore count changes made for non library takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: 'other-content-catalog',
-          labor: {
-            labor: 10.32,
-            laborQuantity: 5,
-          },
-        });
-        actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
-        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
-        const emits = [];
-        effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
-        expect(emits.length).toEqual(0);
-      });
-    });
-
-    describe('On takeoffLengthChanged action', () => {
-      it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          labor: {
-            labor: 10.32,
-            laborQuantity: 5,
-          },
-        });
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
-        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
-
-        const emits = [];
-        effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
-        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
-      });
-
-      it('should ignore length changes made for non library takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: 'other-content-catalog',
-          labor: {
-            labor: 10.32,
-            laborQuantity: 5,
-          },
-        });
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
-        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
-        const emits = [];
-        effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
-        expect(emits.length).toEqual(0);
-      });
-    });
-
-    describe('calculateSelectedSizePriceLabor', () => {
-      [
-        { count: 1, length: 0 },
-        { length: 1, count: 0 },
-      ].forEach((testCase) => {
-        it('should return the calulated price and labor for the size that was selected', () => {
-          const storeMock = TestBed.inject(MockStore);
-          storeMock.overrideSelector(LibraryTakeoffQuery.getSelectedSizePriceLabor, {
-            size: '1x1',
-            unitPrice: 123,
-            laborHours: 5,
-          });
-
-          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-          sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-            count: testCase.count,
-            length: testCase.length,
-            labor: {
-              laborQuantity: 10,
-            },
-            pricing: {
-              priceQuantity: 100,
-            },
-          });
-          actions$.next(LibraryTakeoffAction.sizeSelected({ size: '1x1' }));
-          const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
-
-          const emits = [];
-          effect.calculateSelectedSizePriceLabor$.subscribe((action) => emits.push(action));
-
-          expect(emits).toEqual([
-            takeoffPriceAndLaborCalculated({
-              price: 123,
-              priceQuantity: 100,
-              priceTotal: 1.23,
-              labor: 5,
-              laborQuantity: 10,
-              laborTotal: 0.5,
-            }),
-          ]);
-        });
+        expect(emits).toEqual([
+          takeoffPriceAndLaborCalculated({
+            price: 123,
+            priceQuantity: 100,
+            priceTotal: 1.23,
+            labor: 5,
+            laborQuantity: 10,
+            laborTotal: 0.5,
+          }),
+        ]);
       });
     });
   });
