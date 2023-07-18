@@ -159,31 +159,6 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  createEstimateLineItems$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createLineItems),
-      concatMap((action) =>
-        this.estimateItemService.createMultipleEstimateLineItems(action.lineItems).pipe(
-          map((items) => {
-            const itemDescription = items[0].itemDescription;
-            const numberOfFittings = items.length - 1;
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
-                itemDescription,
-                numberOfFittings,
-              })
-            );
-            return EstimateTakeoffActions.createLineItemsSuccess({ lineItems: items });
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
-    )
-  );
-
   replaceEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.replaceEstimateLineItem),
