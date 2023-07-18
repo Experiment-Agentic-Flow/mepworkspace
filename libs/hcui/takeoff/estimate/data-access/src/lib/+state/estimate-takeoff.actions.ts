@@ -162,16 +162,6 @@ export const generateAutoFittingsWithLineItems = createAction(
   props<{ estimateLineItem: EstimateLineItem }>()
 );
 
-export const createLineItems = createAction(
-  '[EstimateTakeoff] Create Line Items',
-  props<{ lineItems: EstimateLineItem[] }>()
-);
-
-export const createLineItemsSuccess = createAction(
-  '[EstimateTakeoff] Create Line Items Success',
-  props<{ lineItems: EstimateLineItem[] }>()
-);
-
 export const addAssemblyComponentItem = createAction(
   '[EstimateTakeoff] Add an Assembly Component Item',
   props<{ updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType } }>()
@@ -194,9 +184,9 @@ export const saveLineItemsBySagaSuccess = createAction(
 
 export const saveTakeoffBySagaError = createAction('[EstimateTakeoff] Save Takeoff By Saga Error');
 
-export const initializeStateForSagaTakeoff = createAction('[EstimateTakeoff] Initialize State For Saga Takeoff');
+export const initializeStateForCreateLineItemsAnnotation = createAction('[EstimateTakeoff] Initialize State For Create Line Items Annotation');
 
-export const retryStateForSagaTakeoff = createAction('[EstimateTakeoff] Retry State For Saga Takeoff');
+export const retryCreateLineItemsAnnotation = createAction('[EstimateTakeoff] Retry Create Line Items Annotation');
 
 export const replaceEstimateLineItem = createAction(
   '[EstimateTakeoff] Replace Estimate Line Item',
@@ -246,15 +236,13 @@ const estimateTakeoffActions = union({
   auditTrailLoadedSuccess,
   setIsAutoFittingsToggled,
   generateAutoFittingsWithLineItems,
-  createLineItems,
-  createLineItemsSuccess,
   addAssemblyComponentItem,
   deleteAssemblyComponentItem,
   updateAssemblyComponentItem,
   saveLineItemsBySagaSuccess,
   saveTakeoffBySagaError,
-  initializeStateForSagaTakeoff,
-  retryStateForSagaTakeoff,
+  initializeStateForCreateLineItemsAnnotation,
+  retryCreateLineItemsAnnotation,
   replaceEstimateLineItem,
   replaceEstimateLineItemSuccess
 });

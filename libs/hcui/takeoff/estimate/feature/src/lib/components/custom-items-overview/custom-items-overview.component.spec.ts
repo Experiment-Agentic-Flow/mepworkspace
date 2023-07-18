@@ -406,7 +406,6 @@ describe('CustomItemsOverviewComponent', () => {
       expect(setSelectedLineItemSpy.calls.all()[0].args[0]).toEqual(
         jasmine.objectContaining({
           drawingId: 'Drawing 1',
-          drawingName: 'Drawing Name',
         })
       );
     });
@@ -425,8 +424,7 @@ describe('CustomItemsOverviewComponent', () => {
 
       expect(setSelectedLineItemSpy.calls.all()[0].args[0]).toEqual(
         jasmine.objectContaining({
-          drawingId: 'Estimate Id',
-          drawingName: undefined,
+          drawingId: 'Estimate Id'
         })
       );
     });

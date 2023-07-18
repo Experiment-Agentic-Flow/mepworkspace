@@ -35,6 +35,28 @@ export class CustomItemsTakeoffCalculationEffects {
     )
   );
 
+  recalculateTotalPriceOnPricingChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(broadcastEvents.takeoffPriceChanged, broadcastEvents.takeoffPriceQuantityChanged, broadcastEvents.takeoffPriceCleared, broadcastEvents.takeoffPriceQuantityCleared),
+      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      filter(
+        ([action, activeTakeoff, contentCatalog]) =>
+          contentCatalog === activeTakeoff.catalog
+      ),
+      switchMap(([action, takeoff]) => {
+        return of(
+          takeoffPriceCalculated({
+            priceTotal: PriceAndLaborTotals.calculateTotalPrice(
+              takeoff.pricing.price,
+              takeoff.count || takeoff.length,
+              takeoff.pricing.priceQuantity
+            ),
+          })
+        );
+      })
+    )
+  );
+
   recalculateLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged, broadcastEvents.takeoffLaborChanged,broadcastEvents.takeoffLaborUnitChanged, broadcastEvents.takeoffLaborCleared, broadcastEvents.takeoffLaborUnitCleared),
