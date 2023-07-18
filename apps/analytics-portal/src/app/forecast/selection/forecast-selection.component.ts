@@ -23,7 +23,8 @@ import { ForecastRequestModel } from '../../models/requests/forecast-request';
 import { ErrorService } from '../../services/error.service';
 import { ReportsService } from '../../services/reports.service';
 import { StateService } from '../../services/state.service';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, switchMap, takeWhile } from 'rxjs/operators';
 
 @Component({
     selector: 'app-forecast-selection',
@@ -38,12 +39,12 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
     public forecastForm: FormGroup;
 
     public itemList: string[] = [];
-    public totalItems: number = 0;
-    public maxItems: number = 101; /* REPLACE WITH TOTAL ITEMS FROM DB */
-    public currentPage: number = 1;
-    public maxPage: number = 2; /* REPLACE WITH TOTAL PAGES FROM API */
-    public filterText: string;
-    public loading = new BehaviorSubject<boolean>(false);
+    public totalItems = 0;
+    public maxItems = 101; /* REPLACE WITH TOTAL ITEMS FROM DB */
+    public currentPage = 1;
+    public maxPage = 2; /* REPLACE WITH TOTAL PAGES FROM API */
+    public loading$ = new BehaviorSubject<boolean>(false);
+    public lastSearch$ = new BehaviorSubject<string>(null);
 
     constructor(
         public stateService: StateService,
@@ -62,6 +63,16 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
                 [Validators.required]),
             forecastPredictionRange: new FormControl(null, [Validators.required])
         });
+
+        // Load search results on a debounce
+        this.lastSearch$.pipe(
+          debounceTime(500),
+          distinctUntilChanged(),
+          map((text) => {
+            this.itemList = [];
+            return this.getCommoditiesForDropdown(1);
+           })
+        );
     }
 
     ngOnDestroy(): void {
@@ -69,7 +80,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
     }
 
     submit(): void {
-        this.forecastReq.forecastType = "COMMODITY";
+        this.forecastReq.forecastType = 'COMMODITY';
         this.forecastReq.forecastValue = this.forecastForm.value.forecastProductOrCommodity;
         this.forecastReq.startDate = this.forecastForm.value.forecastDateRange[0];
         this.forecastReq.endDate = this.forecastForm.value.forecastDateRange[1];
@@ -85,14 +96,11 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
      * @memberof ForecastSelectionComponent
      */
     addFilter(e) {
-        this.filterText = e.term;
-        this.itemList = [];
+        this.lastSearch$.next(e.term);
         this.totalItems = 0;
         this.maxItems = 101;
         this.currentPage = 0;
         this.maxPage = 2;
-
-        this.getCommoditiesForDropdown(1);
     }
 
     onScrollToEnd(){
@@ -106,35 +114,49 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
      * @memberof ForecastSelectionComponent
      */
     onScroll({ end }) {
-        if(end + 20 >= this.totalItems) {
+        if(end + 20 >= this.totalItems && this.currentPage !== 0) {
             this.loadMore();
         }
     }
 
+    clearSearch() {
+      this.itemList = [];
+      this.lastSearch$.next(null);
+      this.getCommoditiesForDropdown(1);
+    }
+
     loadMore() {
-        if (this.loading || this.maxItems <= this.totalItems) {
+        if (this.loading$.value || this.maxItems <= this.totalItems) {
             return;
         }
-
         this.getCommoditiesForDropdown(this.currentPage + 1);
     }
 
     getCommoditiesForDropdown(page: number) {
-      this.loading.next(true);
-        this.reportService.getCommodities(page, 20, this.filterText).subscribe(x => {
-            this.totalItems += x.itemCount;
-            this.maxItems = x.totalItems;
-            this.currentPage = x.pageNumber;
-            this.maxPage = x.totalPages;
-
-            if (this.itemList.length > 0) {
-                this.itemList = [...this.itemList, ...x.items];
+      this.loading$.next(true);
+        return this.reportService.getCommodities(page, 100, this.lastSearch$.value).subscribe(x => {
+            if(!x){
+              this.totalItems = 0;
+              this.maxItems = 0;
+              this.currentPage = 0;
+              this.maxPage = 2;
+              this.itemList = [];
             }
             else {
-                this.itemList = x.items;
+              this.totalItems += x.itemCount;
+              this.maxItems = x.totalItems;
+              this.currentPage = x.pageNumber;
+              this.maxPage = x.totalPages;
+
+              if (this.itemList.length > 0) {
+                  this.itemList = [...this.itemList, ...x.items];
+              }
+              else {
+                  this.itemList = x.items;
+              }
             }
 
-            this.loading = false;
+            this.loading$.next(false);
         });
     }
 }
