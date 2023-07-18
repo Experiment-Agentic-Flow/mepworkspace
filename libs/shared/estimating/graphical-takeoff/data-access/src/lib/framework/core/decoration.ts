@@ -146,7 +146,7 @@ export default class Decoration {
     decoration.persist = persist;
     objDecorated.decorations.push(decoration);
 
-    objDecorated.updateDecorations ||= (updateText: boolean) => {
+    objDecorated.updateDecorations ||= (updateText?: boolean) => {
       objDecorated.decorations.forEach((decoration: any) => {
         const objWithDecorations = objDecorated as FabricObjectWith<'decorations'>;
         const point = this.getDecorationBindingPoint(objWithDecorations, decoration);

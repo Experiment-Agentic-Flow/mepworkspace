@@ -290,16 +290,14 @@ export default class Utilities implements OnDestroy {
 
   static disableAll() {
     ActiveCanvas.readOnly = true;
-    var objects = ActiveCanvas.canvas.getObjects();
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        objects[obj].set({
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-        });
-      }
-    }
+    const objects = ActiveCanvas.canvas.getObjects();
+    objects.forEach((obj: fabric.Object) => {
+      obj.set({
+        selectable: false,
+        hasControls: false,
+        hasBorders: false,
+      });
+    });
     ActiveCanvas.canvas.requestRenderAll();
   }
 

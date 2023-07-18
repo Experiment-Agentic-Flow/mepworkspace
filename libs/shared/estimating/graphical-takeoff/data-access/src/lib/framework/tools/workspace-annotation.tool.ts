@@ -30,6 +30,8 @@ export abstract class WorkspaceAnnotationTool extends AnnotationTool {
     const canvas = workspace.canvas;
     canvas.remove(workspace);
     canvas.requestRenderAll();
+
+    this.canvas.requestRenderAll();
   }
 
   private buildCallbackData(workspace: FabricWorkspaceAnnotation) {

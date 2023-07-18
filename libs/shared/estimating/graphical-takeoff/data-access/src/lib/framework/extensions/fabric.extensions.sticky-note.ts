@@ -42,7 +42,7 @@ export class FabricExtensionsStickyNote {
     fabric.StickyNote = fabric.util.createClass(fabric.Textbox, extension);
 
     fabric.StickyNote.fromObject = function (object, callback?, forceAsync?) {
-      return fabric.Object._fromObject('StickyNote', object, callback, forceAsync) as fabric.StickyNote;
+      return fabric.Object._fromObject('StickyNote', object, callback, forceAsync) as fabric.Textbox;
     };
   }
 }

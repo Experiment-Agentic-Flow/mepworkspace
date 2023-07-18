@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FabricObject, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -240,7 +241,11 @@ declare global {
        * @param pointer x,y object of point coordinates we want to check.
        * @return true if target contains pointer, false otherwise
        */
-      searchPossibleTarget(this: AnnotationCanvas, possibleTarget: fabric.Object, pointer: { x: number; y: number }): boolean;
+      searchPossibleTarget(
+        this: AnnotationCanvas,
+        possibleTarget: fabric.Object,
+        pointer: { x: number; y: number }
+      ): boolean;
       cancelRequestedRender(this: AnnotationCanvas, force?: boolean);
       /**
        * Updates canvas' viewport transform with given zoom value and absolute pan coords.
@@ -266,6 +271,11 @@ declare global {
       callSuper(method: string, e: Event, target: fabric.Object);
       _isSelectionKeyPressed(e: Event);
       cancelSelection(this: AnnotationCanvas);
+
+      add(...object: FabricObject[]): this;
+      getObjects<T extends FabricObject['type']>(type?: T): FabricObjectWith<'type', T>[];
+      getActiveObject(): FabricObject;
+      getActiveObjects(): FabricObject[];
     }
   }
 }

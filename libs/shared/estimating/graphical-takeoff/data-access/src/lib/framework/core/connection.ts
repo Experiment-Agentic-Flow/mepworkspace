@@ -68,7 +68,7 @@ export default class Connection {
       return connectionIds;
     }
 
-    object.updateConnections ||= (ignoreLength: boolean) => {
+    object.updateConnections ||= (ignoreLength?: boolean) => {
       this.updateConnections(object, ignoreLength);
     };
 
@@ -79,7 +79,7 @@ export default class Connection {
     object.updateConnections(ignoreLengths);
   }
 
-  private updateConnections(object, ignoreLength) {
+  private updateConnections(object, ignoreLength?: boolean) {
     const { left, top } = this.annotationObjectInfo.getAbsoluteCoords(object);
 
     const connections = object.connections as ObjectConnection[];

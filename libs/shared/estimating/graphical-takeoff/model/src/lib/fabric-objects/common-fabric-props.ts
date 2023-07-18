@@ -1,4 +1,4 @@
-import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 
 export type ConnectedMirrorObject = fabric.Object & { id: string };
@@ -6,6 +6,7 @@ export type ConnectedMirrorObject = fabric.Object & { id: string };
 export type ConnectableLine = fabric.Line &
   MaybeDecorated & {
     id: string;
+    type: AnnotationType.line,
     length: number;
     rawLength: number;
     counted?: boolean;
@@ -26,7 +27,7 @@ export type ConnectedObject<
 > = {
   connections: ObjectConnection<TLine, TMirrorObj>[];
   connectionIds: ObjectConnectionIds[];
-  updateConnections: (ignoreLength: boolean) => void;
+  updateConnections: (ignoreLength?: boolean) => void;
   removeConnection: (lineId: string) => void;
 };
 
@@ -36,7 +37,7 @@ export type Decorated = {
   decorations: FabricDecoration[];
   persistDecorations: boolean;
   visibleDecorations?: boolean;
-  updateDecorations: (updateText: boolean) => void;
+  updateDecorations: (updateText?: boolean) => void;
   showDecorations: (show: boolean, flattenCrossPoints?: boolean) => void;
   removeDecorations: () => void;
 };
