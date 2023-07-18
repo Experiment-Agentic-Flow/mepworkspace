@@ -14,7 +14,7 @@ namespace liveCount_e2e.TestData.Dimension
       {
         DefaultTotalLength = "6.13 ft",
         PolarModeTotalLength = "8.67 ft",
-        MoveTotalLength = "7.05 ft",
+        MoveTotalLength = "6.75 ft",
       };
     }
 
@@ -24,7 +24,7 @@ namespace liveCount_e2e.TestData.Dimension
       {
         DefaultTotalLength = "9.74 m",
         PolarModeTotalLength = "13.77 m",
-        MoveTotalLength = "11.04 m",
+        MoveTotalLength = "10.72 m",
       };
     }
 

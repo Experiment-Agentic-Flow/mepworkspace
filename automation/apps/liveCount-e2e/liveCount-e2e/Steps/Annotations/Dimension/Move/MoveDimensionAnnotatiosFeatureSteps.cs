@@ -2,10 +2,6 @@ using liveCount_e2e.TestData.Dimension;
 using liveCount_e2e.TestData.GeneralDrawData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.TestData;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -14,11 +10,6 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
   [Binding]
   internal class MoveDimensionAnnotatiosFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
@@ -36,15 +27,16 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
     [When(@"the estimator moves the dimension annotation to a new location by its (.*)")]
     public void WhenTheEstimatorMovesTheDimensionAnnotationToANewLocationByItsPoint(string point)
     {
-      
-      int[] startXyCoords = { 85, 85, 150, 85 };
+      int[] startXyCoords = { 97, 85, 150, 85 };
 
       int[] movedStartPoint = { 150, 85 };
 
-      int[] endXyCoords = { 85, 200, 150, 200 };
+      int[] endXyCoords = { 97, 200, 150, 200 };
 
       int[] movedEndPoint = { 150, 200 };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(movedStartPoint);
+      
       switch (point)
       {
         case "start":
