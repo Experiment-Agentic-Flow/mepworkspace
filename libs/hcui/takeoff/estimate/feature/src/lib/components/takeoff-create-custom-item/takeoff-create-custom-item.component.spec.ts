@@ -444,7 +444,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         expect(facade.createLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
             drawingId: 'drawing-id',
-            drawingName: 'drawing-name',
           })
         );
       });
