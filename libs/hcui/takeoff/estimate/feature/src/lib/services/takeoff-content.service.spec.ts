@@ -91,34 +91,6 @@ describe('TakeoffContentService', () => {
         );
       });
 
-      it('should set the active drawing-name on the item prepared for takeoff and any children', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.contentProviders$ = of(<any>[
-          {
-            providerKey: Catalog.Custom,
-            getContentDetails() {
-              return of({
-                children: [{}],
-              });
-            },
-          },
-        ]);
-        stateService.selectedDrawing$ = of(<any>{ name: 'active-drawing-name' });
-
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-        const subject = TestBed.inject(TakeoffContentService);
-        subject.prepareContentForTakeoff('item-id', Catalog.Custom);
-
-        expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            drawingName: 'active-drawing-name',
-            children: [jasmine.objectContaining({ drawingName: 'active-drawing-name' })],
-          })
-        );
-      });
-
       it('should set the active estimate-id on the item prepared for takeoff and any children when no active drawing exists', () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[

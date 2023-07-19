@@ -1,18 +1,27 @@
 import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
+  DxButtonModule,
   DxDrawerModule,
   DxDropDownBoxModule,
   DxPopupModule,
   DxTemplateModule,
 } from 'devextreme-angular';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { BrowserTestingModule } from '@angular/platform-browser/testing';
+import { ContractorCustomCellTemplateComponent } from './templates/contractor-custom-cell-template.component';
+import { ContractorGroupHeaderCustomCellTemplateComponent } from './templates/contractor-group-header-cell-template.component';
+import { ContractorActionsCellTemplateComponent } from './templates/contractor-actions-cell-template.component';
+import { ContractorStatusDateCellTemplateComponent } from './templates/contractor-status-date-cell-template.component';
+import { ContractorStatusCellTemplateComponent } from './templates/contractor-status-cell-template.component';
+import { ContractorHeaderCustomCellTemplateComponent } from './templates/contractor-header-custom-cell-template';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
@@ -40,8 +49,28 @@ describe('ContractorsListGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxTemplateModule, DxDrawerModule, DxPopupModule, DxDropDownBoxModule],
-      declarations: [ContractorsListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
+      imports: [
+        BrowserTestingModule,
+        TranslocoModule,
+        TranslocoTestingModule,
+        DxTemplateModule,
+        DxDrawerModule,
+        DxPopupModule,
+        DxDropDownBoxModule,
+        DxButtonModule,
+        DxDataGridModule
+      ],
+      declarations: [
+        ContractorsListGridComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(ContractorCustomCellTemplateComponent),
+        MockComponent(ContractorGroupHeaderCustomCellTemplateComponent),
+        MockComponent(ContractorActionsCellTemplateComponent),
+        MockComponent(ContractorStatusDateCellTemplateComponent),
+        MockComponent(ContractorStatusCellTemplateComponent),
+        MockComponent(ContractorHeaderCustomCellTemplateComponent),
+        MockDirective(SpinnerDirective)
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
