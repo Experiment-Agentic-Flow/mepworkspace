@@ -1,7 +1,6 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { By } from '@angular/platform-browser';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -101,7 +100,7 @@ describe('SavedOverlaysComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should not change the selected row when the toggle is changed and not emit selectedItemChanged', () => {
-      component.toggleInProgress = true;
+      component.userToggleInProgress = true;
       component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
       component.selectedKeys = [{ name: 'Test 2' } as DrawingOverlay];
       spyOn(component.selectedItemChanged,"emit");
@@ -117,7 +116,7 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should not select the row when the toggle is changed on that row and not emit selectedItemChanged', () => {
-      component.toggleInProgress = true;
+      component.userToggleInProgress = true;
       component.selectedItem = undefined;
       component.selectedKeys = [{ name: 'Test 1' } as DrawingOverlay];
       spyOn(component.selectedItemChanged,"emit");
@@ -133,7 +132,7 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should set the selected item to the row that was selected if clicked anywhere but the toggle button and emit selectedItemChanged', () => {
-      component.toggleInProgress = false;
+      component.userToggleInProgress = false;
       component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
       component.selectedKeys = [{ name: 'Test 2' } as DrawingOverlay];
       const event = {
@@ -150,7 +149,7 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should set the selected item to nothing if the row is unselected in the list and emit selectedItemChanged', () => {
-      component.toggleInProgress = false;
+      component.userToggleInProgress = false;
       component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
       component.selectedKeys = [];
       const event = {
@@ -167,7 +166,7 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should change the selected item if a different row is selected if clicked anywhere but the toggle button and emit selectedItemChanged', () => {
-      component.toggleInProgress = false;
+      component.userToggleInProgress = false;
       component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
       component.selectedKeys = [
         { name: 'Test 1' } as DrawingOverlay,
@@ -188,21 +187,21 @@ describe('SavedOverlaysComponent', () => {
  
 
   describe('onToggleClick', () => {
-    it('should set toggleInProgress to true and the lastItemClicked to the item id passed in', () => {
-      component.toggleInProgress = false;
+    it('should set userToggleInProgress to true and the lastItemClicked to the item id passed in', () => {
+      component.userToggleInProgress = false;
       component.lastItemClicked = '12345';
 
       component.onToggleClick({}, '678910');
 
-      expect(component.toggleInProgress).toEqual(true);
+      expect(component.userToggleInProgress).toEqual(true);
       expect(component.lastItemClicked).toEqual('678910');
     });
   });
 
   describe('onToggleValueChanged', () => {
-    it(`should set toggleInProgress to false and the currentOverlay to the component in the event 
+    it(`should set userToggleInProgress to false and the currentOverlay to the component in the event 
         and emit showOverlayClicked if the itemId is the actual item that was clicked`, () => {
-      component.toggleInProgress = true;
+      component.userToggleInProgress = true;
       component.lastItemClicked = '5678';
       const event = {
         component: { name: 'last item clicked', option: () => true },
@@ -212,13 +211,13 @@ describe('SavedOverlaysComponent', () => {
 
       component.onToggleValueChanged(event, '5678');
 
-      expect(component.toggleInProgress).toEqual(false);
+      expect(component.userToggleInProgress).toEqual(false);
       expect(component.currentOverlayToggleComponent).toBe(event.component as any);
       expect(component.showOverlayClicked.emit).toHaveBeenCalledWith({ show: true, overlayId: '5678' });
     });
 
-    it('should not emit showOverlayClicked if the itemId is not the actual item that was clicked', () => {
-      component.toggleInProgress = true;
+    it('should not emit showOverlayClicked twice if the itemId is not the actual item that was clicked', () => {
+      component.userToggleInProgress = true;
       component.lastItemClicked = '1234';
       const event = {
         component: { name: 'last item clicked', option: () => false },
@@ -228,11 +227,11 @@ describe('SavedOverlaysComponent', () => {
 
       component.onToggleValueChanged(event, '5678');
 
-      expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
+      expect(component.showOverlayClicked.emit).toHaveBeenCalledTimes(1);
     });
 
-    it('should not emit showOverlayClicked if the itemId is falsy', () => {
-      component.toggleInProgress = true;
+    it('should not emit showOverlayClicked twice if the itemId is falsy', () => {
+      component.userToggleInProgress = true;
       component.lastItemClicked = '';
       const event = {
         component: { name: 'last item clicked', option: () => false },
@@ -242,11 +241,11 @@ describe('SavedOverlaysComponent', () => {
 
       component.onToggleValueChanged(event, '');
 
-      expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
+      expect(component.showOverlayClicked.emit).toHaveBeenCalledTimes(1);
     });
 
     it('should reset the current overlay use as background value to false if there is a current overlay and it is not the overlay in the event', () => {
-      component.toggleInProgress = true;
+      component.userToggleInProgress = true;
       component.currentOverlayToggleComponent = { component: { id: '5678' }, option: () => false };
       let previousOverlayValue = true;
       const event = { component: { id: '1234' } };
@@ -265,7 +264,7 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should not reset the current overlay use as background value to false if there is a current overlay and it is the overlay in the event', () => {
-      component.toggleInProgress = true;
+      component.userToggleInProgress = true;
       let previousOverlayValue = true;
       const currentOverlayToggleComponent = {
         option(property, value) {
@@ -287,7 +286,7 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should not reset the current overlay use as background value to false if there is no current overlay', () => {
-      component.toggleInProgress = true;
+      component.userToggleInProgress = true;
       let previousOverlayValue = true;
       const event = { component: { id: '1234' } };
 

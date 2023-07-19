@@ -19,6 +19,7 @@ import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/anno
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
+  featureRefactorFavoriteTakeoff$: Observable<boolean>;
   alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
@@ -32,7 +33,6 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedEstimate$: Observable<Estimate>;
   featureAutomaticFittings$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
-  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
   selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   userId$: Observable<string>;
@@ -98,7 +98,6 @@ export class GraphicalTakeoffStateService extends StateService {
       })
     );
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
-    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
@@ -107,6 +106,8 @@ export class GraphicalTakeoffStateService extends StateService {
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
 
+    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map((data) => data.TruEst_RefactorFavoriteTakeoff));
+    
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;

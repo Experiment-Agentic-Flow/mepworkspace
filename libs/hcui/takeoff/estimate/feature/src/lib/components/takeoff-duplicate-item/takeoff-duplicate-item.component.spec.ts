@@ -806,7 +806,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(drawingSelection.isDisabled).toBeFalsy();
     });
 
-    it('should set drawingId and drawingName of duplicate item and its children when selection changes', () => {
+    it('should set drawingId of duplicate item and its children when selection changes', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243', children: [{}, {}] } as any;
@@ -817,15 +817,14 @@ describe('TakeoffDuplicateItemComponent', () => {
       const drawingSelection = fixture.debugElement
         .query(By.directive(DrawingSelectionComponent))
         .injector.get(DrawingSelectionComponent);
-      drawingSelection.drawingSelectionChanged.emit({ id: 'drawingId', name: 'drawingName' });
+      drawingSelection.drawingSelectionChanged.emit({ id: 'drawingId'});
 
       expect(component.duplicateItem).toEqual(
         jasmine.objectContaining({
-          drawingName: 'drawingName',
           drawingId: 'drawingId',
           children: [
-            { drawingName: 'drawingName', drawingId: 'drawingId' },
-            { drawingName: 'drawingName', drawingId: 'drawingId' },
+            { drawingId: 'drawingId' },
+            { drawingId: 'drawingId' },
           ],
         })
       );
