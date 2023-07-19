@@ -1,11 +1,12 @@
 import { Inject, Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
 import { BreadcrumbsStateService } from '../application-services/state.service';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -14,11 +15,18 @@ export class ProjectNameBreadcrumbResolver implements Resolve<BreadcrumbData[]> 
 
   private projectsTranslated$: Observable<string[]>;
 
-  constructor(@Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[], private stateService: BreadcrumbsStateService, private translocoService: TranslocoService) {
+  constructor(@Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[], private stateService: BreadcrumbsStateService, private translocoService: TranslocoService, private projectsFacade: ProjectsFacade) {
     this.projectsTranslated$ = this.translocoService.selectTranslate(['projectsText', 'noProjectText'], {}, scopes.find(x => x.scope === featureScopeName));
   };
 
-  resolve() {
+  resolve( route: ActivatedRouteSnapshot) {
+  const id=route.params.projectId
+
+  if(id)
+  {
+  this.projectsFacade.selectProject(id);
+  }
+
     const result$ = combineLatest([
       this.projectsTranslated$,
       this.stateService.selectedProject$,

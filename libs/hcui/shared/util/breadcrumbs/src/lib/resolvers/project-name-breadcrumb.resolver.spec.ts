@@ -1,25 +1,33 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeName } from '../transloco.scope';
 import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ProjectNameBreadcrumbResolver } from './project-name-breadcrumb.resolver';
 import { BreadcrumbsStateService } from '../application-services/state.service';
+import { ProjectsFacade} from '@hcworkspace/shared/platform/projects/data-access';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 describe('ProjectNameBreadcrumbResolver', () => {
   let subject: ProjectNameBreadcrumbResolver;
   let actions$: Subject<any>;
+  let projectsFacade: ProjectsFacade;
 
   beforeEach(() => {
     actions$ = new Subject();
+    projectsFacade = MockService(ProjectsFacade, {
+      selectedProject$: EMPTY,
+    });
+    spyOnAllFunctions(projectsFacade);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         ProjectNameBreadcrumbResolver,
+        { provide: ProjectsFacade, useValue: projectsFacade },
         {
           provide: BreadcrumbsStateService,
           useFactory: () =>
@@ -66,8 +74,14 @@ describe('ProjectNameBreadcrumbResolver', () => {
       },
     ];
 
+    const route: ActivatedRouteSnapshot = <any>{
+      params:{
+        projectId:'id'
+       },
+    };
+
     let result: any;
-    subject.resolve().subscribe((r) => {
+    subject.resolve(route).subscribe((r) => {
       result = r;
       expect(result).toEqual(expectedBreadcrumbsData);
     });
@@ -100,8 +114,13 @@ describe('ProjectNameBreadcrumbResolver', () => {
         },
       ];
 
+      const route: ActivatedRouteSnapshot = <any>{
+        params:{
+          projectId:''
+         },
+      };
       let result: any;
-      subject.resolve().subscribe((r) => {
+      subject.resolve(route).subscribe((r) => {
         result = r;
         expect(result).toEqual(expectedBreadcrumbsData);
       });
