@@ -329,7 +329,7 @@ describe('SettingsManagementComponent', () => {
       expect(component.settingsToolbarSections.length).toEqual(0);
     });
 
-    it('should enable symbol points features tab when enableLayerTemplatesFeature$', () => {
+    it('should enable layer templates features tab when enableLayerTemplatesFeature$', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'enableLayerTemplatesFeature$').and.returnValue(of(true));
 
