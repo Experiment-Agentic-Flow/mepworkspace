@@ -100,6 +100,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
       onRowUpdating: this.onRowUpdating.bind(this),
       onEditingStart: this.onEditingStart.bind(this),
       onRowValidating: this.onRowValidating.bind(this),
+      onKeyDown: this.onKeyDown.bind(this)
     });
 
     this.gridOptions.selection.mode = 'none';
@@ -141,6 +142,13 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     this.isPricingInvalid = !e.isValid;
     this.takeoffForm.controls.takeoffPricing.updateValueAndValidity();
   }
+
+  onKeyDown = (e) => {
+    if (e.event.key === 'Escape') {
+      this.isPricingInvalid = false;
+      this.takeoffForm.controls.takeoffPricing.updateValueAndValidity();
+    }
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

@@ -297,7 +297,7 @@ describe('TakeoffPricingComponent', () => {
   });
 
   describe('onRowValidating', () => {
-    it('should call updateValueAndValidity for the nested laborForm of the takeoffForm', () => {
+    it('should call updateValueAndValidity for the nested pricing form of the takeoffForm', () => {
       const fixture = TestBed.createComponent(TakeoffPricingComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup([]);
@@ -307,6 +307,22 @@ describe('TakeoffPricingComponent', () => {
 
       const onRowValidatingEvent = { isValid: false };
       component.onRowValidating(onRowValidatingEvent);
+
+      expect(updateValueAndValiditySpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onKeyDown', () => {
+    it('should call updateValueAndValidity for the pricing form of the takeoffForm', () => {
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
+      fixture.detectChanges();
+      const updateValueAndValiditySpy = spyOn(component.takeoffForm.controls.takeoffPricing, 'updateValueAndValidity');
+
+      const onKeyDownEvent = { event: { key: 'Escape' } };
+      component.onKeyDown(onKeyDownEvent);
 
       expect(updateValueAndValiditySpy).toHaveBeenCalled();
     });
