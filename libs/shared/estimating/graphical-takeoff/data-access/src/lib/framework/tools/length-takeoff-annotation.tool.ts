@@ -541,10 +541,9 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
       if (this.lineInProgress === null) {
         this.runStarted = true;
         this.options.groupId = ActiveTool.tool.groupId;
-        let group = Selector.getObjectGroup(this.options.groupId);
-        group = sortBy(group, 'ordinal');
-        const lastCircle = last(group);
-        const lastLine = group[group.length - 2];
+        const group = Selector.getObjectGroup(this.options.groupId) as FabricLengthTakeoffAnnotation[];
+        const lastCircle = last(group) as FabricLengthTakeoffCircleAnnotation;
+        const lastLine = group[group.length - 2] as FabricLengthTakeoffLineAnnotation;
         const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
         Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
         this.options.isIsometric = ActiveCanvas.isIsoMode;

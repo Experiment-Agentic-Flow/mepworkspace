@@ -1,4 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
@@ -9,6 +10,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_TYPE,
+  FabricAnnotation,
   MiscFabricGroupType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -603,11 +605,9 @@ export default class Utilities implements OnDestroy {
     ActiveCanvas.activeSelectionGroupId = groupId;
 
     group.forEach((obj) => {
-      obj.set('active', true);
-
       this.updateSelectedObjectDecorations(obj);
 
-      obj.set('shadow', this.annotationObjectStyler.createSelectShadow());
+      (obj as fabric.Object).set('shadow', this.annotationObjectStyler.createSelectShadow());
     });
     return group;
   }
@@ -652,28 +652,35 @@ export default class Utilities implements OnDestroy {
 
   /**
    * Clears selected objects by groupId
-   * @param {groupId} id.
    */
   deselectObjectsByGroup(groupId: string) {
-    if (groupId) {
-      var group = Selector.getObjectGroup(groupId.toLowerCase());
-      ActiveCanvas.activeSelectionGroupId = '';
-      for (var item in group) {
-        if (group.hasOwnProperty(item)) {
-          if (group[item].decorations) {
-            group[item].showDecorations(false);
-          }
-          if ((group[item].counted && group[item].takeoffId) || !this.annotationObjectInfo.isTakeoffType(group[item])) {
-            group[item].set('shadow', null);
-          } else if (Config.renderShadows) {
-            group[item].set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
-          } else {
-            group[item].set('shadow', null);
-          }
-        }
-      }
-      return group;
+    if (!groupId) {
+      return;
     }
+
+    ActiveCanvas.activeSelectionGroupId = '';
+
+    const group = Selector.getObjectGroup(groupId.toLowerCase());
+    group.forEach((obj) => {
+      if ('decorations' in obj) {
+        obj.showDecorations(false);
+      }
+
+      let shadow: fabric.Shadow | null;
+      if (
+        ('takeoffId' in obj && obj.counted && obj.takeoffId) ||
+        !this.annotationObjectInfo.isTakeoffType(obj as FabricAnnotation)
+      ) {
+        shadow = null;
+      } else if (Config.renderShadows) {
+        shadow = this.annotationObjectStyler.createUnlinkedShadow();
+      } else {
+        shadow = null;
+      }
+      (obj as fabric.Object).set('shadow', shadow);
+    });
+
+    return group;
   }
 
   connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {

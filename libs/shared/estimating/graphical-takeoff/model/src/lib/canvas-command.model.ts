@@ -91,7 +91,6 @@ export enum COMMAND {
   fitToViewport = 'fitToViewport',
   setDrawingScale = 'setDrawingScale',
   setElevation = 'setElevation',
-  deleteAnnotationById = 'deleteAnnotationById',
   calibrateScaleMode = 'calibrateScaleMode',
   setCalibrateKnownLength = 'setCalibrateKnownLength',
   cleanupCalibration = 'cleanupCalibration',

@@ -8,6 +8,7 @@ import {
   CrudOperation,
   DrawingCompareConfig,
   ImageName,
+  LinkedView,
   SCALE_TO_BE_CALIBRATED_ID,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -31,6 +32,9 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
   COMMAND,
+  ConnectableLine,
+  FabricAnnotation,
+  FabricLinkedViewAnnotation,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
@@ -168,16 +172,18 @@ export class CanvasManager {
 
   restoreAnnotationGroup(annotationGroup: AnnotationGroup) {
     const groupId = annotationGroup.id;
-    var objectsGroup = this.utilities.selectObjectsByGroup(groupId);
+
+    let objectsGroup = this.utilities.selectObjectsByGroup(groupId) as FabricAnnotation[];
     if (objectsGroup.length < 1) {
       this.annotationObjectLoader.load([annotationGroup], {
         canvas: ActiveCanvas.canvas,
         clearCanvas: false,
       });
-      objectsGroup = this.utilities.selectObjectsByGroup(groupId);
+      objectsGroup = this.utilities.selectObjectsByGroup(groupId) as FabricAnnotation[];
       this.bindConnectedObjects();
       this.bindObjectDecorations();
     }
+
     this.selectObjectsByIds(objectsGroup.map((x) => x.id));
 
     this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
@@ -1188,15 +1194,16 @@ export class CanvasManager {
   }
 
   updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
-    const group = Selector.getObjectGroup(properties.groupId);
+    const group = Selector.getObjectGroup(properties.groupId) as FabricAnnotation[];
     group.forEach((obj) => {
-      if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds.includes(obj.id)) {
+      if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds.includes(obj.id as string)) {
         return;
       }
 
       const objectsToUpdate = [obj];
-      if (properties.selectedAnnotationIds?.length > 1) {
-        const previousLine = obj.connections?.find((connection) => connection.attach === 'end')?.line;
+      if (properties.selectedAnnotationIds?.length > 1 && 'connections' in obj) {
+        const connections = obj.connections as ObjectConnection<FabricAnnotation & ConnectableLine>[];
+        const previousLine = connections?.find((connection) => connection.attach === 'end')?.line;
         if (previousLine) {
           objectsToUpdate.push(previousLine);
         }
@@ -1395,7 +1402,7 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectLayer(properties: { groupId: string; layerId: string; linkedView: any }) {
+  updateObjectLayer(properties: { groupId: string; layerId: string; linkedView: LinkedView }) {
     let objectGroup: any[];
 
     if (!properties.groupId) {
@@ -1431,8 +1438,8 @@ export class CanvasManager {
     return objectsToSave;
   }
 
-  updateLinkedViewLayer(properties: { groupId: string; layerId: string; linkedView: any }) {
-    const objectLinkedViewGroup = Selector.getObjectGroup(properties.groupId);
+  updateLinkedViewLayer(properties: { groupId: string; layerId: string; linkedView: LinkedView }) {
+    const objectLinkedViewGroup = Selector.getObjectGroup(properties.groupId) as FabricLinkedViewAnnotation[];
     const groupSaveObjects = [
       {
         group: this.updateLayerIdOnGroup(objectLinkedViewGroup, properties.layerId),
@@ -1846,11 +1853,6 @@ export class CanvasManager {
     DataSerializer.deleteTemporaryObjects(reviewGroupId);
     Utilities.showAnnotations();
     this.utilities.enableAll();
-  }
-
-  deleteAnnotationById(annotationId: string) {
-    var anno = Selector.getAnnotationById(annotationId);
-    if (anno) this.deleteAnnotation(anno, true);
   }
 
   nextOnDrawingCompare() {
