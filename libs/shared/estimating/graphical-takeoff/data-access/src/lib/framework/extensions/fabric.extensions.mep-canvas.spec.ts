@@ -2,13 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { FabricExtensionsAnnotationCanvas, PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
+import { FabricExtensionsMepCanvas, PositionSettings } from './fabric.extensions.mep-canvas';
 
-describe('ANNOTATION CANVAS', function () {
+describe('FabricExtensionsMepCanvas', function () {
   let stateService: StateService;
   let renderSettings$: BehaviorSubject<CanvasRenderSettings>;
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe('ANNOTATION CANVAS', function () {
           useValue: stateService,
         },
       ],
-    }).inject(FabricExtensionsAnnotationCanvas);
+    }).inject(FabricExtensionsMepCanvas);
     fabricExtensionsAnnotationCanvas.initialize(true);
   });
 
@@ -90,7 +90,7 @@ describe('ANNOTATION CANVAS', function () {
   });
 
   let htmlCanvasElement: HTMLCanvasElement;
-  let canvas: AnnotationCanvas;
+  let canvas: MepCanvas;
   beforeEach(function () {
     htmlCanvasElement = document.createElement('canvas');
     htmlCanvasElement.id = 'test-canvas-for-fabric';
@@ -98,7 +98,7 @@ describe('ANNOTATION CANVAS', function () {
     htmlCanvasElement.height = 123;
     document.body.appendChild(htmlCanvasElement);
 
-    canvas = new fabric.AnnotationCanvas(htmlCanvasElement.id);
+    canvas = new fabric.MepCanvas(htmlCanvasElement.id);
   });
 
   afterEach(function () {

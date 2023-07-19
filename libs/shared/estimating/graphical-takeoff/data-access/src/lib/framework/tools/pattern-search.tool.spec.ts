@@ -3,7 +3,7 @@ import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/mode
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -29,7 +29,7 @@ describe('PatternSearchTool', () => {
   let workspaceUtil: WorkspaceUtil;
   let patternUtils: PatternUtils;
 
-  let canvas: AnnotationCanvas;
+  let canvas: MepCanvas;
   let rectangle: fabric.Rect;
 
   beforeEach(() => {

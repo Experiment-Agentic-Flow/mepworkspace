@@ -40,7 +40,7 @@ import {
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
+import { MepCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
@@ -79,7 +79,7 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
-import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
+import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
 import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
@@ -375,7 +375,7 @@ export class CanvasManager {
       return;
     }
 
-    ActiveCanvas.backgroundCanvas = new fabric.AnnotationCanvas('backgroundCanvas');
+    ActiveCanvas.backgroundCanvas = new fabric.MepCanvas('backgroundCanvas');
 
     const canvasOptions: fabric.ICanvasOptions = {
       renderOnAddRemove: false,
@@ -387,13 +387,13 @@ export class CanvasManager {
       selection: true,
       selectionKey: 'ctrlKey',
     };
-    ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
+    ActiveCanvas.canvas = new fabric.MepCanvas(options.canvasId, canvasOptions);
 
     const foregroundCanvasOptions = Object.assign({}, canvasOptions, {
       skipTargetFind: true,
       selection: false,
     });
-    ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('foregroundCanvas', foregroundCanvasOptions);
+    ActiveCanvas.foregroundCanvas = new fabric.MepCanvas('foregroundCanvas', foregroundCanvasOptions);
 
     //moving all these to config
     ActiveCanvas.drawingId = '';
@@ -632,7 +632,7 @@ export class CanvasManager {
     ActiveCanvas.fitToViewport();
   }
 
-  forEachCanvas(func: (canvas: AnnotationCanvas) => void) {
+  forEachCanvas(func: (canvas: MepCanvas) => void) {
     func(ActiveCanvas.backgroundCanvas);
     func(ActiveCanvas.canvas);
     func(ActiveCanvas.foregroundCanvas);

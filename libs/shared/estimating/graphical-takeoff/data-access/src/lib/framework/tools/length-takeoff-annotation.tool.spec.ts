@@ -9,7 +9,7 @@ import {
   DecorationSpecialTypes,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -46,7 +46,7 @@ describe('LengthTakeoffAnnotationTool', () => {
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
 
-  let canvas: AnnotationCanvas;
+  let canvas: MepCanvas;
 
   beforeEach(() => {
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);

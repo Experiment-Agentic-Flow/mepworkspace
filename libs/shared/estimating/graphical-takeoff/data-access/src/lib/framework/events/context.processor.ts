@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -284,7 +284,7 @@ export class ContextProcessor {
     );
   }
 
-  private findSelectionObj(pointer: { x: number; y: number }, canvas: AnnotationCanvas) {
+  private findSelectionObj(pointer: { x: number; y: number }, canvas: MepCanvas) {
     const objectsFound = [];
     let object: any;
 

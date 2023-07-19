@@ -2,16 +2,16 @@ import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotatio
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MepCanvas } from 'fabric/fabric-impl';
 import { BehaviorSubject } from 'rxjs';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
-import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
+import { PositionSettings } from '../extensions/fabric.extensions.mep-canvas';
 
 export default class ActiveCanvas {
-  static backgroundCanvas: AnnotationCanvas;
-  static canvas: AnnotationCanvas;
-  static foregroundCanvas: AnnotationCanvas;
+  static backgroundCanvas: MepCanvas;
+  static canvas: MepCanvas;
+  static foregroundCanvas: MepCanvas;
 
   private static zoomSubject = new BehaviorSubject(1);
   static zoom$ = this.zoomSubject.asObservable();
