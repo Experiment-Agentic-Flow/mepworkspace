@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -173,9 +174,9 @@ describe('ANNOTATION CANVAS', function () {
 
   describe('clear()', function () {
     it('should remove objects from canvas', function () {
-      const obj1 = new fabric.Circle();
+      const obj1 = new fabric.Circle() as FabricObject;
       canvas.add(obj1);
-      const obj2 = new fabric.Line();
+      const obj2 = new fabric.Line() as FabricObject;
       canvas.add(obj2);
 
       canvas.clear();

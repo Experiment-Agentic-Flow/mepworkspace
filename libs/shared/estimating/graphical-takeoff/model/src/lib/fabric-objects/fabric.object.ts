@@ -11,7 +11,8 @@ export type FabricObject =
   | FabricScaleCalibrationObject
   | fabric.Image
   | fabric.PolyVertex
-  | fabric.Text;
+  | fabric.Text
+  | fabric.AnnotationOutline;
 
 type FilteredUnion<T, K extends string, V> = T extends { [Key in K]?: V } ? T : never;
 /**
