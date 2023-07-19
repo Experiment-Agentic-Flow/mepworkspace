@@ -71,7 +71,6 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
           debounceTime(500),
           distinctUntilChanged()
         ).subscribe(((text) => {
-          console.log(text);
           this.itemList = [];
           return this.getCommoditiesForDropdown(1);
          }));
