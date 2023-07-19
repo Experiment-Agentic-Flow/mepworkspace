@@ -979,8 +979,20 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     
     if (rateTableDto && labEqDatabase) {
       this.allLabEqRateTableDtos = allRateTableDtos.filter(dto => dto.databaseId === rateTableDto.databaseId);
-      this.allLabEqTradeDtos = allTradeDtos.filter(t => t.databaseId === rateTableDto.databaseId);
+      this.allLabEqTradeDtos = allTradeDtos.filter(t => t.databaseId === rateTableDto.databaseId).sort((a,b) => FieldUtils.compareStrings(a.code, b.code));
       this.allRateTableMemberDtos = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === rateTableDto.id);
+      this.allRateTableMemberDtos.sort((a,b) => {
+        let cmp = 0;
+        let aTrade = this.allLabEqTradeDtos.firstOrDefault(elem => elem.id === a.tradeId);
+        let bTrade = this.allLabEqTradeDtos.firstOrDefault(elem => elem.id === b.tradeId);
+        
+        if (aTrade && bTrade) {
+          cmp = FieldUtils.compareStrings(aTrade.code, bTrade.code);
+        }
+
+        return cmp;
+      });
+
       if (rateTableDto.baseRateColumns == undefined && rateTableDto.userRateColumns == undefined) {
         this.setupInitialRateColumns(rateTableDto, labEqDatabase.type);
       }
