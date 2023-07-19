@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -10,7 +10,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
@@ -108,17 +108,24 @@ describe('DrawingsEffects', () => {
   let stateService: StateService;
   let isometricScaleServiceStub: IsometricScalesService;
   let spyResult: any;
-  let drawingsFacadeStub = {
-    allDrawings$: of([
-      { id: 'drawing-1', order: 1 },
-      { id: 'drawing-2', order: 2 },
-      { id: 'drawing-3', order: 3 },
-    ] as any),
-    selectedId$: of(),
-    drawingOverlays$: of([]),
-  };
+  let drawingsFacadeStub: DrawingsFacade;
 
   beforeEach(() => {
+    drawingsFacadeStub = MockService(DrawingsFacade, {
+      currentDrawings$: of([
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[]),
+      allDrawings$: of([
+        { id: 'drawing-1', order: 1 },
+        { id: 'drawing-2', order: 2 },
+        { id: 'drawing-3', order: 3 },
+      ] as Drawing[]),
+      selectedId$: EMPTY,
+      drawingOverlays$: of([]),
+    });
+
     const scalesServiceStub = <any>{
       getScalesForTenant() {},
       saveScale() {},
@@ -1545,6 +1552,15 @@ describe('DrawingsEffects', () => {
         })
       );
     });
+
+    it('should not emit if no drawings', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.selectedId$ = of('drawing-1');
+      actions$ = hot('a', { a: new NextDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.nextDrawing$).toBeObservable(hot('-', {}));
+    });
   });
 
   describe('previousDrawing$', () => {
@@ -1568,6 +1584,27 @@ describe('DrawingsEffects', () => {
       expect(drawingsEffects.previousDrawing$).toBeObservable(
         hot('a', {
           a: new PreviousDrawingSuccess('drawing-3'),
+        })
+      );
+    });
+
+    it('should not emit if no drawings', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.currentDrawings$ = of([]);
+      drawingFacade.selectedId$ = of('drawing-1');
+      actions$ = hot('a', { a: new PreviousDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.previousDrawing$).toBeObservable(hot('-', {}));
+    });
+
+    it('should return the first drawing from the list if selected drawing is not from the drawings list', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.selectedId$ = of('drawing-not-from-list');
+      actions$ = hot('a', { a: new PreviousDrawing() });
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(drawingsEffects.previousDrawing$).toBeObservable(
+        hot('a', {
+          a: new PreviousDrawingSuccess('drawing-1'),
         })
       );
     });

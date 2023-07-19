@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { CableComponent } from './components/cable/cable.component';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -10,6 +10,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CableTypeComponent } from './components/cable-type/cable-type.component';
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
 import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
+import { CableLengthComponent } from './components/cable-length/cable-length.component';
+import { CableDepthOfLayComponent } from './components/cable-depth-of-lay/cable-depth-of-lay.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -23,11 +25,20 @@ export const cableRoutes: Route[] = [
     CommonModule,
     RouterModule.forChild(cableRoutes),
     FormsModule,
+    ReactiveFormsModule,
     MatIconModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
   ],
-  declarations: [CableComponent, CableTypeComponent, CableEuroClassComponent, CableInstallationMethodComponent],
+  declarations: [
+    CableComponent,
+    CableTypeComponent,
+    CableEuroClassComponent,
+    CableInstallationMethodComponent,
+    CableLengthComponent,
+    CableDepthOfLayComponent,
+  ],
+
   exports: [CableComponent],
 })
 export class ElectricaldomainCableFeatureModule {}

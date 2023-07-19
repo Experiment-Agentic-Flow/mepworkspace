@@ -2,6 +2,7 @@ import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
 import { QuantityTakeoffItemDetailsState, initialDetailState, quantityTakeoffItemDetailReducer } from './quantity-takeoff-item-detail.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 import * as quantityTakeoffItemDetailAction from './quantity-takeoff-item-detail.actions';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
   let state: QuantityTakeoffItemDetailsState;
@@ -30,8 +31,8 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('quantityTakeoffItemTypeUpdated', () => {
     it('should zero the price total', () => {
-      const itemType = 1;
-      const result = quantityTakeoffItemDetailReducer(state, quantityTakeoffItemDetailAction.quantityTakeoffItemTypeUpdated({ value: itemType }));
+      const itemType = QuantityTakeoffItemType.manual;
+      const result = quantityTakeoffItemDetailReducer(state, quantityTakeoffItemDetailAction.quantityTakeoffItemTypeUpdated({ value: QuantityTakeoffItemType.manual }));
 
       expect(result.itemType).toEqual(itemType);
     });

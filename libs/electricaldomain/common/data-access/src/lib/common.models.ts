@@ -269,4 +269,15 @@ export interface ApplyResponse{
     errors: Array<string>
 }
 
+export enum RegulatoryAuthority{
+    UK,
+    ADDC,
+    DEWA,
+    NEN,
+    NEN2020,
+    IEC,
+    VDE,
+    UKAMD2
+}
+
 export const accessTokenConstant = 'accessToken';
