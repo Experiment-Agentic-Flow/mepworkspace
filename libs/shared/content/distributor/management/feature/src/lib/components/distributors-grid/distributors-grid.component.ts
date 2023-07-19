@@ -28,7 +28,6 @@ export class DistributorsGridComponent implements OnInit {
   private selectedRows = new BehaviorSubject<MyDistributor[]>([]);
   private unsubscribe = new Subject();
   showBusy = false;
-  isVendorCodeVisible: boolean;
 
   constructor(
     private router: Router,
@@ -42,15 +41,7 @@ export class DistributorsGridComponent implements OnInit {
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
-    this.removeVendorCodeColumn();
     this.setupDatasource();
-  }
-  
-  removeVendorCodeColumn(): void {
-    if(!this.isVendorCodeVisible) {
-      this.gridOptions.columns = this.gridOptions.columns
-        .filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
-    }
   }
 
   private setupGridOptions(): MEPGridOptions {
@@ -99,7 +90,11 @@ export class DistributorsGridComponent implements OnInit {
 
     this.stateService.isVendorCodeVisible$.subscribe((isVisible: boolean) => {
       options.editing.allowUpdating = isVisible;
-      this.isVendorCodeVisible = isVisible;
+
+      if(!isVisible) {
+        options.columns = options.columns
+          .filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
+      }
     });
     options.scrolling.showScrollbar = 'onHover';
 
