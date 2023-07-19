@@ -420,6 +420,7 @@ describe(CostLibraryComponent.name, () => {
         CrewServiceStub.provide(),
         RateTableServiceStub.provide(),
        ],
+       teardown: {destroyAfterEach: false} 
     }).compileComponents();
   });
 
