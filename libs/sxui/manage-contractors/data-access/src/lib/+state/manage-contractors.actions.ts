@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { AssignPopupRequest, BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse, DistributorResponse, EditPopupRequest, Relationship, RelationshipResponse, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, BatchResponse, ContactResponseItem, ContractorResponse, DistributorResponse, EditPopupRequest, Relationship, RelationshipResponse, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const loadAllRelationships = createAction(

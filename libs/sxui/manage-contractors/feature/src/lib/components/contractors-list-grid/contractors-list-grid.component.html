@@ -51,7 +51,7 @@
         </div>
       </div>
       <div id="contractorsListContainer" class="mep-grid mep-grid-list" *transloco="'manageContractors'">
-        <div id="contractorsListGrid">
+        <div id="contractorsListGrid" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
           <dx-data-grid
             id="contractorsDataGrid"
             [dataSource] = "contractors"

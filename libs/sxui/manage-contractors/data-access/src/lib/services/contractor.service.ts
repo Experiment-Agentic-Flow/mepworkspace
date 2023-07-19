@@ -14,10 +14,6 @@ export class ContractorService {
 
   constructor(private httpClient: HttpClient, private config: ContractorsManagerDataAccessConfig) { }
 
-  getContractor(uri: string): Observable<ContractorResponse>{
-    return this.httpClient.get<ContractorResponse>(uri);
-  }
-
   getContractorDetails(contractorIds : string[]): Observable<BatchResponse<ContactResponseItem>>{
     const body = { userIds: contractorIds };
     const url = `${this.config.contractorUrl}/${defaultVersion}/contacts`;

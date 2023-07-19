@@ -1,20 +1,16 @@
-import { ContractorResponse } from './../../../../model/src/lib/models/contractor-response.model';
-
 import { Injectable } from '@angular/core';
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, switchMap } from 'rxjs/operators';
 import { RelationshipManagerService } from '../services/relationship-manager.service';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
-import { BatchResponse, ContactResponse, ContactResponseItem, DistributorResponse, Relationship } from '@hcworkspace/sxui/manage-contractors/model';
+import { BatchResponse, ContactResponseItem, DistributorResponse, Relationship } from '@hcworkspace/sxui/manage-contractors/model';
 import { DistributorService } from '../services/distributor.service';
 import { ContractorService } from '../services/contractor.service';
 import { of } from 'rxjs';
 
 @Injectable()
 export class ManageContractorsEffects {
-
-  distributors: DistributorResponse[];
 
   getAllRelationships$ = createEffect(() =>
   this.actions$.pipe(
@@ -37,7 +33,7 @@ getContractorDetails$ = createEffect(() =>
       this.contractorService.getContractorDetails(action.contractorIds).pipe(
         map((contractorDetails: BatchResponse<ContactResponseItem>) => ManageContractorsActions.addContractorDetailsSuccess({ contractorDetails })),
         catchError(() => {
-          return of(ManageContractorsActions.loadAllRelationshipsFailure());
+          return of(ManageContractorsActions.addContractorDetailsFailure());
         })
       )
     )

@@ -28,7 +28,7 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./contractors-list-grid.component.scss'],
 })
 export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
-  isDataLoaded = false;
+  isBusy = true;
   initialLoadDone = false;
   contractors: Contractor[] = [];
   distributorsBranches: DistributorResponse[] = [];
@@ -61,7 +61,9 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
     this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
-    this.loadAllRelationships();
+    this.loadAllDistributors().finally(()=>{
+      this.isBusy = false;
+    });
   }
 
   ngAfterContentChecked() {
@@ -98,7 +100,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     return statusDate1 > statusDate2 ? -1 : statusDate1 < statusDate2 ? 1 : 0;
   }
 
-  async loadAllRelationships() {
+  async loadAllDistributors() {
     this.contractors = [];
     const distributorBranches = await this.loadDistributorBranches();
     this.distributorsBranches = this.distributorsBranches.concat(distributorBranches.distributors);
