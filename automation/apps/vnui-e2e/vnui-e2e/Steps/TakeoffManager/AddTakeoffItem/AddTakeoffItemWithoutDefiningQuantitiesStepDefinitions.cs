@@ -1,7 +1,6 @@
+using FluentAssertions;
 using MEP.automation.core;
 using Newtonsoft.Json;
-using Shouldly;
-using System;
 using TechTalk.SpecFlow;
 using vnui_e2e.Helper.TakeoffManager;
 using vnui_e2e.Models;
@@ -67,7 +66,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
           TakeoffItemDto takeoffItemDataReturnedFromTakeoffManagerTable = new TakeoffItemDto();
           takeoffItemDataReturnedFromTakeoffManagerTable.Description = _takeoffManagerTablePage.ReturnTakeoffItemDescriptionByIndex(index);
           takeoffItemDataReturnedFromTakeoffManagerTable.ItemType = _takeoffManagerTablePage.ReturnItemTypeSelectedByIndex(index);
-          takeoffItemDataReturnedFromTakeoffManagerTable.ShouldBeEquivalentTo(_takeoffItemDataJson);
+          takeoffItemDataReturnedFromTakeoffManagerTable.Should().BeEquivalentTo(_takeoffItemDataJson);
         }
         else
         {
@@ -101,7 +100,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       if (_takeoffItemDataJson != null)
       {
         var takeoffItems = _takeoffManagerTablePage.ReturnListOfTakeoffItemDescription();
-        takeoffItems.ShouldNotContain(_takeoffItemDataJson.Description);
+        Assert.DoesNotContain(_takeoffItemDataJson.Description, takeoffItems);
       }
     }
   }
