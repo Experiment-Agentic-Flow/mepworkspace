@@ -77,6 +77,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
+  featureRefactorFavoriteTakeoff$: Observable<boolean>
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -169,6 +170,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
     );
+
+    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map(flags => flags.TruEst_RefactorFavoriteTakeoff));
 
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;

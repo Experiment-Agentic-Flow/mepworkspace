@@ -126,15 +126,6 @@ describe('AutoRename Reducer', () => {
 
       expect(result.isDrawingsRenameReviewPopupOpen).toBeFalsy();
     });
-
-    it('should reopen drawings selection popup when drawings rename review cancelled', () => {
-      const result = autoRenameReducer(
-        { ...state, isDrawingsSelectionPopupOpen: false },
-        AutoRenameActions.drawingsRenameReviewCancelled()
-      );
-
-      expect(result.isDrawingsSelectionPopupOpen).toBeTruthy();
-    });
   });
 
   describe('drawingsSelectionCancelClicked', () => {
@@ -169,8 +160,16 @@ describe('AutoRename Reducer', () => {
         {
           ...state,
           renameDrawings: [
-            { originalDrawingName: 'original-drawing-name-1', extractedDrawingName: 'extracted-drawing-name-1' },
-            { originalDrawingName: 'original-drawing-name-2', extractedDrawingName: 'extracted-drawing-name-2' },
+            {
+              id: 'id-1',
+              originalDrawingName: 'original-drawing-name-1',
+              extractedDrawingName: 'extracted-drawing-name-1',
+            },
+            {
+              id: 'id-2',
+              originalDrawingName: 'original-drawing-name-2',
+              extractedDrawingName: 'extracted-drawing-name-2',
+            },
           ],
         },
         AutoRenameActions.drawingsSelectionContinueClicked()
@@ -198,13 +197,17 @@ describe('AutoRename Reducer', () => {
       clonedState = {
         ...state,
         selectedDrawingImages: [
-          { id: 'id-1', imageUrl: 'image-url-1', name: 'name-1' },
           { id: 'id-2', imageUrl: 'image-url-2', name: 'name-2' },
+          { id: 'id-3', imageUrl: 'image-url-3', name: 'name-3' },
+          { id: 'id-1', imageUrl: 'image-url-1', name: 'name-1' },
+          { id: 'id-4', imageUrl: 'image-url-4', name: 'name-1' },
         ],
       };
       extractedImageTexts = [
-        { imageUrl: 'image-url-1', extractedTexts: ['drawing-name-1', 'sheet-number-1'] },
         { imageUrl: 'image-url-2', extractedTexts: ['drawing-name-2'] },
+        { imageUrl: 'image-url-3', extractedTexts: ['drawing-name-3', 'sheet-number-3'] },
+        { imageUrl: 'image-url-1', extractedTexts: ['drawing-name-1', 'sheet-number-1'] },
+        { imageUrl: 'image-url-4', extractedTexts: ['drawing-name-1', 'sheet-number-1'] },
       ];
     });
 
@@ -237,18 +240,55 @@ describe('AutoRename Reducer', () => {
 
     it('should assign rename drawings when image text extraction is succeed', () => {
       const result = autoRenameReducer(
-        { ...clonedState, isImageTextExtractionInProgress: true },
+        clonedState,
         AutoRenameActions.imageTextExtractionSuccess({ extractedImageTexts })
       );
 
       expect(result.renameDrawings).toEqual([
         {
+          id: 'id-1',
           originalDrawingName: 'name-1',
           extractedDrawingName: 'sheet-number-1 - drawing-name-1',
         },
         {
+          id: 'id-4',
+          originalDrawingName: 'name-1',
+          extractedDrawingName: 'sheet-number-1 - drawing-name-1',
+        },
+        {
+          id: 'id-2',
           originalDrawingName: 'name-2',
           extractedDrawingName: '',
+        },
+        {
+          id: 'id-3',
+          originalDrawingName: 'name-3',
+          extractedDrawingName: 'sheet-number-3 - drawing-name-3',
+        },
+      ]);
+    });
+
+    it('should show valid extracted drawing(s) as selected', () => {
+      const result = autoRenameReducer(
+        clonedState,
+        AutoRenameActions.imageTextExtractionSuccess({ extractedImageTexts })
+      );
+
+      expect(result.selectedRenameDrawings).toEqual([
+        {
+          id: 'id-1',
+          originalDrawingName: 'name-1',
+          extractedDrawingName: 'sheet-number-1 - drawing-name-1',
+        },
+        {
+          id: 'id-4',
+          originalDrawingName: 'name-1',
+          extractedDrawingName: 'sheet-number-1 - drawing-name-1',
+        },
+        {
+          id: 'id-3',
+          originalDrawingName: 'name-3',
+          extractedDrawingName: 'sheet-number-3 - drawing-name-3',
         },
       ]);
     });
@@ -262,6 +302,31 @@ describe('AutoRename Reducer', () => {
       );
 
       expect(result.isImageTextExtractionInProgress).toBeFalsy();
+    });
+  });
+
+  describe('renameDrawingsSelected', () => {
+    it('should show rename drawings are selected', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.renameDrawingsSelected({
+          selectedRenameDrawings: [
+            {
+              extractedDrawingName: 'extracted-drawing-name-1',
+              id: 'id-1',
+              originalDrawingName: 'original-drawing-name-1',
+            },
+          ],
+        })
+      );
+
+      expect(result.selectedRenameDrawings).toEqual([
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+      ]);
     });
   });
 
@@ -392,6 +457,7 @@ describe('AutoRename Reducer', () => {
           drawingNameSnapshotImageUrl: 'url',
           renameDrawings: [{} as DrawingRename],
           selectedDrawingImages: [{} as DrawingImage],
+          selectedRenameDrawings: [{} as DrawingRename],
           sheetNumberSnapshotCoordinates: {} as PatternSearchArea,
           sheetNumberSnapshotImageUrl: 'url',
         };
@@ -414,6 +480,7 @@ describe('AutoRename Reducer', () => {
         drawingNameSnapshotImageUrl: 'url',
         renameDrawings: [{} as DrawingRename],
         selectedDrawingImages: [{} as DrawingImage],
+        selectedRenameDrawings: [{} as DrawingRename],
         sheetNumberSnapshotCoordinates: {} as PatternSearchArea,
         sheetNumberSnapshotImageUrl: 'url',
       };
