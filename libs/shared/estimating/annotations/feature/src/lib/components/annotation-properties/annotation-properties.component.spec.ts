@@ -61,7 +61,6 @@ describe('AnnotationPropertiesComponent', () => {
   describe('isAnnotationPropertiesOpen', () => {
     [
       null,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
     ].forEach((annotationGroup) =>
@@ -81,9 +80,7 @@ describe('AnnotationPropertiesComponent', () => {
         expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
         expect(emits.length).toEqual(1);
         expect(emits[0]).toBe(
-          annotationGroup &&
-            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
-            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
+          annotationGroup && annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
         );
       })
     );
@@ -152,29 +149,26 @@ describe('AnnotationPropertiesComponent', () => {
       expect(emits[0]).toBe(true);
     });
 
-    [
-      null,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
-    ].forEach((annotationGroup) =>
-      it(`isAnnotationPropertiesOpen returns true and displays a panel message to user when pin is true, panel is open, and selection is invalid`, (done) => {
-        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
-        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
-        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
+    [null, { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup].forEach(
+      (annotationGroup) =>
+        it(`isAnnotationPropertiesOpen returns true and displays a panel message to user when pin is true, panel is open, and selection is invalid`, (done) => {
+          annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+          annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+          annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
 
-        createComponent();
-        component.ngOnInit();
+          createComponent();
+          component.ngOnInit();
 
-        const emits = [];
-        component.isOpen$.subscribe((value) => {
-          emits.push(value);
-          done();
-        });
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
-        expect(component.showNoSelectedAnnotationMessage).toBe(true);
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBe(true);
-      })
+          const emits = [];
+          component.isOpen$.subscribe((value) => {
+            emits.push(value);
+            done();
+          });
+          expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+          expect(component.showNoSelectedAnnotationMessage).toBe(true);
+          expect(emits.length).toEqual(1);
+          expect(emits[0]).toBe(true);
+        })
     );
   });
 

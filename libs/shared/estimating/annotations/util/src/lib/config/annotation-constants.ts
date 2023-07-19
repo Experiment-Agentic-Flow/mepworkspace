@@ -19,7 +19,6 @@ export class AnnotationsConstants {
     rectangle: 'rectangle',
     rectangleWorkspace: 'rectangleWorkspace',
     stickyNote: 'stickyNote',
-    legend: 'legend',
     searchResults: 'searchResults',
     polygonWorkspace: 'polygonWorkspace',
     polygonWorkspaceCircle: 'polygonWorkspaceCircle',

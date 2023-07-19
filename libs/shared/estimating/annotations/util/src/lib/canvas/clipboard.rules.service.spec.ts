@@ -62,7 +62,7 @@ describe('ClipboardRulesService', () => {
   describe('copy', () => {
     describe('groupTypeAllowsCopy', () => {
       [
-        AnnotationsConstants.GROUP_TYPE.legend,
+        MiscFabricGroupType.legend,
         AnnotationsConstants.GROUP_TYPE.linkedView,
         'patternSearchBox',
       ].forEach((groupType) => {

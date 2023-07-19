@@ -23,6 +23,7 @@ export * from './lib/fabric-objects/annotation/fabric.rectangular-workspace-anno
 export * from './lib/fabric-objects/common-fabric-props';
 export * from './lib/fabric-objects/fabric.drawing-compare-point';
 export * from './lib/fabric-objects/fabric.group-type';
+export * from './lib/fabric-objects/fabric.legend';
 export * from './lib/fabric-objects/fabric.object';
 export * from './lib/fabric-objects/fabric.polygon-circle';
 export * from './lib/fabric-objects/fabric.scale-calibration';

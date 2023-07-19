@@ -836,7 +836,7 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    [AnnotationsConstants.GROUP_TYPE.linkedView, AnnotationsConstants.GROUP_TYPE.legend].forEach((groupType) =>
+    [AnnotationsConstants.GROUP_TYPE.linkedView, MiscFabricGroupType.legend].forEach((groupType) =>
       it(`should return false if group type is ${groupType}`, () => {
         const result = contextProcessor.canChangeZOrder({
           selectedObject: {
