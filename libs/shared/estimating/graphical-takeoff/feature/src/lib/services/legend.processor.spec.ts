@@ -960,7 +960,7 @@ describe('LegendProcessor', () => {
           remove: jasmine.createSpy('remove'),
           requestRenderAll: jasmine.createSpy('requestRenderAll'),
           getObjects: () => [...canvasObjects],
-        } as any as fabric.AnnotationCanvas;
+        } as any as fabric.MepCanvas;
 
         const legend = {
           canvas,

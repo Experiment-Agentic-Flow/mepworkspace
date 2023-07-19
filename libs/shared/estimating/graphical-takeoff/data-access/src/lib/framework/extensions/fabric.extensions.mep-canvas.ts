@@ -9,7 +9,7 @@ import { StateService } from '../../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class FabricExtensionsAnnotationCanvas implements OnDestroy {
+export class FabricExtensionsMepCanvas implements OnDestroy {
   private renderSettings: CanvasRenderSettings = {
     useCaching: false,
     isSkip: false,
@@ -30,13 +30,13 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
   }
 
   initialize(force = false) {
-    if (!force && fabric.AnnotationCanvas) {
+    if (!force && fabric.MepCanvas) {
       return;
     }
 
     const renderSettings = this.renderSettings;
 
-    const extension: Partial<fabric.AnnotationCanvas> = {
+    const extension: Partial<fabric.MepCanvas> = {
       searchPossibleTarget(possibleTarget: fabric.Object, pointer: { x: number; y: number }): boolean {
         return Boolean(this._searchPossibleTargets([possibleTarget], pointer));
       },
@@ -213,13 +213,13 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
       };
     }
 
-    fabric.AnnotationCanvas = fabric.util.createClass(fabric.Canvas, extension);
+    fabric.MepCanvas = fabric.util.createClass(fabric.Canvas, extension);
   }
 }
 
 declare global {
   namespace fabric {
-    class AnnotationCanvas extends fabric.Canvas {
+    class MepCanvas extends fabric.Canvas {
       constructor(canvasId: string, canvasOptions?: ICanvasOptions);
       isUpdatingRenderAllCache: number;
       positionSettings: PositionSettings;
@@ -233,7 +233,7 @@ declare global {
       contextContainer: CanvasRenderingContext2D;
       isRendering: number;
       _skipTargetFind: boolean;
-      initialize(this: AnnotationCanvas, canvasId: string, canvasOptions?: ICanvasOptions);
+      initialize(this: MepCanvas, canvasId: string, canvasOptions?: ICanvasOptions);
       /**
        * Function used to search inside objects an object that contains pointer in bounding
        * box or that contains pointerOnCanvas when painted.
@@ -242,11 +242,11 @@ declare global {
        * @return true if target contains pointer, false otherwise
        */
       searchPossibleTarget(
-        this: AnnotationCanvas,
+        this: MepCanvas,
         possibleTarget: fabric.Object,
         pointer: { x: number; y: number }
       ): boolean;
-      cancelRequestedRender(this: AnnotationCanvas, force?: boolean);
+      cancelRequestedRender(this: MepCanvas, force?: boolean);
       /**
        * Updates canvas' viewport transform with given zoom value and absolute pan coords.
        * @param absolutePanX x coord to move to
@@ -254,23 +254,23 @@ declare global {
        * @param zoomValue value to zoom to (less than 1 zooms out)
        * @note This is possibly an expensive call: setting the viewport transform will update coordinates for all canvas objects.
        */
-      setCanvasPanZoom(this: AnnotationCanvas, absolutePanX: number, absolutePanY: number, zoomValue: number);
-      getCanvasPanZoom(this: AnnotationCanvas): {
+      setCanvasPanZoom(this: MepCanvas, absolutePanX: number, absolutePanY: number, zoomValue: number);
+      getCanvasPanZoom(this: MepCanvas): {
         zoomValue: number;
         absolutePanX: number;
         absolutePanY: number;
       };
-      buildAllCache(this: AnnotationCanvas);
-      renderAllFromCache(this: AnnotationCanvas);
-      requestRenderAllFromCache(this: AnnotationCanvas);
-      requestSetPosition(this: AnnotationCanvas, settings: PositionSettings);
-      requestUpdatePanZoomAndRenderAllCache(this: AnnotationCanvas);
-      setPosition(this: AnnotationCanvas, settings: PositionSettings);
-      _shouldClearSelection(this: AnnotationCanvas, e: Event, target: fabric.Object);
+      buildAllCache(this: MepCanvas);
+      renderAllFromCache(this: MepCanvas);
+      requestRenderAllFromCache(this: MepCanvas);
+      requestSetPosition(this: MepCanvas, settings: PositionSettings);
+      requestUpdatePanZoomAndRenderAllCache(this: MepCanvas);
+      setPosition(this: MepCanvas, settings: PositionSettings);
+      _shouldClearSelection(this: MepCanvas, e: Event, target: fabric.Object);
       callSuper(method: string);
       callSuper(method: string, e: Event, target: fabric.Object);
       _isSelectionKeyPressed(e: Event);
-      cancelSelection(this: AnnotationCanvas);
+      cancelSelection(this: MepCanvas);
 
       add(...object: FabricObject[]): this;
       getObjects<T extends FabricObject['type']>(type?: T): FabricObjectWith<'type', T>[];

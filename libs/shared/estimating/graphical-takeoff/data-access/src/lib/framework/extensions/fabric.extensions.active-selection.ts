@@ -122,7 +122,7 @@ export class FabricExtensionsActiveSelection {
     }
 
     function containsPoint(point: fabric.Point) {
-      const canvas = this.canvas as fabric.AnnotationCanvas;
+      const canvas = this.canvas as fabric.MepCanvas;
       const selectedObjects = this._objects as fabric.Object[];
 
       const containsSelectedObject = selectedObjects.some((obj) => {

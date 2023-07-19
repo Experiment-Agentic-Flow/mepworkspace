@@ -81,7 +81,7 @@ import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
-import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
+import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
 import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
@@ -224,8 +224,8 @@ describe('CanvasManager', () => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
 
-    fabric.AnnotationCanvas ||= function () {} as any;
-    spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
+    fabric.MepCanvas ||= function () {} as any;
+    spyOn(fabric, 'MepCanvas').and.callFake(function () {
       return Object.assign(this, FabricCanvasMock.getCanvas());
     });
 
