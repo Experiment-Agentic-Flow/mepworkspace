@@ -37,7 +37,7 @@ export class AutoRenameService {
 
     return this.httpClient
       .post<{ data: ImageTextExtractionResponse }>(
-        this.autoRenameConfig.patternURI + '/autocount/ImageTextExtraction',
+        this.autoRenameConfig.patternURI + '/ImageTextExtraction',
         body
       )
       .pipe(map((response) => response.data));
@@ -46,7 +46,7 @@ export class AutoRenameService {
   verifyImageTextExtractionStatus(id: string): Observable<ImageTextExtractionResponse> {
     return this.httpClient
       .get<{ data: ImageTextExtractionResponse }>(
-        `${this.autoRenameConfig.patternURI}/autocount/ImageTextExtraction/${id}`
+        `${this.autoRenameConfig.patternURI}/ImageTextExtraction/${id}`
       )
       .pipe(map((response) => response.data));
   }

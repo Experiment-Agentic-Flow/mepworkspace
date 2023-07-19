@@ -5,6 +5,8 @@ import { EMPTY, of } from 'rxjs';
 import { ReactiveFormsModule, FormsModule, FormControl, FormBuilder, Validators } from '@angular/forms';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('EditRelationshipComponent', () => {
   let component: EditRelationshipComponent;
@@ -70,6 +72,13 @@ describe('EditRelationshipComponent', () => {
   ];
   const checkBoxStatus = [true, false];
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(async () => {
     const formBuilder: FormBuilder = new FormBuilder();
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
@@ -78,8 +87,9 @@ describe('EditRelationshipComponent', () => {
       editRelationShipData$: EMPTY,
     });
     await TestBed.configureTestingModule({
-      imports:[FormsModule, ReactiveFormsModule],
-      declarations: [EditRelationshipComponent],
+      imports:[FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      declarations: [EditRelationshipComponent, DxTemplateStubDirective],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },

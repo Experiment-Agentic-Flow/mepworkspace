@@ -50,7 +50,6 @@ describe('Estimate Line Item Mapper', () => {
         unitPrice: 3.89,
         discountMultiplier: 1,
         drawingId: "draw_123",
-        drawingName: "Test Drawing",
         estimateId: "EST_1234"
       })
     );
@@ -100,7 +99,6 @@ describe('Estimate Line Item Mapper', () => {
         unitPrice: 3.89,
         discountMultiplier: 1,
         drawingId: "draw_123",
-        drawingName: "Test Drawing",
         estimateId: "EST_1234"
       })
     );
@@ -177,7 +175,6 @@ describe('Estimate Line Item Mapper', () => {
         assemblyCount: 2,
         assemblyLength: 10,
         drawingId: "draw_123",
-        drawingName: "Test Drawing",
         estimateId: "EST_1234",
         children: [
           jasmine.objectContaining({
@@ -207,7 +204,6 @@ describe('Estimate Line Item Mapper', () => {
             totalQuantity: 11,
             manufacturerName: "Trimble Generic",
             drawingId: "draw_123",
-            drawingName: "Test Drawing",
             estimateId: "EST_1234"
           })
         ]
@@ -286,7 +282,6 @@ describe('Estimate Line Item Mapper', () => {
         assemblyCount: undefined,
         assemblyLength: undefined,
         drawingId: "draw_123",
-        drawingName: "Test Drawing",
         estimateId: "EST_1234",
         children: [
           jasmine.objectContaining({
@@ -316,7 +311,6 @@ describe('Estimate Line Item Mapper', () => {
             totalQuantity: 11,
             manufacturerName: "Trimble Generic",
             drawingId: "draw_123",
-            drawingName: "Test Drawing",
             estimateId: "EST_1234"
           })
         ]
