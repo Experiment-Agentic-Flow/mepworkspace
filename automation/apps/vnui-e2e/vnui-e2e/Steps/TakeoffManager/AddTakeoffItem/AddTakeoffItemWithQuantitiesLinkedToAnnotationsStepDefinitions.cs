@@ -1,8 +1,8 @@
+using FluentAssertions;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium;
-using Shouldly;
 using TechTalk.SpecFlow;
 using vnui_e2e.Helper.TakeoffManager;
 using vnui_e2e.Models;
@@ -100,7 +100,8 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       foreach (var quantity in quantitiesForTheGivenItemType)
       {
         var quantityCell = By.XPath("//div[starts-with(@data-test-field, '" + quantity + "')]");
-        decimal quantityGridCellValue = decimal.Parse(_actionsHelper.ReturnText(quantityCell, index));
+        string text = _actionsHelper.ReturnText(quantityCell, index);
+        decimal quantityGridCellValue = decimal.Parse(text);
         takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, Math.Round(quantityGridCellValue, 2));
 
         if (!_quantitiesDerivedFromAnnotations.Quantities.ContainsKey(quantity))
@@ -110,8 +111,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
         _takeoffItemDataProvided.Quantities.Add(quantity, _quantitiesDerivedFromAnnotations.Quantities[quantity]);
       }
 
-      Assert.Equal(_takeoffItemDataProvided, takeoffItemDataReturnedFromTakeoffManagerTable);
+      takeoffItemDataReturnedFromTakeoffManagerTable.Should().BeEquivalentTo(_takeoffItemDataProvided);
     }
-
   }
 }

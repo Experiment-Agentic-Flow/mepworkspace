@@ -491,8 +491,8 @@ describe('TakeoffOrchestratorEffects', () => {
     );
   });
 
-  describe('saveTakeoff$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using saveTakeoff() method', () => {
+  describe('createLineItemsAnnotations$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using createLineItemsAnnotations() method', () => {
       const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
       const annotation = {
         drawingId: 'drawingId',
@@ -501,7 +501,7 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.saveTakeoff({
+        a: TakeoffOrchestratorActions.createLineItemsAnnotations({
           lineItems: lineItems,
           annotationGroup: annotation as AnnotationGroup,
         }),
@@ -512,7 +512,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
-      expect(effect.saveTakeoff$).toBeObservable(cold(''));
+      expect(effect.createLineItemsAnnotations$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -525,7 +525,7 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.saveTakeoff({
+        a: TakeoffOrchestratorActions.createLineItemsAnnotations({
           lineItems: lineItems,
           annotationGroup: annotation as AnnotationGroup,
         }),
@@ -538,7 +538,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
-      expect(effect.saveTakeoff$).toBeObservable(
+      expect(effect.createLineItemsAnnotations$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorActions.takeoffError({
             takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage },

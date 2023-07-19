@@ -2,7 +2,8 @@
   "takeoffPanel": {
     "takeoffAssembly": " Start-Baugruppe",
     "priceColumnCaption": "Preis pro Einheit",
-    "laborColumnCaption": "Arbeitsleistung pro Einheit"
+    "laborColumnCaption": "Arbeitsleistung pro Einheit",
+    "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein"
   },
   "assemblyItems": {
     "header": "Details",
@@ -26,6 +27,7 @@
   },
   "assemblyItemSearch": {
     "title": "Element zur Baugruppe hinzufügen",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt"
   }
 }

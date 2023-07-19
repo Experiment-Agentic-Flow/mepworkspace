@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/content/distributor/management/feature';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map } from 'rxjs/operators';
@@ -10,6 +10,8 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 export class SharedContentDistributorManagementStateService extends StateService {
   companyName$: Observable<string>;
 
+  isVendorCodeVisible$: Observable<boolean>;
+
   countryCode$: Observable<string>;
 
   requestSupplierFromAddress: string;
@@ -19,6 +21,8 @@ export class SharedContentDistributorManagementStateService extends StateService
 
   constructor(customerFacade: CustomerFacade, private applicationSettingsFacade: ApplicationSettingsFacade) {
     super();
+
+    this.isVendorCodeVisible$ = of(environment.features.showVendorCode);
 
     this.companyName$ = customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 

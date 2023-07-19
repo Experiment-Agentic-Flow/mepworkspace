@@ -20,6 +20,16 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
+  describe('getAssemblyCatalog', () => {
+    it('should return the assembly catalog', () => {
+      featureState.contentCatalog = 'Assemblies';
+
+      const result = AssemblyTakeoffSelectors.getAssemblyCatalog(storeState);
+
+      expect(result).toEqual('Assemblies');
+    });
+  });
+
   describe('getAssemblyType', () => {
     it('should return the assembly type', () => {
       featureState.assemblyType = AssemblyType.LengthAndCount;
