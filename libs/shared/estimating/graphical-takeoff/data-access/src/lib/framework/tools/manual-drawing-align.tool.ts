@@ -1,4 +1,4 @@
-import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { ObjectUtils } from '../core/utilities.object';
 import {
   CANVAS_CALLBACK_NAME,
   FabricManualDrawingAlignPoint,

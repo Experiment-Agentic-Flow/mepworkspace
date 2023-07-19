@@ -1,5 +1,5 @@
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -15,6 +15,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { AutoCountTakeoffAnnotationTool } from './auto-count-takeoff-annotation.tool';
+import { ObjectUtils } from '../core/utilities.object';
 
 describe('AutoCountTakeoffAnnotationTool', () => {
   let tool: AutoCountTakeoffAnnotationTool;

@@ -1,5 +1,5 @@
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { ObjectUtils } from '../core/utilities.object';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';

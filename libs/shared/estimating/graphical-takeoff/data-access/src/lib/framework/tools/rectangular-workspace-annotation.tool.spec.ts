@@ -1,5 +1,4 @@
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import {  ObjectUtils,  } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -12,6 +11,7 @@ import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import { RectangularWorkspaceAnnotationTool } from './rectangular-workspace-annotation.tool';
 
 describe('RectangleWorkspaceTool', () => {

@@ -1,5 +1,5 @@
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricLineHighlighterAnnotation, FabricLineHighlighterCircleAnnotation, FabricLineHighlighterLineAnnotation, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -11,6 +11,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
+import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
 

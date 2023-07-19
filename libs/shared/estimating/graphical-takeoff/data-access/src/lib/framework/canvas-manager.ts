@@ -16,7 +16,6 @@ import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   Count,
@@ -74,6 +73,7 @@ import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { ObjectUtils } from './core/utilities.object';
 import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';

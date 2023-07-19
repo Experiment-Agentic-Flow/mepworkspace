@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
   ManualAlignStep,
@@ -15,6 +15,7 @@ import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import { ManualDrawingAlignTool } from './manual-drawing-align.tool';
 
 describe('ManualDrawingAlignTool', () => {

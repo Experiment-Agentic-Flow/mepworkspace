@@ -2,7 +2,6 @@ import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
@@ -23,6 +22,7 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
 

@@ -16,6 +16,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import sortBy from 'lodash/sortBy';
 import { ClipboardRulesService } from './clipboard.rules.service';
+
+@Injectable({
+  providedIn: 'root',
 })
 export class AnnotationClipboard {
   private _clipboard: any;

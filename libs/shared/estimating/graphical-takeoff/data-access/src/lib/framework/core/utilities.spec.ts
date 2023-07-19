@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -33,6 +32,7 @@ import Connection from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 
 describe('Utilities', () => {
   let annotationObjectInfo: AnnotationObjectInfo;

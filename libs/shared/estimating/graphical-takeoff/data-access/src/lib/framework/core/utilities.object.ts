@@ -1,5 +1,5 @@
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
-import { AnnotationsConstants } from './config/annotation-constants';
 
 export class ObjectUtils {
   static destroy(obj) {
@@ -31,7 +31,7 @@ export class ObjectUtils {
       return obj;
     }
 
-    if (obj.getObjects && obj.groupType !== 'legend') {
+    if (obj.getObjects && obj.groupType !== MiscFabricGroupType.legend) {
       return obj.getObjects() || [];
     }
 

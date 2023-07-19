@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
@@ -13,6 +13,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 
 /**
  * Builds objects for rendering on canvas.
