@@ -9,6 +9,7 @@
     "disableDeleteTooltipOnSubmittedStatus": "Les fournisseurs soumis ne peuvent pas être supprimés",
     "distributorId": "ID de fournisseur",
     "distributorName": "Nom du fournisseur",
+    "vendorCode": "ERP Vendor Code",
     "distributorAddress": "Adresse du fournisseur",
     "statusChangeDate": "Date de changement du statut",
     "status": "Statut",
