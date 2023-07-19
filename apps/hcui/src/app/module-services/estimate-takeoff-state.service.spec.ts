@@ -752,15 +752,16 @@ describe('EstimateTakeoffStateService', () => {
         region ${testCase.region},
         estimate industry ${testCase.estimateIndustry}
         and isNaLicenseFlag ${testCase.isNaLicenseFlag}`, () => {
-
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
         const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
 
-        assembliesFacade.isRootFoldersLoaded$ = of (testCase.isRootFoldersLoaded);
+        assembliesFacade.isRootFoldersLoaded$ = of(testCase.isRootFoldersLoaded);
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(testCase.estimateIndustry));
-        licenseFacade.featureFlagData$ = of({ TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag } as FeatureToggleData);
+        licenseFacade.featureFlagData$ = of({
+          TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag,
+        } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
         spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
@@ -849,7 +850,21 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  it('should call initializeStateForCreateLineItemsAnnotation on the GraphicalTakeoffFacade', () => {
+  [true, false].forEach((testcase) => {
+    it('should set featureRefactorFavoriteTakeoff$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_RefactorFavoriteTakeoff: testcase } as FeatureToggleData);
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureRefactorFavoriteTakeoff$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call initializeStateForSagaTakeoff on the GraphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     spyOn(graphicalTakeoffFacade, 'initializeStateForCreateLineItemsAnnotation');
 

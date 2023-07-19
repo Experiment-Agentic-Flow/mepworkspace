@@ -1,6 +1,7 @@
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createReducer, on } from '@ngrx/store';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
+import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -66,8 +67,8 @@ export const assemblyTakeoffReducer = createReducer(
       return {
         ...item,
         totalQuantity: 0,
-        priceQuantity: item.priceQuantity ?? 1,
-        laborQuantity: item.laborQuantity ?? 1,
+        priceQuantity: (!isNaN(item.priceQuantity) && item.priceQuantity) ? item.priceQuantity : 1,
+        laborQuantity: (!isNaN(item.laborQuantity) && item.laborQuantity) ? item.laborQuantity : 1,
       };
     }),
   })),
@@ -109,6 +110,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
+      contentCatalog: Catalog.Custom,
       assemblyItems: items,
     };
   }),
@@ -127,6 +129,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
+      contentCatalog: Catalog.Custom,
       assemblyItems: items,
     };
   }),
@@ -152,6 +155,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
+      contentCatalog: Catalog.Custom,
       assemblyItems: items,
       assemblyType: recalculateAssemblyType(items)
     };
@@ -217,8 +221,13 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
+      contentCatalog: Catalog.Custom,
       assemblyItems: [...assemblyItems],
       assemblyType: recalculateAssemblyType(assemblyItems)
     }
-  })
+  }),
+  on(SharedTakeoffAction.updateTakeoffDescription, (state, action) => ({
+    ...state,
+    contentCatalog: Catalog.Custom,
+  })),
 );

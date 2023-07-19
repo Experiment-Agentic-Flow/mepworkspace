@@ -67,7 +67,8 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
     isProjectAddressVisible: false,
-    showDistributorStock: false
+    showDistributorStock: false,
+    showVendorCode: false
   },
   logRocketKey: 'nrtgow/estimationmepstg',
   termsCommonTag: 'MEP-COMMON',
