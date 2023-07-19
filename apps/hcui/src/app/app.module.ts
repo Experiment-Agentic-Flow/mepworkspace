@@ -106,6 +106,7 @@ import {
   HcuiTakeoffAssembliesDataAccessModule,
 } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import {
   HcuiAutomaticFittingsDataAccessModule,
   StateService as AutomaticFittingsDataAccessStateServiceInterface,
@@ -374,12 +375,14 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
+    { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: ContentProviderItemLibraryFeatureStateService, useExisting: ContentProviderItemLibraryStateService },
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },

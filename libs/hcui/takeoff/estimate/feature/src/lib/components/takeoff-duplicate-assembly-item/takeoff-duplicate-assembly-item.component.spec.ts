@@ -1178,7 +1178,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       expect(drawingSelection.isDisabled).toBeFalsy();
     });
 
-    it('should set drawingId and drawingName of duplicate item and its children when selection changes', () => {
+    it('should set drawingId of duplicate item and its children when selection changes', () => {
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;
       component.duplicateItem = { quantity: 1, drawingId: '1243', children: [{}, {}] } as any;
@@ -1193,11 +1193,10 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
       expect(component.duplicateItem).toEqual(
         jasmine.objectContaining({
-          drawingName: 'drawingName',
           drawingId: 'drawingId',
           children: [
-            { drawingName: 'drawingName', drawingId: 'drawingId' },
-            { drawingName: 'drawingName', drawingId: 'drawingId' },
+            { drawingId: 'drawingId' },
+            { drawingId: 'drawingId' },
           ],
         })
       );

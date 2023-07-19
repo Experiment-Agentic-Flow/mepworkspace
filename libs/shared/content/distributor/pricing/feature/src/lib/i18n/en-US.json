@@ -27,7 +27,8 @@
     "lowestPrice": "Lowest Price",
     "distributorNotParticipatingInStockQuantity": "Distributor not participating in stock quantity",
     "itemNotInStock": "Item not in stock",
-    "itemStock": "Item stock > 0"
+    "itemStock": "Item stock > 0",
+    "currencySymbol": "$"
   },
   "pricingStatus": {
     "priceReceivingHeader": "Running Pricing",
