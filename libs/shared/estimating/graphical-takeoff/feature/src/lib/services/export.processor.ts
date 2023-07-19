@@ -1,12 +1,13 @@
 ﻿import { Injectable } from '@angular/core';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   ActiveCanvas,
   AnnotationObjectLoader,
   CanvasManager,
   Connection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import jsPDF from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
 import { LegendProcessor } from './legend.processor';
@@ -132,21 +133,22 @@ export class ExportProcessor {
   }
 
   private async addAnnotationsToCanvas(canvas: fabric.Canvas, drawing: Drawing, annotationGroups: AnnotationGroup[]) {
-    const objects = await this.annotationObjectLoader.load(annotationGroups, { canvas, clearCanvas: false });
+    const annotationObjects = await this.annotationObjectLoader.load(annotationGroups, { canvas, clearCanvas: false });
 
     this.canvasManager.setDrawingScale(drawing.scale);
-    this.connection.bindConnectedObjects(objects);
-    this.canvasManager.bindObjectDecorations(objects);
+    this.connection.bindConnectedObjects(annotationObjects);
+    this.canvasManager.bindObjectDecorations(annotationObjects);
 
-    const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(drawing, objects, canvas);
+    const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(drawing, annotationObjects, canvas);
+    const allObjects: FabricObject[] = annotationObjects;
     if (legendObject) {
-      objects.push(legendObject);
+      allObjects.push(legendObject);
     }
 
-    objects.forEach((obj) => {
+    allObjects.forEach((obj) => {
       canvas.add(obj);
 
-      if (Array.isArray(obj.decorations)) {
+      if ('decorations' in obj && Array.isArray(obj.decorations)) {
         obj.decorations.forEach((decoration) => {
           canvas.add(decoration);
         });

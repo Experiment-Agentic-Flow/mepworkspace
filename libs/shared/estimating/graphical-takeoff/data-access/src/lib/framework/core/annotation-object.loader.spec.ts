@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
+import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
@@ -119,7 +120,7 @@ describe('AnnotationReverter', () => {
         deserialized: true,
         enlivened: true,
         ...x.annotations[0],
-      }));
+      })) as any as FabricAnnotation[];
       expect(result).toEqual(expected);
     });
 
