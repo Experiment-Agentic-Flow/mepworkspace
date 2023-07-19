@@ -24,7 +24,7 @@
   "defaultProject": "hcui",
   "generators": {
     "@schematics/angular:component": {
-      "styleext": "scss"
+      "style": "scss"
     },
     "@nrwl/angular:application": {
       "style": "scss",

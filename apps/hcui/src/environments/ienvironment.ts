@@ -111,6 +111,7 @@ interface IEnvironmentFeatures {
   settings: boolean;
   drawingLegend: boolean;
   symbolPoints: boolean;
+  layerTemplates: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
   autoCountTool: boolean;
