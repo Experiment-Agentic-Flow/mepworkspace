@@ -78,6 +78,7 @@ import {
   UserAppDataViewModel,
   UserDataModelValue,
   UserAppSettingManager,
+  ItemFormCostRowColumns,
 } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from "@hcworkspace/ecui/shared/estimates/feature";
@@ -451,9 +452,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costTypes.forEach((ct) => {
       let importableFieldNames: string[];
       if (ct.costCategory === CostCategory.Material) {
-        importableFieldNames = Cost.importableFieldNamesForMaterial;
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibMat.map(costItem => costItem.fieldName);
+      } else if (ct.costCategory === CostCategory.Labor) {
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
+      } else if (ct.costCategory === CostCategory.Equipment) {
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
+        // TODO: remove when we add Equipment Rate Tables
+        importableFieldNames.remove(FieldPath.nameof<Cost>("code"));
       } else {
-        importableFieldNames = Cost.importableFieldNames;
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLib.map(costItem => costItem.fieldName);
       }
 
       members = [];

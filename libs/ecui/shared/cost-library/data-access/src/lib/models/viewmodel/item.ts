@@ -7,9 +7,35 @@ import { Cost as CostVM } from './cost';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 
 export class Item {
+  static nameof = <T>(name: keyof T) => name;  
   static readonly KeyCostCenterId = 'costs.costCenterId';
-  static readonly updateableFieldNames = ["code", "description", "takeoffUnit", "keyQuantityType", "partNumber", "priceCode", "note", "memo", "imageName", "formulaName", "isTaxable"];
-  static readonly importableFieldNames = ["code", "description", "takeoffUnit", "keyQuantityType", "partNumber", "priceCode", "note", "memo", "imageName", "formulaName", "isTaxable"];
+  static readonly updateableFieldNames: string[] = [
+      Item.nameof<Item>("code"), 
+      Item.nameof<Item>("description"), 
+      Item.nameof<Item>("takeoffUnit"), 
+      Item.nameof<Item>("keyQuantityType"), 
+      Item.nameof<Item>("partNumber"), 
+      Item.nameof<Item>("priceCode"),
+      Item.nameof<Item>("note"), 
+      Item.nameof<Item>("memo"), 
+      Item.nameof<Item>("imageName"), 
+      //Item.nameof<Item>("formulaId"),
+      "formulaName",  // TODO: figure out formulaName
+      Item.nameof<Item>("isTaxable")];
+
+  static readonly importableFieldNames: string[] = [
+    Item.nameof<Item>("code"), 
+    Item.nameof<Item>("description"), 
+    Item.nameof<Item>("takeoffUnit"), 
+    Item.nameof<Item>("keyQuantityType"), 
+    Item.nameof<Item>("partNumber"), 
+    Item.nameof<Item>("priceCode"),
+    Item.nameof<Item>("note"), 
+    Item.nameof<Item>("memo"), 
+    Item.nameof<Item>("imageName"), 
+    //Item.nameof<Item>("formulaId"), 
+    "formulaName",  // TODO: figure out formulaName
+    Item.nameof<Item>("isTaxable")];
 
   id: string;
   libraryId: string;
