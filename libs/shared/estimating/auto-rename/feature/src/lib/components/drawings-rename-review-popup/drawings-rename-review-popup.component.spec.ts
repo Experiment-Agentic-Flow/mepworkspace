@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
@@ -8,16 +8,18 @@ import { By } from '@angular/platform-browser';
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 
 import { DrawingsRenameReviewPopupComponent } from './drawings-rename-review-popup.component';
+import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid/drawings-rename-review-grid.component';
 
 describe('DrawingsRenameReviewPopupComponent', () => {
   beforeEach(waitForAsync(() => {
     const drawingsRenameReviewPopupFacadeStub = MockService(DrawingsRenameReviewPopupFacade, {
       isOpen$: EMPTY,
+      selectedRenameDrawings$: EMPTY,
     });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, MockModule(DxPopupModule)],
-      declarations: [DrawingsRenameReviewPopupComponent],
+      declarations: [DrawingsRenameReviewPopupComponent, MockComponent(DrawingsRenameReviewGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
@@ -66,9 +68,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
       fixture.detectChanges();
 
-      popupComponent = fixture.debugElement
-        .query(By.directive(DxPopupComponent))
-        .injector.get(DxPopupComponent);
+      popupComponent = fixture.debugElement.query(By.directive(DxPopupComponent)).injector.get(DxPopupComponent);
     });
 
     it('should set the height as auto', () => {
@@ -112,10 +112,43 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
       fixture.detectChanges();
 
-      const cancelButton = fixture.debugElement.query(By.css('.drawings-rename-review-footer .theme-button-secondary')).nativeElement as HTMLButtonElement;
+      const cancelButton = fixture.debugElement.query(By.css('.drawings-rename-review-footer .theme-button-secondary'))
+        .nativeElement as HTMLButtonElement;
       cancelButton.click();
 
       expect(drawingsRenameReviewPopupFacade.cancelled).toHaveBeenCalled();
-    })
-  })
+    });
+  });
+
+  describe('continue button', () => {
+    it('should disable continue button when rename drawings are not selected', () => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      drawingsRenameReviewPopupFacade.isOpen$ = of(true);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([]);
+      const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.drawings-rename-review-footer .theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      expect(continueButton.disabled).toBeTruthy();
+    });
+
+    it('should not disable continue button when rename drawings are selected', () => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      drawingsRenameReviewPopupFacade.isOpen$ = of(true);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+      ]);
+      const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.drawings-rename-review-footer .theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      expect(continueButton.disabled).toBeFalsy();
+    });
+  });
 });

@@ -11,13 +11,6 @@
     "continue": "Fortsetzen",
     "cancel": "Abbrechen"
   },
-  "selectSnapshot": {
-    "toast": {
-      "cancelButton": "Abbrechen",
-      "drawingNameContent": "Markieren Sie den Zeichnungsnamen, den Sie für die automatische Umbenennung verwenden möchten",
-      "sheetNumberContent": "Markieren Sie die Blattnummer, die Sie für die automatische Umbenennung verwenden möchten"
-    }
-  },
   "autoRenameSelectDrawings": {
     "title": "Zeichnungen für die automatische Umbenennung auswählen",
     "instructionalTextDescription": "Wählen Sie die Ordner oder Zeichnungen aus, für die Sie die automatische Umbenennung durchführen möchten.",
@@ -27,6 +20,24 @@
     "grid": {
       "drawingName": "Zeichnungsname",
       "currentDrawing": "Aktuelle Zeichnung"
+    }
+  },
+  "drawingsRenameReview": {
+    "cancel": "Cancel",
+    "instructionalText": "Review the following findings for your drawing rename search. You can manually edit each drawing's name.",
+    "renameDrawings": "Rename Drawings",
+    "title": "Drawing Rename Review",
+    "grid": {
+      "originalName": "Original Name",
+      "nameBasedOnSearch": "Name Based on Search",
+      "nameNotDetected": "Name not detected"
+    }
+  },
+  "selectSnapshot": {
+    "toast": {
+      "cancelButton": "Abbrechen",
+      "drawingNameContent": "Markieren Sie den Zeichnungsnamen, den Sie für die automatische Umbenennung verwenden möchten",
+      "sheetNumberContent": "Markieren Sie die Blattnummer, die Sie für die automatische Umbenennung verwenden möchten"
     }
   }
 }
