@@ -123,10 +123,11 @@ describe('AddCompanyStylesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
+  describe('setupStylesDataSource', () => {
     it('should call ngOnInit and display company styles not already added', () => {
+      stylesFacadeStub.jobStyles$ = of(JOB_STYLES_MOCK);
       createComponent();
-      component.ngOnInit();
+
       var styles = [];
       component.styles
         .store()
@@ -137,10 +138,9 @@ describe('AddCompanyStylesComponent', () => {
     });
 
     it('should call ngOnInit and display no company styles to be added', () => {
-      createComponent();
       stylesFacadeStub.jobStyles$ = of(JOB_STYLES_COMPLETE_MOCK);
+      createComponent();
 
-      component.ngOnInit();
       var styles = [];
       component.styles
         .store()
@@ -165,9 +165,10 @@ describe('AddCompanyStylesComponent', () => {
 
   describe('onAddCompanyStyles', () => {
     it('should add company styles to job', () => {
-      createComponent();
       const stylesFacade = TestBed.inject(StylesFacade);
       spyOn(stylesFacade, 'addCompanyStylesToJob');
+
+      createComponent();
       component.selectedIds = ['id'];
 
       component.onAddCompanyStyles();
@@ -182,7 +183,7 @@ describe('AddCompanyStylesComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('stylesFeaTure.style.selectAll')
+        .withArgs('stylesFeature.style.selectAll')
         .and.returnValue('translated text');
 
       const event = <any>{ component: { option() {} } };
