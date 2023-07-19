@@ -7,8 +7,10 @@
       (canvasLineItemAnnotationsUpdated)="onCanvasLineItemAnnotationsUpdated($event)"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
       (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
-      [actionBarTemplate]="actionBarTemplate"
     >
+    <ng-template #actionBarTemplate>
+      <mep-link-takeoff class="action-bar"></mep-link-takeoff>
+    </ng-template>
     </mep-main-graphical-takeoff>
 
   </ng-container>
@@ -20,7 +22,3 @@
     ></mep-compare-drawings>
   </ng-container>
 </div>
-
-<ng-template #actionBarTemplate>
-  <mep-link-takeoff class="action-bar"></mep-link-takeoff>
-</ng-template>
