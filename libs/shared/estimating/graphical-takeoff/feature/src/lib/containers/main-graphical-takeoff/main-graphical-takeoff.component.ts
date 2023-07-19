@@ -648,19 +648,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
-      if (nextTakeoff) {
-        if (nextTakeoff.isLinkToEstimatingStep) {
-          this.snackbarService.toggleLinkToEstimating(true);
-        } else {
-          this.snackbarService.toggleLinkExistingTakeoff(true);
-        }
-      } else {
-        this.snackbarService.toggleLinkExistingTakeoff(false);
-        this.snackbarService.toggleLinkToEstimating(false);
-      }
-    });
-
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });

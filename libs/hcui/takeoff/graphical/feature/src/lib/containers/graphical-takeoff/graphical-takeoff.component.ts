@@ -117,20 +117,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.setDetailWhenIsLinkToEstimateStep(activeCanvasService);
   }
-
-  private setDetailWhenIsLinkToEstimateStep(activeCanvasService: ActiveCanvasService) {
-    activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((nextTakeoff: NextTakeoff): void => {
-      if (!nextTakeoff) {
-        this.openBottomPanel();
-      } else {
-        this.closeBottomPanel();
-      }
-      this.isBottomPanelOpen$.next(!!nextTakeoff);
-      this.isAnnotationDetailsPanelOpen = !nextTakeoff;
-      this.drawingSnackbarService.toggleAnnotationLink(!!nextTakeoff);
-    });
-  }
-
   ngOnInit() {
     combineLatest([
       this.stateService.featureDevRefactorTakeoff$,
@@ -587,13 +573,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     isAnnotationDetailsPanelVisible: boolean;
   }) {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
+    this.isCanvasToolbarDisabled = linkSnackBarDetails.isOpen;
 
     if (linkSnackBarDetails.isOpen) {
       const lineItemType = this.getLineItemType(linkSnackBarDetails.lineItem);
       const takeoffTool = lineItemType === AnnotationGroupType.lengthTakeoff
                             ? this.toolsProvider.connectedLine : this.toolsProvider.pointGroup;
 
-      this.isCanvasToolbarDisabled = linkSnackBarDetails.isOpen;
       this.activeCanvasService.setNextTakeoff({
         takeoffId: this.selectedLineItemId,
         command: takeoffTool,
@@ -873,6 +859,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     ) {
       return AnnotationGroupType.lengthTakeoff;
     }
+  }
+
+  private setDetailWhenIsLinkToEstimateStep(activeCanvasService: ActiveCanvasService) {
+    activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((nextTakeoff: NextTakeoff): void => {
+      if (!nextTakeoff) {
+        this.openBottomPanel();
+      } else {
+        this.closeBottomPanel();
+      }
+      this.isBottomPanelOpen$.next(!!nextTakeoff);
+      this.isAnnotationDetailsPanelOpen = !nextTakeoff;
+      this.drawingSnackbarService.toggleAnnotationLink(!!nextTakeoff);
+    });
   }
 
   ngOnDestroy(): void {

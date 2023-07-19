@@ -193,7 +193,11 @@ export default class Utilities implements OnDestroy {
       }
     }
 
-    this.setAnnotationSelectionBehavior(object);
+    if (object.reviewCircle) {
+      object.lockMovementY = object.lockMovementX = true;
+    }
+
+    object.selectable = this.canObjectBeSelected(object);
 
     // TODO: verify linked view by type?
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
@@ -207,14 +211,14 @@ export default class Utilities implements OnDestroy {
     }
   }
 
-  private setAnnotationSelectionBehavior(object: any) {
+  private canObjectBeSelected(object: any) {
     // locked objects that can be unlocked should still be selectable per HON-20144
-    object.selectable = !object.locked || this.annotationObjectInfo.supportsLock(object);
+    let isObjectSelectable = !object.locked || this.annotationObjectInfo.supportsLock(object);
 
     if (object.specialType) {
-      object.selectable = false;
+      isObjectSelectable = false;
     } else if (!this.activeCanvasService.takeoffEditingEnabled && object.takeoffId) {
-      object.selectable = false;
+      isObjectSelectable = false;
     }
 
     if (
@@ -224,14 +228,14 @@ export default class Utilities implements OnDestroy {
         this.activeCanvasService.nextTakeoff?.command.tool.name as AnnotationGroupType
       )
     ) {
-      object.selectable = false;
-      object.active = false;
+      isObjectSelectable = false;
     }
 
     if (object.reviewCircle) {
-      object.lockMovementY = object.lockMovementX = true;
-      object.selectable = false;
+      isObjectSelectable = false;
     }
+
+    return isObjectSelectable;
   }
 
   private setObjectSelectionStyle(object) {
