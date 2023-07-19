@@ -1392,10 +1392,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimate.labEqRateTableMembers.load(labEqRateTableMembers);
 
     if (this.chooseCrewComponent) {
+      const blankCrew = new LabEqCrewDto();
+
+      this.chooseCrewComponent.isCostLibraryAssignment = false;
+
       this.chooseCrewComponent.loadData(
         laborDatabases, 
         labEqTrades, 
-        labEqCrews, 
+        [blankCrew, ...labEqCrews], 
         laborRateTables, 
         labEqRateTableMembers);
     }
