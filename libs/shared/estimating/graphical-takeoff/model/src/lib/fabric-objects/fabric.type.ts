@@ -12,6 +12,7 @@ export enum MiscFabricType {
   polygonWorkspaceCircle = 'polygonWorkspaceCircle',
   polyVertex = 'polyVertex',
   text = 'text',
+  outline = 'outline',
 }
 
 declare global {
@@ -24,6 +25,11 @@ declare global {
     }
     interface Group {
       type: MiscFabricType.group;
+    }
+    class AnnotationOutline extends fabric.Polygon {
+      readonly type: MiscFabricType.outline;
+      constructor();
+      initialize(this: AnnotationOutline, points: any, options?: IPolylineOptions): any;
     }
   }
 }

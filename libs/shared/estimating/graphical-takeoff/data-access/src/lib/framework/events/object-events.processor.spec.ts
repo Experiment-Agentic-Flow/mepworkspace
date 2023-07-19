@@ -3,7 +3,9 @@ import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations
 import {
   CanvasTool,
   CANVAS_CALLBACK_NAME,
+  FabricPolygonCircle,
   MiscFabricGroupType,
+  MiscFabricType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -547,34 +549,34 @@ describe('ObjectEventsProcessor', () => {
     });
 
     describe('polygon', () => {
-      let connectedPolygon,
-        connectedPolygonCircle,
-        initialConnectedPolygonPoints,
-        movePoint = { x: 850, y: 750 };
+      let connectedPolygon;
+      let connectedPolygonCircle: FabricPolygonCircle;
+      let initialConnectedPolygonPoints;
+      let movePoint = { x: 850, y: 750 };
 
       beforeEach(() => {
         connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
         initialConnectedPolygonPoints = connectedPolygon.points.map((p) => Object.assign({}, p));
 
         connectedPolygonCircle = {
-          type: 'polygonCircle',
+          type: MiscFabricType.polygonCircle,
           getCenterPoint: () => movePoint,
-          name: 3,
+          id: 3,
           polygon: connectedPolygon,
           canvas: {},
-        };
+        } as FabricPolygonCircle;
 
         spyOn(connectedPolygon, 'initialize');
         spyOn(connectedPolygon, '_calcDimensions').and.callFake(() => ({ left: movePoint.x, top: movePoint.y }));
       });
 
-      it('should set coordonates of connectedPolygon when the last point is moved', () => {
+      it('should set coordinates of connectedPolygon when the last point is moved', () => {
         const event = { target: connectedPolygonCircle };
 
         objectEventsProcessor.onObjectsMoving(event);
 
-        expect(connectedPolygon.points[connectedPolygonCircle.name].x).toEqual(movePoint.x);
-        expect(connectedPolygon.points[connectedPolygonCircle.name].y).toEqual(movePoint.y);
+        expect(connectedPolygon.points[connectedPolygonCircle.id].x).toEqual(movePoint.x);
+        expect(connectedPolygon.points[connectedPolygonCircle.id].y).toEqual(movePoint.y);
 
         expect(connectedPolygon.setCoords).toHaveBeenCalled();
         expect(connectedPolygon.initialize).toHaveBeenCalledWith(connectedPolygon.points, {
@@ -585,7 +587,7 @@ describe('ObjectEventsProcessor', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('should set coordonates of connectedPolygon when move it', () => {
+      it('should set coordinates of connectedPolygon when move it', () => {
         const initialLeft = connectedPolygon.left;
         const initialTop = connectedPolygon.top;
 
