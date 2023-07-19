@@ -77,7 +77,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       return false;
     }
 
-    this.viewState.filldown(this.transformForFilldown);
+    this.viewState.filldown((viewRec, value, fieldName) => this.transformForFilldown(viewRec, value, fieldName));
 
     return true;
   }
@@ -859,16 +859,18 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
     if (fieldName === CostItem.nameof("labEqDatabaseId")) {
       match = estimate.labEqDatabases?.getByKey(value) != undefined;
+    } else if (fieldName === CostItem.nameof("labEqDatabaseName")) {
+        match = estimate.labEqDatabases?.any(db => db.name === value);
     } else if (costItem && (costItem.costCategory === CostCategory.Labor || costItem.costCategory === CostCategory.Equipment)) {
       const isEquipment = costItem.costCategory === CostCategory.Equipment;
       if (fieldName === CostItem.nameof("code")) {
         const rep = isEquipment ? estimate.labEqFleets : estimate.labEqCrews;
         match = rep?.getByKeys([costItem.labEqDatabaseId, value]) != undefined;
       } else if (fieldName === CostItem.nameof("labEqRateTableName")) {
-        const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqEquipmentRateTables;
+        const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqLaborRateTables;
         match = rep?.getByKeys([costItem.labEqDatabaseId, value]) != undefined;
       } else if (fieldName === CostItem.nameof("labEqRateTableColumnName")) {
-        const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqEquipmentRateTables;
+        const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqLaborRateTables;
         const matchObj = rep?.getByKeys([costItem.labEqDatabaseId, value]);
         if (matchObj) {
           const rateTable = matchObj as LabEqRateTable;
