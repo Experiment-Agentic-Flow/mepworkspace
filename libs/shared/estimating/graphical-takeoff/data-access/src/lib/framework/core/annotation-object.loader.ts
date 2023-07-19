@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { ObjectValidator } from 'libs/shared/estimating/annotations/util/src/lib/object.validator';
 import { SymbolPointRenderer } from '../renderers/symbol-point.renderer';
@@ -25,7 +26,7 @@ export class AnnotationObjectLoader {
       canvas?: fabric.Canvas;
       clearCanvas?: boolean;
     }
-  ): Promise<any[]> {
+  ) {
     if (!Array.isArray(serializedAnnotations)) {
       return [];
     }
@@ -52,7 +53,7 @@ export class AnnotationObjectLoader {
       return deserialized;
     });
 
-    const enlivenedObjects = [];
+    const enlivenedObjects: FabricAnnotation[] = [];
     deserialized.forEach((obj) => {
       try {
         if (!obj || !obj.type) {
@@ -77,11 +78,11 @@ export class AnnotationObjectLoader {
 
     const symbolPointIdsToLoad = new Set<string>();
 
-    const result = [];
+    const result: FabricAnnotation[] = [];
 
     enlivenedObjects.forEach((obj) => {
       try {
-        if (obj.symbolPointId) {
+        if ('symbolPointId' in obj && obj.symbolPointId) {
           symbolPointIdsToLoad.add(obj.symbolPointId);
         }
 
