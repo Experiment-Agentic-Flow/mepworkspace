@@ -35,7 +35,7 @@ export class TakeoffPricingGridColumnDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'priceQuantity',
-    cellTemplate: 'precisionThreeCell',
+    cellTemplate: 'defaultCell',
     validationRules: [
       createRangeRule({
         min: 0.001,
