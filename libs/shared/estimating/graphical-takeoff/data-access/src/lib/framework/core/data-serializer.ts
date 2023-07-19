@@ -233,17 +233,10 @@ export default class DataSerializer {
    * Delete a group of temporary (not persisted) objects by groupId.
    */
   static deleteTemporaryObjects(groupId: any) {
-    var objectsToDelete = Selector.getObjectGroup(groupId);
-    for (var obj in objectsToDelete) {
-      if (objectsToDelete.hasOwnProperty(obj)) {
-        if (objectsToDelete[obj].crossPoints !== undefined) {
-          ObjectUtils.destroy(objectsToDelete[obj].crossPoints.line1);
-          ObjectUtils.destroy(objectsToDelete[obj].crossPoints.line2);
-        }
-
-        ObjectUtils.destroy(objectsToDelete[obj]);
-      }
-    }
+    const objectsToDelete = Selector.getObjectGroup(groupId);
+    objectsToDelete.forEach((obj) => {
+      ObjectUtils.destroy(obj);
+    });
   }
 
   updateAndSaveCollidingObjects(workspace) {

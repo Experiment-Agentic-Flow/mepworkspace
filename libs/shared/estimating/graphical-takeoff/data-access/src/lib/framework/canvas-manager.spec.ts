@@ -10,6 +10,7 @@ import {
   CircleStyle,
   CrudOperation,
   ImageName,
+  LinkedView,
   OriginalImageConfig,
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -276,7 +277,6 @@ describe('CanvasManager', () => {
       Selector: {
         getGroupByObject: [],
         getObjectGroup: [],
-        getAllCountedTakeoffByGroupTypes: [],
         getObjectsByTakeoffId: [],
       },
     };
@@ -2649,7 +2649,11 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       (Selector.getObjectGroup as jasmine.Spy).and.returnValue([groupObj1]);
 
-      const properties = { groupId: 'gid', layerId: 'layerid2', linkedView: { linkedViewPartnerDrawingId: '123' } };
+      const properties = {
+        groupId: 'gid',
+        layerId: 'layerid2',
+        linkedView: { linkedViewPartnerDrawingId: '123' } as LinkedView,
+      };
 
       canvasManager.updateLinkedViewLayer(properties);
 
@@ -2695,7 +2699,11 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       (Selector.getObjectGroup as jasmine.Spy).and.returnValues([groupObj1], [groupObj2]);
 
-      const properties = { groupId: 'gid', layerId: 'layerid2', linkedView: { linkedViewPartnerDrawingId: '123' } };
+      const properties = {
+        groupId: 'gid',
+        layerId: 'layerid2',
+        linkedView: { linkedViewPartnerDrawingId: '123' } as LinkedView,
+      };
 
       canvasManager.updateLinkedViewLayer(properties);
 
@@ -2774,7 +2782,11 @@ describe('CanvasManager', () => {
 
     it('should call updateLinkedViewLayer if the linkedview.linkedViewPartnerGroupId property is not null', () => {
       spyOn(canvasManager, 'updateLinkedViewLayer');
-      const properties = { groupId: GROUP_ID, layerId: 'layer-id1', linkedView: { linkedViewPartnerGroupId: '123' } };
+      const properties = {
+        groupId: GROUP_ID,
+        layerId: 'layer-id1',
+        linkedView: { linkedViewPartnerGroupId: '123' } as LinkedView,
+      };
 
       canvasManager.updateObjectLayer(properties);
 

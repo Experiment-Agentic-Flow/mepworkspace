@@ -72,8 +72,8 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
       }
 
       if (ActiveTool.tool.isAddition && !this.additionStarted) {
-        let group = Selector.getObjectGroup(this.options.groupId);
-        group = sortBy(group, 'ordinal');
+        const group = Selector.getObjectGroup(this.options.groupId) as FabricManualCountTakeoffAnnotation[];
+
         this.additionStarts = group.length;
         const lastPoint = last(group);
         Object.assign(this.options, this.getAdditionOptions(lastPoint));
