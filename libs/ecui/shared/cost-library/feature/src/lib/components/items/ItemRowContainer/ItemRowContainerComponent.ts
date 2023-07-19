@@ -29,7 +29,7 @@ import {
 import { RowHelperColors, RowHelper, FieldUtils, nameof } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -784,17 +784,26 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
   }
 
-  showCrewSelectionModal(id: string){
+  showCrewSelectionModal(which: {id: string, code: string}){
+
+    if (this.chooseCrewComponent) {
+      this.chooseCrewComponent.isCostLibraryAssignment = true;
+    }
+
     if (this.chooseCrewComponent && this.labEqData) {
-      this.chooseCrewComponent.id = id;
+      this.chooseCrewComponent.id = which.id;
       const laborDatabases = this.labEqData.databases.filter(db => db.type == LabEqType.Labor);
       const laborRateTables = this.labEqData.rateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
+      
+      const blankCrew = new LabEqCrewDto();
+      
       this.chooseCrewComponent.loadData(
         laborDatabases,
         this.labEqData.trades,
-        this.labEqData.crews,
+        [blankCrew, ...this.labEqData.crews],
         laborRateTables,
-        this.labEqData.rateTableMembers);
+        this.labEqData.rateTableMembers,
+        which.code);
     }
     this.chooseCrewDialog.show();
   }

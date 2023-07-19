@@ -1,5 +1,4 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { AutoCompleteComponent, SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
@@ -32,6 +31,7 @@ export class ChooseCrewComponent implements OnInit {
   clearAllFieldsButtonText: string;
   okButtonText: string;
   cancelButtonText: string;
+  private _isCostLibraryAssignment = false;
 
   public state = new ChooseCrewState();
 
@@ -48,9 +48,12 @@ export class ChooseCrewComponent implements OnInit {
   rateTableColumnTextInputLogic = new TextInputLogic();
   rateTableColumnSearchProvider = new SearchProvider();
 
+  onlyCrewAssignabledMessage: string;
+
   constructor(
     private readonly translation: TranslocoService,
   ) {
+    this.onlyCrewAssignabledMessage = translation.translate("labor.onlyCrewAssignabledMessage");
     this.titleText = translation.translate("labor.chooseCrew");
     this.crewLabel = translation.translate("labor.crew");
     this.databaseLabel = translation.translate("labor.database");
@@ -66,6 +69,17 @@ export class ChooseCrewComponent implements OnInit {
   ngOnInit() {
   }
 
+  set isCostLibraryAssignment(value: boolean) {
+    const key = value ? "labor.chooseCrew" : "labor.chooseLabEqLabor";
+    this.titleText = this.translation.translate(key);
+    
+    this._isCostLibraryAssignment = value;
+  }
+
+  get isCostLibraryAssignment(): boolean {
+    return this._isCostLibraryAssignment
+  }
+
   select(crewCode: string = "", databaseId: string = "", rateTableName: string = "", rateTableColumnName: string = "") {
     const database = databaseId ? this.state.allDatabases.find(db => db.id === databaseId) : undefined;
     const databaseName = database ? database.name : "";
@@ -73,11 +87,20 @@ export class ChooseCrewComponent implements OnInit {
     this.showSelectedValues();
   }
 
-  loadData(labEqDatabases: LabEqDbDto[], labEqTrades: LabEqTradeDto[], labEqCrews: LabEqCrewDto[], labEqLaborRateTables: LabEqRateTableDto[], labEqLaborRateTableMembers: LabEqRateTableMemberDto[]) {
+  loadData(labEqDatabases: LabEqDbDto[], 
+      labEqTrades: LabEqTradeDto[], 
+      labEqCrews: LabEqCrewDto[], 
+      labEqLaborRateTables: LabEqRateTableDto[], 
+      labEqLaborRateTableMembers: LabEqRateTableMemberDto[],
+      crewCode?: string) {
   
     this.state.loadData(labEqDatabases ?? [], labEqTrades ?? [], labEqCrews ?? [], labEqLaborRateTables ?? [], labEqLaborRateTableMembers ?? []);
 
-    this.crewCode = this.state.selectedCrew ? this.state.selectedCrew.code : "";
+    if (crewCode != undefined)
+      this.crewCode = crewCode;
+    else
+      this.crewCode = this.state.selectedCrew ? this.state.selectedCrew.code : "";
+      
     this.databaseName = this.state.selectedDatabase ? this.state.selectedDatabase.name : "";
     this.rateTableName = this.state.selectedRateTable ? this.state.selectedRateTable.name : "";
     this.columnName = this.state.selectedColumn ? this.state.selectedColumn.name : "";
@@ -103,7 +126,9 @@ export class ChooseCrewComponent implements OnInit {
 
   getSessionDataAndLoadDialog(){
     const chooseCrewSelections:ChooseCrewResult = JSON.parse(sessionStorage.getItem("chooseCrewSelections"));
-    if(chooseCrewSelections){
+    if (chooseCrewSelections) {
+      // we should not get the code
+      chooseCrewSelections.crewCode = this.crewCode;      
       this.select(chooseCrewSelections.crewCode, chooseCrewSelections.databaseId, chooseCrewSelections.rateTableName, chooseCrewSelections.rateTableColumnName);
     }
   }
