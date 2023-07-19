@@ -1,17 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationsConstants,
-  ClipboardRulesService,
-  ObjectUtils,
-  RuleResultFactory,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AnnotationObjectStyler,
   CanvasManager,
   CursorEventsProcessor,
   ObjectFactory,
+  ObjectUtils,
   WorkspaceUtil,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -21,11 +16,14 @@ import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-acce
 import cloneDeep from 'lodash/cloneDeep';
 import { MockService } from 'ng-mocks';
 import { AnnotationClipboard } from './annotation.clipboard';
+import { ClipboardRulesService } from './clipboard.rules.service';
+import { RuleResultFactory } from './rule-result';
 
 describe('AnnotationClipboard', () => {
-  let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, ruleResultFactory: RuleResultFactory;
-
-  let canvasManagerStub: CanvasManager;
+  let annotationClipboard: AnnotationClipboard;
+  let fabricCanvasMock: fabric.Canvas;
+  let ruleResultFactory: RuleResultFactory;
+  let canvasManager: CanvasManager;
 
   const clipboardRulesServiceStub: ClipboardRulesService = <any>{
     isValidObject() {},
@@ -50,8 +48,8 @@ describe('AnnotationClipboard', () => {
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
-    canvasManagerStub = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManagerStub);
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -66,7 +64,7 @@ describe('AnnotationClipboard', () => {
       providers: [
         { provide: annotationObjectStylerStub, useFactory: () => annotationObjectStylerStub },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
-        { provide: CanvasManager, useValue: canvasManagerStub },
+        { provide: CanvasManager, useValue: canvasManager },
         { provide: ClipboardRulesService, useFactory: () => clipboardRulesServiceStub },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -171,13 +169,11 @@ describe('AnnotationClipboard', () => {
     );
     spyOn(annotationObjectStylerStub, 'setSpecialStyle');
 
-    (canvasManagerStub.getActiveCanvas as jasmine.Spy).and.callFake(() => fabricCanvasMock);
-    (canvasManagerStub.getActiveDrawingScale as jasmine.Spy).and.callFake(
+    (canvasManager.getActiveCanvas as jasmine.Spy).and.callFake(() => fabricCanvasMock);
+    (canvasManager.getActiveDrawingScale as jasmine.Spy).and.callFake(
       () => spyResult.CanvasManager.getActiveDrawingScale
     );
-    (canvasManagerStub.getObjectsByGroupId as jasmine.Spy).and.callFake(
-      () => spyResult.CanvasManager.getObjectsByGroupId
-    );
+    (canvasManager.getObjectsByGroupId as jasmine.Spy).and.callFake(() => spyResult.CanvasManager.getObjectsByGroupId);
 
     spyOn(cursorEventsProcessor, 'getLastCanvasPointer').and.callFake(
       () => spyResult.CanvasManager.getLastCanvasPointer
@@ -356,7 +352,7 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.copy();
 
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
-        expect(canvasManagerStub.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
+        expect(canvasManager.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
 
         const clipboard = annotationClipboard.getClipboard();
         expect(clipboard.type).toEqual('group');
@@ -431,7 +427,7 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.copy();
 
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
-        expect(canvasManagerStub.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
+        expect(canvasManager.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
 
         const clipboard = annotationClipboard.getClipboard();
         expect(clipboard.type).toEqual('group');
@@ -515,7 +511,7 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
 
       expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
-      expect(canvasManagerStub.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
+      expect(canvasManager.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
 
       const clipboard = annotationClipboard.getClipboard();
       expect(clipboard.type).toEqual('group');
@@ -545,15 +541,15 @@ describe('AnnotationClipboard', () => {
     it('should return if the clipboard is empty', () => {
       annotationClipboard.paste();
 
-      expect(canvasManagerStub.getActiveDrawingScale).not.toHaveBeenCalled();
+      expect(canvasManager.getActiveDrawingScale).not.toHaveBeenCalled();
       expect(clipboardRulesServiceStub.isValidScale).not.toHaveBeenCalled();
-      expect(canvasManagerStub.getActiveCanvas).not.toHaveBeenCalled();
-      expect(canvasManagerStub.getActiveDrawingScale).not.toHaveBeenCalled();
+      expect(canvasManager.getActiveCanvas).not.toHaveBeenCalled();
+      expect(canvasManager.getActiveDrawingScale).not.toHaveBeenCalled();
       expect(ObjectUtils.getObjectsOfObject).not.toHaveBeenCalled();
       expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
       expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
       expect(annotationObjectStylerStub.setSpecialStyle).not.toHaveBeenCalled();
-      expect(canvasManagerStub.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
     it('should ungroup on canvas if copied annotations are group', () => {
@@ -565,10 +561,10 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.paste();
 
       expect(spyResult.activeObject.ungroupOnCanvas).toHaveBeenCalled();
-      expect(canvasManagerStub.bindObjectDecorations).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
-      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalled();
     });
 
     it('should fire the "object:moving" and "object:modified" events on canvas on copy annotation', () => {
@@ -592,10 +588,10 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.paste();
 
       expect(spyResult.activeObject.setCoords).toHaveBeenCalled();
-      expect(canvasManagerStub.bindObjectDecorations).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
-      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalled();
     });
 
     it('should set coords for originX === "left" and originY === "top"', () => {
@@ -662,7 +658,7 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalled();
     });
 
     describe('permissions', () => {
@@ -676,7 +672,7 @@ describe('AnnotationClipboard', () => {
         annotationClipboard.paste();
 
         expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
-        expect(canvasManagerStub.getActiveDrawingScale).toHaveBeenCalled();
+        expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
       });
 
       it('should not paste if object(s) copied is/are empty', () => {
@@ -686,7 +682,7 @@ describe('AnnotationClipboard', () => {
 
         expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
-        expect(canvasManagerStub.getActiveDrawingScale).toHaveBeenCalled();
+        expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
         expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
       });
 
@@ -697,7 +693,7 @@ describe('AnnotationClipboard', () => {
 
         expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
-        expect(canvasManagerStub.getActiveDrawingScale).toHaveBeenCalled();
+        expect(canvasManager.getActiveDrawingScale).toHaveBeenCalled();
         expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).toHaveBeenCalled();
       });
     });
@@ -799,9 +795,9 @@ describe('AnnotationClipboard', () => {
         const clipboardObjects = clipboard.getObjects();
         expect(clipboardObjects.length).toEqual(3);
 
-        expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
-        const savedObjects = (canvasManagerStub.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
-        expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+        expect(canvasManager.saveObjects).toHaveBeenCalled();
+        const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+        expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
         expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
 
         expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
@@ -865,7 +861,7 @@ describe('AnnotationClipboard', () => {
             expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
             expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
 
-            expect(canvasManagerStub.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
+            expect(canvasManager.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
           });
         }
       );
@@ -964,9 +960,9 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
-      const savedObjects = (canvasManagerStub.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
-      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
 
       expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
@@ -1070,9 +1066,9 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
-      const savedObjects = (canvasManagerStub.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
-      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
 
       expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
@@ -1155,9 +1151,9 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
-      const savedObjects = (canvasManagerStub.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
-      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
 
       expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);

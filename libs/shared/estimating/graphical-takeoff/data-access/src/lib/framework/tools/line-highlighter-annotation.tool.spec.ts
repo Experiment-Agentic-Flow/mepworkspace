@@ -1,4 +1,4 @@
-import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { ObjectUtils } from '../core/utilities.object';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';

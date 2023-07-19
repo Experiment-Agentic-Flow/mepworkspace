@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
-import { AnnotationsConstants } from './../config/annotation-constants';
-import { RuleResult, RuleResultFactory } from './../rule-result';
-import { ObjectValidator } from './../object.validator';
-import { ObjectUtils } from './../utilities.object';
+import { AnnotationsConstants, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { RuleResult, RuleResultFactory } from './rule-result';
 
 @Injectable({
   providedIn: 'root',

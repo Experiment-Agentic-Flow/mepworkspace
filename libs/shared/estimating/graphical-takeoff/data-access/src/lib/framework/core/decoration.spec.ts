@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   DecorationSpecialTypes,
   FabricDecoration,
@@ -10,6 +10,7 @@ import { MockService } from 'ng-mocks';
 import Config from '../config/config';
 import Calculate from './calculate';
 import Decoration from './decoration';
+import { ObjectUtils } from './utilities.object';
 
 describe('Decoration', () => {
   let annotationObjectInfo: AnnotationObjectInfo;

@@ -35,7 +35,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 

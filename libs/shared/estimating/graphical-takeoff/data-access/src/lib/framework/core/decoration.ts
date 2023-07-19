@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   Decorated,
   DecorationSpecialTypes,
@@ -14,6 +14,7 @@ import * as $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Calculate from './calculate';
+import { ObjectUtils } from './utilities.object';
 
 @Injectable({
   providedIn: 'root',

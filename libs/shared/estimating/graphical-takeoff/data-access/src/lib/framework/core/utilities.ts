@@ -1,10 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationsConstants,
-  ObjectUtils,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
@@ -32,6 +27,7 @@ import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
+import { ObjectUtils } from './utilities.object';
 
 @Injectable({
   providedIn: 'root',

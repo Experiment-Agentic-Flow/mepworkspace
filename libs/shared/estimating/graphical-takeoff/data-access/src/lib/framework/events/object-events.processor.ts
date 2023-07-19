@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
   FabricObject,
@@ -24,6 +24,7 @@ import DataSerializer from '../core/data-serializer';
 import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 const { GROUP_TYPE } = AnnotationsConstants;

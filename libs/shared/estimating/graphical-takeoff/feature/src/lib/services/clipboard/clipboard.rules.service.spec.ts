@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import AnnotationsHelper from '../../../test/helpers/annotations/annotations-helper.spec';
-import { ClipboardRulesService } from './clipboard.rules.service';
-import { AnnotationsConstants } from './../config/annotation-constants';
-import { RuleResultFactory } from './../rule-result';
-import { ObjectValidator } from './../object.validator';
-import { ObjectUtils } from './../utilities.object';
+import { AnnotationsConstants, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import AnnotationsHelper from 'libs/shared/estimating/graphical-takeoff/data-access/test/annotations/annotations-helper.spec';
+import { ClipboardRulesService } from './clipboard.rules.service';
+import { RuleResultFactory } from './rule-result';
 
 describe('ClipboardRulesService', () => {
   let clipboardRulesService: ClipboardRulesService, ruleResultFactory: RuleResultFactory;
@@ -61,25 +61,25 @@ describe('ClipboardRulesService', () => {
 
   describe('copy', () => {
     describe('groupTypeAllowsCopy', () => {
-      [
-        MiscFabricGroupType.legend,
-        AnnotationsConstants.GROUP_TYPE.linkedView,
-        'patternSearchBox',
-      ].forEach((groupType) => {
-        it(`should return "failed" for groupType = '${groupType}'`, () => {
-          const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
+      [MiscFabricGroupType.legend, AnnotationsConstants.GROUP_TYPE.linkedView, 'patternSearchBox'].forEach(
+        (groupType) => {
+          it(`should return "failed" for groupType = '${groupType}'`, () => {
+            const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
 
-          spyResult.ObjectUtils.getObjectsOfObject = [annotation];
+            spyResult.ObjectUtils.getObjectsOfObject = [annotation];
 
-          expect(JSON.stringify(clipboardRulesService.groupTypeAllowsCopy(annotation))).toEqual(
-            JSON.stringify(
-              ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
-            )
-          );
+            expect(JSON.stringify(clipboardRulesService.groupTypeAllowsCopy(annotation))).toEqual(
+              JSON.stringify(
+                ruleResultFactory.failed(
+                  'canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations'
+                )
+              )
+            );
 
-          expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotation);
-        });
-      });
+            expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotation);
+          });
+        }
+      );
 
       [
         AnnotationsConstants.GROUP_TYPE.areaAnnotation,
@@ -130,27 +130,27 @@ describe('ClipboardRulesService', () => {
         }
       );
 
-      [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.connectedLine, AnnotationsConstants.GROUP_TYPE.highlighterLine].forEach(
-        (groupType) => {
-          it(`should return "failed" for groupType = ${groupType} if there are selected multi-page run points`, () => {
-            const annotations = [
-              AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle' }),
-              AnnotationsHelper.generateAnnotationObject({ groupType, type: 'line' }),
-              AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle', multiDrawingLink: {} }),
-            ];
+      [
+        AnnotationsConstants.GROUP_TYPE.pointGroup,
+        AnnotationsConstants.GROUP_TYPE.connectedLine,
+        AnnotationsConstants.GROUP_TYPE.highlighterLine,
+      ].forEach((groupType) => {
+        it(`should return "failed" for groupType = ${groupType} if there are selected multi-page run points`, () => {
+          const annotations = [
+            AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle' }),
+            AnnotationsHelper.generateAnnotationObject({ groupType, type: 'line' }),
+            AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle', multiDrawingLink: {} }),
+          ];
 
-            spyResult.ObjectUtils.getObjectsOfObject = annotations;
+          spyResult.ObjectUtils.getObjectsOfObject = annotations;
 
-            expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
-              JSON.stringify(
-                ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
-              )
-            );
+          expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
+            JSON.stringify(ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints'))
+          );
 
-            expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
-          });
-        }
-      );
+          expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
+        });
+      });
 
       [AnnotationsConstants.GROUP_TYPE.connectedLine, AnnotationsConstants.GROUP_TYPE.highlighterLine].forEach(
         (groupType) => {

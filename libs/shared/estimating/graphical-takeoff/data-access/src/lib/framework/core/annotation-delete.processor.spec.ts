@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActionType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasTool,
   CANVAS_CALLBACK_NAME,
@@ -19,6 +19,7 @@ import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
 
 const { GROUP_TYPE } = AnnotationsConstants;

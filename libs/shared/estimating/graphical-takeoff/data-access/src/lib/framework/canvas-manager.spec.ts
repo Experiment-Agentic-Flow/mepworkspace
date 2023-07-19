@@ -19,7 +19,6 @@ import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -73,6 +72,7 @@ import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { ObjectUtils } from './core/utilities.object';
 import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';
@@ -2992,8 +2992,7 @@ describe('CanvasManager', () => {
     let backgroundImage: fabric.Image;
     let coords;
     beforeEach(() => {
-      spyOn(ObjectUtils, 'generateGuid');
-      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('searchId');
+      spyOn(ObjectUtils, 'generateGuid').and.returnValue('searchId');
       coords = { x: 10, y: 20 };
       spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
       backgroundImage = {

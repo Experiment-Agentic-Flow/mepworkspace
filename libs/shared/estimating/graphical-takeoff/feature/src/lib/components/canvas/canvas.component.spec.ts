@@ -27,7 +27,7 @@ import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-acce
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasComponent } from './canvas.component';

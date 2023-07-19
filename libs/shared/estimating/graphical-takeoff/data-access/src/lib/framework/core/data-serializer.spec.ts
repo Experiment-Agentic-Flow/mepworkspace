@@ -4,7 +4,6 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
   AnnotationSerializer,
-  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
@@ -14,6 +13,7 @@ import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
 
 describe('DataSerializer', () => {

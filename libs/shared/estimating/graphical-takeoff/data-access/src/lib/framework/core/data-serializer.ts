@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
-  AnnotationSerializer,
-  ObjectUtils,
+  AnnotationSerializer,  
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -18,6 +17,7 @@ import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
 import Selector from './selector';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
 
 /**
