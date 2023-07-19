@@ -66,15 +66,15 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
 
         // Load search results on a debounce,
         // lastSearch is the most recently entered text.
+        // Load search results on a debounce
         this.lastSearch$.pipe(
           debounceTime(500),
-          distinctUntilChanged(),
-          map((text) => {
-            //clear the item list so we're showing only the result
-            this.itemList = [];
-            return this.getCommoditiesForDropdown(1);
-           })
-        );
+          distinctUntilChanged()
+        ).subscribe(((text) => {
+          console.log(text);
+          this.itemList = [];
+          return this.getCommoditiesForDropdown(1);
+         }));
     }
 
     ngOnDestroy(): void {
@@ -98,6 +98,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
      * @memberof ForecastSelectionComponent
      */
     addFilter(e) {
+        this.itemList = [];
         this.lastSearch$.next(e.term);
         this.totalItems = 0;
         this.maxItems = 101;
