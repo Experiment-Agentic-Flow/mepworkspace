@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ContentChild } from '@angular/core';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -98,7 +98,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
-  @Input() actionBarTemplate: TemplateRef<any>;
+  //@Input() actionBarTemplate: TemplateRef<any>;
+  @ContentChild('actionBarTemplate') public actionBarTemplate: TemplateRef<any>;
 
   readonly unsubscribe = new Subject();
   drawings$: Observable<Drawing[]>;

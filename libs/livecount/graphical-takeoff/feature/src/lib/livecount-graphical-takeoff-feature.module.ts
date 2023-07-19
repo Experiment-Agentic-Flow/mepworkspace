@@ -6,8 +6,9 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { LiveCountGraphicalTakeoffComponent } from './containers/graphical-takeoff/live-count-graphical-takeoff.component';
 import { LinkTakeoffComponent } from './containers/link-takeoff/link-takeoff.component';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -19,6 +20,8 @@ export const graphicalTakeoffRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule.forRoot(),
     SharedAnnotationsFeatureModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
