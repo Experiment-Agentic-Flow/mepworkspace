@@ -13,7 +13,7 @@ describe('AddCompanyStylesComponent', () => {
   let component: AddCompanyStylesComponent;
   let fixture: ComponentFixture<AddCompanyStylesComponent>;
 
-  const COMPANY_STYLES_MOCK: Style[] = <any> [
+  const COMPANY_STYLES_MOCK: Style[] = <any>[
     {
       id: 'id',
       jobId: null,
@@ -30,12 +30,28 @@ describe('AddCompanyStylesComponent', () => {
       transparency: 0,
       opacity: 1,
     },
+    {
+      id: 'default',
+      jobId: null,
+      name: 'default',
+      pointStyle: CircleStyle.circle,
+      linePattern: LinePatternType.Solid,
+      pointSize: 3,
+      strokeWidth: 3,
+      highlighterWidth: 20,
+      pointColor: '#084a91',
+      fillColor: '#084a91',
+      lineColor: '#084a91',
+      highlighterColor: '#ffff00',
+      transparency: 0,
+      opacity: 1,
+    },
   ];
 
-  const JOB_STYLES_MOCK: Style[] = <any> [
+  const JOB_STYLES_MOCK: Style[] = <any>[
     {
       id: 'id',
-      jobId: "job-id",
+      jobId: 'job-id',
       name: 'test job style',
       pointStyle: CircleStyle.circle,
       linePattern: LinePatternType.Solid,
@@ -48,6 +64,27 @@ describe('AddCompanyStylesComponent', () => {
       highlighterColor: '#ffff00',
       transparency: 0,
       opacity: 1,
+      sourceId: 'some id',
+    },
+  ];
+
+  const JOB_STYLES_COMPLETE_MOCK: Style[] = <any>[
+    {
+      id: 'id',
+      jobId: 'job-id',
+      name: 'test job style',
+      pointStyle: CircleStyle.circle,
+      linePattern: LinePatternType.Solid,
+      pointSize: 3,
+      strokeWidth: 3,
+      highlighterWidth: 20,
+      pointColor: '#084a91',
+      fillColor: '#084a91',
+      lineColor: '#084a91',
+      highlighterColor: '#ffff00',
+      transparency: 0,
+      opacity: 1,
+      sourceId: 'id',
     },
   ];
 
@@ -64,9 +101,7 @@ describe('AddCompanyStylesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-      ],
+      imports: [TranslocoTestingModule],
       declarations: [AddCompanyStylesComponent],
       providers: [
         { provide: TranslocoService },
@@ -88,16 +123,32 @@ describe('AddCompanyStylesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call ngOnInit', () => {
-    createComponent();
-    component.ngOnInit();
-    var styles = [];
-    component.styles
-      .store()
-      .load()
-      .then((data) => styles.push(...[data]));
+  describe('ngOnInit', () => {
+    it('should call ngOnInit and display company styles not already added', () => {
+      createComponent();
+      component.ngOnInit();
+      var styles = [];
+      component.styles
+        .store()
+        .load()
+        .then((data) => styles.push(...[data]));
 
-    expect(styles[0]).toEqual(COMPANY_STYLES_MOCK);
+      expect(styles[0]).toEqual(COMPANY_STYLES_MOCK.filter(style => style.id != 'default'));
+    });
+
+    it('should call ngOnInit and display no company styles to be added', () => {
+      createComponent();
+      stylesFacadeStub.jobStyles$ = of(JOB_STYLES_COMPLETE_MOCK);
+
+      component.ngOnInit();
+      var styles = [];
+      component.styles
+        .store()
+        .load()
+        .then((data) => styles.push(...[data]));
+
+      expect(styles[0]).toEqual([]);
+    });
   });
 
   describe('onClose', () => {
@@ -117,33 +168,39 @@ describe('AddCompanyStylesComponent', () => {
       createComponent();
       const stylesFacade = TestBed.inject(StylesFacade);
       spyOn(stylesFacade, 'addCompanyStylesToJob');
-      component.selectedIds = ["id"];
+      component.selectedIds = ['id'];
 
       component.onAddCompanyStyles();
 
-      expect(stylesFacade.addCompanyStylesToJob).toHaveBeenCalledWith(["id"], "job-id");
+      expect(stylesFacade.addCompanyStylesToJob).toHaveBeenCalledWith(['id'], 'job-id');
     });
   });
 
   describe('onContentReady', () => {
     it('should get correct translation for Select All text', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('stylesFeaTure.style.selectAll')
+        .and.returnValue('translated text');
+
+      const event = <any>{ component: { option() {} } };
+      const contentSpy = spyOn(event.component, 'option');
+
       createComponent();
-      const event = <any>{ component: { option() { } } };
-      const contentSpy = spyOn(event.component, 'option').and.returnValue("Select All");
       fixture.componentInstance.onContentReady(event);
 
-      expect(contentSpy).toHaveBeenCalled();
+      expect(contentSpy).toHaveBeenCalledWith('selectAllText', 'translated text');
     });
   });
 
-  describe('button disabled', () => {
-    it('should disable add styles button when nothing is selected', () => {
-      createComponent();
-      component.selectedIds = [];
-      const addStyles = fixture.debugElement.query(By.css('.btn btn-primary'))
-        .nativeElement as HTMLButtonElement;
+  it('should disable add styles primary button when nothing is selected', () => {
+    createComponent();
+    component.selectedIds = [];
 
-      expect(addStyles.disabled).toBeTruthy();
-    });
+    const addStyles = fixture.debugElement.query(By.css('.theme-button-primary')).nativeElement as HTMLButtonElement;
+
+    expect(addStyles.disabled).toBeTruthy();
   });
 });

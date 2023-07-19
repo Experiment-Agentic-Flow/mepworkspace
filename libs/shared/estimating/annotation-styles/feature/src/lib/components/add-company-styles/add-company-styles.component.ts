@@ -41,7 +41,7 @@ export class AddCompanyStylesComponent implements OnInit {
     this.setupStylesDataSource();
   }
 
-  setupStylesDataSource() {
+  private setupStylesDataSource() {
     this.styles = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -50,7 +50,7 @@ export class AddCompanyStylesComponent implements OnInit {
     });
   }
 
-  getStyles(): Style[] {
+  private getStyles(): Style[] {
     return this.companyStyles.filter(
       (style) => !this.jobStyles.map((style) => style.sourceId).includes(style.id) && style.id !== DEFAULT_STYLE_ID
     );
