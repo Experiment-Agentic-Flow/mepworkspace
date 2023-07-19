@@ -2193,7 +2193,7 @@ export class CanvasManager {
     });
   }
 
-  getActiveCanvas(): Canvas {
+  getActiveCanvas(): fabric.MepCanvas {
     return ActiveCanvas.canvas;
   }
 

@@ -256,7 +256,7 @@ describe('ObjectEventsProcessor', () => {
 
       beforeEach(() => {
         legendOnCanvas = {
-          groupType: GROUP_TYPE.legend,
+          groupType: MiscFabricGroupType.legend,
           scaleX: 0,
           scaleY: 0,
           set: (propObject) => {
@@ -363,7 +363,7 @@ describe('ObjectEventsProcessor', () => {
       { groupType: GROUP_TYPE.rectangle, type: 'rect', expected: true },
       { groupType: GROUP_TYPE.searchResults, type: 'circle', expected: true },
       { groupType: GROUP_TYPE.pointGroup, type: 'circle', expected: true },
-      { groupType: GROUP_TYPE.legend, type: 'group', expected: true },
+      { groupType: MiscFabricGroupType.legend, type: 'group', expected: true },
     ].forEach((testCase) => {
       it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
         testCase.groupType

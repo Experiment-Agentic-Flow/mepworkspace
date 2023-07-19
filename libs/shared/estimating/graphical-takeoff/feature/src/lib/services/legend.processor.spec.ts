@@ -12,6 +12,12 @@ import { StateService } from '../application-services/state.service';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 import { LegendProcessor, LEGEND_CONSTANTS } from './legend.processor';
+import {
+  FabricLegend,
+  FABRIC_LEGEND_GROUP_ID,
+  FABRIC_LEGEND_ID,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('LegendProcessor', () => {
@@ -128,7 +134,7 @@ describe('LegendProcessor', () => {
       });
 
       describe('happy', () => {
-        let legendObject: fabric.Group & LegacyAnnotation;
+        let legendObject: FabricLegend;
 
         beforeEach(() => {
           activeDrawing.legend = {
@@ -333,7 +339,7 @@ describe('LegendProcessor', () => {
               return this;
             },
             setCoords: jasmine.createSpy('legend.setCoords') as any,
-          } as fabric.Group & LegacyAnnotation;
+          } as FabricLegend;
           spyOn(fabric.util, 'groupSVGElements').and.callFake((elements, options) => legendObject);
         });
 
@@ -343,7 +349,7 @@ describe('LegendProcessor', () => {
             add: jasmine.createSpy('canvas.add'),
             getObjects: jasmine.createSpy('canvas.getObjects').and.returnValue([]),
             requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
-          } as any as fabric.Canvas;
+          } as any as fabric.MepCanvas;
           await legendProcessor.generateActiveLegendOnCanvas(activeDrawing, annotations, canvas);
 
           // ASSERT
@@ -362,8 +368,7 @@ describe('LegendProcessor', () => {
           expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
           // verify shiftColumnsByMaxDescription
-          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent()
-            .args[0] as (fabric.Group & Annotation)[];
+          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent().args[0] as any[];
           const partialExpectedSvgElements = [
             { id: '_1', left: 21.51 },
             { id: 'sortLegendQuantity_2', left: 161.5 },
@@ -384,9 +389,9 @@ describe('LegendProcessor', () => {
           });
 
           expect(canvas.add).toHaveBeenCalledWith(legendObject);
-          expect(legendObject.id).toEqual(LEGEND_CONSTANTS.ID);
-          expect(legendObject.groupId).toEqual(LEGEND_CONSTANTS.GROUP_ID);
-          expect(legendObject.groupType).toEqual(GROUP_TYPE.legend);
+          expect(legendObject.id).toEqual(FABRIC_LEGEND_ID);
+          expect(legendObject.groupId).toEqual(FABRIC_LEGEND_GROUP_ID);
+          expect(legendObject.groupType).toEqual(MiscFabricGroupType.legend);
           expect(legendObject.selectable).toEqual(true);
           expect(legendObject.hidden).toEqual(false);
           expect(legendObject.counted).toEqual(true);
@@ -424,8 +429,7 @@ describe('LegendProcessor', () => {
           expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
           // verify shiftColumnsByMaxDescription
-          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent()
-            .args[0] as (fabric.Group & Annotation)[];
+          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent().args[0] as any[];
           const partialExpectedSvgElements = [
             { id: '_1', left: 21.51 },
             { id: 'sortLegendQuantity_2', left: 161.5 },
@@ -445,9 +449,9 @@ describe('LegendProcessor', () => {
             expect(actual.left).toBeCloseTo(expected.left);
           });
 
-          expect(legendObject.id).toEqual(LEGEND_CONSTANTS.ID);
-          expect(legendObject.groupId).toEqual(LEGEND_CONSTANTS.GROUP_ID);
-          expect(legendObject.groupType).toEqual(GROUP_TYPE.legend);
+          expect(legendObject.id).toEqual(FABRIC_LEGEND_ID);
+          expect(legendObject.groupId).toEqual(FABRIC_LEGEND_GROUP_ID);
+          expect(legendObject.groupType).toEqual(MiscFabricGroupType.legend);
           expect(legendObject.selectable).toEqual(true);
           expect(legendObject.hidden).toEqual(false);
           expect(legendObject.counted).toEqual(true);
@@ -743,8 +747,7 @@ describe('LegendProcessor', () => {
           expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
           // verify shiftColumnsByMaxDescription
-          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent()
-            .args[0] as (fabric.Group & Annotation)[];
+          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent().args[0] as any[];
           const partialExpectedSvgElements = [
             { id: '_1', left: 21.51 },
             { id: 'sortLegendQuantity_2', left: 161.5 },
@@ -765,9 +768,9 @@ describe('LegendProcessor', () => {
           });
 
           expect(canvas.add).toHaveBeenCalledWith(legend);
-          expect(legend.id).toEqual(LEGEND_CONSTANTS.ID);
-          expect(legend.groupId).toEqual(LEGEND_CONSTANTS.GROUP_ID);
-          expect(legend.groupType).toEqual(GROUP_TYPE.legend);
+          expect(legend.id).toEqual(FABRIC_LEGEND_ID);
+          expect(legend.groupId).toEqual(FABRIC_LEGEND_GROUP_ID);
+          expect(legend.groupType).toEqual(MiscFabricGroupType.legend);
           expect(legend.selectable).toEqual(true);
           expect(legend.hidden).toEqual(false);
           expect(legend.counted).toEqual(true);
@@ -826,8 +829,7 @@ describe('LegendProcessor', () => {
           expectStringToEqual(trimmedLegendSvgString, expectedSvgString, 40);
 
           // verify shiftColumnsByMaxDescription
-          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent()
-            .args[0] as (fabric.Group & Annotation)[];
+          const svgElements = (fabric.util.groupSVGElements as jasmine.Spy).calls.mostRecent().args[0] as any[];
           const partialExpectedSvgElements = [
             { id: '_1', left: 21.51 },
             { id: 'sortLegendQuantity_2', left: 161.5 },
@@ -848,9 +850,9 @@ describe('LegendProcessor', () => {
           });
 
           expect(canvas.add).toHaveBeenCalledWith(legend);
-          expect(legend.id).toEqual(LEGEND_CONSTANTS.ID);
-          expect(legend.groupId).toEqual(LEGEND_CONSTANTS.GROUP_ID);
-          expect(legend.groupType).toEqual(GROUP_TYPE.legend);
+          expect(legend.id).toEqual(FABRIC_LEGEND_ID);
+          expect(legend.groupId).toEqual(FABRIC_LEGEND_GROUP_ID);
+          expect(legend.groupType).toEqual(MiscFabricGroupType.legend);
           expect(legend.selectable).toEqual(true);
           expect(legend.hidden).toEqual(false);
           expect(legend.counted).toEqual(true);
@@ -964,13 +966,13 @@ describe('LegendProcessor', () => {
 
         const legend = {
           canvas,
-          groupType: GROUP_TYPE.legend,
+          groupType: MiscFabricGroupType.legend,
         } as any as fabric.Object & Annotation;
         canvasObjects.push(legend);
 
         const notLegend = {
           canvas,
-          groupType: `not${GROUP_TYPE.legend}`,
+          groupType: `not${MiscFabricGroupType.legend}`,
         } as any as fabric.Object & Annotation;
         canvasObjects.push(notLegend);
 

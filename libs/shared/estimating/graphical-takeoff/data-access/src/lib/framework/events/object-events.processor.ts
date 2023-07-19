@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationsConstants,
-  ObjectUtils,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
   FabricObject,
@@ -30,7 +26,6 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
-
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
@@ -43,7 +38,6 @@ export class ObjectEventsProcessor {
 
   constructor(
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
-    private annotationObjectInfo: AnnotationObjectInfo,
     private dataSerializer: DataSerializer,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
@@ -453,8 +447,7 @@ export class ObjectEventsProcessor {
   }
 
   private checkForLegendSort(e) {
-    let isLegendClicked =
-      e.target && e.target.selectable && e.target.groupType === AnnotationsConstants.GROUP_TYPE.legend;
+    let isLegendClicked = e.target && e.target.selectable && e.target.groupType === MiscFabricGroupType.legend;
 
     if (!isLegendClicked) {
       return;
@@ -611,7 +604,7 @@ export class ObjectEventsProcessor {
 
     if (
       scaledObject &&
-      scaledObject.groupType === GROUP_TYPE.legend &&
+      scaledObject.groupType === MiscFabricGroupType.legend &&
       (scaledObject.scaleX < this.MIN_LEGEND_SCALE || scaledObject.scaleY < this.MIN_LEGEND_SCALE)
     ) {
       scaledObject

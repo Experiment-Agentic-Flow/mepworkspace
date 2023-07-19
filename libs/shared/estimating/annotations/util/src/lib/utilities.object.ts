@@ -31,7 +31,7 @@ export class ObjectUtils {
       return obj;
     }
 
-    if (obj.getObjects && obj.groupType !== AnnotationsConstants.GROUP_TYPE.legend) {
+    if (obj.getObjects && obj.groupType !== 'legend') {
       return obj.getObjects() || [];
     }
 

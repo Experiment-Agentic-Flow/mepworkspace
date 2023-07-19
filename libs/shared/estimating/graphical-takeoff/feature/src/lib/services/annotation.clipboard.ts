@@ -2,23 +2,20 @@ import { Injectable } from '@angular/core';
 import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
-  ClipboardRulesService,
-  ObjectUtils,
+  AnnotationsConstants
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AnnotationObjectStyler,
   CanvasManager,
   CursorEventsProcessor,
   ObjectFactory,
-  WorkspaceUtil,
+  ObjectUtils,
+  WorkspaceUtil
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import sortBy from 'lodash/sortBy';
-
-@Injectable({
-  providedIn: 'root',
+import { ClipboardRulesService } from './clipboard.rules.service';
 })
 export class AnnotationClipboard {
   private _clipboard: any;
@@ -224,9 +221,10 @@ export class AnnotationClipboard {
       case AnnotationsConstants.GROUP_TYPE.connectedLine:
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
         const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
-        const filteredObjects = entireGroup.filter(
-          (a) => firstObject.ordinal <= a.ordinal && a.ordinal <= lastObject.ordinal
-        );
+        const filteredObjects = entireGroup.filter((a) => {
+          const ordinal = 'ordinal' in a ? a.ordinal : undefined;
+          return firstObject.ordinal <= ordinal && ordinal <= lastObject.ordinal;
+        });
 
         const clonedObjs = this._cloneObjects(filteredObjects);
 

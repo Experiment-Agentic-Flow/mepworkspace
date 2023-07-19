@@ -1,21 +1,24 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
-  AnnotationsConstants,
   AnnotationSerializer,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import groupBy from 'lodash/groupBy';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
 import Selector from './selector';
 import Utilities from './utilities';
 import WorkspaceUtil from './utilities.workspace';
-import { AnnotationObjectStyler } from './annotation.object.styler';
 
 /**
  * data persistence functions
@@ -104,7 +107,7 @@ export default class DataSerializer {
    * @param objectToSave the object to serialize.
    */
   saveObjects(objectsToSave: any[], options: SaveOptions, takeoffIdsToDelete?: any[]) {
-    if (objectsToSave.length === 1 && objectsToSave[0].groupType === AnnotationsConstants.GROUP_TYPE.legend) {
+    if (objectsToSave.length === 1 && objectsToSave[0].groupType === MiscFabricGroupType.legend) {
       this.saveLegendPosition(objectsToSave[0]);
       return;
     }

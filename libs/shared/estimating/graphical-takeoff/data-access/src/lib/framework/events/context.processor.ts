@@ -10,7 +10,6 @@ import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { MODES } from '../config/constants';
 import Selector from '../core/selector';
-
 const { GROUP_TYPE } = AnnotationsConstants;
 
 export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
@@ -181,7 +180,7 @@ export class ContextProcessor {
     }
 
     switch (selectedObject.groupType) {
-      case GROUP_TYPE.legend:
+      case MiscFabricGroupType.legend:
       case GROUP_TYPE.linkedView:
         return false;
       default:

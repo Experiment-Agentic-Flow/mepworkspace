@@ -1,18 +1,20 @@
 import { FabricAnnotation } from './annotation/fabric.annotation';
 import { FabricManualDrawingAlignPoint } from './fabric.drawing-compare-point';
+import { FabricLegend } from './fabric.legend';
 import { FabricPolygonCircle, FabricPolygonWorkspaceCircle } from './fabric.polygon-circle';
 import { FabricScaleCalibrationObject } from './fabric.scale-calibration';
 
 export type FabricObject =
   | FabricAnnotation
+  | FabricLegend
   | FabricManualDrawingAlignPoint
   | FabricPolygonCircle
   | FabricPolygonWorkspaceCircle
   | FabricScaleCalibrationObject
+  | fabric.AnnotationOutline
   | fabric.Image
   | fabric.PolyVertex
-  | fabric.Text
-  | fabric.AnnotationOutline;
+  | fabric.Text;
 
 type FilteredUnion<T, K extends string, V> = T extends { [Key in K]?: V } ? T : never;
 /**
