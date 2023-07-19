@@ -14,10 +14,6 @@ export class DistributorService {
 
   constructor(private httpClient: HttpClient, private config: ContractorsManagerDataAccessConfig) { }
 
-  getDistributor(uri: string): Observable<DistributorResponse>{
-    return this.httpClient.get<DistributorResponse>(uri);
-  }
-
   getBranches(pageNumber = 1, pageSize = 100): Observable<Paginated<DistributorResponse>>{
 
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString()};
