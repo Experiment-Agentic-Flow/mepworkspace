@@ -164,7 +164,7 @@ describe('CustomItemsTakeoffEffects', () => {
       const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
-          return of({ contentSize: '123DIM', sizeDimensions: ['1','2','3'] } as CustomItemsTakeoffState);
+          return of({ contentSize: '123DIM', sizeDimensions: ['1','2','3'], contentCatalog: 'catalog' } as CustomItemsTakeoffState);
         }
       });
       actions$.next(CustomItemsTakeoffAction.takeoffCommitted);
@@ -175,7 +175,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         jasmine.objectContaining(
-          TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: { sizeString: '123DIM', sizes: ['1','2','3'] } })
+          TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: { sizeString: '123DIM', sizes: ['1','2','3'], catalog: <Catalog>'catalog' } })
         )
       );
     });

@@ -2,7 +2,7 @@ import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from './custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -14,6 +14,7 @@ import DataSource from 'devextreme/data/data_source';
 import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { custom } from 'devextreme/ui/dialog';
 import { ComponentRef } from '@angular/core';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('CustomItemGridComponent', () => {
   let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
@@ -43,12 +44,17 @@ describe('CustomItemGridComponent', () => {
       userId$: EMPTY,
     };
 
+    const estimateTakeoffFacade = {
+      isLineItemCreated$: EMPTY
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [CustomItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
       ],
@@ -81,6 +87,23 @@ describe('CustomItemGridComponent', () => {
       fixture.detectChanges();
 
       expect(customItemDataSourceBuilderService.getDataSourceConfiguration).toHaveBeenCalled();
+    });
+
+    it('should refresh grid when the isLineItemCreated$ emits a value', () => {
+      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
+      spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
+      const facade = TestBed.inject(EstimateTakeoffFacade);
+      facade.isLineItemCreated$ = new BehaviorSubject(true);
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      const spy = spyOn(component, 'refreshGrid');
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
