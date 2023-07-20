@@ -1,8 +1,8 @@
 export class AnnotationsConstants {
   /**
-   * @deprecated Use `AnnotationGroupType` from `shared/estimating/annotations/model` instead.
-   * Some non-annotations group types (such as "pointGroupDrawingCompare") will be defined in a separate enum of
-   * CanvasObjectType that extends AnnotationType as part of HON-20854.
+   * @deprecated Use one of the following instead:
+   * * `AnnotationGroupType` from `shared/estimating/annotations/model`
+   * * `MiscFabricGroupType` from `shared/estimating/graphical-takeoff/model`
    */
   static GROUP_TYPE = {
     areaAnnotation: 'areaAnnotation',
@@ -27,9 +27,9 @@ export class AnnotationsConstants {
   };
 
   /**
-   * @deprecated Use `AnnotationType` from `shared/estimating/annotations/model` instead.
-   * Some non-annotations types (such as "circleReview") will be defined in a separate enum of CanvasObjectType that
-   * extends AnnotationType as part of HON-20854.
+   * @deprecated Use one of the following instead:
+   * * `AnnotationType` from `shared/estimating/annotations/model`
+   * * `MiscFabricType` from `shared/estimating/graphical-takeoff/model`
    */
   static TYPE = {
     circle: 'circle',
