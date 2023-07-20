@@ -98,6 +98,7 @@ export class CustomItemsTakeoffEffects {
         const line: Partial<EstimateLineItem> = {
           sizeString: state.contentSize,
           sizes: state.sizeDimensions,
+          catalog: <Catalog>state.contentCatalog,
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
