@@ -44,24 +44,29 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
   async canActivate(): Promise<boolean>  {
+    // Unauthenticated users
     if (!this.stateService.hasValidToken) {
       this.stateService.setHideHeaderFooterAndNav(true);
       this.identityService.navigateToTIDLogin(location.pathname);
       return false;
     }
+    // Users without license
     if(this.stateService.currentUser.customerId === -1){
       return false;
     }
-    // TODO auth
+    // Contractor users should only access the contractor page
     if(this.customerService.getCustomerRoleFromString(
      this.stateService.currentUser.customerRole)
      === CustomerRole.contractor &&
       !this.storageService.getRedirectUrl().includes('contractor/')) {
+        // set before redirect so the guard knows they're going to the right place
         this.storageService.setRedirectUrl('/contractor/redirected');
         this.router.navigateByUrl('/contractor/redirected');
         return false;
     }
+    // Users who haven't accepted TOS
     else if(!this.stateService.currentUser.tosAccepted &&
+      //unless they are just here for the data sharing component
       !this.storageService.getRedirectUrl().includes('data-sharing')) {
       this.router.navigateByUrl('/terms');
       return false;
