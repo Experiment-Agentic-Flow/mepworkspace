@@ -109,7 +109,7 @@ const stylesReducer = createReducer(
     const activePopupType = state.activePopupType;
     return {
       ...state,
-      activePopupType: activePopupType === PopupType.CreateDialog ? PopupType.None : PopupType.CreateDialog,
+      activePopupType: activePopupType === PopupType.CreateStyleDialog ? PopupType.None : PopupType.CreateStyleDialog,
       layerIdForNewStyle: null,
       layerNameForNewStyle: null,
     };
@@ -119,7 +119,7 @@ const stylesReducer = createReducer(
     const activePopupType = state.activePopupType;
     return {
       ...state,
-      activePopupType: activePopupType === PopupType.AddDialog ? PopupType.None : PopupType.AddDialog
+      activePopupType: activePopupType === PopupType.AddStyleDialog ? PopupType.None : PopupType.AddStyleDialog
     };
   }),
 
@@ -127,13 +127,13 @@ const stylesReducer = createReducer(
     const activePopupType = state.activePopupType;
     return {
       ...state,
-      activePopupType: activePopupType === PopupType.CreateDialog ? PopupType.None : PopupType.CreateDialog,
+      activePopupType: activePopupType === PopupType.CreateStyleDialog ? PopupType.None : PopupType.CreateStyleDialog,
       layerIdForNewStyle: action.layerId,
       layerNameForNewStyle: action.layerName,
     };
   }),
 
-  on(stylesActions.forceClosingPopupDialogs, (state) => {
+  on(stylesActions.forceClosePopupDialogs, (state) => {
     return {
       ...state,
       activePopupType: PopupType.None,
@@ -206,7 +206,6 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.addCompanyStylesToJobSuccess, (state, action) => {
-    action.styles.forEach(style => style.opacity = transparencyToOpacity(style.transparency));
     const adjustedStyles = state.jobStyles.concat(action.styles);
     return {
       ...state,

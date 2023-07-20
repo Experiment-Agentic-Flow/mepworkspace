@@ -1,5 +1,5 @@
 export enum PopupType {
   None,
-  CreateDialog,
-  AddDialog
+  CreateStyleDialog,
+  AddStyleDialog
 }

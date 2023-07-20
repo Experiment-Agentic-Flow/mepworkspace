@@ -649,8 +649,8 @@ describe('styles Reducer', () => {
 
   describe('toggleCreateStyleDialog', () => {
     [
-      { initialActivePopupTypeValue: PopupType.None, expectedPopupTypeValue: PopupType.CreateDialog },
-      { initialActivePopupTypeValue: PopupType.CreateDialog, expectedPopupTypeValue: PopupType.None },
+      { initialActivePopupTypeValue: PopupType.None, expectedPopupTypeValue: PopupType.CreateStyleDialog },
+      { initialActivePopupTypeValue: PopupType.CreateStyleDialog, expectedPopupTypeValue: PopupType.None },
     ].forEach((testcase) => {
       it(`should set activePopupType to ${testcase.expectedPopupTypeValue}`, () => {
         const action = stylesActions.toggleCreateStyleDialog();
@@ -667,8 +667,8 @@ describe('styles Reducer', () => {
 
   describe('toggleAddCompanyStylesDialog', () => {
     [
-      { initialActivePopupTypeValue: PopupType.None, expectedPopupTypeValue: PopupType.AddDialog },
-      { initialActivePopupTypeValue: PopupType.AddDialog, expectedPopupTypeValue: PopupType.None },
+      { initialActivePopupTypeValue: PopupType.None, expectedPopupTypeValue: PopupType.AddStyleDialog },
+      { initialActivePopupTypeValue: PopupType.AddStyleDialog, expectedPopupTypeValue: PopupType.None },
     ].forEach((testcase) => {
       it(`should set activePopupType to ${testcase.expectedPopupTypeValue}`, () => {
         const action = stylesActions.toggleAddCompanyStylesDialog();
@@ -683,8 +683,8 @@ describe('styles Reducer', () => {
 
   describe('toggleCreateStyleForLayerDialog', () => {
     [
-      { initialActivePopupTypeValue: PopupType.None, expectedPopupTypeValue: PopupType.CreateDialog },
-      { initialActivePopupTypeValue: PopupType.CreateDialog, expectedPopupTypeValue: PopupType.None },
+      { initialActivePopupTypeValue: PopupType.None, expectedPopupTypeValue: PopupType.CreateStyleDialog },
+      { initialActivePopupTypeValue: PopupType.CreateStyleDialog, expectedPopupTypeValue: PopupType.None },
     ].forEach((testcase) => {
       it(`should set activePopupType to  ${testcase.expectedPopupTypeValue}, layerId and layerName for new style`, () => {
         const action = stylesActions.toggleCreateStyleForLayerDialog({
@@ -702,11 +702,11 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('forceClosingPopupDialogs', () => {
+  describe('forceClosePopupDialogs', () => {
     it('should set activePopupType to None', () => {
-      const action = stylesActions.forceClosingPopupDialogs();
+      const action = stylesActions.forceClosePopupDialogs();
 
-      initialState.activePopupType = PopupType.CreateDialog;
+      initialState.activePopupType = PopupType.CreateStyleDialog;
       const result: StylesState = reducer(initialState, action);
 
       expect(result.activePopupType).toBe(PopupType.None);

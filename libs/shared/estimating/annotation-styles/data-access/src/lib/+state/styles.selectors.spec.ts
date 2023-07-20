@@ -194,15 +194,15 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('activePopupType() should return the CreateDialog when set', () => {
+    it('activePopupType() should return the CreateStyleDialog when set', () => {
       storeState = {
         styles: {
           ...initialState,
-          activePopupType: PopupType.CreateDialog,
+          activePopupType: PopupType.CreateStyleDialog,
         },
       };
       const result = stylesQuery.activePopupType(storeState);
-      expect(result).toEqual(PopupType.CreateDialog);
+      expect(result).toEqual(PopupType.CreateStyleDialog);
     });
 
     it('getActiveStyleId() should return the selected company style id when called from company context', () => {

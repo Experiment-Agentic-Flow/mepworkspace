@@ -23,7 +23,7 @@
     <button class="theme-button-secondary" (click)="onClose()">
       {{ t('cancel') }}
     </button>
-    <button class="theme-button-primary" [disabled]="disableAddStylesButton()" (click)="onAddCompanyStyles()">
+    <button class="theme-button-primary" [disabled]="isAddStylesButtonDisabled()" (click)="onAddCompanyStyles()">
       {{ t('addStyles') }}
     </button>
   </div>

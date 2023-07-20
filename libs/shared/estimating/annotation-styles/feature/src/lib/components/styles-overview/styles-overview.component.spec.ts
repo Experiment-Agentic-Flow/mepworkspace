@@ -91,7 +91,7 @@ describe('StylesOverviewComponent', () => {
       activePopupType$: EMPTY,
       toggleCreateStyleDialog() {},
       toggleAddCompanyStylesDialog() {},
-      forceClosingPopupDialogs() {},
+      forceClosePopupDialogs() {},
       isStyleSaving$: EMPTY,
       menuItemDisabled$: EMPTY,
       toggleCreateStyleForLayerDialog: () => {},
@@ -161,11 +161,11 @@ describe('StylesOverviewComponent', () => {
 
     it('should close style dialog which remained opened from past interactions', () => {
       const stylesFacadeStub = TestBed.inject(StylesFacade);
-      spyOn(stylesFacadeStub, 'forceClosingPopupDialogs');
+      spyOn(stylesFacadeStub, 'forceClosePopupDialogs');
 
       createComponent();
 
-      expect(stylesFacadeStub.forceClosingPopupDialogs).toHaveBeenCalled();
+      expect(stylesFacadeStub.forceClosePopupDialogs).toHaveBeenCalled();
     });
   });
 
@@ -694,12 +694,12 @@ describe('StylesOverviewComponent', () => {
   describe('ngOnDestroy', () => {
     it('should destroy the component and cancel popup dialogs',()=>{
       const stylesFacadeStub = TestBed.inject(StylesFacade);
-      spyOn(stylesFacadeStub, 'forceClosingPopupDialogs');
+      spyOn(stylesFacadeStub, 'forceClosePopupDialogs');
 
       component.ngOnDestroy();
 
       expect(component.alive).toEqual(false);
-      expect(stylesFacadeStub.forceClosingPopupDialogs).toHaveBeenCalled();
+      expect(stylesFacadeStub.forceClosePopupDialogs).toHaveBeenCalled();
     })
   });
 });

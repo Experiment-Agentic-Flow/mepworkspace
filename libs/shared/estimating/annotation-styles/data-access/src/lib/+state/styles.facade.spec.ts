@@ -133,13 +133,13 @@ describe('StylesFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  it('forceClosingPopupDialogs() should dispatch the action forceClosingPopupDialogs', () => {
-    const action = StylesActions.forceClosingPopupDialogs();
+  it('forceClosePopupDialogs() should dispatch the action forceClosePopupDialogs', () => {
+    const action = StylesActions.forceClosePopupDialogs();
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
 
     const subject = TestBed.inject(StylesFacade);
-    subject.forceClosingPopupDialogs();
+    subject.forceClosePopupDialogs();
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });

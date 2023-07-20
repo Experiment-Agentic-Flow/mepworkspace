@@ -234,7 +234,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAnnotationPropertiesOpen$: Observable<boolean>;
 
   isCreateStylePopupVisible$ = this.stylesFacade.activePopupType$.pipe(
-    map((activePopupType) => activePopupType === PopupType.CreateDialog)
+    map((activePopupType) => activePopupType === PopupType.CreateStyleDialog)
   );
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
 

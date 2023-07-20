@@ -60,7 +60,7 @@ export class AddCompanyStylesComponent implements OnInit {
     this.stylesFacade.addCompanyStylesToJob(this.selectedIds, this.estimateId);
   }
 
-  disableAddStylesButton(): boolean {
+  isAddStylesButtonDisabled(): boolean {
     return this.selectedIds.length === 0;
   }
 
