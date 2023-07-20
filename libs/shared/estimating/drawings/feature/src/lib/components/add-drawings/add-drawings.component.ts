@@ -217,9 +217,9 @@ export class AddDrawingsComponent implements OnDestroy {
     try {
       const selectedProject = await this.stateService.selectedProject$.pipe(take(1)).toPromise();
 
-      await this.drawingsService.uploadFileToConnect(file, selectedProject.rootId);
+      const { connectFileIdPromise } = await this.drawingsFacade.uploadFileToConnect(file, selectedProject.rootId);
       await this.drawingsFacade.uploadDrawings(
-        [{ blob: file, fileName: file.name, connectFileId: null /* TODO: pass file id from Connect*/ }],
+        [{ blob: file, fileName: file.name, connectFileId: connectFileIdPromise }],
         this.selectedEstimateId
       );
 
