@@ -263,11 +263,6 @@ export default class Decoration {
         text = (object as FabricObjectWith<'area'>).area + Config.DRAWINGSCALE.drawingUoM.abbreviation;
         break;
       }
-      // case DecorationSpecialTypes.perimeterDecoration: {
-      //   // update to current object perimeter
-      //   text = (object as FabricObjectWith<'perimeter'>).perimeter + Config.DRAWINGSCALE.drawingUoM.abbreviation;
-      //   break;
-      // }
       case DecorationSpecialTypes.adderDecoration: {
         // update to current object elevation
         text = (object as FabricObjectWith<'adder'>).adder + Config.DRAWINGSCALE.drawingUoM.abbreviation;

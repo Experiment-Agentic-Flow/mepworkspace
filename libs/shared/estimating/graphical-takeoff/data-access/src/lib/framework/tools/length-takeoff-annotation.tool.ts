@@ -643,10 +643,6 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
   private removeLineInProgress() {
     this.canvas.remove(ActiveCanvas.line1Text);
 
-    // if (this.lineInProgress && this.lineInProgress.lengthText) {
-    //   this.canvas.remove(this.lineInProgress.lengthText);
-    // }
-
     ObjectUtils.destroy(this.lineInProgress);
 
     this.lines.pop();

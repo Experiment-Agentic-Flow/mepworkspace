@@ -20,7 +20,7 @@ describe('NoteAnnotationTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    spyOn(ObjectFactory, 'buildStickyNote').and.callFake((options, top, left, width, height) =>
+    spyOn(ObjectFactory, 'buildNoteAnnotation').and.callFake((options, top, left, width, height) =>
       Object.assign(
         {
           setCoords: jasmine.createSpy('obj.setCoords'),

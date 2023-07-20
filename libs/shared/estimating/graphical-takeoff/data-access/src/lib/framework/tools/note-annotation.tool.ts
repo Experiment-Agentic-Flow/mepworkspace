@@ -25,7 +25,7 @@ export class NoteAnnotationTool extends AnnotationTool {
   onMouseDown(ev: IEvent<Event>): void {
     this.mouseStartCoord = this.canvas.getPointer(ev.e);
     this.options.groupId = ObjectUtils.generateGuid();
-    this.note = ObjectFactory.buildStickyNote(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 300, 500);
+    this.note = ObjectFactory.buildNoteAnnotation(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 300, 500);
     this.note.setCoords();
     this.canvas.add(this.note);
   }

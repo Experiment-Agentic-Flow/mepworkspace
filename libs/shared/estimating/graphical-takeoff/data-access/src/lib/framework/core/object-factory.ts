@@ -216,8 +216,7 @@ export class ObjectFactory {
     return polygonWorkspace as FabricPolygonWorkspaceAnnotation;
   }
 
-  // standard sticky note with hard coded fonts (TODO make fonts configurable)
-  static buildStickyNote(options: any, top: number, left: number, width: number, height: number) {
+  static buildNoteAnnotation(options: any, top: number, left: number, width: number, height: number) {
     const properties = this.buildProperties(options);
 
     properties.fill = '#ffff00';
