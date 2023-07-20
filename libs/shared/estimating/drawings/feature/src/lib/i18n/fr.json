@@ -116,6 +116,7 @@
   },
   "graphicalTakeoff": {
     "filterList": "Filtrer la liste",
+    "searchDrawings": "Rechercher des dessins",
     "footer": {
       "scale": "Échelle"
     },

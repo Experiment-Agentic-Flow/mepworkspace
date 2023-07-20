@@ -100,8 +100,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
 
   readonly unsubscribe = new Subject();
-  drawings$: Observable<Drawing[]>;
-  allDrawingsIds: string[];
   allDrawings: Drawing[];
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
@@ -112,7 +110,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
   drawingChanged = false;
   isActiveTakeoff: boolean;
-  drawingAndScale$: Observable<Drawing[]>;
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
@@ -359,37 +356,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   defineObservables() {
-    // List of drawings for the ng select dropdown
-    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
-      map(([allDrawings, filterText]) => {
-        let sortedFiltered: Drawing[] = [];
-        this.allDrawings = allDrawings;
-        if (allDrawings && allDrawings.length > 0) {
-          if (!filterText) {
-            sortedFiltered = allDrawings;
-          } else {
-            sortedFiltered = allDrawings.filter((drawing) =>
-              drawing.name.toLowerCase().includes(filterText.toLowerCase())
-            );
-          }
-          this.allDrawingsIds = allDrawings.map((dr) => dr.id);
-        }
-        return sortedFiltered;
-      })
-    );
-
-    this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
-      map(([drawings, oldScales]) => {
-        return drawings.map((drawing) => {
-          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
-            const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
-            return { ...drawing, scale: oldScale };
-          }
-          return drawing;
-        });
-      })
-    );
-
+    this.stateService.allDrawings$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((allDrawings) => (this.allDrawings = allDrawings));
     this.getScalesData();
 
     this.isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
@@ -1531,7 +1500,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
     this.activeCanvasService.setMultiPageRunInfo(runInfo);
     if (!this.showDrawingsPanel) {
-      this.drawingTab.openDrawingSelector();
+      this.drawingTab.toggleMenu();
     }
   }
 

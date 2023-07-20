@@ -2,7 +2,6 @@
   <mep-drawing-tab
     #drawingTab
     *ngFor="let tab of tabs"
-    [drawingsAndScales]="drawingAndScale$ | async"
     [selectedDrawing]="activeDrawing"
     [isDisabled]="isActiveTakeoff"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
