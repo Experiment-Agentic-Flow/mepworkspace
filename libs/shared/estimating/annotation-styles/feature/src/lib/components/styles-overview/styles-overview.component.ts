@@ -42,7 +42,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService
   ) {
     this.stylesFacade.clearSelectedStyle();
-    this.stylesFacade.forceClosingPopupDialogs();
+    this.stylesFacade.forceClosePopupDialogs();
     this.configureGridOptions();
   }
 
@@ -264,6 +264,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
-    this.stylesFacade.forceClosingPopupDialogs();
+    this.stylesFacade.forceClosePopupDialogs();
   }
 }
