@@ -438,7 +438,7 @@ describe('OrderItemsComponent', () => {
       expect(result.visible).toEqual(true);
     });
 
-    it('should show warning notification if order item supplier quantity is bigger than submitted quantity', () => {
+    it('should not show warning notification if order item supplier quantity is bigger than submitted quantity', () => {
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
@@ -448,7 +448,7 @@ describe('OrderItemsComponent', () => {
         column: { dataField: 'responsePricing.quantity' },
       });
 
-      expect(result.visible).toEqual(true);
+      expect(result.visible).toEqual(false);
     });
 
     it('should hide warning notification if order item supplier quantity is positive and same as submitted quantity', () => {
