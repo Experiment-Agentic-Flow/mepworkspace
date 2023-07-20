@@ -1,8 +1,8 @@
 import { FabricAnnotation } from './annotation/fabric.annotation';
-import { FabricManualDrawingAlignPoint } from './fabric.drawing-compare-point';
-import { FabricLegend } from './fabric.legend';
-import { FabricPolygonCircle, FabricPolygonWorkspaceCircle } from './fabric.polygon-circle';
-import { FabricScaleCalibrationObject } from './fabric.scale-calibration';
+import { FabricManualDrawingAlignPoint } from './misc/fabric.drawing-compare-point';
+import { FabricLegend } from './misc/fabric.legend';
+import { FabricPolygonCircle, FabricPolygonWorkspaceCircle } from './misc/fabric.polygon-circle';
+import { FabricScaleCalibrationObject } from './misc/fabric.scale-calibration';
 
 export type FabricObject =
   | FabricAnnotation
