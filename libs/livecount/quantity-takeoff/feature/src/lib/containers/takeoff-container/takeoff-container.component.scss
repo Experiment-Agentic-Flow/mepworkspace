@@ -1,1 +1,14 @@
+@import 'trimbleThemes/theme.scss';
 
+#takeoffBottomPanelSplit {
+  overflow: hidden;
+}
+
+.bottom-panel-container {
+  height: calc(100% - 3px);
+  background-color: $col_white;
+}
+
+.bottom-open {
+  height: 100%;
+}

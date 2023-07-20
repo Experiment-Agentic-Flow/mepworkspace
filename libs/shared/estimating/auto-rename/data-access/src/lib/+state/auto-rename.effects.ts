@@ -1,21 +1,25 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { from, of } from 'rxjs';
-import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { from, of, race } from 'rxjs';
+import { catchError, delay, filter, map, mapTo, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
-import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { ImageTextExtractionStatus, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
 import * as AutoRenameSelectors from './auto-rename.selectors';
 import { AutoRenameDrawingImageService } from '../services/auto-rename-drawing-image.service';
+import { AutoRenameService } from '../services/auto-rename.service';
 
 @Injectable()
 export class AutoRenameEffects {
+  private readonly DELAY_VERIFY_IMAGE_TEXT_EXTRACTION_EXECUTION_STATUS = 5000;
+
   constructor(
-    private store: Store,
     private actions$: Actions,
-    private autoRenameDrawingImageService: AutoRenameDrawingImageService
+    private autoRenameDrawingImageService: AutoRenameDrawingImageService,
+    private autoRenameService: AutoRenameService,
+    private store: Store
   ) {}
 
   drawingNameSnapshotCrop$ = createEffect(() =>
@@ -44,6 +48,35 @@ export class AutoRenameEffects {
     )
   );
 
+  imageTextExtraction$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutoRenameActions.drawingsSelectionContinueClicked),
+      withLatestFrom(
+        this.store.select(AutoRenameSelectors.getSelectedDrawingImages),
+        this.store.select(AutoRenameSelectors.getDrawingNameSnapshotCoordinates),
+        this.store.select(AutoRenameSelectors.getSheetNumberSnapshotCoordinates)
+      ),
+      switchMap(([_, selectedDrawingImages, drawingNameSnapshotCoordinates, sheetNumberSnapshotCoordinates]) =>
+        race(
+          this.imageTextExtractionCancel$,
+          this.autoRenameService
+            .imageTextExtraction(selectedDrawingImages, drawingNameSnapshotCoordinates, sheetNumberSnapshotCoordinates)
+            .pipe(
+              map((response) => AutoRenameActions.verifyImageTextExtractionStatus({ response })),
+              catchError(() => {
+                return of(AutoRenameActions.imageTextExtractionFailure());
+              })
+            )
+        )
+      )
+    )
+  );
+
+  imageTextExtractionCancel$ = this.actions$.pipe(
+    ofType(AutoRenameActions.drawingsSelectionCancelClicked),
+    mapTo(AutoRenameActions.imageTextExtractionCancelled())
+  );
+
   sheetNumberSnapshotCrop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutoRenameActions.snapshotTaken),
@@ -66,6 +99,35 @@ export class AutoRenameEffects {
       ),
       catchError(() => {
         return of(AutoRenameActions.sheetNumberSnapshotCropFailure());
+      })
+    )
+  );
+
+  verifyImageTextExtractionStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutoRenameActions.verifyImageTextExtractionStatus),
+      switchMap((action) => {
+        switch (action.response.status) {
+          case ImageTextExtractionStatus.FAILED:
+            return of(AutoRenameActions.imageTextExtractionFailure());
+          case ImageTextExtractionStatus.FINISHED:
+            return of(AutoRenameActions.imageTextExtractionSuccess({ extractedImageTexts: action.response.data }));
+          case ImageTextExtractionStatus.PROCESSING:
+            return race(
+              this.imageTextExtractionCancel$,
+              of(action.response).pipe(
+                delay(this.DELAY_VERIFY_IMAGE_TEXT_EXTRACTION_EXECUTION_STATUS),
+                switchMap(() =>
+                  this.autoRenameService.verifyImageTextExtractionStatus(action.response.id).pipe(
+                    map((response) => AutoRenameActions.verifyImageTextExtractionStatus({ response })),
+                    catchError(() => {
+                      return of(AutoRenameActions.imageTextExtractionFailure());
+                    })
+                  )
+                )
+              )
+            );
+        }
       })
     )
   );

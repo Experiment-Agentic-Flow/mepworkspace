@@ -14,6 +14,7 @@ import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import CustomStore from 'devextreme/data/custom_store';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -34,7 +35,8 @@ export class DistributorsGridComponent implements OnInit {
     private translocoService: TranslocoService,
     private distributorManagementFacade: DistributorManagementFacade,
     private toastService: ToastService,
-    private distributorManagementService: DistributorManagementService
+    private distributorManagementService: DistributorManagementService,
+    private stateService: StateService
   ) {}
 
   ngOnInit() {
@@ -86,7 +88,14 @@ export class DistributorsGridComponent implements OnInit {
       },
     ];
 
-    options.editing.allowUpdating = false;
+    this.stateService.isVendorCodeVisible$.subscribe((isVisible: boolean) => {
+      options.editing.allowUpdating = isVisible;
+
+      if(!isVisible) {
+        options.columns = options.columns
+          .filter(column => column.dataField !== this.gridConfig.columnDefinitions.vendorCode.dataField);
+      }
+    });
     options.scrolling.showScrollbar = 'onHover';
 
     options.noDataInfoGraphic = {

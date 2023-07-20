@@ -1,9 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DistributorPriceItemCellTemplateComponent } from './distributor-price-item-cell-template.component';
+import { Directive, Input } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
   let component: DistributorPriceItemCellTemplateComponent;
   let fixture: ComponentFixture<DistributorPriceItemCellTemplateComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   const columnMockData = [
     {
@@ -49,7 +57,7 @@ describe('PriceRequestListGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DistributorPriceItemCellTemplateComponent],
+      declarations: [DistributorPriceItemCellTemplateComponent, DxTemplateStubDirective],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributorPriceItemCellTemplateComponent);

@@ -4,7 +4,9 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TakeoffLaborComponent, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { By } from '@angular/platform-browser';
-import { MockComponent, MockDirective, MockRender, ngMocks } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService, ngMocks} from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { FormGroup } from '@angular/forms';
@@ -13,6 +15,9 @@ import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/cr
 describe('CreateCustomItemPanelComponent', () => {
   let component: CreateCustomItemPanelComponent;
   let fixture: ComponentFixture<CreateCustomItemPanelComponent>;
+  let stateServiceStub = MockService(StateService, {
+    currencySymbol$: of('USD'),
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -21,12 +26,13 @@ describe('CreateCustomItemPanelComponent', () => {
       declarations: [
         CreateCustomItemPanelComponent,
         MockComponent(TakeoffPanelComponent),
+        MockDirective(MEPFormTemplateDirective),
         MockComponent(TakeoffLaborComponent),
         MockComponent(CreateCustomItemDetailComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
-        MockDirective(MEPFormTemplateDirective),
       ],
-      providers: [ { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: () => stateServiceStub },],
     }).compileComponents();
   });
 
@@ -45,6 +51,20 @@ describe('CreateCustomItemPanelComponent', () => {
     initComponent();
     const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
     expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.customItemTitle');
+  });
+  
+  it('should set currency value from stateService', (done) => {
+    initComponent();
+    const expectedCurrency = 'USD';
+    let stateService = TestBed.inject(StateService);
+    stateService.currencySymbol$ = of(expectedCurrency);
+
+    component.ngOnInit();
+    component.currency$.subscribe((currency) => {
+      expect(currency).toEqual(expectedCurrency);
+      done();
+    });
+
   });
 
   describe('TakeoffLaborComponent', () => {

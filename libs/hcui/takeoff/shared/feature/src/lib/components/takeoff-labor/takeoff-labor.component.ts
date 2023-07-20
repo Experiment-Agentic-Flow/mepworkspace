@@ -4,16 +4,12 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import {
-    AbstractControl, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn
-} from '@angular/forms';
+import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
-import {
-    TakeoffLaborGridColumnDefinition
-} from './configuration/takeoff-labor-grid-column-definition';
+import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
 
 @Component({
   selector: 'mep-takeoff-labor',
@@ -36,17 +32,23 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
 
   gridOptions: MEPGridOptions;
   unsubscribe$ = new Subject();
+
   private laborArrayStore: ArrayStore;
   private cellEditDataField = '';
+  private readonly formControlName = 'takeoffLabor';
+  private isLaborInvalid = false;
 
   constructor(
     private takeoffLaborFacade: TakeoffLaborFacade,
     private columnDefinitions: TakeoffLaborGridColumnDefinition,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private formBuilder: FormBuilder
+  ) {
+    this.validate = this.validate.bind(this);
+  }
 
-  validate(control: AbstractControl<any, any>): ValidationErrors {
-    return null;
+  validate(): ValidationErrors {
+    return this.isLaborInvalid ? { invalid: true } : null;
   }
 
   ngOnInit(): void {
@@ -57,8 +59,10 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     }
 
     if (this.isEditable) {
+      const laborForm = this.formBuilder.group({});
+      this.takeoffForm.addControl(this.formControlName, laborForm);
       const validator: ValidatorFn = this.validate;
-      this.takeoffForm.addValidators(validator);
+      this.takeoffForm.controls.takeoffLabor.addValidators(validator);
 
       this.columnDefinitions.labor.allowEditing = true;
       this.columnDefinitions.laborQuantity.allowEditing = true;
@@ -88,10 +92,13 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
 
   private setupGridOptions() {
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.selection.mode = 'none';
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.allowColumnResizing = false;
     this.gridOptions.onRowUpdating = this.onRowUpdating.bind(this);
     this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
+    this.gridOptions.onRowValidating = this.onRowValidating.bind(this);
+    this.gridOptions.onKeyDown = this.onKeyDown.bind(this);
   }
 
   onEditingStart = (e) => {
@@ -117,6 +124,18 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
         break;
     }
   }
+
+  onRowValidating(e) {
+    this.isLaborInvalid = !e.isValid;
+    this.takeoffForm.controls.takeoffLabor.updateValueAndValidity();
+  }
+
+  onKeyDown = (e) => {
+    if (e.event.key === 'Escape') {
+      this.isLaborInvalid = false;
+      this.takeoffForm.controls.takeoffLabor.updateValueAndValidity();
+    }
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

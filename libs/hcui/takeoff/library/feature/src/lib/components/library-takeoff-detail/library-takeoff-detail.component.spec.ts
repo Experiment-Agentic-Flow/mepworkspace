@@ -119,6 +119,16 @@ describe('LibraryTakeoffDetailComponent', () => {
       expect(sizeSelectedSpy).toHaveBeenCalledWith(selectedSize);
     });
 
+    it('should NOT update state when no size selection was made but an undefined value received', () => {
+      const libraryFacade = TestBed.inject(LibraryTakeoffFacade);
+      const sizeSelectedSpy = spyOn(libraryFacade, 'sizeSelected');
+
+      const fixture = setupFixture();
+      fixture.componentInstance.takeoffForm.controls.size.setValue(undefined, { emitEvent: true });
+
+      expect(sizeSelectedSpy).not.toHaveBeenCalled();
+    });
+
     it('should set isRequired to true if there are multiple sizes', () => {
       const availableSizes = ['size-a', 'size-b'];
       const libraryFacade = TestBed.inject(LibraryTakeoffFacade);

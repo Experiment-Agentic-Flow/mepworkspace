@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { featureScopeName } from '../../../transloco.scope';
+import { featureScopeName } from '../../../../transloco.scope';
 
 @Injectable()
 export class DrawingsSelectionGridColumnDefinition {
