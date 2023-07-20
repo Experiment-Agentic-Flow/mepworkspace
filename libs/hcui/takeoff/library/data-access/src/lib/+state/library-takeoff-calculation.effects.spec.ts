@@ -38,6 +38,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
     });
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
   it('should create', () => {
     const subject = TestBed.inject(LibraryTakeoffCalculationEffects);
     expect(subject).toBeTruthy();
