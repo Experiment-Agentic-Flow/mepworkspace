@@ -81,7 +81,6 @@
     "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
     "noSupplierQuantityTooltip": "Der Lieferant kann diesen Artikel nicht liefern",
     "smallerSupplierQuantityTooltip": "Der Lieferant kann die angegebene Menge für diesen Artikel nicht liefern",
-    "biggerSupplierQuantityTooltip": "The supplier requires a larger order quantity",
     "quantityRangeWarning": "Die Menge muss grösser als 0 sein",
     "deleteIconTooltip": {
       "enabled": "Artikel aus der Bestellung entfernen",

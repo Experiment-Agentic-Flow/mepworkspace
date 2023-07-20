@@ -3,14 +3,20 @@ import {
   broadcastEvents,
   SharedTakeoffFacade,
   takeoffLaborCalculated,
+  takeoffPriceAndLaborCalculated,
   takeoffPriceCalculated,
 } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import cloneDeep from 'lodash/cloneDeep';
+import { MockService } from 'ng-mocks';
 import { of, ReplaySubject } from 'rxjs';
 import { LibraryTakeoffCalculationEffects } from './library-takeoff-calculation.effects';
-import { MockService } from 'ng-mocks';
+import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffFacade } from './library-takeoff.facade';
+import { initialState } from './library-takeoff.reducer';
+import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 
 describe('LibraryTakeoffCalculationEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -27,6 +33,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         provideMockActions(() => actions$),
+        provideMockStore({ initialState: cloneDeep(initialState) }),
       ],
     });
   });
@@ -334,6 +341,50 @@ describe('LibraryTakeoffCalculationEffects', () => {
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
 
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
+      });
+    });
+  });
+
+  describe('calculateSelectedSizePriceLabor', () => {
+    [
+      { count: 1, length: 0 },
+      { length: 1, count: 0 },
+    ].forEach((testCase) => {
+      it('should return the calulated price and labor for the size that was selected', () => {
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getSelectedSizePriceLabor, {
+          size: '1x1',
+          unitPrice: 123,
+          laborHours: 5,
+        });
+
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          count: testCase.count,
+          length: testCase.length,
+          labor: {
+            laborQuantity: 10,
+          },
+          pricing: {
+            priceQuantity: 100,
+          },
+        });
+        actions$.next(LibraryTakeoffAction.sizeSelected({ size: '1x1' }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.calculateSelectedSizePriceLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits).toEqual([
+          takeoffPriceAndLaborCalculated({
+            price: 123,
+            priceQuantity: 100,
+            priceTotal: 1.23,
+            labor: 5,
+            laborQuantity: 10,
+            laborTotal: 0.5,
+          }),
+        ]);
       });
     });
   });

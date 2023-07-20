@@ -23,7 +23,9 @@
   "takeoffPricing": {
     "price": "Price",
     "priceUnit": "Price Unit",
-    "totalPrice": "Total Price"
+    "totalPrice": "Total Price",
+    "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
+    "priceLaborValidationRangeMessage": "Price Unit must be a number greater than 0"
   },
   "takeoffLabor": {
     "labor": "Labour",

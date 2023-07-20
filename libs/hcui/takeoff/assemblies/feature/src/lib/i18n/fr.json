@@ -2,7 +2,8 @@
   "takeoffPanel": {
     "takeoffAssembly": "Bibliothèque d'assemblages",
     "priceColumnCaption": "Prix par unité",
-    "laborColumnCaption": "Main d'œuvre par unité"
+    "laborColumnCaption": "Main d'œuvre par unité",
+    "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
   },
   "assemblyItems": {
     "header": "Détails",
