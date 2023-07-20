@@ -38,7 +38,7 @@ describe('OrderListGridColumnDefinition', () => {
       {
         propertyName: 'type',
         expectec: {
-          dataField: 'type',
+          dataField: 'phaseType',
           name: 'type',
           allowResizing: true,
           allowSearch: true
