@@ -11,7 +11,7 @@ export const fetchedComponents= createSelector(getProjectState, (state: ProjectS
     let results : ViewComponent[] = [];
 
     if (state.project != undefined){
-        Object.entries(state.project.components).forEach(([key, value]) => results.push(value as ViewComponent));
+        Object.entries(state.project.Components).forEach(([key, value]) => results.push(value as ViewComponent));
     }
     
     return results;
