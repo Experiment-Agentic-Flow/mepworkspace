@@ -84,6 +84,7 @@ export class LibraryTakeoffEffects {
       withLatestFrom(this.store.select(LibraryTakeoffQuery.getLibraryTakeoffState)),
       map(([_, state]) => {
         const line: Partial<EstimateLineItem> = {
+          catalog: state.contentCatalog as any,
           sizeString: state.itemSize,
           sizes: state.availableSizes.map((s) => s.size),
         };

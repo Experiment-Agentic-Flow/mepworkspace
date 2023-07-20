@@ -1,4 +1,4 @@
-import { ContentItem, ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { createAction, props } from '@ngrx/store';
 
 export const sizeSelected = createAction('[Library Takeoff] Size Selected', props<{ size: string }>());
