@@ -143,7 +143,7 @@ describe('CompareDrawingsComponent', () => {
 
   describe('ngOnInit', () => {
     [true, false].forEach((hasAnnotationsValue) => {
-      it(`should set value of copyAllAnnotationsEnabled to ${!hasAnnotationsValue}`, () => {
+      it(`should set value of copyAllAnnotationsEnabled to ${!hasAnnotationsValue}`, fakeAsync(() => {
         component.drawingCompareConfig = <any>{
           originalDrawing: { name: 'abc' },
           revisedDrawing: { name: 'def', hasAnnotations: hasAnnotationsValue },
@@ -151,26 +151,29 @@ describe('CompareDrawingsComponent', () => {
         fixture.detectChanges();
 
         component.ngOnInit();
+        tick();
 
         expect(component.copyAllAnnotationsEnabled).toBe(!hasAnnotationsValue);
-      });
+      }));
     });
 
-    it('should ensure all snackbars are hidden', () => {
+    it('should ensure all snackbars are hidden', fakeAsync(() => {
       component.ngOnInit();
+      tick();
 
       expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalled();
-    });
+    }));
 
-    it('should call getBaseMatrix', () => {
+    it('should call getBaseMatrix', fakeAsync(() => {
       const matrixSpy = spyOn(component, 'getBaseMatrix');
       component.ngOnInit();
+      tick();
       expect(matrixSpy).toHaveBeenCalledWith(undefined);
       expect(matrixSpy).toHaveBeenCalledTimes(1);
-    });
+    }));
 
     describe('drawingCompareMatrix$ subscribe', () => {
-      it('should call loadDrawingsForCompare when the matrix in state changes', () => {
+      it('should call loadDrawingsForCompare when the matrix in state changes', fakeAsync(() => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -204,12 +207,13 @@ describe('CompareDrawingsComponent', () => {
         component.drawingCompareConfig = drawingCompareConfig;
 
         component.ngOnInit();
+        tick();
 
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, resultMatrix);
         expect(component.currentMatrix).toEqual(resultMatrix);
-      });
+      }));
 
-      it('should invert the positive and negative skews of teh returned matrix and the drawing compare mode is manual', () => {
+      it('should invert the positive and negative skews of teh returned matrix and the drawing compare mode is manual', fakeAsync(() => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -243,12 +247,13 @@ describe('CompareDrawingsComponent', () => {
         component.drawingCompareConfig = drawingCompareConfig;
 
         component.ngOnInit();
+        tick();
 
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, expectedMatrix);
         expect(component.currentMatrix).toEqual(expectedMatrix);
-      });
+      }));
 
-      it('should not invert the positive and negative skews of thh returned matrix if the drawing compare mode is automatic', () => {
+      it('should not invert the positive and negative skews of thh returned matrix if the drawing compare mode is automatic', fakeAsync(() => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -273,12 +278,13 @@ describe('CompareDrawingsComponent', () => {
         component.drawingCompareConfig = drawingCompareConfig;
 
         component.ngOnInit();
+        tick();
 
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
         expect(component.currentMatrix).toEqual(returnedMatrix);
-      });
+      }));
 
-      it('should set the current matrix to default (no transformation) if the matrix in state is a blank object', () => {
+      it('should set the current matrix to default (no transformation) if the matrix in state is a blank object', fakeAsync(() => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -295,6 +301,7 @@ describe('CompareDrawingsComponent', () => {
         component.drawingCompareConfig = drawingCompareConfig;
 
         component.ngOnInit();
+        tick();
 
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, {
           a: 1,
@@ -305,9 +312,9 @@ describe('CompareDrawingsComponent', () => {
           ty: 0,
         });
         expect(component.currentMatrix).toEqual({ a: 1, b: -0, c: -0, d: 1, tx: 0, ty: 0 });
-      });
+      }));
 
-      it('should display a snackbar for automatic alignment success', () => {
+      it('should display a snackbar for automatic alignment success', fakeAsync(() => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -324,11 +331,12 @@ describe('CompareDrawingsComponent', () => {
         component.drawingCompareMode = DrawingCompareMode.auto;
 
         component.ngOnInit();
+        tick();
 
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).toHaveBeenCalledWith(true);
-      });
+      }));
 
-      it('should display a snackbar for manual alignment success', () => {
+      it('should display a snackbar for manual alignment success', fakeAsync(() => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -345,11 +353,12 @@ describe('CompareDrawingsComponent', () => {
         component.drawingCompareMode = DrawingCompareMode.manual;
 
         component.ngOnInit();
+        tick();
 
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).toHaveBeenCalledWith(true);
-      });
+      }));
 
-      it('should NOT display a snackbar if not valid drawing compare mode', () => {
+      it('should NOT display a snackbar if not valid drawing compare mode', fakeAsync(() => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -366,16 +375,15 @@ describe('CompareDrawingsComponent', () => {
         component.drawingCompareMode = null;
 
         component.ngOnInit();
+        tick();
 
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
-      });
+      }));
 
-      it('should call onCancelDrawingCompareMode and NOT display snackbar if autoAlignError is true', () => {
+      it('should call onCancelDrawingCompareMode and NOT display snackbar if autoAlignError is true', fakeAsync(() => {
         const onCancelDrawingCompareModeSpy = spyOn(component, 'onCancelDrawingCompareMode');
-        const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(canvasManager, 'loadDrawingsForCompare');
 
         const returnedMatrix = {};
 
@@ -390,14 +398,15 @@ describe('CompareDrawingsComponent', () => {
         component.drawingCompareMode = DrawingCompareMode.auto;
 
         component.ngOnInit();
+        tick();
 
         expect(onCancelDrawingCompareModeSpy).toHaveBeenCalled();
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
-      });
+      }));
     });
 
-    it('should call automaticallyAlignDrawing on annotationsFacade', () => {
+    it('should call automaticallyAlignDrawing on annotationsFacade', fakeAsync(() => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const alignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
       const annotationsConfig = TestBed.inject(AnnotationsConfig);
@@ -418,9 +427,10 @@ describe('CompareDrawingsComponent', () => {
       };
 
       component.ngOnInit();
+      tick();
 
       expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2, null, 270);
-    });
+    }));
   });
 
   describe('deactivateDrawingCompareMode()', () => {
