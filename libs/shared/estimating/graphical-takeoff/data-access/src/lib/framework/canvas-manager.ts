@@ -947,6 +947,7 @@ export class CanvasManager {
       takeoffId,
       command: { ...command },
       isLinkToEstimatingStep: false,
+      canDraw: true
     });
     this.changeTool(command);
   }

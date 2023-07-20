@@ -219,7 +219,7 @@ export class CanvasContextMenuComponent implements OnDestroy {
       });
     }
 
-    if (this.contextProcessor.canCancelLinkToEstimating(contextInfo)) {
+    if (this.contextProcessor.canCancelLinkToEstimating(contextInfo) && contextInfo.canDraw) {
       this.items.push({
         id: 'cancelLinkToEstimating',
         text: this.translocoService.translate('canvas.contextMenu.cancel'),
