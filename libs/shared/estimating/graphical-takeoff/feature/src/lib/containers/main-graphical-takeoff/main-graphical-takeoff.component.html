@@ -43,7 +43,11 @@
   </mep-adder-elevation-pane>
 </div>
 
-<div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
+<div
+  id="calibrationContainer"
+  *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'"
+  [class]="isFilterAndViewsPanelOpen ? 'left-panel-open-calibrate-drawing' : ''"
+>
   <mep-calibrate-drawing-pane
     #calibratePane
     *ngIf="isCalibratePaneVisible"
