@@ -22,6 +22,7 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 import { CustomItemsTakeoffComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { FavoriteTakeoffComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
 
 
 describe('GraphicalPanelBottomComponent', () => {
@@ -29,14 +30,14 @@ describe('GraphicalPanelBottomComponent', () => {
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
   beforeEach(async () => {
-    const stateServiceStub: StateService = <any>{
-      featureAutomaticFittings$: of(),
-      selectedDrawing$: of(),
-      selectedEstimateId$: of(),
-      featureDevRefactorTakeoff$: of(false),
+    const stateServiceStub: StateService = MockService(StateService, { 
       featureDevRefactorAssemblyTakeoff$: of(false),
-      featureDevRefactorCustomTakeoff$: of(false)
-    };
+      featureRefactorFavoriteTakeoff$: of(false),
+      featureDevRefactorCustomTakeoff$: of(false),
+      featureDevRefactorTakeoff$: of(false),
+      selectedEstimateId$: of(''),
+      selectedDrawing$: of()
+    });
 
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
 
@@ -51,6 +52,7 @@ describe('GraphicalPanelBottomComponent', () => {
         MockComponent(HvacTakeoffComponent),
         MockComponent(LibraryTakeoffComponent),
         MockComponent(CustomItemsTakeoffComponent),
+        MockComponent(FavoriteTakeoffComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -141,6 +143,44 @@ describe('GraphicalPanelBottomComponent', () => {
 
           expect(libraryTakeoffComponent.isAutoFittingsEnabled).toEqual(testCase.expectedValue);
         });
+      });
+    });
+
+    describe('Favorites', () => {
+      const setupFixture = () => {
+        fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+        component = fixture.componentInstance;
+        component.activePanel = TakeoffBottomPanelType.Favorites;
+        fixture.detectChanges();
+      };
+
+      it('should show the new favorite takeoff container when the feature flag is enabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureRefactorFavoriteTakeoff$ = of(true);
+        setupFixture();
+
+        const favorites = fixture.debugElement.query(By.directive(FavoriteTakeoffComponent));
+        expect(favorites).not.toBeNull();
+
+      });
+
+      it('should show the old favorite takeoff container when the feature flag is disabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureRefactorFavoriteTakeoff$ = of(false);
+        setupFixture();
+
+        const favorites = fixture.debugElement.query(By.directive(FavoritesTakeoffComponent));
+        expect(favorites).not.toBeNull();
+      });
+
+      it('should NOT show the new favorite takeoff container when the feature flag is disabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureRefactorFavoriteTakeoff$ = of(false);
+        setupFixture();
+
+        const favorites = fixture.debugElement.query(By.directive(FavoriteTakeoffComponent));
+        expect(favorites).toBeNull();
+
       });
     });
   });

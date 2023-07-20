@@ -4,6 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BehaviorSubject, ReplaySubject } from 'rxjs';
 import * as TakeoffActions from './shared-takeoff.actions';
+import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
 import { SharedTakeoffFacade } from './shared-takeoff.facade';
 import * as TakeoffSelectors from './shared-takeoff.selectors';
 
@@ -50,6 +51,35 @@ describe('SharedTakeoffFacade', () => {
 
       expect(emits[0]).toEqual(null);
     });
+  });
+
+  describe('measureTypeChanged$', () => {
+    it('should emit when the measureType is changed', () => {      
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      const emits = [];
+
+      subject.measureTypeChanged$.subscribe((measureType) => emits.push(measureType));
+
+      actions$.next(
+        TakeoffActions.measureTypeChanged({measureType: ItemMeasureType.Count})
+      );
+
+      expect(emits[0]).toEqual({ measureType: 'count', type: '[Shared Takeoff] Measure Type Changed' });
+    });
+
+    it('should emit when the measureType is selected', () => {      
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      const emits = [];
+
+      subject.measureTypeChanged$.subscribe((measureType) => emits.push(measureType));
+
+      actions$.next(
+        TakeoffMeasureActions.measureTypeSelected({measureType: ItemMeasureType.Count})
+      );
+
+      expect(emits[0]).toEqual({ measureType: 'count', type: '[Shared Takeoff Measure] Measure Type Selected' });
+    });
+
   });
 
   describe('takeoffStarted$', () => {
@@ -120,6 +150,18 @@ describe('SharedTakeoffFacade', () => {
       subject.updateTakeoffLength(1);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.updateTakeoffLength({ quantity: 1 }));
+    });
+  });
+
+  describe('measureTypeChanged', () => {
+    it('should dispatch an action to update the measureType', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.measureTypeChanged(ItemMeasureType.Count);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.measureTypeChanged({ measureType: ItemMeasureType.Count }));
     });
   });
 

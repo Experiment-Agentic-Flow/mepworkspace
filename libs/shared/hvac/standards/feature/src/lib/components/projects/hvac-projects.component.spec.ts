@@ -332,7 +332,7 @@ describe('ProjectsComponent', () => {
       component.setTooltips();
 
       expect(translateSpy.calls.argsFor(0)[0]).toEqual('hvacStandards.projects.tooltips.editProjectDisabled');
-      expect(translateSpy.calls.argsFor(1)[0]).toEqual('hvacStandards.projects.tooltips.selectProject');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('hvacStandards.projects.tooltips.selectProjectDisabled');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');
@@ -395,7 +395,7 @@ describe('ProjectsComponent', () => {
       component.setTooltips();
 
       expect(translateSpy.calls.argsFor(0)[0]).toEqual('hvacStandards.projects.tooltips.editProject');
-      expect(translateSpy.calls.argsFor(1)[0]).toEqual('hvacStandards.projects.tooltips.selectProject');
+      expect(translateSpy.calls.argsFor(1)[0]).toEqual('hvacStandards.projects.tooltips.selectProjectDisabled');
 
       expect(component.editTooltipText$.value).toEqual('call 0');
       expect(component.selectTooltipText$.value).toEqual('call 1');

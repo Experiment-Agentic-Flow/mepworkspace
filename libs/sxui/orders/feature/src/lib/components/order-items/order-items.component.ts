@@ -256,22 +256,27 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private showSupplierQuantityCellNotification = (cell) => {
     let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
-    const isSupplierQuantityExisting = cell.data.responsePricing['quantity'] > 0;
-    const isSupplierQuantityDifferentThanRequested = cell.data.responsePricing['quantity'] !== cell.data.requestPricing['quantity'];
 
-    if (!isSupplierQuantityExisting) {
-      notification = redCellNotificationOptions;
-      notification.tooltip = this.translocoService.translate(
-        `${this.translationBaseSelector}.noSupplierQuantityTooltip`
-      );
-      notification.visible = true;
-    } else if (isSupplierQuantityDifferentThanRequested) {
-      notification = amberCellNotificationOption;
-      notification.notificationCssClass = 'notification';
-      notification.tooltip = this.translocoService.translate(
-        `${this.translationBaseSelector}.supplierQuantityDifferentTooltip`
-      );
-      notification.visible = true;
+    const isSupplierQuantityExisting = cell.data.responsePricing['quantity'] > 0;
+    const isSupplierQuantitySmaller = cell.data.responsePricing['quantity'] < cell.data.requestPricing['quantity'];
+
+    switch (true) {
+      case !isSupplierQuantityExisting:
+        notification = redCellNotificationOptions;
+        notification.tooltip = this.translocoService.translate(
+          `${this.translationBaseSelector}.noSupplierQuantityTooltip`
+        );
+        notification.visible = true;
+        break;
+
+      case isSupplierQuantitySmaller:
+        notification = amberCellNotificationOption;
+        notification.notificationCssClass = 'notification';
+        notification.tooltip = this.translocoService.translate(
+          `${this.translationBaseSelector}.smallerSupplierQuantityTooltip`
+        );
+        notification.visible = true;
+        break;
     }
 
     return notification;
@@ -326,8 +331,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.order.status.value === OrderStatusEnum.Resubmitted) &&
       (!(event.data.responsePricing?.quantity > 0) || event.data.resolution === ResolutionEnum.Declined)
     ) {
-      Array.from(event.rowElement.children).forEach((cell: any) => {
-        if(cell.cellIndex !== 8) {
+      const cells = Array.from(event.rowElement.children);
+      const lastCellIndex = cells.length - 1;
+
+      cells.forEach((cell: any, index: number) => {
+        if(index !== lastCellIndex) {
           cell.style.textDecoration = 'line-through';
         }
       });
