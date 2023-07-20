@@ -186,9 +186,10 @@ describe('LibraryTakeoffEffects', () => {
   });
 
   describe('generateLineItem$', () => {
-    it('should dispatch the takeoff orchestrator generateLineItem action', () => {
+    it('should dispatch the takeoff orchestrator generateLineItem action with partial line details', () => {
       const takeoffState = {
         ...cloneDeep(initialState),
+        contentCatalog: 'catalog',
         availableSizes: [{ size: '1x1', unitPrice: 1, laborHours: 0 }],
         itemSize: '1x1',
       } as LibraryTakeoffState;
@@ -206,6 +207,7 @@ describe('LibraryTakeoffEffects', () => {
         jasmine.objectContaining(
           TakeoffOrchestratorAction.generateLineItem({
             estimateLineItem: {
+              catalog: 'catalog',
               sizeString: '1x1',
               sizes: ['1x1'],
             },

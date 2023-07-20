@@ -4,13 +4,14 @@ import {
   ConnectFileOrFolderItem,
   Drawing,
   DrawingOverlay,
-  Legend,
+  Legend
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
+import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ClearSelectedDrawing,
@@ -50,7 +51,7 @@ import {
   SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
-  UpdateDrawingOverlay,
+  UpdateDrawingOverlay
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -58,6 +59,7 @@ import { drawingsQuery } from './drawings.selectors';
 describe('DrawingsFacade', () => {
   let trimbleConversionService: TrimbleConversionService;
   let stateService: StateService;
+  let drawingsService: DrawingsService;
 
   beforeEach(() => {
     stateService = MockService(StateService);
@@ -65,12 +67,16 @@ describe('DrawingsFacade', () => {
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
+    drawingsService = MockService(DrawingsService);
+    spyOnAllFunctions(drawingsService);
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
         provideMockStore(),
         { provide: StateService, useFactory: () => stateService },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
+        { provide: DrawingsService, useValue: drawingsService },
       ],
     });
   });
@@ -274,21 +280,46 @@ describe('DrawingsFacade', () => {
       expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, jasmine.anything());
     });
 
-    it('should save document to convert by file uploaded callback', () => {
+    it('should save document to convert by file uploaded callback', async () => {
       const subject = TestBed.inject(DrawingsFacade);
       spyOn(subject, 'saveDocumentToConvert');
       spyOn(trimbleConversionService, 'uploadFiles').and.callFake((_files, callback) => {
         expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
-        callback('file-name', 'drawing-id', 'connect-file-id');
-        expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
-          'file-name',
-          'estimate-id',
-          'drawing-id',
-          'connect-file-id'
-        );
+        callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
         return Promise.resolve();
       });
-      subject.uploadDrawings([], 'estimate-id');
+
+      await subject.uploadDrawings([], 'estimate-id');
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
+        'file-name',
+        'estimate-id',
+        'drawing-id',
+        'connect-file-id'
+      );
+    });
+  });
+
+  describe('uploadFileToConnect', () => {
+    it('should upload file to Trimble Connect and return the file id based on upload id', async () => {
+      const subject = TestBed.inject(DrawingsFacade);
+      (drawingsService.uploadFileToConnect as jasmine.Spy).and.callFake(async () => {
+        return 'test-upload-id';
+      });
+      (drawingsService.getConnectFileId as jasmine.Spy).and.callFake(async () => {
+        return { fileId: 'file-id' };
+      });
+
+      const file = { name: 'test-file-name' } as File;
+      const rootId = 'test-root-id';
+      const result = await subject.uploadFileToConnect(file, rootId);
+
+      expect(result?.connectFileIdPromise).toBeDefined();
+      const connectFileId = await result.connectFileIdPromise;
+      expect(connectFileId).toBe('file-id');
+
+      expect(drawingsService.uploadFileToConnect).toHaveBeenCalledWith(file, rootId);
+      expect(drawingsService.getConnectFileId).toHaveBeenCalledWith('test-upload-id');
     });
   });
 
