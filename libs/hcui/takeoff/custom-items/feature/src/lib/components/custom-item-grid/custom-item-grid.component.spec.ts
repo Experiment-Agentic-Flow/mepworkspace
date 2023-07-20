@@ -12,9 +12,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { custom } from 'devextreme/ui/dialog';
-import { ComponentRef } from '@angular/core';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 describe('CustomItemGridComponent', () => {
   let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
@@ -44,8 +42,8 @@ describe('CustomItemGridComponent', () => {
       userId$: EMPTY,
     };
 
-    const estimateTakeoffFacade = {
-      isLineItemCreated$: EMPTY
+    const sharedTakeoffFacade = {
+      takeoffSuccess$: EMPTY
     };
 
     TestBed.configureTestingModule({
@@ -54,7 +52,7 @@ describe('CustomItemGridComponent', () => {
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacade },
+        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
       ],
@@ -89,11 +87,11 @@ describe('CustomItemGridComponent', () => {
       expect(customItemDataSourceBuilderService.getDataSourceConfiguration).toHaveBeenCalled();
     });
 
-    it('should refresh grid when the isLineItemCreated$ emits a value', () => {
+    it('should refresh grid when the takeoffSuccess$ emits a value', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
       spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
-      const facade = TestBed.inject(EstimateTakeoffFacade);
-      facade.isLineItemCreated$ = new BehaviorSubject(true);
+      const facade = TestBed.inject(SharedTakeoffFacade);
+      facade.takeoffSuccess$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);

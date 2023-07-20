@@ -14,7 +14,7 @@ import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
@@ -44,7 +44,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private sharedTakeoffFacade: SharedTakeoffFacade
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
@@ -69,7 +69,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.estimateTakeoffFacade.isLineItemCreated$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.sharedTakeoffFacade.takeoffSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     })
   }
