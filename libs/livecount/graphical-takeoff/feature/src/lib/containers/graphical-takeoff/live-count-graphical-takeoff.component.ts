@@ -27,7 +27,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     private annotationsFacade: AnnotationsFacade,
     private toastService: ToastService,
-    public snackbarService: DrawingCanvasSnackbarService,
+    private snackbarService: DrawingCanvasSnackbarService,
   ) {}
 
   ngOnInit(): void {

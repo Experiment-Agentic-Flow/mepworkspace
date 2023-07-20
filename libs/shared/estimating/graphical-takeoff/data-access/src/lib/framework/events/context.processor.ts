@@ -58,6 +58,7 @@ export class ContextProcessor {
       estimatingGroupType: this.activeCanvasService.nextTakeoff?.command.tool.name,
       isLinkToEstimatingStep: Boolean(this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep),
       canvasClickPoint: null,
+      canDraw: this.activeCanvasService.nextTakeoff?.canDraw
     };
   }
 

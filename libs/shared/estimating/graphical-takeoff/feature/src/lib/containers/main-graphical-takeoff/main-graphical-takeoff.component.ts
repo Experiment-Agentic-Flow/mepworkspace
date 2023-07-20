@@ -98,7 +98,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
-  //@Input() actionBarTemplate: TemplateRef<any>;
   @ContentChild('actionBarTemplate') public actionBarTemplate: TemplateRef<any>;
 
   readonly unsubscribe = new Subject();
