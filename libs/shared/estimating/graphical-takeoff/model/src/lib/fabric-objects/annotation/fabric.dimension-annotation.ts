@@ -4,7 +4,8 @@ import {
   DimensionVertexAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { ConnectableLine, ConnectedObject, MaybeDecorated } from '../common-fabric-props';
+import { ConnectableLine, ConnectedObject } from '../common/fabric.common-connection-props';
+import { MaybeDecorated } from '../common/fabric.common-decoration-props';
 
 export type FabricDimensionLineAnnotation = UngroupedAnnotation<DimensionLineAnnotation> &
   MaybeDecorated &

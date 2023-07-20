@@ -118,8 +118,6 @@ describe('AnnotationClipboard', () => {
           userName: 'userName',
           drawingId: 'drawingId',
           isIsometric: false,
-          jobId: 'jobId',
-          jobName: 'jobName',
           subJobId: '',
         },
       },
@@ -628,10 +626,7 @@ describe('AnnotationClipboard', () => {
       expect(cloneObj.userName).toEqual('userName');
       expect(cloneObj.drawingId).toEqual('drawingId');
       expect(cloneObj.isIsometric).toEqual(false);
-      expect(cloneObj.jobId).toEqual('jobId');
-      expect(cloneObj.jobName).toEqual('jobName');
       expect(cloneObj.subJobId).toEqual('');
-      expect(cloneObj.jobName).toEqual('jobName');
       expect(cloneObj.left).toEqual(5);
       expect(cloneObj.top).toEqual(5);
       expect(cloneObj.takeoffId).toEqual(null);

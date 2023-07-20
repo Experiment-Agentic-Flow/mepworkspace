@@ -1,8 +1,8 @@
 import { fabric } from 'fabric';
-import { FabricPolygonAnnotation } from './annotation/fabric.polygon-annotation';
-import { FabricPolygonWorkspaceAnnotation } from './annotation/fabric.polygon-workspace-annotation';
-import { MiscFabricGroupType } from './fabric.group-type';
-import { MiscFabricType } from './fabric.type';
+import { FabricPolygonAnnotation } from '../annotation/fabric.polygon-annotation';
+import { FabricPolygonWorkspaceAnnotation } from '../annotation/fabric.polygon-workspace-annotation';
+import { MiscFabricGroupType } from '../fabric.group-type';
+import { MiscFabricType } from '../fabric.type';
 
 export type FabricPolygonCircle = fabric.Circle & {
   id: number;
