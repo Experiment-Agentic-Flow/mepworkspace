@@ -23,6 +23,7 @@ export class SharedTakeoffFacade {
   takeoffQuantityCleared$: Observable<void>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   takeoffFinished$: Observable<void>;
+  takeoffSuccess$: Observable<void>;
   takeoffError$: Observable<void>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
@@ -40,6 +41,10 @@ export class SharedTakeoffFacade {
 
     this.takeoffFinished$ = this.actions$.pipe(
       ofType(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, SharedTakeoffAction.takeoffCommitSuccess)
+    );
+
+    this.takeoffSuccess$ = this.actions$.pipe(
+      ofType(SharedTakeoffAction.takeoffCommitSuccess)
     );
 
     this.measureReadOnly$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureTypeReadOnly);
