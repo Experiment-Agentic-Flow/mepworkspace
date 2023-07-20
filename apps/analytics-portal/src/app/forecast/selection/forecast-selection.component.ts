@@ -53,17 +53,6 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
     ) { }
 
     ngOnInit(): void {
-        this.getCommoditiesForDropdown(1);
-
-        this.forecastForm = new FormGroup({
-            // forecastAggregation: new FormControl(this.forecastReq.userInputType, [Validators.required]),
-            forecastProductOrCommodity: new FormControl(null, [Validators.required]),
-            forecastDateRange: new FormControl(
-                [new Date('2016-06-02'), new Date(moment().format('YYYY-MM-DD'))],
-                [Validators.required]),
-            forecastPredictionRange: new FormControl(null, [Validators.required])
-        });
-
         // Load search results on a debounce,
         // lastSearch is the most recently entered text.
         // Load search results on a debounce
@@ -74,6 +63,15 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
           this.itemList = [];
           return this.getCommoditiesForDropdown(1);
          }));
+
+        this.forecastForm = new FormGroup({
+            // forecastAggregation: new FormControl(this.forecastReq.userInputType, [Validators.required]),
+            forecastProductOrCommodity: new FormControl(null, [Validators.required]),
+            forecastDateRange: new FormControl(
+                [new Date('2016-06-02'), new Date(moment().format('YYYY-MM-DD'))],
+                [Validators.required]),
+            forecastPredictionRange: new FormControl(null, [Validators.required])
+        });
     }
 
     ngOnDestroy(): void {
@@ -97,12 +95,23 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
      * @memberof ForecastSelectionComponent
      */
     addFilter(e) {
-        this.itemList = [];
+        this.resetDropdown();
         this.lastSearch$.next(e.term);
-        this.totalItems = 0;
-        this.maxItems = 101;
-        this.currentPage = 0;
-        this.maxPage = 2;
+    }
+
+    clearSearch() {
+      // clear the search text and load the first page of all commodities
+      this.resetDropdown();
+      this.lastSearch$.next(null);
+      this.getCommoditiesForDropdown(1);
+    }
+
+    resetDropdown(){
+      this.itemList = [];
+      this.totalItems = 0;
+      this.maxItems = 101;
+      this.currentPage = 0;
+      this.maxPage = 2;
     }
 
     onScrollToEnd(){
@@ -122,17 +131,10 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
         }
     }
 
-    clearSearch() {
-      // clear the search text and load the first page of all commodities
-      this.itemList = [];
-      this.lastSearch$.next(null);
-      this.getCommoditiesForDropdown(1);
-    }
-
     loadMore() {
         if (this.loading$.value || this.maxItems <= this.totalItems) {
           //don't load more if we're at the bottom or if a call is currently being made
-            return;
+          return;
         }
         this.getCommoditiesForDropdown(this.currentPage + 1);
     }
