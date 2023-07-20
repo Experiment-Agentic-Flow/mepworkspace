@@ -23,7 +23,7 @@ describe('ProjectFacade', () => {
   const createProjectEntity = (id: string, name = '', prjid = ''): Project => ({
     id: prjid,
     name: name || `name-${id}`,
-    components: {}
+    Components: {}
   });
 
   describe('used in NgModule', () => { 
