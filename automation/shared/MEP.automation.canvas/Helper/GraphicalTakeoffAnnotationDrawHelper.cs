@@ -8,13 +8,13 @@ using System;
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class GraphicalTakeoffAnnotationDrawHelper
-    {
-    private WebDriverManager _webDriverManager;
-    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+  {
+    private ActionsHelper _actionsHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
-    private ActionsHelper _actionsHelper;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private WebDriverManager _webDriverManager;
 
     public GraphicalTakeoffAnnotationDrawHelper(WebDriverManager webDriverManager)
     {
@@ -34,35 +34,23 @@ namespace MEP.automation.graphicalTakeoff.Helper
       {
         case "Click":
           _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-        break;
+          break;
 
         case "ClickAndDrag":
           _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
-        break;
+          break;
 
         default:
           Console.WriteLine("Draw Type is invalid !!!" + drawType);
-        break;
+          break;
       }
     }
 
-    public void EndRunViaEnterKey()
+    public void DrawBasicDisconnectedUnlinkedLength(int[] xyCoords1, int[] xyCoords2)
     {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions
-        .KeyDown(Keys.Enter)
-        .Perform();
-    }
-
-    public void DrawUnlinked3SegmentLengthWithVerticalShortCutKey(string verticalLengthValue, int[] xyCoords, int[] xyCoords1)
-    {
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _canvasKeyboardShortcutsHelper.ToggleVerticalTakeoffShortcut();
-      _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
-      _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
-      _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords1);
+      _actionsHelper.PressDisconnectedShortcutKey();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
     }
 
     public void DrawUnlinked3SegmentLengthWithAddersContextMenu(string verticalLengthValue, int[] xyCoords, int[] xyCoords1)
@@ -87,11 +75,23 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
 
-    public void DrawBasicDisconnectedUnlinkedLength(int[] xyCoords1, int[] xyCoords2)
+    public void DrawUnlinked3SegmentLengthWithVerticalShortCutKey(string verticalLengthValue, int[] xyCoords, int[] xyCoords1)
     {
-      DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords1);
-      _actionsHelper.PressDisconnectedShortcutKey();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasKeyboardShortcutsHelper.ToggleVerticalTakeoffShortcut();
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
+      _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+    }
+
+    public void EndRunViaEnterKey()
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions
+        .KeyDown(Keys.Enter)
+        .Perform();
     }
 
     public void EnterNoteTextCanvasAnnotation(string noteText)
@@ -101,6 +101,5 @@ namespace MEP.automation.graphicalTakeoff.Helper
         .SendKeys(noteText)
         .Perform();
     }
-
   }
 }
