@@ -258,7 +258,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
 
     const isSupplierQuantityExisting = cell.data.responsePricing['quantity'] > 0;
-    const isSupplierQuantityBigger = cell.data.responsePricing['quantity'] > cell.data.requestPricing['quantity'];
     const isSupplierQuantitySmaller = cell.data.responsePricing['quantity'] < cell.data.requestPricing['quantity'];
 
     switch (true) {
@@ -266,15 +265,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         notification = redCellNotificationOptions;
         notification.tooltip = this.translocoService.translate(
           `${this.translationBaseSelector}.noSupplierQuantityTooltip`
-        );
-        notification.visible = true;
-        break;
-
-      case isSupplierQuantityBigger:
-        notification = amberCellNotificationOption;
-        notification.notificationCssClass = 'notification';
-        notification.tooltip = this.translocoService.translate(
-          `${this.translationBaseSelector}.biggerSupplierQuantityTooltip`
         );
         notification.visible = true;
         break;
