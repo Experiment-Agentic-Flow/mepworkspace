@@ -48,7 +48,8 @@ export class GenerateLineItemOrchestratorEffects {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
               ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
-              annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined
+              annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
+              catalog: action.estimateLineItem.catalog         
             };
 
             //cant map assembly children wbs data until the child assembly items have been mapped.
@@ -112,7 +113,11 @@ export class GenerateLineItemOrchestratorEffects {
 
   takeoffError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError),
+      ofType(
+        TakeoffOrchestratorAction.takeoffError, 
+        EstimateTakeoffAction.estimateTakeoffError,
+        EstimateTakeoffAction.setIsLineItemDescriptionUniqueError
+      ),
       withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
       filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
       map(() => SharedTakeoffAction.takeoffCommitFailure()),

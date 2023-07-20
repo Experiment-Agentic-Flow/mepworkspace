@@ -73,7 +73,6 @@ export class AutomaticFittingsSolverService {
       catalog: Catalog.Custom,
       discountMultiplier: 1,
       drawingId: estimateLineItem.drawingId,
-      drawingName: estimateLineItem.drawingName,
       estimateId: estimateLineItem.estimateId,
       id: Guid.create().toString(),
       isAutomaticFitting: true,
