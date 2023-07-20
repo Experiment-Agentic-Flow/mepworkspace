@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import {of, Subject } from 'rxjs';
-import { ProjectResponse} from '@hcworkspace/shared/platform/projects/model';
+import { of, Subject } from 'rxjs';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeName } from '../transloco.scope';
@@ -44,12 +44,10 @@ describe('ProjectNameBreadcrumbResolver', () => {
       id: 'id',
     };
 
-    const allUserProjects:any=[
-      {id:'id',name:'My project'}
-    ]
+    const allUserProjects: any = [project];
     const stateService = TestBed.inject(BreadcrumbsStateService);
     stateService.selectedProject$ = of(project);
-    stateService.allUserProjects$=of(allUserProjects);
+    stateService.allUserProjects$ = of(allUserProjects);
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate')
@@ -68,9 +66,9 @@ describe('ProjectNameBreadcrumbResolver', () => {
     ];
 
     const route: ActivatedRouteSnapshot = <any>{
-      params:{
-        projectId:'id'
-       },
+      params: {
+        projectId: 'id',
+      },
     };
 
     let result: any;
@@ -84,16 +82,15 @@ describe('ProjectNameBreadcrumbResolver', () => {
     { project: null },
     { project: undefined },
     { project: {} },
-    { project: { name: '', id: null }},
-    { project: { name: '', id: undefined }},
+    { project: { name: '', id: null } },
+    { project: { name: '', id: undefined } },
   ].forEach((testCase) => {
     it('should load the list of breadcrumbs if the estimates are without project', () => {
       const stateService = TestBed.inject(BreadcrumbsStateService);
       stateService.selectedProject$ = of(<any>testCase);
 
-      const allUserProjects:any=[{}];
+      const allUserProjects: any = [{}];
       stateService.allUserProjects$ = of(allUserProjects);
-
 
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'translate')
@@ -112,9 +109,9 @@ describe('ProjectNameBreadcrumbResolver', () => {
       ];
 
       const route: ActivatedRouteSnapshot = <any>{
-        params:{
-          projectId:null
-         },
+        params: {
+          projectId: null,
+        },
       };
       let result: any;
       subject.resolve(route).subscribe((r) => {
