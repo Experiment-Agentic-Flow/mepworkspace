@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -13,10 +13,27 @@ import {
   DxTemplateModule,
 } from 'devextreme-angular';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
+import { RelationshipResponse, Relationship, DistributorResponse, BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import { Paginated } from '@hcworkspace/sxui/orders/model';
+import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
+import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
   let fixture: ComponentFixture<ContractorsListGridComponent>;
+  let mockDistributorSummary: DistributorSummary;
+  let mockContractorSummary: ContractorSummary;
+  let mockRelationshipResponse: RelationshipResponse;
+  let mockRelationship: Relationship;
+  let mockRelationships: Paginated<Relationship>;
+  let mockDistributors: Paginated<DistributorResponse>;
+  let mockDistributorResponse: DistributorResponse;
+  let mockAddressResponse : AddressResponse;
+  let mockContactResponse: ContactResponse;
+  let mockContractorResponse: ContractorResponse;
+  let mockContactResponseItem: ContactResponseItem;
+  let mockContractorDetails : BatchResponse<ContactResponseItem>;
 
   beforeEach(waitForAsync(() => {
     const mockGridOptions = () => ({
@@ -37,7 +54,99 @@ describe('ContractorsListGridComponent', () => {
       closeUploadPopUp: () => {},
       openEditPopUp: () => {},
       closeEditPopUp: () => {},
+      loadAllRelationships: () => {}
     });
+
+    mockDistributorSummary = {
+      id: "1",
+      name: "distributorTestName",
+      url: "distributorTestUrl"
+    } as DistributorSummary;
+    mockContractorSummary = {
+      id: "2",
+      name: "contractorTestName",
+      url: "contractorTestUrl"
+    } as ContractorSummary;
+
+    mockRelationshipResponse = {
+      id: "3",
+      distributor: mockDistributorSummary,
+      contractor: mockContractorSummary,
+      status: "pending",
+      statusUtc: "2020-10-10",
+      details: []
+    } as RelationshipResponse;
+
+    mockRelationship = {
+      relationship: mockRelationshipResponse,
+      pricingEnabled: true,
+      orderingEnabled : false,
+      accountNumber : 12314,
+      priceColumn: "100",
+      contractorPointOfContact: "12"
+    }as Relationship;
+
+    mockRelationships = {
+      items: [mockRelationship],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 100
+    }as Paginated<Relationship>;
+
+    mockAddressResponse = {
+      address1: 'address-1-test',
+      address2: 'address-2-test',
+      city: 'city-test',
+      country: 'country-test',
+      stateProvince: 'state-test',
+      postalCode: 'postal-code-test'
+    }as AddressResponse;
+
+    mockDistributorResponse = {
+      id: "1",
+      name: "distributorTestName",
+      branchName: "distributorBranchName",
+      phone: "834848309",
+      address: mockAddressResponse
+
+    }as DistributorResponse;
+
+    mockDistributors = {
+      items: [mockDistributorResponse, mockDistributorResponse],
+      itemCount: 1,
+      totalPages: 2,
+      totalItems: 2,
+      pageNumber: 1,
+      pageSize: 1
+    }as Paginated<DistributorResponse>;
+
+    mockContractorResponse = {
+      id: "2",
+      name: "contractorTestName",
+      phone: "2134232-322",
+      address: mockAddressResponse
+    }as ContractorResponse;
+
+    mockContactResponse = {
+      userId: "10",
+      name: "testUser",
+      contractor: mockContractorResponse,
+      email : "something@gmail.com"
+    } as ContactResponse;
+
+    mockContactResponseItem = {
+      identifier: "10",
+      item: mockContactResponse
+    }as ContactResponseItem;
+
+    mockContractorDetails = {
+      requestCount: 1,
+      missingCount: 0,
+      itemCount : 1,
+      items: [mockContactResponseItem]
+    }as BatchResponse<ContactResponseItem>
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DxTemplateModule, DxDrawerModule, DxPopupModule, DxDropDownBoxModule],
@@ -143,12 +252,97 @@ describe('ContractorsListGridComponent', () => {
     ];
     cases.forEach((testData) => {
     it(`should sort date`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
       spyOn(component, 'onSortingMethod').and.callThrough();
       const result = component.onSortingMethod(testData.value1, testData.value2);
       expect(result).toEqual(testData.expected);
     });
   })
   });
-});
+
+
+  describe('loadRelationshipsByPage', ()=>{
+    it('should load all relationships by page', async ()=>{
+
+      var manageContractorsFacade = TestBed.inject(ManageContractorsFacade)
+      manageContractorsFacade.getAllRelationships$ = of(mockRelationships);
+      component.distributorsBranches = [mockDistributorResponse]
+      spyOn(manageContractorsFacade, 'loadAllRelationships');
+
+      var result = await component.loadRelationshipsByPage(1);
+
+      expect(result.relationships).toBe(mockRelationships.items);
+      expect(result.totalPages).toBe(mockRelationships.totalPages);
+      expect(manageContractorsFacade.loadAllRelationships).toHaveBeenCalledWith(1,100,["1"])
+
+    })
+  });
+
+  describe('loadDistributorBranchesByPage', ()=>{
+    it('should load all distributor branches', async ()=>{
+
+      var manageContractorsFacade = TestBed.inject(ManageContractorsFacade)
+      manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
+      spyOn(manageContractorsFacade, 'loadDistributorBranches');
+
+      var result = await component.loadDistributorBranchesByPage(1);
+
+      expect(result.distributors).toBe(mockDistributors.items);
+      expect(result.totalPages).toBe(mockDistributors.totalPages);
+      expect(manageContractorsFacade.loadDistributorBranches).toHaveBeenCalledWith(1)
+
+    })
+  });
+
+  describe('loadContractorDetails', ()=>{
+    it('should load all distributor branches', async ()=>{
+
+      var manageContractorsFacade = TestBed.inject(ManageContractorsFacade)
+      manageContractorsFacade.getContractorDetails$ = of(mockContractorDetails);
+      component.relationships = mockRelationships.items;
+      spyOn(manageContractorsFacade, 'addContractorDetails');
+
+      var result = await component.loadContractorDetails();
+
+      expect(result.contractorDetails).toBe(mockContractorDetails.items);
+      expect(manageContractorsFacade.addContractorDetails).toHaveBeenCalledWith(["12"])
+    })
+  });
+
+  describe('mapToContractor',()=>{
+    it('should map to contractor model',()=>{
+      component.distributorsBranches = [mockDistributorResponse];
+      component.relationships = mockRelationships.items;
+      component.mapToContractor(mockContractorDetails.items)
+
+      expect(component.contractors.length).toBe(1)
+      fixture.detectChanges();
+      component.ngOnInit();
+
+    });
+
+    it('should map to contractor model, but fails',()=>{
+      component.distributorsBranches = [mockDistributorResponse];
+      component.relationships = [];
+      component.mapToContractor([])
+
+      expect(component.contractors.length).toBe(0)
+    })
+  })
+
+  describe('loadAllDistributors', ()=>{
+    it('should load all distributors', async ()=>{
+
+      var manageContractorsFacade = TestBed.inject(ManageContractorsFacade)
+      manageContractorsFacade.getContractorDetails$ = of(mockContractorDetails);
+      manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
+      manageContractorsFacade.getAllRelationships$ = of(mockRelationships)
+
+      await component.loadAllDistributors();
+
+      expect(component.distributorsBranches.length).toBe(4);
+      expect(component.relationships.length).toBe(2);
+      expect(component.contractors.length).toBe(4);
+
+  });
+})})
+

@@ -102,19 +102,21 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
 
   async loadAllDistributors() {
     this.contractors = [];
-    const distributorBranches = await this.loadDistributorBranches();
+    const distributorBranches = await this.loadDistributorBranchesByPage();
     this.distributorsBranches = this.distributorsBranches.concat(distributorBranches.distributors);
     const relationships = await this.loadRelationshipsByPage();
     this.relationships = this.relationships.concat(relationships.relationships);
-    const contractorDetails = await this.loadContractorDetails();
-    this.mapToContractor(contractorDetails.contractorDetails)
 
     for (let index = 2; index <= distributorBranches.totalPages; index++) {
-      const nextBranchesPageResponse = await this.loadDistributorBranches(index);
+      const nextBranchesPageResponse = await this.loadDistributorBranchesByPage(index);
       const nextRelationshipsPageResponse = await this.loadRelationshipsByPage(index);
       this.distributorsBranches = this.distributorsBranches.concat(nextBranchesPageResponse.distributors)
       this.relationships = this.relationships.concat(nextRelationshipsPageResponse.relationships)
     }
+
+    const contractorDetails = await this.loadContractorDetails();
+    this.mapToContractor(contractorDetails.contractorDetails)
+
   }
 
   async loadRelationshipsByPage(
@@ -139,7 +141,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     this.unsubscribe$.next();
   }
 
-  async loadDistributorBranches(pageNumber = 1) : Promise<{distributors: DistributorResponse[], totalPages: number}>{
+  async loadDistributorBranchesByPage(pageNumber = 1) : Promise<{distributors: DistributorResponse[], totalPages: number}>{
 
     return new Promise((resolve) => {
       this.manageContractorsFacade.loadDistributorBranches(pageNumber);
@@ -176,10 +178,10 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
 
       var contractor = new Contractor();
       var relationship = this.relationships.find(x=>x.relationship.distributor.id === this.distributorsBranches[i].id);
-
       var contractorDetail = contractorDetails.find(x=>x.item.contractor.id === relationship.relationship.contractor.id);
 
-      if(relationship === null || contractorDetail === undefined){
+      if(relationship === null || contractorDetail === null
+         || relationship === undefined || contractorDetail === undefined){
         continue;
       }
 

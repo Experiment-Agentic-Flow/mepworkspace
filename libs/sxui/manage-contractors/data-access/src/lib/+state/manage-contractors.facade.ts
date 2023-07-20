@@ -35,7 +35,7 @@ export class ManageContractorsFacade {
 
   closeEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.closeEditPopUp({editPopupRequest}));
 
-  loadAllRelationships(pageNumber = 1, pageSize = 100, distributorIds : string[] = []){this.store.dispatch(ManageContractorsActions.loadAllRelationships({pageNumber, pageSize, distributorIds}))
+  loadAllRelationships(pageNumber: number, pageSize: number, distributorIds : string[]){this.store.dispatch(ManageContractorsActions.loadAllRelationships({pageNumber, pageSize, distributorIds}))
   }
 
   loadDistributorBranches(pageNumber: number, pageSize?: number){this.store.dispatch(ManageContractorsActions.loadDistributorBranches({pageNumber, pageSize}))}

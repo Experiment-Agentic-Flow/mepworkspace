@@ -6,7 +6,7 @@ import { ContractorSummary } from "libs/sxui/manage-contractors/model/src/lib/mo
 import { DistributorSummary } from "libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model";
 import { RelationshipManagerService } from '../services/relationship-manager.service';
 import { MockService } from 'ng-mocks';
-import { EMPTY, ReplaySubject, of } from "rxjs";
+import { EMPTY, ReplaySubject, of, throwError } from "rxjs";
 import { ContractorService } from "../services/contractor.service";
 import { DistributorService } from "../services/distributor.service";
 import { TestBed } from "@angular/core/testing";
@@ -166,6 +166,23 @@ describe('ManageContractorsEffects',() =>{
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadAllRelationshipsSuccess({ relationships:  mockRelationships}));
       expect(relationshipManagerService.getRelationships).toHaveBeenCalledWith(request.pageNumber, request.pageSize, request.distributorIds);
+    });
+
+    it('should return a load relationships failure', ()=>{
+      const request = {pageNumber: 1, pageSize: 100, distributorIds: []}
+      const relationshipManagerService = TestBed.inject(RelationshipManagerService);
+      spyOn(relationshipManagerService, 'getRelationships').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getAllRelationships$.subscribe((result)=>emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.loadAllRelationships(
+          request,
+        )
+      );
+      expect(emits[0]).toEqual(ManageContractorsActions.loadAllRelationshipsFailure());
+
     })
   });
 
@@ -186,6 +203,23 @@ describe('ManageContractorsEffects',() =>{
 
       expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorBranchesSuccess({ distributorBranches:  mockDistributors}));
       expect(distributorService.getBranches).toHaveBeenCalledWith(request.pageNumber, request.pageSize);
+    });
+
+    it('should get distributor branches, but fails', ()=>{
+      const request = {pageNumber: 1, pageSize: 100}
+      const distributorService = TestBed.inject(DistributorService);
+      spyOn(distributorService, 'getBranches').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getDistributorBranches$.subscribe((result)=>emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.loadDistributorBranches(
+          request,
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.loadDistributorBranchesFailure());
     })
   });
 
@@ -206,7 +240,24 @@ describe('ManageContractorsEffects',() =>{
 
       expect(emits[0]).toEqual(ManageContractorsActions.addContractorDetailsSuccess({ contractorDetails:  mockContractorDetails}));
       expect(contractorService.getContractorDetails).toHaveBeenCalledWith(request.contractorIds);
-    })
+    });
+
+    it('should return contractors details, but fails', ()=>{
+      const request = {contractorIds: []}
+      const contractorService = TestBed.inject(ContractorService);
+      spyOn(contractorService, 'getContractorDetails').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(ManageContractorsEffects);
+      const emits = [];
+      effects.getContractorDetails$.subscribe((result)=>emits.push(result));
+
+      actions$.next(
+        ManageContractorsActions.addContractorDetails(
+          request,
+        )
+      );
+
+      expect(emits[0]).toEqual(ManageContractorsActions.addContractorDetailsFailure());
+    });
   })
 
 })

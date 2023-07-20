@@ -49,5 +49,8 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.Off,
     isPojectAddressVisible: true,
     showDistributorStock: true
-  }
+  },
+  relationshipsManagerUrl: '',
+  distributorServiceUrl: '',
+  contractorServiceUrl: ''
 };
