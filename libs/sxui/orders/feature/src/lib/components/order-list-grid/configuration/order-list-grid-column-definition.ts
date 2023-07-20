@@ -17,7 +17,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing:true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.type`),
-      dataField: 'type',
+      dataField: 'phaseType',
       name: 'type',
       allowSearch: true
     })

@@ -13,7 +13,7 @@ describe('OrderListGridConfig', () => {
         dataField: 'supplier'
       },
       type: {
-        dataField: 'type'
+        dataField: 'phaseType'
       },
       projectName: {
         dataField: 'projectName'
