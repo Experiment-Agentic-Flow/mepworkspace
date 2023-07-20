@@ -64,7 +64,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.activeCanvasService.areAnyAnnotationsLoaded$.pipe(take(2)).subscribe(loaded => {
-      if(loaded && this.selectedEstimateItem) {
+      if (loaded && this.selectedEstimateItem) {
         this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
       }
     });
@@ -75,16 +75,31 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   multiWindowServiceMessageHandler(value: Message) {
-    if(value.event === "estimateItemSelected"){
-      this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
-      this.selectedEstimateItem.fromDto(value.data);
-
+    if (value.event === "estimateItemSelected"){
+      const estimateDto = value.data as { estimateId: string; childItems: { estimateId: string; }[]; };
+      this.selectedEstimateItem = this.getEstimateItemFromDto(estimateDto);
       this.stateService.selectEstimateItem(this.selectedEstimateItem);
-      this.canvasManager.selectAllObjectsByTakeoffIds([value.data.takeoffId], true);
-    } else  if (value.event === "estimateItemAddedNotVisible") {
+      this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+    } else if (value.event === "estimateItemAddedNotVisible") {
       this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
     }         
   }  
+
+  getEstimateItemFromDto(estimateItemDto: { estimateId: string; childItems: { estimateId: string; }[]; }): EstimateItem {
+    const estimateItem = new EstimateItem(estimateItemDto.estimateId, "");
+    estimateItem.fromDto(estimateItemDto);
+
+    if (estimateItemDto.childItems && Array.isArray(estimateItemDto.childItems)) {
+      estimateItem.childItems = [];
+      estimateItemDto.childItems.forEach(child => {
+        const childEstimateItem = new EstimateItem(child.estimateId, "");
+        childEstimateItem.fromDto(child);
+        estimateItem.childItems.push(childEstimateItem);
+      });
+    }
+
+    return estimateItem;
+  }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
