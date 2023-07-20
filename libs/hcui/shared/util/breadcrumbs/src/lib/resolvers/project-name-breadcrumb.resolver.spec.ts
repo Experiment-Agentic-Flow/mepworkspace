@@ -1,39 +1,27 @@
 import { TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
-import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import {of, Subject } from 'rxjs';
+import { ProjectResponse} from '@hcworkspace/shared/platform/projects/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeName } from '../transloco.scope';
 import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ProjectNameBreadcrumbResolver } from './project-name-breadcrumb.resolver';
 import { BreadcrumbsStateService } from '../application-services/state.service';
-import { ProjectsFacade} from '@hcworkspace/shared/platform/projects/data-access';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 describe('ProjectNameBreadcrumbResolver', () => {
   let subject: ProjectNameBreadcrumbResolver;
   let actions$: Subject<any>;
-  let projectsFacade: ProjectsFacade;
 
   beforeEach(() => {
     actions$ = new Subject();
-    projectsFacade = MockService(ProjectsFacade, {
-      selectedProject$: EMPTY,
-    });
-    spyOnAllFunctions(projectsFacade);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         ProjectNameBreadcrumbResolver,
-        { provide: ProjectsFacade, useValue: projectsFacade },
         {
           provide: BreadcrumbsStateService,
-          useFactory: () =>
-            MockService(BreadcrumbsStateService, <any>{
-              selectedProject$: EMPTY,
-            }),
         },
         {
           provide: TRANSLOCO_SCOPE,
@@ -55,8 +43,13 @@ describe('ProjectNameBreadcrumbResolver', () => {
       name: 'My project',
       id: 'id',
     };
+
+    const allUserProjects:any=[
+      {id:'id',name:'My project'}
+    ]
     const stateService = TestBed.inject(BreadcrumbsStateService);
     stateService.selectedProject$ = of(project);
+    stateService.allUserProjects$=of(allUserProjects);
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate')
@@ -98,6 +91,10 @@ describe('ProjectNameBreadcrumbResolver', () => {
       const stateService = TestBed.inject(BreadcrumbsStateService);
       stateService.selectedProject$ = of(<any>testCase);
 
+      const allUserProjects:any=[{}];
+      stateService.allUserProjects$ = of(allUserProjects);
+
+
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'translate')
         .withArgs(['projectsText', 'noProjectText'], Object({}), 'breadcrumbs/en')
@@ -116,7 +113,7 @@ describe('ProjectNameBreadcrumbResolver', () => {
 
       const route: ActivatedRouteSnapshot = <any>{
         params:{
-          projectId:''
+          projectId:null
          },
       };
       let result: any;

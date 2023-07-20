@@ -11,6 +11,7 @@ import { Observable } from 'rxjs';
 export class BreadcrumbsApiStateService extends BreadcrumbsStateService {
     selectedEstimate$: Observable<Estimate>;
     selectedProject$: Observable<ProjectResponse>;
+    allUserProjects$:Observable<any>;
     constructor(
         private estimatesFacade: EstimatesFacade,
         private projectsFacade: ProjectsFacade
@@ -19,5 +20,6 @@ export class BreadcrumbsApiStateService extends BreadcrumbsStateService {
 
         this.selectedProject$ = this.projectsFacade.selectedProject$;
         this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
+        this.allUserProjects$=this.projectsFacade.allUserProjects$;
     }
 }
