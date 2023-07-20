@@ -109,7 +109,7 @@ export default class WorkspaceUtil {
 
   getCollidingObjects(workspace) {
     let objects = ActiveCanvas.canvas.getObjects() as Array<any>;
-    // do not identify objects with specialType (decorations) and
+    // do not identify objects with specialType (decorations) and calibration line
     objects = objects.filter((a) => !a.specialType && a.groupType !== MiscFabricGroupType.scaleCalibration);
 
     objects.forEach((o) => o.setCoords());
