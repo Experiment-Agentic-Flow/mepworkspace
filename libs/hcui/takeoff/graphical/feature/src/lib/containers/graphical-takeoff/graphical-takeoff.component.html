@@ -42,7 +42,7 @@
             <mep-takeoff-toolbar
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-              [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async) || (isBottomPanelOpen$ | async)"
+              [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async) || (isBottomPanelDisabled$ | async)"
               [(activeToolbarItem)]="activeToolbarItem"
               [showNextButton]="false"
               [nextButtonText]="t('nextSummary')"

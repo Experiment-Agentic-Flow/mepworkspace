@@ -1865,7 +1865,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('Auto Rename Panel', () => {
-    it('should call closeBottomPanel and set isBottomPanelOpen$ with true when the auto rename panel is open', () => {
+    it('should call closeBottomPanel and set isBottomPanelDisabled$ with true when the auto rename panel is open', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isAutoRenameSnapshotPanelOpen$ = of(true);
 
@@ -1875,7 +1875,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       const results = [];
-      component.isBottomPanelOpen$.subscribe((result) => {
+      component.isBottomPanelDisabled$.subscribe((result) => {
         results.push(result);
       });
 
@@ -1883,7 +1883,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(true);
     });
 
-    it('should call openBottomPanel and set isBottomPanelOpen$ with false when auto rename panel is closed', () => {
+    it('should call openBottomPanel and set isBottomPanelDisabled$ with false when auto rename panel is closed', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isAutoRenameSnapshotPanelOpen$ = of(false);
 
@@ -1893,7 +1893,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       const results = [];
-      component.isBottomPanelOpen$.subscribe((result) => {
+      component.isBottomPanelDisabled$.subscribe((result) => {
         results.push(result);
       });
 
@@ -2541,7 +2541,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalledTimes(1);
     });
 
-    it('should call closeBottomPanel and set isBottomPanelOpen$ with true on onLinkChange if the snackbar is open', () => {
+    it('should call closeBottomPanel and set isBottomPanelDisabled$ with true on onLinkChange if the snackbar is open', () => {
       const lineItem: EstimateLineItem = <any>{
         estimateId: 'estimateId',
         id: 'lineItemId',
@@ -2555,7 +2555,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
       const results = [];
-      component.isBottomPanelOpen$.subscribe((result) => {
+      component.isBottomPanelDisabled$.subscribe((result) => {
         results.push(result);
       });
 
@@ -2563,7 +2563,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(true);
     });
 
-    it('should call openBottomPanel and set isBottomPanelOpen$ with false on onLinkChange if the snackbar is closed', () => {
+    it('should call openBottomPanel and set isBottomPanelDisabled$ with false on onLinkChange if the snackbar is closed', () => {
       const lineItem: EstimateLineItem = <any>{
         estimateId: 'estimateId',
         id: 'lineItemId',
@@ -2577,7 +2577,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
       const results = [];
-      component.isBottomPanelOpen$.subscribe((result) => {
+      component.isBottomPanelDisabled$.subscribe((result) => {
         results.push(result);
       });
 
