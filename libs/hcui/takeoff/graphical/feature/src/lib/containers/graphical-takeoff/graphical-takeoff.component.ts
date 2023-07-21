@@ -76,6 +76,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingCompareConfig: DrawingCompareConfig;
   private takeoffAddItemPanelApi;
   private splitSizeStorageKey: string;
+  private isAutoRenameSnapshotPanelOpen = false;
   isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
@@ -278,6 +279,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.onToggleSpinner(false);
       });
+
+    this.stateService.isAutoRenameSnapshotPanelOpen$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isAutoRenameSnapshotPanelOpen) => {
+        this.isAutoRenameSnapshotPanelOpen = isAutoRenameSnapshotPanelOpen;
+        this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
+      });
   }
 
   private setupSaveAnnotations() {
@@ -291,6 +299,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.cancelCurrentTakeoff();
         this.openBottomPanel();
       });
+  }
+
+  private setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen: boolean) {
+    if (isAutoRenameSnapshotPanelOpen) {
+      this.isNewTakeoffInProgress
+        ? this.sharedTakeoffFacade.cancelTakeoff()
+        : this.takeoffAddItemPanelApi?.closeTakeoffPanel();
+      this.isBottomPanelOpen$.next(true);
+      this.closeBottomPanel();
+    } else {
+      this.isBottomPanelOpen$.next(false);
+      this.openBottomPanel();
+    }
   }
 
   private createRunOnTakeoffStarted() {
@@ -307,7 +328,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private resetOnTakeoffFinished() {
     this.sharedTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isNewTakeoffInProgress = false;
-      this.openBottomPanel();
+      if (!this.isAutoRenameSnapshotPanelOpen) {
+        this.openBottomPanel();
+      }
       this.stateService.cancelCurrentTakeoff();
     });
   }

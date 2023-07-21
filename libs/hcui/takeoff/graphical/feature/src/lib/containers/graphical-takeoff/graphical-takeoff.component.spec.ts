@@ -87,6 +87,7 @@ describe('GraphicalTakeoffComponent', () => {
       isDeleteTakeoffSagaEnabled$: of(false),
       featureLinkUnlinkAnnotation$: of(false),
       isLinkedSuccessfully$: of(false),
+      isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
       linkErrorInformation$: of(),
       cancelCurrentTakeoff: () => {},
@@ -104,7 +105,7 @@ describe('GraphicalTakeoffComponent', () => {
       },
       get deleteErrorInformation$() {
         return EMPTY;
-      }
+      },
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -330,9 +331,10 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('takeoffFinished$', () => {
-      it('should open the bottom panel and call the cancelCurrentTakeoff service to reset annotation state', fakeAsync(() => {
+      it('should open the bottom panel and call the cancelCurrentTakeoff service to reset annotation state when auto rename panel is not open', () => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
+        stateService.isAutoRenameSnapshotPanelOpen$ = of(false);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
@@ -345,7 +347,25 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(component.openBottomPanel).toHaveBeenCalled();
         expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
-      }));
+      });
+
+      it('should call the cancelCurrentTakeoff service to reset annotation state and not open the bottom panel when auto rename panel is open', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureDevRefactorTakeoff$ = of(true);
+        stateService.isAutoRenameSnapshotPanelOpen$ = of(true);
+
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+
+        spyOn(stateService, 'cancelCurrentTakeoff');
+        spyOn(component, 'openBottomPanel');
+        fixture.detectChanges();
+
+        takeoffFinishedSubject.next();
+
+        expect(component.openBottomPanel).not.toHaveBeenCalled();
+        expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      });
     });
 
     describe('Count Annotation Drawn', () => {
@@ -1844,6 +1864,103 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('Auto Rename Panel', () => {
+    it('should call closeBottomPanel and set isBottomPanelOpen$ with true when the auto rename panel is open', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isAutoRenameSnapshotPanelOpen$ = of(true);
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, 'closeBottomPanel');
+      fixture.detectChanges();
+
+      const results = [];
+      component.isBottomPanelOpen$.subscribe((result) => {
+        results.push(result);
+      });
+
+      expect(component.closeBottomPanel).toHaveBeenCalledTimes(1);
+      expect(results[0]).toBe(true);
+    });
+
+    it('should call openBottomPanel and set isBottomPanelOpen$ with false when auto rename panel is closed', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isAutoRenameSnapshotPanelOpen$ = of(false);
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      spyOn(component, 'openBottomPanel');
+      fixture.detectChanges();
+
+      const results = [];
+      component.isBottomPanelOpen$.subscribe((result) => {
+        results.push(result);
+      });
+
+      expect(component.openBottomPanel).toHaveBeenCalledTimes(1);
+      expect(results[0]).toBe(false);
+    });
+
+    it('should cancel the current takeoff when using the new takeoff panel and auto rename panel is open ', () => {
+      const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
+        estimateLineItem: <EstimateLineItem>{ id: '1' },
+        api: {
+          closeTakeoffPanel: jasmine.createSpy('closeTakeoffPanel'),
+          cancel: () => {},
+          clearItemQuantity: () => {},
+          commit: () => {},
+        },
+      };
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isAutoRenameSnapshotPanelOpen$ = of(true);
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade, 'cancelTakeoff');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isNewTakeoffInProgress = true;
+
+      fixture.detectChanges();
+
+      expect(sharedTakeoffFacade.cancelTakeoff).toHaveBeenCalledTimes(1);
+      expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).not.toHaveBeenCalled();
+    });
+
+    it('should close the takeoff panel when not using the new takeoff panel and auto rename panel is open ', () => {
+      const isAutoRenameSnapshotPanelOpenSubject = new BehaviorSubject(false);
+      const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
+        estimateLineItem: <EstimateLineItem>{ id: '1' },
+        api: {
+          closeTakeoffPanel: jasmine.createSpy('closeTakeoffPanel'),
+          cancel: () => {},
+          clearItemQuantity: () => {},
+          commit: () => {},
+        },
+      };
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isAutoRenameSnapshotPanelOpen$ = isAutoRenameSnapshotPanelOpenSubject.asObservable();
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade, 'cancelTakeoff');
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.isNewTakeoffInProgress = false;
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+      takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+      isAutoRenameSnapshotPanelOpenSubject.next(true);
+      fixture.detectChanges();
+
+      expect(sharedTakeoffFacade.cancelTakeoff).not.toHaveBeenCalled();
+      expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('onActivateDrawingCompareMode()', () => {
     it('should activate drawing compare mode, configure the drawings to use, hide the nav sidebar, and show the loading spinner', () => {
       const navigationFacade = TestBed.inject(NavigationFacade);
@@ -2825,4 +2942,4 @@ describe('GraphicalTakeoffComponent', () => {
 
     expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
   });
-})
+});
