@@ -21,7 +21,7 @@ describe('LibraryTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.libraryContentSelected].forEach((testCaseAction) => {
+    [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent].forEach((testCaseAction) => {
       it('should set the catalog the content originates from', () => {
         const contentCatalog = 'catalog';
         const result = libraryTakeoffReducer(state, testCaseAction({ catalog: contentCatalog, itemId: '' }));

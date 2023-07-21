@@ -92,9 +92,9 @@ describe('FavoriteTakeoffComponent', () => {
       };
     }
 
-    it('should call libraryContentSelected when a favorite library item is selected for takeoff', () => {
+    it('should call takeoffLibraryContent when a favorite library item is selected for takeoff', () => {
       const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-      spyOn(libraryTakeoffFacade, 'libraryContentSelected');
+      spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
       const options = configureSearchOptions(Catalog.Topaz, 'item-id');
 
       // Act
@@ -102,12 +102,12 @@ describe('FavoriteTakeoffComponent', () => {
       fixture.componentInstance.onContentSearchReady(<any>options);
 
       // Assert
-      expect(libraryTakeoffFacade.libraryContentSelected).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
+      expect(libraryTakeoffFacade.takeoffLibraryContent).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
     });
 
-    it('should NOT call libraryContentSelected when a favorite assembly item is selected for takeoff', () => {
+    it('should NOT call takeoffLibraryContent when a favorite assembly item is selected for takeoff', () => {
       const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-      spyOn(libraryTakeoffFacade, 'libraryContentSelected');
+      spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
       const options = configureSearchOptions(Catalog.Assemblies, 'item-id');
 
       // Act
@@ -115,7 +115,7 @@ describe('FavoriteTakeoffComponent', () => {
       fixture.componentInstance.onContentSearchReady(<any>options);
 
       // Assert
-      expect(libraryTakeoffFacade.libraryContentSelected).not.toHaveBeenCalled();
+      expect(libraryTakeoffFacade.takeoffLibraryContent).not.toHaveBeenCalled();
     });
 
     it('should hide the library takeoff panel when favorite assembly item is selected for takeoff', () => {

@@ -93,7 +93,7 @@ describe('EstimateTakeoffComponent', () => {
       stateService.featureDevRefactorTakeoff$ = of(true);
       component.onTakeoffToolbarSearch();
 
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/library/takeoff');
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/library/library-takeoff');
     });
 
     it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
