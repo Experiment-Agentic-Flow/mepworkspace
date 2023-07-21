@@ -39,7 +39,7 @@ describe('AutoRenameService', () => {
           { patternHeight: 101, patternWidth: 201, patternX: 301, patternY: 401 }
         )
         .subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(`${config.patternURI}/autocount/ImageTextExtraction`);
+      const testRequest = httpTestingController.expectOne(`${config.patternURI}/ImageTextExtraction`);
       testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('POST');
@@ -75,7 +75,7 @@ describe('AutoRenameService', () => {
       const emits = [];
       subject.verifyImageTextExtractionStatus('id-1').subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
-        `${config.patternURI}/autocount/ImageTextExtraction/id-1`
+        `${config.patternURI}/ImageTextExtraction/id-1`
       );
       testRequest.flush({ data: {} });
 

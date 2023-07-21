@@ -1,11 +1,7 @@
 import { createReducer, on, Action, ActionReducer, INIT } from '@ngrx/store';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import {
-  DrawingImage,
-  DrawingRename,
-  SnapshotMode,
-} from '@hcworkspace/shared/estimating/auto-rename/model';
+import { DrawingImage, DrawingRename, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
 
@@ -22,6 +18,7 @@ export interface AutoRenameState {
   isSnapshotSelectionPanelOpen: boolean;
   renameDrawings: Array<DrawingRename>;
   selectedDrawingImages: Array<DrawingImage>;
+  selectedRenameDrawings: Array<DrawingRename>;
   sheetNumberSnapshotCoordinates: PatternSearchArea;
   sheetNumberSnapshotImageUrl: string;
 }
@@ -41,6 +38,7 @@ export const initialAutoRenameState: AutoRenameState = {
   isSnapshotSelectionPanelOpen: false,
   renameDrawings: [],
   selectedDrawingImages: [],
+  selectedRenameDrawings: [],
   sheetNumberSnapshotCoordinates: undefined,
   sheetNumberSnapshotImageUrl: undefined,
 };
@@ -75,7 +73,6 @@ const reducer = createReducer(
   on(AutoRenameActions.drawingsRenameReviewCancelled, (state) => ({
     ...state,
     isDrawingsRenameReviewPopupOpen: false,
-    isDrawingsSelectionPopupOpen: true,
   })),
   on(AutoRenameActions.drawingsSelectionContinueClicked, (state) => ({
     ...state,
@@ -85,30 +82,44 @@ const reducer = createReducer(
   on(AutoRenameActions.drawingsSelectionCancelClicked, (state) => ({
     ...state,
     isDrawingsSelectionPopupOpen: false,
-    isImageTextExtractionInProgress: false
+    isImageTextExtractionInProgress: false,
   })),
   on(AutoRenameActions.drawingImagesSelected, (state, action) => ({
     ...state,
     selectedDrawingImages: action.selectedDrawingImages,
   })),
   on(AutoRenameActions.imageTextExtractionSuccess, (state, action) => {
-    const renameDrawings = action.extractedImageTexts.map((extractedImageText) => {
-      let drawingName;
-      let sheetNumber;
+    const renameDrawings = action.extractedImageTexts
+      .map((extractedImageText) => {
+        let drawingName;
+        let sheetNumber;
 
-      if (extractedImageText.extractedTexts.length == 2) {
-        drawingName = extractedImageText.extractedTexts[0].trim();
-        sheetNumber = extractedImageText.extractedTexts[1].trim();
-      }
+        if (extractedImageText.extractedTexts.length == 2) {
+          drawingName = extractedImageText.extractedTexts[0].trim();
+          sheetNumber = extractedImageText.extractedTexts[1].trim();
+        }
 
-      const drawingImage = state.selectedDrawingImages.find(
-        (selectedDrawingImage) => selectedDrawingImage.imageUrl === extractedImageText.imageUrl
-      );
-      return {
-        originalDrawingName: drawingImage.name,
-        extractedDrawingName: !!drawingName && !!sheetNumber ? `${sheetNumber} - ${drawingName}` : '',
-      } as DrawingRename;
-    });
+        const drawingImage = state.selectedDrawingImages.find(
+          (selectedDrawingImage) => selectedDrawingImage.imageUrl === extractedImageText.imageUrl
+        );
+        return {
+          extractedDrawingName: !!drawingName && !!sheetNumber ? `${sheetNumber} - ${drawingName}` : '',
+          id: drawingImage.id,
+          originalDrawingName: drawingImage.name,
+        } as DrawingRename;
+      })
+      .sort((d1, d2) => {
+        const originalDrawingName1 = d1.originalDrawingName.toLocaleLowerCase();
+        const originalDrawingName2 = d2.originalDrawingName.toLocaleLowerCase();
+
+        if (originalDrawingName1 < originalDrawingName2) {
+          return -1;
+        }
+        if (originalDrawingName1 > originalDrawingName2) {
+          return 1;
+        }
+        return 0;
+      });
 
     return {
       ...state,
@@ -116,11 +127,16 @@ const reducer = createReducer(
       isDrawingsSelectionPopupOpen: false,
       isImageTextExtractionInProgress: false,
       renameDrawings,
+      selectedRenameDrawings: renameDrawings.filter((renameDrawing) => !!renameDrawing.extractedDrawingName),
     };
   }),
   on(AutoRenameActions.imageTextExtractionFailure, (state) => ({
     ...state,
     isImageTextExtractionInProgress: false,
+  })),
+  on(AutoRenameActions.renameDrawingsSelected, (state, action) => ({
+    ...state,
+    selectedRenameDrawings: action.selectedRenameDrawings,
   })),
   on(AutoRenameActions.sheetNumberSnapshotAreaSelected, (state) => ({
     ...state,
