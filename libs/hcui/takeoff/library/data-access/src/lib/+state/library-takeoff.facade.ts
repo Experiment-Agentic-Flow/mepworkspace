@@ -10,7 +10,7 @@ import * as LibraryTakeoffAction from './library-takeoff.actions';
 export class LibraryTakeoffFacade {
   constructor(private store: Store<any>) {}
 
-  libraryContentSelected(catalog: string, itemId: string) {
-    this.store.dispatch(LibraryTakeoffAction.libraryContentSelected({ catalog, itemId }));
+  takeoffLibraryContent(catalog: string, itemId: string) {
+    this.store.dispatch(LibraryTakeoffAction.takeoffLibraryContent({ catalog, itemId }));
   }
 }
