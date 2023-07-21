@@ -79,11 +79,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.automaticallyAlignDrawings();
 
-    let autoAlignError = false;
-
     this.annotationsFacade.drawingCompareMatrix$
-      .pipe(takeUntil(this.unsubscribe$), skip(1),
-      withLatestFrom(this.annotationsFacade.isAutoAlignComplete$))
+      .pipe(
+        takeUntil(this.unsubscribe$), 
+        skip(1),
+        withLatestFrom(this.annotationsFacade.isAutoAlignComplete$),
+      )
       .subscribe(([matrix, isAutoAlignComplete]) => {
         let returnedMatrix = <any>{ ...matrix };
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
