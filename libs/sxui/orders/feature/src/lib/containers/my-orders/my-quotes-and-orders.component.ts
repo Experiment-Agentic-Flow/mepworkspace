@@ -5,10 +5,10 @@ import { Observable, of, Subject } from 'rxjs';
 import { OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Component({
-  templateUrl: './my-orders.component.html',
-  styleUrls: ['./my-orders.component.scss']
+  templateUrl: './my-quotes-and-orders.component.html',
+  styleUrls: ['./my-quotes-and-orders.component.scss']
 })
-export class MyOrdersComponent implements OnInit, OnDestroy {
+export class MyQuotesAndOrdersComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject();
 
