@@ -1,4 +1,4 @@
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props } from '@ngrx/store';
@@ -71,6 +71,11 @@ export const assemblyItemHowManyChanged = createAction(
 export const assemblyItemMeasureTypeChanged = createAction(
   '[Assembly Takeoff] Assembly Item Measure Type Changed',
   props<{ itemId: string; measureType: ItemMeasureType }>()
+);
+
+export const assemblyCatalogChanged = createAction(
+  '[Assembly Takeoff] Assembly Catalog Changed to Custom',
+  props<{ catalog: Catalog }>()
 );
 
 export const assemblyItemDeleted = createAction(

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -290,6 +290,48 @@ describe('AssemblyTakeoffEffects', () => {
             assemblyType: AssemblyType.LengthAndCount,
             assemblyItems: undefined,
           },
+        })
+      );
+    });
+  });
+
+  describe('changeAssemblyCatalog$', () => {
+    it('should change catalog to Custom when a Library item is added to the assembly', () => {
+      actions$ = of(AssemblyTakeoffAction.assemblyLibraryItemAdded({ itemId: "123", catalog: Catalog.Assemblies }));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.changeAssemblyCatalog$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        AssemblyTakeoffAction.assemblyCatalogChanged({
+          catalog: Catalog.Custom
+        })
+      );
+    });
+    it('should change catalog to Custom when a Favorite item is added to the assembly', () => {
+      actions$ = of(AssemblyTakeoffAction.assemblyFavoriteItemAdded({ itemId: "123", catalog: Catalog.Assemblies }));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.changeAssemblyCatalog$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        AssemblyTakeoffAction.assemblyCatalogChanged({
+          catalog: Catalog.Custom
+        })
+      );
+    });
+    it('should change catalog to Custom when a Custom item is added to the assembly', () => {
+      actions$ = of(AssemblyTakeoffAction.assemblyCustomItemAdded({ item: <any>{ itemId:"123"} }));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.changeAssemblyCatalog$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        AssemblyTakeoffAction.assemblyCatalogChanged({
+          catalog: Catalog.Custom
         })
       );
     });

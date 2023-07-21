@@ -170,6 +170,18 @@ describe('AssemblyTakeoffReducer', () => {
     });
   });
 
+  describe('assemblyCatalogChanged', () => {
+    it('should set the assembly catalog', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyTakeoffAction.assemblyCatalogChanged({ catalog: Catalog.Custom }));
+      expect(result.contentCatalog).toEqual(Catalog.Custom);
+    });
+  });
+
   describe('assemblyItemHowManyChanged', () => {
     it('should update matching assembly count items when how many (count) grid column is changed', () => {
       const testState: AssemblyTakeoffState = {

@@ -63,6 +63,10 @@ export const assemblyTakeoffReducer = createReducer(
       return { ...item, totalQuantity: item.totalQuantity ?? 0 };
     }),
   })),
+  on(AssemblyTakeoffAction.assemblyCatalogChanged, (state, action) => ({
+    ...state,
+    contentCatalog: action.catalog
+  })),
   on(AssemblyTakeoffAction.assemblyItemHowManyChanged, (state, action) => {
     const items = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.itemId === action.itemId);
