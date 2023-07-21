@@ -76,7 +76,11 @@
     "fontWeight": "Font Weight",
     "fontWeightRegular": "Regular",
     "fontWeightBold": "Bold",
-    "editCompanyStyleWarning": "Warning, you are making changes to a company style and updates will affect all users!"
+    "editCompanyStyleWarning": "Warning, you are making changes to a company style and updates will affect all users!",
+    "addCompanyStyles": "Import Styles",
+    "addCompanyStylesDialogDescription": "Import company styles into this job.",
+    "addStyles": "Add Styles",
+    "selectAll": "Select All"
   },
   "styleSelector": {
     "manageStyles": "Manage Styles",

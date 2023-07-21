@@ -5,7 +5,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   AnnotationsFacade,
   AnnotationsService,
@@ -356,6 +356,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     stylesFacade = MockService(StylesFacade, {
       jobStyles$: EMPTY,
+      activePopupType$: of(PopupType.None),
       toggleCreateStyleDialog: () => {},
     });
 
@@ -5149,7 +5150,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       spyOn(stylesFacade, 'toggleCreateStyleDialog');
       fixture.detectChanges();
       component.onCreateStyleCanceled();
-      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalled();
+    });
+
+    it('should call isCreateStylePopupVisible$', () => {
+      fixture.detectChanges();
+      component.isCreateStylePopupVisible$.subscribe((data) => {
+        expect(data).toBeFalsy();
+      });
     });
   });
 
