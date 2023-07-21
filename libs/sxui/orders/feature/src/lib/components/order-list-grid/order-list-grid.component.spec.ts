@@ -132,7 +132,7 @@ describe('OrderListGridComponent', () => {
       fixture.detectChanges();
 
       expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
-      expect(mepGrid.gridOptions.columns.length).toEqual(9);
+      expect(mepGrid.gridOptions.columns.length).toEqual(10);
     });
   });
 
