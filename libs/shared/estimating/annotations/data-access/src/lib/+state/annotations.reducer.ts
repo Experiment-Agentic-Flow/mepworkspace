@@ -107,7 +107,6 @@ export interface AnnotationsState {
   isMeasurementReportInProgress: boolean;
   currentAdderOrElevationValue?: number;
   isAutoAlignComplete: boolean;
-  isAutoAlignError: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -140,7 +139,6 @@ export const initialState: AnnotationsState = {
   isMeasurementReportInProgress: false,
   currentAdderOrElevationValue: null,
   isAutoAlignComplete: false,
-  isAutoAlignError: false,
 };
 
 export interface AnnotationsPartialState {
@@ -643,7 +641,6 @@ export function annotationsReducer(
       state = {
         ...state,
         currentDrawingCompareMatrix: matrix,
-        isAutoAlignError: false,
         isAutoAlignComplete: true,
       };
       break;
@@ -651,7 +648,6 @@ export function annotationsReducer(
     case automaticallyAlignDrawingsError.type: {
       state = {
         ...state,
-        isAutoAlignError: true,
         currentDrawingCompareMatrix: {},
       };
       break;
@@ -667,7 +663,6 @@ export function annotationsReducer(
       state = {
         ...state,
         currentDrawingCompareMatrix: null,
-        isAutoAlignError: false,
         isAutoAlignComplete: false,
       };
       break;

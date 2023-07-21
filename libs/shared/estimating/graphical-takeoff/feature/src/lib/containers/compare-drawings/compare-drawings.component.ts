@@ -13,7 +13,7 @@ import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Subject, combineLatest } from 'rxjs';
-import { filter, skip, take, takeUntil } from 'rxjs/operators';
+import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
@@ -72,26 +72,23 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     this.copyAllAnnotationsEnabled = !this.drawingCompareConfig?.revisedDrawing?.hasAnnotations;
 
     this.snackbarService.hideAllSnackbars();
 
-    await this.automaticallyAlignDrawings();
+    this.automaticallyAlignDrawings();
 
     let autoAlignError = false;
 
     this.annotationsFacade.drawingCompareMatrix$
-      .pipe(takeUntil(this.unsubscribe$), skip(1))
-      .subscribe((matrix: any) => {
-        let returnedMatrix = { ...matrix };
+      .pipe(takeUntil(this.unsubscribe$), skip(1),
+      withLatestFrom(this.annotationsFacade.isAutoAlignComplete$))
+      .subscribe(([matrix, isAutoAlignComplete]) => {
+        let returnedMatrix = <any>{ ...matrix };
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
           returnedMatrix = {a:1, b:0, c:0, d:1, tx:0, ty:0};
         }
-
-        this.annotationsFacade.isAutoAlignError$.pipe(take(1)).subscribe((error) => {
-          autoAlignError = error;
-        });
 
         //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
         if (this.drawingCompareMode === DrawingCompareMode.manual && returnedMatrix) {
@@ -99,21 +96,15 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           returnedMatrix.c = -returnedMatrix.c;
         }
 
-        this.currentMatrix = returnedMatrix;
-        if (autoAlignError) return;
-
         this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
+        this.currentMatrix = returnedMatrix;
 
-        if (this.drawingCompareMode === DrawingCompareMode.auto) {
+        if (this.drawingCompareMode === DrawingCompareMode.auto && isAutoAlignComplete) {
           this.snackbarService.toggleAutoAlignSuccess(true);
         } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
           this.snackbarService.toggleManualAlignSuccess(true);
         }
       });
-
-    setTimeout(() => {
-      if (autoAlignError) this.onCancelDrawingCompareMode();
-    });
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
