@@ -442,7 +442,7 @@ describe('NotificationsHandler', () => {
             });
 
             expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
+            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(layerId, layerName);
           });
         });
       });
