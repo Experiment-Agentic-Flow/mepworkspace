@@ -2,6 +2,7 @@
   id="createCustomItemPanel"
   data-test="createCustomItemPanel"
   [title]="'takeoffCustomItemsFeature.customItem.customItemTitle' | transloco"
+  (committed)="onTakeoffCommitted()"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-create-custom-item-detail [isAutoFittingsEnabled]="isAutoFittingsEnabled" [takeoffForm]="form"></mep-create-custom-item-detail>

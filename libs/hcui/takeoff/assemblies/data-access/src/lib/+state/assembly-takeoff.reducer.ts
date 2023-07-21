@@ -4,7 +4,7 @@ import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import cloneDeep from 'lodash/cloneDeep';
-
+import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
 export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 
 export interface AssemblyTakeoffState {
@@ -25,33 +25,6 @@ export const initialState: AssemblyTakeoffState = {
 
 export interface AssemblyTakeoffPartialState {
   readonly [ASSEMBLY_TAKEOFF_FEATURE_KEY]: AssemblyTakeoffState;
-}
-
-function calculateLengthBasedTotalQuantity(
-  quantity: number,
-  assemblyLength: number,
-  assemblyItemFrequency: number
-): number {
-  return (quantity * (assemblyLength ? assemblyLength : 0)) / assemblyItemFrequency;
-}
-
-function calculateCountBasedTotalQuantity(quantity: number, count: number): number {
-  return quantity * (count ? count : 0);
-}
-
-function recalculateAssemblyType(items: AssemblyContentItem[]) {
-  const countEnabled = items.some((item) => item.measureType === ItemMeasureType.Count);
-  const lengthEnabled = items.some((item) => item.measureType === ItemMeasureType.Length);
-
-  if (countEnabled && lengthEnabled) {
-    return AssemblyType.LengthAndCount;
-  }
-
-  if (countEnabled) {
-    return AssemblyType.Count;
-  }
-  
-  return AssemblyType.Length;
 }
 
 export const assemblyTakeoffReducer = createReducer(
@@ -77,7 +50,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyCount: action.count,
     assemblyItems: state.assemblyItems.map((item) => {
       if (!Number.isNaN(action.count) && item.measureType === ItemMeasureType.Count)
-        return { ...item, totalQuantity: item.quantity * action.count };
+        return { ...item, totalQuantity: (item.quantity * action.count) / item.assemblyItemFrequency };
       return { ...item, totalQuantity: item.totalQuantity ?? 0 };
     }),
   })),
@@ -96,9 +69,12 @@ export const assemblyTakeoffReducer = createReducer(
 
     if (!!item) {
       if (item.measureType == ItemMeasureType.Count) {
-        item.totalQuantity = calculateCountBasedTotalQuantity(action.count, state.assemblyCount);
+        item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+          action.count, 
+          state.assemblyCount, 
+          item.assemblyItemFrequency);
       } else if (item.measureType == ItemMeasureType.Length) {
-        item.totalQuantity = calculateLengthBasedTotalQuantity(
+        item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           action.count,
           state.assemblyLength,
           item.assemblyItemFrequency
@@ -123,7 +99,9 @@ export const assemblyTakeoffReducer = createReducer(
       item.assemblyItemFrequencyManuallyChanged = true;
 
       if (item.measureType == ItemMeasureType.Length) {
-        item.totalQuantity = calculateLengthBasedTotalQuantity(item.quantity, state.assemblyLength, action.frequency);
+        item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(item.quantity, state.assemblyLength, action.frequency);
+      } else if (item.measureType == ItemMeasureType.Count) {
+        item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(item.quantity, state.assemblyCount, action.frequency);
       }
     }
 
@@ -140,9 +118,12 @@ export const assemblyTakeoffReducer = createReducer(
     if (!!item) {
       let totalQuantity = 0;
       if (action.measureType === ItemMeasureType.Count) {
-        totalQuantity = calculateCountBasedTotalQuantity(item.quantity, state.assemblyCount);
+        totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+          item.quantity,
+           state.assemblyCount, 
+           item.assemblyItemFrequency);
       } else if (action.measureType === ItemMeasureType.Length) {
-        totalQuantity = calculateLengthBasedTotalQuantity(
+        totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           item.quantity,
           state.assemblyLength,
           item.assemblyItemFrequency
@@ -157,7 +138,7 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       contentCatalog: Catalog.Custom,
       assemblyItems: items,
-      assemblyType: recalculateAssemblyType(items)
+      assemblyType: AssemblyCalc.recalculateAssemblyType(items)
     };
   }),
   on(AssemblyTakeoffAction.assemblyItemDetailsLoaded, (state, action) => {
@@ -173,9 +154,12 @@ export const assemblyTakeoffReducer = createReducer(
     
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {
-      totalQuantity = calculateCountBasedTotalQuantity(assemblyItem.quantity, state.assemblyCount);
+      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+        assemblyItem.quantity, 
+        state.assemblyCount,
+        assemblyItem.assemblyItemFrequency);
     } else if (assemblyItem.measureType === ItemMeasureType.Length) {
-      totalQuantity = calculateLengthBasedTotalQuantity(
+      totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyLength,
         assemblyItem.assemblyItemFrequency
@@ -189,7 +173,7 @@ export const assemblyTakeoffReducer = createReducer(
     return {
       ...state,
       assemblyItems: items,
-      assemblyType: recalculateAssemblyType(items)
+      assemblyType: AssemblyCalc.recalculateAssemblyType(items)
     };
   }),
   on(AssemblyTakeoffAction.assemblyCustomItemAdded, (state, action) => {
@@ -198,9 +182,12 @@ export const assemblyTakeoffReducer = createReducer(
 
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {
-      totalQuantity = calculateCountBasedTotalQuantity(assemblyItem.quantity, state.assemblyCount);
+      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+        assemblyItem.quantity, 
+        state.assemblyCount,
+        assemblyItem.assemblyItemFrequency);
     } else if (assemblyItem.measureType === ItemMeasureType.Length) {
-      totalQuantity = calculateLengthBasedTotalQuantity(
+      totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyLength,
         assemblyItem.assemblyItemFrequency
@@ -213,7 +200,7 @@ export const assemblyTakeoffReducer = createReducer(
     return {
       ...state,
       assemblyItems: items,
-      assemblyType: recalculateAssemblyType(items)
+      assemblyType: AssemblyCalc.recalculateAssemblyType(items)
     };
   }),
   on(AssemblyTakeoffAction.assemblyItemDeleted, (state, action) => {
@@ -223,7 +210,7 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       contentCatalog: Catalog.Custom,
       assemblyItems: [...assemblyItems],
-      assemblyType: recalculateAssemblyType(assemblyItems)
+      assemblyType: AssemblyCalc.recalculateAssemblyType(assemblyItems)
     }
   }),
   on(SharedTakeoffAction.updateTakeoffDescription, (state, action) => ({

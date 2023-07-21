@@ -35,21 +35,6 @@ export class LibraryTakeoffEffects {
     )
   );
 
-  availableSizes$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LibraryTakeoffAction.contentDetailsLoaded),
-      map((action) => {
-        let mappedSizes: string[] = [];
-        if (action.content.availableSizes?.length > 0) {
-          mappedSizes = action.content.availableSizes.map((s) => s.size);
-        } else if (!!action.content.size?.trim()) {
-          mappedSizes = [action.content.size];
-        }
-        return LibraryTakeoffAction.availableSizesLoaded({ sizes: mappedSizes });
-      })
-    )
-  );
-
   takeoffDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
@@ -99,9 +84,9 @@ export class LibraryTakeoffEffects {
       withLatestFrom(this.store.select(LibraryTakeoffQuery.getLibraryTakeoffState)),
       map(([_, state]) => {
         const line: Partial<EstimateLineItem> = {
-          material: state.material,
+          catalog: state.contentCatalog as any,
           sizeString: state.itemSize,
-          sizes: state.availableSizes,
+          sizes: state.availableSizes.map((s) => s.size),
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })

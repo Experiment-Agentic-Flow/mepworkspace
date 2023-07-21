@@ -14,36 +14,19 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit {
   @ViewChild(DxDropDownBoxComponent, { static: false }) dropDownBox: DxDropDownBoxComponent;
 
   drawingsFilesOrFolders$: Observable<ConnectFileOrFolderItem[]>;
+  currentDrawingsSelection$: Observable<
+    { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string }
+  >;
 
   constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) {}
 
   ngOnInit(): void {
     this.stateService.getFilesAndFolders();
     this.drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
+    this.currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
   }
 
-  onUnmanagedDrawingSelection() {
-    this.closeDropdown();
-    this.drawingsFacade.setCurrentDrawingsSelection({ type: 'unmanaged' });
-  }
-
-  onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
-    if (!folder || !folder.selected) {
-      this.onSelectAll();
-      return;
-    }
-
-    this.closeDropdown();
-
-    this.drawingsFacade.setCurrentDrawingsSelection({ type: 'folder', id: folder.id, name: folder.name });
-  }
-
-  onSelectAll() {
-    this.closeDropdown();
-    this.drawingsFacade.setCurrentDrawingsSelection({ type: 'all' });
-  }
-
-  private closeDropdown() {
+  closeDropdown() {
     this.dropDownBox.instance.close();
   }
 }

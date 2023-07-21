@@ -4,7 +4,7 @@ import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-acc
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-library-takeoff-detail',
@@ -40,9 +40,16 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffOnFormEdits() {
-    this.takeoffForm.controls.size.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((size) => {
-      this.libraryTakeoffFacade.sizeSelected(size);
-    });
+    this.takeoffForm.controls.size.valueChanges
+      .pipe(
+        // Adding filter condition here but the issue lies upstream as the component should not be firing a change event.
+        // This change wil be removed as part of HON-22729.
+        filter((size) => !!size),
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((size) => {
+        this.libraryTakeoffFacade.sizeSelected(size);
+      });
   }
 
   ngOnDestroy() {
