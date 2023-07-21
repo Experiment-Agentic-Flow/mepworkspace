@@ -70,7 +70,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
-  isBottomPanelOpen$ = new BehaviorSubject(false);
+  isBottomPanelDisabled$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
@@ -306,10 +306,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isNewTakeoffInProgress
         ? this.sharedTakeoffFacade.cancelTakeoff()
         : this.takeoffAddItemPanelApi?.closeTakeoffPanel();
-      this.isBottomPanelOpen$.next(true);
+      this.isBottomPanelDisabled$.next(true);
       this.closeBottomPanel();
     } else {
-      this.isBottomPanelOpen$.next(false);
+      this.isBottomPanelDisabled$.next(false);
       this.openBottomPanel();
     }
   }
@@ -597,7 +597,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       const selectedAnnotationGroup = this.selectedAnnotationGroup;
       this.disableAllTakeoffSelection(lineItemType);
       this.closeBottomPanel();
-      this.isBottomPanelOpen$.next(true);
+      this.isBottomPanelDisabled$.next(true);
       if (
         selectedAnnotationGroup != null &&
         this.annotationObjectInfo.canGroupBeLinkedWithEstimating(selectedAnnotationGroup, lineItemType)
@@ -608,7 +608,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     } else {
       this.canvasManager.resetAllAnnotationsSelectionBehavior();
       this.openBottomPanel();
-      this.isBottomPanelOpen$.next(false);
+      this.isBottomPanelDisabled$.next(false);
     }
   }
 
@@ -633,7 +633,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isCanvasToolbarDisabled = false;
 
     this.openBottomPanel();
-    this.isBottomPanelOpen$.next(false);
+    this.isBottomPanelDisabled$.next(false);
   }
 
   onTakeoffPanelOpenChange(isOpen) {
