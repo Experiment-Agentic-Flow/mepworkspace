@@ -318,6 +318,22 @@ describe('TakeoffLaborComponent', () => {
     });
   });
 
+  describe('onKeyDown', () => {
+    it('should call updateValueAndValidity for the labor form of the takeoffForm', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup([]);
+      component.isEditable = true;
+      fixture.detectChanges();
+      const updateValueAndValiditySpy = spyOn(component.takeoffForm.controls.takeoffLabor, 'updateValueAndValidity');
+
+      const onKeyDownEvent = { event: { key: 'Escape' } };
+      component.onKeyDown(onKeyDownEvent);
+
+      expect(updateValueAndValiditySpy).toHaveBeenCalled();
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should unsubscribe observables', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);

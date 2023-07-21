@@ -25,7 +25,7 @@ export class BreadcrumbRoutingResolver implements Resolve<BreadcrumbData[]> {
 
   resolve(route: ActivatedRouteSnapshot) {
     const result$ = combineLatest([
-      this.projectResolver.resolve(),
+      this.projectResolver.resolve(route),
       this.estimateNameBreadCrumb.resolve(),
     ]).pipe(
       map(([projectBreadcrumb, estimateBreadcrumb]) => {

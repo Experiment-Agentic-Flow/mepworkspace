@@ -2,11 +2,11 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
+import { FileUploadResponse, PARENT_TYPE, STATUS, TYPE } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { DrawingsService, UploadDocument } from './drawings.service';
-import { FileUploadResponse, PARENT_TYPE, STATUS, TYPE } from '@hcworkspace/shared/platform/projects/model';
 
 describe('DrawingService', () => {
   let drawingsDataAccessConfig: DrawingsDataAccessConfig;
@@ -615,7 +615,7 @@ describe('DrawingService', () => {
   });
 
   describe('uploadTrimbleConnectFile()', () => {
-    it('should upload a file to Trimble Connect', (done) => {
+    it('should upload a file to Trimble Connect and return the upload id', (done) => {
       const parentId = 'parent-id';
       const okResponse = new Response(JSON.stringify({}), { status: 200, statusText: 'OK' });
 
@@ -655,7 +655,7 @@ describe('DrawingService', () => {
       // Call the method that uploads to TC and chains the requests
       service.uploadFileToConnect(mockFile, parentId).then((result) => {
         // Assert the success of the chain
-        expect(result).toEqual(okResponse);
+        expect(result).toEqual('upload-id');
         done();
       });
 
@@ -668,32 +668,56 @@ describe('DrawingService', () => {
       // Respond to the POST request with the expected response data
       postRequest.flush(fileUploadResponse);
 
-      // Expect the PUT request with the URL from the response and the file to be uploaded
-      const putRequest = httpTestingController.expectOne('put-url-example');
-      expect(putRequest.request.method).toEqual('PUT');
-      expect(putRequest.request.body).toBeInstanceOf(FormData);
-      expect(putRequest.request.body.has('file')).toBeTrue();
+      // setting timeout to allow POST promise to resolve
+      setTimeout(() => {
+        // Expect the PUT request with the URL from the response and the file to be uploaded
+        const putRequest = httpTestingController.expectOne('put-url-example');
+        expect(putRequest.request.method).toEqual('PUT');
+        expect(putRequest.request.body).toBeInstanceOf(FormData);
+        expect(putRequest.request.body.has('file')).toBeTrue();
 
-      // Get the file from the FormData object in the PUT request
-      const formData = putRequest.request.body as FormData;
-      const uploadedFile = formData.get('file') as File;
+        // Get the file from the FormData object in the PUT request
+        const formData = putRequest.request.body as FormData;
+        const uploadedFile = formData.get('file') as File;
 
-      //Assert the file details
-      expect(uploadedFile.name).toEqual(fileName);
-      expect(uploadedFile.type).toEqual(fileType);
+        //Assert the file details
+        expect(uploadedFile.name).toEqual(fileName);
+        expect(uploadedFile.type).toEqual(fileType);
 
-      // Assert the file content
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        expect(reader.result).toEqual(fileContent);
-      };
-      reader.readAsText(uploadedFile);
+        // Assert the file content
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          expect(reader.result).toEqual(fileContent);
+        };
+        reader.readAsText(uploadedFile);
 
-      // Respond to the PUT request
-      putRequest.flush(okResponse);
+        // Respond to the PUT request
+        putRequest.flush(okResponse);
 
-      // Flush any remaining requests
-      httpTestingController.verify();
+        // Flush any remaining requests
+        httpTestingController.verify();
+      });
+    });
+  });
+
+  describe('getConnectFileId', () => {
+    it('should get the connect file id based on upload id', (done) => {
+      const fileUploadId = 'file-upload-id';
+      const getResponse = { fileId: 'file-id' };
+      const service: DrawingsService = TestBed.inject(DrawingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.getConnectFileId(fileUploadId).then((result) => {
+        expect(result).toEqual(getResponse);
+        done();
+      });
+
+      const getRequest = httpTestingController.expectOne(
+        `${drawingsDataAccessConfig.connectURI}/files/fs/upload?uploadId=${fileUploadId}&wait=true`
+      );
+      expect(getRequest.request.method).toEqual('GET');
+
+      getRequest.flush(getResponse);
     });
   });
 });
