@@ -24,6 +24,7 @@ export class OrderListGridConfig {
     return [
       this.columnDefinitions.po,
       this.columnDefinitions.supplier,
+      this.columnDefinitions.type,
       this.columnDefinitions.projectName,
       this.columnDefinitions.bomName,
       this.columnDefinitions.needByDate,
