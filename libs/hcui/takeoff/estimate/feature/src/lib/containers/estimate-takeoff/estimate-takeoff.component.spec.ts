@@ -130,7 +130,7 @@ describe('EstimateTakeoffComponent', () => {
 
       component.onTakeOffToolbarFavoritesTakeoff();
 
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorite/takeoff');
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorite/favorite-takeoff');
     });
 
     it('should navigate to /estimate-takeoff/hvac/takeoff on onTakeoffToolbarHvac call', () => {
