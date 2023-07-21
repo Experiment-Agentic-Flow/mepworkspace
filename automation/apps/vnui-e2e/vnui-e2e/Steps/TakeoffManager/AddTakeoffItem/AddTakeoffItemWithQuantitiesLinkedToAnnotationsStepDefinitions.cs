@@ -1,14 +1,12 @@
 using FluentAssertions;
 using MEP.automation.core.Helpers;
-using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
-using OpenQA.Selenium;
+using Newtonsoft.Json;
 using TechTalk.SpecFlow;
 using vnui_e2e.Helper.TakeoffManager;
 using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
 using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
-using Xunit;
 
 namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
 {
@@ -22,10 +20,13 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private ActionsHelper _actionsHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private QuantitiesDerivedFromAnnotations _quantitiesDerivedFromAnnotations;
+    private TakeoffManagerTableHelper _takeoffManagerTableHelper;
 
     private static Guid id = Guid.NewGuid();
     public string TakeoffItemDescription = "VicoNext " + id;
+
+    private ItemTypeAndQuantitiesConfig itemTypeAndQuantitiesConfig = JsonConvert.DeserializeObject<ItemTypeAndQuantitiesConfig>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/ItemTypeAndQuantitiesConfig.json"));
+    private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantitiesDerivedFromAnnotations.json"));
 
     public AddTakeoffItemWithQuantitiesLinkedToAnnotationsStepDefinitions(
       NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage,
@@ -35,7 +36,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       TakeoffManagerTablePage takeoffManagerTablePage,
       ActionsHelper actionsHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations)
+      TakeoffManagerTableHelper takeoffManagerTableHelper)
     {
       _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
       _newTakeoffItemSidePanelHelper = newTakeoffItemSidePanelHelper;
@@ -44,7 +45,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _actionsHelper = actionsHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _quantitiesDerivedFromAnnotations = quantitiesDerivedFromAnnotations;
+      _takeoffManagerTableHelper = takeoffManagerTableHelper;
     }
 
     [When(@"enters the Item Description")]
@@ -54,15 +55,15 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       _newTakeoffItemSidePanelPage.EnterTakeoffItemDescription(_takeoffItemDataProvided.Description);
     }
 
-    [When(@"selects the ""([^""]*)"" option as the Item Type")]
-    public void WhenSelectsTheOptionAsTheItemType(string itemType)
+    [When(@"selects (.*) from the Item Type dropdown menu")]
+    public void WhenSelectsFromTheItemTypeDropdownMenu(string itemType)
     {
       _takeoffItemDataProvided.ItemType = itemType;
       _newTakeoffItemSidePanelPage.SelectItemType(_takeoffItemDataProvided.ItemType);
     }
 
-    [When(@"links the Takeoff Quantities for Item Type ""([^""]*)"" to annotations on the drawing")]
-    public void WhenLinksTheTakeoffQuantitiesForItemTypeToAnnotationsOnTheDrawing(string itemType)
+    [When(@"links the Takeoff Quantities of (.*) to annotations on the drawing")]
+    public void WhenLinksTheTakeoffQuantitiesOfItemTypeToAnnotationsOnTheDrawing(string itemType)
     {
       if (_takeoffItemConfig.ItemTypeQuantitiesMapping.ContainsKey(itemType))
       {
@@ -96,19 +97,17 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
 
       _takeoffItemDataProvided.Quantities = new Dictionary<string, decimal>();
 
-      List<string> quantitiesForTheGivenItemType = _takeoffItemConfig.ItemTypeQuantitiesMapping[itemType];
+      List<string> quantitiesForTheGivenItemType = itemTypeAndQuantitiesConfig.ItemTypeQuantitiesMapping[itemType];
       foreach (var quantity in quantitiesForTheGivenItemType)
       {
-        var quantityCell = By.XPath("//div[starts-with(@data-test-field, '" + quantity + "')]");
-        string text = _actionsHelper.ReturnText(quantityCell, index);
-        decimal quantityGridCellValue = decimal.Parse(text);
-        takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, Math.Round(quantityGridCellValue, 2));
+        decimal quantityGridCellValue = _takeoffManagerTableHelper.GetQuantityGridCellValueByIndex(quantity, index);
+        takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, quantityGridCellValue);
 
-        if (!_quantitiesDerivedFromAnnotations.Quantities.ContainsKey(quantity))
+        if (!quantitiesDerivedFromAnnotations.Quantities.ContainsKey(quantity))
         {
           throw new Exception($"Key \"{quantity}\" not found in the expected quantity value derived from the annotations");
         }
-        _takeoffItemDataProvided.Quantities.Add(quantity, _quantitiesDerivedFromAnnotations.Quantities[quantity]);
+        _takeoffItemDataProvided.Quantities.Add(quantity, quantitiesDerivedFromAnnotations.Quantities[quantity]);
       }
 
       takeoffItemDataReturnedFromTakeoffManagerTable.Should().BeEquivalentTo(_takeoffItemDataProvided);
