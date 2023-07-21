@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { DrawingRename } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 @Component({
   selector: 'mep-drawings-rename-review-popup',
@@ -11,11 +12,13 @@ import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/
 })
 export class DrawingsRenameReviewPopupComponent implements OnInit {
   isOpen$: Observable<boolean>;
+  selectedRenameDrawings$: Observable<Array<DrawingRename>>;
 
   constructor(private drawingsRenameReviewPopupFacade: DrawingsRenameReviewPopupFacade) {}
 
   ngOnInit(): void {
     this.isOpen$ = this.drawingsRenameReviewPopupFacade.isOpen$;
+    this.selectedRenameDrawings$ = this.drawingsRenameReviewPopupFacade.selectedRenameDrawings$;
   }
 
   onCancelButtonClicked() {
