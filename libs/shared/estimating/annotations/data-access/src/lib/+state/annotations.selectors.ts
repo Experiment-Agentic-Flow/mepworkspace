@@ -234,8 +234,6 @@ const getcurrentAdderOrElevationValue = createSelector(
 
 const getIsAutoAlignComplete = createSelector(getAnnotationsState, (state) => state.isAutoAlignComplete);
 
-const getIsAutoAlignError = createSelector(getAnnotationsState, (state) => state.isAutoAlignError);
-
 function isCountedAnnotationGroup(
   group: AnnotationGroup
 ): group is AnnotationGroup<LengthTakeoffAnnotation | CountTakeoffAnnotation> {
@@ -280,5 +278,4 @@ export const annotationsQuery = {
   getIsMeasurementReportInProgress,
   getcurrentAdderOrElevationValue,
   getIsAutoAlignComplete,
-  getIsAutoAlignError,
 };
