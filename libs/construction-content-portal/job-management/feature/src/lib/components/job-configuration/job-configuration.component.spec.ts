@@ -13,6 +13,7 @@ import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
 import { Component, Input } from '@angular/core';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { DxButtonModule } from 'devextreme-angular';
 
 @Component({ selector: 'modus-tabs', template: '' })
   export class ModusTabsComponentStub {
@@ -36,6 +37,7 @@ describe('JobConfigurationComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
+        DxButtonModule,
         RouterTestingModule,
         FormsModule,
         RouterTestingModule,
