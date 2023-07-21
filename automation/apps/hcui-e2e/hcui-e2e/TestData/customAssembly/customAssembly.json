@@ -21,7 +21,7 @@
     "source": "Custom Assembly",
     "totalLabor": "20.400",
     "totalPrice": "7,992.29",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom Length only assembly
   {
@@ -69,7 +69,7 @@
     "source": "Custom Assembly",
     "totalLabor": "5.840",
     "totalPrice": "1,557.70",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC Assembly
   {
@@ -93,7 +93,7 @@
     "source": "Custom Assembly",
     "totalLabor": "9.547",
     "totalPrice": "540.42",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Count Assembly
   {
@@ -116,7 +116,7 @@
     "source": "Custom Assembly",
     "totalLabor": "20.400",
     "totalPrice": "7,966.51",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC assembly
   {
@@ -140,7 +140,7 @@
     "source": "Custom Assembly",
     "totalLabor": "15.528",
     "totalPrice": "7,731.20",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom Length Only assembly
   {
@@ -163,7 +163,7 @@
     "source": "Custom Assembly",
     "totalLabor": "0.968",
     "totalPrice": "1,296.61",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom Length Only assembly
   {
@@ -187,7 +187,7 @@
     "source": "Custom Assembly",
     "totalLabor": "5.840",
     "totalPrice": "1,531.92",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC Assembly
   {
@@ -211,7 +211,7 @@
     "source": "Custom Assembly",
     "totalLabor": "4.675",
     "totalPrice": "305.11",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC assembly
   {
@@ -235,7 +235,7 @@
     "source": "Custom Assembly",
     "totalLabor": "15.512",
     "totalPrice": "7,724.34",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom Length Only assembly
   {
@@ -258,7 +258,7 @@
     "source": "Custom Assembly",
     "totalLabor": "0.952",
     "totalPrice": "1,289.75",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC Assembly
   {
@@ -282,7 +282,7 @@
     "source": "Custom Assembly",
     "totalLabor": "4.659",
     "totalPrice": "298.25",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //count only assembly
   {
@@ -328,7 +328,7 @@
     "source": "Custom Assembly",
     "totalLabor": "5.840",
     "totalPrice": "1,557.70",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   // LnC assembly
   {
@@ -352,7 +352,7 @@
     "source": "Custom Assembly",
     "totalLabor": "5.840",
     "totalPrice": "1,557.70",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC Assembly
   {
@@ -376,7 +376,7 @@
     "source": "Custom Assembly",
     "totalLabor": "9.547",
     "totalPrice": "566.20",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   }
 
 ]
