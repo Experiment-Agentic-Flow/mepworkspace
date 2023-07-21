@@ -41,13 +41,23 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
       stateService,
       modalService,
       errorService);
-      this.stateService.setHideHeaderFooterAndNav(true);
+      //redirect all users who are not Contractors to /home. If they got this far then the user at the least has a valid TID
+      if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
+      !== CustomerRole.contractor){
+      this.router.navigateByUrl('/home');
+      return;
+    }
+    //constractor reports dont have any header or footer navigational controls, including logout
+    this.stateService.setHideHeaderFooterAndNav(true);
 
-      this.reportName = this.route.snapshot.params['name'];
-      if(this.reportName === 'redirected'){
-        this.displayError('Page not available.'); //Product had a specific message for contractor users here
-      }
+    this.reportName = this.route.snapshot.params['name'];
+    if(this.reportName === 'redirected'){
+      this.displayError('Page not available.'); //Product had a specific message for contractor users here
+    }
   }
+
+  //TODO: we need error message for users accessing report which they might not have access to.
+  //This is different from general error message such as Page not found or mistyped url
 
   public get reportId(): string {
     switch(this.reportName.toLowerCase()){
@@ -56,7 +66,7 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
       case('fabshop'):
         return environment.reportIds.contractor.fabShop;
       default:
-        this.showError = true;
+        this.displayError('Unrecognised report');
         return null;
     }
   }
@@ -66,20 +76,14 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
       case('sysque'):
         return 'Sysque';
       case('fabshop'):
-        return 'fabShop';
+        return 'Fabshop';
       default:
-        this.showError = true;
+        this.displayError('Unrecognised report');
         return null;
     }
   }
 
   async ngOnInit(): Promise<void> {
-    if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
-      !== CustomerRole.contractor &&
-      this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
-      !== CustomerRole.internal){
-      this.router.navigateByUrl('/home');
-    }
     super.ngOnInit();
   }
 
@@ -116,12 +120,10 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
 
       this.expirationTimer = setTimeout(() => {
 
-
       this.reportsService.resetHtmlElement(this.reportElement.nativeElement);
 
       this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
       this.logService.writeLine(['embedPowerBIReport() called at the requested interval', timeout]);
-
 
         this.setTokenExpirationListener(-1);
       }, timeout);

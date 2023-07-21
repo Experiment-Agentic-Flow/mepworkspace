@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { BreadcrumbsStateService } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -9,15 +8,14 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class BreadcrumbsApiStateService extends BreadcrumbsStateService {
-    selectedEstimate$: Observable<Estimate>;
-    selectedProject$: Observable<ProjectResponse>;
-    constructor(
-        private estimatesFacade: EstimatesFacade,
-        private projectsFacade: ProjectsFacade
-    ) {
-        super();
+  selectedEstimate$: Observable<Estimate>;
+  selectedProject$: Observable<ProjectResponse>;
+  allUserProjects$: Observable<any>;
+  constructor(private estimatesFacade: EstimatesFacade, private projectsFacade: ProjectsFacade) {
+    super();
 
-        this.selectedProject$ = this.projectsFacade.selectedProject$;
-        this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
-    }
+    this.selectedProject$ = this.projectsFacade.selectedProject$;
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
+    this.allUserProjects$ = this.projectsFacade.allUserProjects$;
+  }
 }

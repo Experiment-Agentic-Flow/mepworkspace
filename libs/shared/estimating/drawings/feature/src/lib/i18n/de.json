@@ -116,6 +116,7 @@
   },
   "graphicalTakeoff": {
     "filterList": "Liste filtern",
+    "searchDrawings": "[Search Drawings]",
     "footer": {
       "scale": "Massstab"
     },

@@ -98,6 +98,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     this.gridOptions.onRowUpdating = this.onRowUpdating.bind(this);
     this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
     this.gridOptions.onRowValidating = this.onRowValidating.bind(this);
+    this.gridOptions.onKeyDown = this.onKeyDown.bind(this);
   }
 
   onEditingStart = (e) => {
@@ -128,6 +129,13 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     this.isLaborInvalid = !e.isValid;
     this.takeoffForm.controls.takeoffLabor.updateValueAndValidity();
   }
+
+  onKeyDown = (e) => {
+    if (e.event.key === 'Escape') {
+      this.isLaborInvalid = false;
+      this.takeoffForm.controls.takeoffLabor.updateValueAndValidity();
+    }
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
