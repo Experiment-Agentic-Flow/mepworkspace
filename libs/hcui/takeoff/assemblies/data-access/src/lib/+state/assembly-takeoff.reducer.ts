@@ -50,7 +50,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyCount: action.count,
     assemblyItems: state.assemblyItems.map((item) => {
       if (!Number.isNaN(action.count) && item.measureType === ItemMeasureType.Count)
-        return { ...item, totalQuantity: item.quantity * action.count };
+        return { ...item, totalQuantity: (item.quantity * action.count) / item.assemblyItemFrequency };
       return { ...item, totalQuantity: item.totalQuantity ?? 0 };
     }),
   })),
@@ -69,7 +69,10 @@ export const assemblyTakeoffReducer = createReducer(
 
     if (!!item) {
       if (item.measureType == ItemMeasureType.Count) {
-        item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(action.count, state.assemblyCount);
+        item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+          action.count, 
+          state.assemblyCount, 
+          item.assemblyItemFrequency);
       } else if (item.measureType == ItemMeasureType.Length) {
         item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           action.count,
@@ -97,6 +100,8 @@ export const assemblyTakeoffReducer = createReducer(
 
       if (item.measureType == ItemMeasureType.Length) {
         item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(item.quantity, state.assemblyLength, action.frequency);
+      } else if (item.measureType == ItemMeasureType.Count) {
+        item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(item.quantity, state.assemblyCount, action.frequency);
       }
     }
 
@@ -113,7 +118,10 @@ export const assemblyTakeoffReducer = createReducer(
     if (!!item) {
       let totalQuantity = 0;
       if (action.measureType === ItemMeasureType.Count) {
-        totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(item.quantity, state.assemblyCount);
+        totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+          item.quantity,
+           state.assemblyCount, 
+           item.assemblyItemFrequency);
       } else if (action.measureType === ItemMeasureType.Length) {
         totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           item.quantity,
@@ -146,7 +154,10 @@ export const assemblyTakeoffReducer = createReducer(
     
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {
-      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, state.assemblyCount);
+      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+        assemblyItem.quantity, 
+        state.assemblyCount,
+        assemblyItem.assemblyItemFrequency);
     } else if (assemblyItem.measureType === ItemMeasureType.Length) {
       totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
         assemblyItem.quantity,
@@ -171,7 +182,10 @@ export const assemblyTakeoffReducer = createReducer(
 
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {
-      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, state.assemblyCount);
+      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+        assemblyItem.quantity, 
+        state.assemblyCount,
+        assemblyItem.assemblyItemFrequency);
     } else if (assemblyItem.measureType === ItemMeasureType.Length) {
       totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
         assemblyItem.quantity,
