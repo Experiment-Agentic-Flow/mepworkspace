@@ -23,7 +23,7 @@ export interface LibraryTakeoffPartialState {
 
 export const libraryTakeoffReducer = createReducer(
   initialState,
-  on(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.libraryContentSelected, (state, action) => ({
+  on(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent, (state, action) => ({
     ...state,
     contentCatalog: action.catalog,
   })),
