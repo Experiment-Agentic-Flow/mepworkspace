@@ -68,12 +68,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the custom item is deleted from audit trail")]
-    public void ThenTheCustomItemIsDeletedFromAuditTrail()
-    {
-      Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
-    }
-
     [Then(@"the custom item is deleted in custom items page")]
     public void ThenTheCustomItemIsDeletedInCustomItemsPage()
     {
@@ -116,12 +110,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void WhenTheEstimatorSelectsACustomItemAndClickOnTakeoffButtonEntersQuantityToRetakeoffItem()
     {
       _customItemHelper.RetakeoffCustomItem( 1, _reTakeoffCustomItem.itemDescription, _reTakeoffCustomItem.quantity);
-    }
-
-    [When(@"the estimator selects the custom item and click on delete icon")]
-    public void WhenTheEstimatorSelectsTheCustomItemAndClickOnDeleteIcon()
-    {
-      _auditTrailHelper.DeleteItemFromAuditTrail(0);
     }
 
     [Given(@"the estimator retakeoff custom item")]

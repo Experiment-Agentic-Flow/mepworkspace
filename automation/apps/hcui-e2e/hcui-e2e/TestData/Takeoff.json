@@ -88,5 +88,14 @@
     "itemType": "item type",
     "manufacturer": "manufacturer",
     "itemSource": "Item Library"
+  },
+  {
+    "RegionIndustry": "USElec",
+    "catalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "searchKey": "THHN-2-RED-STR-AL-1000R",
+    "size": "",
+    "itemType": "",
+    "manufacturer": "",
+    "itemSource": "Trade Service"
   }
 ]
