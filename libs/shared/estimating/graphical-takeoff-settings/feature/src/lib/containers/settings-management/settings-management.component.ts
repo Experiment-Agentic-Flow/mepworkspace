@@ -24,7 +24,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
   performanceSettingsData: PerformanceSettings;
-  enableSymbolPointsFeature$: Observable<boolean>;
   keyboardShortcuts: KeyboardShortcuts;
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
@@ -34,7 +33,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   constructor(private stateService: StateService, private location: Location) {
     this.userSettings$ = this.stateService.userSettings$;
-    this.enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
   }
 
   ngOnInit() {
@@ -66,11 +64,24 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
     companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings' });
 
-    this.enableSymbolPointsFeature$.pipe(takeWhile(() => this.alive)).subscribe((enableSymbolPointsFeature) => {
-      if (enableSymbolPointsFeature) {
-        userSettingsSection.links.push({ template: 'symbolPoints', name: 'canvasSettings.symbolPointsSettings' });
-      }
-    });
+    this.stateService.enableSymbolPointsFeature$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enableSymbolPointsFeature) => {
+        if (enableSymbolPointsFeature) {
+          userSettingsSection.links.push({ template: 'symbolPoints', name: 'canvasSettings.symbolPointsSettings' });
+        }
+      });
+
+    this.stateService.enableLayerTemplatesFeature$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((enableLayerTemplatesFeature) => {
+        if (enableLayerTemplatesFeature) {
+          companySettingsSection.links.push({
+            template: 'layerTemplates',
+            name: 'canvasSettings.layerTemplatesSettings',
+          });
+        }
+      });
 
     userSettingsSection.links.push({
       template: 'keyboardShortcuts',

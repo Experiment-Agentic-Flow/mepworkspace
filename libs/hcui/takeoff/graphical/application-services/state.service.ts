@@ -15,7 +15,6 @@ export abstract class StateService {
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
-  abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract isAutoFittingsToggled$: Observable<boolean>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
@@ -32,6 +31,7 @@ export abstract class StateService {
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
+  abstract featureRefactorFavoriteTakeoff$:  Observable<boolean>;
 
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);

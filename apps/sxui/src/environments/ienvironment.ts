@@ -101,4 +101,6 @@ interface IEnvironmentFeatures {
   useLicenseV4: LicenseV4Using;
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
+  showVendorCode: boolean;
+
 }

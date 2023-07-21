@@ -17,7 +17,7 @@ import { DistributorStatus } from '@hcworkspace/shared/content/distributor/manag
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { HttpErrorResponse } from '@angular/common/http';
+import { StateService } from '../../application-services/state.service';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -77,6 +77,10 @@ describe('DistributorsGridComponent', () => {
         error: () => {},
       });
 
+      const stateServiceStub = MockService(StateService, {
+        isVendorCodeVisible$: EMPTY,
+      });
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
         declarations: [DistributorsGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
@@ -87,6 +91,7 @@ describe('DistributorsGridComponent', () => {
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
           { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
         ],
       }).compileComponents();
 
@@ -100,11 +105,44 @@ describe('DistributorsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   describe('Grid configuration', () => {
-    it('should not allow grid editing', () => {
+    it('should allow grid editing when allowUpdating is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(true);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
+
+      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
+    });
+
+    it('should not allow grid editing when allowUpdating is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(false);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(false);
+    });
+
+    it('should exclude vendorCode column from grid when it is configured not to show it', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isVendorCodeVisible$ = of(false);
+
+      fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'vendorCode')).toEqual(undefined);
     });
   });
 

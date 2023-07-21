@@ -47,6 +47,12 @@ export class FabricExtensionsService {
 
 declare global {
   namespace fabric {
+    /**
+     * Indicate whether this filtering backend is supported by the user's browser.
+     * @param tileSize check if the tileSize is supported
+     * @returns Whether the user's browser supports WebGL.
+     */
+    export function isWebglSupported(tileSize: number): boolean;
     interface Object {
       callSuper<T extends keyof this>(methodName: T, ...params: any[]);
       calcACoords(): {

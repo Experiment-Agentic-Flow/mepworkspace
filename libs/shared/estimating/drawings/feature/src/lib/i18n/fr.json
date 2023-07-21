@@ -59,7 +59,8 @@
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
-    "message": "Cliquez sur «Télécharger les dessins» pour ajouter votre premier dessin à cette liste."
+    "messageAddDrawings": "Cliquez sur «Ajouter des dessins» pour ajouter votre premier dessin à cette liste.",
+    "messageUploadDrawings": "Cliquez sur «Télécharger les dessins» pour ajouter votre premier dessin à cette liste."
   },
   "newDrawingList": {
     "download": "Télécharger",
@@ -115,6 +116,7 @@
   },
   "graphicalTakeoff": {
     "filterList": "Filtrer la liste",
+    "searchDrawings": "Rechercher des dessins",
     "footer": {
       "scale": "Échelle"
     },
