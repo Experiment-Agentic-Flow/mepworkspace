@@ -27,7 +27,8 @@
     "lowestPrice": "Niedrigster Preis",
     "distributorNotParticipatingInStockQuantity": "Der Händler beteiligt sich nicht an der Lagermenge",
     "itemNotInStock": "Artikel nicht auf Lager",
-    "itemStock": "Artikelbestand > 0"
+    "itemStock": "Artikelbestand > 0",
+    "currencySymbol": "$"
   },
   "pricingStatus": {
     "priceReceivingHeader": "Preisermittlung ausführen",

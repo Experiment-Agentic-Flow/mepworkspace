@@ -51,6 +51,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     isProjectAddressVisible: true,
-    showDistributorStock: true
+    showDistributorStock: true,
+    showVendorCode: true
   }
 };

@@ -63,14 +63,14 @@ describe('GraphicalTakeoff Reducer', () => {
     expect(newState.updateScaleSuccess).toEqual(false);
   });
 
-  it('should set saveAnnotationsSuccess and saveAnnotationsFailure to false on initializeStateForSagaTakeoff', () => {
+  it('should set saveAnnotationsSuccess and saveAnnotationsFailure to false on initializeStateForCreateLineItemsAnnotation', () => {
     const truthyState = {
       ...initialState,
       saveAnnotationsSuccess: true,
       saveAnnotationsFailure: true,
     };
 
-    const action = GraphicalTakeoffActions.initializeStateForSagaTakeoff;
+    const action = GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation;
 
     const newState = reducer(truthyState, action);
 

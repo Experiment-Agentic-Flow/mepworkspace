@@ -1,9 +1,9 @@
-import { Component } from "@angular/core";
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
-import { JobManagementFacade } from "@hcworkspace/construction-content-portal/job-management/data-access";
 import { DevExtremeModule, DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { MockService } from "ng-mocks";
 import { NotesCellTemplateComponent } from "./notes-cell-template.component";
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -21,17 +21,18 @@ class WrapperComponent {
 }
 
 describe('NotesCellTemplateComponent', () => {
-
   beforeEach(waitForAsync(() => {
-
     TestBed.configureTestingModule({
-      imports: [ 
+      imports: [
         DxDataGridModule,
         DxTemplateModule,
-        DevExtremeModule
+        DevExtremeModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [NotesCellTemplateComponent, WrapperComponent],
-      providers: []
+      providers: [ { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
   }));
 

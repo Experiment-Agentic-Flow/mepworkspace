@@ -93,7 +93,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isNewTakeoffInProgress = false;
   unsubscribe$ = new Subject();
   isDeleteTakeoffSagaEnabled = false;
-  isDevAddTakeoffSagaEnabled: boolean = false;
   selectedLineItemId: string;
   selectedAnnotationGroup: AnnotationGroup = null;
 
@@ -238,17 +237,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((result) => (this.isDeleteTakeoffSagaEnabled = result));
 
-    combineLatest([
-      this.stateService.isDevAddTakeoffSagaEnabled$,
-      this.stateService.selectedEstimateId$,
-      this.stateService.userId$,
-    ])
-      .pipe(
-        take(1),
-        filter(([isDevAddTakeoffSagaEnabled, ,]) => isDevAddTakeoffSagaEnabled)
-      )
-      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => {
-        this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+      .pipe(take(1))
+      .subscribe(([selectedEstimateId, userId]) => {
         this.userId = userId;
         this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
       });
@@ -275,7 +266,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectedAnnotationGroup = selectedAnnotationGroup;
       });
 
-    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
+    combineLatest([
+      this.stateService.isDeleteTakeoffSagaEnabled$,
+      this.stateService.isDeleteTakeoffSuccessfully$,
+      this.stateService.deleteErrorInformation$,
+    ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
@@ -865,10 +860,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.isDevAddTakeoffSagaEnabled) {
-      this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
-    }
-
+    this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     this.unsubscribe$.next();
 
     /*

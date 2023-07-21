@@ -74,6 +74,7 @@
     "estimateIdPlaceholder": "Enter estimate ID",
     "grid": {
       "noDataText": "There are no Estimates! Click \"Create Estimate\" to create an Estimate.",
+      "externalInvokeNoValidGuidMessage": "ProjectSight did not send all of the required data to Estimation MEP.  Please try again.",      
       "name": "Name",
       "estimateId": "Estimate ID",
       "status": "Status",

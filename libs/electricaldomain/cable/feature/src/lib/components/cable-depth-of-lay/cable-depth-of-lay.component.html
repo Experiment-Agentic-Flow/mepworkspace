@@ -1,0 +1,33 @@
+<div *ngIf="inGroundPropertiesOptions !== undefined">
+    <span *ngIf="inGroundPropertiesOptions.depthOfLay !== undefined && inGroundPropertiesOptions.depthOfLay.available">
+        <label>Depth of Lay</label>
+        &nbsp;
+        <input type="number" step="0.1" [(ngModel)]="inGroundProperties!.depthOfLay" name="DepthOfLay" (change)="onUpdateDepthOfLay()" 
+        [ngStyle]="{'background-color': isValidDepthOfLay ? 'white' : 'pink'}" />
+        <label class="measurementUnit">m</label>
+    </span>
+    <!-- Override Cd -->
+    <span *ngIf="inGroundPropertiesOptions.overrideCd !== undefined && inGroundPropertiesOptions.overrideCd.available && inGroundProperties!.shouldOverrideCd">
+        &nbsp;&nbsp;&nbsp;&nbsp;
+        <label>Cd</label>
+        &nbsp;
+        <input type="number" step="0.1" [(ngModel)]="inGroundProperties!.overrideCd" name="OverrideCd" (change)="onUpdateOverrideCd()" 
+        [ngStyle]="{'background-color': isValidOverrideCd ? 'white' : 'pink'}" />
+    </span>
+    <!-- Calculated Cd -->
+    <span *ngIf="inGroundPropertiesOptions.overrideCd !== undefined && inGroundPropertiesOptions.overrideCd.available && !inGroundProperties!.shouldOverrideCd">
+        &nbsp;&nbsp;&nbsp;&nbsp;
+        <label>Cd</label>
+        &nbsp;
+        <input type="number" [(ngModel)]="uiCalculatedCd" name="CalculatedCd" [disabled]="true"/>
+    </span>
+    <span *ngIf="inGroundPropertiesOptions.shouldOverrideCd !== undefined && inGroundPropertiesOptions.shouldOverrideCd.available">
+        <input type="checkbox" [(ngModel)]="inGroundProperties!.shouldOverrideCd" id="ShouldOverrideCd" name="ShouldOverrideCd" (change)="onUpdateShouldOverrideCd()"
+        class='override'/>
+        <label for="ShouldOverrideCd">Override</label>
+    </span>
+
+    <!-- Validations -->
+    <div *ngIf="!isValidDepthOfLay" class="validationError">{{numberValidationError("Depth of Lay", true, "m", inGroundPropertiesOptions!.depthOfLay)}}</div>
+    <div *ngIf="!isValidOverrideCd" class="validationError">{{numberValidationError("Override Cd", false, "", inGroundPropertiesOptions!.overrideCd)}}</div>
+</div>
