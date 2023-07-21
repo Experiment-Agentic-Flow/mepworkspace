@@ -7,6 +7,15 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 import { custom } from 'devextreme/ui/dialog';
+import { DxButtonModule } from 'devextreme-angular';
+import { Component, Input } from '@angular/core';
+import { MockComponent } from 'ng-mocks';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+
+@Component({ selector: 'modus-tabs', template: '' })
+  export class ModusTabsComponentStub {
+  @Input() tabs: any[];
+}
 
 describe('JobConfigurationReviewComponent', () => {
   let component: JobConfigurationReviewComponent;
@@ -24,8 +33,9 @@ describe('JobConfigurationReviewComponent', () => {
         HttpClientTestingModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot(),
+        DxButtonModule
       ],
-      declarations: [JobConfigurationReviewComponent],
+      declarations: [JobConfigurationReviewComponent, ModusTabsComponentStub, MockComponent(MepBreadcrumbComponent)],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
