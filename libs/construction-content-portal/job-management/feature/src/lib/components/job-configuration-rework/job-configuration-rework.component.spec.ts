@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
@@ -32,6 +32,7 @@ describe('JobConfigurationReworkComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
+        DxButtonModule,
         RouterTestingModule,
         FormsModule,
         RouterTestingModule,
