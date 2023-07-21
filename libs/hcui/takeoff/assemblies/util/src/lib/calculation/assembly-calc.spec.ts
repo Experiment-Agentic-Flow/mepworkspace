@@ -49,6 +49,12 @@ describe('AssemblyCalc', () => {
 
       expect(result).toEqual(0);
     });
+
+    it('should return divide by assemblyItemFrequency', () => {
+      const result = AssemblyCalc.calculateCountBasedTotalQuantity(10, 1, 2);
+
+      expect(result).toEqual(5);
+    });
   });
 
 
