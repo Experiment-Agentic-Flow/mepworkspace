@@ -781,6 +781,9 @@ export class CanvasManager {
 
   setTextureSize(size: number) {
     fabric.textureSize = size;
+    if (!fabric.isWebglSupported(size)) {
+      console.error(`Unsupported textureSize, failed with size ${size}`);
+    }
   }
 
   async loadAnnotations(annotations: { objects: UngroupedAnnotation[] }) {

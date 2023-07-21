@@ -16,6 +16,7 @@ describe('AssembliesDataAccessStateService', () => {
 
   beforeEach(() => {
     estimateFacade.currency$ = of(Currency.CHF);
+    estimateFacade.selectedEstimateId$ = of("123456"),
   
     spyOnAllFunctions(assembliesTakeoffSearchConfigFactory);
     spyOnAllFunctions(libraryTakeoffSearchConfigFactory);
@@ -50,6 +51,17 @@ describe('AssembliesDataAccessStateService', () => {
       subject.currency$.subscribe((x) => emits.push(x));
 
       expect(emits[0]).toEqual(Currency.CHF);
+    });
+  });
+
+  describe('selectedEstimateId$', () => {
+    it('should call selectedEstimateId of estimateFacade', () => {
+      const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
+      const emits = [];
+
+      subject.selectedEstimateId$.subscribe((x) => emits.push(x));
+
+      expect(emits[0]).toEqual("123456");
     });
   });
 

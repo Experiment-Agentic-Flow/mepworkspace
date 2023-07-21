@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -17,18 +17,18 @@ export class LivecountConnectLicenseService {
         .map((feature) => feature.coreFeature);
 
       return NAMED_FEATURES.some((feature) => {
-        return license.features.includes(feature);
+        return license?.features.includes(feature);
       });
     })
   );
 
-  private hasPooledLicense$ = this.licenseFacade.license$.pipe(
+  private hasValidPooledLicense$ = this.licenseFacade.license$.pipe(
     map((license) => {
-      const POOLED_FEATURES = environment.licenseFeatures
-        .filter((feature) => feature.licenseType === LicenseType.EmsPooled)
-        .map((feature) => feature.coreFeature);
+      // should only verify for FEA-MEP-ANYW-CORE-POOL license because Classic v15 or
+      // Accubid Enterprise users do not have access to Projects Feature
+      const VALID_POOLED_FEATURES = ['FEA-MEP-ANYW-CORE-POOL'];
 
-      return POOLED_FEATURES.some((feature) => {
+      return VALID_POOLED_FEATURES.some((feature) => {
         return license.features.includes(feature);
       });
     })
@@ -46,9 +46,13 @@ export class LivecountConnectLicenseService {
             return of(true);
           }
 
-          return combineLatest([this.hasPooledLicense$, this.hasConnectLicense()]).pipe(
-            map(([hasPooledLicense, hasConnectLicense]) => {
-              return hasPooledLicense && hasConnectLicense;
+          return this.hasValidPooledLicense$.pipe(
+            switchMap((hasValidPooledLicense) => {
+              if (!hasValidPooledLicense) {
+                return of(false);
+              }
+
+              return this.hasConnectLicense();
             })
           );
         })

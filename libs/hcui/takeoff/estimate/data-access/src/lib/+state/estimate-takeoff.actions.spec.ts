@@ -73,18 +73,6 @@ describe('EstimateTakeoff Actions', () => {
     ).toBe('[EstimateTakeoff] Generate Auto Fittings With Line Items');
   });
 
-  it('should return createLineItems action', () => {
-    expect(EstimateTakeoffActions.createLineItems({ lineItems: [<EstimateLineItem>{}] }).type).toBe(
-      '[EstimateTakeoff] Create Line Items'
-    );
-  });
-
-  it('should return createLineItemsSuccess action', () => {
-    expect(EstimateTakeoffActions.createLineItemsSuccess({ lineItems: [<EstimateLineItem>{}] }).type).toBe(
-      '[EstimateTakeoff] Create Line Items Success'
-    );
-  });
-
   it('should return addAssemblyComponentItem action', () => {
     expect(
       EstimateTakeoffActions.addAssemblyComponentItem({
@@ -180,15 +168,15 @@ describe('EstimateTakeoff Actions', () => {
     expect(EstimateTakeoffActions.saveTakeoffBySagaError().type).toBe('[EstimateTakeoff] Save Takeoff By Saga Error');
   });
 
-  it('should return initializeStateForSagaTakeoff action', () => {
-    expect(EstimateTakeoffActions.initializeStateForSagaTakeoff().type).toBe(
-      '[EstimateTakeoff] Initialize State For Saga Takeoff'
+  it('should return initializeStateForCreateLineItemsAnnotation action', () => {
+    expect(EstimateTakeoffActions.initializeStateForCreateLineItemsAnnotation().type).toBe(
+      '[EstimateTakeoff] Initialize State For Create Line Items Annotation'
     );
   });
 
-  it('should return retryStateForSagaTakeoff action', () => {
-    expect(EstimateTakeoffActions.retryStateForSagaTakeoff().type).toBe(
-      '[EstimateTakeoff] Retry State For Saga Takeoff'
+  it('should return retryCreateLineItemsAnnotation action', () => {
+    expect(EstimateTakeoffActions.retryCreateLineItemsAnnotation().type).toBe(
+      '[EstimateTakeoff] Retry Create Line Items Annotation'
     );
   });
 

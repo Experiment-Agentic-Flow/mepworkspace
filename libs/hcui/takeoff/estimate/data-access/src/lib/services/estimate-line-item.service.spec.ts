@@ -944,24 +944,6 @@ describe('EstimateLineItemService', () => {
     })
   );
 
-  describe('createMultipleEstimateLineItems', () => {
-    it('should make a request to create multiple EstimateLineItem items', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: 1 }, <any>{ id: 2 }];
-
-      const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-      subject.createMultipleEstimateLineItems(lineItems).subscribe();
-
-      const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual(lineItems);
-    });
-  });
-
   describe('getContentItemDetails', () => {
     it('should get the item details and set priceQuantity, laborQuantity with 1', () => {
       const contentItem = <ContentItem>{
@@ -994,7 +976,6 @@ describe('EstimateLineItemService', () => {
         estimateId: '1',
         contentProvider: contentProvider,
         drawingId: 'drawing id 1',
-        drawingName: 'drawing 1',
       };
 
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -1010,7 +991,6 @@ describe('EstimateLineItemService', () => {
         catalog: Catalog.TopazNaElectrical,
         discountMultiplier: 1,
         drawingId: 'drawing id 1',
-        drawingName: 'drawing 1',
         estimateId: '1',
         manufacturer: 'manufacturerName',
         catalogNumber: 'catalogNumber',
@@ -1038,7 +1018,7 @@ describe('EstimateLineItemService', () => {
       expect(mockCreationConfig.contentProvider.getContentDetails).toHaveBeenCalledWith(mockCreationConfig.itemId);
     });
 
-    it('should set drawingId, drawingName to null if the content item does not contain them', () => {
+    it('should set drawingId to null if the content item does not contain them', () => {
       const contentItem: ContentItem = <any>{
         itemId: 'itemId',
         itemDescription: 'itemDescription',
@@ -1070,7 +1050,6 @@ describe('EstimateLineItemService', () => {
         itemDescription: 'itemDescription',
         catalog: Catalog.TopazNaElectrical,
         drawingId: null,
-        drawingName: null,
         estimateId: '1',
       };
 

@@ -21,13 +21,4 @@ describe('PublicService', () => {
     service.setShowManufacturerFeature(false);
     expect(service.showManufacturerFeature).toEqual(false);
   });
-
-  it('should output expected boolean from showContractorFeature after calling setShowContractorFeature', () => {
-    service.setShowContractorFeature(true);
-    expect(service.showContractorFeature).toEqual(true);
-
-    service.setShowContractorFeature(false);
-    expect(service.showContractorFeature).toEqual(false);
-  });
-
 });
