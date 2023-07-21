@@ -101,6 +101,7 @@
   },
   "graphicalTakeoff": {
     "filterList": "Filter list",
+    "searchDrawings": "Search Drawings",
     "footer": {
       "scale": "Scale"
     },
