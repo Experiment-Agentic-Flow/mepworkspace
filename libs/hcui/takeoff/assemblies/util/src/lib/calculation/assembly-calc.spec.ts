@@ -39,15 +39,21 @@ describe('AssemblyCalc', () => {
 
   describe('calculateCountBasedTotalQuantity', () => {
     it('should return 0 if count is 0', () => {
-      const result = AssemblyCalc.calculateCountBasedTotalQuantity(1, 0);
+      const result = AssemblyCalc.calculateCountBasedTotalQuantity(1, 0, 1);
 
       expect(result).toEqual(0);
     });
 
     it('should return 0 if quantity is 0', () => {
-      const result = AssemblyCalc.calculateCountBasedTotalQuantity(0, 1);
+      const result = AssemblyCalc.calculateCountBasedTotalQuantity(0, 1, 1);
 
       expect(result).toEqual(0);
+    });
+
+    it('should return divide by assemblyItemFrequency', () => {
+      const result = AssemblyCalc.calculateCountBasedTotalQuantity(10, 1, 2);
+
+      expect(result).toEqual(5);
     });
   });
 

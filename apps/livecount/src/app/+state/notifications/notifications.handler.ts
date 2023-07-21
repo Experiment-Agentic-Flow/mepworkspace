@@ -376,7 +376,7 @@ export class NotificationsHandler {
           this.updateLayerStyle(layer, style);
           this.stylesFacade.setActiveStyle(style.id);
         } else {
-          this.stylesFacade.toggleCreateStyleForLayerDialog(true, layer.id, layer.nodeName);
+          this.stylesFacade.toggleCreateStyleForLayerDialog(layer.id, layer.nodeName);
         }
       });
   }

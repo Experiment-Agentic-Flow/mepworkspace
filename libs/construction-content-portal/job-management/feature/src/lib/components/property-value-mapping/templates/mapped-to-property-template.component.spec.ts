@@ -1,9 +1,12 @@
-import { Component } from "@angular/core";
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { discardPeriodicTasks, fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { JobManagementFacade } from "@hcworkspace/construction-content-portal/job-management/data-access";
 import { DevExtremeModule, DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MockService } from "ng-mocks";
 import { MappedToPropertyTemplateComponent } from "./mapped-to-property-template.component";
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { NgSelectModule } from "@ng-select/ng-select";
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -32,10 +35,16 @@ describe('MappedToPropertyTemplateComponent', () => {
       imports: [
         DxDataGridModule,
         DxTemplateModule,
-        DevExtremeModule
+        DevExtremeModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
       ],
       declarations: [MappedToPropertyTemplateComponent, WrapperComponent],
-      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+      providers: [
+        { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
   }));
 
