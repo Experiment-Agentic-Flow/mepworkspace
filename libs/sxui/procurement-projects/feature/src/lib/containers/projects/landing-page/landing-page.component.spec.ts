@@ -236,7 +236,7 @@ describe('LandingPageComponent', () => {
       expect(component.bomsCardModel.totalsText).toEqual('1 BOM');
     });
 
-    it('should set totalsText in Order card for more then 1 Order', () => {
+    it('should set totalsText in QuotesAndOrders card for more then 1 Quote/Order', () => {
       const totalItems = 6;
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const service = TestBed.inject(StateService);
@@ -277,7 +277,7 @@ describe('LandingPageComponent', () => {
       expect(component.ordersCardModel.totalsText).toEqual('0 Quotes & Orders');
     });
 
-    it('should set totalsText in Order card for 1 Order', () => {
+    it('should set totalsText in QuotesAndOrders card for 1 Quote/Order', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const service = TestBed.inject(StateService);
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
@@ -311,13 +311,13 @@ describe('LandingPageComponent', () => {
         } as CardModel);
     });
 
-    it('should create ordersCard component', () => {
+    it('should create QuotesAndOrdersCard component', () => {
       expect(component.ordersCardModel).toBeTruthy();
       expect(component.ordersCardModel).toEqual(
         {
           id: "orderCard",
           titleId: "orderCardTitle",
-          title: "procurementProjects.quotesAndOrders",
+          title: "procurementProjects.quotesAndOrdersCardModel",
           imageId: "orderCardImage",
           image: "orders",
           totalId: "orderTotal",
