@@ -8,6 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { AddNewManufacturerComponent } from './add-new-manufacturer.component';
 import { custom } from 'devextreme/ui/dialog';
+import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 
 describe('AddNewManufacturerComponent', () => {
   let component: AddNewManufacturerComponent;
@@ -28,6 +29,8 @@ describe('AddNewManufacturerComponent', () => {
         HttpClientTestingModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot(),
+        DxSelectBoxModule,
+        DxTextBoxModule
       ],
       declarations: [AddNewManufacturerComponent],
       providers: [
