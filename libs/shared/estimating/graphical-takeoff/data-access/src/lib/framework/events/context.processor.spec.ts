@@ -134,6 +134,7 @@ describe('ContextProcessor', () => {
                 name: 'test-tool-name',
               },
             },
+            canDraw: true
           } as NextTakeoff);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -161,6 +162,7 @@ describe('ContextProcessor', () => {
                 name: 'test-tool-name',
               },
             },
+            canDraw: true
           } as NextTakeoff);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -177,11 +179,42 @@ describe('ContextProcessor', () => {
                 name: 'test-tool-name',
               },
             },
+            canDraw: true
           } as NextTakeoff);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
           expect(contextInfo.isLinkToEstimatingStep).toBe(true);
+        });
+      });
+    });
+
+    describe('canDraw', () => {
+      it('should be undefined if there is no next takeoff', () => {
+        ActiveRun.inProgress = true;
+        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+
+        const contextInfo = contextProcessor.buildContextInfo(null);
+
+        expect(contextInfo.canDraw).toBe(undefined);
+      });
+
+      [true, false].forEach((canDrawCase) => {
+        it('should take the value from the same as nextTakeoff.canDraw', () => {
+          ActiveRun.inProgress = true;
+          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+            isLinkToEstimatingStep: false,
+            command: {
+              tool: {
+                name: 'test-tool-name',
+              },
+            },
+            canDraw: canDrawCase
+          } as NextTakeoff);
+
+          const contextInfo = contextProcessor.buildContextInfo(pointer);
+
+          expect(contextInfo.canDraw).toBe(canDrawCase);
         });
       });
     });
