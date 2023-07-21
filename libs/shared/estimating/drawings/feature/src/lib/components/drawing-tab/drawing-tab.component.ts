@@ -1,13 +1,14 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { NgSelectComponent } from '@ng-select/ng-select';
-import { StateService } from '../../application-services/state.service';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { TranslocoService } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Observable } from 'rxjs';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { combineLatest, Observable } from 'rxjs';
+import { map, take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { DropdownUtilitiesService } from './dropdown-utilities.service';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -15,32 +16,81 @@ import { Observable } from 'rxjs';
   styleUrls: ['./drawing-tab.component.scss'],
 })
 export class DrawingTabComponent {
-  @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
-  @Input() drawingsAndScales: Drawing[];
+  @ViewChild('toggleButton') toggleButton: ElementRef;
+  @ViewChild('dropdownContent') dropdownContent: ElementRef;
+
   @Input() isDisabled = false;
-  @Input() selectedDrawing: any;
+  @Input() selectedDrawing: Drawing;
   @Input() isMultiPageRunPanelOpen: boolean;
   @Input() detachedMode: boolean = false;
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+
   drawingSearchText$ = this.drawingsFacade.drawingsListFilterText$;
+  drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
+  currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
+  currentFilteredDrawingsWithScale$ = combineLatest([
+    this.drawingsFacade.currentDrawings$,
+    this.drawingsFacade.allScales$,
+    this.drawingsFacade.drawingsListFilterText$,
+  ]).pipe(
+    map(([currentDrawings, oldScales, drawingsListFilterText]) => {
+      const currentDrawingsWithScales = currentDrawings.map((drawing) => {
+        if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
+          const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
+          return { ...drawing, scale: oldScale };
+        }
+        return drawing;
+      });
+
+      if (!drawingsListFilterText) {
+        return currentDrawingsWithScales;
+      }
+
+      return currentDrawingsWithScales.filter((drawing) =>
+        drawing.name.toLowerCase().includes(drawingsListFilterText.toLowerCase())
+      );
+    })
+  );
+
+  isDropdownOpen = false;
+  enableOrganizeDrawings: boolean;
+  private hideOnOutsideClickListener: { remove: () => void };
 
   constructor(
     private drawingsFacade: DrawingsFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private toastService: ToastService,
+    private dropdownUtilitiesService: DropdownUtilitiesService,
     private router: Router
-  ) {}
+  ) {
+    this.stateService.enableOrganizeDrawings$.pipe(take(1)).subscribe((enableState) => {
+      this.enableOrganizeDrawings = enableState;
+      if (enableState) {
+        this.stateService.getFilesAndFolders();
+      }
+    });
+  }
+
+  toggleMenu() {
+    this.isDropdownOpen = !this.isDropdownOpen;
+    if (this.isDropdownOpen) {
+      this.hideOnOutsideClickListener = this.dropdownUtilitiesService.listenToOutsideClick(
+        //dropdownContent is not available and needs to be fetched later
+        () => <HTMLElement>this.dropdownContent.nativeElement,
+        () => {
+          this.toggleMenu();
+        }
+      );
+    } else {
+      this.hideOnOutsideClickListener?.remove();
+      this.onCloseDrawingSelect();
+    }
+  }
 
   onSelectedDrawingChanged(newSelection) {
-    // Note sometimes this method runs more than once for any drawing selection. This is because after emitting the selection action
-    // we close the dropdown and clear any search text, which causes the drawing list to be reprocessed and triggers this change method again
-
-    // And because it's possible for a user to filter the list to where the currently selected drawing is removed from the list
-    // we should always check if the newly selected drawing is in the current filtered list before we emit the selection action
-    if (this.drawingsAndScales.some((drawing) => drawing.id === newSelection.id)) {
-      this.selectedDrawingChanged.emit(newSelection);
-    }
+    this.selectedDrawingChanged.emit(newSelection);
+    this.toggleMenu();
   }
 
   handleDrawingSearch(searchText: string) {
@@ -51,40 +101,25 @@ export class DrawingTabComponent {
     this.drawingsFacade.setDrawingsListFilterText('');
   }
 
+  // TODO: showing iso/toaster is not the concern of this component and we should move it
   onCloseDrawingSelect() {
     setTimeout(() => {
       //  Delay to get isMultiPageRunPanelOpen when click on cancel of MultiPageRunPanel
       if (this.isMultiPageRunPanelOpen && this.selectedDrawing?.scale?.scaleType === ScaleType.NoScale) {
         this.showIsometricWarningToast();
-      } else {
-        this.drawingsSelect.close();
       }
     }, 500);
-
-    this.drawingsSelect.blur();
   }
 
   showIsometricWarningToast() {
     this.toastService.warning(
       this.translocoService.translate('drawingsFeature.graphicalTakeoff.isometricMultiPageWarningToast')
     );
-    this.drawingsSelect.open();
-  }
-
-  openDrawingSelector() {
-    if (!this.isDisabled) {
-      this.drawingsSelect.open();
-    }
-  }
-
-  closeDrawingSelector() {
-    if (!this.isDisabled) {
-      this.drawingsSelect.close();
-    }
+    this.toggleMenu();
   }
 
   detachWindow(drawingId: string) {
-    this.drawingsSelect.close();
+    this.toggleMenu();
     const url = this.router.serializeUrl(
       this.router.createUrlTree(['/drawing-viewer'], {
         queryParams: {
