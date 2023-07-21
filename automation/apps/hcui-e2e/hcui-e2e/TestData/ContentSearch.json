@@ -23,7 +23,7 @@
     "Source": "Trade Service",
     "TotalLaborHrs": "5.000",
     "TotalPrice": "254.70",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   {
     // UKMech Luckins
@@ -44,7 +44,7 @@
     "Size": "10mm",
     "Source": "Luckins",
     "TotalPrice": "67.30",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   {
     // CHMech IGH
@@ -65,7 +65,7 @@
     "Source": "IGH",
     "TotalLaborHrs": "0.000",
     "TotalPrice": "81.00",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // count based Assembly after search and full screen take off
   {
@@ -89,7 +89,7 @@
     "Source": "Trimble Assemblies",
     "TotalLaborHrs": "15.400",
     "TotalPrice": "7,711.81",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // na Elec FavAssembly Item
   {
@@ -106,7 +106,7 @@
     "Drawing": "No drawing",
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
-    "WorkBreakdown": "",
+    "WorkBreakdown": "WBS",
     "NetPrice": "19,029.20",
     "CountQuantity": "10.00",
     "Size": "1-1/4\" D",
@@ -131,7 +131,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "7,711.81",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec Length based Assembly
   {
@@ -153,7 +153,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "1,277.22",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec L&C Assembly
   {
@@ -175,7 +175,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "285.72",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
 
   // NA Elec only length trade service
@@ -199,7 +199,7 @@
     "Source": "Trade Service",
     "TotalPrice": "12.53",
     "Manufacturer": "Trimble Generic",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
 
   // NA Elec count based Assembly with custom item
@@ -225,7 +225,7 @@
     "Source": "Custom Assembly",
     "TotalLaborHrs": "115.390",
     "TotalPrice": "7,756.21",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   //  NA Elec length and count based Assembly
   {
@@ -249,7 +249,7 @@
     "Source": "Trimble Assemblies",
     "TotalLaborHrs": "13.600",
     "TotalPrice": "772.87",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec length and count based Assembly with custom item
   {
@@ -274,7 +274,7 @@
     "Source": "Custom Assembly",
     "TotalLaborHrs": "36.100",
     "TotalPrice": "1,658.69",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec Length based Assembly with custom item
   {
@@ -296,7 +296,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalPrice": "1,377.12",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec Length and count based Assembly
   {
@@ -318,7 +318,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "1,299.28",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec Length and count based Assembly with custom item
   {
@@ -342,7 +342,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalPrice": "1,321.62",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec LnC Assembly
   {
@@ -364,7 +364,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "1,299.28",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec LnC Assembly with count based custom item
   {
@@ -388,7 +388,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalPrice": "330.12",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   },
   // NA Elec LnC Assembly with length based custom item
   {
@@ -412,7 +412,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalPrice": "385.62",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "WBS"
   }
   //count based Trade Service item
 

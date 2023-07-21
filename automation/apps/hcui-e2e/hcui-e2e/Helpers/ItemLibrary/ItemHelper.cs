@@ -1,4 +1,6 @@
+using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.ItemLibrary;
+
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 
@@ -11,12 +13,14 @@ namespace hcui_e2e.Helpers.ItemLibrary
     private Spinners _spinner;
 
     private WaitHelper _waitHelper;
+    private WBSHelper _wbsHelper;
 
-    public ItemHelper(ItemsPage itemsPage, Spinners spinners, WaitHelper waitHelper)
+    public ItemHelper(ItemsPage itemsPage, Spinners spinners, WaitHelper waitHelper, WBSHelper wbsHelper)
     {
       _itemsPage = itemsPage;
       _spinner = spinners;
       _waitHelper = waitHelper;
+      _wbsHelper = wbsHelper;
     }
 
     public void CreateItem(ItemLibrary item, bool quantityIs = false)
@@ -52,6 +56,10 @@ namespace hcui_e2e.Helpers.ItemLibrary
           _itemsPage.EnterDataInCountTextbox(quantity);
           _itemsPage.EnterDataInLengthTextbox(quantity);
           break;
+      }
+
+      if (item.WorkBreakdown != "") {
+        _wbsHelper.SetWBSTag(item.WorkBreakdown);
       }
     }
 
