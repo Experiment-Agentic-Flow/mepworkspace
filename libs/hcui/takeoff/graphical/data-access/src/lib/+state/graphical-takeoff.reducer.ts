@@ -28,7 +28,7 @@ const graphicalTakeoffReducer = createReducer(
     saveAnnotationsSuccess: false,
     saveAnnotationsFailure: false,
   })),
-  on(GraphicalTakeoffActions.saveAnnotationsSuccess, GraphicalTakeoffActions.saveTakeoffBySagaCompleted, (state) => ({
+  on(GraphicalTakeoffActions.saveAnnotationsSuccess, GraphicalTakeoffActions.saveTakeoffCompleted, (state) => ({
     ...state,
     saveAnnotationsSuccess: true,
   })),
