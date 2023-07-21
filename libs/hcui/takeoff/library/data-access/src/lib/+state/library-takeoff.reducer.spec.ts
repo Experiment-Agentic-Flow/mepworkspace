@@ -21,14 +21,13 @@ describe('LibraryTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    it('should set the catalog the content originates from', () => {
-      const contentCatalog = 'catalog';
-      const result = libraryTakeoffReducer(
-        state,
-        LibraryTakeoffAction.contentSelected({ catalog: contentCatalog, itemId: '' })
-      );
+    [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.libraryContentSelected].forEach((testCaseAction) => {
+      it('should set the catalog the content originates from', () => {
+        const contentCatalog = 'catalog';
+        const result = libraryTakeoffReducer(state, testCaseAction({ catalog: contentCatalog, itemId: '' }));
 
-      expect(result.contentCatalog).toEqual(contentCatalog);
+        expect(result.contentCatalog).toEqual(contentCatalog);
+      });
     });
   });
 
