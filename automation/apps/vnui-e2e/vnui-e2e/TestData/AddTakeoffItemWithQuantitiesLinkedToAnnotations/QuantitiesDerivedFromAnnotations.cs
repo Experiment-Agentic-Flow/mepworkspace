@@ -14,16 +14,16 @@ namespace vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations
         "count", 5m
       },
       {
-        "width", 0.94m
+        "width", 0.69m
       },
       {
-        "height", 0.94m
+        "height", 0.67m
       },
       {
         "perimeter", 3.86m
       },
       {
-        "elementSurfaceArea", 1.12m
+        "elementSurfaceArea", 0.06m
       }
     };
   }

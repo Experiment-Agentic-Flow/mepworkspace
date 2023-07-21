@@ -25,6 +25,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
+import { CurrencyPipe } from '@angular/common';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -34,6 +35,7 @@ import cloneDeep from 'lodash/cloneDeep';
     PricingResultsGridConfig,
     PricingResultsGridColumnDefinition,
     PricingResultsGridDistributorColumnDefinition,
+    CurrencyPipe
   ],
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {
@@ -63,7 +65,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private router: Router,
     private translocoService: TranslocoService,
     private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
-    private translocoLocaleService: TranslocoLocaleService
+    private translocoLocaleService: TranslocoLocaleService,
+    private currencyPipe: CurrencyPipe
   ) {
 
     combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$]).pipe(
@@ -146,7 +149,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
           showInGroupFooter: false,
           alignByColumn: true,
           showInColumn: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
-          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+          customizeText: (e) => this.currencyPipe.transform(this.localizeNumber(e.value, 'decimal', 2, 2)),
         },
         {
           column: this.pricingResultsGridColumnDefinition.budget.dataField,
@@ -154,19 +157,19 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
           showInGroupFooter: false,
           alignByColumn: true,
           showInColumn: this.pricingResultsGridColumnDefinition.budget.dataField,
-          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+          customizeText: (e) => this.currencyPipe.transform(this.localizeNumber(e.value, 'decimal', 2, 2)),
         },
       ],
       totalItems: [
         {
           column: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
           summaryType: 'sum',
-          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+          customizeText: (e) => this.currencyPipe.transform(this.localizeNumber(e.value, 'decimal', 2, 2)),
         },
         {
           column: this.pricingResultsGridColumnDefinition.budget.dataField,
           summaryType: 'sum',
-          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+          customizeText: (e) => this.currencyPipe.transform(this.localizeNumber(e.value, 'decimal', 2, 2)),
         },
       ],
     };
@@ -178,13 +181,13 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         showInGroupFooter: false,
         alignByColumn: true,
         showInColumn: distributor.distributorId,
-        customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        customizeText: (e) => this.currencyPipe.transform(this.localizeNumber(e.value, 'decimal', 2, 2)),
       });
 
       summaryConfig.totalItems.push({
         column: distributor.distributorId,
         summaryType: 'distributorPricesSum',
-        customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
+        customizeText: (e) => this.currencyPipe.transform(this.localizeNumber(e.value, 'decimal', 2, 2)),
       });
     });
     return summaryConfig;

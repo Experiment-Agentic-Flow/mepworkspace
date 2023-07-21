@@ -133,3 +133,15 @@ div{
   @include fx-flex-width(100%);
 }
 
+.bom-container {
+  padding: 0px 3px 3px 3px;
+  position: relative;
+}
+
+.mep-spinner-background {
+  position: absolute;
+}
+
+.title {
+  padding: 15px 0px 0px 10px;
+}

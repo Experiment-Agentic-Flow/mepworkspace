@@ -59,7 +59,8 @@
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",
-    "message": "Click Upload Drawings to add your first drawing to this list."
+    "messageAddDrawings": "Click Add Drawings to add your first drawing to this list.",
+    "messageUploadDrawings": "Click Upload Drawings to add your first drawing to this list."
   },
   "newDrawingList": {
     "download": "Download",
@@ -115,6 +116,7 @@
   },
   "graphicalTakeoff": {
     "filterList": "Filter list",
+    "searchDrawings": "Search Drawings",
     "footer": {
       "scale": "Scale"
     },

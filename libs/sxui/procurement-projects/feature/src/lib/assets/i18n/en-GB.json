@@ -83,6 +83,8 @@
   "editProjectTooltip": "Edit Project",
   "orders":"Orders",
   "order":"Order",
+  "quotesAndOrders":"Quotes & Orders",
+  "quoteAndOrder":"Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
@@ -108,5 +110,6 @@
     "country": "Country",
     "postalCode": "PostalCode",
     "state": "State / Province"
-  }
+  },
+  "createBomFailure": "The BOM {{bomName}} was not successfully created"
 }
