@@ -4,14 +4,14 @@ import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-import { MyOrdersComponent } from './my-orders.component';
+import { MyQuotesAndOrdersComponent } from './my-quotes-and-orders.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
 
 describe('MyOrdersComponent', () => {
-  let component: MyOrdersComponent;
-  let fixture: ComponentFixture<MyOrdersComponent>;
+  let component: MyQuotesAndOrdersComponent;
+  let fixture: ComponentFixture<MyQuotesAndOrdersComponent>;
 
   beforeEach(waitForAsync(() => {
     const ordersFacadeStub = MockService(OrdersFacade, {
@@ -33,14 +33,14 @@ describe('MyOrdersComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [MyOrdersComponent, MockComponent(OrderListGridComponent)],
+      declarations: [MyQuotesAndOrdersComponent, MockComponent(OrderListGridComponent)],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: OrderService, useFactory: () => orderServiceStub }
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(MyOrdersComponent);
+    fixture = TestBed.createComponent(MyQuotesAndOrdersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));
@@ -109,7 +109,7 @@ describe('MyOrdersComponent', () => {
       spyOn(orderService, 'getOrderSummaries').and.returnValue(of(mockOrderSummaries2));
       ordersFcade.orderSummaries$ = of(mockOrderSummaries1);
 
-      fixture = TestBed.createComponent(MyOrdersComponent);
+      fixture = TestBed.createComponent(MyQuotesAndOrdersComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
