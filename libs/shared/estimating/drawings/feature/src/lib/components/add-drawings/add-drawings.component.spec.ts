@@ -767,7 +767,9 @@ describe('AddDrawingsComponent', () => {
         },
       ];
 
-      (drawingsService.uploadFileToConnect as jasmine.Spy).and.returnValue(Promise.resolve());
+      (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
+        Promise.resolve({ connectFileIdPromise: 'connectFileId' })
+      );
       stateService.filesAndFolders$ = of(filesAndFolders);
 
       createComponent();
@@ -782,9 +784,9 @@ describe('AddDrawingsComponent', () => {
 
       flush();
 
-      expect(drawingsService.uploadFileToConnect).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
-        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: null }],
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: 'connectFileId' }],
         'selected_estimate_Id'
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false }]);
