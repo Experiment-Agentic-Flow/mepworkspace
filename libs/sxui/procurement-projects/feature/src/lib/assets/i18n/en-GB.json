@@ -83,6 +83,8 @@
   "editProjectTooltip": "Edit Project",
   "orders":"Orders",
   "order":"Order",
+  "quotesAndOrders":"Quotes & Orders",
+  "quoteAndOrder":"Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",

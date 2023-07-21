@@ -242,7 +242,7 @@ describe('LandingPageComponent', () => {
       const service = TestBed.inject(StateService);
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Orders');
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Quotes & Orders');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
 
       mockOrderSummaries.totalItems = totalItems;
@@ -254,7 +254,7 @@ describe('LandingPageComponent', () => {
       fixture.detectChanges();
 
       expect(component.ordersCardModel).not.toBeNull();
-      expect(component.ordersCardModel.totalsText).toEqual(`${totalItems} Orders`);
+      expect(component.ordersCardModel.totalsText).toEqual(`${totalItems} Quotes & Orders`);
     });
 
     it('should set totalsText in Order card for 0 when no one order was found', () => {
@@ -262,7 +262,7 @@ describe('LandingPageComponent', () => {
       const service = TestBed.inject(StateService);
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Order');
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Quotes & Orders');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
 
       mockOrderSummaries.totalItems = undefined;
@@ -274,7 +274,7 @@ describe('LandingPageComponent', () => {
       fixture.detectChanges();
 
       expect(component.ordersCardModel).not.toBeNull();
-      expect(component.ordersCardModel.totalsText).toEqual('0 Order');
+      expect(component.ordersCardModel.totalsText).toEqual('0 Quotes & Orders');
     });
 
     it('should set totalsText in Order card for 1 Order', () => {
@@ -282,7 +282,7 @@ describe('LandingPageComponent', () => {
       const service = TestBed.inject(StateService);
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Order');
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Quote / Order');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
 
       mockOrderSummaries.totalItems = 1;
@@ -294,7 +294,7 @@ describe('LandingPageComponent', () => {
       fixture.detectChanges();
 
       expect(component.ordersCardModel).not.toBeNull();
-      expect(component.ordersCardModel.totalsText).toEqual('1 Order');
+      expect(component.ordersCardModel.totalsText).toEqual('1 Quote / Order');
     });
 
     it('should create bomsCard component', () => {
@@ -317,7 +317,7 @@ describe('LandingPageComponent', () => {
         {
           id: "orderCard",
           titleId: "orderCardTitle",
-          title: "procurementProjects.orders",
+          title: "procurementProjects.quotesAndOrders",
           imageId: "orderCardImage",
           image: "orders",
           totalId: "orderTotal",

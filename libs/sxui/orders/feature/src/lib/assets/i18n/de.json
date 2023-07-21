@@ -131,14 +131,15 @@
     "continue": "Fortfahren"
   },
   "orderListGrid": {
-    "po#": "Bestellnummer",
+    "po#": "Quote/Order #",
+    "type": "Type",
     "supplier": "Lieferant",
     "projectName": "Name des Projekts",
     "bomName": "Stücklistenname",
     "needByDate": "Erforderlich-bis-Datum",
     "lastModified": "Zuletzt geändert",
-    "totalOrderAmount": "Gesamtkosten der Bestellung",
-    "totalOfItems": "Gesamtmenge der Bestellung",
+    "totalOrderAmount": "Gesamtkosten",
+    "totalOfItems": "Gesamtmenge",
     "status": "Status",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd.MM.yyyy",
