@@ -21,16 +21,16 @@ describe('LibraryTakeoffFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('libraryContentSelected', () => {
-    it('should dispatch the libraryContentSelected action', () => {
+  describe('takeoffLibraryContent', () => {
+    it('should dispatch the takeoffLibraryContent action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(LibraryTakeoffFacade);
-      subject.libraryContentSelected('catalog', 'item-id');
+      subject.takeoffLibraryContent('catalog', 'item-id');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        LibraryTakeoffAction.libraryContentSelected({ catalog: 'catalog', itemId: 'item-id' })
+        LibraryTakeoffAction.takeoffLibraryContent({ catalog: 'catalog', itemId: 'item-id' })
       );
     });
   });

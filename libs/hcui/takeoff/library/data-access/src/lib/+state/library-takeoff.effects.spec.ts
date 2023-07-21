@@ -44,7 +44,7 @@ describe('LibraryTakeoffEffects', () => {
   });
 
   describe('contentLoading$', () => {
-    [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.libraryContentSelected].forEach((testCaseAction) => {
+    [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent].forEach((testCaseAction) => {
       it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
         const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
         
@@ -60,7 +60,7 @@ describe('LibraryTakeoffEffects', () => {
   });
 
   describe('loadContent$', () => {
-    [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.libraryContentSelected].forEach((testCaseAction) => {
+    [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent].forEach((testCaseAction) => {
       it('should load additional content details from the correct provider when content has been selected for takeoff', () => {
         const expectedProvider = {
           providerKey: 'test-catalog',

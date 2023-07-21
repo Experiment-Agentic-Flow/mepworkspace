@@ -51,7 +51,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
       const catalog = selectedItem.source;
       this.isLibraryItem = ![Catalog.Assemblies, Catalog.AssemblyLibrary].some(x => x === catalog);
       if(this.isLibraryItem) {
-        this.libraryTakeoffFacade.libraryContentSelected(catalog, itemId);
+        this.libraryTakeoffFacade.takeoffLibraryContent(catalog, itemId);
       }
     });
   }
