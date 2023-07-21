@@ -31,10 +31,10 @@ describe('AssemblyTakeoffFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(HvacTakeoffFacade);
-      subject.takeoffContentSelected('catalog', 'item-id');
+      subject.takeoffContentSelected(<any>{ catalog: 'catalog', itemId: 'item-id' });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        HvacTakeoffAction.contentSelected({ catalog: 'catalog', itemId: 'item-id' })
+        HvacTakeoffAction.contentSelected({content: <any>{ catalog: 'catalog', itemId: 'item-id' }})
       );
     });
   });
