@@ -53,15 +53,19 @@ export class CableDepthOfLayComponent implements OnInit {
     this.updateIsValid();
   }
 
-  get uiCalculatedCd(): number {
+  get uiCalculatedCd(): number | undefined {
     //console.log("get for uiCalculatedCd -> this.calculatedCd: " + this.calculatedCd);
       
-    var uicalculatedCd = decimalPlaceFormatter(this.calculatedCd!, this.inGroundPropertiesOptions!.overrideCd.decimalPlaces);
+    if(this.calculatedCd === null || this.calculatedCd === undefined){
+      return undefined;
+    }
+
+    var uicalculatedCd = decimalPlaceFormatter(this.calculatedCd, this.inGroundPropertiesOptions!.overrideCd.decimalPlaces);
     //console.log("get for uiCalculatedCd -> uicalculatedCd: " + uicalculatedCd);
 
     return uicalculatedCd;
   }
-  set uiCalculatedCd(value: number) {
+  set uiCalculatedCd(value: number | undefined) {
     // set for uiCalculatedCd is not used,
     // but needs to be present so the HTML input, that uses uiCalculatedCd, can work.
   }

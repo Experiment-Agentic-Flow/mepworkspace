@@ -7,7 +7,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddNewPropertyValueComponent } from './add-new-property-value.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AddNewPropertyValueComponent', () => {
   let component: AddNewPropertyValueComponent;
@@ -49,12 +49,20 @@ describe('AddNewPropertyValueComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [
+        TranslocoTestingModule,
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule
+      ],
       declarations: [AddNewPropertyValueComponent],
       providers: [
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
 

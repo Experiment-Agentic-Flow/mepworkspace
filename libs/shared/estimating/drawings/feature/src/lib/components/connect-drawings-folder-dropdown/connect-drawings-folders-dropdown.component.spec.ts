@@ -7,6 +7,7 @@ import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { DrawingFolderOptionsComponent } from '../drawings-folder-options/drawings-folder-options.component';
 import { FoldersTreeViewComponent } from '../folders-tree-view/folders-tree-view.component';
 
 import { ConnectDrawingsDropdownFoldersComponent } from './connect-drawings-folders-dropdown.component';
@@ -32,7 +33,7 @@ describe('ConnectDrawingsDropdownComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         ConnectDrawingsDropdownFoldersComponent,
-        MockComponent(FoldersTreeViewComponent),
+        MockComponent(DrawingFolderOptionsComponent),
         MockComponent(DxDropDownBoxComponent),
         MockComponent(DxTextBoxComponent),
       ],
@@ -59,7 +60,7 @@ describe('ConnectDrawingsDropdownComponent', () => {
     });
   });
 
-  describe('onUnmanagedDrawingSelection', () => {
+  describe('closeDropdown', () => {
     it('should close dropdown', () => {
       createComponent();
       component.dropDownBox = {
@@ -68,106 +69,9 @@ describe('ConnectDrawingsDropdownComponent', () => {
         },
       } as any;
 
-      component.onUnmanagedDrawingSelection();
+      component.closeDropdown();
 
       expect(component.dropDownBox.instance.close).toHaveBeenCalled();
-    });
-
-    it('should set current drawings selection to unmanaged', () => {
-      createComponent();
-      component.dropDownBox = {
-        instance: {
-          close: jasmine.createSpy('close'),
-        },
-      } as any;
-
-      component.onUnmanagedDrawingSelection();
-
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({ type: 'unmanaged' });
-    });
-  });
-
-  describe('onFolderSelectionChanged', () => {
-    it('should close dropdown', () => {
-      createComponent();
-      component.dropDownBox = {
-        instance: {
-          close: jasmine.createSpy('close'),
-        },
-      } as any;
-
-      component.onFolderSelectionChanged(<ConnectFileOrFolderItem>{
-        id: 'folder-id-1',
-        type: FOLDER_TYPE,
-        selected: true,
-      });
-
-      expect(component.dropDownBox.instance.close).toHaveBeenCalled();
-    });
-
-    [undefined, <ConnectFileOrFolderItem>{ selected: false }].forEach((selectedDropdownValue) => {
-      it('should set current drawings selection as all drawings when user deselects folder', () => {
-        createComponent();
-        component.dropDownBox = {
-          instance: {
-            close: jasmine.createSpy('close'),
-          },
-        } as any;
-
-        component.onFolderSelectionChanged(selectedDropdownValue);
-
-        expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({ type: 'all' });
-      });
-    });
-
-    it('should set current drawings selection as selected folder from tree view', () => {
-      createComponent();
-      component.dropDownBox = {
-        instance: {
-          close: jasmine.createSpy('close'),
-        },
-      } as any;
-
-      component.onFolderSelectionChanged(<ConnectFileOrFolderItem>{
-        id: 'folder-id-1',
-        name: 'folder1',
-        type: FOLDER_TYPE,
-        selected: true,
-      });
-
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({
-        type: 'folder',
-        id: 'folder-id-1',
-        name: 'folder1',
-      });
-    });
-  });
-
-  describe('onSelectAll', () => {
-    it('should close dropdown', () => {
-      createComponent();
-      component.dropDownBox = {
-        instance: {
-          close: jasmine.createSpy('close'),
-        },
-      } as any;
-
-      component.onSelectAll();
-
-      expect(component.dropDownBox.instance.close).toHaveBeenCalled();
-    });
-
-    it('should set current drawings selection to all', () => {
-      createComponent();
-      component.dropDownBox = {
-        instance: {
-          close: jasmine.createSpy('close'),
-        },
-      } as any;
-
-      component.onSelectAll();
-
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({ type: 'all' });
     });
   });
 });
