@@ -41,6 +41,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byTosModalBodyHeaderText = By.CssSelector("div.modal-body > p");
     private By _byTosDisagreeButton = By.Id("disagree-button");
     private By _byTosAgreeButton = By.Id("agree-button");
+    private By _byTOSscrollmodal = By.Id("termsOfServiceScrollModal");
 
     #endregion
 
@@ -68,6 +69,7 @@ namespace analyticsPortal_e2e.Pages
     public void ClickTOSCloseButton() => ActionsHelper.Click(_byTOSmodalCloseButton);
     public bool TosModalIsDisplayed() => ActionsHelper.IsElementDisplayed(_byTosModalBody);  
     public string TOSModalTitle() => ActionsHelper.ReturnText(_byTosModalTitle);
+    //public int TOSScrollModal(int[] index) => ActionsHelper.MoveScrollbar(_byTOSscrollmodal, index);
 
     public void AllTilesContainerClickableWait()
     {

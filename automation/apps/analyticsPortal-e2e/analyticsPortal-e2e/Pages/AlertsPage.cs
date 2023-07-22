@@ -36,6 +36,18 @@ namespace analyticsPortal_e2e.Pages
     private By _ByDeleteModalDeleteButton = By.CssSelector("app-confirm-delete button.btn-primary");
     private By _ByDeleteModalTitle = By.CssSelector("app-confirm-delete > div > h5");
     private By _byRightPanelSelectedAlertName = By.Id("alertName");
+    private By _byRightPanelAlertStandardDescription = By.Id("alertTextSetup");
+    private By _byAlertDetailsTrigger = By.Id("alertDetailsTrigger");
+    private By _byAlertDetailsEmail = By.Id("alertDetailsEmails");
+    private By _byAlertDetailsEnddate = By.Id("alertDetailsEndDate");
+    private By _byAlertDetailsMonitor = By.Id("alertDetailsMonitoring");
+    private By _byAlertDetailsDateRange = By.Id("alertDetailsDateRange");
+    private By _byAlertDetailsAdfilters = By.Id("alertDetailsAdFilters");
+    private By _byAlertDetailsCatalogs = By.Id("alertDetailsCatalogs");
+    private By _byAlertDetailsRegions = By.Id("alertDetailsRegions");
+    private By _byAlertReportLink = By.Id("alertReportLink");
+//#pvExplorationHost explore-canvas div.visualContainerHost.visualContainerOutOfFocus > visual-container-repeat > visual-container:nth-child(2) > transform > div > div.visualContent div > p > span
+
     private By _byAlertSetupDescription = By.Id("alertSetupDescription");                                       // ~~~~~~~~~ Page 1
     private By _byPageNumberText = By.CssSelector("#alertSetupStep > em");
     private By _byAdImpressionRadioButton = By.Id("alertSetupMonitorAdImpressions");
@@ -56,7 +68,9 @@ namespace analyticsPortal_e2e.Pages
     private By _byFiltersCatalogPage2 = By.CssSelector("#step-2 div:nth-child(7) > ng-select div.ng-value-container");
     private By _byCatalogFirstItemCheckbox = By.Id("item-0");
     private By _byCatalogSecondItemCheckbox = By.Id("item-1");
-    private By _byCatalogFieldAllItems = By.CssSelector("#alertSetupInputCatalogs > div > div");
+    private By _byCatalogFieldAllItems = By.CssSelector("#alertSetupInputCatalogs > div > div");      //# alertSetupInputCatalogs > div > div.ng-value-container
+    private By _byCatalogFieldClearButton = By.CssSelector("#alertSetupInputCatalogs > div > span[title= 'Clear all']");
+
     private By _byAdPageAllAds = By.Id("alertSetupAdsPage");
     private By _byAdsFirstCheckbox = By.Id("alertSetupAdsCheckbox0");
     private By _byAdsSecondCheckbox = By.Id("alertSetupAdsCheckbox1");
@@ -112,6 +126,15 @@ namespace analyticsPortal_e2e.Pages
     public void ClickAlertCloseButton() => ActionsHelper.Click(_byAlertCloseButton);
     public void ClickDeleteButtonDeleteModal() => ActionsHelper.Click(_ByDeleteModalDeleteButton);
     public string CaptureAlertName() => ActionsHelper.ReturnText(_byRightPanelSelectedAlertName);
+    public string CaptureStandardDescription() => ActionsHelper.ReturnText(_byRightPanelAlertStandardDescription);
+    public string CaptureAlertTrigger() => ActionsHelper.ReturnText(_byAlertDetailsTrigger);
+    public string CaptureAlertEmails() => ActionsHelper.ReturnText(_byAlertDetailsEmail);
+    public string CaptureAlertEnddate() => ActionsHelper.ReturnText(_byAlertDetailsEnddate);
+    public string CaptureAlertMonitor() => ActionsHelper.ReturnText(_byAlertDetailsMonitor);
+    public string CaptureAlertDateRange() => ActionsHelper.ReturnText(_byAlertDetailsDateRange);
+    public string CaptureAlertAdFilters() => ActionsHelper.ReturnText(_byAlertDetailsAdfilters);
+    public string CaptureAlertCatalogs() => ActionsHelper.ReturnText(_byAlertDetailsCatalogs);
+    public string CaptureAlertRegions() => ActionsHelper.ReturnText(_byAlertDetailsRegions);
 
     public void SelectAdImpressionRadioButton() => ActionsHelper.Click(_byAdImpressionRadioButton);               // ~~~~~~~~~~ Page 1
     public void SelectAdClickRadioButton() => ActionsHelper.Click(_byAdClickRadioButton);
@@ -137,6 +160,7 @@ namespace analyticsPortal_e2e.Pages
     public void CatalogsSelectFirstItemCheckbox() => ActionsHelper.Click(_byCatalogFirstItemCheckbox);
     public void CatalogsSelectSecondItemCheckbox() => ActionsHelper.Click(_byCatalogSecondItemCheckbox);
     public string ReturnSelectedCatalogItems() => ActionsHelper.ReturnText(_byCatalogFieldAllItems);
+    public void ClickCatalogFieldClearButton() => ActionsHelper.Click(_byCatalogFieldClearButton);
     public void SelectAdsFirstCheckbox() => ActionsHelper.Click(_byAdsFirstCheckbox);
     public void SelectAdsSecondCheckbox() => ActionsHelper.Click(_byAdsSecondCheckbox);
     public string ReturnCountAllAds() => ActionsHelper.ReturnText(_byAdPageAllAds);

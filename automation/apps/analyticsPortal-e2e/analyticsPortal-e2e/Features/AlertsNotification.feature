@@ -23,7 +23,7 @@ Scenario: Create Item Search Weekly Alert - select 1 catalog item
 	 | UserRole           |
    | Manufacturer       |
 
-
+@AlertsPage
 Scenario: Create AdImpressions Daily Alert - one ad, default selections
  Given the user '<UserRole>' has logged in
  When User starts a new AdImpression Daily Alert with one ad selected
@@ -33,7 +33,7 @@ Scenario: Create AdImpressions Daily Alert - one ad, default selections
 	 | UserRole           |
    | Manufacturer       |
 
-
+@AlertsPage
 Scenario: Create AdClick Weekly Alert - using default selections
  Given the user '<UserRole>' has logged in
  When User starts a new AdClick Weekly Alert with All ads selected
@@ -43,11 +43,41 @@ Scenario: Create AdClick Weekly Alert - using default selections
 	 | UserRole           |
    | Manufacturer       |
 
-
+@AlertsPage
 Scenario: Edit an existing AdClick Alert 
  Given the user '<UserRole>' has logged in
  When User makes changes to existing Alert - AdClick, Trigger
  Then The changes for existing Alert are saved 
+
+     Examples:
+	 | UserRole           |
+   | Manufacturer       |
+
+@AlertsPage
+Scenario: Edit an existing ItemSearch Alert 
+ Given the user '<UserRole>' has logged in
+ When User makes changes to existing Alert - ItemSearch, Trigger
+ Then The changes for existing Alert are saved 
+
+     Examples:
+	 | UserRole           |
+   | Manufacturer       |
+
+@AlertsPage
+Scenario: Verify details on an existing Ad Alert 
+ Given the user '<UserRole>' has logged in
+ When User selects an existing Alert - AdClick
+ Then The Alert details and embedded report are displayed 
+
+     Examples:
+	 | UserRole           |
+   | Manufacturer       |
+
+@AlertsPage
+Scenario: Verify details on an existing ItemSearch Alert
+ Given the user '<UserRole>' has logged in
+ When User selects an existing Alert - ItemSearch
+ Then The Alert details and embedded report are displayed 
 
      Examples:
 	 | UserRole           |
