@@ -53,6 +53,7 @@
     "manufacturer": "SES Sterling Ltd",
     "itemSource": "Luckins"
   },
+  // Used in CommonHelper to takeoff a Count based Trade Service from Favorites
   {
     "RegionIndustry": "USElec",
     "catalogNumber": "54C3-1-1/4",
@@ -89,6 +90,7 @@
     "manufacturer": "manufacturer",
     "itemSource": "Item Library"
   },
+  // Used in CommonHelper to takeoff a Length based Trade Service from Favorites 
   {
     "RegionIndustry": "USElec",
     "catalogNumber": "THHN-2-RED-STR-AL-1000R",
