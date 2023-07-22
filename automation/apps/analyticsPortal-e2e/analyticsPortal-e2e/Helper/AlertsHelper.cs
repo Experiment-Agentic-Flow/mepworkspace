@@ -1,7 +1,9 @@
 using analyticsPortal_e2e.Pages;
 using analyticsPortal_e2e.Steps;
+using iText.Commons.Bouncycastle.Cert.Ocsp;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using Microsoft.AspNetCore.Components.Forms;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -36,8 +38,10 @@ namespace analyticsPortal_e2e.Helper
       _alertsPage.SelectItemSearchRadioButton();
       SelectFrequency(summData.trigger);
       _alertsPage.ClickPage1NextButton();
-      _alertsPage.WaitForGettingFiltersModalToBeVisible();                        // Page 2
-      _alertsPage.WaitForGettingFiltersModalToClose();
+      if (!testName.Contains("Edit")) {                                           // Page 2
+        _alertsPage.WaitForGettingFiltersModalToBeVisible();
+        _alertsPage.WaitForGettingFiltersModalToClose();
+      }
       Assert.True(_alertsPage.Page2TextAtTop());
       SelectFilters(summData.filterStates, summData.filterCounties, summData.filterCatalogs);  // SELECT states, counties, catalog items
       string catalogItems = _alertsPage.ReturnSelectedCatalogItems();
@@ -147,6 +151,20 @@ namespace analyticsPortal_e2e.Helper
       return validationDict;
     }
 
+    public void ValidateAlertSummaryPage(SummaryData results, string testName)
+    {
+      _waitHelper.PowerNap("small");
+
+      IDictionary<string, bool> dataValidations;
+      dataValidations = SummaryPageValidations(results, testName);
+
+      foreach (var (key, value) in dataValidations)
+      {
+        _output.WriteLine($" --- {key}: {value}");      // verify UI matches to expected values from JSON data file
+        Assert.True(value);
+      }
+    }
+
     public void SubmitAlert(string alertAction)
     {
       if (alertAction == "create")
@@ -180,6 +198,28 @@ namespace analyticsPortal_e2e.Helper
     #endregion
 
     #region Other Methods
+
+    public string SelectTestname(string states = "", string counties = "", string catalogItems = "", string trigger = "", string alertType = "", string ads = "")
+    {
+      string testName = "";
+
+      if (alertType == "ItemSearch" && states == "All" && counties == "All" && catalogItems == "All" && trigger == "Daily") { testName = "DailyDefaultAll"; }
+      if (alertType == "ItemSearch" && states == "All" && counties == "All" && catalogItems == "All" && trigger == "Weekly") { testName = "WeeklyDefaultAll"; }
+      if (alertType == "ItemSearch" && states == "All" && counties == "All" && catalogItems == "one" && trigger == "Daily") { testName = "DailyDefaultOneCatalog"; }
+      if (alertType == "ItemSearch" && states == "All" && counties == "All" && catalogItems == "multiple" && trigger == "Daily") { testName = "DailyDefaultMultiCatalog"; }
+      if (alertType == "ItemSearch" && states == "All" && counties == "All" && catalogItems == "one" && trigger == "Weekly") { testName = "WeeklyOneCatalogItem"; }
+
+      if (alertType == "AdImpression" && ads == "one" && trigger == "Daily") { testName = "AIDailyDefaultAdsOne"; }                           //
+      if (alertType == "AdImpression" && ads == "multiple" && trigger == "Daily") { testName = "AIDailyDefaultAdsMulti"; }
+      if (alertType == "AdImpression" && ads == "All" && trigger == "Weekly") { testName = "AIWeeklyDefaultAdsAll"; }
+      if (alertType == "AdImpression" && ads == "All" && trigger == "Monthly") { testName = "AIMonthlyDefaultAdsAll"; }                       //
+      if (alertType == "AdClick" && ads == "one" && trigger == "Daily") { testName = "ACDailyDefaultAdsOne"; }
+      if (alertType == "AdClick" && ads == "multiple" && trigger == "Daily") { testName = "ACDailyDefaultAdsMulti"; }
+      if (alertType == "AdClick" && ads == "All" && trigger == "Weekly") { testName = "ACWeeklyDefaultAdsAll"; }                             //
+      if (alertType == "AdClick" && ads == "two" && trigger == "Weekly") { testName = "ACWeeklyDefaultAdsTwo"; }
+
+      return testName;
+    }
 
     private void SelectFrequency(string frequency)
     {
@@ -280,6 +320,7 @@ namespace analyticsPortal_e2e.Helper
           break;
       }
 
+      string selected = _alertsPage.ReturnSelectedCatalogItems();
       switch (catalogItems)
       {
         case "All":
@@ -288,11 +329,13 @@ namespace analyticsPortal_e2e.Helper
           _alertsPage.ClickAlertSetupDescription();             // click away to close Catalog-items drop-down
           break;
         case "one":
+          if (selected.Length > 0) _alertsPage.ClickCatalogFieldClearButton();      // If items are currently selected, clear the catalog items
           _alertsPage.ClickFiltersCatalogComboxBox();           // SELECT 1 catalog item
           _alertsPage.CatalogsSelectSecondItemCheckbox();
           _alertsPage.ClickAlertSetupDescription();
           break;
         case "oneItemGroup":
+          if (selected.Equals("")) { _alertsPage.ClickFiltersCatalogComboxBox(); } else { _alertsPage.ClickCatalogFieldClearButton(); }
           _alertsPage.ClickFiltersCatalogComboxBox();           // SELECT parent checkbox for 1st group of catalog items
           _alertsPage.CatalogsSelectFirstItemCheckbox();
           _alertsPage.ClickAlertSetupDescription();
@@ -353,6 +396,31 @@ namespace analyticsPortal_e2e.Helper
         }
       }
       _alertsPage.ClickById("alertsListItem" + position.ToString());
+    }
+
+    public SummaryData CaptureAlertSettings(string alertType, string alertName)
+    {
+      SummaryData _newAlert = new SummaryData
+      {
+        alertName = _alertsPage.CaptureAlertName(),
+        trigger = _alertsPage.CaptureAlertTrigger(),
+        notificationEndDate = _alertsPage.CaptureAlertEnddate(),
+        monitor = _alertsPage.CaptureAlertMonitor(),
+        dateRange = _alertsPage.CaptureAlertDateRange(),
+        emailAddresses = _alertsPage.CaptureAlertEmails(),
+      };
+   
+      if (alertType.Contains("Search"))
+      {
+        _newAlert.filterCatalogs = _alertsPage.CaptureAlertCatalogs();
+        _newAlert.filterStates = _alertsPage.CaptureAlertRegions();
+      }
+      else
+      {
+        _newAlert.ads = _alertsPage.CaptureAlertAdFilters();
+      }
+      return _newAlert;
+
     }
 
     #endregion
