@@ -1,6 +1,6 @@
-Feature: Delete an item from Fullscreen Takeoff
+Feature: Delete an item from the audit trail grid of Fullscreen Takeoff
 
-A short summary of the feature
+Tests to verify Deleting an item from the audit trail grid of Fullscreen Takeoff
 
 Scenario: Estimator deletes a Count based Custom item
 	Given the estimator for <regionIndustry> has logged in

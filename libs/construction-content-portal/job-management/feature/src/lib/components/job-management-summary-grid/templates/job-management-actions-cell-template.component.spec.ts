@@ -4,6 +4,7 @@ import { of } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import { JobManagementActionsCellTemplateComponent } from './job-management-actions-cell-template.component';
+import { Directive, Input } from '@angular/core';
 
 describe('JobManagementActionsCellTemplateComponent', () => {
   let component: JobManagementActionsCellTemplateComponent;
@@ -29,9 +30,16 @@ describe('JobManagementActionsCellTemplateComponent', () => {
     error: () => {},
   });
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [JobManagementActionsCellTemplateComponent],
+      declarations: [JobManagementActionsCellTemplateComponent, DxTemplateStubDirective],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
