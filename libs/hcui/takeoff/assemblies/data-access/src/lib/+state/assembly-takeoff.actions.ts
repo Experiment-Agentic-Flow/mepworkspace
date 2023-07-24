@@ -73,11 +73,6 @@ export const assemblyItemMeasureTypeChanged = createAction(
   props<{ itemId: string; measureType: ItemMeasureType }>()
 );
 
-export const assemblyCatalogChanged = createAction(
-  '[Assembly Takeoff] Assembly Catalog Changed to Custom',
-  props<{ catalog: Catalog }>()
-);
-
 export const assemblyItemDeleted = createAction(
   '[Assembly Takeoff] Assembly Item Deleted',
   props<{ itemId: string }>()
