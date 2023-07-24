@@ -28,6 +28,7 @@ export class DrawingTabComponent {
   drawingSearchText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
   currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
+  drawingFilesAndFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
   currentFilteredDrawingsWithScale$ = combineLatest([
     this.drawingsFacade.currentDrawings$,
     this.drawingsFacade.allScales$,
