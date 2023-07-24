@@ -6,7 +6,7 @@ import { MyDistributor } from 'libs/shared/content/distributor/management/model/
 import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
-import { Actions } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
@@ -24,6 +24,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   bom$ = this.store.select(projectsQuery.getBom);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
+  isBomDefinitionSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionSuccess));
+  isBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));

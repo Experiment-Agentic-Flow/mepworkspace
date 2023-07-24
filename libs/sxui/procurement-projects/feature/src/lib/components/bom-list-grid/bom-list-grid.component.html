@@ -1,3 +1,5 @@
-<div id="bomListContainer" class="mep-grid mep-grid-list">
-  <mep-grid id="bomListGrid" [gridOptions]="gridOptions"></mep-grid>
+<div [mepSpinner]="isBusy$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre"  class="container-fluid h-100" *transloco="let t; read 'procurementProjects.projectDetails.bomListGrid.bomName'">
+   <div id="bomListContainer" class="mep-grid mep-grid-list">
+    <mep-grid id="bomListGrid" [gridOptions]="gridOptions"></mep-grid>
+  </div>
 </div>

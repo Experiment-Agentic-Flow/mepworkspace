@@ -135,6 +135,7 @@ describe('CreateBomComponent', () => {
     component.createBomForm.patchValue({bomDescription: 'description'});
     component.createBomForm.patchValue({bomFormat: 'Accubid Classic'});
     component.createBomForm.patchValue({assignToProject: 'Company Inc.'});
+    component.createBomForm.patchValue({costCode: '1234'});
 
     fixture.detectChanges();
 
@@ -149,7 +150,8 @@ describe('CreateBomComponent', () => {
         createdByName: 'First Last',
         sourceId: '',
         applicationName: 'AccubidClassic',
-        projectId: '1234'
+        projectId: '1234',
+        costCode: '1234'
       }, undefined, JobContentsSource.Estimation);
 
   })

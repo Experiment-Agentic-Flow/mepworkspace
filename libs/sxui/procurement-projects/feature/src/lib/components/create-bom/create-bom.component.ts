@@ -1,18 +1,18 @@
 import { DialogRef } from '@ngneat/dialog';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import {  CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { take } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomConstants } from '../../assets/constants/create-bom-constants';
-import { JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
+import { Subject } from 'rxjs';
+import { SxuiProjectsFacade } from 'libs/sxui/procurement-projects/data-access/src/lib/+state/projects.facade';
 
 @Component({
   selector: 'mep-app-create-bom',
   templateUrl: './create-bom.component.html',
   styleUrls: ['./create-bom.component.scss']
 })
-export class CreateBomComponent implements OnInit {
+export class CreateBomComponent implements OnInit, OnDestroy {
 
   textVisible = true;
   isDropZoneActive = true;
@@ -35,6 +35,8 @@ export class CreateBomComponent implements OnInit {
   projectDisplayList = [];
   costCodeRequired = false;
 
+  private unsubscribe$ = new Subject();
+  
   constructor(
     public projectsFacade: SxuiProjectsFacade,
     private mepAuthFacade: MepAuthenticateFacade,
@@ -86,7 +88,8 @@ export class CreateBomComponent implements OnInit {
       name: this.createBomForm.get('bomName').value,
       createdByName: this.userName,
       sourceId: '',
-      description: this.createBomForm.get('bomDescription').value
+      description: this.createBomForm.get('bomDescription').value,
+      costCode: this.createBomForm.get('costCode').value,
     }, this.file, format.source)
   }
 
@@ -101,4 +104,8 @@ export class CreateBomComponent implements OnInit {
   onCancelClick(): void {
     this.dialogRef.close(undefined);
   }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }  
 }
