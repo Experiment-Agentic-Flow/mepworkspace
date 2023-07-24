@@ -42,3 +42,13 @@ export enum DecorationSpecialTypes {
   perimeterDecoration = 'perimeterDecoration',
   linkDecoration = 'linkDecoration',
 }
+
+declare global {
+  namespace fabric {
+    class LengthDecoration extends fabric.Text {
+      specialType: DecorationSpecialTypes.lengthDecoration;
+      calculateFontSizeBasedOnCanvasZoom(zoom: number, maxFontSize: number): number;
+      constructor(text: string, options?: TextOptions);
+    }
+  }
+}
