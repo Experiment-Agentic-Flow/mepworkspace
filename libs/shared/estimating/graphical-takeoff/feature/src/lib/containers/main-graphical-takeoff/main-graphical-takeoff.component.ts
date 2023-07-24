@@ -17,7 +17,6 @@ import {
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
-  RenameMenuOptions,
   UngroupedAnnotation,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -63,6 +62,7 @@ import {
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
+  RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';

@@ -6,7 +6,6 @@ export * from './lib/client/drawing-compare-config';
 export * from './lib/client/drawing-compare-image';
 export * from './lib/client/drawing-compare-mode';
 export * from './lib/client/manual-align-mode';
-export * from './lib/client/rename-menu-options.enum';
 export * from './lib/client/snackbar-names.enum';
 export * from './lib/client/ungrouped-annotation';
 export * from './lib/client/utils';
