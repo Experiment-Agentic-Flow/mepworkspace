@@ -43,6 +43,16 @@
 
   #drawings-file-view-container {
     height: 360px;
+    display: flex;
+
+    dx-scroll-view {
+      flex: 1;
+      max-width: 356px;
+    }
+
+    mep-infographic-compact {
+      margin: auto;
+    }
   }
 
   #tree-view-container {

@@ -27,11 +27,11 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly unsubscribe$ = new Subject();
   selectedEstimateName: string;
   selectedEstimateId: string;
-  selectedFileIds$ = new BehaviorSubject<string[]>([]);
-  activeFolderId$ = new BehaviorSubject<string>('');
-  FILE_TYPE = FILE_TYPE;
+  readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
+  readonly activeFolderId$ = new BehaviorSubject<string>('');
+  readonly FILE_TYPE = FILE_TYPE;
+  readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
   isDropZoneActive = false;
-  selectedProject = null;
   uploadInProgress = false;
   uploadMoreEnabled = false;
   filesToUpload: {
@@ -39,7 +39,7 @@ export class AddDrawingsComponent implements OnDestroy {
     uploadInProgress: boolean;
   }[] = [];
 
-  drawingsFilesOrFolders$ = combineLatest([
+  readonly drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
     this.stateService.selectedProject$,
   ]).pipe(
@@ -62,7 +62,17 @@ export class AddDrawingsComponent implements OnDestroy {
     })
   );
 
-  activeFiles$ = combineLatest([this.drawingsFilesOrFolders$, this.activeFolderId$, this.selectedFileIds$]).pipe(
+  readonly projectIsEmpty$ = this.drawingsFilesOrFolders$.pipe(
+    map((filesOrFolders) => {
+      return filesOrFolders.length < 1;
+    })
+  );
+
+  readonly activeFiles$ = combineLatest([
+    this.drawingsFilesOrFolders$,
+    this.activeFolderId$,
+    this.selectedFileIds$,
+  ]).pipe(
     map(([drawingsFilesOrFolders, activeFolderId, selectedFileIds]) => {
       return drawingsFilesOrFolders
         .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
@@ -75,23 +85,23 @@ export class AddDrawingsComponent implements OnDestroy {
     })
   );
 
-  allActiveFilesSelected$ = this.activeFiles$.pipe(
+  readonly allActiveFilesSelected$ = this.activeFiles$.pipe(
     map((activeFiles) => {
       return activeFiles.every((activeFile) => activeFile.selected);
     })
   );
 
   constructor(
-    private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService,
-    private stateService: StateService
+    private readonly drawingsFacade: DrawingsFacade,
+    private readonly drawingsService: DrawingsService,
+    private readonly stateService: StateService
   ) {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.selectedEstimateId = selectedEstimate.id;
     });
 
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.stateService.getFilesAndFolders();
     });
   }
