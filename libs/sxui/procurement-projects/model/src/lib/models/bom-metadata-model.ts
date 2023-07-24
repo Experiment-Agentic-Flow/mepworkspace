@@ -7,5 +7,6 @@
     batchStatus: string,
     contentType: string,
     userId: string,
-    uploadedUtc: string
+    uploadedUtc: string,
+    costCode: string
   }

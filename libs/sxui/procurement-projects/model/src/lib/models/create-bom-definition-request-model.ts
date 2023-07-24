@@ -6,5 +6,5 @@ export interface CreateBomDefinitionRequest {
   name: string,
   sourceId: string,
   projectId: string
-  
+  costCode: string
 }

@@ -27,8 +27,8 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   //extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects', // http://localhost:35663/extendedprojects
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  jobContentUrl: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/fileuploads/v1',
-  modelItemUrl: 'https://cloud.dev.api.trimblecloud.com/supplychain/modellineitem/v1 ',
+  jobContentUrl: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/fileuploads/v1', // 'http://localhost:4801/api'
+  modelItemUrl: ' https://dev-getplatformmodeluploadrequest.mepdevelopment.net/api', //'https://cloud.dev.api.trimblecloud.com/supplychain/modellineitem/v1', //'http://localhost:4801/api', 
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',

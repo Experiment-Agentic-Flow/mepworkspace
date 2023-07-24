@@ -234,7 +234,8 @@ describe('BomService', () => {
           fileName: '', 
           batchStatus: '', 
           uploadedUtc: '', 
-          contentType:'' }, new File([], testCase)).subscribe();
+          contentType:'',
+          costCode: '' }, new File([], testCase)).subscribe();
   
         const httpTestingController = TestBed.inject(HttpTestingController);
         const req = httpTestingController.expectOne('url');
@@ -250,7 +251,7 @@ describe('BomService', () => {
 
       const bomService = TestBed.inject(BomService);
 
-      bomService.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''}).subscribe();
+      bomService.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''}).subscribe();
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/bomdefinitions');

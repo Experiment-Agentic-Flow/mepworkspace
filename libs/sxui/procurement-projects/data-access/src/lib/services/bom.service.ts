@@ -45,7 +45,6 @@ export class BomService {
       ? this.jobContentsConfig.jobContentURI 
       : this.jobContentsConfig.modelItemURI;
     var request = this.httpClient.get<UploadBomFileResponse>(`${uri.trim()}/UploadRequest?application-name=${applicationName}`);
-    console.log('`' + uri + '`');
     return request;
   }
 
@@ -79,7 +78,9 @@ export class BomService {
       headers: { 
         'x-ms-blob-type': 'BlockBlob',
         'x-ms-meta-filedata': JSON.stringify(metadata),
-        'content-type': contentType
+        'content-type': contentType,
+        // Azure blob upload needs Authorization header removed
+        'noAuthorization': 'true'
       }
     });
   }

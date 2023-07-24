@@ -9,8 +9,8 @@ import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { EMPTY, of } from 'rxjs';
+import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('BomListGridComponent', () => {
@@ -36,6 +36,10 @@ describe('BomListGridComponent', () => {
 
     const dialogServiceStub = <any>{ open() {} };
 
+    const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
+      createBomRequest: new BehaviorSubject<string>('aaaa'),
+    });
+  
     const stateServiceStub = MockService(StateService, {
       applicationName: 'app-name',
       isCreateOrdersFailure$: EMPTY,
@@ -58,7 +62,8 @@ describe('BomListGridComponent', () => {
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
         { provide: DialogService, useFactory: () => dialogServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub }
       ],
     }).compileComponents();
   });
@@ -112,5 +117,29 @@ describe('BomListGridComponent', () => {
 
       expect(component.onCreateNewBomClicked).toHaveBeenCalled();
     })
+  });
+
+  describe('SignalR events', () => {
+
+    it('should react to BOM create success', () => {
+      createBomToolbarItem.itemClicked({});
+      const signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      signalR.bomResultReceived$ = of(true);
+
+      fixture.detectChanges();
+
+      expect(component.dialogRef.close).toHaveBeenCalled();
+    });
+
+    it('should react to BOM create failure', () => {
+      createBomToolbarItem.itemClicked({});
+      const signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      signalR.createBomFailed$ = of('12345');
+
+      fixture.detectChanges();
+
+      expect(component.dialogRef.close).toHaveBeenCalledTimes(5);
+    });
+
   });
 });
