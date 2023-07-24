@@ -25,11 +25,11 @@
 
 #calibrationContainer {
   position: absolute;
-  translate: 46px;
+  transform: translateX(46px);
   z-index: 1;
 
   &.left-panel-open-calibrate-drawing {
-    translate: 270px;
+    transform: translateX(270px);
   }
 }
 
