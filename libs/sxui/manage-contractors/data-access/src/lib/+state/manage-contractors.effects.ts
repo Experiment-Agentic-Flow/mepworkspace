@@ -28,12 +28,12 @@ export class ManageContractorsEffects {
 
 getContractorDetails$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(ManageContractorsActions.addContractorDetails),
+    ofType(ManageContractorsActions.loadContractorDetails),
     mergeMap((action) =>
       this.contractorService.getContractorDetails(action.contractorIds).pipe(
-        map((contractorDetails: BatchResponse<ContactResponseItem>) => ManageContractorsActions.addContractorDetailsSuccess({ contractorDetails })),
+        map((contractorDetails: BatchResponse<ContactResponseItem>) => ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails })),
         catchError(() => {
-          return of(ManageContractorsActions.addContractorDetailsFailure());
+          return of(ManageContractorsActions.loadContractorDetailsFailure());
         })
       )
     )

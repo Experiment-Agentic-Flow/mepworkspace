@@ -14,32 +14,20 @@ export const loadAllRelationshipsSuccess = createAction(
 
 export const loadAllRelationshipsFailure = createAction('[ManageContractors/API] Get All Relationships Failure');
 
-export const addContractor = createAction(
-  '[ManageContractors/API] Get Contractor',
-  props<{ uri: string}>()
-);
 
-
-export const addContractorDetails = createAction('[ManageContractors/API] Get Contractor Details',
+export const loadContractorDetails = createAction('[ManageContractors/API] Get Contractor Details',
 props<{contractorIds: string[] }>());
 
-export const addContractorDetailsSuccess = createAction('[ManageContractors/API] Get Contractor Details Success',
+export const loadContractorDetailsSuccess = createAction('[ManageContractors/API] Get Contractor Details Success',
 props<{ contractorDetails: BatchResponse<ContactResponseItem> }>());
 
-export const addContractorDetailsFailure = createAction('[ManageContractors/API] Get Contractor Details Failure')
-
-
-export const addContractorSuccess = createAction(
-  '[ManageContractors/API] Get Contractor Success',
-  props<{ contractor: ContractorResponse }>()
-);
+export const loadContractorDetailsFailure = createAction('[ManageContractors/API] Get Contractor Details Failure')
 
 
 export const loadDistributorBranches = createAction(
-  '[ManageContractors/API] Get Distributor Branches',
+  '[ManageContractors/API] Get Distributor Branches Success',
   props<{ pageNumber: number, pageSize: number}>()
 );
-
 
 export const loadDistributorBranchesSuccess = createAction(
   '[ManageContractors/API] Get Distributor Branches Success',

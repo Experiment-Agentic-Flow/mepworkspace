@@ -146,7 +146,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     return new Promise((resolve) => {
       this.manageContractorsFacade.loadDistributorBranches(pageNumber);
       this.manageContractorsFacade.getDistributorBranches$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributorResponse) => {
-        if (distributorResponse !== null && distributorResponse.items.length > 0) {
+        if (distributorResponse !== undefined && distributorResponse.items.length > 0) {
           resolve({distributors: distributorResponse.items, totalPages: distributorResponse.totalPages})
         }
       });
@@ -163,7 +163,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
         contractorUserIds.push(element.contractorPointOfContact);
       })
 
-      this.manageContractorsFacade.addContractorDetails(contractorUserIds);
+      this.manageContractorsFacade.loadContractorDetails(contractorUserIds);
       this.manageContractorsFacade.getContractorDetails$.pipe(takeUntil(this.unsubscribe$)).subscribe((contractorDetailsResponse) => {
         if (contractorDetailsResponse) {
           resolve({ contractorDetails: contractorDetailsResponse.items});
@@ -177,31 +177,32 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     for(var i = 0 ; i< this.distributorsBranches.length; i++){
 
       var contractor = new Contractor();
+      var contractorDetail: ContactResponseItem = undefined;
       var relationship = this.relationships.find(x=>x.relationship.distributor.id === this.distributorsBranches[i].id);
-      var contractorDetail = contractorDetails.find(x=>x.item.contractor.id === relationship.relationship.contractor.id);
 
-      if(relationship === null || contractorDetail === null
-         || relationship === undefined || contractorDetail === undefined){
-        continue;
+      if(relationship !== undefined){
+        contractorDetail = contractorDetails.find(x=>x.item.contractor.id === relationship.relationship.contractor.id);
       }
 
-      contractor.users = [];
-      contractor.branch = this.distributorsBranches[i].branchName
-      contractor.address = this.distributorsBranches[i].address.address1;
-      contractor.status = relationship.relationship.status;
-      contractor.statusDate =  relationship.relationship.statusUtc;
-      contractor.companyAddress = contractorDetail.item.contractor.address.address1;
-      contractor.contractorEmail = contractorDetail.item.email;
-      contractor.priceColumn = relationship.priceColumn;
-      contractor.accountNumber = relationship.accountNumber;
-      contractor.supplierCompanyName = this.distributorsBranches[i].branchName;
-      contractor.user = contractorDetail.item.name;
-      contractor.phone = this.distributorsBranches[i].phone;
-      contractor.contractorName = contractorDetail.item.contractor.name;
-      contractor.companyName = contractorDetail.item.contractor.name;
-      contractor.contactPerson = contractorDetail.item.name;
-      contractor.contractorPhone = contractorDetail.item.contractor.phone;
-      this.contractors.push(contractor);
+      if(contractorDetail !== undefined){
+        contractor.users = [];
+        contractor.branch = this.distributorsBranches[i].branchName
+        contractor.address = this.distributorsBranches[i].address.address1;
+        contractor.status = relationship.relationship.status;
+        contractor.statusDate =  relationship.relationship.statusUtc;
+        contractor.companyAddress = contractorDetail.item.contractor.address.address1;
+        contractor.contractorEmail = contractorDetail.item.email;
+        contractor.priceColumn = relationship.priceColumn;
+        contractor.accountNumber = relationship.accountNumber;
+        contractor.supplierCompanyName = this.distributorsBranches[i].branchName;
+        contractor.user = contractorDetail.item.name;
+        contractor.phone = this.distributorsBranches[i].phone;
+        contractor.contractorName = contractorDetail.item.contractor.name;
+        contractor.companyName = contractorDetail.item.contractor.name;
+        contractor.contactPerson = contractorDetail.item.name;
+        contractor.contractorPhone = contractorDetail.item.contractor.phone;
+        this.contractors.push(contractor);
+      }
     }
 }
 }

@@ -222,9 +222,9 @@ describe('ManageContractorsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ManageContractorsFacade);
-      subject.addContractorDetails(props.contractorIds);
+      subject.loadContractorDetails(props.contractorIds);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.addContractorDetails(props));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ManageContractorsActions.loadContractorDetails(props));
     });
   });
 

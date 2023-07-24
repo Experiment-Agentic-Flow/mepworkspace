@@ -285,7 +285,7 @@ describe('ManageContractors Reducer', () => {
         action
       );
 
-      expect(result.distributorBranches).toEqual(null);
+      expect(result.distributorBranches).toEqual(undefined);
     });
   });
 
@@ -304,7 +304,7 @@ describe('ManageContractors Reducer', () => {
 
   describe('load contractor details', () => {
     it('should get contractor details', () => {
-      const action = ManageContractorsActions.addContractorDetails({contractorIds: []});
+      const action = ManageContractorsActions.loadContractorDetails({contractorIds: []});
 
       const result = manageContractorsReducer(
         {contractorDetails: null} as ManageContractorsState,
@@ -317,7 +317,7 @@ describe('ManageContractors Reducer', () => {
 
   describe('load contractor details success', () => {
     it('should get contractor details with success', () => {
-      const action = ManageContractorsActions.addContractorDetailsSuccess({ contractorDetails: mockContractorDetails});
+      const action = ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails: mockContractorDetails});
 
       const result = manageContractorsReducer(
         {contractorDetails: mockContractorDetails} as ManageContractorsState,

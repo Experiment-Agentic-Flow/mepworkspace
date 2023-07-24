@@ -233,12 +233,12 @@ describe('ManageContractorsEffects',() =>{
       effects.getContractorDetails$.subscribe((result)=>emits.push(result));
 
       actions$.next(
-        ManageContractorsActions.addContractorDetails(
+        ManageContractorsActions.loadContractorDetails(
           request,
         )
       );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.addContractorDetailsSuccess({ contractorDetails:  mockContractorDetails}));
+      expect(emits[0]).toEqual(ManageContractorsActions.loadContractorDetailsSuccess({ contractorDetails:  mockContractorDetails}));
       expect(contractorService.getContractorDetails).toHaveBeenCalledWith(request.contractorIds);
     });
 
@@ -251,12 +251,12 @@ describe('ManageContractorsEffects',() =>{
       effects.getContractorDetails$.subscribe((result)=>emits.push(result));
 
       actions$.next(
-        ManageContractorsActions.addContractorDetails(
+        ManageContractorsActions.loadContractorDetails(
           request,
         )
       );
 
-      expect(emits[0]).toEqual(ManageContractorsActions.addContractorDetailsFailure());
+      expect(emits[0]).toEqual(ManageContractorsActions.loadContractorDetailsFailure());
     });
   })
 

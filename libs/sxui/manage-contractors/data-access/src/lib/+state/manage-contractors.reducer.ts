@@ -99,8 +99,8 @@ const reducer = createReducer(
     distributorBranches: action.distributorBranches,
   })),
 
-  on(ManageContractorsActions.addContractorDetails, (state) => ({ ...state, contractorDetails: null})),
-  on(ManageContractorsActions.addContractorDetailsSuccess, (state, action) => ({
+  on(ManageContractorsActions.loadContractorDetails, (state) => ({ ...state, undefined})),
+  on(ManageContractorsActions.loadContractorDetailsSuccess, (state, action) => ({
     ...state,
     contractorDetails: action.contractorDetails,
   }))
