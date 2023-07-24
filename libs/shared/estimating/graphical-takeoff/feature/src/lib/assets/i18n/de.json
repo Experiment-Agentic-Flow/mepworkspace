@@ -3,5 +3,9 @@
     "toastContent": "Wählen Sie eine Anmerkung zur Verknüpfung mit Ihrem Stücklistenartikel aus",
     "linkButton": "Verknüpfen",
     "cancelButton": "Abbrechen"
+  },
+  "drawings": {
+    "manualRenameDrawing": "Manuelles Umbenennen",
+    "autoRenameDrawing": "Automatisches Umbenennen"
   }
 }

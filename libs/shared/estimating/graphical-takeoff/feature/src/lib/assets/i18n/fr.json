@@ -3,5 +3,9 @@
     "toastContent": "Sélectionner une annotation à associer à votre article de la liste",
     "linkButton": "Associer",
     "cancelButton": "Annuler"
+  },
+  "drawings": {
+    "manualRenameDrawing": "Renommer manuellement",
+    "autoRenameDrawing": "Renommer automatiquement"
   }
 }
