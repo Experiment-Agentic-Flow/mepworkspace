@@ -5,9 +5,9 @@ export const calculateLengthBasedTotalQuantity = (quantity: number, assemblyLeng
   return (quantity * (assemblyLength ? assemblyLength : 0)) / assemblyItemFrequency;
 };
 
-export const calculateCountBasedTotalQuantity = (quantity: number, count: number): number => {
-  return quantity * (count ? count : 0);
-};
+export const calculateCountBasedTotalQuantity = (quantity: number, count: number, assemblyItemFrequency: number): number => {
+  return (quantity * (count ? count : 0)) / assemblyItemFrequency;
+}
 
 export const recalculateAssemblyType = (items: AssemblyContentItem[]): AssemblyType => {
   const countEnabled = items.some((item) => item.measureType === ItemMeasureType.Count);

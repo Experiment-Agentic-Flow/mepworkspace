@@ -25,7 +25,7 @@ describe('HvacTakeoffReducer', () => {
       const contentCatalog = 'catalog';
       const result = hvacTakeoffReducer(
         state,
-        HvacTakeoffAction.contentSelected({ catalog: contentCatalog, itemId: '' })
+        HvacTakeoffAction.contentSelected({content: <any>{ catalog: contentCatalog, itemId: '' }})
       );
 
       expect(result.contentCatalog).toEqual(contentCatalog);

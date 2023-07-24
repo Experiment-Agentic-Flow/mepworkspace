@@ -5,16 +5,24 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { JobReviewPublishComponent } from './job-review-publish.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 import { custom } from 'devextreme/ui/dialog';
+import { MockComponent } from 'ng-mocks';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('JobReviewPublishComponent', () => {
   let component: JobReviewPublishComponent;
   let fixture: ComponentFixture<JobReviewPublishComponent>;
   let confirmDialog = custom;
 
-  beforeEach(waitForAsync(() => {
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -23,10 +31,11 @@ describe('JobReviewPublishComponent', () => {
         ReactiveFormsModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.forRoot()
       ],
-      declarations: [JobReviewPublishComponent],
+      declarations: [JobReviewPublishComponent, MockComponent(MepBreadcrumbComponent), DxTemplateStubDirective],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobReviewPublishComponent);
@@ -56,13 +65,13 @@ describe('JobReviewPublishComponent', () => {
         }));
         fixture.detectChanges();
         component.canDeactivate();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);
