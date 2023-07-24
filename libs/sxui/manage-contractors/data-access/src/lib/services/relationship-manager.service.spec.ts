@@ -60,23 +60,35 @@ describe('DistributorService', () => {
   });
 
   describe('getContractorDetails', ()=>{
-    it('should get contractor details', ()=>{
-      const config = TestBed.inject(ContractorsManagerDataAccessConfig);
-      config.relationshipsManagerUrl = 'http://relationshipManagerServiceUrl';
+    [
+      { pageNumber: undefined, pageSize:  undefined},
+      { pageNumber: 1, pageSize: 100 },
+    ].forEach(testData=>{
+      it('should get contractor details', ()=>{
+        const config = TestBed.inject(ContractorsManagerDataAccessConfig);
+        config.relationshipsManagerUrl = 'http://relationshipManagerServiceUrl';
+        let expectedUrl = `http://relationshipManagerServiceUrl/v1/distributors/relationships?PageNumber=${testData.pageNumber}&PageSize=${testData.pageSize}`
 
-      const results = [];
+        const results = [];
 
-      service.getRelationships(1, 100, []).subscribe((result)=>results.push(result))
+        if(testData.pageNumber === undefined && testData.pageSize === undefined){
+          expectedUrl = `http://relationshipManagerServiceUrl/v1/distributors/relationships?PageNumber=1&PageSize=100`
+        }
 
-      const request = httpTestingController.expectOne(`http://relationshipManagerServiceUrl/v1/distributors/relationships?PageNumber=1&PageSize=100`);
-      request.flush(mockRelationships);
 
-      expect(results[0]).toEqual(mockRelationships);
+        service.getRelationships(testData.pageNumber, testData.pageSize, []).subscribe((result)=>results.push(result))
 
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual(`http://relationshipManagerServiceUrl/v1/distributors/relationships?PageNumber=1&PageSize=100`);
-      expect(request.request.body).toEqual({distributorIds: []})
+        const request = httpTestingController.expectOne(expectedUrl);
+        request.flush(mockRelationships);
 
+        expect(results[0]).toEqual(mockRelationships);
+
+        expect(request.request.method).toEqual('POST');
+        expect(request.request.url).toEqual(expectedUrl);
+        expect(request.request.body).toEqual({distributorIds: []})
+
+      })
     })
+
   })
 });

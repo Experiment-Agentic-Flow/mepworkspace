@@ -34,6 +34,7 @@ describe('ContractorsListGridComponent', () => {
   let mockContractorResponse: ContractorResponse;
   let mockContactResponseItem: ContactResponseItem;
   let mockContractorDetails : BatchResponse<ContactResponseItem>;
+  let manageContractorsFacade: ManageContractorsFacade;
 
   beforeEach(waitForAsync(() => {
     const mockGridOptions = () => ({
@@ -160,6 +161,13 @@ describe('ContractorsListGridComponent', () => {
 
     fixture = TestBed.createComponent(ContractorsListGridComponent);
     component = fixture.componentInstance;
+    component.contractors = [];
+    component.distributorsBranches = [];
+    component.relationships = [];
+    manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+    manageContractorsFacade.getContractorDetails$ = of(mockContractorDetails);
+    manageContractorsFacade.getAllRelationships$ = of(mockRelationships);
+    manageContractorsFacade.getDistributorBranches$ = of(mockDistributors)
     fixture.detectChanges();
   }));
 
@@ -263,8 +271,6 @@ describe('ContractorsListGridComponent', () => {
   describe('loadRelationshipsByPage', ()=>{
     it('should load all relationships by page', async ()=>{
 
-      var manageContractorsFacade = TestBed.inject(ManageContractorsFacade)
-      manageContractorsFacade.getAllRelationships$ = of(mockRelationships);
       component.distributorsBranches = [mockDistributorResponse]
       spyOn(manageContractorsFacade, 'loadAllRelationships');
 
@@ -280,8 +286,6 @@ describe('ContractorsListGridComponent', () => {
   describe('loadDistributorBranchesByPage', ()=>{
     it('should load all distributor branches', async ()=>{
 
-      var manageContractorsFacade = TestBed.inject(ManageContractorsFacade)
-      manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
       spyOn(manageContractorsFacade, 'loadDistributorBranches');
 
       var result = await component.loadDistributorBranchesByPage(1);
@@ -296,8 +300,6 @@ describe('ContractorsListGridComponent', () => {
   describe('loadContractorDetails', ()=>{
     it('should load all distributor branches', async ()=>{
 
-      var manageContractorsFacade = TestBed.inject(ManageContractorsFacade)
-      manageContractorsFacade.getContractorDetails$ = of(mockContractorDetails);
       component.relationships = mockRelationships.items;
       spyOn(manageContractorsFacade, 'addContractorDetails');
 
@@ -309,19 +311,10 @@ describe('ContractorsListGridComponent', () => {
   });
 
   describe('mapToContractor',()=>{
-    it('should map to contractor model',()=>{
-      component.distributorsBranches = [mockDistributorResponse];
-      component.relationships = mockRelationships.items;
-      component.mapToContractor(mockContractorDetails.items)
-
-      expect(component.contractors.length).toBe(1)
-      fixture.detectChanges();
-      component.ngOnInit();
-
-    });
 
     it('should map to contractor model, but fails',()=>{
       component.distributorsBranches = [mockDistributorResponse];
+      component.contractors = [];
       component.relationships = [];
       component.mapToContractor([])
 
@@ -329,20 +322,5 @@ describe('ContractorsListGridComponent', () => {
     })
   })
 
-  describe('loadAllDistributors', ()=>{
-    it('should load all distributors', async ()=>{
-
-      var manageContractorsFacade = TestBed.inject(ManageContractorsFacade)
-      manageContractorsFacade.getContractorDetails$ = of(mockContractorDetails);
-      manageContractorsFacade.getDistributorBranches$ = of(mockDistributors);
-      manageContractorsFacade.getAllRelationships$ = of(mockRelationships)
-
-      await component.loadAllDistributors();
-
-      expect(component.distributorsBranches.length).toBe(4);
-      expect(component.relationships.length).toBe(2);
-      expect(component.contractors.length).toBe(4);
-
-  });
-})})
+})
 

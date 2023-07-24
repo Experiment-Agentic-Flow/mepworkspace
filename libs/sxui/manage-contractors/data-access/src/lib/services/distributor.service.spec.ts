@@ -57,20 +57,35 @@ describe('DistributorServiceTsService', () => {
   });
 
   describe('getBranches', ()=>{
-    it('should get distributor branches', ()=>{
-      const config = TestBed.inject(ContractorsManagerDataAccessConfig);
-      config.distributorUrl = 'http://distributorServiceUrl';
+    [
+      { pageNumber: undefined, pageSize:  undefined},
+      { pageNumber: 1, pageSize: 100 },
+    ].forEach(testData=>{
+      it('should get distributor branches', ()=>{
 
-      const results = [];
+        const config = TestBed.inject(ContractorsManagerDataAccessConfig);
+        config.distributorUrl = 'http://distributorServiceUrl';
 
-      service.getBranches(1, 100).subscribe((result)=>results.push(result))
+        let expectedUrl = `http://distributorServiceUrl/v1/distributors/branches?PageNumber=${testData.pageNumber}&PageSize=${testData.pageSize}`;
 
-      const request = httpTestingController.expectOne(`http://distributorServiceUrl/v1/distributors/branches?PageNumber=1&PageSize=100`);
-      request.flush(mockDistributors);
+        if(testData.pageNumber === undefined && testData.pageSize === undefined){
 
-      expect(results[0]).toEqual(mockDistributors);
-      expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual(`http://distributorServiceUrl/v1/distributors/branches?PageNumber=1&PageSize=100`);
+          expectedUrl = `http://distributorServiceUrl/v1/distributors/branches?PageNumber=1&PageSize=100`;
+
+        }
+
+        const results = [];
+
+        service.getBranches(testData.pageNumber, testData.pageSize).subscribe((result)=>results.push(result))
+
+        const request = httpTestingController.expectOne(expectedUrl);
+        request.flush(mockDistributors);
+
+        expect(results[0]).toEqual(mockDistributors);
+        expect(request.request.method).toEqual('GET');
+        expect(request.request.url).toEqual(expectedUrl);
+      })
     })
+
   })
 });
