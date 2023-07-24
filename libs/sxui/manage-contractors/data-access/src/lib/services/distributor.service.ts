@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DistributorResponse } from '@hcworkspace/sxui/manage-contractors/model';
+// https://dev-supply-chain.mepdevelopment.net/distributor/swagger/index.html
+
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ContractorsManagerDataAccessConfig } from '../config/contractors-manager-data-access.config';

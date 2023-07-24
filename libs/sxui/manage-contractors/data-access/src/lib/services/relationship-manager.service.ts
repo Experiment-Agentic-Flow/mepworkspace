@@ -1,9 +1,11 @@
+// https://dev-supply-chain.mepdevelopment.net/relationship-manager/swagger/index.html
+
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Paginated } from 'libs/shared/content/distributor/management/model/src/lib/paginated.model';
 import { ContractorsManagerDataAccessConfig } from '../config/contractors-manager-data-access.config';
-import { Relationship, RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import { Relationship } from '@hcworkspace/sxui/manage-contractors/model';
 
 const defaultVersion = 'v1';
 
