@@ -1,6 +1,8 @@
+// https://dev-supply-chain.mepdevelopment.net/contractor/swagger/index.html
+
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import { BatchResponse, ContactResponseItem, ContractorResponse } from '@hcworkspace/sxui/manage-contractors/model';
 import { Observable } from 'rxjs';
 import { ContractorsManagerDataAccessConfig } from '../config/contractors-manager-data-access.config';
 

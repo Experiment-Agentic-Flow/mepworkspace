@@ -50,7 +50,7 @@ export const environment: IEnvironment = {
     isPojectAddressVisible: true,
     showDistributorStock: true
   },
-  relationshipsManagerUrl: '',
-  distributorServiceUrl: '',
-  contractorServiceUrl: ''
+  relationshipsManagerUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
+  distributorServiceUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
+  contractorServiceUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor',
 };
