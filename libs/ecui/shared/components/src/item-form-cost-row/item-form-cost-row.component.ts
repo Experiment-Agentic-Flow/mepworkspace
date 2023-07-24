@@ -49,6 +49,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     public columnInfos: any[];// TODO: find a place for ColumnInfo[];
     public includeJcc = true;
     public dataEntryLogics: DataEntryLogic[];
+    public dataEntryLogicBlocks: DataEntryLogic[][];
     public label: string;
     public iconName: string;
     //public hasProductivity: boolean;
@@ -162,7 +163,27 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         });
     }
 
+    // for multiple rows of data in a block, so we can control "line-breaks"
+    nextDataLogicBlock(costItem: CLCostItem | EstimateCostItem, fieldName: string): boolean {
+        if (costItem instanceof EstimateCostItem) {
+            if (fieldName === EstimateCostItem.nameof("unitCost"))
+                return true;
+            
+            if (fieldName === EstimateCostItem.nameof("rate")) {
+                let costCategory = costItem.costType.costCategory;
+                if (costCategory === CostCategory.Labor || costCategory === CostCategory.Equipment) {
+                    return true;
+                }
+            }
+        }
+
+      return false;
+    }
+
     initFromInputs() {
+        let blockIndex = 0;
+        this.dataEntryLogicBlocks = [];
+        this.dataEntryLogicBlocks[blockIndex] = [];
         this.includeJcc = this.jobCostCategoryWbsItems && this.jobCostCategoryWbsItems.length > 0;
         this.dataEntryLogics.clear();
 
@@ -196,23 +217,13 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                 const isLabEqRateTableName = entry.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableName");
                 const isLabEqRateTableColumnName = entry.fieldName === FieldPath.nameof<EstimateCostItem>("labEqRateTableColumnName");
                 const isLabEqField = isCode || isLabEqDatabaseName || isLabEqRateTableName || isLabEqRateTableColumnName;
-                let labEqDatabaseId = "";
-                let labEqRateTableName = "";
-                let isLabEqEquipment = false;
-                let isLabEqLabor = false;
 
                 if (isLabEqField) {
-                  let estimateCostItem = this.costItem as unknown as EstimateCostItem;
-                  labEqDatabaseId = estimateCostItem.labEqDatabaseId;
-                  labEqRateTableName = estimateCostItem.labEqRateTableName;
-
-                  if (this.costItem.costType.costCategory === CostCategory.Labor) {
-                    isLabEqLabor = true;
-                  } else if (this.costItem.costType.costCategory === CostCategory.Equipment) {
-                    isLabEqEquipment = true;
-                  } else {
-                    addThisColumn = false;
-                  }
+                    const costCategory = this.costItem.costType.costCategory; 
+    
+                    if ( ! (costCategory === CostCategory.Labor || costCategory === CostCategory.Equipment)) {
+                        addThisColumn = false;
+                    }
                 }
 
                 if (addThisColumn) {
@@ -249,7 +260,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                             logic.setUpUnits(this.itemRow.collections.units);
                         //}
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("conversionUnit")) {
-                        this.setUpProdUnits(logic);
+                      this.setUpProdUnits(logic);
                     } else if (isCode) {
                       this.setUpLabEqRateTableAutoCompletes(logic);
                     } else if (isLabEqDatabaseName) {
@@ -263,6 +274,13 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     // we are definitly not showing placeholders anymore.  It is just cluttered looking.  Tim agrees.
                     logic.showPlaceHolders = false;
                     this.dataEntryLogics.push(logic);
+                    if (this.nextDataLogicBlock(this.costItem, entry.fieldName)) {
+                      ++blockIndex;
+                      this.dataEntryLogicBlocks[blockIndex] = [];                      
+                    }
+
+                    this.dataEntryLogicBlocks[blockIndex].push(logic);
+
                     logic.isNewItemFunc = () => this.itemRow.isNewRow;
 
                 }
@@ -669,22 +687,22 @@ class ItemFormCostRowColumns {
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionByUnit"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
 
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionUnit"), "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantity"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantity"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
 
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjustment"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionAdjustedByUnit"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjusted"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqDatabaseName"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqRateTableName"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqRateTableColumnName"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjustment"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("conversionAdjustedByUnit"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("quantityAdjusted"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
 
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("code"), "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqDatabaseName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqRateTableName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("labEqRateTableColumnName"), "dataType": DataType.String, "align": "left", "width": 250, "dataEntryMode": DataEntryMode.AutoComplete },
+
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCost"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("total"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
 
-      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustment"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustment"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCostAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("totalAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
