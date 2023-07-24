@@ -155,15 +155,4 @@ export class AssemblyTakeoffEffects {
       })
     )
   );
-
-  changeAssemblyCatalog$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        AssemblyTakeoffAction.assemblyLibraryItemAdded,
-        AssemblyTakeoffAction.assemblyFavoriteItemAdded,
-        AssemblyTakeoffAction.assemblyCustomItemAdded
-      ),
-      map((action) => AssemblyTakeoffAction.assemblyCatalogChanged({ catalog: Catalog.Custom}))
-    )
-  );
 }
