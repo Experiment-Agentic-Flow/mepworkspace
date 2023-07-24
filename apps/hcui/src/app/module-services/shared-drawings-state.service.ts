@@ -35,6 +35,7 @@ export class SharedDrawingsStateService extends StateService {
   enableTrimbleConnectProjects$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
+  documentManagerRouteLink = '/attachments';
 
   constructor(
     private takeoffService: TakeoffService,
