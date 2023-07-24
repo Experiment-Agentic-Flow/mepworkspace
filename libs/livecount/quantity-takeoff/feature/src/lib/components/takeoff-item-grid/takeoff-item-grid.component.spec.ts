@@ -440,9 +440,7 @@ describe('TakeoffItemGridComponent', () => {
   });
   describe('deleteSelectedRow', () => {
     it('should call deleteLineItem if row has been seleceted', () => {
-      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
@@ -479,9 +477,7 @@ describe('TakeoffItemGridComponent', () => {
 
   describe('deleteButton', () => {
     it('should be disabled if no rows are selected', () => {
-      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
@@ -493,8 +489,8 @@ describe('TakeoffItemGridComponent', () => {
     });
 
     it('should enable if grid row selected', () => {
-      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
-      const component = fixture.componentInstance;
+      createComponent();
+      
       let row1 = {
         id: '123456',
         itemDescription: 'desc',

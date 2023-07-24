@@ -39,5 +39,6 @@
     "projectAddress": "Project Address",
     "projectTeam": "Project Team"
   },
-  "createProjectFailed": "The project was not successfully created"
+  "createProjectFailed": "The project was not successfully created",
+  "searchProject":"Rechercher"
 }
