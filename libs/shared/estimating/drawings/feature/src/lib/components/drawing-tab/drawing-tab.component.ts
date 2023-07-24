@@ -26,7 +26,6 @@ export class DrawingTabComponent {
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   drawingSearchText$ = this.drawingsFacade.drawingsListFilterText$;
-  drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
   currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
   drawingFilesAndFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
   currentFilteredDrawingsWithScale$ = combineLatest([
