@@ -367,4 +367,18 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.expandOrCollapseTakeoffQuantities();
     expect(component.takeoffQuantitiesExpanded).toBeTruthy();
   });
+
+  it('should set quantity field as readOnly ', () => {
+    createComponent();
+    let heightUpdatedSpy = spyOn(takeoffItemQuantitiesFacade, 'heightUpdated');
+    component.hasAnnotation = true;
+    component.currentAnnotationId = '1';
+    const event = { element: { nativeElement: { id: ColumnNames.height } }, readOnly: false };
+    component.dxNumberBoxComponents = <any>[event];
+    
+    component.onHeightChange({ value: 1 });
+
+    expect(heightUpdatedSpy).toHaveBeenCalledWith({ value: 1, annotationId: '1' });
+    expect(component.dxNumberBoxComponents[0].readOnly).toBeTruthy();
+  });
 });
