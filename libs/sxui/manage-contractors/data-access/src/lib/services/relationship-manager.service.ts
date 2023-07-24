@@ -14,7 +14,7 @@ const defaultVersion = 'v1';
 export class RelationshipManagerService {
   constructor(private httpClient: HttpClient, private config: ContractorsManagerDataAccessConfig) {}
 
-  getRelationships(pageNumber : number, pageSize: number, distributorIds: string[]): Observable<Paginated<Relationship>> {
+  getRelationships(pageNumber = 1, pageSize = 100, distributorIds: string[]): Observable<Paginated<Relationship>> {
 
     const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString()};
     const searchParams = new URLSearchParams(paramsObj);

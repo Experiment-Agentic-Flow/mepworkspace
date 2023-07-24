@@ -61,8 +61,11 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
     this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
-    this.loadAllDistributors().finally(()=>{
-      this.isBusy = false;
+    this.loadAllDistributors().finally(async ()=>{
+      const contractorDetails = await this.loadContractorDetails().finally(()=>{
+        this.isBusy = false;
+      });
+      this.mapToContractor(contractorDetails.contractorDetails)
     });
   }
 
@@ -100,7 +103,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     return statusDate1 > statusDate2 ? -1 : statusDate1 < statusDate2 ? 1 : 0;
   }
 
-  async loadAllDistributors() {
+  private async loadAllDistributors() {
     this.contractors = [];
     const distributorBranches = await this.loadDistributorBranchesByPage();
     this.distributorsBranches = this.distributorsBranches.concat(distributorBranches.distributors);
@@ -113,9 +116,6 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
       this.distributorsBranches = this.distributorsBranches.concat(nextBranchesPageResponse.distributors)
       this.relationships = this.relationships.concat(nextRelationshipsPageResponse.relationships)
     }
-
-    const contractorDetails = await this.loadContractorDetails();
-    this.mapToContractor(contractorDetails.contractorDetails)
 
   }
 
@@ -172,7 +172,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
     })
   }
 
- mapToContractor(contractorDetails: ContactResponseItem[]) {
+   mapToContractor(contractorDetails: ContactResponseItem[]) {
 
     for(var i = 0 ; i< this.distributorsBranches.length; i++){
 
