@@ -22,7 +22,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   bomsCardModel: CardModel;
-  ordersCardModel: CardModel;
+  quotesAndOrdersCardModel: CardModel;
   projectDetails: ProcurementProject;
   isManageProjectPopUpVisible: boolean;
   addressResponse = new AddressResponse();
@@ -44,8 +44,8 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       totalId: 'bomTotal',
       totalsText: '',
     };
-    this.ordersCardModel = {
-      id: 'orderCard',
+    this.quotesAndOrdersCardModel = {
+      id: 'quotesAndOrdersCard',
       titleId: 'orderCardTitle',
       title: 'procurementProjects.quotesAndOrdersCardModel',
       imageId: 'orderCardImage',
@@ -81,9 +81,9 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
       this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
         if(orderSummaries?.totalItems === undefined){
-          this.ordersCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.quotesAndOrders')}`
+          this.quotesAndOrdersCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.quotesAndOrders')}`
         } else {
-          this.ordersCardModel.totalsText = orderSummaries?.totalItems === 1
+          this.quotesAndOrdersCardModel.totalsText = orderSummaries?.totalItems === 1
           ? `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.quoteAndOrder')}`
           : `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.quotesAndOrders')}`;
         }
