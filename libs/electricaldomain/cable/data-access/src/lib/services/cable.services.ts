@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { HttpClient } from '@angular/common/http';
 import { CableDataAccessConfig } from "../config/cable.config";
-import { CableEntity, ViewCable, EuroClass, CableEuroClassificationOptions, GetCalculatedCdRequest } from "../+state/cable.models";
+import { CableEntity, ViewCable, EuroClass, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest } from "../+state/cable.models";
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 const CABLE_ENDPOINT = 'cable';
@@ -42,10 +42,16 @@ getCableEuroClassificationOptions(euroClass: EuroClass): Observable<CableEuroCla
     return this.httpClient.get<CableEuroClassificationOptions>(url);
 }
 
-getCalculatedCd(getCalculatedCdRequest: GetCalculatedCdRequest): Observable<number | undefined>{
+getCalculatedCd(cdCalculationRequest: CdCalculationRequest): Observable<number | undefined>{
     console.log('%cGetCalculatedCd URL:', 'background: black; color: Orange');
     var url = `${this.env.cableLogic_URI}/${CALC_ENDPOINT}/getCalculatedCd`;
-    return this.httpClient.post<number | undefined>(url, getCalculatedCdRequest);
+    return this.httpClient.post<number | undefined>(url, cdCalculationRequest);
+}
+
+getCalculatedCs(csCalculationRequest: CsCalculationRequest): Observable<number | undefined>{
+    console.log('%cGetCalculatedCs URL:', 'background: black; color: Orange');
+    var url = `${this.env.cableLogic_URI}/${CALC_ENDPOINT}/getCalculatedCs`;
+    return this.httpClient.post<number | undefined>(url, csCalculationRequest);
 }
 
 }
