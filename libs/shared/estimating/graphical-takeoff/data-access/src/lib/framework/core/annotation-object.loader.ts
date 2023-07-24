@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationSerializer, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import { ObjectValidator } from 'libs/shared/estimating/annotations/util/src/lib/object.validator';
 import { SymbolPointRenderer } from '../renderers/symbol-point.renderer';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 

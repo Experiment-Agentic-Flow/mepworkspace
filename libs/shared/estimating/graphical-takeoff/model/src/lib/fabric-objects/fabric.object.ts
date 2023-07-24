@@ -13,6 +13,7 @@ export type FabricObject =
   | FabricScaleCalibrationObject
   | fabric.AnnotationOutline
   | fabric.Image
+  | fabric.LengthDecoration
   | fabric.PolyVertex
   | fabric.Text;
 
