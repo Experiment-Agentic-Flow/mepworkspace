@@ -16,11 +16,11 @@ import { ContractorsManagerDataAccessConfig } from './config/contractors-manager
   providers: [ManageContractorsFacade],
 })
 export class SxuiManageContractorsDataAccessModule {
-  static forRoot(contractosManagerConfig: ContractorsManagerDataAccessConfig): ModuleWithProviders<SxuiManageContractorsDataAccessModule> {
+  static forRoot(contractorsManagerConfig: ContractorsManagerDataAccessConfig): ModuleWithProviders<SxuiManageContractorsDataAccessModule> {
     return {
       ngModule: SxuiManageContractorsDataAccessModule,
       providers: [
-        { provide: ContractorsManagerDataAccessConfig, useValue: contractosManagerConfig }
+        { provide: ContractorsManagerDataAccessConfig, useValue: contractorsManagerConfig }
       ],
     };
   };

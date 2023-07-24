@@ -330,12 +330,12 @@ describe('ContractorsListGridComponent', () => {
     it('should load all distributor branches', async ()=>{
 
       component.relationships = mockRelationships.items;
-      spyOn(manageContractorsFacade, 'addContractorDetails');
+      spyOn(manageContractorsFacade, 'loadContractorDetails');
 
       var result = await component.loadContractorDetails();
 
       expect(result.contractorDetails).toBe(mockContractorDetails.items);
-      expect(manageContractorsFacade.addContractorDetails).toHaveBeenCalledWith(["12"])
+      expect(manageContractorsFacade.loadContractorDetails).toHaveBeenCalledWith(["12"])
     })
   });
 

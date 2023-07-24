@@ -40,6 +40,6 @@ export class ManageContractorsFacade {
 
   loadDistributorBranches(pageNumber: number, pageSize?: number){this.store.dispatch(ManageContractorsActions.loadDistributorBranches({pageNumber, pageSize}))}
 
-  addContractorDetails(contractorIds: string[]){this.store.dispatch(ManageContractorsActions.addContractorDetails({contractorIds}))}
+  loadContractorDetails(contractorIds: string[]){this.store.dispatch(ManageContractorsActions.loadContractorDetails({contractorIds}))}
 
 }
