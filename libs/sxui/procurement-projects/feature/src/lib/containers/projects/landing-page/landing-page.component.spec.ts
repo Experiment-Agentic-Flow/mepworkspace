@@ -253,11 +253,11 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.ordersCardModel).not.toBeNull();
-      expect(component.ordersCardModel.totalsText).toEqual(`${totalItems} Quotes & Orders`);
+      expect(component.quotesAndOrdersCardModel).not.toBeNull();
+      expect(component.quotesAndOrdersCardModel.totalsText).toEqual(`${totalItems} Quotes & Orders`);
     });
 
-    it('should set totalsText in Order card for 0 when no one order was found', () => {
+    it('should set totalsText in QuotesAndOrders card for 0 when no one order was found', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const service = TestBed.inject(StateService);
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
@@ -273,8 +273,8 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.ordersCardModel).not.toBeNull();
-      expect(component.ordersCardModel.totalsText).toEqual('0 Quotes & Orders');
+      expect(component.quotesAndOrdersCardModel).not.toBeNull();
+      expect(component.quotesAndOrdersCardModel.totalsText).toEqual('0 Quotes & Orders');
     });
 
     it('should set totalsText in QuotesAndOrders card for 1 Quote/Order', () => {
@@ -293,8 +293,8 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.ordersCardModel).not.toBeNull();
-      expect(component.ordersCardModel.totalsText).toEqual('1 Quote / Order');
+      expect(component.quotesAndOrdersCardModel).not.toBeNull();
+      expect(component.quotesAndOrdersCardModel.totalsText).toEqual('1 Quote / Order');
     });
 
     it('should create bomsCard component', () => {
@@ -312,8 +312,8 @@ describe('LandingPageComponent', () => {
     });
 
     it('should create QuotesAndOrdersCard component', () => {
-      expect(component.ordersCardModel).toBeTruthy();
-      expect(component.ordersCardModel).toEqual(
+      expect(component.quotesAndOrdersCardModel).toBeTruthy();
+      expect(component.quotesAndOrdersCardModel).toEqual(
         {
           id: "orderCard",
           titleId: "orderCardTitle",
