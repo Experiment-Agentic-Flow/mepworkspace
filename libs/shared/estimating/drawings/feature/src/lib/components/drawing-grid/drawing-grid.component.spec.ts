@@ -11,7 +11,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective
+  DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -23,6 +23,7 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
+import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { DrawingGridComponent } from './drawing-grid.component';
 
@@ -126,10 +127,10 @@ describe('DrawingGridComponent', () => {
 
     drawingsFacade = MockService(DrawingsFacade, {
       activeSort$: EMPTY,
-      allDrawings$: EMPTY,
       allScales$: EMPTY,
       busy$: of(false),
       convertingDrawings$: EMPTY,
+      currentDrawings$: EMPTY,
     });
 
     stateService = MockService(StateService, {
@@ -157,6 +158,7 @@ describe('DrawingGridComponent', () => {
         DrawingGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(AddDrawingsComponent),
+        MockComponent(ConnectDrawingsDropdownFoldersComponent),
         DxPopupTestDoubleComponent,
         DevExtremeFileUploaderStubComponent,
         DxContextMenuDoubleComponent,
@@ -365,7 +367,7 @@ describe('DrawingGridComponent', () => {
 
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>(
+      drawingsFacade.currentDrawings$ = <any>(
         of([
           { id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
         ])
@@ -396,7 +398,7 @@ describe('DrawingGridComponent', () => {
 
     it('should filter out non physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([
+      drawingsFacade.currentDrawings$ = <any>of([
         {
           id: 'drawing-id-1',
           scaleId: NOT_SET_SCALE_ID,
@@ -470,8 +472,30 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       expect(seacrhPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
     });
-  });
 
+    it('should add the template ref to folders dropdown', () => {
+      createComponent();
+
+      component.gridOptions.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }],
+        },
+      });
+      fixture.detectChanges();
+      const seacrhPanelItem = { location: 'before', name: 'searchPanel' };
+      const folderDropdownItem = { location: 'before', id: 'connect-folders-dropdown', htmlTemplateRef: undefined };
+      const args = <any>{ toolbarOptions: { items: [seacrhPanelItem, folderDropdownItem] } };
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onToolbarPreparing(args);
+      fixture.detectChanges();
+      expect(seacrhPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(folderDropdownItem).toBeDefined();
+    });
+  });
+  
   describe('No Data Infographic', () => {
     it('should set a translate no data infographic title', () => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -487,20 +511,25 @@ describe('DrawingGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual('translated-title');
     });
+    [
+      { connectLicense: true, message: 'messageAddDrawings' },
+      { connectLicense: false, message: 'messageUploadDrawings' },
+    ].forEach((testCase) =>
+      it('should set a translate no data infographic message', () => {
+        stateService.enableTrimbleConnectProjects$ = of(testCase.connectLicense);
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs(`drawingsFeature.noDrawingList.${testCase.message}`)
+          .and.returnValue('translated-message');
 
-    it('should set a translate no data infographic message', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('drawingsFeature.noDrawingList.message')
-        .and.returnValue('translated-message');
+        createComponent();
 
-      createComponent();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual('translated-message');
-    });
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual('translated-message');
+      })
+    );
 
     it('should configure no data infographic to show always', () => {
       createComponent();
@@ -745,7 +774,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.allDrawings$ = of([
+    drawingsFacade.currentDrawings$ = of([
       <any>{
         id: '1',
         name: 'drawingId',
@@ -774,7 +803,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.allDrawings$ = of([
+    drawingsFacade.currentDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
     ]);
     createComponent();
@@ -792,7 +821,7 @@ describe('DrawingGridComponent', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[]);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.allDrawings$ = of([
+    drawingsFacade.currentDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
       { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
     ]);
@@ -968,10 +997,6 @@ describe('DrawingGridComponent', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allScales$ = of(<any>[{ id: 'test123' }]);
       drawingsFacade.convertingDrawings$ = of([]);
-      drawingsFacade.allDrawings$ = of([
-        <any>{ id: '1', name: 'drawingId', scale: { id: 'test123' }, scaleId: null, isDigitalDrawing: true },
-        { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
-      ]);
 
       createComponent();
 
@@ -996,7 +1021,6 @@ describe('DrawingGridComponent', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allScales$ = of(<any>[{ id: 'test123' }]);
       drawingsFacade.convertingDrawings$ = of([]);
-      drawingsFacade.allDrawings$ = of([<any>[]]);
 
       createComponent();
 
@@ -1274,7 +1298,10 @@ describe('DrawingGridComponent', () => {
       // calling with a different "this" because that's how dx-file-uploader calls it
       await component.uploadChunk.call({}, file);
 
-      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith([{ blob: file, fileName: file.name }], 'estimate-id');
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: file.name, connectFileId: null }],
+        'estimate-id'
+      );
     });
   });
 
@@ -1369,6 +1396,30 @@ describe('DrawingGridComponent', () => {
         addDrawingsButton.itemClicked(undefined);
 
         expect(component.isAddDrawingsModalVisible).toEqual(true);
+      });
+
+      it('should show the connect folder dropdown item when organize drawings feature is enabled', () => {
+        stateService.enableOrganizeDrawings$ = of(true);
+
+        createComponent();
+
+        const connectFoldersDropdownItem = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'connect-folders-dropdown'
+        );
+
+        expect(connectFoldersDropdownItem).toBeDefined();
+      });
+
+      it('should not show the connect folder dropdown item button when organize drawings feature is enabled', () => {
+        stateService.enableOrganizeDrawings$ = of(false);
+
+        createComponent();
+
+        const connectFoldersDropdownItem = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'connect-folders-dropdown'
+        );
+
+        expect(connectFoldersDropdownItem).toBeUndefined();
       });
     });
 
@@ -1564,7 +1615,7 @@ describe('DrawingGridComponent', () => {
       const drawings = Object.freeze([{ name: 'drawing-name' }]) as Drawing[];
       const allScales = [{ name: 'scale-name1' }, { name: 'scale-name2' }] as Scale[];
       const scales = [{ name: 'scale-name1' }] as Scale[];
-      drawingsFacade.allDrawings$ = of(drawings);
+      drawingsFacade.currentDrawings$ = of(drawings);
       drawingsFacade.convertingDrawings$ = of([]);
       drawingsFacade.allScales$ = of(allScales);
       scalesServiceStub.scales$ = of(scales);

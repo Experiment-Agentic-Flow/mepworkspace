@@ -11,6 +11,7 @@ import {
   MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -30,6 +31,7 @@ import { DrawingGridConfig } from './configuration/drawing-grid.config';
 })
 export class DrawingGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
 
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
@@ -60,6 +62,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   enableTrimbleConnectProjects: boolean;
   isAddDrawingsModalVisible = false;
 
+  private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: DrawingGridConfig,
@@ -70,11 +74,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.stateService.enableOrganizeDrawings$.subscribe((enableState) => {
+    this.stateService.enableOrganizeDrawings$.pipe(take(1)).subscribe((enableState) => {
       this.enableOrganizeDrawings = enableState;
     });
 
-    this.stateService.enableTrimbleConnectProjects$.subscribe((enableState) => {
+    this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableState) => {
       this.enableTrimbleConnectProjects = enableState;
     });
 
@@ -127,7 +131,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   dialogFns: DialogFnsType = { alert, custom };
 
   ngOnInit(): void {
-    this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
+    this.drawings$ = combineLatest([
+      this.drawingsFacade.currentDrawings$,
+      this.drawingsFacade.convertingDrawings$,
+    ]).pipe(
       map(([all, converting]) => [
         ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
         ...(converting as Drawing[]),
@@ -149,14 +156,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           }
 
           if (!drawing.scaleId || drawing.scaleId === NOT_SET_SCALE_ID) {
-            drawing.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+            drawing.scaleId = this.translocoService.translate(`${scopeName}.newDrawingList.noScaleSelected`);
           } else if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
             this.oldScales.push(oldScale);
           }
 
           return drawing;
         });
-
         this.scalesData = [...this.oldScales, ...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
@@ -193,17 +199,17 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.noDataInfoGraphic = {
       imageSrc: 'assets/estimation/images/no-overlays.svg',
       title: this.translocoService.translate(`${scopeName}.noDrawingList.title`),
-      message: this.translocoService.translate(`${scopeName}.noDrawingList.message`),
+      message: this.getNoDrawingsMessage(),
       showOnlyOnInitialLoad: false,
     };
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.selection.contextMenuItems = [
       {
-        text: this.translocoService.translate('drawingsFeature.newDrawingList.selectContextMenu.all'),
+        text: this.translocoService.translate(`${scopeName}.newDrawingList.selectContextMenu.all`),
         menuType: 'all',
       },
       {
-        text: this.translocoService.translate('drawingsFeature.newDrawingList.selectContextMenu.hasAnnotations'),
+        text: this.translocoService.translate(`${scopeName}.newDrawingList.selectContextMenu.hasAnnotations`),
         menuType: 'hasAnnotations',
       },
     ];
@@ -213,7 +219,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
-      placeholder: this.translocoService.translate('drawingsFeature.newDrawingList.search'),
+      placeholder: this.translocoService.translate(`${scopeName}.newDrawingList.search`),
     };
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
@@ -221,14 +227,14 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
         disableItem$: this.noDigitalDrawingsSelected$,
-        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
+        tooltipText: this.translocoService.translate(`${scopeName}.newDrawingList.setScale`),
         templateCssClass: 'ticons-scale',
       },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'downloadDrawingsMenuButton',
         disableItem$: this.noDigitalDrawingsSelected$,
-        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.download'),
+        tooltipText: this.translocoService.translate(`${scopeName}.newDrawingList.download`),
         templateCssClass: 'ticons ticons-file_download',
         iconOnly: true,
         itemClicked: () => this.download(),
@@ -242,6 +248,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       },
       this.getDrawingUploadToolbarItem(),
     ];
+    if (this.enableOrganizeDrawings) {
+      this.gridOptions.toolbarOptions.items.push({
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.connectDropdownToolbarItemId,
+      });
+    }
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -269,8 +282,14 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   onToolbarPreparing(e) {
     const { items } = e.toolbarOptions;
-    const index = items.findIndex((item) => item.name === 'searchPanel');
-    items[index].location = 'before';
+    const searchPanelIndex = items.findIndex((item) => item.name === 'searchPanel');
+    items[searchPanelIndex].location = 'before';
+    items.unshift(items.splice(searchPanelIndex, 1)[0]);
+
+    const connectDropdownIndex = items.findIndex((item) => item.id === this.connectDropdownToolbarItemId);
+    if (connectDropdownIndex != -1) {
+      items[connectDropdownIndex].htmlTemplateRef = this.connectFoldersDropdown;
+    }
   }
 
   onOptionChanged(e) {
@@ -345,7 +364,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     }
     if (parentType === 'dataRow' && dataField === 'status') {
       editorOptions.searchEnabled = false;
-      editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none');
+      editorOptions.placeholder = this.translocoService.translate(`${scopeName}.newDrawingList.drawingStatus.none`);
     } else if (parentType === 'dataRow' && dataField === 'scaleId') {
       const scalesData = this.getScalesData(row.data);
       editorOptions.searchEnabled = false;
@@ -362,7 +381,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         editorOptions.dataSource = scalesData;
       }
 
-      editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+      editorOptions.placeholder = this.translocoService.translate(`${scopeName}.newDrawingList.noScaleSelected`);
     } else if (parentType === 'dataRow' && dataField === 'name') {
       editorOptions.maxLength = 250;
     }
@@ -466,12 +485,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     if (drawingContainsAnnotations) {
       const confirmDelete: Promise<boolean> = this.dialogFns
         .custom({
-          messageHtml: this.translocoService.translate(
-            'drawingsFeature.newDrawingList.deleteDrawing.cannotDeleteDrawing'
-          ),
+          messageHtml: this.translocoService.translate(`${scopeName}.newDrawingList.deleteDrawing.cannotDeleteDrawing`),
           buttons: [
             {
-              text: this.translocoService.translate('drawingsFeature.newDrawingList.deleteDrawing.ok'),
+              text: this.translocoService.translate(`${scopeName}.newDrawingList.deleteDrawing.ok`),
               elementAttr: { id: 'okButton', class: 'modal-blue-button' },
               onClick: () => true,
             },
@@ -533,7 +550,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   uploadChunk = (file: File) => {
-    return this.drawingsFacade.uploadDrawings([{ blob: file, fileName: file.name }], this.selectedEstimateId);
+    return this.drawingsFacade.uploadDrawings(
+      [{ blob: file, fileName: file.name, connectFileId: null }],
+      this.selectedEstimateId
+    );
   };
 
   onChunkUploaded(e) {
@@ -573,14 +593,20 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       ? {
           ...defaultCreateToolbarItem,
           id: 'add-drawings-button',
-          text: this.translocoService.translate('drawingsFeature.newDrawingList.addDrawings'),
+          text: this.translocoService.translate(`${scopeName}.newDrawingList.addDrawings`),
           itemClicked: () => this.toggleAddDrawingModal(),
         }
       : {
           ...defaultCreateToolbarItem,
           id: this.uploadButtonId,
-          text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing'),
+          text: this.translocoService.translate(`${scopeName}.newDrawingList.uploadDrawing`),
         };
+  }
+
+  private getNoDrawingsMessage(): string {
+    return this.enableTrimbleConnectProjects
+      ? this.translocoService.translate(`${scopeName}.noDrawingList.messageAddDrawings`)
+      : this.translocoService.translate(`${scopeName}.noDrawingList.messageUploadDrawings`);
   }
 
   toggleAddDrawingModal() {

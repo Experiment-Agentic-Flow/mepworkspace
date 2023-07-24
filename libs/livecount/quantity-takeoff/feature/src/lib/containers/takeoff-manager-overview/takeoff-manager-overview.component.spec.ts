@@ -7,8 +7,8 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -18,7 +18,7 @@ describe('TakeoffManagerOverviewComponent', () => {
     const newItem = {
       id: '1',
       itemDescription: 'desc',
-      itemType: 1,
+      itemType: QuantityTakeoffItemType.manual,
       estimateId: '1'
     };
 
@@ -37,9 +37,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       resetIsTakeoffManagerLoaded: () => <any>{},
     });
 
-    const stateServiceStub = MockService(StateService, {
-      selectedEstimateId$: EMPTY,
-    })
+    
 
     TestBed.configureTestingModule({
       declarations: [TakeoffManagerOverviewComponent, MockComponent(TakeoffItemGridComponent)],
@@ -47,7 +45,6 @@ describe('TakeoffManagerOverviewComponent', () => {
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   }));
@@ -61,28 +58,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should get data source for takeoff manager grid', () => {
-    const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    const getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration');
-
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.selectedEstimateId$ = of('1');
-
-    const fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
-
-    const expectedRequestOptions = {
-      filterOptions: {
-        estimateId: '1',
-      },
-    };
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.takeoffItems, expectedRequestOptions);
-  });
-
+  
   it('should open slider panel on AddTakeoff Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
@@ -95,9 +71,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should add the new Item on TakeoffPanel Add Takeoff', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
-    component.newlyAddedTakeoffItem = undefined;
     component.onTakeoffPanelAddTakeoff();
-    expect(component.newlyAddedTakeoffItem).toBeDefined;
     expect(commitSpy).toHaveBeenCalled();
   });
 

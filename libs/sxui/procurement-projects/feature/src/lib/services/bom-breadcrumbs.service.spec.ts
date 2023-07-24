@@ -45,7 +45,7 @@ describe('BomBreadcrumbsService', () => {
         id: 'project-id-1',
         name: 'project-name-1',
       } as ProjectResponse).asObservable();
-      projectsFacade.selectedBom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
+      projectsFacade.bom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
 
       const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
       bomBreadcrumbsService.projectBreadCrumbs$.subscribe((breadcrumbs) => (emits = breadcrumbs));

@@ -50,7 +50,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
   isAttachmentsSliderOpened$: Observable<boolean>;
-  featureServerSideCalculations$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
@@ -60,7 +59,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
-  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
@@ -79,6 +77,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
+  featureRefactorFavoriteTakeoff$: Observable<boolean>
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -141,7 +140,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
-    this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
     this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
@@ -173,7 +171,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
+    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map(flags => flags.TruEst_RefactorFavoriteTakeoff));
+
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
@@ -209,8 +208,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.estimatesFacade.toggleAttachmentsSlider(isOpened);
   }
 
-  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
+  createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+    this.takeoffOrchestratorFacade.createLineItemsAnnotations(lineItems, annotationGroup);
   }
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
@@ -218,7 +217,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }
 
   initializeGraphicalTakeoffStateForSaga() {
-    this.graphicalTakeoffFacade.initializeStateForSagaTakeoff();
+    this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {

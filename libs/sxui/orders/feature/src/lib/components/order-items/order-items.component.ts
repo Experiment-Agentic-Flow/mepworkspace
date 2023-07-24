@@ -76,8 +76,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineResponse[]>([]);
   isSendToERPEnabled$: Observable<boolean>;
-  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalCost.dataField);
-  orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
+  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalCost.name);
+  orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.name);
   isGridInitialized$ = new BehaviorSubject(false);
   isAcceptAllChangesEnabled$: Observable<boolean>;
 
@@ -120,6 +120,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.setGridColumnEditing(order);
         this.setGridColumnVisibility(order);
         this.setGridColumnCaption(order);
+        this.setGridHeight(order);
         this.mepGrid.dxGrid.instance.endUpdate();
 
         if (order.erpSync.status !== undefined) {
@@ -161,7 +162,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   onCellPrepared(e) {
     let inputElement: any;
-    let columnName = e.column.dataField;
+    let columnName = e.column.name;
 
     switch (columnName) {
       case 'costCode':
@@ -249,28 +250,33 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private showQuantityCellNotification = (cell) => {
     const notification = redCellNotificationOptions;
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
-    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    notification.visible = !(cell.data.requestPricing[cell.column.name] > 0);
     return notification;
   };
 
   private showSupplierQuantityCellNotification = (cell) => {
     let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
-    const isSupplierQuantityExisting = cell.data['supplierQuantity'] > 0;
-    const isSupplierQuantityDifferentThanRequested = cell.data['supplierQuantity'] !== cell.data['quantity'];
 
-    if (!isSupplierQuantityExisting) {
-      notification = redCellNotificationOptions;
-      notification.tooltip = this.translocoService.translate(
-        `${this.translationBaseSelector}.noSupplierQuantityTooltip`
-      );
-      notification.visible = true;
-    } else if (isSupplierQuantityDifferentThanRequested) {
-      notification = amberCellNotificationOption;
-      notification.notificationCssClass = 'notification';
-      notification.tooltip = this.translocoService.translate(
-        `${this.translationBaseSelector}.supplierQuantityDifferentTooltip`
-      );
-      notification.visible = true;
+    const isSupplierQuantityExisting = cell.data.responsePricing['quantity'] > 0;
+    const isSupplierQuantitySmaller = cell.data.responsePricing['quantity'] < cell.data.requestPricing['quantity'];
+
+    switch (true) {
+      case !isSupplierQuantityExisting:
+        notification = redCellNotificationOptions;
+        notification.tooltip = this.translocoService.translate(
+          `${this.translationBaseSelector}.noSupplierQuantityTooltip`
+        );
+        notification.visible = true;
+        break;
+
+      case isSupplierQuantitySmaller:
+        notification = amberCellNotificationOption;
+        notification.notificationCssClass = 'notification';
+        notification.tooltip = this.translocoService.translate(
+          `${this.translationBaseSelector}.smallerSupplierQuantityTooltip`
+        );
+        notification.visible = true;
+        break;
     }
 
     return notification;
@@ -282,13 +288,15 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     notification.tooltip = this.translocoService.translate(
       `${this.translationBaseSelector}.supplierPriceDifferentTooltip`
     );
-    notification.visible = cell.data['supplierPrice'] !== cell.data['totalPrice'] && cell.data['supplierQuantity'] > 0;
+    let supplierPrice = this.getSupplierPrice(cell.data.responsePricing.unitPrice, cell.data.responsePricing.quantity, cell.data.responsePricing.uomQuantity);
+
+    notification.visible = supplierPrice !== cell.data['totalCost'] && cell.data.responsePricing['quantity'] > 0;
     return notification;
   };
 
   private onRowUpdating = (event) => {
-    if (event.newData.quantity != undefined) {
-      this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
+    if (event.newData.requestPricing.quantity != undefined) {
+      this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.requestPricing.quantity);
       this.orderLineChanged.emit(event.oldData.id);
       this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
         this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
@@ -321,10 +329,15 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.order?.isDigital &&
       (this.order?.status.value === OrderStatusEnum.ChangesPending ||
         this.order.status.value === OrderStatusEnum.Resubmitted) &&
-      !(event.data[this.ordersColumnsDefinitions.supplierQuantity.dataField] > 0)
+      (!(event.data.responsePricing?.quantity > 0) || event.data.resolution === ResolutionEnum.Declined)
     ) {
-      Array.from(event.rowElement.children).forEach((cell: any) => {
-        cell.style.textDecoration = 'line-through';
+      const cells = Array.from(event.rowElement.children);
+      const lastCellIndex = cells.length - 1;
+
+      cells.forEach((cell: any, index: number) => {
+        if(index !== lastCellIndex) {
+          cell.style.textDecoration = 'line-through';
+        }
       });
     }
   }
@@ -581,9 +594,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
+    let supplierPrice = this.getSupplierPrice(orderLine.responsePricing.unitPrice, orderLine.responsePricing.quantity, orderLine.responsePricing.uomQuantity);
+
     return (
-      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.quantity) &&
-      orderLine.supplierQuantity > 0
+      (supplierPrice !== orderLine.totalCost || orderLine.responsePricing.quantity !== orderLine.requestPricing.quantity) &&
+      orderLine.responsePricing.quantity > 0
     );
   }
 
@@ -592,7 +607,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       switchMap((orderLines) => {
         if (orderLines?.length === 0) return of(0);
         return of(
-          orderLines?.map((orderLine) => orderLine[field] as number).reduce((value1, value2) => value1 + value2)
+          orderLines?.map((orderLine) => orderLine[field] ?? orderLine.requestPricing[field] as number).reduce((value1, value2) => value1 + value2)
         );
       })
     );
@@ -637,6 +652,24 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.syncDateTime = dateTime.toLocaleString();
   }
 
+  private setGridHeight(order: OrderResponse) {
+    let height = '500px';
+
+    if(order.isDigital){
+      switch(order.status.value) {
+        case OrderStatusEnum.ChangesPending:
+          height = '385px';
+          break;
+
+        default:
+          height = '450px';
+          break;
+      }
+    }
+
+    this.mepGrid.dxGrid.height = height;
+  }
+
   setGridColumnVisibility(order: OrderResponse) {
     const isVisible =
       order.isDigital &&
@@ -652,7 +685,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     const isRenamed =
       order.isDigital &&
       (order.status.value === OrderStatusEnum.ChangesPending || order.status.value === OrderStatusEnum.Resubmitted);
-    const columnsToRename = ['totalPrice', 'quantity'];
+    const columnsToRename = ['totalCost', 'quantity'];
     const currentColumnsCaption = ['price', 'quantity'];
     const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];
 
@@ -664,6 +697,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.translocoService.translate(`${this.translationBaseSelector}.${caption}`)
       );
     });
+  }
+
+  getSupplierPrice(unitPrice: number, quantity: number, uomQuantity: number): number {
+    return uomQuantity > 0 ? (unitPrice * quantity) / uomQuantity : 0;
   }
 
   ngOnDestroy() {

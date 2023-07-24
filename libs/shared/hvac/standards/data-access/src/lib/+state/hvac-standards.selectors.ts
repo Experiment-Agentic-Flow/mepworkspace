@@ -31,6 +31,11 @@ const getSelectedPressureClassId = createSelector(
   (state: HvacStandardsState) => state.selectedPressureClassId
 );
 
+const getSelectedProjectId = createSelector(
+  getHvacStandardsState,
+  (state: HvacStandardsState) => state.selectedProjectId
+);
+
 export const hvacStandardsQuery = {
   getGauges,
   getMaterials,
@@ -41,4 +46,5 @@ export const hvacStandardsQuery = {
   getSelectedStandardId,
   getSelectedPressureClassId,
   getIsSpinnerVisible,
+  getSelectedProjectId,
 };

@@ -25,13 +25,13 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
-  it('should return saveTakeoff action', () => {
+  it('should return createLineItemsAnnotations action', () => {
     expect(
-      TakeoffOrchestratorActions.saveTakeoff({
+      TakeoffOrchestratorActions.createLineItemsAnnotations({
         annotationGroup: {} as any,
         lineItems: [{} as any],
       }).type
-    ).toBe('[TakeoffOrchestrator] Save Takeoff');
+    ).toBe('[TakeoffOrchestrator] Create Line Items Annotations');
   });
 
   it('should return unlinkLineItemAnnotation action', () => {
@@ -99,7 +99,7 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return deleteTakeoffFailed action', () => {
-    expect(TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: 'error' } }).type).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
+    expect(TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: 'error', annotationGroupId: 'groupId' } }).type).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
   });
 
   it('should return deleteTakeoffCompleted action', () => {

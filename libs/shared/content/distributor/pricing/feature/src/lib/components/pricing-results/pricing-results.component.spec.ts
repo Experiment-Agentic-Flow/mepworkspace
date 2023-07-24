@@ -18,6 +18,7 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { SelectedPriceItemsCountDetails } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { CurrencyPipe } from '@angular/common';
 
 class StubComponent {}
 
@@ -83,6 +84,7 @@ describe('PriceResultsComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DistributorPricingService, useFactory: () => distributorPricingService },
         { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        { provide: CurrencyPipe }
       ],
     }).compileComponents();
   });
@@ -749,26 +751,29 @@ describe('PriceResultsComponent', () => {
 
     it('should customize text for acceptedPriceTotal', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
+      const currencyPipe = TestBed.inject(CurrencyPipe);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.groupItems[0].customizeText({ value: 2 });
 
-      expect(result).toEqual('2.00');
+      expect(result).toEqual(currencyPipe.transform('2.00'));
     });
 
     it('should customize text for budgetTotal', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
+      const currencyPipe = TestBed.inject(CurrencyPipe);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.groupItems[1].customizeText({ value: 2 });
 
-      expect(result).toEqual('2.00');
+      expect(result).toEqual(currencyPipe.transform('2.00'));
     });
 
     it('should customize text for dynamic distributor column', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const currencyPipe = TestBed.inject(CurrencyPipe);
       distributorPricingFacade.selectedDistributors$ = of([{ distributorId: '1' }] as any);
 
       const fixture = TestBed.createComponent(PricingResultsComponent);
@@ -778,7 +783,7 @@ describe('PriceResultsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.groupItems[2].customizeText({ value: 2.1 });
 
-      expect(result).toEqual('2.10');
+      expect(result).toEqual(currencyPipe.transform('2.10'));
     });
   });
 
@@ -834,26 +839,29 @@ describe('PriceResultsComponent', () => {
 
     it('should customize text for acceptedPrice', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
+      const currencyPipe = TestBed.inject(CurrencyPipe);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.totalItems[0].customizeText({ value: 2 });
 
-      expect(result).toEqual('2.00');
+      expect(result).toEqual(currencyPipe.transform('2.00'));
     });
 
     it('should customize text for budget', () => {
       const fixture = TestBed.createComponent(PricingResultsComponent);
+      const currencyPipe = TestBed.inject(CurrencyPipe);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.totalItems[1].customizeText({ value: 2 });
 
-      expect(result).toEqual('2.00');
+      expect(result).toEqual(currencyPipe.transform('2.00'));
     });
 
     it('should customize text for dynamic distributors columns', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const currencyPipe = TestBed.inject(CurrencyPipe);
       distributorPricingFacade.selectedDistributors$ = of([{ distributorId: '1' }] as any);
 
       const fixture = TestBed.createComponent(PricingResultsComponent);
@@ -862,7 +870,7 @@ describe('PriceResultsComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.summary.totalItems[2].customizeText({ value: 2.2 });
 
-      expect(result).toEqual('2.20');
+      expect(result).toEqual(currencyPipe.transform('2.20'));
     });
   });
 });

@@ -1,14 +1,17 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
-import { CableEntity } from './cable.models';
+import { CableEntity, CalculatedValues } from './cable.models';
 
 export const CABLE_FEATURE_KEY = 'cable';
 
 export interface CableState extends CableEntity {
+  projectId?: string| undefined;
+  cableId?: string | undefined;
   loaded: boolean; // has the Cable list been loaded
   error?: string | null; // last known error (if any)
   cableEntity?: CableEntity
+  calculatedValues?: CalculatedValues
 }
 
 export interface CablePartialState {
@@ -24,11 +27,28 @@ const reducer = createReducer(
 initialCableState,
 
 on(CableActions.getCableOptions, (state) => ({...state, loaded: false, error: null})),
-on(CableActions.getCableOptionsSuccess, (state, {cable}) => ({...state, 
+on(CableActions.getCableOptionsSuccess, (state, {projectId, cableId, cable}) => ({...state,
+  projectId: projectId, 
+  cableId: cableId,  
   loaded: true,
-  cableEntity: cable
+  cableEntity: cable,
+  calculatedValues:
+    {...state.calculatedValues, calculatedCd: cable.options?.inGroundProperties?.calculatedCd
+    }
+
   })),
 on(CableActions.getCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
+
+on(CableActions.updateCableOptions, (state) => ({...state, loaded: false, error: null})),
+on(CableActions.updateCableOptionsSuccess, (state, {cable}) => ({...state,
+  loaded: true,
+  cableEntity: cable,
+  calculatedValues:
+  {...state.calculatedValues, calculatedCd: cable.options?.inGroundProperties?.calculatedCd
+  }
+
+  })),
+on(CableActions.updateCableOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
 
 on(CableActions.applyCableChanges, (state) => ({...state, loaded: false, error: null})),
 on(CableActions.applyCableChangesSuccess,(state, {applyResponse}) => ({...state, 
@@ -36,6 +56,9 @@ on(CableActions.applyCableChangesSuccess,(state, {applyResponse}) => ({...state,
   applySuccess: applyResponse.success,
   applyErrors: applyResponse.errors})),
 on(CableActions.applyCableChangesFailure, (state, {error}) => ({...state, error: error, loaded: true})),
+
+
+
 
 // For the getCableEuroClassificationOptions action, we don't initially set the "loaded" member to false
 // and then set it to true when the action is successful, because this action is called inside the "cable-euro-class" component
@@ -45,11 +68,33 @@ on(CableActions.getCableEuroClassificationOptionsSuccess, (state, {cableEuroClas
   cableEntity: 
     {...state.cableEntity, 
       options : 
-      {...state.cableEntity?.options, euroClassification: cableEuroClassificationOptions
+      {...state.cableEntity?.options, 
+        euroClassification: cableEuroClassificationOptions
       }
     }
   })),
 on(CableActions.getCableEuroClassificationOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
+
+on(CableActions.getCalculatedCd, (state) => ({...state, loaded: false, error: null}) ),
+on(CableActions.getCalculatedCdSuccess,(state, {calculatedCd}) =>({...state, 
+  loaded: true, 
+  calculatedValues:
+    {...state.calculatedValues, calculatedCd: calculatedCd
+    }
+  })),
+on(CableActions.getCalculatedCdFailure, (state, {error}) => ({...state, error, loaded: true})),
+
+
+
+
+on(CableActions.setCableType, (state, {cableType}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, cableType: cableType
+      }
+    }
+  })),
 
 on(CableActions.setCableEuroClassification, (state, {cableEuroClassification}) => ({...state, 
   cableEntity: 
@@ -59,7 +104,61 @@ on(CableActions.setCableEuroClassification, (state, {cableEuroClassification}) =
       }
     }
   })),
-  
+
+on(CableActions.setInstallationMethod, (state, {installationMethod}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, installationMethod: installationMethod
+      }
+    }
+  })),
+
+on(CableActions.setCableLength, (state, { cableLength }) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, cableLength: cableLength
+      }
+    }
+  })),
+
+on(CableActions.setDepthOfLay, (state, {depthOfLay}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        inGroundProperties: 
+        {...state.cableEntity?.currentState?.inGroundProperties!, depthOfLay: depthOfLay
+        }
+      }
+    }
+  })),
+
+on(CableActions.setOverrideCd, (state, {overrideCd}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        inGroundProperties: 
+        {...state.cableEntity?.currentState?.inGroundProperties!, overrideCd: overrideCd
+        }
+      }
+    }
+  })),
+
+on(CableActions.setShouldOverrideCd, (state, {shouldOverrideCd}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        inGroundProperties: 
+        {...state.cableEntity?.currentState?.inGroundProperties!, shouldOverrideCd: shouldOverrideCd
+        }
+      }
+    }
+  })),
+
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

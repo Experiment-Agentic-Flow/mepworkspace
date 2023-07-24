@@ -35,12 +35,24 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
     return this.orderLines.find((orderLine) => orderLine.id === cell.data.id)?.resolution === ResolutionEnum.Declined;
   }
 
+  onClickEvent(orderId: string, isAccepted: boolean) {
+    let resolution = isAccepted ? ResolutionEnum.Accepted : ResolutionEnum.Declined;
+
+    this.ordersFacade.setOrderLineResolution(orderId, resolution);
+  }
+
   isResolutionOptionsVisible(cell) {
+    let supplierPrice = this.getSupplierPrice(cell.data.responsePricing.unitPrice, cell.data.responsePricing.quantity, cell.data.responsePricing.uomQuantity);
+
     return (
       !!cell.data &&
-      cell.data.supplierQuantity > 0 &&
-      (cell.data.supplierPrice !== cell.data.totalPrice || cell.data.supplierQuantity !== cell.data.quantity)
+      cell.data.responsePricing.quantity > 0 &&
+      (supplierPrice !== cell.data.totalCost || cell.data.responsePricing.quantity !== cell.data.requestPricing.quantity)
     );
+  }
+
+  getSupplierPrice(unitPrice: number, quantity: number, uomQuantity: number): number {
+    return uomQuantity > 0 ? (unitPrice * quantity) / uomQuantity : 0;
   }
 
   ngOnDestroy(): void {

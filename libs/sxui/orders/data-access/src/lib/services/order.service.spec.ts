@@ -86,16 +86,18 @@ describe('OrderService', () => {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
-      currency: 'USD',
       componentName: 'component-name-1',
       id: 'id-1',
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
-      quantity: 10,
       size: 'size-1',
       totalCost: 100,
-      unitPrice: 10,
-      uomQuantity: 1,
+      requestPricing: {
+        currency: 'USD',
+        unitPrice: 10,
+        uomQuantity: 1,
+        quantity: 10
+      }
     } as OrderLineResponse;
 
     const config: OrdersDataAccessConfig = <any>{};
@@ -158,12 +160,12 @@ describe('OrderService', () => {
       const results = [];
       subject.deleteOrder('1').subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/1`);
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/1`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/1`);
+      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/1`);
     });
   });
 

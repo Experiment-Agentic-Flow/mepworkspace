@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import {
   catchError,
   concatMap,
+  filter,
   map,
   mapTo,
   mergeMap,
@@ -107,12 +108,12 @@ import {
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateError,
   UpdateCustomerForDrawingsOfEstimateSuccess,
+  UpdateDrawingOverlay,
+  UpdateDrawingOverlayError,
+  UpdateDrawingOverlaySuccess,
   UploadDrawing,
   UploadDrawingError,
   UploadDrawingSuccess,
-  UpdateDrawingOverlay,
-  UpdateDrawingOverlaySuccess,
-  UpdateDrawingOverlayError,  
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
@@ -202,16 +203,18 @@ export class DrawingsEffects implements OnInitEffects {
   saveDocumentToConvert$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsActionTypes.SaveDocumentToConvert),
-      mergeMap((action: { fileName: string; estimateId: string; drawingId: string }) => {
-        return this.drawingService.saveDocumentToConvert(action.drawingId, action.estimateId).pipe(
-          map(() => {
-            return new BeginConversion(action.fileName, action.estimateId, action.drawingId);
-          }),
-          catchError((error) => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-            return of(new SaveDocumentToConvertError(error, action.fileName, action.estimateId, action.drawingId));
-          })
-        );
+      mergeMap((action: { fileName: string; estimateId: string; drawingId: string; connectFileId: string }) => {
+        return this.drawingService
+          .saveDocumentToConvert(action.drawingId, action.estimateId, action.connectFileId)
+          .pipe(
+            map(() => {
+              return new BeginConversion(action.fileName, action.estimateId, action.drawingId);
+            }),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+              return of(new SaveDocumentToConvertError(error, action.fileName, action.estimateId, action.drawingId));
+            })
+          );
       })
     )
   );
@@ -563,7 +566,8 @@ export class DrawingsEffects implements OnInitEffects {
   nextDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
-      withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
         const nextDrawingId = drawingIndex == drawings.length - 1 ? drawings[0].id : drawings[drawingIndex + 1].id;
@@ -575,9 +579,15 @@ export class DrawingsEffects implements OnInitEffects {
   previousDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
-      withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
+        if (drawingIndex == -1) {
+          const firstDrawingId = drawings[0].id;
+          return of(new PreviousDrawingSuccess(firstDrawingId));
+        }
+
         const previousDrawingId = drawingIndex == 0 ? drawings[drawings.length - 1].id : drawings[drawingIndex - 1].id;
         return of(new PreviousDrawingSuccess(previousDrawingId));
       })

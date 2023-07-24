@@ -12,6 +12,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
+  profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   consumerKey: '',
   contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',
@@ -21,6 +22,7 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://eu1.api.trimble.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  jobContentUrl: 'https://cloud.api.trimblecloud.com/estimation-mep/fileuploads/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
@@ -47,8 +49,9 @@ export const environment: IEnvironment = {
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    isPojectAddressVisible: true,
-    showDistributorStock: true
+    isProjectAddressVisible: true,
+    showDistributorStock: true,
+    showVendorCode: true
   },
   relationshipsManagerUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorServiceUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',

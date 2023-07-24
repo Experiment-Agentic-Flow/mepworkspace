@@ -55,6 +55,7 @@ export const environment: IEnvironment = {
     settings: true,
     drawingLegend: false,
     symbolPoints: false,
+    layerTemplates: false,
     manualCountTool: false,
     lengthTool: false,
     autoCountTool: false,
@@ -68,8 +69,9 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isPojectAddressVisible: false,
-    showDistributorStock: false
+    isProjectAddressVisible: false,
+    showDistributorStock: false,
+    showVendorCode: false
   },
   logRocketKey: 'nrtgow/estimationmeplocal',
   termsCommonTag: 'MEP-COMMON',
@@ -106,7 +108,7 @@ export const environment: IEnvironment = {
   },
   get assetsURI() {
     return 'https://dev-services.trimbleplatform.ninja/asset';
-    //return "http://localhost:19832/asset";
+    //return "https://localhost:19832/asset";
   },
   get authenticationURI() {
     return 'https://dev-services.trimbleplatform.ninja/authentications/v3';
@@ -201,6 +203,9 @@ export const environment: IEnvironment = {
   get extendedProjectsURI() {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
+  },
+  get profilesURI() {
+    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles';
   },
   get favoriteURI() {
     return 'https://dev-services.trimbleplatform.ninja/inventories/favorite';

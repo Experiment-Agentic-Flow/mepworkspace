@@ -1,7 +1,12 @@
 @import 'trimbleThemes/theme.scss';
 
-.select-drawings-header {
+.select-drawings-content {
   height: 400px;
+  position: relative;
+
+  .mep-spinner-background {
+    position: absolute;
+  }
 }
 
 .select-drawings-buttons {

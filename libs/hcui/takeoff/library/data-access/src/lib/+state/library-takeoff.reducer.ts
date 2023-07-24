@@ -1,18 +1,18 @@
 import { createReducer, on } from '@ngrx/store';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
+import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import * as cloneDeep from 'lodash/cloneDeep';
 
 export const LIBRARY_TAKEOFF_FEATURE_KEY = 'libraryTakeoff';
 
 export interface LibraryTakeoffState {
   contentCatalog: string | undefined;
-  material: string | undefined;
   itemSize: string | undefined;
-  availableSizes: any[];
+  availableSizes: ContentItemSize[];
 }
 
 export const initialState: LibraryTakeoffState = {
   contentCatalog: undefined,
-  material: undefined,
   itemSize: undefined,
   availableSizes: [],
 };
@@ -23,17 +23,29 @@ export interface LibraryTakeoffPartialState {
 
 export const libraryTakeoffReducer = createReducer(
   initialState,
-  on(LibraryTakeoffAction.contentSelected, (state, action) => ({
+  on(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent, (state, action) => ({
     ...state,
     contentCatalog: action.catalog,
   })),
+
+  on(LibraryTakeoffAction.contentDetailsLoaded, (state, action) => {
+    let availableSizes = [];
+    if (action.content.availableSizes?.length > 0) {
+      availableSizes = cloneDeep(action.content.availableSizes);
+    } else if (!!action.content.size?.trim()) {
+      availableSizes = [
+        { size: action.content.size, laborHours: action.content.laborHours, unitPrice: action.content.unitPrice },
+      ];
+    }
+
+    return {
+      ...state,
+      availableSizes: availableSizes,
+      itemSize: availableSizes.length === 1 ? availableSizes[0].size : undefined,
+    };
+  }),
   on(LibraryTakeoffAction.sizeSelected, (state, action) => ({
     ...state,
     itemSize: action.size,
-  })),
-  on(LibraryTakeoffAction.availableSizesLoaded, (state, action) => ({
-    ...state,
-    availableSizes: [...action.sizes],
-    itemSize: action.sizes.length === 1 ? action.sizes[0] : undefined,
   }))
 );

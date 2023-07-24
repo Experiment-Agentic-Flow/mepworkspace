@@ -1,4 +1,4 @@
-import { Component, Directive, Input } from '@angular/core';
+import { Component, DebugElement, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -12,7 +12,7 @@ import {
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { EMPTY, of } from 'rxjs';
@@ -256,19 +256,34 @@ describe('NewStyleComponent', () => {
     stylesFacadeStub.layerNameForNewStyle$ = of(null);
   });
 
-  function initComponent() {
+  function createComponent() {
     fixture = TestBed.createComponent(NewStyleComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
 
   it('should create', () => {
-    initComponent();
+    createComponent();
     expect(component).toBeTruthy();
   });
 
+  it('color-picker should not display AlphaChannel input', async () => {
+    createComponent();
+
+    fixture.whenStable().then(() => {
+      const debugElement: DebugElement = fixture.debugElement.query(By.css('.colorPicker.color-picker-box'));
+      const attributes = debugElement.attributes;
+
+      const alphaChannelAttributeName = Object.keys(attributes).find((attr) => attr.includes('cp-alpha-channel'));
+      expect(alphaChannelAttributeName).toBeTruthy();
+
+      const alphaChannelAttributeValue = attributes[alphaChannelAttributeName];
+      expect(alphaChannelAttributeValue).toEqual('disabled');
+    });
+  });
+
   it('should call ngOnInit', () => {
-    initComponent();
+    createComponent();
     component.style = NEW_COMPANY_STYLE_MOCK;
     component.ngOnInit();
     expect(component.style).toEqual(NEW_COMPANY_STYLE_MOCK);
@@ -277,14 +292,14 @@ describe('NewStyleComponent', () => {
   it('style name should be equal with laye name for new style', () => {
     stylesFacadeStub.layerNameForNewStyle$ = of('layer-name-for-new-style');
 
-    initComponent();
+    createComponent();
     expect(component.styleForm.value.name).toEqual('layer-name-for-new-style');
   });
 
   it('should call onTransparencyChange()', () => {
     const event = { target: { value: 30 } };
 
-    initComponent();
+    createComponent();
     component.onTransparencyChange(event);
 
     expect(component.transparencyValue).toBe(30);
@@ -295,7 +310,7 @@ describe('NewStyleComponent', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
-      initComponent();
+      createComponent();
       component.onClose();
 
       expect(expectedSpy).toHaveBeenCalled();
@@ -310,7 +325,7 @@ describe('NewStyleComponent', () => {
       { style: null, isDuplicateStyle: false, result: true },
     ].forEach((testData) =>
       it('isCreateStyleMode() should decide whether style creation mode is active', () => {
-        initComponent();
+        createComponent();
         component.style = testData.style;
         component.isDuplicateStyle = testData.isDuplicateStyle;
 
@@ -327,7 +342,7 @@ describe('NewStyleComponent', () => {
       { style: null, isDuplicateStyle: false, result: false },
     ].forEach((testData) =>
       it('isDuplicateStyleMode() should decide whether style duplication mode is active', () => {
-        initComponent();
+        createComponent();
         component.style = testData.style;
         component.isDuplicateStyle = testData.isDuplicateStyle;
 
@@ -344,7 +359,7 @@ describe('NewStyleComponent', () => {
       { style: null, isDuplicateStyle: false, result: false },
     ].forEach((testData) =>
       it('isEditStyleMode() should decide whether style edit mode is active', () => {
-        initComponent();
+        createComponent();
         component.style = testData.style;
         component.isDuplicateStyle = testData.isDuplicateStyle;
 
@@ -359,7 +374,7 @@ describe('NewStyleComponent', () => {
       { level: StyleLevel.Job, result: true },
     ].forEach((testData) =>
       it('jobId() should decide whether a job style is active', () => {
-        initComponent();
+        createComponent();
         component.styleLevel = testData.level;
 
         fixture.detectChanges();
@@ -375,7 +390,7 @@ describe('NewStyleComponent', () => {
       it('jobId() should decide which job id to use for the active style', () => {
         const stateService = TestBed.inject(StateService);
         stateService.estimateId$ = of('estimate-id');
-        initComponent();
+        createComponent();
         component.styleLevel = testData.level;
 
         fixture.detectChanges();
@@ -391,7 +406,7 @@ describe('NewStyleComponent', () => {
       { level: StyleLevel.Job, isDuplicateStyle: true, result: false },
     ].forEach((testData) =>
       it('shouldShowWarning() should decide if the warning is shown when editing a style', () => {
-        initComponent();
+        createComponent();
 
         component.style = NEW_JOB_STYLE_MOCK;
         component.styleLevel = testData.level;
@@ -405,7 +420,7 @@ describe('NewStyleComponent', () => {
   describe('onCreateStyle', () => {
     [INVALID_COMPANY_STYLE_MOCK, INVALID_JOB_STYLE_MOCK].forEach((invalidStyle) =>
       it('should not create style when form is invalid', () => {
-        initComponent();
+        createComponent();
         component.styleForm.patchValue(invalidStyle);
         component.onCreateStyle();
 
@@ -415,7 +430,7 @@ describe('NewStyleComponent', () => {
     );
 
     it('should create a company style when form is valid', () => {
-      initComponent();
+      createComponent();
       component.styleForm.patchValue(NEW_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = null;
       component.styleLevel = StyleLevel.Company;
@@ -432,7 +447,7 @@ describe('NewStyleComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.estimateId$ = of('job-id');
 
-      initComponent();
+      createComponent();
       component.styleForm.patchValue(NEW_JOB_STYLE_FORM_DATA_MOCK);
       component.style = null;
       component.styleLevel = StyleLevel.Job;
@@ -449,7 +464,7 @@ describe('NewStyleComponent', () => {
       stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
       stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
 
-      initComponent();
+      createComponent();
 
       component.styleForm.patchValue(NEW_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = null;
@@ -471,7 +486,7 @@ describe('NewStyleComponent', () => {
       stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
       stateServiceStub.estimateId$ = of('job-id');
 
-      initComponent();
+      createComponent();
 
       component.styleForm.patchValue(NEW_JOB_STYLE_FORM_DATA_MOCK);
       component.style = null;
@@ -487,7 +502,7 @@ describe('NewStyleComponent', () => {
     });
 
     it('should create a duplicate company style if the corresponding input is set', () => {
-      initComponent();
+      createComponent();
       component.isDuplicateStyle = true;
       component.style = EXISTING_COMPANY_STYLE_MOCK;
       component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
@@ -502,7 +517,7 @@ describe('NewStyleComponent', () => {
     });
 
     it('should create a duplicate job style if the corresponding input is set', () => {
-      initComponent();
+      createComponent();
       component.isDuplicateStyle = true;
       component.style = EXISTING_JOB_STYLE_MOCK;
       component.styleLevel = StyleLevel.Job;
@@ -518,7 +533,7 @@ describe('NewStyleComponent', () => {
     });
 
     it('should not create style if when no context for create/duplicate is found', () => {
-      initComponent();
+      createComponent();
       component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = EXISTING_COMPANY_STYLE_MOCK;
       const stylesFacade = TestBed.inject(StylesFacade);
@@ -532,7 +547,7 @@ describe('NewStyleComponent', () => {
 
   describe('onEditStyle', () => {
     it('should not edit the style when form is invalid', () => {
-      initComponent();
+      createComponent();
       component.style = INVALID_COMPANY_STYLE_MOCK;
       component.styleForm.patchValue(INVALID_COMPANY_STYLE_MOCK);
       component.onEditStyle();
@@ -542,7 +557,7 @@ describe('NewStyleComponent', () => {
     });
 
     it('should edit the company style when form is valid', () => {
-      initComponent();
+      createComponent();
       component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = EXISTING_COMPANY_STYLE_MOCK;
       const stylesFacade = TestBed.inject(StylesFacade);
@@ -554,7 +569,7 @@ describe('NewStyleComponent', () => {
     });
 
     it('should edit the job style when form is valid', () => {
-      initComponent();
+      createComponent();
       component.styleForm.patchValue(EXISTING_JOB_STYLE_FORM_DATA_MOCK);
       component.style = EXISTING_JOB_STYLE_MOCK;
       component.styleLevel = StyleLevel.Job;
@@ -567,7 +582,7 @@ describe('NewStyleComponent', () => {
     });
 
     it('should appear a warning when a company style is edited with the warning flag on', () => {
-      initComponent();
+      createComponent();
 
       spyOnProperty(component, 'shouldShowWarning').and.returnValue(true);
 
@@ -577,7 +592,7 @@ describe('NewStyleComponent', () => {
     });
 
     it('should not appear a warning when a company style is edited with the warning flag off', () => {
-      initComponent();
+      createComponent();
 
       spyOnProperty(component, 'shouldShowWarning').and.returnValue(false);
 
@@ -589,13 +604,13 @@ describe('NewStyleComponent', () => {
 
   describe('Industry selection', () => {
     it('style form should have the industry selection control present', () => {
-      initComponent();
+      createComponent();
 
       expect(fixture.debugElement.query(By.css('#industry-selector'))).toBeTruthy();
     });
 
     it('industry selection control should have valid data source items', () => {
-      initComponent();
+      createComponent();
 
       const industries = [];
       component.industriesDataSource
@@ -615,7 +630,7 @@ describe('NewStyleComponent', () => {
     [null, []].forEach((emptyIndustry) =>
       it('industries validator should return required warning when industries are empty', () => {
         const control = <any>{ value: emptyIndustry };
-        initComponent();
+        createComponent();
 
         const warning = component.industriesValidator(control);
 
@@ -625,7 +640,7 @@ describe('NewStyleComponent', () => {
 
     it('industries validator should return no warning when industries are not empty', () => {
       const control = <any>{ value: ['Electrical', 'Mechanical'] };
-      initComponent();
+      createComponent();
 
       const warning = component.industriesValidator(control);
 

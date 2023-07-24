@@ -16,12 +16,15 @@
       [showCloseButton]="false"
       *ngIf="isDrawingsSelectionPopupOpen$ | async"
       [visible]="true"
-      [wrapperAttr]="{
-        id: 'drawingAutoRenameSelectDrawingsItemDialog',
-        class: 'drawing-auto-rename-dialog graphical-takeoff-dialog'
-      }"
+      [wrapperAttr]="{ class: 'graphical-takeoff-dialog auto-rename-dialog' }"
     >
       <mep-auto-rename-drawings-selection> </mep-auto-rename-drawings-selection>
     </dx-popup>
   </div>
+  <mep-drawings-rename-review-popup></mep-drawings-rename-review-popup>
+  <mep-snackbar
+    *ngIf="!!(snapshotSelectionSnackbarConfig$ | async)"
+    (snackbarCancel)="onSnapshotSelectionSnackbarCancelClicked()"
+    [config]="snapshotSelectionSnackbarConfig$ | async"
+  ></mep-snackbar>
 </ng-container>

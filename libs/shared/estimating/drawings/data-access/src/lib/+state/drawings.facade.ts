@@ -3,27 +3,33 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
   DrawingOverlay,
+  ConnectFileOrFolderItem,
   Legend,
   StatusType,
-  UploadRequest
+  UploadRequest,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
   DeleteDrawing,
   DeleteDrawingOverlay,
-  DeleteDrawings, EditDrawingName,
+  DeleteDrawings,
+  EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
   EditDrawingStatus,
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
-  GetDrawingsWithAnnotations, LoadDrawings, LoadDrawingScales, NextDrawing,
+  GetDrawingsWithAnnotations,
+  LoadDrawings,
+  LoadDrawingScales,
+  NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
@@ -42,8 +48,10 @@ import {
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
   SetDrawingsListFilterText,
+  SetCurrentDrawingsSelection,
   SortDrawings,
-  SwapDrawings, UpdateDrawingOverlay
+  SwapDrawings,
+  UpdateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -52,9 +60,10 @@ import { drawingsQuery } from './drawings.selectors';
 })
 export class DrawingsFacade {
   constructor(
-    private trimbleConversionService: TrimbleConversionService,
+    private drawingsService: DrawingsService,
+    private stateService: StateService,
     private store: Store<any>,
-    private stateService: StateService
+    private trimbleConversionService: TrimbleConversionService,
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -113,11 +122,28 @@ export class DrawingsFacade {
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
+  currentDrawingsSelection$ = this.store.select(drawingsQuery.getCurrentDrawingsSelection);
+
+  currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings);
+
+  drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders);
+
   /** Upload drawing files for conversion via Trimble.Conversion */
-  uploadDrawings(files: { blob: Blob; fileName: string }[], estimateId: string) {
-    return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {
-      this.saveDocumentToConvert(fileName, estimateId, drawingId);
+  uploadDrawings(
+    files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
+    estimateId: string
+  ) {
+    return this.trimbleConversionService.uploadFiles(files, async (fileName, drawingId, connectFileId) => {
+      this.saveDocumentToConvert(fileName, estimateId, drawingId, await connectFileId);
     });
+  }
+
+  async uploadFileToConnect(file: File, rootId: string) {
+    const uploadId = await this.drawingsService.uploadFileToConnect(file, rootId);
+    const result = {
+      connectFileIdPromise: this.drawingsService.getConnectFileId(uploadId).then((x) => x.fileId),
+    };
+    return result;
   }
 
   loadAll(estimateId) {
@@ -133,8 +159,8 @@ export class DrawingsFacade {
   }
 
   /** Begin conversion via Trimble.Conversion */
-  saveDocumentToConvert(fileName: string, estimateId: string, drawingId: string) {
-    this.store.dispatch(new SaveDocumentToConvert(fileName, estimateId, drawingId));
+  saveDocumentToConvert(fileName: string, estimateId: string, drawingId: string, connectFileId: string) {
+    this.store.dispatch(new SaveDocumentToConvert(fileName, estimateId, drawingId, connectFileId));
   }
 
   selectDrawing(drawingId: string) {
@@ -260,7 +286,7 @@ export class DrawingsFacade {
   replaceDrawingOverlay(overlay: DrawingOverlay) {
     this.store.dispatch(new ReplaceDrawingOverlay(overlay));
   }
-  
+
   updateDrawingOverlay(overlay: DrawingOverlay) {
     this.store.dispatch(new UpdateDrawingOverlay(overlay));
   }
@@ -271,5 +297,11 @@ export class DrawingsFacade {
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
+  }
+
+  setCurrentDrawingsSelection(
+    currentDrawingsSelection: { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string }
+  ) {
+    this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
   }
 }

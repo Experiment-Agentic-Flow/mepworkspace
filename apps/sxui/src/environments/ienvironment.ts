@@ -12,6 +12,7 @@ export interface IEnvironment {
   readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly connectLicensesURI: string;
+  readonly profilesURI: string;
   readonly connectURI: string;
   readonly consumerKey: string;
   readonly contentPricingSignalrURI: string;
@@ -21,6 +22,7 @@ export interface IEnvironment {
   readonly distributorPricingURI: string;
   readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
+  readonly jobContentUrl: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
   readonly licenseURIv4: string;
@@ -61,6 +63,7 @@ export class IEnvironmentTest implements IEnvironment {
   authorizationURI = null;
   clientIdQ = null;
   connectLicensesURI = null;
+  profilesURI = null;
   connectURI = null;
   consumerKey = null;
   contentProcurementManagerURI = null;
@@ -70,6 +73,7 @@ export class IEnvironmentTest implements IEnvironment {
   distributorPricingURI = null;
   extendedProjectsURI = null;
   featureFlagURI = null;
+  jobContentUrl = null;
   licenseFeatures = null;
   licenseURI = null;
   licenseURIv4 = null;
@@ -101,6 +105,8 @@ export class IEnvironmentTest implements IEnvironment {
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
-  isPojectAddressVisible: boolean;
+  isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
+  showVendorCode: boolean;
+
 }

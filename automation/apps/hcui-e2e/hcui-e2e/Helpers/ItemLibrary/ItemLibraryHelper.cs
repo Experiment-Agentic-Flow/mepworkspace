@@ -2,7 +2,6 @@ using hcui_e2e.Pages.ItemLibrary;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
-using Xunit.Sdk;
 
 namespace hcui_e2e.Helpers.ItemLibrary
 {
@@ -23,6 +22,16 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _waitHelper = waitHelper;
     }
 
+    public void CancelAddNewFolder(string folderName)
+    {
+      _itemLibraryPage.WaitForNoItemsCardToBeVisible();
+      _itemLibraryPage.ClickAddNewButton();
+      _itemLibraryPage.ClickAddNewFolder();
+      _itemLibraryPage.EnterFolderName(folderName);
+      _itemLibraryPage.ClickCancelButton();
+      WaitForAllThreeSpinnersToBeInvisible();
+    }
+
     public void CancelAddNewItemList(string itemListName)
     {
       _itemLibraryPage.WaitForNoItemsCardToBeVisible();
@@ -35,13 +44,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void CreateFolder(string folderName)
     {
-      WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickMenuProjects();
-      _waitHelper.WaitUntilUrlContains("projects");
-      _projectsPage.WaitUntilCreateButtonVisible();
-      _itemLibraryPage.ClickMenuMyContent();
-      _waitHelper.WaitUntilUrlContains("mycontent");
-      WaitForAllThreeSpinnersToBeInvisible();
+      FirstCommonStepsBeforeAddEditDeleteMyContent();
       _itemLibraryPage.ClickAddNewButton();
       _itemLibraryPage.ClickAddNewFolder();
       _itemLibraryPage.EnterFolderName(folderName);
@@ -51,7 +54,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void CreateItemList(string itemListName)
     {
-      FirstCommonStepsBeforeAddingAnItemList();
+      FirstCommonStepsBeforeAddEditDeleteMyContent();
       CommonStepsToCreateFirstItemList(itemListName);
     }
 
@@ -73,7 +76,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void CreateSecondItemList(string itemListName)
     {
-      FirstCommonStepsBeforeAddingAnItemList();
+      FirstCommonStepsBeforeAddEditDeleteMyContent();
       CommonStepsToCreateSecondItemList(itemListName);
     }
 
@@ -90,13 +93,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void DeleteAllFolders()
     {
-      WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickMenuProjects();
-      _waitHelper.WaitUntilUrlContains("projects");
-      _projectsPage.WaitUntilCreateButtonVisible();
-      _itemLibraryPage.ClickMenuMyContent();
-      _waitHelper.WaitUntilUrlContains("mycontent");
-      WaitForAllThreeSpinnersToBeInvisible();
+      FirstCommonStepsBeforeAddEditDeleteMyContent();
       var count = _itemLibraryPage.CountOfAllFoldersDisplayed();
 
       for (int i = 0; i < count; i++)
@@ -111,13 +108,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void DeleteAllItemLists()
     {
-      WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickMenuProjects();
-      _waitHelper.WaitUntilUrlContains("projects");
-      _projectsPage.WaitUntilCreateButtonVisible();
-      _itemLibraryPage.ClickMenuMyContent();
-      _waitHelper.WaitUntilUrlContains("mycontent");
-      WaitForAllThreeSpinnersToBeInvisible();
+      FirstCommonStepsBeforeAddEditDeleteMyContent();
       var count = _itemLibraryPage.CountOfAllItemListsDisplayed();
 
       for (int i = 0; i < count; i++)
@@ -132,13 +123,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void EditFolder(string folderName)
     {
-      WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickMenuProjects();
-      _waitHelper.WaitUntilUrlContains("projects");
-      _projectsPage.WaitUntilCreateButtonVisible();
-      _itemLibraryPage.ClickMenuMyContent();
-      _waitHelper.WaitUntilUrlContains("mycontent");
-      WaitForAllThreeSpinnersToBeInvisible();
+      FirstCommonStepsBeforeAddEditDeleteMyContent();
       _itemLibraryPage.ClickFolderDisplayed();
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedFolderName(folderName);
@@ -148,6 +133,15 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void EditItemList(string itemListName)
     {
+      FirstCommonStepsBeforeAddEditDeleteMyContent();
+      _itemLibraryPage.ClickItemListDisplayed();
+      _itemLibraryPage.ClickEditNameButton();
+      _itemLibraryPage.EnterUpdatedItemListName(itemListName);
+      _itemLibraryPage.ClickAddItemListButton();
+    }
+
+    public void FirstCommonStepsBeforeAddEditDeleteMyContent()
+    {
       WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
@@ -155,10 +149,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent");
       WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickItemListDisplayed();
-      _itemLibraryPage.ClickEditNameButton();
-      _itemLibraryPage.EnterUpdatedItemListName(itemListName);
-      _itemLibraryPage.ClickAddItemListButton();
     }
 
     public void WaitForAllThreeSpinnersToBeInvisible()
@@ -190,17 +180,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
     {
       CommonStepsBeforeAddingAnItemList(itemListName);
       _itemLibraryPage.WaitForSecondItemListToBeVisible();
-    }
-
-    private void FirstCommonStepsBeforeAddingAnItemList()
-    {
-      WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickMenuProjects();
-      _waitHelper.WaitUntilUrlContains("projects");
-      _projectsPage.WaitUntilCreateButtonVisible();
-      _itemLibraryPage.ClickMenuMyContent();
-      _waitHelper.WaitUntilUrlContains("mycontent");
-      WaitForAllThreeSpinnersToBeInvisible();
     }
   }
 }

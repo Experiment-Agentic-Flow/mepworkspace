@@ -53,6 +53,7 @@ export const environment: IEnvironment = {
     settings: true,
     drawingLegend: false,
     symbolPoints: false,
+    layerTemplates: false,
     manualCountTool: false,
     lengthTool: false,
     autoCountTool: false,
@@ -66,8 +67,9 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
-    isPojectAddressVisible: false,
-    showDistributorStock: false
+    isProjectAddressVisible: false,
+    showDistributorStock: false,
+    showVendorCode: false
   },
   logRocketKey: 'nrtgow/estimationmepstg',
   termsCommonTag: 'MEP-COMMON',
@@ -108,6 +110,7 @@ export const environment: IEnvironment = {
   estimateLineItemURIV2: 'https://stg-services.trimbleplatform.ninja/estimatelineitem/v2',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
+  profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   favoriteURI: 'https://stg-services.trimbleplatform.ninja/inventories/favorite',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',

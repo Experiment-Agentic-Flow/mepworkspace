@@ -80,7 +80,7 @@ const ordersReducer = createReducer(
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalCost }) => {
     const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
     const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
-    orderLine.quantity = newQuantity;
+    orderLine.requestPricing.quantity = newQuantity;
     orderLine.totalCost = newTotalCost;
 
     return {
@@ -91,7 +91,7 @@ const ordersReducer = createReducer(
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
     const orderLines = cloneDeep(state.orderLines);
     const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
-    orderLine.quantity = oldQuantity;
+    orderLine.requestPricing.quantity = oldQuantity;
     return {
       ...state,
       orderLines,
@@ -106,6 +106,15 @@ const ordersReducer = createReducer(
       ...state,
       orderLines,
     };
+  }),
+  on(OrdersActions.setOrderLineResolution, (state, { lineId, resolution }) => {
+    const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
+    const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
+    orderLine.resolution = resolution;
+    return {
+      ...state,
+      orderLines
+    }
   }),
   on(OrdersActions.saveOrderSuccess, (state) => {
     const cloneOrderLines = cloneDeep(state.orderLines);
@@ -191,19 +200,19 @@ function setupMockSupplierValues(orderLines: OrderLineResponse[]) {
         break;
       case 2:
         order.supplierPrice = order.totalCost - mockValue;
-        order.supplierQuantity = order.quantity;
+        order.supplierQuantity = order.requestPricing.quantity;
         break;
       case 3:
         order.supplierPrice = order.totalCost;
-        order.supplierQuantity = order.quantity - mockValue;
+        order.supplierQuantity = order.requestPricing.quantity - mockValue;
         break;
       case 4:
         order.supplierPrice = order.totalCost - mockValue;
-        order.supplierQuantity = order.quantity - mockValue;
+        order.supplierQuantity = order.requestPricing.quantity - mockValue;
         break;
       default:
         order.supplierPrice = order.totalCost;
-        order.supplierQuantity = order.quantity;
+        order.supplierQuantity = order.requestPricing.quantity;
         break;
     }
   });

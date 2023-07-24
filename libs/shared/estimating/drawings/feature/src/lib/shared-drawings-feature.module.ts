@@ -1,3 +1,4 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -20,6 +21,7 @@ import {
   DxCheckBoxModule,
   DxContextMenuModule,
   DxDataGridModule,
+  DxDropDownBoxModule,
   DxFileUploaderModule,
   DxListModule,
   DxLoadIndicatorModule,
@@ -29,11 +31,11 @@ import {
   DxTemplateModule,
   DxTextBoxModule,
   DxTooltipModule,
-  DxTreeViewModule
+  DxTreeViewModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
-import { TreeViewFoldersComponent } from './components/add-drawings/tree-view-folders.component';
+import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
@@ -44,7 +46,10 @@ import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
+import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
+import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
 import { FileUploadServerlessComponent } from './components/file-upload-serverless/file-upload-serverless.component';
+import { FoldersTreeViewComponent } from './components/folders-tree-view/folders-tree-view.component';
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
@@ -59,30 +64,32 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     CommonModule,
     TranslocoModule,
     FormsModule,
+    ScrollingModule,
+    DxButtonModule,
+    DxCheckBoxModule,
+    DxContextMenuModule,
+    DxDataGridModule,
+    DxDropDownBoxModule,
+    DxFileUploaderModule,
+    DxListModule,
     DxLoadIndicatorModule,
-    DxTemplateModule,
     DxPopupModule,
     DxScrollViewModule,
-    DxListModule,
     DxSelectBoxModule,
-    DxButtonModule,
+    DxTemplateModule,
     DxTextBoxModule,
     DxTooltipModule,
+    DxTreeViewModule,
     NgbTooltipModule,
-    DxFileUploaderModule,
-    DxCheckBoxModule,
     NgSelectModule,
-    SharedLegacyUtilsCommonModule,
-    DxDataGridModule,
-    SharedUserInterfaceMepGridModule,
-    SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceAutoSelectModule,
     SharedDrawingsUiModule,
     SharedLegacyUiModule,
-    DxContextMenuModule,
+    SharedLegacyUtilsCommonModule,
+    SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceDirectivesModule,
     SharedUserInterfaceMepDialogModule,
-    DxTreeViewModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepToolbarModule,
   ],
   declarations: [
     DrawingScaleComponent,
@@ -100,7 +107,9 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
-    TreeViewFoldersComponent,
+    FoldersTreeViewComponent,
+    ConnectDrawingsDropdownFoldersComponent,
+    DrawingFolderOptionsComponent,
   ],
   exports: [
     DrawingScaleComponent,
@@ -117,7 +126,8 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
-    TreeViewFoldersComponent,
+    FoldersTreeViewComponent,
+    ConnectDrawingsDropdownFoldersComponent,
   ],
   providers: [
     {
@@ -128,6 +138,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
       },
       multi: true,
     },
+    DropdownUtilitiesService,
   ],
 })
 export class SharedDrawingsFeatureModule {

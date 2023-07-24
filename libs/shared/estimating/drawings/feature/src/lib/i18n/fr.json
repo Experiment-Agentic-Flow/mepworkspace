@@ -59,7 +59,8 @@
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
-    "message": "Cliquez sur «Télécharger les dessins» pour ajouter votre premier dessin à cette liste."
+    "messageAddDrawings": "Cliquez sur «Ajouter des dessins» pour ajouter votre premier dessin à cette liste.",
+    "messageUploadDrawings": "Cliquez sur «Télécharger les dessins» pour ajouter votre premier dessin à cette liste."
   },
   "newDrawingList": {
     "download": "Télécharger",
@@ -71,12 +72,16 @@
     "addDrawings": "Ajouter des dessins",
     "addDrawingsModalTitle": "Ajouter des dessins",
     "addFromFile": "Gestionnaire de documents",
+    "allDrawings": "Tous les dessins",
+    "unmanagedDrawings": "Dessins non gérés",
     "upload": "Télécharger",
     "addDrawingsTo": "Ajoutez des dessins du gestionnaire de documents à",
     "uploadDrawingsTo": "Téléchargez des dessins dans",
     "uploadMore": "Télécharger plus",
     "uploadAreaMessageTop": "Faites glisser les fichiers ici",
-    "uploadAreaMessageBottom": "...ou parcourez-les pour les télécharger.",
+    "uploadAreaMessageSplit": "...ou ",
+    "uploadAreaMessageBrowse": "parcourez-les",
+    "uploadAreaMessageBottom": " pour les télécharger.",
     "close": "Fermer",
     "canSelectMoreFiles": ". Vous pouvez sélectionner plusieurs fichiers à la fois.",
     "afterUploading": ". Après le téléchargement, vous pouvez organiser ces dessins dans le gestionnaire de documents. Vous pouvez télécharger plus d'un fichier à la fois.",
@@ -111,6 +116,7 @@
   },
   "graphicalTakeoff": {
     "filterList": "Filtrer la liste",
+    "searchDrawings": "Rechercher des dessins",
     "footer": {
       "scale": "Échelle"
     },

@@ -84,7 +84,10 @@ export const deleteAnnotationGroupByIdSuccess = createAction(
   (payload: string) => ({ payload })
 );
 
-export const deleteAnnotationGroupByIdError = createAction('[Annotations] Delete Annotation Group By id Error');
+export const deleteAnnotationGroupByIdError = createAction(
+  '[Annotations] Delete Annotation Group By id Error',
+  (groupId: string) => ({ groupId })
+);
 
 export const updateAnnotationGroup = createAction(
   '[Annotations] Update AnnotationGroup',

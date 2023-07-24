@@ -116,7 +116,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.setSelectedLineItem({
       ...rowEventObject,
       drawingId: this.activeDrawing?.id ?? this.selectedEstimateId,
-      drawingName: this.activeDrawing?.name,
       id: Guid.create().toString(),
       quantity: null,
       priceTotal: 0,

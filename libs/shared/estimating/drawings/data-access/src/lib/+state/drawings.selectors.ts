@@ -1,7 +1,9 @@
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConnectFileOrFolderItem, Drawing, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import { projectsQuery } from '@hcworkspace/shared/platform/projects/data-access';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
+import { filterAndSortFoldersWithoutDrawings, mapToConnectFileOrFolderItems } from '../services/drawing-folder.utils';
+import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
@@ -150,6 +152,53 @@ const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => st
 
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
+const getCurrentDrawingsSelection = createSelector(getDrawingsState, (state) => state.currentDrawingsSelection);
+
+const getDrawingsFilesAndFolders = createSelector(
+  projectsQuery.getFilesAndFolders,
+  projectsQuery.getSelectedProject,
+  getAllDrawings,
+  (filesAndFolders, selectedProject, allDrawings) => {
+    const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
+      filesAndFolders,
+      selectedProject.rootId
+    );
+
+    const drawingsConnectFileIds = allDrawings.map((drawing) => drawing.connectFileId).filter(Boolean);
+    const filteredItems = drawingsFilesOrFolders.filter(
+      (item) => item.type == FOLDER_TYPE || drawingsConnectFileIds?.includes(item.id)
+    );
+
+    return filterAndSortFoldersWithoutDrawings(filteredItems);
+  }
+);
+
+const getCurrentDrawings = createSelector(
+  getAllDrawings,
+  getCurrentDrawingsSelection,
+  getDrawingsFilesAndFolders,
+  (allDrawings, selection, drawingsFilesAndFolders) => {
+    switch (selection?.type) {
+      case 'unmanaged': {
+        return allDrawings.filter((drawing) => {
+          return !drawing.connectFileId || !drawingsFilesAndFolders.some((file) => file.id === drawing.connectFileId);
+        });
+      }
+      case 'folder': {
+        const selectedFiles = drawingsFilesAndFolders.filter((fileOrFolder) => fileOrFolder.parentId === selection.id);
+        const filteredDrawingList = allDrawings.filter((drawing) => {
+          return selectedFiles.some((selectedConnectFile) => drawing.connectFileId === selectedConnectFile.id);
+        });
+
+        return filteredDrawingList;
+      }
+      case 'all':
+      default:
+        return allDrawings;
+    }
+  }
+);
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -184,4 +233,8 @@ export const drawingsQuery = {
   getDrawingsListFilterText,
 
   getDrawingOverlayList,
+
+  getCurrentDrawingsSelection,
+  getCurrentDrawings,
+  getDrawingsFilesAndFolders,
 };

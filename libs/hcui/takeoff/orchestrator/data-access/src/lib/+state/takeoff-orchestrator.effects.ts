@@ -17,6 +17,7 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -78,7 +79,6 @@ export class TakeoffOrchestratorEffects {
           .on<{ descriptionNotUniqueError?: boolean; errorMessage?: string }>('CreateLineItemsAnnotationError')
           .pipe(
             map((takeoffErrorInformation) => {
-              this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
               return TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: takeoffErrorInformation });
             })
           );
@@ -104,24 +104,28 @@ export class TakeoffOrchestratorEffects {
           })
         );
 
-        const onLinkAnnotationSuccess$ = hub.on<{ success: boolean;  estimateLineItemId: string; annotationGroupId: string }>('LinkLineItemAnnotationCompleted').pipe(
-          map((linkResultInformation) => {
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.successLink')
-            );
-            return TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
-              linkInformation: linkResultInformation,
-            })
-          })
-        );
-
-        const onLinkAnnotationFailed$ = hub
-          .on<{ errorMessage?: string }>('LinkLineItemAnnotationError')
+        const onLinkAnnotationSuccess$ = hub
+          .on<{ success: boolean; estimateLineItemId: string; annotationGroupId: string }>(
+            'LinkLineItemAnnotationCompleted'
+          )
           .pipe(
-            map( (linkErrorInformation) => {
-              return TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: linkErrorInformation });
+            map((linkResultInformation) => {
+              this.toastService.success(
+                this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.successLink')
+              );
+              return TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
+                linkInformation: linkResultInformation,
+              });
             })
           );
+
+        const onLinkAnnotationFailed$ = hub.on<{ errorMessage?: string }>('LinkLineItemAnnotationError').pipe(
+          map((linkErrorInformation) => {
+            return TakeoffOrchestratorActions.linkLineItemAnnotationFailed({
+              linkErrorInformation: linkErrorInformation,
+            });
+          })
+        );
 
         const onDeleteTakeoffSuccess$ = hub
           .on<{ success: boolean; annotationGroupId: string }>('DeleteTakeoffCompleted')
@@ -137,11 +141,14 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onDeleteTakeoffError$ = hub
-          .on<{ errorMessage: string }>('DeleteTakeoffError')
+          .on<{ errorMessage: string; annotationGroupId: string }>('DeleteTakeoffError')
           .pipe(
             map((deleteErrorInformation) => {
               return TakeoffOrchestratorActions.deleteTakeoffFailed({
-                deleteErrorInformation: { errorMessage: deleteErrorInformation.errorMessage }
+                deleteErrorInformation: {
+                  errorMessage: deleteErrorInformation.errorMessage,
+                  annotationGroupId: deleteErrorInformation.annotationGroupId,
+                },
               });
             })
           );
@@ -161,18 +168,17 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
-  //the response from saveTakeoff is done using SignalR, so no action is dispatched as part of this effect
-  //the SignalR flow for saveTakeoff response is implemented in takeoff-orchestrator data-access library
-  saveTakeoff$ = createEffect(() =>
+  //the response from createLineItemsAnnotations is done using SignalR, so no action is dispatched as part of this effect
+  //the SignalR flow for createLineItemsAnnotations response is implemented in takeoff-orchestrator data-access library
+  createLineItemsAnnotations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.saveTakeoff),
+      ofType(TakeoffOrchestratorActions.createLineItemsAnnotations),
       switchMap((action) =>
         this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup).pipe(
           switchMap(() => {
             return EMPTY;
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
             return of(
               TakeoffOrchestratorActions.takeoffError({
                 takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: error },
@@ -182,6 +188,17 @@ export class TakeoffOrchestratorEffects {
         )
       )
     )
+  );
+
+  takeoffError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.takeoffError),
+        tap(() => {
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
+        })
+      ),
+    { dispatch: false }
   );
 
   unlinkAnnotation$ = createEffect(() =>
@@ -239,22 +256,27 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            return of(TakeoffOrchestratorActions.deleteTakeoffFailed({ deleteErrorInformation: { errorMessage: error } }));
+            return of(
+              TakeoffOrchestratorActions.deleteTakeoffFailed({
+                deleteErrorInformation: { errorMessage: error, annotationGroupId: action.deleteItem.annotationGroupId },
+              })
+            );
           })
         )
       )
     )
   );
 
-  deleteTakeoffFailed$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
-        tap(() => {
-          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-        })
-      ),
-    { dispatch: false }
+  deleteTakeoffFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
+      map((action) => {
+        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
+        return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
+          groupId: action.deleteErrorInformation.annotationGroupId,
+        });
+      })
+    )
   );
 
   unlinkAnnotationFailed$ = createEffect(
@@ -262,7 +284,9 @@ export class TakeoffOrchestratorEffects {
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.unlinkAnnotationFailed),
         tap(() => {
-          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.failedUnlink'));
+          this.toastService.error(
+            this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.failedUnlink')
+          );
         })
       ),
     { dispatch: false }
@@ -277,7 +301,9 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            return of(TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: error } }));
+            return of(
+              TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: error } })
+            );
           })
         )
       )

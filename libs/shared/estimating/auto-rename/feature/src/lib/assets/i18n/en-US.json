@@ -11,17 +11,33 @@
     "continue": "Continue",
     "cancel": "Cancel"
   },
-  "selectSnapshot": {
-    "toast":{
-      "toastContent": "Highlight the drawing name you wish to use for Auto Rename",
-      "cancelButton": "Cancel"
-    }
-  },
   "autoRenameSelectDrawings": {
     "title": "Select Drawings for Auto Rename",
     "instructionalTextDescription": "Choose the folders or drawings you wish to run Auto Rename on.",
     "instructionalTextNote": "*Note - all selected drawings need to have the same location for drawing names & sheet numbers.",
     "continue": "Continue",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "grid": {
+      "drawingName": "Drawing Name",
+      "currentDrawing": "Current Drawing"
+    }
+  },
+  "drawingsRenameReview": {
+    "cancel": "Cancel",
+    "instructionalText": "Review the following findings for your drawing rename search.",
+    "renameDrawings": "Rename Drawings",
+    "title": "Drawing Rename Review",
+    "grid": {
+      "originalName": "Original Name",
+      "nameBasedOnSearch": "Name Based on Search",
+      "nameNotDetected": "Name not detected"
+    }
+  },
+  "selectSnapshot": {
+    "toast": {
+      "cancelButton": "Cancel",
+      "drawingNameContent": "Highlight the drawing name you wish to use for Auto Rename",
+      "sheetNumberContent": "Highlight the sheet number you wish to use for Auto Rename "
+    }
   }
 }

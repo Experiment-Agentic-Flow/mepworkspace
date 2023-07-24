@@ -27,19 +27,19 @@
       mepSpinnerSize="medium"
     >
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-        <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="onSubmit($event)">
+        <form [formGroup]="projectForm" id="projectForm" name="projectForm" (ngSubmit)="isNewProject ? onCreateEvent($event) : onUpdateEvent($event)">
           <input type="hidden" name="id" formControlName="id" />
           <div class="row">
-            <mat-tab-group mat-align-tabs="left" [ngClass]="{ hideComponent: !isPojectAddressVisible}">
+            <mat-tab-group mat-align-tabs="left" [(selectedIndex)]="selectedTab" [ngClass]="{ hideComponent: !isProjectAddressVisible}">
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <mat-icon *ngIf="isPojectAddressVisible" class="tab-icon" svgIcon="project-details"></mat-icon>
+                  <mat-icon *ngIf="isProjectAddressVisible" class="tab-icon" svgIcon="project-details"></mat-icon>
                   {{t('projects.tab.projectDetails')}}
                 </ng-template>
 
                 <div class="project-details-container">
                 <div class="col">
-                  <div class="form-group">
+                  <div class="custom-input-wrapper">
                     <label class="theme-input-label theme-input-required-asterisk">{{ t('projects.projectNameLabel') }}</label>
                     <input
                       #projectName
@@ -131,27 +131,28 @@
 
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <mat-icon *ngIf="isPojectAddressVisible" class="tab-icon" svgIcon="project-address"></mat-icon>
+                  <mat-icon *ngIf="isProjectAddressVisible" class="tab-icon" svgIcon="project-address"></mat-icon>
                   {{t('projects.tab.projectAddress')}}
                 </ng-template>
 
                 <div class="civic-address-container">
                   <mep-civic-address
-                    #project
+                    #projectAddress
                     id="project"
+                    [loadEvent]="loadAddressEvent"
                     [isRequired]="false">
                   </mep-civic-address>
                 </div>
               </mat-tab>
             </mat-tab-group>
 
-            <div *ngIf="isPojectAddressVisible" class="separator"></div>
+            <div *ngIf="isProjectAddressVisible" class="separator"></div>
 
-            <div *ngIf="isPojectAddressVisible" class="project-team-container margin-left-32" id="manageProjectSecondColumnAdditionalFieldsContainer">
-              <mat-tab-group mat-align-tabs="left" [ngClass]="{ hideComponent: !isPojectAddressVisible}">
+            <div *ngIf="isProjectAddressVisible" class="project-team-container margin-left-32" id="manageProjectSecondColumnAdditionalFieldsContainer">
+              <mat-tab-group mat-align-tabs="left" [ngClass]="{ hideComponent: !isProjectAddressVisible}">
                 <mat-tab>
                   <ng-template mat-tab-label>
-                    <mat-icon *ngIf="isPojectAddressVisible" class="tab-icon" svgIcon="project-team"></mat-icon>
+                    <mat-icon *ngIf="isProjectAddressVisible" class="tab-icon" svgIcon="project-team"></mat-icon>
                     {{t('projects.tab.projectTeam')}}
                   </ng-template>
 

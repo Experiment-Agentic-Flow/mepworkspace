@@ -81,6 +81,9 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
   },
+  get profilesURI() {
+    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles'
+  },
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: {
     notificationsURI: 'https://dev-portal.mepdevelopment.com/notifications',
@@ -107,6 +110,7 @@ export const environment: IEnvironment = {
     settings: true,
     drawingLegend: true,
     symbolPoints: false,
+    layerTemplates: false,
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,
@@ -122,7 +126,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isPojectAddressVisible: false
+    isProjectAddressVisible: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

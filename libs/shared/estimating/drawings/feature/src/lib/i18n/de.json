@@ -59,7 +59,8 @@
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
-    "message": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
+    "messageAddDrawings": "Tippen Sie auf „Zeichnungen hinzufügen“, um Ihre erste Zeichnung in diese Liste einzutragen.",
+    "messageUploadDrawings": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
   },
   "newDrawingList": {
     "download": "Herunterladen",
@@ -71,12 +72,16 @@
     "addDrawings": "Zeichnungen hinzufügen",
     "addDrawingsModalTitle": "Zeichnungen hinzufügen",
     "addFromFile": "Dokumentenmanager",
+    "allDrawings": "Alle Zeichnungen",
+    "unmanagedDrawings": "Nicht verwaltete Zeichnungen",
     "upload": "Hochladen",
     "addDrawingsTo": "Fügen Sie Zeichnungen aus dem Dokumentenmanager zu",
     "uploadDrawingsTo": "Laden Sie Zeichnungen zu",
     "uploadMore": "Lade mehr hoch",
-    "uploadAreaMessageTop": "Zum Hochladen Dateien hierher ziehen",
-    "uploadAreaMessageBottom": "...oder Verzeichnis durchsuchen.",
+    "uploadAreaMessageTop": "Dateien hierher ziehen",
+    "uploadAreaMessageSplit": "...oder ",
+    "uploadAreaMessageBrowse": "Verzeichnis durchsuchen",
+    "uploadAreaMessageBottom": " zum Hochladen.",
     "close": "Schliessen",
     "canSelectMoreFiles": " hinzu. Sie können mehr als eine Datei auf einmal auswählen.",
     "afterUploading": "hoch. Nach dem Hochladen können Sie diese Zeichnungen im Dokumentenmanager organisieren. Sie können mehr als eine Datei gleichzeitig hochladen.",
@@ -111,6 +116,7 @@
   },
   "graphicalTakeoff": {
     "filterList": "Liste filtern",
+    "searchDrawings": "[Search Drawings]",
     "footer": {
       "scale": "Massstab"
     },

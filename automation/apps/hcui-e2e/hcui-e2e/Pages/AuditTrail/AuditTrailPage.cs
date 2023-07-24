@@ -15,6 +15,10 @@ namespace hcui_e2e.Pages.AuditTrail
 
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byCount = By.CssSelector("[data-test-field='count']");
+    private By _byAuditTrailLink = By.Id("estimateTakeoffAuditTrail");
+    private By _byFavoritesLink = By.Id("favoritesTakeoff");
+    private By _byAssembliesLink = By.Id("assembliesTakeoff");
+    private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
     private By _byDeleteButton = By.Id("deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
@@ -41,6 +45,13 @@ namespace hcui_e2e.Pages.AuditTrail
     #endregion By elements
 
     #region methods
+    public void ClickAuditTrailLink() => ActionsHelper.Click(_byAuditTrailLink);
+
+    public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
+
+    public void ClickAssembliesLink() => ActionsHelper.Click(_byAssembliesLink);
+
+    public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
 
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCusomItemLink);
 
@@ -72,7 +83,7 @@ namespace hcui_e2e.Pages.AuditTrail
       WaitHelper.PowerNap("large");
     }
 
-    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.FIVE_SECONDS);
+    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
 
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
 

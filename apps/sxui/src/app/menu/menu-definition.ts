@@ -22,9 +22,19 @@ export class MenuDefinition {
   myOrders(): Menu {
     return {
       id: 'menuMyOrders',
-      text: this.translocoService.translate('leftNavigation.myOrders'),
-      link: 'orders/myorders',
+      text: this.translocoService.translate('leftNavigation.myQuotesAndOrders'),
+      link: 'orders/myquotesandorders',
       icon: 'icon-shopping-cart.svg',
+      items: [],
+    };
+  }
+
+  search(): Menu {
+    return {
+      id: 'menuSearch',
+      text: this.translocoService.translate('leftNavigation.search'),
+      link: '/search',
+      icon: 'icon-search.svg',
       items: [],
     };
   }
