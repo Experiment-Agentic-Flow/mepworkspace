@@ -685,6 +685,7 @@
   "itemsContainer": {
     "code": "nl - Item code",
     "description": "Beschrijving",
+    "partNumber": "nl - Part Nuumber",    
     "takeoffQuantity": "nl - Takeoff Quantity",
     "takeoffQuantityMultiplier": "nl - Multiplier",
     "takeoffQuantityAdjusted": "nl - Adjusted Quantity",
@@ -904,7 +905,15 @@
     "and": "nl - AND",
     "or": "nl - OR"
   },
-
+  "adjustmentMethod": {
+    "none": "nl - None",
+    "multiply": "nl - Multiply",
+    "markupPercent": "nl - Markup Percent",
+    "markupAmount": "nl - Markup Amount",
+    "discountPercent": "nl - Discount Percent",
+    "discountAmount": "nl - Discount Amount",
+    "marginPercent": "nl - Margin Percent"
+  },  
   "passes": {
     "conversionErrorSnackbar": "nl - Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "nl - (2D Link)",
@@ -1307,12 +1316,13 @@
       "lastModifiedOn": "nl - Last Modified",
       "lastModifiedBy": "nl - Last Modified By",
       "takeoffQuantity": "nl - Takeoff Quantity",
-      "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "nl - Takeoff Multiplier",
+      "takeoffQuantityAdjusted": "nl - Takeoff Qty - Adjusted",
       "takeoffUnit": "nl - Takeoff Unit",
       "numberOfPasses": "nl - Number of Passes",
       "keyQuantityType": "nl - Key Quantity Type",
       "isTaxable": "nl - Taxable",
+      "partNumber": "nl - Part Number",
       "description": "nl - Description",
       "code": "nl - Code",
       "totalUnitCost": "nl - Grand Unit Cost",
@@ -1342,6 +1352,7 @@
       "costItem_grossUnitCost": "nl - [[costTypeName]] [[displayNameGrossUnitCost]]",
       "costItem_grossTotal": "nl - [[costTypeName]] [[displayNameGrossTotal]]",
       "costItem_quantityAdjustment": "nl - [[costTypeName]] [[displayNameQuantityAdjustment]]",
+      "costItem_quantityAdjustmentMethod": "nl - [[costTypeName]] [[displayNameQuantityAdjustment]]",
       "costItem_costAdjustment": "nl - [[costTypeName]] [[displayNameCostAdjustment]]",
       "costItem_material_conversionAdjusted": "nl - [[costTypeName]] [[displayNameConversionAdjusted]]",
       "costItem_conversionAdjusted": "nl - [[costTypeName]] [[displayNameConversionAdjusted]] (Time/Qty)",
@@ -1376,6 +1387,7 @@
       "laborGrossTotal": "nl - Gross Total",
       "laborQuantityAdjustment": "nl - Factor",
       "laborCostAdjustment": "nl - Cost Adjustment",
+      "laborCostAdjustmentMethod": "nl - Adjustment Method",      
       "laborConversionAdjusted": "nl - Productivity - Factored",
       "laborQuantityAdjusted": "nl - Hours - Factored",
       "laborRateAdjusted": "nl - Rate - Adjusted",
@@ -1394,6 +1406,7 @@
       "materialGrossTotal": "nl - Gross Total",
       "materialQuantityAdjustment": "nl - Waste",
       "materialCostAdjustment": "nl - Cost Adjustment",
+      "materialCostAdjustmentMethod": "nl - Adjustment Method",      
       "materialConversionAdjusted": "nl - Conversion with Waste",
       "materialQuantityAdjusted": "nl - Quantity with Waste",
       "materialRateAdjusted": "nl - Price - Adjusted",
@@ -1414,6 +1427,7 @@
       "equipmentGrossTotal": "nl - Gross Total",
       "equipmentQuantityAdjustment": "nl - Factor",
       "equipmentCostAdjustment": "nl - Cost Adjustment",
+      "equipmentCostAdjustmentMethod": "nl - Adjustment Method",      
       "equipmentConversionAdjusted": "nl - Productivity - Factored",
       "equipmentQuantityAdjusted": "nl - Hours - Factored",
       "equipmentRateAdjusted": "nl - Rate - Adjusted",
@@ -1429,6 +1443,7 @@
       "subcontractorGrossTotal": "nl - Gross Total",
       "subcontractorQuantityAdjustment": "nl - Factor",
       "subcontractorCostAdjustment": "nl - Cost Adjustment",
+      "subcontractorCostAdjustmentMethod": "nl - Adjustment Method",      
       "subcontractorConversionAdjusted": "nl - Productivity - Factored",
       "subcontractorQuantityAdjusted": "nl - Hours - Factored",
       "subcontractorUnitCostAdjusted": "nl - Unit Cost - Adjusted",
@@ -1439,6 +1454,7 @@
       "otherGrossUnitCost": "nl - Gross Unit Cost",
       "otherGrossTotal": "nl - Gross Total",
       "otherCostAdjustment": "nl - Cost Adjustment",
+      "otherCostAdjustmentMethod": "nl - Adjustment Method",      
       "otherUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "otherTotalAdjusted": "nl - Total - Adjusted"
     }
