@@ -187,34 +187,34 @@ describe('ContextProcessor', () => {
           expect(contextInfo.isLinkToEstimatingStep).toBe(true);
         });
       });
-    });
 
-    describe('canDraw', () => {
-      it('should be undefined if there is no next takeoff', () => {
-        ActiveRun.inProgress = true;
-        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
-
-        const contextInfo = contextProcessor.buildContextInfo(null);
-
-        expect(contextInfo.canDraw).toBe(undefined);
-      });
-
-      [true, false].forEach((canDrawCase) => {
-        it('should take the value from the same as nextTakeoff.canDraw', () => {
+      describe('canDraw', () => {
+        it('should be false if there is no next takeoff', () => {
           ActiveRun.inProgress = true;
-          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
-            isLinkToEstimatingStep: false,
-            command: {
-              tool: {
-                name: 'test-tool-name',
+          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+  
+          const contextInfo = contextProcessor.buildContextInfo(null);
+  
+          expect(contextInfo.canDrawNextTakeoff).toBe(false);
+        });
+  
+        [true, false].forEach((canDrawCase) => {
+          it('should have the same value as nextTakeoff.canDraw', () => {
+            ActiveRun.inProgress = true;
+            spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+              isLinkToEstimatingStep: false,
+              command: {
+                tool: {
+                  name: 'test-tool-name',
+                },
               },
-            },
-            canDraw: canDrawCase
-          } as NextTakeoff);
-
-          const contextInfo = contextProcessor.buildContextInfo(pointer);
-
-          expect(contextInfo.canDraw).toBe(canDrawCase);
+              canDraw: canDrawCase
+            } as NextTakeoff);
+  
+            const contextInfo = contextProcessor.buildContextInfo(pointer);
+  
+            expect(contextInfo.canDrawNextTakeoff).toBe(canDrawCase);
+          });
         });
       });
     });
@@ -956,18 +956,25 @@ describe('ContextProcessor', () => {
   });
 
   describe('canCancelLinkToEstimating()', () => {
-    it('should return true if linking to estimating', () => {
+    it('should return true if can draw and is linking to estimating', () => {
       const result = contextProcessor.canCancelLinkToEstimating({
         isLinkToEstimatingStep: true,
+        canDrawNextTakeoff: true
       } as ContextInfo);
       expect(result).toBe(true);
     });
 
-    it('should return false if NOT linking to estimating', () => {
-      const result = contextProcessor.canCancelLinkToEstimating({
-        isLinkToEstimatingStep: false,
-      } as ContextInfo);
-      expect(result).toBe(false);
+    [
+      {canDraw: true, isLinkToEstimating: false},
+      {canDraw: false, isLinkToEstimating: true}
+    ].forEach((testCase) => {
+      it(`should return false if canDraw is ${testCase.canDraw} and isLinkToEstimatingStep is ${testCase.isLinkToEstimating} `, () => {
+        const result = contextProcessor.canCancelLinkToEstimating({
+          isLinkToEstimatingStep: testCase.isLinkToEstimating,
+          canDrawNextTakeoff: testCase.canDraw
+        } as ContextInfo);
+        expect(result).toBe(false);
+      });
     });
   });
 

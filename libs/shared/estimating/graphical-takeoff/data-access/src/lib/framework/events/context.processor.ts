@@ -58,7 +58,7 @@ export class ContextProcessor {
       estimatingGroupType: this.activeCanvasService.nextTakeoff?.command.tool.name,
       isLinkToEstimatingStep: Boolean(this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep),
       canvasClickPoint: null,
-      canDraw: this.activeCanvasService.nextTakeoff?.canDraw
+      canDrawNextTakeoff:  Boolean(this.activeCanvasService.nextTakeoff?.canDraw)
     };
   }
 
@@ -271,7 +271,10 @@ export class ContextProcessor {
   }
 
   canCancelLinkToEstimating(contextInfo: ContextInfo) {
-    return contextInfo.isLinkToEstimatingStep;
+    if (contextInfo.canDrawNextTakeoff) {
+      return contextInfo.isLinkToEstimatingStep;
+    }
+    return false;
   }
 
   canToggleIncludeInCount(contextInfo: ContextInfo) {
