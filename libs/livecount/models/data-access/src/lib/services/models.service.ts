@@ -1,44 +1,121 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Models3DConfig } from '../config/models.config';
+import {
+  LibraryResponse,
+  DefinitionResponse,
+  PSetResponse,
+  CreateLibraryRequest,
+  CreateDefinitionRequest,
+  ListPSetsResponse,
+  PSetRequest,
+} from 'trimble-connect-sdk';
 @Injectable({
   providedIn: 'root',
 })
 export class ModelsService {
-  constructor() {}
+  constructor(@Inject(Models3DConfig) private models3DConfig: Models3DConfig, private httpClient: HttpClient) {}
 
-  loadModels(estimateId: string): Observable<Model3D[]> {
-    let models = of(this.mockData(estimateId));
-    return models;
+  loadModels(estimateId: string, projectId: string): Observable<ListPSetsResponse> {
+    return this.httpClient.get<ListPSetsResponse>(
+      `${this.models3DConfig.psetsURI}libs/${projectId}/defs/${estimateId}/psets`
+    );
   }
 
-  private mockData(estimateId: string): Model3D[] {
-    let models: Model3D[] = [
-      {
-        id: 'id1',
-        name: '3DModel1',
-        thumbnailPath: 'mode1.png',
-        status: 1,
-        createdDate: '21/06/23',
-        estimateId: estimateId,
+  createLibrary(projectId: string, customerId: string): Observable<LibraryResponse> {
+    return this.httpClient.post<LibraryResponse>(
+      `${this.models3DConfig.psetsURI}libs/`,
+      this.psetLibrary(projectId, customerId)
+    );
+  }
+
+  createDefinition(projectId: string, estimateId: string): Observable<DefinitionResponse> {
+    return this.httpClient.post<DefinitionResponse>(
+      `${this.models3DConfig.psetsURI}libs/${projectId}/defs`,
+      this.psetDefinition(projectId, estimateId)
+    );
+  }
+
+  addModel(model3D: Model3D): Observable<PSetResponse> {
+    return this.httpClient.patch<PSetResponse>(
+      `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`,
+      this.psetToCreate(model3D)
+    );
+  }
+
+  private psetLibrary(id: string, accountId: string): CreateLibraryRequest {
+    let payload: CreateLibraryRequest = {
+      id: id,
+      name: `3DModels_Library_${id}`,
+      description: `3D Models Library ${id}`,
+      policy: {
+        id: '3DModels_Library',
+        version: '2020-04-06',
+        statements: [
+          {
+            id: 'admin',
+            effect: 'Allow',
+            resource: '*',
+            action: '*',
+            principal: {
+              any: [`account:${accountId}`],
+            },
+          },
+        ],
       },
-      {
-        id: 'id2',
-        name: '3DModel2',
-        thumbnailPath: 'mode2.png',
-        status: 2,
-        createdDate: '21/06/23',
-        estimateId: estimateId,
+    };
+
+    return payload;
+  }
+
+  private psetDefinition(libraryId: string, id: string): CreateDefinitionRequest {
+    let payload: CreateDefinitionRequest = {
+      id: id,
+      name: `3DModel_Definition ${id}`,
+      description: `3D Models Definition ${id}`,
+      schema: {
+        open: false,
+        props: {
+          id: {
+            type: 'string',
+          },
+          name: {
+            type: 'string',
+          },
+          thumbnailPath: {
+            type: 'string',
+          },
+          status: {
+            type: 'string',
+          },
+          createdDate: {
+            type: 'string',
+          },
+          estimateId: {
+            type: 'string',
+          },
+          projectId: {
+            type: 'string',
+          },
+        },
       },
-      {
-        id: 'id3',
-        name: '3DModel3',
-        thumbnailPath: 'model3.png',
-        status: 0,
-        createdDate: '21/06/23',
-        estimateId: estimateId,
-      },
-    ];
-    return models;
+    };
+    return payload;
+  }
+
+  private psetToCreate(model3D: Model3D): PSetRequest {
+    let modelToAdd: PSetRequest = {};
+    modelToAdd.props = {
+      id: model3D.id,
+      name: model3D.name,
+      thumbnailPath: model3D.thumbnailPath,
+      status: model3D.status,
+      createdDate: model3D.createdDate,
+      estimateId: model3D.estimateId,
+      projectId: model3D.projectId,
+    };
+    return modelToAdd;
   }
 }
