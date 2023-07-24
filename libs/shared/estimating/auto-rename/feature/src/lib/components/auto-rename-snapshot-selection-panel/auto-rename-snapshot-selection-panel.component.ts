@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { AutoRenameSnapshotSelectionPanelFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-auto-rename-snapshot-selection-panel',
@@ -9,17 +10,36 @@ import { Observable } from 'rxjs';
   providers: [AutoRenameSnapshotSelectionPanelFacade],
 })
 export class AutoRenameSnapshotSelectionPanelComponent {
+  drawingNameSnapshotImageUrl$: Observable<string>;
   isOpen$: Observable<boolean>;
   isDrawingNameSnapshotAreaSelected$: Observable<boolean>;
-  drawingNameSnapshotImageUrl$: Observable<string>;
+  isSheetNumberSnapshotAreaSelected$: Observable<boolean>;
+  sheetNumberSnapshotImageUrl$: Observable<string>;
+  isDrawingSelectionDisabled$: Observable<boolean>;
 
   constructor(private autoRenameSnapshotSelectionPanelFacade: AutoRenameSnapshotSelectionPanelFacade) {}
 
   ngOnInit() {
+    this.drawingNameSnapshotImageUrl$ = this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$;
     this.isOpen$ = this.autoRenameSnapshotSelectionPanelFacade.isOpen$;
     this.isDrawingNameSnapshotAreaSelected$ =
       this.autoRenameSnapshotSelectionPanelFacade.isDrawingNameSnapshotAreaSelected$;
-    this.drawingNameSnapshotImageUrl$ = this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$;
+    this.isSheetNumberSnapshotAreaSelected$ =
+      this.autoRenameSnapshotSelectionPanelFacade.isSheetNumberSnapshotAreaSelected$;
+    this.sheetNumberSnapshotImageUrl$ = this.autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$;
+
+    this.isDrawingSelectionDisabled$ = combineLatest([
+      this.drawingNameSnapshotImageUrl$,
+      this.sheetNumberSnapshotImageUrl$,
+    ]).pipe(
+      map(([drawingNameSnapshotImageUrl, sheetNumberSnapshotImageUrl]) => {
+        return !drawingNameSnapshotImageUrl || !sheetNumberSnapshotImageUrl;
+      })
+    );
+  }
+
+  onDrawingNameSnapshotEditSelectionClicked() {
+    this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotEditSelectionClicked();
   }
 
   onCancelButtonClicked() {
@@ -36,6 +56,14 @@ export class AutoRenameSnapshotSelectionPanelComponent {
 
   onSelectDrawingNameSnapshotArea() {
     this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotAreaSelected();
+  }
+
+  onSelectSheetNumberSnapshotArea() {
+    this.autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotAreaSelected();
+  }
+
+  onSheetNumberSnapshotEditSelectionClicked() {
+    this.autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotEditSelectionClicked();
   }
 
   private closePanel() {

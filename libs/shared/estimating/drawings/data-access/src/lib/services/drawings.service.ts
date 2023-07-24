@@ -11,15 +11,15 @@ import {
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { FileUploadResponse, PARENT_TYPE, STATUS } from '@hcworkspace/shared/platform/projects/model';
-import { Observable, forkJoin, throwError } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { forkJoin, Observable } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
-import { HttpResponse } from '@microsoft/signalr';
 
 export interface UploadDocument {
   documentId: string;
   estimateId: string;
   scaleId: string;
+  connectFileId: string;
 }
 
 @Injectable({
@@ -32,12 +32,13 @@ export class DrawingsService {
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
   }
 
-  saveDocumentToConvert(documentId: string, estimateId: string) {
+  saveDocumentToConvert(documentId: string, estimateId: string, connectFileId: string) {
     return this.httpClient.put<UploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, {
       documentId,
       estimateId,
       scaleId: NOT_SET_SCALE_ID,
-    });
+      connectFileId,
+    } as UploadDocument);
   }
 
   deleteDrawing(drawingId: string) {
@@ -226,27 +227,34 @@ export class DrawingsService {
       .toPromise();
   }
 
-  uploadFileToConnect(file: File, parentId: string) {
-    return this.httpClient
+  async uploadFileToConnect(file: File, parentId: string) {
+    const response = await this.httpClient
       .post<FileUploadResponse>(
         `${this.drawingsConfig.connectURI}/files/fs/upload?parentId=${parentId}&parentType=${PARENT_TYPE.folder}`,
         {
           name: file.name,
         }
       )
-      .pipe(
-        switchMap((response) => {
-          if (response.status !== STATUS.uploadable || response.contents.length < 1) {
-            return throwError('Failed to upload file to Connect');
-          }
+      .toPromise();
 
-          const formData = new FormData();
-          formData.append('file', file);
-          return this.httpClient.put<null>(response.contents[0].url, formData, {
-            headers: { skipIntercept: 'true' },
-          });
-        })
-      )
+    if (response.status !== STATUS.uploadable || response.contents.length < 1) {
+      throw 'Failed to upload file to Connect';
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    await this.httpClient
+      .put<null>(response.contents[0].url, formData, {
+        headers: { skipIntercept: 'true' },
+      })
+      .toPromise();
+
+    return response.uploadId;
+  }
+
+  getConnectFileId(fileUploadId: string) {
+    return this.httpClient
+      .get<{ fileId: string }>(`${this.drawingsConfig.connectURI}/files/fs/upload?uploadId=${fileUploadId}&wait=true`)
       .toPromise();
   }
 }

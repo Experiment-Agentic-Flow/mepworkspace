@@ -1311,48 +1311,6 @@ describe('PicklistService', () => {
     });
   });
 
-  describe('addCustomsize', () => {
-    it('should check request details while adding custom size', () => {
-      const picklistService: PicklistService = TestBed.inject(PicklistService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const size = <CustomSizeData>{ itemId: '1' };
-
-      config.picklistURI = 'https://picklists';
-
-      picklistService.addCustomsize(size).subscribe();
-
-      const testRequest = httpTestingController.expectOne(config.picklistURI + '/addcustomsize');
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.picklistURI + '/addcustomsize');
-      expect(testRequest.request.body).toEqual(size);
-    });
-
-    it('should catchError when an error occurs while adding custom size', () => {
-      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-      const picklistService: PicklistService = TestBed.inject(PicklistService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const size = <CustomSizeData>{ itemId: '1' };
-
-      config.picklistURI = 'https://picklists';
-      const requestUri = config.picklistURI + '/addcustomsize';
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-
-      picklistService.addCustomsize(size).subscribe();
-
-      const testRequest = httpTestingController.expectOne(requestUri);
-
-      const message = 'Internal Server Error';
-      const code = 500;
-      testRequest.flush(null, { status: code, statusText: `${message}` });
-
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(requestUri);
-
-      const expectedError = `Http failure response for ${requestUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(`add custom size failed: ${expectedError}`, 'error');
-    });
-  });
-
   describe('getPicklistParts', () => {
     it('should check request details while getting picklist part by takeoff item id', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);

@@ -2,8 +2,8 @@
   <mep-slider-panel
     id="annotationPropertiesSlider"
     [canTrapFocus]="false"
-    [panelHeight]="'calc(100% - 103px)'"
-    [panelTopPosition]="'103px'"
+    [panelHeight]="'calc(100% - 119px)'"
+    [panelTopPosition]="'119px'"
     [panelWidth]="382"
     direction="right"
     [isOpen]="isOpen$ | async"
@@ -42,8 +42,8 @@
         <mep-annotation-style></mep-annotation-style>
         <div class="row colors-container">
           <div class="col-md-3" *ngIf="canApplyFillColor$ | async">
-            <mep-annotation-color 
-              [annotationProperty]="'baseFill'" 
+            <mep-annotation-color
+              [annotationProperty]="'baseFill'"
               [label]="t('fill-label')"
             ></mep-annotation-color>
           </div>

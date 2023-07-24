@@ -137,37 +137,39 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       maxZoomLevel: this.canvasMaxZoomLevel,
     };
 
-    this.canvasManager.init(this.options);
+    setTimeout(() => {
+      this.canvasManager.init(this.options);
 
-    this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.canvasManager.clearSelection();
-      this.canvasManager.bindConnectedObjects();
-      this.canvasManager.bindObjectDecorations();
-    });
-
-    this.canvasManager.changeMode({ name: MODES.select });
-
-    this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedStyle) => {
-      this.canvasManager.changeToolProperties(selectedStyle);
-    });
-
-    this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
-      this.isCrosshairEnabled = status;
-    });
-
-    combineLatest([this.activeCanvasService.nextTakeoff$, this.activeCanvasService.takeoffEditingDisabled$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([nextTakeOff, takeoffToolsDisabled]) => {
-        if (this.detachedMode) {
-          return;
-        }
-
-        if ((nextTakeOff && nextTakeOff.isLinkToEstimatingStep) || takeoffToolsDisabled) {
-          this.canvasManager.disableAllTakeoffSelection();
-        } else {
-          this.canvasManager.resetTakeoffSelectionBehavior();
-        }
+      this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.canvasManager.clearSelection();
+        this.canvasManager.bindConnectedObjects();
+        this.canvasManager.bindObjectDecorations();
       });
+
+      this.canvasManager.changeMode({ name: MODES.select });
+
+      this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedStyle) => {
+        this.canvasManager.changeToolProperties(selectedStyle);
+      });
+
+      this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
+        this.isCrosshairEnabled = status;
+      });
+
+      combineLatest([this.activeCanvasService.nextTakeoff$, this.activeCanvasService.takeoffEditingDisabled$])
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(([nextTakeOff, takeoffToolsDisabled]) => {
+          if (this.detachedMode) {
+            return;
+          }
+
+          if ((nextTakeOff && nextTakeOff.isLinkToEstimatingStep) || takeoffToolsDisabled) {
+            this.canvasManager.disableAllTakeoffSelection();
+          } else {
+            this.canvasManager.resetTakeoffSelectionBehavior();
+          }
+        });
+    });
   }
 
   private getSnapAngles(interval) {
@@ -184,8 +186,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   ngAfterViewInit() {
-    this.masterContainerElement = document.getElementById('takeoffMasterContainer');
-    this.currentViewport = this.calculateCanvasSize();
+    setTimeout(() => {
+      this.masterContainerElement = document.getElementById('takeoffMasterContainer');
+      this.currentViewport = this.calculateCanvasSize();
+    });
   }
 
   onMouseMove(event: any) {

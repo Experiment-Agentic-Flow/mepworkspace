@@ -46,15 +46,15 @@
   }
 }
 
-#noItemsCardContainer {
+#centeredMessageCardContainer {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(100% - 50px);
+  height: calc(100% - 66px);
   background-color: $col_white;
 }
 
-#noItemsCard {
+#centeredSadFaceMessageCard {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -69,7 +69,7 @@
   background-position: 50% 16%;
 }
 
-#noItemsMessage {
+#centeredMessage {
   line-height: 1.5 !important;
   margin-top: 27%;
   width: 238px;

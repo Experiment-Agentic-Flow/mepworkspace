@@ -1,4 +1,8 @@
 import cloneDeep from 'lodash/cloneDeep';
+
+import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+
 import {
   AUTO_RENAME_FEATURE_KEY,
   AutoRenamePartialState,
@@ -8,13 +12,21 @@ import {
 import {
   getActiveSnapshotMode,
   getAutoRenameState,
-  getDrawingImageUrl,
+  getActiveDrawingImage,
   getDrawingNameSnapshotImageUrl,
   getIsDrawingNameSnapshotAreaSelected,
   getIsDrawingsSelectionPopupOpen,
   getIsSnapshotSelectionPanelOpen,
+  getSelectedDrawingImages,
+  getIsSheetNumberSnapshotAreaSelected,
+  getSheetNumberSnapshotImageUrl,
+  getDrawingNameSnapshotCoordinates,
+  getSheetNumberSnapshotCoordinates,
+  getIsDrawingsRenameReviewPopupOpen,
+  getIsImageTextExtractionInProgress,
+  getRenameDrawings,
+  getSelectedRenameDrawings,
 } from './auto-rename.selectors';
-import { SnapshotMode } from '../models/snapshot-mode.enum';
 
 describe('Auto Rename Selectors', () => {
   let storeState: AutoRenamePartialState;
@@ -43,10 +55,28 @@ describe('Auto Rename Selectors', () => {
 
   describe('getDrawingImageUrl', () => {
     it('should return the drawing image url', () => {
-      featureState.drawingImageUrl = 'url';
-      const result = getDrawingImageUrl(storeState);
+      featureState.activeDrawingImage = {} as DrawingImage;
+      const result = getActiveDrawingImage(storeState);
+
+      expect(result).toEqual({} as DrawingImage);
+    });
+  });
+
+  describe('getDrawingNameSnapshotImageUrl', () => {
+    it('should return the drawing name snapshot image url', () => {
+      featureState.drawingNameSnapshotImageUrl = 'url';
+      const result = getDrawingNameSnapshotImageUrl(storeState);
 
       expect(result).toEqual('url');
+    });
+  });
+
+  describe('getDrawingNameSnapshotCoordinates', () => {
+    it('should return the drawing name snapshot coordinates', () => {
+      featureState.drawingNameSnapshotCoordinates = {} as PatternSearchArea;
+      const result = getDrawingNameSnapshotCoordinates(storeState);
+
+      expect(result).toEqual({} as PatternSearchArea);
     });
   });
 
@@ -68,6 +98,64 @@ describe('Auto Rename Selectors', () => {
     });
   });
 
+  describe('getIsDrawingsRenameReviewPopupOpen', () => {
+    it('should return the drawings rename review popup open', () => {
+      featureState.isDrawingsRenameReviewPopupOpen = true;
+      const result = getIsDrawingsRenameReviewPopupOpen(storeState);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('getIsImageTextExtractionInProgress', () => {
+    it('should return the image text extraction in progress', () => {
+      featureState.isImageTextExtractionInProgress = true;
+      const result = getIsImageTextExtractionInProgress(storeState);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('getIsSheetNumberSnapshotAreaSelected', () => {
+    it('should return the sheet number snapshot area is selected', () => {
+      featureState.activeSnapshotMode = SnapshotMode.SheetNumber;
+      const result = getIsSheetNumberSnapshotAreaSelected(storeState);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('getRenameDrawings', () => {
+    it('should return the drawings for rename review', () => {
+      featureState.renameDrawings = [
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          extractedDrawingName: 'extracted-drawing-name-2',
+          id: 'id-2',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+      ];
+      const result = getRenameDrawings(storeState);
+
+      expect(result).toEqual([
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          extractedDrawingName: 'extracted-drawing-name-2',
+          id: 'id-2',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+      ]);
+    });
+  });
+
   describe('getIsSnapshotSelectionPanelOpen', () => {
     it('should return the snapshot selection panel open', () => {
       featureState.isSnapshotSelectionPanelOpen = true;
@@ -77,12 +165,61 @@ describe('Auto Rename Selectors', () => {
     });
   });
 
-  describe('getDrawingNameSnapshotImageUrl', () => {
-    it('should return the drawing name snapshot image url', () => {
-      featureState.drawingNameSnapshotImageUrl = 'url';
-      const result = getDrawingNameSnapshotImageUrl(storeState);
+  describe('getSelectedDrawingImages', () => {
+    it('should return the selected drawing images', () => {
+      featureState.selectedDrawingImages = [{} as DrawingImage];
+      const result = getSelectedDrawingImages(storeState);
+
+      expect(result).toEqual([{} as DrawingImage]);
+    });
+  });
+
+  describe('getSelectedRenameDrawings', () => {
+    it('should return the selected rename drawings', () => {
+      featureState.selectedRenameDrawings = [
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          extractedDrawingName: 'extracted-drawing-name-2',
+          id: 'id-2',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+      ];
+      const result = getSelectedRenameDrawings(storeState);
+
+      expect(result).toEqual([
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          extractedDrawingName: 'extracted-drawing-name-2',
+          id: 'id-2',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+      ]);
+    });
+  });
+
+  describe('getSheetNumberSnapshotImageUrl', () => {
+    it('should return the sheet number snapshot image url', () => {
+      featureState.sheetNumberSnapshotImageUrl = 'url';
+      const result = getSheetNumberSnapshotImageUrl(storeState);
 
       expect(result).toEqual('url');
+    });
+  });
+
+  describe('getSheetNumberSnapshotCoordinates', () => {
+    it('should return the sheet number snapshot coordinates', () => {
+      featureState.sheetNumberSnapshotCoordinates = {} as PatternSearchArea;
+      const result = getSheetNumberSnapshotCoordinates(storeState);
+
+      expect(result).toEqual({} as PatternSearchArea);
     });
   });
 });

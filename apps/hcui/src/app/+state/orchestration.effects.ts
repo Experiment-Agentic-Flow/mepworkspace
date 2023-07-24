@@ -21,12 +21,7 @@ import {
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import { CustomSizeAdded, PicklistsActionTypes } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import {
-  CollapseTicksheetPanel,
-  TakeoffActionTypes,
-  TakeoffSetCustomSize,
-} from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { PicklistsActionTypes } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -75,13 +70,11 @@ export class OrchestrationEffects {
   navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectEstimate),
-      switchMap(() => {
-        return of(new CollapseTicksheetPanel(false));
-      }),
       tap(() => {
         this.router.navigate(['drawings'], { state: { waitForResolver: true } });
       })
-    )
+      ),
+      { dispatch: false }
   );
 
   navigateToDrawings$ = createEffect(
@@ -106,22 +99,12 @@ export class OrchestrationEffects {
     { dispatch: false }
   );
 
-  customSizeAdded$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(PicklistsActionTypes.CustomSizeAdded),
-      map((action: CustomSizeAdded) => {
-        return new TakeoffSetCustomSize(action.sizeId);
-      })
-    )
-  );
-
   apiError$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(
           CloseoutActionTypes.ApiErrorCloseout,
           EstimateActions.apiErrorEstimates,
-          TakeoffActionTypes.ApiErrorTakeoff
         ),
         withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
         filter(([action, authed]) => authed === true),
@@ -318,37 +301,19 @@ export class OrchestrationEffects {
       ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
-        this.licenseFacade.featureDevAddTakeoffSaga$,
         this.annotationsFacade.currentAnnotation$,
         this.licenseFacade.featureDevRefactorTakeoff$
       ),
       filter(
-        ([_, featureAutomaticFittings, , , isDevTakeoffRefactor]) =>
+        ([_, featureAutomaticFittings, , isDevTakeoffRefactor]) =>
           featureAutomaticFittings === true && !isDevTakeoffRefactor
       ),
-      map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
+      map(([action, _, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
-        if (isAddTakeoffSagaEnabled) {
-          return TakeoffOrchestratorActions.saveTakeoff({
-            lineItems: lineItemsToCreate,
-            annotationGroup: annotationGroup,
-          });
-        }
-        return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
-      })
-    )
-  );
-
-  createLineItemsSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createLineItemsSuccess),
-      mergeMap((action) => {
-        //get the first item in the list, but all the items should have the wbs populated with the same values
-        const estimateLineItem = action.lineItems[0];
-        return [
-          WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }),
-          GraphicalTakeoffActions.saveAnnotations(),
-        ];
+        return TakeoffOrchestratorActions.createLineItemsAnnotations({
+          lineItems: lineItemsToCreate,
+          annotationGroup: annotationGroup,
+        });
       })
     )
   );
@@ -511,7 +476,10 @@ export class OrchestrationEffects {
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(([action, _]) => {
-        return AnnotationsActions.linkAnnotationSuccess(action.linkInformation.estimateLineItemId, action.linkInformation.annotationGroupId);
+        return AnnotationsActions.linkAnnotationSuccess(
+          action.linkInformation.estimateLineItemId,
+          action.linkInformation.annotationGroupId
+        );
       })
     )
   );
@@ -552,16 +520,15 @@ export class OrchestrationEffects {
     )
   );
 
-  getRootFoldersFailure$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.getRootFoldersFailure),
-      map((_) => {
-        const error = this.translocoService.translate(
-          'takeoff.assemblyLibraryUnavailable'
-        );       
-         this.toastService.error('', 'toastError', 5000, [error]);
-      })     
-    ),
+  getRootFoldersFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.getRootFoldersFailure),
+        map((_) => {
+          const error = this.translocoService.translate('takeoff.assemblyLibraryUnavailable');
+          this.toastService.error('', 'toastError', 5000, [error]);
+        })
+      ),
     { dispatch: false }
   );
 

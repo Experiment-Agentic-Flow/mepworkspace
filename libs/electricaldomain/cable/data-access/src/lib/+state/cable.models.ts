@@ -2,7 +2,7 @@
  * Interface for the 'Cable' data
  */
 
-import { SelectionOptions, Phase } from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, NumberOptions, SelectionOptions, Phase, RegulatoryAuthority } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface CableEntity {
   currentState?: ViewCable | null;
@@ -27,10 +27,16 @@ export interface ViewCable {
   deratingOverrides?: DeratingOverrides;
   cableThermalSettings?: CableThermalProperties;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
+  inGroundProperties?: InGroundProperties;
+  size?: CableSize;
 }
 
 export interface CableOptions {
-  euroClassification: CableEuroClassificationOptions;
+  cableType?: CableTypeOptions;
+  cableLength?: CableLengthOptions;
+  euroClassification?: CableEuroClassificationOptions;
+  installationMethod?: InstallationMethodOptions;
+  inGroundProperties?: InGroundPropertiesOptions;
 }
 
 export interface CableType {
@@ -204,9 +210,86 @@ export enum MaxDisconnectionTimeMode {
   Fixed
 }
 
+export interface InGroundProperties {
+  depthOfLay: number;
+  shouldOverrideCd: boolean;
+  overrideCd: number;
+}
+
+export interface CalculatedValues {
+  calculatedCd: number | undefined;
+}
+
+export interface CableSize {
+  id: number;
+  isAuto: boolean;
+}
+
+export interface CableTypeOptions {
+  id: CableTypeSelectionOptions;
+}
+
+export interface CableTypeSelectionOptions {
+  availableOptions: Array<CableTypeSelectionOption>;
+}
+
+export interface CableTypeSelectionOption {
+  value: number;
+  description: string;
+  material: string;
+  codes: Array<string>;
+  available: boolean;
+}
+
 export interface CableEuroClassificationOptions {
   euroClass: SelectionOptions<EuroClass>;
   smokeProduction: SelectionOptions<SmokeProduction>;
   acidity: SelectionOptions<Acidity>;
   flamingDroplets: SelectionOptions<FlamingDroplets>;
+}
+
+export interface InstallationMethodOptions {
+  id: InstallationMethodSelectionOptions;
+}
+
+export interface InstallationMethodSelectionOptions {
+  availableOptions: Array<InstallationMethodSelectionOption>;
+}
+
+export interface InstallationMethodSelectionOption {
+  value: number;
+  description: string;
+}
+
+export interface CableLengthOptions {
+  length: NumberOptions;
+  // distance: number;
+  overrideDesignAllowance: NumberOptions;
+  overrideDesignAllowanceType: SelectionOptions<AllowanceType>;
+  shouldOverrideDesignAllowance: BooleanOptions;
+}
+
+export interface InGroundPropertiesOptions {
+  depthOfLay: NumberOptions;
+  shouldOverrideCd: BooleanOptions;
+  overrideCd: NumberOptions;
+  calculatedCd: number; 
+}
+
+// Class used for the [FromBody] request of the GetCalculatedCd service.
+export interface GetCalculatedCdRequest {
+  // The regulatory authority.
+  regulatoryAuthority: RegulatoryAuthority;
+  // The cable type id.
+  cableTypeId: number;
+  // The phase of the cable.
+  cablePhase: Phase;
+  // The installation method id.
+  installationMethodId: number;
+  // The depth of lay.
+  depthOfLay: number;
+  // The cable size id.
+  cableSizeId: number;
+  // True if the cable size is automatic.
+  isCableSizeAuto: boolean;
 }

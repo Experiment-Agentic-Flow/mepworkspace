@@ -19,9 +19,10 @@ import { DxPopupComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -29,6 +30,8 @@ import { EstimateGridConfig } from './configuration/estimate-grid-config';
   styleUrls: ['./estimate-grid.component.scss'],
 })
 export class EstimateGridComponent implements OnInit, OnDestroy {
+  private readonly createEstimateUrlFragmentPath = 'create-estimate';
+
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   applicationId: string;
   isAlive = true;
@@ -50,6 +53,16 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   hasEstimates: boolean;
 
+  autoCreateEstimateQueryParams: {
+    estimateId: string;
+    estimateNumber: string;
+    estimateName: string;
+  };
+
+  autoCreateEstimateMode = false;
+  autoCreateBasePath = '';
+  noValidGuidForQueryParamId = false;
+
   @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
   constructor(
@@ -70,6 +83,49 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.stateService.featureCreateJobs$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
       this.isCreateJobsFeatureEnabled = flag;
     });
+
+    this.route.url.pipe(take(1)).subscribe((urlSegments) => {
+      if (urlSegments && urlSegments.length > 1) {
+        const pathParts = urlSegments.map((segment) => segment.path);
+        const createEstimatePartIndex = pathParts.length - 1;
+        const projectIdIndex = 0;
+        const projectId = pathParts[projectIdIndex];
+
+        console.log('Browser projectId=' + projectId);
+
+        this.autoCreateEstimateMode = pathParts[createEstimatePartIndex] === this.createEstimateUrlFragmentPath;
+        if (this.autoCreateEstimateMode) {
+          // remove 'create-estimate'
+          pathParts.splice(createEstimatePartIndex, 1);
+
+          this.autoCreateBasePath = pathParts.join('/');
+        }
+      }
+    });
+
+    this.route.queryParams.pipe(take(1)).subscribe((params) => {
+      this.autoCreateEstimateQueryParams = {
+        estimateId: params['id'],
+        estimateNumber: params['number'],
+        estimateName: params['name'],
+      };
+      if (this.autoCreateEstimateMode) {
+        console.log(
+          `Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName} }`
+        );
+      }
+    });
+  }
+
+  isValidGuid(text: string) {
+    const patternStandardGuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const patternShortGuid = /^[0-9a-f_\-]*$/i;
+
+    if (patternStandardGuid.test(text)) return true;
+
+    if (text.length > 9 && patternShortGuid.test(text)) return true;
+
+    return false;
   }
 
   ngOnInit(): void {
@@ -78,17 +134,23 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         withLatestFrom(
           this.estimatesFacade.loaded$,
           this.stateService.selectedProjectId$,
-          this.stateService.featureFlagData$
+          this.stateService.featureFlagData$,
+          this.stateService.hasProjectsFeatureOnLC$
         ),
         filter(
-          ([, , selectedProjectId, featureFlagData]) =>
-            (this.applicationId === ApplicationType.LiveCount && !featureFlagData.LC_TrimbleConnectProjects) ||
+          ([, , selectedProjectId, , hasProjectsFeatureOnLC]) =>
+            (this.applicationId === ApplicationType.LiveCount && !hasProjectsFeatureOnLC) ||
             selectedProjectId !== undefined
         ),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([allEstimates, loaded, projectId, ffData]) => {
+      .subscribe(([allEstimates, loaded, projectId, ffData, hasProjectsFeatureOnLC]) => {
         this.projectId = projectId;
+
+        if (this.autoCreateEstimateMode) {
+          this.validateAutoCreateEstimate(ffData, this.autoCreateEstimateQueryParams.estimateId, allEstimates);
+        }
+
         if (loaded) {
           if (this.applicationId === ApplicationType.Mep && this.projectId) {
             if (this.projectId === NO_PROJECT) {
@@ -101,7 +163,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
             allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != null && e.version != 1);
           }
           if (this.applicationId === ApplicationType.LiveCount) {
-            if (ffData.LC_TrimbleConnectProjects) {
+            if (hasProjectsFeatureOnLC) {
               if (this.projectId === NO_PROJECT) {
                 allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
               } else {
@@ -132,6 +194,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
           });
           this.gridOptions.dataSource = this.estimates;
         }
+
+        if (this.autoCreateEstimateMode) {
+          this.createEstimate();
+        }
       });
 
     this.user = this.route.snapshot.data['user'];
@@ -141,6 +207,30 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.selectEstimate(e.data.id);
     this.stateService.resetUsedWorkBreakdowns();
   };
+
+  // check that everything is in order for proceeding with the create-estimate request
+  validateAutoCreateEstimate(ffData: FeatureToggleData, estimateId: string, allEstimates: {id: string}[]) {
+    let allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
+
+    this.noValidGuidForQueryParamId = false;
+
+    if (!allowAutoCreate) {
+      this.autoCreateEstimateMode = false;
+    } else {
+      if (!estimateId) {
+        // current Acceptance Criteria is that the sender of data must specify a GUID, although no other code actually assumes or requires this
+        this.autoCreateEstimateMode = false;
+        this.noValidGuidForQueryParamId = true;
+      } else if (allEstimates.find(e => e.id === estimateId)) {
+        // the current design is that if the guid passed in matches an existing estimate, we do not do autoCreateEstimate
+        this.autoCreateEstimateMode = false;
+      } else if (!this.isValidGuid(estimateId)) {
+        // malformed GUID is a no go
+        this.autoCreateEstimateMode = false;
+        this.noValidGuidForQueryParamId = true;
+      }
+    }
+  }
 
   private configureGridOptions() {
     this.gridOptions = this.gridConfig.options;
@@ -204,6 +294,20 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   createEstimate() {
     this.isNewEstimate = true;
     this.estimateViewModel = new HcuiEstimateViewModel(this.user);
+    if (this.autoCreateEstimateQueryParams) {
+      if (this.autoCreateEstimateQueryParams.estimateName) {
+        this.estimateViewModel.name = this.autoCreateEstimateQueryParams.estimateName;
+      }
+
+      if (this.autoCreateEstimateQueryParams.estimateNumber) {
+        this.estimateViewModel.estimateid = this.autoCreateEstimateQueryParams.estimateNumber;
+      }
+      
+      if (this.autoCreateEstimateQueryParams.estimateId) {
+        this.estimateViewModel.id = this.autoCreateEstimateQueryParams.estimateId;
+      }
+    }
+
     this.isCreateEstimatePopUpVisible = true;
   }
 
@@ -252,6 +356,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onClosePopup() {
+    if (this.autoCreateEstimateMode) {
+      window.history.replaceState(undefined, undefined, this.autoCreateBasePath);
+      this.autoCreateEstimateMode = false;
+    }
+
     this.isCreateEstimatePopUpVisible = false;
   }
 

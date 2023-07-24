@@ -5,8 +5,8 @@
   <mep-slider-panel
     id="autoRenameSnapshotSelectionSlider"
     [canTrapFocus]="false"
-    [panelHeight]="'calc(100% - 103px)'"
-    [panelTopPosition]="'103px'"
+    [panelHeight]="'calc(100% - 119px)'"
+    [panelTopPosition]="'119px'"
     [panelWidth]="'382'"
     direction="right"
     [isOpen]="isOpen$ | async"
@@ -28,6 +28,7 @@
           [snapshotImageURL]="drawingNameSnapshotImageUrl$ | async"
           [isSnapshotAreaSelected]="isDrawingNameSnapshotAreaSelected$ | async"
           (snapshotAreaSelected)="onSelectDrawingNameSnapshotArea()"
+          (editSelectionClicked)="onDrawingNameSnapshotEditSelectionClicked()"
         >
         </mep-auto-rename-selection-preview
       ></ng-container>
@@ -37,6 +38,10 @@
           [title]="t('sheetNumberTitle')"
           [description]="t('sheetNumberDescription')"
           [tooltip]="t('sheetNumberTooltip')"
+          [snapshotImageURL]="sheetNumberSnapshotImageUrl$ | async"
+          [isSnapshotAreaSelected]="isSheetNumberSnapshotAreaSelected$ | async"
+          (snapshotAreaSelected)="onSelectSheetNumberSnapshotArea()"
+          (editSelectionClicked)="onSheetNumberSnapshotEditSelectionClicked()"
         >
         </mep-auto-rename-selection-preview>
       </ng-container>
@@ -45,7 +50,13 @@
     <ng-template #panelFooter>
       <div class="panel-footer">
         <button class="theme-button-secondary" (click)="onCancelButtonClicked()">{{ t('cancel') }}</button>
-        <button class="theme-button-primary" (click)="onContinueButtonClicked()">{{ t('continue') }}</button>
+        <button
+          class="theme-button-primary"
+          (click)="onContinueButtonClicked()"
+          [disabled]="isDrawingSelectionDisabled$ | async"
+        >
+          {{ t('continue') }}
+        </button>
       </div>
     </ng-template>
   </mep-slider-panel>

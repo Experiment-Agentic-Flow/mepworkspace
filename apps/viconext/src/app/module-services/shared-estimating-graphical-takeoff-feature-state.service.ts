@@ -38,6 +38,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeLayerId$ = of('');
   activeStyleId$ = of('');
   allDrawings$ = of(this.mockService.loadDrawings());
+  currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = of(true);
@@ -62,6 +63,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableLegend$ = of(true);
   enableMergeSplitAnnotations$ = of(true);
   enableMultiPageRuns$ = of(true);
+  enableOrganizeDrawings$ = of(true);
   featureMeasurementSummary$ = of(true);
   showSegmentLength$ = combineLatest([
     this.canvasSettings$.pipe(pluck('showSegmentLength')),

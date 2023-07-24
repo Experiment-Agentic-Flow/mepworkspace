@@ -113,10 +113,12 @@ export class CanvasBackgroundManager {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
       const pdfImage = await this.pdfLoader.loadPdf(source.pdfPath, Config.PNG_IMAGE_DPI);
 
-      // `applyImageOptions` applies transform relative to the existing image scale, so we
-      // must only call it once (doing so before setting background image, which can happen
-      // multiple times with the same `pdfImage` instance)
-      ActiveCanvas.applyImageOptions(pdfImage, source.transformMatrix, source.rotation);
+      if (pdfImage) {
+        // `applyImageOptions` applies transform relative to the existing image scale, so we
+        // must only call it once (doing so before setting background image, which can happen
+        // multiple times with the same `pdfImage` instance)
+        ActiveCanvas.applyImageOptions(pdfImage, source.transformMatrix, source.rotation);
+      }
 
       return pdfImage;
     });

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { AddressResponse, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   CardModel,
@@ -25,6 +25,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   ordersCardModel: CardModel;
   projectDetails: ProcurementProject;
   isManageProjectPopUpVisible: boolean;
+  addressResponse = new AddressResponse();
 
   constructor(
     private projectsFacade: SxuiProjectsFacade,
@@ -46,7 +47,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     this.ordersCardModel = {
       id: 'orderCard',
       titleId: 'orderCardTitle',
-      title: 'procurementProjects.orders',
+      title: 'procurementProjects.quotesAndOrders',
       imageId: 'orderCardImage',
       image: 'orders',
       totalId: 'orderTotal',
@@ -74,13 +75,17 @@ export class LandingPageComponent implements OnInit, OnDestroy {
         this.stateService.loadOrderSummariesByProjectId(selectedProject.id);
       });
 
+      this.stateService.address$.pipe(filter((address) => !!address), takeUntil(this.unsubscribe$)).subscribe((addressResponse) => {
+        this.addressResponse = addressResponse;
+      });
+
       this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
         if(orderSummaries?.totalItems === undefined){
-          this.ordersCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.orders')}`
+          this.ordersCardModel.totalsText = `0 ${this.transloco.translate('procurementProjects.quotesAndOrders')}`
         } else {
           this.ordersCardModel.totalsText = orderSummaries?.totalItems === 1
-          ? `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.order')}`
-          : `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.orders')}`;
+          ? `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.quoteAndOrder')}`
+          : `${orderSummaries?.totalItems} ${this.transloco.translate('procurementProjects.quotesAndOrders')}`;
         }
       });
   }

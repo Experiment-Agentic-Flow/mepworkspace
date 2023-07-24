@@ -77,11 +77,11 @@ import {
   StateService as PicklistStateServiceInterface,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { HcuiLegacyPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/legacy/picklist/feature';
+import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import {
   HcuiLegacyTakeoffDataAccessModule,
   StateService as TakeoffStateServiceInterface,
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { HcuiLegacyTakeoffFeatureModule } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
@@ -106,6 +106,7 @@ import {
   HcuiTakeoffAssembliesDataAccessModule,
 } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import {
   HcuiAutomaticFittingsDataAccessModule,
   StateService as AutomaticFittingsDataAccessStateServiceInterface,
@@ -222,6 +223,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
   ProjectsConfig,
+  ProfilesConfig,
   ProjectsStateService as ProjectsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
@@ -235,6 +237,8 @@ import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
+import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -292,6 +296,7 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { projectsConfig } from './module-configs/projects.config';
+import { profilesConfig } from './module-configs/profiles.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { sharedFeatureConfig } from './module-configs/shared-feature.config';
 import { sitesConfig } from './module-configs/sites.config';
@@ -372,9 +377,14 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
+import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
+
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
+    { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: ContentProviderItemLibraryFeatureStateService, useExisting: ContentProviderItemLibraryStateService },
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
@@ -504,6 +514,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
       useValue: projectsConfig,
     },
     {
+      provide: ProfilesConfig,
+      useValue: profilesConfig,
+    },
+    {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
@@ -536,6 +550,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
+    { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,
@@ -549,7 +564,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     DxTooltipModule,
     DxMenuModule,
     HcuiEstimatesFeatureModule.overrideTranslations({}),
-    HcuiLegacyTakeoffFeatureModule,
+    HcuiContentProvidersFeatureModule,
     HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
@@ -649,6 +664,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiSharedUtilBreadcrumbsModule,
     HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig),
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
+    SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],
   bootstrap: [AppComponent],
 })

@@ -25,8 +25,8 @@ export const takeoffError = createAction(
   }>()
 );
 
-export const saveTakeoff = createAction(
-  '[TakeoffOrchestrator] Save Takeoff',
+export const createLineItemsAnnotations = createAction(
+  '[TakeoffOrchestrator] Create Line Items Annotations',
   props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
 );
 
@@ -60,8 +60,10 @@ export const deleteTakeoffSuccess = createAction(
   props<{ deleteInformation: { success: boolean, annotationGroupId: string }; }>()
 );
 
-export const deleteTakeoffFailed = createAction('[TakeoffOrchestrator] Delete Takeoff Failed',
-  props<{ deleteErrorInformation: { errorMessage?: string } }>());
+export const deleteTakeoffFailed = createAction(
+  '[TakeoffOrchestrator] Delete Takeoff Failed',
+  props<{ deleteErrorInformation: { errorMessage?: string, annotationGroupId?: string } }>()
+);
 
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
 
@@ -93,7 +95,7 @@ const takeoffOrchestratorActions = union({
   takeoffOrchestratorDisconnected,
   takeoffCreated,
   takeoffError,
-  saveTakeoff,
+  createLineItemsAnnotations,
   unlinkLineItemAnnotation,
   unlinkLineItemAnnotationSuccess,
   unlinkAnnotationFailed,

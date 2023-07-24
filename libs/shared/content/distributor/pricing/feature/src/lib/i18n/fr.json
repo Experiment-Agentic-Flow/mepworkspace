@@ -24,7 +24,11 @@
     "quantity": "Quantité",
     "acceptedPrice": "Prix accepté",
     "budget": "Budget",
-    "lowestPrice": "Prix le plus bas"
+    "lowestPrice": "Prix le plus bas",
+    "distributorNotParticipatingInStockQuantity": "Distributeur ne participant pas à la quantité de stock",
+    "itemNotInStock": "Article pas en stock",
+    "itemStock": "Stock d'articles > 0",
+    "currencySymbol": "$"
   },
   "pricingStatus": {
     "priceReceivingHeader": "Obtention des prix en cours",

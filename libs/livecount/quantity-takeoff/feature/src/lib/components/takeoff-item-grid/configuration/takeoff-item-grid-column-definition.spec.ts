@@ -20,9 +20,12 @@ describe('TakeoffItemGridColumnDefinition', () => {
         propertyName: 'itemDescription',
         expected: {
           dataField: 'itemDescription',
+          name: 'itemDescription',
+          dataType: "string",
           alignment: 'left',
           allowEditing: true,
-          width: 200,
+          allowFiltering: true,
+          allowFixing: true,
           validationRules: [{ type: 'required', message: 'caption' }],
           asyncValidationFunctions: [''],
           asyncValidationRuleData: [
@@ -38,8 +41,12 @@ describe('TakeoffItemGridColumnDefinition', () => {
         propertyName: 'itemType',
         expected: {
           dataField: 'itemType',
-          width: 200,
-          customCellTemplate: {
+          name: 'itemType',
+          dataType: "string",
+          allowFiltering: true,
+          allowFixing: true,
+          allowEditing: true,
+          customEditCellTemplate: {
             templateName: 'itemTypeLookupTemplate',
             component: ItemTypeCellTemplateComponent,
           },
@@ -99,5 +106,15 @@ describe('TakeoffItemGridColumnDefinition', () => {
     it('should display the item type column', () => {
       expect(columnDefinition.itemType.visible).toBeTruthy();
     });
+
+    it('should return the translated value for the item type',() => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Cable Tray';
+      };
+      const result = columnDefinition.itemTypeDisplayValue('cableTray');
+
+      expect(result).toEqual('Cable Tray');
+    })
   });
 });

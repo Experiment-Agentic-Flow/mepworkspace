@@ -12,7 +12,14 @@ export class CableFacade {
    * Combine pieces of state using createSelector,
    * and expose them as observables through the facade.
    */
+  fetchedProjectId$ = this.store.pipe(select(CableSelectors.fetchedProjectId));
+  fetchedCableId$ = this.store.pipe(select(CableSelectors.fetchedCableId));
   isLoaded$ = this.store.pipe(select(CableSelectors.isLoaded));
   fetchedCable$ = this.store.pipe(select(CableSelectors.fetchedCable));
+  fetchedCableTypeOptions$ = this.store.pipe(select(CableSelectors.fetchedCableTypeOptions));
   fetchedEuroClassificationOptions$ = this.store.pipe(select(CableSelectors.fetchedEuroClassificationOptions));
+  fetchedLengthOptions$ = this.store.pipe(select(CableSelectors.fetchedLengthOptions));
+  fetchedInstallationMethodOptions$ = this.store.pipe(select(CableSelectors.fetchedInstallationMethodOptions));
+  fetchedInGroundPropertiesOptions$ = this.store.pipe(select(CableSelectors.fetchedInGroundPropertiesOptions));
+  fetchedCalculatedCd$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCd));
 }

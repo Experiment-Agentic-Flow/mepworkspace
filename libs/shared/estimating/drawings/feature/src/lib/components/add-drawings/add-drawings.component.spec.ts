@@ -1,5 +1,6 @@
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -9,9 +10,8 @@ import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../../application-services/state.service';
-import { DrawingFileOrFolder, FILE_TYPE, FOLDER_TYPE } from '../../models/drawing-file-or-folder';
+import { FoldersTreeViewComponent } from '../folders-tree-view/folders-tree-view.component';
 import { AddDrawingsComponent } from './add-drawings.component';
-import { TreeViewFoldersComponent } from './tree-view-folders.component';
 
 describe('AddDrawingsComponent', () => {
   let component: AddDrawingsComponent;
@@ -47,7 +47,7 @@ describe('AddDrawingsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         AddDrawingsComponent,
-        MockComponent(TreeViewFoldersComponent),
+        MockComponent(FoldersTreeViewComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
       ],
@@ -102,6 +102,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'File_2_Id',
@@ -110,6 +111,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'Folder_1_Id',
@@ -118,8 +120,9 @@ describe('AddDrawingsComponent', () => {
             type: FOLDER_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
-        ] as DrawingFileOrFolder[]);
+        ] as ConnectFileOrFolderItem[]);
         done();
       });
     });
@@ -148,6 +151,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'File_3_Id',
@@ -156,6 +160,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'File_4_Id',
@@ -164,6 +169,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'File_5_Id',
@@ -172,6 +178,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'Folder_1_Id',
@@ -180,8 +187,9 @@ describe('AddDrawingsComponent', () => {
             type: FOLDER_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
-        ] as DrawingFileOrFolder[]);
+        ] as ConnectFileOrFolderItem[]);
         done();
       });
     });
@@ -206,6 +214,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'File_2_Id',
@@ -214,6 +223,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'File_3_Id',
@@ -222,6 +232,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'File_11_Id',
@@ -230,6 +241,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'Folder_1_Id',
@@ -238,8 +250,9 @@ describe('AddDrawingsComponent', () => {
             type: FOLDER_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
-        ] as DrawingFileOrFolder[]);
+        ] as ConnectFileOrFolderItem[]);
         done();
       });
     });
@@ -265,7 +278,7 @@ describe('AddDrawingsComponent', () => {
         type: FILE_TYPE,
         selected: false,
         icon: './assets/shared/images/folder-closed.svg',
-      } as DrawingFileOrFolder);
+      } as ConnectFileOrFolderItem);
 
       component.activeFiles$.pipe(take(1)).subscribe((activeFiles) => {
         expect(activeFiles).toEqual([
@@ -276,6 +289,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: true,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
           {
             id: 'File_2_Id',
@@ -284,6 +298,7 @@ describe('AddDrawingsComponent', () => {
             type: FILE_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
           },
         ]);
         done();
@@ -309,14 +324,14 @@ describe('AddDrawingsComponent', () => {
         parentId: 'Folder_1_Id',
         type: FILE_TYPE,
         selected: false,
-      } as DrawingFileOrFolder);
+      } as ConnectFileOrFolderItem);
       component.onFileSelectionChanged({
         id: 'File_2_Id',
         name: 'File_2.pdf',
         parentId: 'Folder_1_Id',
         type: FILE_TYPE,
         selected: false,
-      } as DrawingFileOrFolder);
+      } as ConnectFileOrFolderItem);
 
       component.allActiveFilesSelected$.pipe(take(1)).subscribe((allActiveFilesSelected) => {
         expect(allActiveFilesSelected).toEqual(true);
@@ -341,7 +356,7 @@ describe('AddDrawingsComponent', () => {
         parentId: 'Folder_1_Id',
         type: FILE_TYPE,
         selected: false,
-      } as DrawingFileOrFolder);
+      } as ConnectFileOrFolderItem);
 
       component.allActiveFilesSelected$.pipe(take(1)).subscribe((allActiveFilesSelected) => {
         expect(allActiveFilesSelected).toEqual(false);
@@ -371,14 +386,14 @@ describe('AddDrawingsComponent', () => {
         parentId: 'Folder_1_Id',
         type: FILE_TYPE,
         selected: false,
-      } as DrawingFileOrFolder);
+      } as ConnectFileOrFolderItem);
       component.onFileSelectionChanged({
         id: 'File_2_Id',
         name: 'File_2.pdf',
         parentId: 'Folder_1_Id',
         type: FILE_TYPE,
         selected: false,
-      } as DrawingFileOrFolder);
+      } as ConnectFileOrFolderItem);
 
       component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
         expect(selectedFileIds).toEqual(['File_1_Id', 'File_2_Id']);
@@ -394,14 +409,14 @@ describe('AddDrawingsComponent', () => {
         parentId: 'Folder_1_Id',
         type: FILE_TYPE,
         selected: false,
-      } as DrawingFileOrFolder);
+      } as ConnectFileOrFolderItem);
       component.onFileSelectionChanged({
         id: 'File_2_Id',
         name: 'File_2.pdf',
         parentId: 'Folder_1_Id',
         type: FILE_TYPE,
         selected: true,
-      } as DrawingFileOrFolder);
+      } as ConnectFileOrFolderItem);
 
       component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
         expect(selectedFileIds).toEqual(['File_1_Id']);
@@ -431,7 +446,7 @@ describe('AddDrawingsComponent', () => {
         parentId: 'Folder_1_Id',
         type: FILE_TYPE,
         selected: false,
-      } as DrawingFileOrFolder);
+      } as ConnectFileOrFolderItem);
 
       component.onFolderSelectionChanged({
         id: 'Folder_3_Id',
@@ -440,6 +455,7 @@ describe('AddDrawingsComponent', () => {
         type: FOLDER_TYPE,
         selected: true,
         icon: './assets/shared/images/folder-closed.svg',
+        expanded: false,
       });
       component.onFolderSelectionChanged({
         id: 'Folder_1_Id',
@@ -448,6 +464,7 @@ describe('AddDrawingsComponent', () => {
         type: FOLDER_TYPE,
         selected: true,
         icon: './assets/shared/images/folder-closed.svg',
+        expanded: false,
       });
 
       component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
@@ -475,6 +492,7 @@ describe('AddDrawingsComponent', () => {
         type: FOLDER_TYPE,
         selected: true,
         icon: './assets/shared/images/folder-closed.svg',
+        expanded: false,
       });
       component.onFolderSelectionChanged({
         id: 'Folder_1_Id',
@@ -483,6 +501,7 @@ describe('AddDrawingsComponent', () => {
         type: FOLDER_TYPE,
         selected: false,
         icon: './assets/shared/images/folder-closed.svg',
+        expanded: false,
       });
 
       component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
@@ -601,7 +620,7 @@ describe('AddDrawingsComponent', () => {
 
       createComponent();
 
-      component.onFolderSelectionChanged({ id: 'sub_folder_Id', selected: true } as DrawingFileOrFolder);
+      component.onFolderSelectionChanged({ id: 'sub_folder_Id', selected: true } as ConnectFileOrFolderItem);
       component.addDrawings();
 
       expect(component.close.emit).toHaveBeenCalledTimes(1);
@@ -622,9 +641,9 @@ describe('AddDrawingsComponent', () => {
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
         [
-          { blob: {} as Blob, fileName: 'file_name_1.pdf' },
-          { blob: {} as Blob, fileName: 'file_name_2.pdf' },
-          { blob: {} as Blob, fileName: 'file_name_3.pdf' },
+          { blob: {} as Blob, fileName: 'file_name_1.pdf', connectFileId: 'file_Id_1' },
+          { blob: {} as Blob, fileName: 'file_name_2.pdf', connectFileId: 'file_Id_2' },
+          { blob: {} as Blob, fileName: 'file_name_3.pdf', connectFileId: 'file_Id_3' },
         ],
         'selected_estimate_Id'
       );
@@ -677,7 +696,7 @@ describe('AddDrawingsComponent', () => {
 
       createComponent();
 
-      component.onFolderSelectionChanged({ id: 'sub_folder_Id', selected: true } as DrawingFileOrFolder);
+      component.onFolderSelectionChanged({ id: 'sub_folder_Id', selected: true } as ConnectFileOrFolderItem);
       component.addDrawings();
 
       expect(component.close.emit).toHaveBeenCalledTimes(1);
@@ -748,7 +767,9 @@ describe('AddDrawingsComponent', () => {
         },
       ];
 
-      (drawingsService.uploadFileToConnect as jasmine.Spy).and.returnValue(Promise.resolve());
+      (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
+        Promise.resolve({ connectFileIdPromise: 'connectFileId' })
+      );
       stateService.filesAndFolders$ = of(filesAndFolders);
 
       createComponent();
@@ -763,9 +784,9 @@ describe('AddDrawingsComponent', () => {
 
       flush();
 
-      expect(drawingsService.uploadFileToConnect).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
-        [{ blob: mockFile, fileName: 'mock_filename.pdf' }],
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: 'connectFileId' }],
         'selected_estimate_Id'
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false }]);

@@ -29,7 +29,6 @@ export interface IFeatureToggle {
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
-  TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
@@ -69,6 +68,8 @@ export interface IFeatureToggle {
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
+  TruEst_DEV_Alternates: boolean;
+  TruEst_RefactorFavoriteTakeoff: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -93,6 +94,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
+  TruEst_LC_LayerTemplates: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
   CX_Distributor_Management: boolean;
@@ -107,7 +109,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
-  TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
@@ -134,6 +135,7 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
+  SX_SearchItemForBoms: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
@@ -147,8 +149,11 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
+  TruEst_OpenFromProjectSight: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
-  LiveCount_Models:boolean;
+  LiveCount_Models: boolean;
+  TruEst_DEV_Alternates: boolean;
+  TruEst_RefactorFavoriteTakeoff: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -173,6 +178,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LineItemAttachments: false,
   TruEst_LC_DrawingLegend: false,
   TruEst_LC_SymbolPoints: false,
+  TruEst_LC_LayerTemplates: false,
   TruEst_LC_ManualCountAnnotation: false,
   TruEst_LC_LengthAnnotation: false,
   CX_Distributor_Management: false,
@@ -187,7 +193,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CX_Procurement: false,
   LC_DebugTools: false,
   TruEst_CraftTableAssemblyTakeoff: false,
-  TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
   TruEst_HVAC: false,
   Twine_Estimate: false,
@@ -214,6 +219,7 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_CreateBOM: false,
   TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
+  SX_SearchItemForBoms: false,
   TruEst_DEV_RefactorTakeoff: false,
   TruEst_DEV_RefactorAssemblyTakeoff: false,
   LC_TrimbleConnectProjects: false,
@@ -227,6 +233,9 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
   TruEst_ImproveFinalPricing: false,
   TruEst_OverlaySettings: false,
+  TruEst_OpenFromProjectSight: false,
   TruEst_DEV_WorkbenchDrilldowns: false,
-  LiveCount_Models:false
+  LiveCount_Models: false,
+  TruEst_DEV_Alternates: false,
+  TruEst_RefactorFavoriteTakeoff: false
 };

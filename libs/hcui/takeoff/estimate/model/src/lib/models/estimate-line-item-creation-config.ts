@@ -5,5 +5,4 @@ export interface EstimateLineItemCreationConfig {
   estimateId: string;
   contentProvider: ContentProvider;
   drawingId?: string;
-  drawingName?: string;
 }

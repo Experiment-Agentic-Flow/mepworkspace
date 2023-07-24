@@ -83,6 +83,8 @@
   "editProjectTooltip": "Edit Project",
   "orders":"Orders",
   "order":"Order",
+  "quotesAndOrders":"Quotes & Orders",
+  "quoteAndOrder":"Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
@@ -100,5 +102,14 @@
     "projectManager": "Enter name of project manager",
     "internalProjectId": "Enter internal poject id",
     "accountProjectId": "Enter account project id"
-  }
+  },
+  "address": {
+    "address1": "Address Line 1",
+    "address2": "Address Line 2",
+    "city": "City",
+    "country": "Country",
+    "postalCode": "PostalCode",
+    "state": "State / Province"
+  },
+  "createBomFailure": "The BOM {{bomName}} was not successfully created"
 }

@@ -2,7 +2,6 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
-  OrderLineViewModel,
   OrderSummaryResponse,
   Paginated,
   ResolutionEnum,
@@ -117,6 +116,11 @@ export const setOrderLinesResolution = createAction(
   '[Orders] Set Order Lines Resolution',
   props<{ linesIds: string[]; resolution: ResolutionEnum }>()
 );
+
+export const setOrderLineResolution = createAction(
+  '[Orders] Set Order Line Resolution',
+  props<{ lineId: string; resolution: ResolutionEnum }>()
+)
 
 export const setOrdersBreadcrumbs = createAction(
   '[Orders] Set Orders BreadCrumbs',

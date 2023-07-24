@@ -82,17 +82,19 @@ describe('OrdersFacade', () => {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
-      currency: 'USD',
       componentName: 'component-name-1',
       id: 'id-1',
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
-      quantity: 10,
       size: 'size-1',
       totalCost: 100,
-      unitPrice: 10,
-      uomQuantity: 1,
-      isDeleted: false
+      isDeleted: false,
+      requestPricing: {
+        currency: 'USD',
+        unitPrice: 10,
+        uomQuantity: 1,
+        quantity: 10
+      }
     } as OrderLineResponse;
 
     mockProjectInfo = {
@@ -211,15 +213,17 @@ describe('OrdersFacade', () => {
             bomLineId: 'bom-line-id-1',
             catalogNumber: 'catlog-number-1',
             componentId: 'component-id-1',
-            currency: 'USD',
             componentName: 'component-name-1',
             manufacturerName: 'manufacturer-name-1',
-            quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
-            unitPrice: 10,
-            uomQuantity: 1,
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 10
+            }
           },
         ],
       };
@@ -604,6 +608,23 @@ describe('OrdersFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         OrdersActions.setOrderLinesResolution({
           linesIds: ['id-1', 'id-2'],
+          resolution: ResolutionEnum.Accepted,
+        })
+      );
+    });
+  });
+
+  describe('setOrderLineResolution', () => {
+    it('should dispatch an action to set the resolution of order line', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.setOrderLineResolution('id-1', ResolutionEnum.Accepted);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.setOrderLineResolution({
+          lineId: 'id-1',
           resolution: ResolutionEnum.Accepted,
         })
       );
