@@ -3,6 +3,7 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -50,6 +51,7 @@ describe('AddDrawingsComponent', () => {
         MockComponent(FoldersTreeViewComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
+        MockComponent(MepInfographicCompactComponent),
       ],
       imports: [TranslocoTestingModule],
       providers: [
@@ -74,12 +76,16 @@ describe('AddDrawingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should take the estimate name', () => {
+  it('selectedEstimateName should be set', () => {
     stateService.selectedEstimate$ = of({ name: 'AddDrawingEstimate' } as Estimate);
-
     createComponent();
-
     expect(component.selectedEstimateName).toEqual('AddDrawingEstimate');
+  });
+
+  it('documentManagerRouteLink should be set', () => {
+    stateService.documentManagerRouteLink = '/document-manager';
+    createComponent();
+    expect(component.documentManagerRouteLink).toEqual('/document-manager');
   });
 
   describe('drawingsFilesOrFolders$', () => {
@@ -253,6 +259,47 @@ describe('AddDrawingsComponent', () => {
             expanded: false,
           },
         ] as ConnectFileOrFolderItem[]);
+        done();
+      });
+    });
+  });
+
+  describe('projectIsEmpty$', () => {
+    it('should emit true if there are no files or folders', (done) => {
+      stateService.filesAndFolders$ = of([]);
+
+      createComponent();
+
+      component.projectIsEmpty$.pipe(take(1)).subscribe((isEmpty) => {
+        expect(isEmpty).toBeTrue();
+        done();
+      });
+    });
+
+    it('should emit true if there are no files or folders with supported extension', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.mp3', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ]);
+
+      createComponent();
+
+      component.projectIsEmpty$.pipe(take(1)).subscribe((isEmpty) => {
+        expect(isEmpty).toBeTrue();
+        done();
+      });
+    });
+
+    it('should emit false if there are files with supported extension', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ]);
+
+      createComponent();
+
+      component.projectIsEmpty$.pipe(take(1)).subscribe((isEmpty) => {
+        expect(isEmpty).toBeFalse();
         done();
       });
     });
