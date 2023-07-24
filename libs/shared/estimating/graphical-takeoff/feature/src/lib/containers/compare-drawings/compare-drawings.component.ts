@@ -83,9 +83,9 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unsubscribe$), 
         skip(1),
-        withLatestFrom(this.annotationsFacade.isAutoAlignComplete$),
+        withLatestFrom(this.annotationsFacade.isDrawingAlignError$),
       )
-      .subscribe(([matrix, isAutoAlignComplete]) => {
+      .subscribe(([matrix, isDrawingAlignError]) => {
         let returnedMatrix = <any>{ ...matrix };
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
           returnedMatrix = {a:1, b:0, c:0, d:1, tx:0, ty:0};
@@ -100,10 +100,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
         this.currentMatrix = returnedMatrix;
 
-        if (this.drawingCompareMode === DrawingCompareMode.auto && isAutoAlignComplete) {
-          this.snackbarService.toggleAutoAlignSuccess(true);
-        } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
-          this.snackbarService.toggleManualAlignSuccess(true);
+        if (!isDrawingAlignError) {
+          if (this.drawingCompareMode === DrawingCompareMode.auto) {
+            this.snackbarService.toggleAutoAlignSuccess(true);
+          } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
+            this.snackbarService.toggleManualAlignSuccess(true);
+          }
         }
       });
   }
