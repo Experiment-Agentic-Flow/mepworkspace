@@ -9,7 +9,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
 
-describe('MyOrdersComponent', () => {
+describe('MyQuotesAndOrdersComponent', () => {
   let component: MyQuotesAndOrdersComponent;
   let fixture: ComponentFixture<MyQuotesAndOrdersComponent>;
 
