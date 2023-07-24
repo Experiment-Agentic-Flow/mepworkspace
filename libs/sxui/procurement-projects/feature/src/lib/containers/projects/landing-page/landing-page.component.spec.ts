@@ -315,7 +315,7 @@ describe('LandingPageComponent', () => {
       expect(component.quotesAndOrdersCardModel).toBeTruthy();
       expect(component.quotesAndOrdersCardModel).toEqual(
         {
-          id: "orderCard",
+          id: "quotesAndOrdersCard",
           titleId: "orderCardTitle",
           title: "procurementProjects.quotesAndOrdersCardModel",
           imageId: "orderCardImage",
