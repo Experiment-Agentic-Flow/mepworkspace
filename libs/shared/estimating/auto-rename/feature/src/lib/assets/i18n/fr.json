@@ -29,7 +29,7 @@
       "nameBasedOnSearch": "Nom basé sur la recherche",
       "nameNotDetected": "Nom non détecté"
     },
-    "instructionalText": "Examinez les résultats suivants pour votre recherche. Vous pouvez modifier manuellement le nom de chaque dessin.",
+    "instructionalText": "Examinez les résultats suivants pour votre recherche.",
     "renameDrawings": "Renommer les dessins",
     "title": "Révision du changement de nom de dessin"
   },
