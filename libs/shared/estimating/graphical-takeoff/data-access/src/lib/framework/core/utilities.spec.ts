@@ -42,6 +42,7 @@ describe('Utilities', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
     (annotationObjectInfo.supportsLock as jasmine.Spy).and.callThrough();
+    (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callThrough();
 
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
@@ -1354,43 +1355,101 @@ describe('Utilities', () => {
     });
   });
 
-  [
-    { object: { specialType: false,  groupType: AnnotationGroupType.autoCountTakeoff,  set: jasmine.createSpy('object.set') } as any, isSelectable: true },
-    { object: { specialType: true,  groupType: AnnotationGroupType.autoCountTakeoff,  set: jasmine.createSpy('object.set') } as any, isSelectable: false },
-    { object: { specialType: false,  groupType: AnnotationGroupType.autoCountTakeoff, takeoffId: "takeofId",  set: jasmine.createSpy('object.set') } as any, isSelectable: false },
-    { object: { specialType: false,  groupType: AnnotationGroupType.autoCountTakeoff, reviewCircle: true,  set: jasmine.createSpy('object.set') } as any, isSelectable: false },
-  ].forEach((testCase) => {
-    it('should set selectable property for object', () => {
-      const object  = testCase.object as any;
+  describe('canObjectBeSelected()', () => {
+    [
+      { isLinkToEstimatingStep: true, isSelectable: false },
+      { isLinkToEstimatingStep: false, isSelectable: true },
+    ].forEach((testCase) => {
+      it(`should set selectable property with ${testCase.isSelectable} when isLinkToEstimatingStep is ${testCase.isLinkToEstimatingStep} and the object cannot be linked with estimating`, () => {
+        const object = {
+          groupType: AnnotationGroupType.polygon,
+          set: jasmine.createSpy('object.set'),
+          locked: false,
+        } as any;
 
-      utilities.setObjectSelectionBehavior(object);
+        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+          isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
+          command: {
+            tool: {
+              name: AnnotationGroupType.lengthTakeoff,
+            },
+          },
+          canDraw: true
+        } as NextTakeoff);
 
-      expect(object.selectable).toBe(testCase.isSelectable);
+        utilities.setObjectSelectionBehavior(object);
+
+        expect(object.selectable).toBe(testCase.isSelectable);
+      });
     });
-  });
 
-  it('should set selectable property with false when isLinkToEstimatingStep is true and the object cannot be linked with estimating ', () => {
-    const object = {
-      type: CANVAS_OBJECT_TYPE.polygon,
-      groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
-      set: jasmine.createSpy('object.set'),
-      locked: true,
-    } as any;
+    [
+      { isLinkToEstimatingStep: true },
+      { isLinkToEstimatingStep: false },
+    ].forEach((testCase) => {
+      it(`should set selectable property with true when isLinkToEstimatingStep is ${testCase.isLinkToEstimatingStep} and the object can be linked with estimating `, () => {
+        const object = {
+          groupType: AnnotationGroupType.lengthTakeoff,
+          set: jasmine.createSpy('object.set'),
+          locked: false,
+        } as any;
 
-    spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
-      isLinkToEstimatingStep: true,
-      command: {
-        tool: {
-          name: 'test-tool-name',
-        },
-      },
-      canDraw: true
-    } as NextTakeoff);
+        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+          isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
+          command: {
+            tool: {
+              name: AnnotationGroupType.lengthTakeoff,
+            },
+          },
+          canDraw: true
+        } as NextTakeoff);
 
-    (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(false);
+        utilities.setObjectSelectionBehavior(object);
 
-    utilities.setObjectSelectionBehavior(object);
+        expect(object.selectable).toBe(true);
+      });
+    });
 
-    expect(object.selectable).toBe(false);
+    [
+      { takeoffEditing: true, isSelectable: true },
+      { takeoffEditing: false, isSelectable: false },
+    ].forEach((testCase) => {
+      it(`should set selectable property with ${testCase.isSelectable} for object if the takeoffEditingEnabled is ${testCase.takeoffEditing} and the object is linked`, () => {
+        const object = {
+          isLinkToEstimatingStep: false,
+          groupType: AnnotationGroupType.autoCountTakeoff,
+          takeoffId: 'takeoffId',
+          set: jasmine.createSpy('object.set'),
+          locked: false
+        } as any;
+
+        spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);
+
+        utilities.setObjectSelectionBehavior(object);
+
+        expect(object.selectable).toBe(testCase.isSelectable);
+      });
+    });
+
+    [
+      { takeoffEditing: true },
+      { takeoffEditing: false },
+    ].forEach((testCase) => {
+      it(`should set selectable property with true for object if the takeoffEditingEnabled is ${testCase.takeoffEditing} and the object is unlinked`, () => {
+        const object = {
+          isLinkToEstimatingStep: false,
+          groupType: AnnotationGroupType.autoCountTakeoff,
+          takeoffId: undefined,
+          set: jasmine.createSpy('object.set'),
+          locked: false
+        } as any;
+
+        spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);
+
+        utilities.setObjectSelectionBehavior(object);
+
+        expect(object.selectable).toBe(true);
+      });
+    });
   });
 });

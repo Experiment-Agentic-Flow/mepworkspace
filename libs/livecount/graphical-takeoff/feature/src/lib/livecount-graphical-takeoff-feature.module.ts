@@ -28,7 +28,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedLegacyUiModule,
   ],
   declarations: [LiveCountGraphicalTakeoffComponent, LinkTakeoffComponent],
-  exports: [RouterModule, LinkTakeoffComponent],
+  exports: [RouterModule],
   providers:[
     {
       provide: TRANSLOCO_SCOPE,
