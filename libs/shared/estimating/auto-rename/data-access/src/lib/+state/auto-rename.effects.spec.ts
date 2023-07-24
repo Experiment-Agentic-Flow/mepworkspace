@@ -147,61 +147,37 @@ describe('AutoRenameEffects', () => {
       );
     });
 
-    it('should dispatch image text extraction cancelled action when drawings selection cancel clicked', fakeAsync(() => {
-      const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getSelectedDrawingImages) {
-          return of([{} as DrawingImage]);
-        } else if (selector === AutoRenameSelectors.getDrawingNameSnapshotCoordinates) {
-          return of({} as PatternSearchArea);
-        } else if (selector === AutoRenameSelectors.getSheetNumberSnapshotCoordinates) {
-          return of({} as PatternSearchArea);
-        }
+    [AutoRenameActions.drawingsSelectionCancelClicked, AutoRenameActions.autoRenameContainerDestroyed].forEach(
+      (action) => {
+        it('should dispatch image text extraction cancelled action when cancel clicked or navigate away', fakeAsync(() => {
+          const store = TestBed.inject(MockStore);
+          spyOn(store, 'select').and.callFake((selector) => {
+            if (selector === AutoRenameSelectors.getSelectedDrawingImages) {
+              return of([{} as DrawingImage]);
+            } else if (selector === AutoRenameSelectors.getDrawingNameSnapshotCoordinates) {
+              return of({} as PatternSearchArea);
+            } else if (selector === AutoRenameSelectors.getSheetNumberSnapshotCoordinates) {
+              return of({} as PatternSearchArea);
+            }
 
-        return EMPTY;
-      });
-      const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'imageTextExtraction')
-        .withArgs([{} as DrawingImage], {} as PatternSearchArea, {} as PatternSearchArea)
-        .and.returnValue(of({} as ImageTextExtractionResponse).pipe(delay(500)));
-      const effect = TestBed.inject(AutoRenameEffects);
-      const emits = [];
-      effect.imageTextExtraction$.subscribe((action) => emits.push(action));
+            return EMPTY;
+          });
+          const autoRenameService = TestBed.inject(AutoRenameService);
+          spyOn(autoRenameService, 'imageTextExtraction')
+            .withArgs([{} as DrawingImage], {} as PatternSearchArea, {} as PatternSearchArea)
+            .and.returnValue(of({} as ImageTextExtractionResponse).pipe(delay(500)));
+          const effect = TestBed.inject(AutoRenameEffects);
+          const emits = [];
+          effect.imageTextExtraction$.subscribe((action) => emits.push(action));
 
-      actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
-      actions$.next(AutoRenameActions.drawingsSelectionCancelClicked());
-      tick(500);
+          actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
+          actions$.next(action);
+          tick(500);
 
-      expect(emits[0]).toEqual(AutoRenameActions.imageTextExtractionCancelled());
-    }));
-
-    it('should dispatch image text extraction cancelled action when auto rename drawing container destroyed', fakeAsync(() => {
-      const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getSelectedDrawingImages) {
-          return of([{} as DrawingImage]);
-        } else if (selector === AutoRenameSelectors.getDrawingNameSnapshotCoordinates) {
-          return of({} as PatternSearchArea);
-        } else if (selector === AutoRenameSelectors.getSheetNumberSnapshotCoordinates) {
-          return of({} as PatternSearchArea);
-        }
-
-        return EMPTY;
-      });
-      const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'imageTextExtraction')
-        .withArgs([{} as DrawingImage], {} as PatternSearchArea, {} as PatternSearchArea)
-        .and.returnValue(of({} as ImageTextExtractionResponse).pipe(delay(500)));
-      const effect = TestBed.inject(AutoRenameEffects);
-      const emits = [];
-      effect.imageTextExtraction$.subscribe((action) => emits.push(action));
-
-      actions$.next(AutoRenameActions.drawingsSelectionContinueClicked());
-      actions$.next(AutoRenameActions.autoRenameContainerDestroyed());
-      tick(500);
-
-      expect(emits[0]).toEqual(AutoRenameActions.imageTextExtractionCancelled());
-    }));
+          expect(emits[0]).toEqual(AutoRenameActions.imageTextExtractionCancelled());
+        }));
+      }
+    );
 
     it('should dispatch failure event when image text extraction got failed', () => {
       const store = TestBed.inject(MockStore);
