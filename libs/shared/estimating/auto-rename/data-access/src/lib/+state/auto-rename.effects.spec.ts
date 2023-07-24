@@ -151,17 +151,10 @@ describe('AutoRenameEffects', () => {
       (action) => {
         it('should dispatch image text extraction cancelled action when cancel clicked or navigate away', fakeAsync(() => {
           const store = TestBed.inject(MockStore);
-          spyOn(store, 'select').and.callFake((selector) => {
-            if (selector === AutoRenameSelectors.getSelectedDrawingImages) {
-              return of([{} as DrawingImage]);
-            } else if (selector === AutoRenameSelectors.getDrawingNameSnapshotCoordinates) {
-              return of({} as PatternSearchArea);
-            } else if (selector === AutoRenameSelectors.getSheetNumberSnapshotCoordinates) {
-              return of({} as PatternSearchArea);
-            }
+          store.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{} as DrawingImage]);
+          store.overrideSelector(AutoRenameSelectors.getDrawingNameSnapshotCoordinates, {} as PatternSearchArea);
+          store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotCoordinates, {} as PatternSearchArea);
 
-            return EMPTY;
-          });
           const autoRenameService = TestBed.inject(AutoRenameService);
           spyOn(autoRenameService, 'imageTextExtraction')
             .withArgs([{} as DrawingImage], {} as PatternSearchArea, {} as PatternSearchArea)
