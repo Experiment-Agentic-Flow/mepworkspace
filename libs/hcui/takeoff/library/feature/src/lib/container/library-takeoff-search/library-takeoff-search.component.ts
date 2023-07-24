@@ -1,6 +1,5 @@
 import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
-import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { featureScopeName as sharedFeatureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -10,10 +9,11 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
 
 @Component({
   selector: 'mep-library-takeoff',
-  templateUrl: './library-takeoff.component.html',
-  styleUrls: ['./library-takeoff.component.scss'],
+  templateUrl: './library-takeoff-search.component.html',
+  styleUrls: ['./library-takeoff-search.component.scss'],
+  providers: [LibraryTakeoffSearchFacade]
 })
-export class LibraryTakeoffComponent implements OnInit, OnDestroy {
+export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;
 
   contentSearchOptions = new ContentSearchOptions();
@@ -23,7 +23,7 @@ export class LibraryTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private stateService: HcuiTakeoffLibraryFeatureStateService,
     private translocoService: TranslocoService,
-    private libraryTakeoffFacade: LibraryTakeoffFacade,
+    private libraryTakeoffSearchFacade: LibraryTakeoffSearchFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     const sharedFeatureScope = scopes.find((x) => x.scope === sharedFeatureScopeName);
@@ -44,7 +44,7 @@ export class LibraryTakeoffComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.subscribe((e) => {
-      this.libraryTakeoffFacade.takeoffContentSelected(e.providerKey, e.data[0].id);
+      this.libraryTakeoffSearchFacade.contentSelected(e.providerKey, e.data[0].id);
     });
   }
 
