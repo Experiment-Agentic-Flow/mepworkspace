@@ -70,13 +70,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
-  isBottomPanelDisabled$ = new BehaviorSubject(false);
+  isBottomPanelOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
   private takeoffAddItemPanelApi;
   private splitSizeStorageKey: string;
-  private isAutoRenameSnapshotPanelOpen = false;
   isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
@@ -283,7 +282,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.isAutoRenameSnapshotPanelOpen$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isAutoRenameSnapshotPanelOpen) => {
-        this.isAutoRenameSnapshotPanelOpen = isAutoRenameSnapshotPanelOpen;
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
       });
   }
@@ -303,13 +301,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen: boolean) {
     if (isAutoRenameSnapshotPanelOpen) {
-      this.isNewTakeoffInProgress
-        ? this.sharedTakeoffFacade.cancelTakeoff()
-        : this.takeoffAddItemPanelApi?.closeTakeoffPanel();
-      this.isBottomPanelDisabled$.next(true);
+      this.isBottomPanelOpen$.next(true);
       this.closeBottomPanel();
     } else {
-      this.isBottomPanelDisabled$.next(false);
+      this.isBottomPanelOpen$.next(false);
       this.openBottomPanel();
     }
   }
@@ -328,9 +323,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private resetOnTakeoffFinished() {
     this.sharedTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isNewTakeoffInProgress = false;
-      if (!this.isAutoRenameSnapshotPanelOpen) {
-        this.openBottomPanel();
-      }
+      this.openBottomPanel();
       this.stateService.cancelCurrentTakeoff();
     });
   }
@@ -597,7 +590,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       const selectedAnnotationGroup = this.selectedAnnotationGroup;
       this.disableAllTakeoffSelection(lineItemType);
       this.closeBottomPanel();
-      this.isBottomPanelDisabled$.next(true);
+      this.isBottomPanelOpen$.next(true);
       if (
         selectedAnnotationGroup != null &&
         this.annotationObjectInfo.canGroupBeLinkedWithEstimating(selectedAnnotationGroup, lineItemType)
@@ -608,7 +601,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     } else {
       this.canvasManager.resetAllAnnotationsSelectionBehavior();
       this.openBottomPanel();
-      this.isBottomPanelDisabled$.next(false);
+      this.isBottomPanelOpen$.next(false);
     }
   }
 
@@ -633,7 +626,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isCanvasToolbarDisabled = false;
 
     this.openBottomPanel();
-    this.isBottomPanelDisabled$.next(false);
+    this.isBottomPanelOpen$.next(false);
   }
 
   onTakeoffPanelOpenChange(isOpen) {
