@@ -115,9 +115,7 @@
     "nameRequired": "Name ist erforderlich",
     "duplicateDrawingName": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
     "cancel": "Abbrechen",
-    "save": "Speichern",
-    "manualRenameDrawing": "Manuelles Umbenennen",
-    "autoRenameDrawing": "Automatisches Umbenennen"
+    "save": "Speichern"
   },
   "workspaceProperties": {
     "createWorkspace": "Arbeitsbereich erstellen",
@@ -141,7 +139,7 @@
     "overlaySettings": "Überlagerungseinstellungen",
     "color": "Farbe",
     "hide": "Ausblenden",
-    "transparency": "Transparenz",            
+    "transparency": "Transparenz",
     "compareButton": "Vergleichen",
     "cancelButton": "Abbrechen",
     "exitButton": "Beenden",
