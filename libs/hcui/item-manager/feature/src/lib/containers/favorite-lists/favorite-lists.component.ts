@@ -211,7 +211,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     });
   }
 
-  setAvailableIndustries() {
+  private setAvailableIndustries() {
     this.stateService.hvacFeatureEnabled$.pipe(take(1)).subscribe((hvacFeatureEnabled) => {
       this.industryList = [];
       Object.values(DiscriminatorIndustry).forEach((industry) => {
