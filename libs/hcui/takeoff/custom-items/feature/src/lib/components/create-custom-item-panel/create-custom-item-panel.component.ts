@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
@@ -13,10 +14,14 @@ export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
 
   currency$: Observable<string>;
 
-  constructor(private takeoffStateService: StateService) {}
+  constructor(private takeoffStateService: StateService, private customItemsFacade: CustomItemsTakeoffFacade) {}
 
   ngOnInit() {
     this.currency$ = this.takeoffStateService.currencySymbol$;
+  }
+
+  onTakeoffCommitted() {
+    this.customItemsFacade.takeoffCommitted();
   }
 
   ngOnDestroy() {

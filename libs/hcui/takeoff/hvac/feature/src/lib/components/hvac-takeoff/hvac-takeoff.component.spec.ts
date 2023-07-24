@@ -150,7 +150,7 @@ describe('HvacTakeoffComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       fixture.componentInstance.onContentSearchReady(<any>options);
 
-      expect(hvacTakeoffFacade.takeoffContentSelected).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
+      expect(hvacTakeoffFacade.takeoffContentSelected).toHaveBeenCalledWith(<any>{catalog: Catalog.Topaz, itemId: 'item-id'});
     });
   });
 });

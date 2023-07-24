@@ -6,6 +6,8 @@ import { SearchEditTabs } from '@hcworkspace/construction-content-portal/content
 import { ContentToolsFacade } from '@hcworkspace/construction-content-portal/content-tools/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { DxButtonModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SearchEditComponent', () => {
   let component: SearchEditComponent;
@@ -20,6 +22,7 @@ describe('SearchEditComponent', () => {
     });
     TestBed.configureTestingModule({
       imports: [
+        DxButtonModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
@@ -28,6 +31,7 @@ describe('SearchEditComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } },},
         { provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     })
       .compileComponents();
 
