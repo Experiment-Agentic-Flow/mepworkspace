@@ -77,6 +77,24 @@ export class EstimateFieldsLoader {
     }
     */
 
+    static translateValueToTextMap(fieldInfo: FieldInfo, translation: TranslocoService) {
+        if (fieldInfo.valueToTextMap) {
+            fieldInfo.valueToTextMap.forEach(elem => { 
+                if (elem.translationKey) 
+                    elem.text = translation.translate(elem.translationKey);
+            });
+        }
+    }
+
+    static cloneFieldInfo(fieldInfo: FieldInfo) {
+        const cloned = new FieldInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType);
+        Object.assign(cloned, fieldInfo);
+        if (fieldInfo.valueToTextMap)
+            cloned.valueToTextMap = fieldInfo.valueToTextMap.map(elem => new ValueToText(elem.value, elem.text, elem.translationKey));
+
+        return cloned;
+    }
+
     static getAddField(ifield: TemplateFieldInfo, record: object): boolean {
         let addField = true;
         if (ifield.templateTestProperty) {
@@ -126,8 +144,9 @@ export class EstimateFieldsLoader {
         for (const ifield of ifields) {
 
             if (!ifield.templateTableTypeId) {
-                const fieldInfo = new FieldInfo(ifield.fieldInfo.fieldName, ifield.fieldInfo.fieldDisplayName, ifield.fieldInfo.dataType);
-                Object.assign(fieldInfo, ifield.fieldInfo);
+                const fieldInfo = EstimateFieldsLoader.cloneFieldInfo(ifield.fieldInfo);
+                EstimateFieldsLoader.translateValueToTextMap(fieldInfo, translocoService);
+
                 const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, translocoService, ifield.fieldInfo.fieldName, costTypes);
                 if (fieldDisplayName)
                     fieldInfo.fieldDisplayName = fieldDisplayName;
@@ -149,8 +168,9 @@ export class EstimateFieldsLoader {
                         let addField = EstimateFieldsLoader.getAddField(ifield, record);
 
                         if (addField) {
-                            const fieldInfo = new FieldInfo(ifield.fieldInfo.fieldName, ifield.fieldInfo.fieldDisplayName, ifield.fieldInfo.dataType);
-                            Object.assign(fieldInfo, ifield.fieldInfo);
+                            const fieldInfo = EstimateFieldsLoader.cloneFieldInfo(ifield.fieldInfo);
+                            EstimateFieldsLoader.translateValueToTextMap(fieldInfo, translocoService);
+
                             let fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, translocoService, ifield.fieldInfo.fieldName, record);
                             if (fieldDisplayName)
                                 fieldInfo.fieldDisplayName = fieldDisplayName;
@@ -181,8 +201,9 @@ export class EstimateFieldsLoader {
         if (ifields) {
             for (const ifield of ifields) {
                 if (!ifield.templateTableTypeId) {
-                    const fieldInfo = new FieldInfo(ifield.fieldInfo.fieldName, ifield.fieldInfo.fieldDisplayName, ifield.fieldInfo.dataType);
-                    Object.assign(fieldInfo, ifield.fieldInfo);
+                    const fieldInfo = EstimateFieldsLoader.cloneFieldInfo(ifield.fieldInfo);
+                    EstimateFieldsLoader.translateValueToTextMap(fieldInfo, translocoService);
+        
                     const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.TotalsPageRowItem, translocoService, ifield.fieldInfo.fieldName);
                     //let fieldDisplayName = translocoService.translate("fieldDisplayNames.totalsPageItem." + ifield.fieldInfo.fieldName);
                     if (fieldDisplayName)
@@ -202,8 +223,9 @@ export class EstimateFieldsLoader {
                             let addField = EstimateFieldsLoader.getAddField(ifield, record);
     
                             if (addField) {
-                                const fieldInfo = new FieldInfo(ifield.fieldInfo.fieldName, ifield.fieldInfo.fieldDisplayName, ifield.fieldInfo.dataType);
-                                Object.assign(fieldInfo, ifield.fieldInfo);
+                                const fieldInfo = EstimateFieldsLoader.cloneFieldInfo(ifield.fieldInfo);
+                                EstimateFieldsLoader.translateValueToTextMap(fieldInfo, translocoService);
+    
                                 let fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.TotalsPageRowItem, translocoService, ifield.fieldInfo.fieldName, record);
                                 if (fieldDisplayName)
                                     fieldInfo.fieldDisplayName = fieldDisplayName;
@@ -250,9 +272,10 @@ export class EstimateFieldsLoader {
 
       if (ifields) {
           for (const ifield of ifields) {
-              const fieldInfo = new FieldInfo(ifield.fieldInfo.fieldName, ifield.fieldInfo.fieldDisplayName, ifield.fieldInfo.dataType);
-              Object.assign(fieldInfo, ifield.fieldInfo);
-              const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.TotalsPageItem, translocoService, ifield.fieldInfo.fieldName);
+            const fieldInfo = EstimateFieldsLoader.cloneFieldInfo(ifield.fieldInfo);
+            EstimateFieldsLoader.translateValueToTextMap(fieldInfo, translocoService);
+
+            const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.TotalsPageItem, translocoService, ifield.fieldInfo.fieldName);
               //let fieldDisplayName = translocoService.translate("fieldDisplayNames.totalsPageItem." + ifield.fieldInfo.fieldName);
               if (fieldDisplayName)
                   fieldInfo.fieldDisplayName = fieldDisplayName;
@@ -279,9 +302,10 @@ export class EstimateFieldsLoader {
 
       if (ifields) {
           for (const ifield of ifields) {
-              const fieldInfo = new FieldInfo(ifield.fieldInfo.fieldName, ifield.fieldInfo.fieldDisplayName, ifield.fieldInfo.dataType);
-              Object.assign(fieldInfo, ifield.fieldInfo);
-              const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, translocoService, ifield.fieldInfo.fieldName);
+            const fieldInfo = EstimateFieldsLoader.cloneFieldInfo(ifield.fieldInfo);
+            EstimateFieldsLoader.translateValueToTextMap(fieldInfo, translocoService);
+
+            const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, translocoService, ifield.fieldInfo.fieldName);
               if (fieldDisplayName)
                   fieldInfo.fieldDisplayName = fieldDisplayName;
               fieldInfos.push(fieldInfo);
@@ -297,8 +321,9 @@ export class EstimateFieldsLoader {
 
       if (ifields) {
           for (const ifield of ifields) {
-              const fieldInfo = new FieldInfo(ifield.fieldInfo.fieldName, ifield.fieldInfo.fieldDisplayName, ifield.fieldInfo.dataType);
-              Object.assign(fieldInfo, ifield.fieldInfo);
+              const fieldInfo = EstimateFieldsLoader.cloneFieldInfo(ifield.fieldInfo);
+              EstimateFieldsLoader.translateValueToTextMap(fieldInfo, translocoService);
+
               const fieldDisplayName = EstimateFieldInfoTemplates.translateDisplayNames(TypeId.Estimate, translocoService, ifield.fieldInfo.fieldName);
               //let fieldDisplayName = translocoService.translate("fieldDisplayNames.totalsPageItem." + ifield.fieldInfo.fieldName);
               if (fieldDisplayName)

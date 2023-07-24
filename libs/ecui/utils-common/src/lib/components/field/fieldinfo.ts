@@ -21,7 +21,7 @@ export interface FieldInfoBase {
 }
 
 export class ValueToText {
-  constructor(public value: string | number | boolean, public text: string) {
+  constructor(public value: string | number | boolean, public text: string, public translationKey?: string) {
   }
 
   static lookupValueText(entries: ValueToText[], value: string | number | boolean): string {
