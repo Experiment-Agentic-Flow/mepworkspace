@@ -214,10 +214,15 @@ export interface InGroundProperties {
   depthOfLay: number;
   shouldOverrideCd: boolean;
   overrideCd: number;
+
+  soilThermalResistivity: number;
+  shouldOverrideCs: boolean;
+  overrideCs: number;
 }
 
 export interface CalculatedValues {
-  calculatedCd: number | undefined;
+  calculatedCd?: number | undefined;
+  calculatedCs?: number | undefined;
 }
 
 export interface CableSize {
@@ -274,20 +279,35 @@ export interface InGroundPropertiesOptions {
   shouldOverrideCd: BooleanOptions;
   overrideCd: NumberOptions;
   calculatedCd: number; 
+
+  soilThermalResistivity: NumberOptions;
+  shouldOverrideCs: BooleanOptions;
+  overrideCs: NumberOptions;
+  overrideCsSelection: SelectionOptions<number>;
+  calculatedCs: number; 
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.
-export interface GetCalculatedCdRequest {
+export interface CdCalculationRequest extends DeratingFactorsCalcRequest {
+  // The depth of lay.
+  depthOfLay: number;
+}
+
+// Class used for the [FromBody] request of the GetCalculatedCs service.
+export interface CsCalculationRequest extends DeratingFactorsCalcRequest {
+  // Thermal resistivity.
+  thermalResistivity: number;
+}
+
+export interface DeratingFactorsCalcRequest {
   // The regulatory authority.
   regulatoryAuthority: RegulatoryAuthority;
   // The cable type id.
   cableTypeId: number;
-  // The phase of the cable.
-  cablePhase: Phase;
   // The installation method id.
   installationMethodId: number;
-  // The depth of lay.
-  depthOfLay: number;
+  // The phase of the cable.
+  cablePhase: Phase;
   // The cable size id.
   cableSizeId: number;
   // True if the cable size is automatic.

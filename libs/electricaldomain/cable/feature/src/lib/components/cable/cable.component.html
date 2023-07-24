@@ -43,6 +43,12 @@
                 [calculatedCd]="calculatedCd"
                 (isValid)="isValidDepthOfLay=$event">     
             </mep-cable-depth-of-lay>
+            <mep-cable-soil-thermal-resistivity
+                [inGroundProperties]="cable.inGroundProperties"
+                [inGroundPropertiesOptions]="inGroundPropertiesOptions"
+                [calculatedCs]="calculatedCs"
+                (isValid)="isValidSoilThermalResistivity=$event">     
+            </mep-cable-soil-thermal-resistivity>
         </section>
         <br><br><br>
         <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>
