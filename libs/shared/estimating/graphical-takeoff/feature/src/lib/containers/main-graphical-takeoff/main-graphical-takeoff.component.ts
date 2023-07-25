@@ -197,7 +197,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
     countedCount: number;
@@ -1255,11 +1255,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     ) {
       switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
         case AnnotationGroupType.manualCountTakeoff: {
-          this.processCommand(this.toolsProvider.pointGroup);
+          this.processCommand(this.toolsProvider.manualCountTakeoffAnnotation);
           break;
         }
         case AnnotationGroupType.lengthTakeoff: {
-          this.processCommand(this.toolsProvider.connectedLine);
+          this.processCommand(this.toolsProvider.lengthTakeoffAnnotation);
           break;
         }
       }

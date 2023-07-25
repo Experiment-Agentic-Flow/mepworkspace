@@ -663,4 +663,26 @@ describe('Drawings Selectors', () => {
       ] as Drawing[]);
     });
   });
+
+  describe('getUnmanagedDrawings', () => {
+    it('should return the unmanaged drawings from state', () => {
+      storeState.drawings.drawingsList[0].connectFileId = 'file1-id';
+      storeState.drawings.drawingsList[1].connectFileId = 'file2-id';
+
+      storeState.projects.filesAndFolders = [
+        { id: 'folder0-id', pid: 'root1-id', nm: 'folder0', tp: 'FOLDER' },
+        { id: 'folder1-id', pid: 'folder0-id', nm: 'folder1', tp: 'FOLDER' },
+        { id: 'folder2-id', pid: 'folder0-id', nm: 'folder2', tp: 'FOLDER' },
+        { id: 'file1-id', pid: 'folder1-id', nm: 'file1', tp: 'FILE' },
+        { id: 'file2-id', pid: 'folder1-id', nm: 'file2', tp: 'FILE' },
+        { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
+      ] as FSObject[];
+
+      storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+
+      const result = drawingsQuery.getUnmanagedDrawings(storeState);
+
+      expect(result).toEqual([{ id: 'DRAWING-CCC', name: '', scaleId: '', connectFileId: '' }] as Drawing[]);
+    });
+  });
 });

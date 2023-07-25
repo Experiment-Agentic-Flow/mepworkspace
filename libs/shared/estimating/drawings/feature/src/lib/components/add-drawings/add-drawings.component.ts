@@ -10,7 +10,7 @@ import {
   ConnectFileOrFolderItem,
   FILE_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -37,6 +37,7 @@ export class AddDrawingsComponent implements OnDestroy {
   filesToUpload: {
     name: string;
     uploadInProgress: boolean;
+    uploadSuccessIcon: boolean;
   }[] = [];
 
   readonly drawingsFilesOrFolders$ = combineLatest([
@@ -221,7 +222,7 @@ export class AddDrawingsComponent implements OnDestroy {
     this.isDropZoneActive = false;
     this.uploadInProgress = true;
 
-    const fileToUpload = { name: file.name, uploadInProgress: true };
+    const fileToUpload = { name: file.name, uploadInProgress: true, uploadSuccessIcon: true };
     this.filesToUpload.push(fileToUpload);
 
     try {
@@ -237,6 +238,8 @@ export class AddDrawingsComponent implements OnDestroy {
 
       fileToUpload.uploadInProgress = false;
     } catch (error) {
+      fileToUpload.uploadInProgress = false;
+      fileToUpload.uploadSuccessIcon = false;
       console.error(error);
     }
   };

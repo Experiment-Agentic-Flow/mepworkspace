@@ -31,7 +31,7 @@ describe('BomComponent', () => {
 
     const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
       projectBreadCrumbs$: EMPTY,
-      myOrdersBreadCrumbs$: EMPTY,
+      myQuotesAndOrdersBreadCrumbs$: EMPTY,
       orderListBreadCrumbs$: EMPTY
     });
 
@@ -73,7 +73,7 @@ describe('BomComponent', () => {
   });
 
   describe('Create Orders Success', () => {
-    ['/orders/myorders', '/orders/orderlist', 'testRoute'].forEach((route) => {
+    ['/orders/myquotesandorders', '/orders/orderlist', 'testRoute'].forEach((route) => {
       it('should navigate to the orders page when create orders got success', () => {
         router = TestBed.inject(Router);
         spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
@@ -88,7 +88,7 @@ describe('BomComponent', () => {
 
         const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
         bomBreadcrumbsService.projectBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
-        bomBreadcrumbsService.myOrdersBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
+        bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
         bomBreadcrumbsService.orderListBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
 
         fixture = TestBed.createComponent(BomComponent);
