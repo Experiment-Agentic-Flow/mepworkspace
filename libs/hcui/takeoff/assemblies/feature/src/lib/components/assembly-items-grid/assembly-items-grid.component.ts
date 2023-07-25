@@ -147,7 +147,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.assemblyItemsFacade.itemsFrequencyChanged(change.key.itemId, change.data.assemblyItemFrequency);
       } else if (Object.keys(change.data).includes("quantity")) {
         this.assemblyItemsFacade.itemsCountChanged(change.key.itemId, change.data.quantity);
-      } else if (Object.keys(change.data).includes("measureType")) {
+      } else if (change.data.measureType) {
         this.assemblyItemsFacade.measureTypeChanged(change.key.itemId, change.data.measureType);
       }
     }
