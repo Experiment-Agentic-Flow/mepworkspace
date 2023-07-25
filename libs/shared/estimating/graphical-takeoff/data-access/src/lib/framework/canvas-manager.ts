@@ -43,7 +43,6 @@ import {
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import { MepCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
@@ -638,7 +637,7 @@ export class CanvasManager {
     ActiveCanvas.fitToViewport();
   }
 
-  forEachCanvas(func: (canvas: MepCanvas) => void) {
+  forEachCanvas(func: (canvas: fabric.MepCanvas) => void) {
     func(ActiveCanvas.backgroundCanvas);
     func(ActiveCanvas.canvas);
     func(ActiveCanvas.foregroundCanvas);
