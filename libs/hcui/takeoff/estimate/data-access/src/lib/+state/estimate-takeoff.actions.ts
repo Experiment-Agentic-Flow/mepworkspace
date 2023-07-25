@@ -177,12 +177,12 @@ export const updateAssemblyComponentItem = createAction(
   props<{ updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType } }>()
 );
 
-export const saveLineItemsBySagaSuccess = createAction(
-  '[EstimateTakeoff] Save Line Item By Saga Success',
+export const saveLineItemsSuccess = createAction(
+  '[EstimateTakeoff] Save Line Item Success',
   props<{ lineItems: EstimateLineItem[] }>()
 );
 
-export const saveTakeoffBySagaError = createAction('[EstimateTakeoff] Save Takeoff By Saga Error');
+export const saveTakeoffError = createAction('[EstimateTakeoff] Save Takeoff Error');
 
 export const initializeStateForCreateLineItemsAnnotation = createAction('[EstimateTakeoff] Initialize State For Create Line Items Annotation');
 
@@ -239,8 +239,8 @@ const estimateTakeoffActions = union({
   addAssemblyComponentItem,
   deleteAssemblyComponentItem,
   updateAssemblyComponentItem,
-  saveLineItemsBySagaSuccess,
-  saveTakeoffBySagaError,
+  saveLineItemsSuccess,
+  saveTakeoffError,
   initializeStateForCreateLineItemsAnnotation,
   retryCreateLineItemsAnnotation,
   replaceEstimateLineItem,
