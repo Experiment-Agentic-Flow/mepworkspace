@@ -930,9 +930,8 @@ describe('CanvasContextMenuComponent', () => {
               expect(item).toBeUndefined();
             });
 
-            it('should show the "Cancel" item if cannot cancel link step and canDraw is true', () => {
+            it('should show the "Cancel" item if cannot cancel link step', () => {
               (contextProcessor.canCancelLinkToEstimating as any).and.returnValue(true);
-              (cursorProcessor.onContextMenu as any).and.returnValue(<any>{ canDraw: true });
 
               component.onShowing(e);
 

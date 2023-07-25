@@ -907,12 +907,13 @@ describe('ContextProcessor', () => {
   });
 
   describe('canLinkToEstimating()', () => {
-    it('should return true if selected object can be linked to estimating', () => {
+    it('should return true if selected object can be linked to estimating and can draw next takeoff', () => {
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
       const contextInfo = {
         isLinkToEstimatingStep: true,
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject: { id: 'test-selected-object-id' },
+        canDrawNextTakeoff: true
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -930,6 +931,7 @@ describe('ContextProcessor', () => {
         isLinkToEstimatingStep: true,
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject: { id: 'test-selected-object-id' },
+        canDrawNextTakeoff: true
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -952,6 +954,21 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canLinkToEstimating(contextInfo);
 
       expect(result).toBe(false);
+    });
+
+    it('should return false if canDrawNextTakeoff is false', () => {
+      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
+      const contextInfo = {
+        isLinkToEstimatingStep: true,
+        estimatingGroupType: 'test-tool-name',
+        selectedObject: { id: 'test-selected-object-id' },
+        canDrawNextTakeoff: false
+      } as ContextInfo;
+
+      const result = contextProcessor.canLinkToEstimating(contextInfo);
+
+      expect(result).toBe(false);
+      expect(annotationObjectInfo.canBeLinkedWithEstimating).not.toHaveBeenCalled();
     });
   });
 
