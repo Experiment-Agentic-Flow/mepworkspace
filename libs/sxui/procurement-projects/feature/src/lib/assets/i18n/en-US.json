@@ -97,7 +97,7 @@
     "createBom": "Create BOM",
     "cancel": "Cancel"
   },
-  "myOrders": "My Orders",
+  "myQuotesAndOrders": "My Quotes & Orders",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
