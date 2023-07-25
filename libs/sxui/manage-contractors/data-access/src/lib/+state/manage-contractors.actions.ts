@@ -25,7 +25,7 @@ export const loadContractorDetailsFailure = createAction('[ManageContractors/API
 
 
 export const loadDistributorBranches = createAction(
-  '[ManageContractors/API] Get Distributor Branches Success',
+  '[ManageContractors/API] Get Distributor Branches',
   props<{ pageNumber: number, pageSize: number}>()
 );
 

@@ -72,7 +72,7 @@ describe('Manage Contractors Actions', () => {
   });
   it('should return all distributor branches action', () => {
     expect(ManageContractorsActions.loadDistributorBranches.type).toEqual(
-      '[ManageContractors/API] Get Distributor Branches Success'
+      '[ManageContractors/API] Get Distributor Branches'
     );
   });
   it('should return all distributor branches failure action', () => {
