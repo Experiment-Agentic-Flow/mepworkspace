@@ -60,8 +60,8 @@ const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: A
   return state.annotationGroups?.find((x) => x.id === state.selectedAnnotationGroupId);
 });
 
-const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
-  return currentAnnotation?.annotations[0].groupType;
+const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (selectedGroup) => {
+  return selectedGroup?.annotations[0].groupType;
 });
 
 const getSelectedAnnotationStyleId = createSelector(

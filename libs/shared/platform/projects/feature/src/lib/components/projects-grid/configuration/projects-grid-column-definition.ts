@@ -14,6 +14,7 @@ export class ProjectsGridColumnDefinition {
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '50%',
+    allowSearch: true,
   });
 
   startDate = createColumnOptions({
@@ -70,8 +71,10 @@ export class ProjectsGridColumnDefinition {
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '30%',
-    calculateCellValue: (rowData) =>
-      [rowData.modifiedBy.firstName , rowData.modifiedBy.lastName ].join(' ').trim()
+    allowSearch: true,
+    //needed because of restrictions when allowSearch, calculateCellValue, remoteOperations true are used together
+    calculateDisplayValue: this.modifyByDisplayValue.bind(this),
+    calculateCellValue: this.modifyByDisplayValue.bind(this),
   });
 
   projectOwnership = createColumnOptions({
@@ -80,7 +83,17 @@ export class ProjectsGridColumnDefinition {
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '30%',
-    calculateCellValue: (rowData) =>
-      [rowData.license.accounts[0].name, rowData.license.accounts[0].source].join(' | ').trim(),
+    allowSearch: true,
+    //needed because of restrictions when allowSearch, calculateCellValue, remoteOperations true are used together
+    calculateDisplayValue: this.projectOwnershipDisplayValue.bind(this),
+    calculateCellValue: this.projectOwnershipDisplayValue.bind(this),
   });
+
+  modifyByDisplayValue(rowData) {
+    return [rowData.modifiedBy.firstName, rowData.modifiedBy.lastName].join(' ').trim();
+  }
+
+  projectOwnershipDisplayValue(rowData) {
+    return [rowData.license.accounts[0].name, rowData.license.accounts[0].source].join(' | ').trim();
+  }
 }

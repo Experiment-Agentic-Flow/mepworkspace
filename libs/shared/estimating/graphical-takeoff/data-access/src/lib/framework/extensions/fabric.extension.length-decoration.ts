@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
+import { DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { LengthDecoration, TextOptions } from 'fabric/fabric-impl';
-import { DecorationSpecialTypes } from '../models/decoration-special-types';
 
 @Injectable({
   providedIn: 'root',
@@ -68,15 +68,5 @@ export class FabricExtensionsLengthDecoration {
     fabric.LengthDecoration.fromObject = function (object, callback?) {
       return fabric.Object._fromObject('LengthDecoration', object, callback) as fabric.LengthDecoration;
     };
-  }
-}
-
-declare global {
-  namespace fabric {
-    class LengthDecoration extends fabric.Text {
-      specialType: 'lengthDecoration';
-      calculateFontSizeBasedOnCanvasZoom(zoom: number, maxFontSize: number): number;
-      constructor(text: string, options?: TextOptions);
-    }
   }
 }

@@ -18,3 +18,10 @@ export const isUploadPopupVisible = createSelector(getManageContractorsState, (s
 export const isEditPopupVisible = createSelector(getManageContractorsState, (state) => state.editPopupVisible);
 
 export const getUploadPriceData = createSelector(getManageContractorsState, (state) => state.uploadPriceData);
+
+export const getAllRelationships = createSelector(getManageContractorsState, (state) => state.relationships);
+
+export const getDistributorBranches = createSelector(getManageContractorsState, (state) => state.distributorBranches);
+
+export const getContractorDetails = createSelector(getManageContractorsState, (state) => state.contractorDetails);
+

@@ -10,20 +10,14 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './drawings-folder-options.component.html',
   styleUrls: ['./drawings-folder-options.component.scss'],
 })
-export class DrawingFolderOptionsComponent implements OnInit {
+export class DrawingFolderOptionsComponent {
   @Output() closeDropdown: EventEmitter<any> = new EventEmitter<any>();
 
-  drawingsFilesOrFolders$: Observable<ConnectFileOrFolderItem[]>;
-  currentDrawingsSelection$: Observable<
-    { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string }
-  >;
+  drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
+  currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
+  unmanagedDrawings$ = this.drawingsFacade.unmanagedDrawings$;
 
   constructor(private drawingsFacade: DrawingsFacade) {}
-
-  ngOnInit(): void {
-    this.drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
-    this.currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
-  }
 
   onUnmanagedDrawingSelection() {
     this.closeDropdown.emit();

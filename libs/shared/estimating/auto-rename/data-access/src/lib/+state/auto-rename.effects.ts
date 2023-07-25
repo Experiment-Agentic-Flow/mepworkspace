@@ -73,7 +73,7 @@ export class AutoRenameEffects {
   );
 
   imageTextExtractionCancel$ = this.actions$.pipe(
-    ofType(AutoRenameActions.drawingsSelectionCancelClicked),
+    ofType(AutoRenameActions.drawingsSelectionCancelClicked, AutoRenameActions.autoRenameContainerDestroyed),
     mapTo(AutoRenameActions.imageTextExtractionCancelled())
   );
 
