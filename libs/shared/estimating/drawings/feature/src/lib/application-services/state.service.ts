@@ -23,6 +23,8 @@ export abstract class StateService {
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract filesAndFolders$: Observable<FSObject[]>;
+  /** @example "/attachments" */
+  abstract documentManagerRouteLink: string;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
   abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);

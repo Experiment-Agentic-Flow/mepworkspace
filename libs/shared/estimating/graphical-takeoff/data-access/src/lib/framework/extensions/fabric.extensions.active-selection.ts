@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ConnectableLine, ConnectedObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { IObjectOptions } from 'fabric/fabric-impl';
-import Connection, { ConnectedObject } from '../core/connection';
+import Connection from '../core/connection';
 
 @Injectable({
   providedIn: 'root',
@@ -121,7 +122,7 @@ export class FabricExtensionsActiveSelection {
     }
 
     function containsPoint(point: fabric.Point) {
-      const canvas = this.canvas as fabric.AnnotationCanvas;
+      const canvas = this.canvas as fabric.MepCanvas;
       const selectedObjects = this._objects as fabric.Object[];
 
       const containsSelectedObject = selectedObjects.some((obj) => {
@@ -132,7 +133,7 @@ export class FabricExtensionsActiveSelection {
         return true;
       }
 
-      const containsLineConnectedToSelectedObjects = canvas.getObjects(CANVAS_OBJECT_TYPE.line).some((line) => {
+      const containsLineConnectedToSelectedObjects = canvas.getObjects(AnnotationType.line).some((line) => {
         const isBetween =
           line && connection.isLineFullyConnectedToObjects(line, selectedObjects as Partial<ConnectedObject>[]);
         const contains = isBetween && canvas.searchPossibleTarget(line, point);

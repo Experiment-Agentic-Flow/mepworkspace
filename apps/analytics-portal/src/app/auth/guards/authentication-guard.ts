@@ -54,16 +54,16 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
     if(this.stateService.currentUser.customerId === -1){
       return false;
     }
-    // Contractor users should only access the contractor page
-    if(this.customerService.getCustomerRoleFromString(
-     this.stateService.currentUser.customerRole)
-     === CustomerRole.contractor &&
-      !this.storageService.getRedirectUrl().includes('contractor/')) {
-        // set before redirect so the guard knows they're going to the right place
-        this.storageService.setRedirectUrl('/contractor/redirected');
-        this.router.navigateByUrl('/contractor/redirected');
-        return false;
-    }
+    // // Contractor users should only access the contractor page
+    // if(this.customerService.getCustomerRoleFromString(
+    //  this.stateService.currentUser.customerRole)
+    //  === CustomerRole.contractor &&
+    //   !this.storageService.getRedirectUrl().includes('contractor/')) {
+    //     // set before redirect so the guard knows they're going to the right place
+    //     this.storageService.setRedirectUrl('/contractor/redirected');
+    //     this.router.navigateByUrl('/contractor/redirected');
+    //     return false;
+    // }
     // Users who haven't accepted TOS
     else if(!this.stateService.currentUser.tosAccepted &&
       //unless they are just here for the data sharing component

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_OBJECT_GROUP_TYPE, FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -227,10 +227,10 @@ describe('AnnotationMergeProcessor', () => {
     it('should get the object group of the first and second item selected, check they are valid and call mergeGroups if the groupType is a pointGroup ', () => {
       spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
         if (groupId === 'group1') {
-          return [{ id: 'group1' }];
+          return [{ id: 'group1' }] as FabricObject[];
         }
         if (groupId === 'group2') {
-          return [{ id: 'group2' }];
+          return [{ id: 'group2' }] as FabricObject[];
         }
         return null;
       });
@@ -251,13 +251,13 @@ describe('AnnotationMergeProcessor', () => {
       expect(annotationMergeProcessor.mergeGroups).toHaveBeenCalledWith([{ id: 'group1' }], [{ id: 'group2' }]);
     });
 
-    it('should not call mergeGroups if the groups arent valid ', () => {
+    it('should not call mergeGroups if the groups are not valid ', () => {
       spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
         if (groupId === 'group1') {
-          return [{ id: 'group1' }];
+          return [{ id: 'group1' }] as FabricObject[];
         }
         if (groupId === 'group2') {
-          return [{ id: 'group2' }];
+          return [{ id: 'group2' }] as FabricObject[];
         }
         return null;
       });
