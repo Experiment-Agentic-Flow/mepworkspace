@@ -1,14 +1,14 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationObjectStyler,
-  AnnotationsConstants,
-  ObjectUtils,
-  StyleConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_TYPE,
+  FabricAnnotation,
+  MiscFabricGroupType,
+  ObjectConnection,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
@@ -20,11 +20,14 @@ import ActiveTool from '../+state/active-tool';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { StyleConstants } from '../config/style-constants';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
-import Connection, { ObjectConnection } from './connection';
+import Connection from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
+import { ObjectUtils } from './utilities.object';
 
 @Injectable({
   providedIn: 'root',
@@ -268,10 +271,9 @@ export default class Utilities implements OnDestroy {
 
     this.enableAll();
 
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.toolChangedCallBack,
-      type: 'notify',
-      data: { tool: ActiveTool.tool, activeToolId: null },
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toolChangedCallBack, {
+      tool: ActiveTool.tool,
+      activeToolId: null,
     });
   }
 
@@ -286,16 +288,14 @@ export default class Utilities implements OnDestroy {
 
   static disableAll() {
     ActiveCanvas.readOnly = true;
-    var objects = ActiveCanvas.canvas.getObjects();
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        objects[obj].set({
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-        });
-      }
-    }
+    const objects = ActiveCanvas.canvas.getObjects();
+    objects.forEach((obj: fabric.Object) => {
+      obj.set({
+        selectable: false,
+        hasControls: false,
+        hasBorders: false,
+      });
+    });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -399,7 +399,7 @@ export default class Utilities implements OnDestroy {
 
       line2.setCoords();
 
-      if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') {
+      if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line2.decorations) {
           line2.updateDecorations(true);
@@ -420,7 +420,7 @@ export default class Utilities implements OnDestroy {
 
       line1.setCoords();
 
-      if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') {
+      if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line1.decorations) {
           line1.updateDecorations(true);
@@ -601,11 +601,9 @@ export default class Utilities implements OnDestroy {
     ActiveCanvas.activeSelectionGroupId = groupId;
 
     group.forEach((obj) => {
-      obj.set('active', true);
-
       this.updateSelectedObjectDecorations(obj);
 
-      obj.set('shadow', this.annotationObjectStyler.createSelectShadow());
+      (obj as fabric.Object).set('shadow', this.annotationObjectStyler.createSelectShadow());
     });
     return group;
   }
@@ -650,28 +648,35 @@ export default class Utilities implements OnDestroy {
 
   /**
    * Clears selected objects by groupId
-   * @param {groupId} id.
    */
   deselectObjectsByGroup(groupId: string) {
-    if (groupId) {
-      var group = Selector.getObjectGroup(groupId.toLowerCase());
-      ActiveCanvas.activeSelectionGroupId = '';
-      for (var item in group) {
-        if (group.hasOwnProperty(item)) {
-          if (group[item].decorations) {
-            group[item].showDecorations(false);
-          }
-          if ((group[item].counted && group[item].takeoffId) || !this.annotationObjectInfo.isTakeoffType(group[item])) {
-            group[item].set('shadow', null);
-          } else if (Config.renderShadows) {
-            group[item].set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
-          } else {
-            group[item].set('shadow', null);
-          }
-        }
-      }
-      return group;
+    if (!groupId) {
+      return;
     }
+
+    ActiveCanvas.activeSelectionGroupId = '';
+
+    const group = Selector.getObjectGroup(groupId.toLowerCase());
+    group.forEach((obj) => {
+      if ('decorations' in obj) {
+        obj.showDecorations(false);
+      }
+
+      let shadow: fabric.Shadow | null;
+      if (
+        ('takeoffId' in obj && obj.counted && obj.takeoffId) ||
+        !this.annotationObjectInfo.isTakeoffType(obj as FabricAnnotation)
+      ) {
+        shadow = null;
+      } else if (Config.renderShadows) {
+        shadow = this.annotationObjectStyler.createUnlinkedShadow();
+      } else {
+        shadow = null;
+      }
+      (obj as fabric.Object).set('shadow', shadow);
+    });
+
+    return group;
   }
 
   connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {
