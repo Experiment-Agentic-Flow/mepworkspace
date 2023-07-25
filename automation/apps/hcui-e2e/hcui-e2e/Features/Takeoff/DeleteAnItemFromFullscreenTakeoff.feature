@@ -68,3 +68,36 @@ Scenario: Delete a count based Trade Service Favourite from audit trail
    Examples: 
 		| regionIndustry |
 		| USElec         |
+
+Scenario: Estimator deletes a Count based Assembly item
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Count only Assembly item
+  When the estimator selects the item in audit trail and click on delete icon
+  Then the item is deleted from audit trail
+  And the Audit Trail Grid does not contain any item
+
+    Examples:
+		| regionIndustry |
+		| USElec         |
+
+Scenario: Estimator deletes a Length based Assembly item
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Length only Assembly item
+  When the estimator selects the item in audit trail and click on delete icon
+  Then the item is deleted from audit trail
+  And the Audit Trail Grid does not contain any item
+
+    Examples:
+		| regionIndustry |
+		| USElec         |
+
+Scenario: Estimator deletes a Length and Count based Assembly item
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Length and Count Assembly item
+  When the estimator selects the item in audit trail and click on delete icon
+  Then the item is deleted from audit trail
+  And the Audit Trail Grid does not contain any item
+
+    Examples:
+		| regionIndustry |
+		| USElec         |
