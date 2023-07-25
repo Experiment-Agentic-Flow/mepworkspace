@@ -8,7 +8,6 @@ export default class ActiveTool {
     groupMode: true,
     groupId: '',
     takeoffId: '',
-    takeoffItem: null,
     secondarySearchArea: null,
     pointStyleSVG: '',
     drawingCompare: false,
@@ -113,7 +112,6 @@ export default class ActiveTool {
       groupMode: true,
       groupId: '',
       takeoffId: '',
-      takeoffItem: null,
     });
 
     this.properties.label = '';
