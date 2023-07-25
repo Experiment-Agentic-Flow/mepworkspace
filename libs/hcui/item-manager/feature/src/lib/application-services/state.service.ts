@@ -13,4 +13,5 @@ export abstract class StateService {
   abstract customerId$: Observable<string>;
   abstract accessCraftTableEnabled$: Observable<boolean>;
   abstract contentViewType$: Observable<ContentViewType>;
+  abstract hvacFeatureEnabled$: Observable<boolean>;
 }
