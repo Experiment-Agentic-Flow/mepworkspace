@@ -774,50 +774,9 @@ describe('AddDrawingsComponent', () => {
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
       const mockFile = new File([fileContent], fileName, { type: fileType });
-
-      const filesAndFolders: FSObject[] = [
-        {
-          id: 'folder_root_Id',
-          nm: 'folder_root_name',
-          pid: project_root_Id,
-          tp: FOLDER_TYPE,
-        },
-        {
-          id: 'folder_Id',
-          nm: 'folder_name',
-          pid: 'folder_root_Id',
-          tp: FOLDER_TYPE,
-        },
-        {
-          id: 'sub_folder_Id',
-          nm: 'sub_folder_name',
-          pid: 'folder_Id',
-          tp: FOLDER_TYPE,
-        },
-        {
-          id: 'file_Id_1',
-          nm: 'file_name_1.pdf',
-          pid: 'sub_folder_Id',
-          tp: FILE_TYPE,
-        },
-        {
-          id: 'file_Id_2',
-          nm: 'file_name_2.pdf',
-          pid: 'sub_folder_Id',
-          tp: FILE_TYPE,
-        },
-        {
-          id: 'file_Id_3',
-          nm: 'file_name_3.pdf',
-          pid: 'sub_folder_Id',
-          tp: FILE_TYPE,
-        },
-      ];
-
       (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
         Promise.resolve({ connectFileIdPromise: 'connectFileId' })
       );
-      stateService.filesAndFolders$ = of(filesAndFolders);
 
       createComponent();
 
@@ -827,7 +786,7 @@ describe('AddDrawingsComponent', () => {
 
       expect(component.isDropZoneActive).toBeFalse();
       expect(component.uploadInProgress).toBeTrue();
-      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: true }]);
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: true, uploadSuccessIcon: true }]);
 
       flush();
 
@@ -836,9 +795,25 @@ describe('AddDrawingsComponent', () => {
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: 'connectFileId' }],
         'selected_estimate_Id'
       );
-      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false }]);
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
     }));
+
+    it('should display failed upload icon when upload to Trimble Connect failed', async function () {
+      // Create a mock File object
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+      (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(Promise.reject('upload to Connect failed'));
+      spyOn(console, 'error');
+
+      createComponent();
+      await component.uploadDrawings(mockFile);
+
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: false }]);
+      expect(console.error).toHaveBeenCalledWith('upload to Connect failed');
+    });
 
     it('should reset upload options on AddMoreDrawings()', () => {
       createComponent();
