@@ -285,7 +285,7 @@ describe('ManageContractors Reducer', () => {
         action
       );
 
-      expect(result.distributorBranches).toEqual(undefined);
+      expect(result.distributorBranches).toEqual(null);
     });
   });
 

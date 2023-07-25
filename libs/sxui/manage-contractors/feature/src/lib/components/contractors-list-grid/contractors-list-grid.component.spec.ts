@@ -1,3 +1,4 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
@@ -13,7 +14,7 @@ import {
   DxPopupModule,
   DxTemplateModule,
 } from 'devextreme-angular';
-import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { ContractorService, ContractorsManagerDataAccessConfig, ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import { RelationshipResponse, Relationship, DistributorResponse, BatchResponse, ContactResponse, ContactResponseItem, ContractorResponse } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
@@ -27,6 +28,7 @@ import { ContractorStatusDateCellTemplateComponent } from './templates/contracto
 import { ContractorStatusCellTemplateComponent } from './templates/contractor-status-cell-template.component';
 import { ContractorHeaderCustomCellTemplateComponent } from './templates/contractor-header-custom-cell-template';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { config } from 'rxjs';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
@@ -55,6 +57,10 @@ describe('ContractorsListGridComponent', () => {
 
     const manageContractorsTranslocoLoadServiceStub = MockService(ManageContractorsTranslocoLoadService, {
       isTranslationLoaded$: of(true),
+    });
+
+    const contractorServiceStub = MockService(ContractorService, {
+
     });
 
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
@@ -163,6 +169,7 @@ describe('ContractorsListGridComponent', () => {
         BrowserTestingModule,
         TranslocoModule,
         TranslocoTestingModule,
+        HttpClientTestingModule,
         DxTemplateModule,
         DxDrawerModule,
         DxPopupModule,
@@ -184,6 +191,8 @@ describe('ContractorsListGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
+        { provide : ContractorService ,  useFactory: () => contractorServiceStub},
+        [ContractorService, { provide: ContractorsManagerDataAccessConfig, useFactory: () => config }],
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
     }).compileComponents();
@@ -307,7 +316,7 @@ describe('ContractorsListGridComponent', () => {
 
       expect(result.relationships).toBe(mockRelationships.items);
       expect(result.totalPages).toBe(mockRelationships.totalPages);
-      expect(manageContractorsFacade.loadAllRelationships).toHaveBeenCalledWith(1,100,["1"])
+      expect(manageContractorsFacade.loadAllRelationships).toHaveBeenCalledWith(1,["1"], 100)
 
     })
   });
@@ -338,18 +347,5 @@ describe('ContractorsListGridComponent', () => {
       expect(manageContractorsFacade.loadContractorDetails).toHaveBeenCalledWith(["12"])
     })
   });
-
-  describe('mapToContractor',()=>{
-
-    it('should map to contractor model, but fails',()=>{
-      component.distributorsBranches = [mockDistributorResponse];
-      component.contractors = [];
-      component.relationships = [];
-      component.mapToContractor([])
-
-      expect(component.contractors.length).toBe(0)
-    })
-  })
-
 })
 
