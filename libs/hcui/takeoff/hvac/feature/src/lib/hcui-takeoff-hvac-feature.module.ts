@@ -31,6 +31,6 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     RouterModule.forChild(takeoffHvacFeatureRoutes),
   ],
   declarations: [HvacTakeoffComponent, HvacTakeoffPanelComponent, HvacTakeoffDetailComponent],
-  exports: [HvacTakeoffComponent, HvacTakeoffPanelComponent, HvacTakeoffDetailComponent],
+  exports: [HvacTakeoffComponent],
 })
 export class HcuiTakeoffHvacFeatureModule {}

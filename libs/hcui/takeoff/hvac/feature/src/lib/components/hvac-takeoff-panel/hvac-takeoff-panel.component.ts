@@ -1,5 +1,4 @@
 import { Component, Input, OnDestroy } from '@angular/core';
-import { HvacTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { Observable, Subject } from 'rxjs';
 
 
@@ -7,13 +6,9 @@ import { Observable, Subject } from 'rxjs';
   selector: 'mep-hvac-takeoff-panel',
   templateUrl: './hvac-takeoff-panel.component.html',
   styleUrls: ['./hvac-takeoff-panel.component.scss'],
-  providers: [HvacTakeoffPanelFacade]
 })
-export class HvacTakeoffPanelComponent implements OnDestroy {
+export class HvacTakeoffPanelComponent {
   @Input() isAutoFittingsEnabled = false;
-
-  unsubscribe$ = new Subject();
-  currency$: Observable<string>;
 
   constructor(
   ) {}
@@ -21,7 +16,4 @@ export class HvacTakeoffPanelComponent implements OnDestroy {
   ngOnInit() {
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
 }

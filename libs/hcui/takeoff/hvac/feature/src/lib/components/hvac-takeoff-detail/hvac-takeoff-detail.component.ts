@@ -14,19 +14,20 @@ import { filter, takeUntil } from 'rxjs/operators';
 export class HvacTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
 
-  isDestroyed$ = new Subject<void>();
+  unsubscribe$ = new Subject<void>();
   takeoffDetail: ActiveTakeoff;
   availableSizes$: Observable<string[]>;
 
   constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
 
   ngOnInit(): void {
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
+    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$))
+    .subscribe((activeTakeoff) => {
       this.takeoffDetail = activeTakeoff;
     });
   }
 
   ngOnDestroy() {
-    this.isDestroyed$.next();
+    this.unsubscribe$.next();
   }
 }
