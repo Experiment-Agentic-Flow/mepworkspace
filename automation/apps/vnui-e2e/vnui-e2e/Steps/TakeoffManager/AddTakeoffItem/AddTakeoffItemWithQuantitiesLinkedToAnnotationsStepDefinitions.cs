@@ -20,7 +20,6 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private ActionsHelper _actionsHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private TakeoffManagerTableHelper _takeoffManagerTableHelper;
 
     private static Guid id = Guid.NewGuid();
     public string TakeoffItemDescription = "VicoNext " + id;
@@ -35,8 +34,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       TakeoffItemConfig takeoffItemConfig,
       TakeoffManagerTablePage takeoffManagerTablePage,
       ActionsHelper actionsHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      TakeoffManagerTableHelper takeoffManagerTableHelper)
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage)
     {
       _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
       _newTakeoffItemSidePanelHelper = newTakeoffItemSidePanelHelper;
@@ -45,7 +43,6 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _actionsHelper = actionsHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _takeoffManagerTableHelper = takeoffManagerTableHelper;
     }
 
     [When(@"enters the Item Description")]
@@ -100,7 +97,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       List<string> quantitiesForTheGivenItemType = itemTypeAndQuantitiesConfig.ItemTypeQuantitiesMapping[itemType];
       foreach (var quantity in quantitiesForTheGivenItemType)
       {
-        decimal quantityGridCellValue = _takeoffManagerTableHelper.GetQuantityGridCellValueByIndex(quantity, index);
+        decimal quantityGridCellValue = _takeoffManagerTablePage.GetQuantityGridCellValueByIndex(quantity, index);
         takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, quantityGridCellValue);
 
         if (!quantitiesDerivedFromAnnotations.Quantities.ContainsKey(quantity))
