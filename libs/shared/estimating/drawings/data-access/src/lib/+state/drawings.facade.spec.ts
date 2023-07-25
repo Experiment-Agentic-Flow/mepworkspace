@@ -4,7 +4,7 @@ import {
   ConnectFileOrFolderItem,
   Drawing,
   DrawingOverlay,
-  Legend
+  Legend,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -51,7 +51,7 @@ import {
   SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
-  UpdateDrawingOverlay
+  UpdateDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -616,6 +616,23 @@ describe('DrawingsFacade', () => {
       const emits = [];
       subject.drawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) => emits.push(connectFileOrFolderItems));
       expect(emits[0][0].id).toEqual('connect-file-folder-item');
+    });
+  });
+
+  describe('unmanagedDrawings$', () => {
+    it('should provide unmanaged drawings', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getUnmanagedDrawings, <Drawing[]>[
+        {
+          id: 'unmanaged-drawing-id1',
+        },
+      ]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits = [];
+      subject.unmanagedDrawings$.subscribe((unmanagedDrawings) => emits.push(unmanagedDrawings));
+      expect(emits[0][0].id).toEqual('unmanaged-drawing-id1');
     });
   });
 
