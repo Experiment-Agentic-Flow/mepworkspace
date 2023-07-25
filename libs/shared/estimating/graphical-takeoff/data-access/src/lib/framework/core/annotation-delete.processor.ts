@@ -1,17 +1,22 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActionType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  CANVAS_CALLBACK_NAME,
+  MiscFabricGroupType,
+  ObjectConnection,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import groupBy from 'lodash/groupBy';
 import pull from 'lodash/pull';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
+import { AnnotationReverter } from './annotation.reverter';
 import CallbackInvoker from './callback-invoker';
-import Connection, { ObjectConnection } from './connection';
+import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
-
+import { ObjectUtils } from './utilities.object';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
@@ -71,7 +76,7 @@ export class AnnotationDeleteProcessor {
     const canDelete = Object.keys(objectsByGroupId).every((groupId) => {
       const group = objectsByGroupId[groupId];
 
-      if (group[0].groupType === GROUP_TYPE.legend) {
+      if (group[0].groupType === MiscFabricGroupType.legend) {
         CallbackInvoker.invokeToggleLegendCallBack();
         return false;
       }
@@ -270,11 +275,9 @@ export class AnnotationDeleteProcessor {
       },
     ];
 
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-      type: 'data',
-      action: 'saveGroups',
-      data: { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } },
+    CallbackInvoker.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', {
+      objects: saveObjects,
+      options: { actionType: ActionType.linkedViewDelete },
     });
 
     return true;

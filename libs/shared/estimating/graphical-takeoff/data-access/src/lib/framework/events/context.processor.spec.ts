@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroupType, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ManualAlignStep, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -243,7 +244,7 @@ describe('ContextProcessor', () => {
       { groupType: GROUP_TYPE.connectedPolygon, expected: true },
       { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
       { groupType: GROUP_TYPE.arrow, expected: false },
-      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: MiscFabricGroupType.scaleCalibration, expected: false },
       { groupType: GROUP_TYPE.circle, expected: false },
       { groupType: GROUP_TYPE.dimensionLine, expected: false },
       { groupType: GROUP_TYPE.linkedView, expected: false },
@@ -285,7 +286,7 @@ describe('ContextProcessor', () => {
       [
         GROUP_TYPE.areaAnnotation,
         GROUP_TYPE.arrow,
-        GROUP_TYPE.calibrationLine,
+        MiscFabricGroupType.scaleCalibration,
         GROUP_TYPE.circle,
         GROUP_TYPE.connectedPolygon,
         GROUP_TYPE.dimensionLine,
@@ -358,7 +359,7 @@ describe('ContextProcessor', () => {
     [
       GROUP_TYPE.areaAnnotation,
       GROUP_TYPE.arrow,
-      GROUP_TYPE.calibrationLine,
+      MiscFabricGroupType.scaleCalibration,
       GROUP_TYPE.circle,
       GROUP_TYPE.connectedPolygon,
       GROUP_TYPE.dimensionLine,
@@ -400,14 +401,14 @@ describe('ContextProcessor', () => {
       { groupType: GROUP_TYPE.connectedPolygon, expected: true },
       { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
       { groupType: GROUP_TYPE.arrow, expected: false },
-      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: MiscFabricGroupType.scaleCalibration, expected: false },
       { groupType: GROUP_TYPE.circle, expected: false },
       { groupType: GROUP_TYPE.dimensionLine, expected: false },
       { groupType: GROUP_TYPE.linkedView, expected: false },
       { groupType: GROUP_TYPE.rectangle, expected: false },
       { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
       { groupType: GROUP_TYPE.stickyNote, expected: false },
-      { groupType: GROUP_TYPE.pointGroupDrawingCompare, expected: true },
+      { groupType: MiscFabricGroupType.manualDrawingAlign, expected: true },
     ].forEach((testCase) => {
       it(`should  be ${testCase.expected} if group type is "${testCase.groupType}"`, () => {
         const result = contextProcessor.canCancelRun({
@@ -423,7 +424,7 @@ describe('ContextProcessor', () => {
     it('should return false if run is not active', () => {
       const result = contextProcessor.canNextInDrawingCompare({
         activeRun: false,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
       } as ContextInfo);
       expect(result).toBe(false);
     });
@@ -438,14 +439,14 @@ describe('ContextProcessor', () => {
       { groupType: GROUP_TYPE.connectedPolygon, expected: false },
       { groupType: GROUP_TYPE.polygonWorkspace, expected: false },
       { groupType: GROUP_TYPE.arrow, expected: false },
-      { groupType: GROUP_TYPE.calibrationLine, expected: false },
+      { groupType: MiscFabricGroupType.scaleCalibration, expected: false },
       { groupType: GROUP_TYPE.circle, expected: false },
       { groupType: GROUP_TYPE.dimensionLine, expected: false },
       { groupType: GROUP_TYPE.linkedView, expected: false },
       { groupType: GROUP_TYPE.rectangle, expected: false },
       { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
       { groupType: GROUP_TYPE.stickyNote, expected: false },
-      { groupType: GROUP_TYPE.pointGroupDrawingCompare, expected: true },
+      { groupType: MiscFabricGroupType.manualDrawingAlign, expected: true },
     ].forEach((testCase) => {
       it(`should  be ${testCase.expected} if group type is "${testCase.groupType}"`, () => {
         const result = contextProcessor.canNextInDrawingCompare({
@@ -461,7 +462,7 @@ describe('ContextProcessor', () => {
     [
       GROUP_TYPE.areaAnnotation,
       GROUP_TYPE.arrow,
-      GROUP_TYPE.calibrationLine,
+      MiscFabricGroupType.scaleCalibration,
       GROUP_TYPE.circle,
       GROUP_TYPE.connectedPolygon,
       GROUP_TYPE.dimensionLine,
@@ -488,7 +489,7 @@ describe('ContextProcessor', () => {
     it(`should return false if group type is "pointGroupDrawingCompare" and points added in the active run is greater than 1`, () => {
       const result = contextProcessor.nextDisabledInDrawingCompare({
         activeRun: true,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
         runLength: 2,
       } as ContextInfo);
 
@@ -498,7 +499,7 @@ describe('ContextProcessor', () => {
     it(`should return true if group type is "pointGroupDrawingCompare" and points added for the current manual align step is less than 2`, () => {
       const result = contextProcessor.nextDisabledInDrawingCompare({
         activeRun: true,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
         runLength: 1,
       } as ContextInfo);
 
@@ -510,7 +511,7 @@ describe('ContextProcessor', () => {
     [
       GROUP_TYPE.areaAnnotation,
       GROUP_TYPE.arrow,
-      GROUP_TYPE.calibrationLine,
+      MiscFabricGroupType.scaleCalibration,
       GROUP_TYPE.circle,
       GROUP_TYPE.connectedPolygon,
       GROUP_TYPE.dimensionLine,
@@ -541,7 +542,7 @@ describe('ContextProcessor', () => {
     it(`should return true if group type is "pointGroupDrawingCompare" and points added in the active run is less than 1`, () => {
       const result = contextProcessor.undoDisabled({
         activeRun: true,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
         runLength: 0,
       } as ContextInfo);
 
@@ -551,7 +552,7 @@ describe('ContextProcessor', () => {
     it(`should return false if group type is "pointGroupDrawingCompare" and points added in the active run is greater than 0`, () => {
       const result = contextProcessor.undoDisabled({
         activeRun: true,
-        runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runType: MiscFabricGroupType.manualDrawingAlign,
         runLength: 1,
       } as ContextInfo);
 
@@ -569,7 +570,7 @@ describe('ContextProcessor', () => {
     });
 
     describe('if run is active', () => {
-      [GROUP_TYPE.connectedLine, GROUP_TYPE.pointGroup, GROUP_TYPE.pointGroupDrawingCompare].forEach((groupType) =>
+      [GROUP_TYPE.connectedLine, GROUP_TYPE.pointGroup, MiscFabricGroupType.manualDrawingAlign].forEach((groupType) =>
         it(`should return true if run type is ${groupType}`, () => {
           const result = contextProcessor.canUndoInRun({
             activeRun: true,
@@ -582,7 +583,7 @@ describe('ContextProcessor', () => {
       [
         GROUP_TYPE.areaAnnotation,
         GROUP_TYPE.arrow,
-        GROUP_TYPE.calibrationLine,
+        MiscFabricGroupType.scaleCalibration,
         GROUP_TYPE.circle,
         GROUP_TYPE.connectedPolygon,
         GROUP_TYPE.dimensionLine,
@@ -868,7 +869,7 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    [AnnotationsConstants.GROUP_TYPE.linkedView, AnnotationsConstants.GROUP_TYPE.legend].forEach((groupType) =>
+    [AnnotationsConstants.GROUP_TYPE.linkedView, MiscFabricGroupType.legend].forEach((groupType) =>
       it(`should return false if group type is ${groupType}`, () => {
         const result = contextProcessor.canChangeZOrder({
           selectedObject: {
@@ -882,7 +883,7 @@ describe('ContextProcessor', () => {
     [
       AnnotationsConstants.GROUP_TYPE.areaAnnotation,
       AnnotationsConstants.GROUP_TYPE.arrow,
-      AnnotationsConstants.GROUP_TYPE.calibrationLine,
+      MiscFabricGroupType.scaleCalibration,
       AnnotationsConstants.GROUP_TYPE.circle,
       AnnotationsConstants.GROUP_TYPE.connectedPolygon,
       AnnotationsConstants.GROUP_TYPE.dimensionLine,

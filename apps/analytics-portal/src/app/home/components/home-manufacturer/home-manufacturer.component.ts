@@ -141,11 +141,11 @@ public addElementsToTiles() {
  */
 public initReportsExternal(): void {
     const ids = environment.homeReportIds.manufacturer;
-    const customerGuid = this.stateService.currentUser.customerCTidv1;
+    //const customerGuid = this.stateService.currentUser.customerCTidv1;
 
     this.reportTiles.forEach((tile) => {
       this.subscriptions.push(
-        this.reportService.getEmbedReport(customerGuid, ids[tile.name])
+        this.reportService.getEmbedReport(ids[tile.name])
         .subscribe((x: EmbedReportViewModel) => {
           this.embedReport(x, tile.element.nativeElement, ids[tile.name]);
         }));
@@ -183,8 +183,7 @@ public initReportsChild(): void {
     this.reportTiles.forEach((tile) => {
       this.subscriptions.push(
         this.reportService
-        .getChildEmbedReport(this.stateService.currentUser.customerCTidv1,
-          this.stateService.effectiveChildCustomer.id.toString(), ids[tile.name])
+        .getChildEmbedReport(ids[tile.name])
         .subscribe((x: EmbedReportViewModel) => {
           this.embedReport(x, tile.element.nativeElement, ids[tile.name]);
         }));
@@ -244,9 +243,8 @@ public setTokenExpirationListener(token: EmbedTokenViewModel, reportId: string, 
               }));
           }
           else {
-            const customerId = this.stateService.currentUser.customerCTidv1;
             this.subscriptions.push(
-              this.reportService.getEmbedReport(customerId, reportId).subscribe((x: EmbedReportViewModel) => {
+              this.reportService.getEmbedReport(reportId).subscribe((x: EmbedReportViewModel) => {
                 this.reportService.resetEmbedToken(element, x);
                 this.setTokenExpirationListener(x.embedToken, reportId, element);
               }));
