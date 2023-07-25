@@ -160,9 +160,7 @@ const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.
 
 const getCurrentDrawingsSelection = createSelector(
   getDrawingsState,
-  (state): DrawingsSelection => {
-    return state.currentDrawingsSelection;
-  }
+  (state): DrawingsSelection => state.currentDrawingsSelection
 );
 
 const getDrawingsFilesAndFolders = createSelector(
