@@ -26,6 +26,7 @@ export abstract class StateService {
   abstract featureCreateJobs$: Observable<boolean>;
   abstract applicationId$: Observable<string>;
   abstract selectedProject$: Observable<ProjectResponse>;
+  abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract setProjectId(projectId: string);
   abstract resetUsedWorkBreakdowns();
 }
