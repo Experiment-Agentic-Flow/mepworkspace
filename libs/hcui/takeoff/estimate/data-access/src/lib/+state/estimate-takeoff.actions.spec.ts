@@ -156,16 +156,16 @@ describe('EstimateTakeoff Actions', () => {
     ).toBe('[EstimateTakeoff] Delete Line Items By Annotations Success');
   });
 
-  it('should return saveLineItemsBySagaSuccess action', () => {
+  it('should return saveLineItemsSuccess action', () => {
     expect(
-      EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+      EstimateTakeoffActions.saveLineItemsSuccess({
         lineItems: [<EstimateLineItem>{}],
       }).type
-    ).toBe('[EstimateTakeoff] Save Line Item By Saga Success');
+    ).toBe('[EstimateTakeoff] Save Line Item Success');
   });
 
-  it('should return saveTakeoffBySagaError action', () => {
-    expect(EstimateTakeoffActions.saveTakeoffBySagaError().type).toBe('[EstimateTakeoff] Save Takeoff By Saga Error');
+  it('should return saveTakeoffError action', () => {
+    expect(EstimateTakeoffActions.saveTakeoffError().type).toBe('[EstimateTakeoff] Save Takeoff Error');
   });
 
   it('should return initializeStateForCreateLineItemsAnnotation action', () => {

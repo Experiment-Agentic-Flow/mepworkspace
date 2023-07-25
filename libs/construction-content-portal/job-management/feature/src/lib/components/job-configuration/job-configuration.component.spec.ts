@@ -7,11 +7,18 @@ import { JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { custom } from 'devextreme/ui/dialog';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { JobConfigurationComponent } from './job-configuration.component';
 import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
+import { Component, Input } from '@angular/core';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { DxButtonModule } from 'devextreme-angular';
 
+@Component({ selector: 'modus-tabs', template: '' })
+  export class ModusTabsComponentStub {
+  @Input() tabs: any[];
+}
 
 describe('JobConfigurationComponent', () => {
   let component: JobConfigurationComponent;
@@ -30,6 +37,7 @@ describe('JobConfigurationComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
+        DxButtonModule,
         RouterTestingModule,
         FormsModule,
         RouterTestingModule,
@@ -38,7 +46,7 @@ describe('JobConfigurationComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot(),
       ],
-      declarations: [JobConfigurationComponent],
+      declarations: [JobConfigurationComponent, ModusTabsComponentStub, MockComponent(MepBreadcrumbComponent)],
       providers: [
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
