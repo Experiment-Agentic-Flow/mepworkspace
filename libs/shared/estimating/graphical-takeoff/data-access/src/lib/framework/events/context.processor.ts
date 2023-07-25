@@ -259,7 +259,7 @@ export class ContextProcessor {
   }
 
   canLinkToEstimating(contextInfo: ContextInfo) {
-    if (!contextInfo.isLinkToEstimatingStep) {
+    if (!contextInfo.isLinkToEstimatingStep || !contextInfo.canDrawNextTakeoff) {
       return false;
     }
 

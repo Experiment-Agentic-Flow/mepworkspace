@@ -12,9 +12,10 @@ import {
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { LinkTakeoffComponent, StateService } from '../../..';
+import { StateService } from '../../..';
 import { LiveCountGraphicalTakeoffComponent } from './live-count-graphical-takeoff.component';
 import { of } from 'rxjs';
+import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
