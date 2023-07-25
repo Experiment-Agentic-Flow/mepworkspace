@@ -24,6 +24,27 @@ Scenario: Estimator deletes a Length based Custom item
 		| regionIndustry |
 		| USElec         |
 
+Scenario: Estimator deletes a Count based Trade Service item
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a count based Trade Service item
+  When the estimator selects the item in audit trail and click on delete icon
+  Then the item is deleted from audit trail
+  And the Audit Trail Grid does not contain any item
+
+    Examples:
+		| regionIndustry |
+		| USElec         |
+
+Scenario: Estimator deletes a Length based Trade Service item
+    Given the estimator for <regionIndustry> has logged in
+    And the estimator takeoff a length based Trade Service item
+    When the estimator selects the item in audit trail and click on delete icon
+    Then the item is deleted from audit trail
+    And the Audit Trail Grid does not contain any item
+
+    Examples:
+    | regionIndustry |
+    | USElec         |
 Scenario: Delete a count based Trade Service Favourite from audit trail
  Given the estimator for <regionIndustry> has logged in
  And the estimator takeoff a count based Trade Service item from Favorites
