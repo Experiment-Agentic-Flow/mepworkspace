@@ -33,7 +33,7 @@ describe('OrderNotificationCellTemplateComponent', () => {
     waitForAsync(() => {
       const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
         projectBreadCrumbs$: EMPTY,
-        myOrdersBreadCrumbs$: EMPTY,
+        myQuotesAndOrdersBreadCrumbs$: EMPTY,
         orderListBreadCrumbs$: EMPTY
       });
 

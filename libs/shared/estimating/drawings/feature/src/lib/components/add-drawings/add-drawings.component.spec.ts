@@ -3,6 +3,7 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -50,6 +51,7 @@ describe('AddDrawingsComponent', () => {
         MockComponent(FoldersTreeViewComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
+        MockComponent(MepInfographicCompactComponent),
       ],
       imports: [TranslocoTestingModule],
       providers: [
@@ -74,12 +76,16 @@ describe('AddDrawingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should take the estimate name', () => {
+  it('selectedEstimateName should be set', () => {
     stateService.selectedEstimate$ = of({ name: 'AddDrawingEstimate' } as Estimate);
-
     createComponent();
-
     expect(component.selectedEstimateName).toEqual('AddDrawingEstimate');
+  });
+
+  it('documentManagerRouteLink should be set', () => {
+    stateService.documentManagerRouteLink = '/document-manager';
+    createComponent();
+    expect(component.documentManagerRouteLink).toEqual('/document-manager');
   });
 
   describe('drawingsFilesOrFolders$', () => {
@@ -253,6 +259,47 @@ describe('AddDrawingsComponent', () => {
             expanded: false,
           },
         ] as ConnectFileOrFolderItem[]);
+        done();
+      });
+    });
+  });
+
+  describe('projectIsEmpty$', () => {
+    it('should emit true if there are no files or folders', (done) => {
+      stateService.filesAndFolders$ = of([]);
+
+      createComponent();
+
+      component.projectIsEmpty$.pipe(take(1)).subscribe((isEmpty) => {
+        expect(isEmpty).toBeTrue();
+        done();
+      });
+    });
+
+    it('should emit true if there are no files or folders with supported extension', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.mp3', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ]);
+
+      createComponent();
+
+      component.projectIsEmpty$.pipe(take(1)).subscribe((isEmpty) => {
+        expect(isEmpty).toBeTrue();
+        done();
+      });
+    });
+
+    it('should emit false if there are files with supported extension', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ]);
+
+      createComponent();
+
+      component.projectIsEmpty$.pipe(take(1)).subscribe((isEmpty) => {
+        expect(isEmpty).toBeFalse();
         done();
       });
     });
@@ -727,50 +774,9 @@ describe('AddDrawingsComponent', () => {
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
       const mockFile = new File([fileContent], fileName, { type: fileType });
-
-      const filesAndFolders: FSObject[] = [
-        {
-          id: 'folder_root_Id',
-          nm: 'folder_root_name',
-          pid: project_root_Id,
-          tp: FOLDER_TYPE,
-        },
-        {
-          id: 'folder_Id',
-          nm: 'folder_name',
-          pid: 'folder_root_Id',
-          tp: FOLDER_TYPE,
-        },
-        {
-          id: 'sub_folder_Id',
-          nm: 'sub_folder_name',
-          pid: 'folder_Id',
-          tp: FOLDER_TYPE,
-        },
-        {
-          id: 'file_Id_1',
-          nm: 'file_name_1.pdf',
-          pid: 'sub_folder_Id',
-          tp: FILE_TYPE,
-        },
-        {
-          id: 'file_Id_2',
-          nm: 'file_name_2.pdf',
-          pid: 'sub_folder_Id',
-          tp: FILE_TYPE,
-        },
-        {
-          id: 'file_Id_3',
-          nm: 'file_name_3.pdf',
-          pid: 'sub_folder_Id',
-          tp: FILE_TYPE,
-        },
-      ];
-
       (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
         Promise.resolve({ connectFileIdPromise: 'connectFileId' })
       );
-      stateService.filesAndFolders$ = of(filesAndFolders);
 
       createComponent();
 
@@ -780,7 +786,7 @@ describe('AddDrawingsComponent', () => {
 
       expect(component.isDropZoneActive).toBeFalse();
       expect(component.uploadInProgress).toBeTrue();
-      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: true }]);
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: true, uploadSuccessIcon: true }]);
 
       flush();
 
@@ -789,9 +795,25 @@ describe('AddDrawingsComponent', () => {
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: 'connectFileId' }],
         'selected_estimate_Id'
       );
-      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false }]);
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
     }));
+
+    it('should display failed upload icon when upload to Trimble Connect failed', async function () {
+      // Create a mock File object
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+      (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(Promise.reject('upload to Connect failed'));
+      spyOn(console, 'error');
+
+      createComponent();
+      await component.uploadDrawings(mockFile);
+
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: false }]);
+      expect(console.error).toHaveBeenCalledWith('upload to Connect failed');
+    });
 
     it('should reset upload options on AddMoreDrawings()', () => {
       createComponent();
