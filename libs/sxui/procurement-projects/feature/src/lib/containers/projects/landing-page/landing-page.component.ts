@@ -47,7 +47,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     this.quotesAndOrdersCardModel = {
       id: 'quotesAndOrdersCard',
       titleId: 'orderCardTitle',
-      title: 'procurementProjects.quotesAndOrdersCardModel',
+      title: 'procurementProjects.quotesAndOrders',
       imageId: 'orderCardImage',
       image: 'orders',
       totalId: 'orderTotal',
