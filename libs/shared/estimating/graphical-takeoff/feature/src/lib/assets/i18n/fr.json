@@ -6,6 +6,11 @@
   },
   "drawings": {
     "manualRenameDrawing": "Renommer manuellement",
-    "autoRenameDrawing": "Renommer automatiquement"
+    "autoRenameDrawing": "Renommer automatiquement",
+    "renameCurrentDrawing": "Renommer le dessin",
+    "nameRequired": "Le nom est requis",
+    "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
   }
 }

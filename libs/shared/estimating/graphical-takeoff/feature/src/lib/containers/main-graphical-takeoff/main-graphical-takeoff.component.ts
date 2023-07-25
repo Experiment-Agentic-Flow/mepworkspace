@@ -337,7 +337,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.prepareAutoRenameCancelled();
     this.prepareAutoRenameSnapshotAreaSelected();
     this.prepareAutoRenameSnapshotSelectionCancelled();
-    this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
+    this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
   }
 
   getScalesData() {
@@ -635,7 +635,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
 
-    this.annotationsFacade.showRenameCurrentDrawingForm$
+    this.sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
@@ -833,7 +833,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.showManualRenameDrawing = false;
       this.showAutoRenameDrawingPanel = false;
       this.cancelAutoRename();
-      this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
 
@@ -1449,7 +1449,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private prepareAutoRenameCancelled(): void {
     this.autoRenameFacade.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.resetActiveTool();
-      this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
     });
   }
 

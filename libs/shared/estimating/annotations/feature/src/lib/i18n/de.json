@@ -110,12 +110,7 @@
       "labelMetric": "Entfernung in Metern",
       "placeholder": "Entfernung eingeben",
       "setScale": "Masstab setzen"
-    },
-    "renameCurrentDrawing": "Zeichnung umbenennen",
-    "nameRequired": "Name ist erforderlich",
-    "duplicateDrawingName": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
-    "cancel": "Abbrechen",
-    "save": "Speichern"
+    }
   },
   "workspaceProperties": {
     "createWorkspace": "Arbeitsbereich erstellen",
