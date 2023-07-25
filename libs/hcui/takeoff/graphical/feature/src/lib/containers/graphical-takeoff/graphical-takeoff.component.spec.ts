@@ -149,16 +149,16 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     const toolsProviderStub = <any>{
-      get pointGroup(): CanvasCommand {
+      get manualCountTakeoffAnnotation(): CanvasCommand {
         return {
-          id: 'pointGroup',
+          id: 'manualCountTakeoff',
           type: TOOL_TYPE.annotation,
           category: TOOL_CATEGORY.annotations,
           command: COMMAND.drawAnnotation,
           executeImmediately: true,
-          name: 'pointGroup',
+          name: 'manualCountTakeoff',
           tool: {
-            name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+            name: AnnotationGroupType.manualCountTakeoff,
             isAddition: false,
             groupId: '',
             takeoffId: null,
@@ -169,7 +169,7 @@ describe('GraphicalTakeoffComponent', () => {
           hotkey: KEY_BINDING_ACTION.count,
         };
       },
-      get connectedLine(): CanvasCommand {
+      get lengthTakeoffAnnotation(): CanvasCommand {
         return {
           id: 'canvasToolLength',
           type: TOOL_TYPE.annotation,
@@ -178,7 +178,7 @@ describe('GraphicalTakeoffComponent', () => {
           executeImmediately: true,
           name: '',
           tool: {
-            name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+            name: AnnotationGroupType.lengthTakeoff,
             isAddition: false,
             groupId: '',
             takeoffId: null,
@@ -2414,15 +2414,15 @@ describe('GraphicalTakeoffComponent', () => {
       const activeCanvasService = TestBed.inject(ActiveCanvasService);
       spyOn(activeCanvasService, 'setNextTakeoff');
 
-      const pointGroupExpected: CanvasCommand = {
-        id: 'pointGroup',
+      const manualCountTakeoffExpected: CanvasCommand = {
+        id: 'manualCountTakeoff',
         type: TOOL_TYPE.annotation,
         category: TOOL_CATEGORY.annotations,
         command: COMMAND.drawAnnotation,
         executeImmediately: true,
-        name: 'pointGroup',
+        name: 'manualCountTakeoff',
         tool: {
-          name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+          name: AnnotationGroupType.manualCountTakeoff,
           isAddition: false,
           groupId: '',
           takeoffId: null,
@@ -2443,7 +2443,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const expectedNextTakeoff: NextTakeoff = {
         takeoffId: testCase.lineItem.id,
-        command: pointGroupExpected,
+        command: manualCountTakeoffExpected,
         isLinkToEstimatingStep: true,
         canDraw: false
       } 
@@ -2468,7 +2468,7 @@ describe('GraphicalTakeoffComponent', () => {
       const activeCanvasService = TestBed.inject(ActiveCanvasService);
       spyOn(activeCanvasService, 'setNextTakeoff');
 
-      const connectedLineExpected: CanvasCommand = {
+      const lengthTakeoffExpected: CanvasCommand = {
         id: 'canvasToolLength',
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
@@ -2476,7 +2476,7 @@ describe('GraphicalTakeoffComponent', () => {
         executeImmediately: true,
         name: '',
         tool: {
-          name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          name: AnnotationGroupType.lengthTakeoff,
           isAddition: false,
           groupId: '',
           takeoffId: null,
@@ -2498,7 +2498,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const expectedNextTakeoff: NextTakeoff = {
         takeoffId: testCase.lineItem.id,
-        command: connectedLineExpected,
+        command: lengthTakeoffExpected,
         isLinkToEstimatingStep: true,
         canDraw: false
       } 
