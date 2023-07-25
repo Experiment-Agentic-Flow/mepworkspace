@@ -15,6 +15,7 @@ export interface AutoRenameState {
   isDrawingsRenameReviewPopupOpen: boolean;
   isDrawingsSelectionPopupOpen: boolean;
   isImageTextExtractionInProgress: boolean;
+  isRenameDrawingsInProgress: boolean;
   isSnapshotSelectionPanelOpen: boolean;
   renameDrawings: Array<DrawingRename>;
   selectedDrawingImages: Array<DrawingImage>;
@@ -35,6 +36,7 @@ export const initialAutoRenameState: AutoRenameState = {
   isDrawingsRenameReviewPopupOpen: false,
   isDrawingsSelectionPopupOpen: false,
   isImageTextExtractionInProgress: false,
+  isRenameDrawingsInProgress: false,
   isSnapshotSelectionPanelOpen: false,
   renameDrawings: [],
   selectedDrawingImages: [],
@@ -73,6 +75,11 @@ const reducer = createReducer(
   on(AutoRenameActions.drawingsRenameReviewCancelled, (state) => ({
     ...state,
     isDrawingsRenameReviewPopupOpen: false,
+    isRenameDrawingsInProgress: false,
+  })),
+  on(AutoRenameActions.drawingsRenameReviewContinueClicked, (state) => ({
+    ...state,
+    isRenameDrawingsInProgress: true,
   })),
   on(AutoRenameActions.drawingsSelectionContinueClicked, (state) => ({
     ...state,
@@ -134,6 +141,10 @@ const reducer = createReducer(
     ...state,
     isImageTextExtractionInProgress: false,
   })),
+  on(AutoRenameActions.renameDrawingsFailure, (state, action) => ({
+    ...state,
+    isRenameDrawingsInProgress: false,
+  })),
   on(AutoRenameActions.renameDrawingsSelected, (state, action) => ({
     ...state,
     selectedRenameDrawings: action.selectedRenameDrawings,
@@ -172,6 +183,7 @@ export function autoRenameReducer(state: AutoRenameState | undefined, action: Ac
 const clearStateActionTypes = [
   AutoRenameActions.autoRenameContainerDestroyed.type,
   AutoRenameActions.autoRenameCancelled.type,
+  AutoRenameActions.renameDrawingsSuccess.type,
   AutoRenameActions.snapshotSelectionPanelCancelClicked.type,
 ] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {

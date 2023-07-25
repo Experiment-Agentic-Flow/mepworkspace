@@ -31,6 +31,8 @@
     },
     "instructionalText": "Examinez les résultats suivants pour votre recherche.",
     "renameDrawings": "Renommer les dessins",
+    "renameDrawingsFailure": "A problem occurred attempting to rename drawings",
+    "renameDrawingsSuccess": "Drawing names updated successfully",
     "title": "Révision du changement de nom de dessin"
   },
   "selectSnapshot": {

@@ -39,12 +39,12 @@ export class AutoRenameEffects {
               imageUrl: imageUrls[0],
               coordinates: action.coordinates,
             });
+          }),
+          catchError(() => {
+            return of(AutoRenameActions.drawingNameSnapshotCropFailure());
           })
         )
-      ),
-      catchError(() => {
-        return of(AutoRenameActions.drawingNameSnapshotCropFailure());
-      })
+      )
     )
   );
 
@@ -75,6 +75,31 @@ export class AutoRenameEffects {
   imageTextExtractionCancel$ = this.actions$.pipe(
     ofType(AutoRenameActions.drawingsSelectionCancelClicked, AutoRenameActions.autoRenameContainerDestroyed),
     mapTo(AutoRenameActions.imageTextExtractionCancelled())
+  );
+
+  renameDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutoRenameActions.drawingsRenameReviewContinueClicked),
+      withLatestFrom(this.store.select(AutoRenameSelectors.getSelectedRenameDrawings)),
+      switchMap(([_, renameDrawings]) => {
+        return race(
+          this.renameDrawingsCancel$,
+          this.autoRenameService.renameDrawings(renameDrawings).pipe(
+            map((result) => {
+              return result ? AutoRenameActions.renameDrawingsSuccess() : AutoRenameActions.renameDrawingsFailure();
+            }),
+            catchError(() => {
+              return of(AutoRenameActions.renameDrawingsFailure());
+            })
+          )
+        );
+      })
+    )
+  );
+
+  renameDrawingsCancel$ = this.actions$.pipe(
+    ofType(AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.drawingsRenameReviewCancelled),
+    mapTo(AutoRenameActions.renameDrawingsCancelled())
   );
 
   sheetNumberSnapshotCrop$ = createEffect(() =>

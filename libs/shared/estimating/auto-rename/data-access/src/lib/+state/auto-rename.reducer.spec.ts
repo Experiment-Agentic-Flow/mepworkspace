@@ -126,6 +126,26 @@ describe('AutoRename Reducer', () => {
 
       expect(result.isDrawingsRenameReviewPopupOpen).toBeFalsy();
     });
+
+    it('should cancel rename drawings in progress when rename review cancelled', () => {
+      const result = autoRenameReducer(
+        { ...state, isRenameDrawingsInProgress: true },
+        AutoRenameActions.drawingsRenameReviewCancelled()
+      );
+
+      expect(result.isRenameDrawingsInProgress).toBeFalsy();
+    });
+  });
+
+  describe('drawingsRenameReviewContinueClicked', () => {
+    it('should start rename drawings when rename review continue clicked', () => {
+      const result = autoRenameReducer(
+        { ...state, isRenameDrawingsInProgress: false },
+        AutoRenameActions.drawingsRenameReviewContinueClicked()
+      );
+
+      expect(result.isRenameDrawingsInProgress).toBeTruthy();
+    });
   });
 
   describe('drawingsSelectionCancelClicked', () => {
@@ -305,6 +325,17 @@ describe('AutoRename Reducer', () => {
     });
   });
 
+  describe('renameDrawingsFailure', () => {
+    it('should cancel rename drawings in progress when rename drawings failed', () => {
+      const result = autoRenameReducer(
+        { ...state, isRenameDrawingsInProgress: true },
+        AutoRenameActions.renameDrawingsFailure()
+      );
+
+      expect(result.isRenameDrawingsInProgress).toBeFalsy();
+    });
+  });
+
   describe('renameDrawingsSelected', () => {
     it('should show rename drawings are selected', () => {
       const result = autoRenameReducer(
@@ -443,6 +474,7 @@ describe('AutoRename Reducer', () => {
     [
       AutoRenameActions.autoRenameCancelled,
       AutoRenameActions.autoRenameContainerDestroyed,
+      AutoRenameActions.renameDrawingsSuccess,
       AutoRenameActions.snapshotSelectionPanelCancelClicked,
     ].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
@@ -452,6 +484,7 @@ describe('AutoRename Reducer', () => {
           isDrawingsRenameReviewPopupOpen: true,
           isDrawingsSelectionPopupOpen: true,
           isImageTextExtractionInProgress: true,
+          isRenameDrawingsInProgress: true,
           isSnapshotSelectionPanelOpen: true,
           drawingNameSnapshotCoordinates: {} as PatternSearchArea,
           drawingNameSnapshotImageUrl: 'url',
@@ -475,6 +508,7 @@ describe('AutoRename Reducer', () => {
         isDrawingsRenameReviewPopupOpen: true,
         isDrawingsSelectionPopupOpen: true,
         isImageTextExtractionInProgress: true,
+        isRenameDrawingsInProgress: true,
         isSnapshotSelectionPanelOpen: true,
         drawingNameSnapshotCoordinates: {} as PatternSearchArea,
         drawingNameSnapshotImageUrl: 'url',

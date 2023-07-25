@@ -22,13 +22,7 @@ describe('AutoRenameDrawingsSelectionFacade', () => {
   describe('activeDrawingImage$', () => {
     it('should provide the active drawing from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getActiveDrawingImage) {
-          return of({} as DrawingImage);
-        }
-
-        return EMPTY;
-      });
+      store.overrideSelector(AutoRenameSelectors.getActiveDrawingImage, {} as DrawingImage);
 
       const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       const emits = [];
@@ -41,13 +35,7 @@ describe('AutoRenameDrawingsSelectionFacade', () => {
   describe('selectedDrawingImages$', () => {
     it('should provide the selected drawings from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getSelectedDrawingImages) {
-          return of([{} as DrawingImage]);
-        }
-
-        return EMPTY;
-      });
+      store.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{} as DrawingImage]);
 
       const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       const emits = [];
