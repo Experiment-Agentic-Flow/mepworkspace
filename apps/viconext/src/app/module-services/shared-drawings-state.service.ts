@@ -29,6 +29,8 @@ export class SharedDrawingsStateService extends StateService {
   enableTrimbleConnectProjects$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = of(<any>{});
   filesAndFolders$ = of([]);
+  documentManagerRouteLink = undefined;
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private exportService: ExportService,
