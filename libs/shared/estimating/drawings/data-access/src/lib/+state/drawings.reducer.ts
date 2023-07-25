@@ -3,6 +3,8 @@ import {
   ConversionResult,
   Drawing,
   DrawingOverlay,
+  DrawingsSelection,
+  DrawingsSelectionOptions,
   Page,
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -43,7 +45,7 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
-  currentDrawingsSelection: { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string };
+  currentDrawingsSelection: DrawingsSelection;
 }
 
 export const initialState: DrawingsState = {
@@ -72,7 +74,7 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
-  currentDrawingsSelection: { type: 'all' },
+  currentDrawingsSelection: { type: DrawingsSelectionOptions.all },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -140,12 +142,19 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.LoadDrawings: {
+      const currentEstimateId = state.drawingsList[0]?.estimateId;
+      const currentDrawingsSelection =
+        action.estimateId !== currentEstimateId
+          ? { type: DrawingsSelectionOptions.all as const }
+          : state.currentDrawingsSelection;
+
       state = {
         ...state,
         drawingsList: [],
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false,
+        currentDrawingsSelection,
       };
       break;
     }
