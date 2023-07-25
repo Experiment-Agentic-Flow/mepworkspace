@@ -349,7 +349,7 @@ namespace hcui_e2e.Helpers.Content
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/takeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
     }
