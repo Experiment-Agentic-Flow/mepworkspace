@@ -161,7 +161,7 @@ const getDrawingsFilesAndFolders = createSelector(
   (filesAndFolders, selectedProject, allDrawings) => {
     const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
       filesAndFolders,
-      selectedProject.rootId
+      selectedProject?.rootId
     );
 
     const drawingsConnectFileIds = allDrawings.map((drawing) => drawing.connectFileId).filter(Boolean);
