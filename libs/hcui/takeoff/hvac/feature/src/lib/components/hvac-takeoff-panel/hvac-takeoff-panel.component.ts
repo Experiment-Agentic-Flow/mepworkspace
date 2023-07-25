@@ -8,12 +8,8 @@ import { Observable, Subject } from 'rxjs';
   styleUrls: ['./hvac-takeoff-panel.component.scss'],
 })
 export class HvacTakeoffPanelComponent {
-  @Input() isAutoFittingsEnabled = false;
 
   constructor(
   ) {}
-
-  ngOnInit() {
-  }
 
 }
