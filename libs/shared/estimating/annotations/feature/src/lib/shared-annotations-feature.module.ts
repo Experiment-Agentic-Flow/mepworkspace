@@ -46,7 +46,6 @@ import { CreateWorkspacePopupComponent } from './components/create-workspace-pop
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
-import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -100,7 +99,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     ScaleChangeNotificationPopUpComponent,
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
-    RenameDrawingComponent,
     AnnotationFlyoutComponent,
   ],
   exports: [
@@ -118,8 +116,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     QuantityPopupComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
-    AnnotationFiltersPanelComponent,
-    RenameDrawingComponent
+    AnnotationFiltersPanelComponent
   ],
   providers: [
     {

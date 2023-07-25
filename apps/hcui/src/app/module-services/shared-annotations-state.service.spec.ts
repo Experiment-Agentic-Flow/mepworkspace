@@ -397,16 +397,6 @@ describe('SharedAnnotationStateService', () => {
     expect(drawingsServiceSpy).toHaveBeenCalled();
   });
 
-  it('Should call editDrawingName and rename drawing through drawings service', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
-
-    expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
-  });
-
   it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
@@ -415,16 +405,6 @@ describe('SharedAnnotationStateService', () => {
     subject.updateCurrentAdderOrElevationValue(123);
 
     expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123);
-  });
-
-  it('Should get drawingNameExists observable from drawings service', () => {
-    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
-    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.checkDrawingNameExistance('drawingId', 'drawing1');
-
-    expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
 
   it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {

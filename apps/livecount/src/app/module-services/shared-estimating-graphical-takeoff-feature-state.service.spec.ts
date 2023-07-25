@@ -9,7 +9,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -738,5 +738,25 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
     subject.linkAnnotationGroup('test-group-id', 'test-takeoff-id');
     expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
+  });
+
+  it('should call editDrawingName and rename drawing through drawings service', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
+
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
+
+    expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should get drawingNameExists observable from drawings service', () => {
+    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
+
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    subject.checkDrawingNameExistance('drawingId', 'drawing1');
+
+    expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
 });

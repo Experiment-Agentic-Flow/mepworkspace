@@ -208,11 +208,6 @@ const getIsCloneAndUnlinkAnnotationsError = createSelector(
   (state) => state.isCloneAndUnlinkAnnotationsError
 );
 
-const getShowRenameCurrentDrawingForm = createSelector(
-  getAnnotationsState,
-  (state) => state.showRenameCurrentDrawingForm
-);
-
 const getIsAnnotationDetailsPanelPinned = createSelector(getAnnotationsState, (state) => state.isDetailsPanelPinned);
 
 const getShowAnnotationDetailsPanel = createSelector(getAnnotationsState, (state) => state.showAnnotationDetailsPanel);
@@ -271,7 +266,6 @@ export const annotationsQuery = {
   getSelectedAnnotationSegmentDetails,
   getIsCloneAndUnlinkAnnotationsComplete,
   getIsCloneAndUnlinkAnnotationsError,
-  getShowRenameCurrentDrawingForm,
   getIsAnnotationDetailsPanelPinned,
   getShowAnnotationDetailsPanel,
   getIsEstimatingFilteringEnabled,

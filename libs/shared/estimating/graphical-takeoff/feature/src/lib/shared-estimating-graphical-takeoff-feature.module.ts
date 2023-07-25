@@ -48,6 +48,7 @@ import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-t
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
+import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 
 @NgModule({
   imports: [
@@ -103,6 +104,7 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
     ExportOverlayPopupComponent,
     OverlaySettingsComponent,
     RenameDrawingMenuComponent,
+    RenameDrawingComponent
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [

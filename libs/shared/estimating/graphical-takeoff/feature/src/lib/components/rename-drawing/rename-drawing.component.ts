@@ -1,9 +1,9 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -21,7 +21,7 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
 
   constructor(
     public formBuilder: FormBuilder,
-    private annotationsFacade: AnnotationsFacade,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService
   ) {}
 
@@ -51,7 +51,7 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
   onClose() {
     this.submitted = false;
     // Closing the window
-    this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
+    this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
   }
 
   onCommit() {
@@ -67,10 +67,10 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
 
         // If input value is not duplicated, the current drawing is renamed and the window is closed
         this.stateService.renameDrawing(this.selectedDrawing.id, newDrawingName, this.selectedDrawing.name);
-        this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
+        this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
       });
   }
-  
+
   selectInputText() {
     this.drawingName.nativeElement.select();
   }

@@ -1,13 +1,13 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { RenameDrawingComponent } from './rename-drawing.component';
 import { By } from '@angular/platform-browser';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -17,12 +17,12 @@ class FormGroupStubDirective {
 describe('RenameDrawingComponent', () => {
   let component: RenameDrawingComponent;
   let fixture: ComponentFixture<RenameDrawingComponent>;
-  let annotationsFacade: AnnotationsFacade;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
   beforeEach(async () => {
-    annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
+    sharedGraphicalTakeoffFacade = MockService(sharedGraphicalTakeoffFacade);
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     const formBuilder: FormBuilder = new FormBuilder();
 
@@ -62,7 +62,7 @@ describe('RenameDrawingComponent', () => {
       declarations: [RenameDrawingComponent, FormGroupStubDirective],
       providers: [
         FormBuilder,
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: sharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: FormBuilder, useValue: formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -106,7 +106,7 @@ describe('RenameDrawingComponent', () => {
       expect(component.selectInputText).toHaveBeenCalled();
     });
   });
-  
+
   describe('selectInputText', () => {
     it('should select the entire name of the drawing',() => {
       const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
@@ -131,8 +131,8 @@ describe('RenameDrawingComponent', () => {
       component.onClose();
 
       expect(component.submitted).toBeFalsy();
-      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
-      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(false);
+      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(false);
     });
   });
 
@@ -151,8 +151,8 @@ describe('RenameDrawingComponent', () => {
         'Value',
         component.selectedDrawing.name
       );
-      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
-      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(false);
+      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(false);
     });
 
     it('Set duplicate name flag up', () => {
@@ -163,7 +163,7 @@ describe('RenameDrawingComponent', () => {
 
       expect(component.duplicateName).toBeTruthy();
       expect(component.submitted).toBeTruthy();
-      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(0);
+      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(0);
     });
   });
 });
