@@ -2,7 +2,6 @@ using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.TestData.CustomItems;
-using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -108,14 +107,11 @@ namespace hcui_e2e.Helpers.CustomItemHelper
 
     public void OpenCreateAndTakeoffCustomItemSlider()
     {
-      if (_actionsHelper.GetUrl() == ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail")
-      {
-        _auditTrailPage.ClickCustomItemsLink();
-      }
+      _auditTrailPage.ClickCustomItemsLink();
       _customItemPage.ClickCreateButton();
     }
 
-    public void RetakeoffCustomItem(int lineItemIndex,string itemDescription,string itemIs,string quantity)
+    public void RetakeoffCustomItem(int lineItemIndex, string itemDescription, string itemIs, string quantity)
     {
       _customItemPage.ClickOnLineItem(lineItemIndex);
       _customItemPage.WaitForTakeoffButtonToBeClickableAndVisible();
