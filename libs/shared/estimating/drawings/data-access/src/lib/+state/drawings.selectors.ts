@@ -173,16 +173,25 @@ const getDrawingsFilesAndFolders = createSelector(
   }
 );
 
+const getUnmanagedDrawings = createSelector(
+  getAllDrawings,
+  getDrawingsFilesAndFolders,
+  (allDrawings, drawingsFilesAndFolders) => {
+    return allDrawings.filter((drawing) => {
+      return !drawing.connectFileId || !drawingsFilesAndFolders.some((file) => file.id === drawing.connectFileId);
+    });
+  }
+);
+
 const getCurrentDrawings = createSelector(
   getAllDrawings,
+  getUnmanagedDrawings,
   getCurrentDrawingsSelection,
   getDrawingsFilesAndFolders,
-  (allDrawings, selection, drawingsFilesAndFolders) => {
+  (allDrawings, unmanagedDrawings, selection, drawingsFilesAndFolders) => {
     switch (selection?.type) {
       case 'unmanaged': {
-        return allDrawings.filter((drawing) => {
-          return !drawing.connectFileId || !drawingsFilesAndFolders.some((file) => file.id === drawing.connectFileId);
-        });
+        return unmanagedDrawings;
       }
       case 'folder': {
         const selectedFiles = drawingsFilesAndFolders.filter((fileOrFolder) => fileOrFolder.parentId === selection.id);
@@ -237,4 +246,5 @@ export const drawingsQuery = {
   getCurrentDrawingsSelection,
   getCurrentDrawings,
   getDrawingsFilesAndFolders,
+  getUnmanagedDrawings,
 };

@@ -20,8 +20,6 @@ export interface MultiPageRunInfo {
     detailScaleMultiplier: UngroupedAnnotation['detailScaleMultiplier'];
     elevation: AnnotationWith<'elevation'>['elevation'];
     fill: AnnotationWith<'baseFill'>['baseFill'];
-    jobId: string;
-    jobName: string;
     layerId: Annotation['layerId'];
     linePattern: AnnotationWith<'linePattern'>['linePattern'];
     opacity: Annotation['opacity'];

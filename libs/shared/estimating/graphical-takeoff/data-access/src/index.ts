@@ -11,15 +11,19 @@ export * from './lib/framework/canvas-manager';
 export * from './lib/framework/config/constants';
 export * from './lib/framework/core/annotation-add-point.processor';
 export * from './lib/framework/core/annotation-delete.processor';
+export * from './lib/framework/core/annotation-object.loader';
 export * from './lib/framework/core/annotation-split.processor';
+export * from './lib/framework/core/annotation.object.styler';
+export * from './lib/framework/core/annotation.reverter';
 export {
   CancelRunCallBackData,
   DeletePreventedCallbackData,
   SaveWorkspaceCallbackData,
 } from './lib/framework/core/callback-invoker';
-export { default as Connection, ObjectConnection } from './lib/framework/core/connection';
+export { default as Connection } from './lib/framework/core/connection';
 export * from './lib/framework/core/data-serializer';
 export { ObjectFactory } from './lib/framework/core/object-factory';
+export * from './lib/framework/core/utilities.object';
 export * from './lib/framework/core/utilities.pattern';
 export { default as WorkspaceUtil } from './lib/framework/core/utilities.workspace';
 export * from './lib/framework/events/context.processor';

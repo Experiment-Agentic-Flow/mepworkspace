@@ -1,14 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   AnnotationObjectInfo,
-  AnnotationObjectStyler,
   AnnotationsConstants,
-  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import {
+  CANVAS_OBJECT_GROUP_TYPE,
+  CANVAS_OBJECT_TYPE,
+  ConnectableLine,
+  ConnectedObject,
+  FabricDecoration,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
@@ -20,12 +25,14 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
-import Connection, { ConnectedObject } from './connection';
+import Connection from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 
 describe('Utilities', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -66,7 +73,7 @@ describe('Utilities', () => {
 
     spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
 
-    (decoration.attach as jasmine.Spy).and.callFake((obj, decoration) => {
+    (decoration.attach as any as jasmine.Spy).and.callFake((obj, decoration) => {
       obj.decorations = [decoration];
       obj.updateDecorations = jasmine.createSpy('object.updateDecorations');
       obj.showDecorations = jasmine.createSpy('object.showDecorations');
@@ -116,7 +123,7 @@ describe('Utilities', () => {
         it(`should not display decoration(s) for annotation with type="${annotation.type}", groupType="${annotation.groupType}"`, function () {
           spyOn(Selector, 'getObjectGroup').and.callFake(() => annotations);
 
-          decoration.attach(annotation, [{}, {}]);
+          decoration.attach(annotation, {} as FabricDecoration);
 
           const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
@@ -149,7 +156,7 @@ describe('Utilities', () => {
         const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
         spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
 
-        decoration.attach(connectedLine, [{}, {}]);
+        decoration.attach(connectedLine, {} as FabricDecoration);
 
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
@@ -396,7 +403,7 @@ describe('Utilities', () => {
       AnnotationsConstants.GROUP_TYPE.searchResults,
       AnnotationsConstants.GROUP_TYPE.highlighterLine,
       AnnotationsConstants.GROUP_TYPE.arrow,
-      AnnotationsConstants.GROUP_TYPE.calibrationLine,
+      MiscFabricGroupType.scaleCalibration,
     ].forEach((groupType) => {
       it(`should set behavior for unlocked circle from ${groupType}`, () => {
         const object = {
@@ -1167,14 +1174,12 @@ describe('Utilities', () => {
 
   describe('connectLineToCircle', () => {
     it('should set the connection properties on the circle to be the line', () => {
-      const line = { id: 'LINE_123' };
+      const line = { id: 'LINE_123' } as ConnectableLine;
       const newCircle = { id: 'NEW_CIRCLE' };
 
       utilities.connectLineToCircle(line, newCircle, 'end');
 
-      expect(connection.connect).toHaveBeenCalledWith(newCircle as Partial<ConnectedObject>, [
-        { attach: 'end', line: line },
-      ]);
+      expect(connection.connect).toHaveBeenCalledWith(newCircle as Partial<ConnectedObject>, [{ attach: 'end', line }]);
     });
   });
 
