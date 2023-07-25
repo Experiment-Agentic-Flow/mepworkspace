@@ -27,6 +27,7 @@
           <mep-tree-view-folders
             [drawingsFilesOrFolders]="drawingsFilesOrFolders$ | async"
             [selectedFileIds]="selectedFileIds$ | async"
+            [rootFolderId]="rootFolderId"
             (onFolderIdActivated)="activateFolder($event)"
             (onFolderSelected)="onFolderSelectionChanged($event)"
           ></mep-tree-view-folders>
@@ -102,11 +103,19 @@
             <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
             <div id="dropzone-text" class="flex-box">
               <span>{{ t('newDrawingList.uploadAreaMessageTop') }}</span>
+<<<<<<< Updated upstream
               <span
                 >{{ t('newDrawingList.uploadAreaMessageSplit')
                 }}<span class="browse-button">{{ t('newDrawingList.uploadAreaMessageBrowse') }}</span
                 >{{ t('newDrawingList.uploadAreaMessageBottom') }}</span
               >
+=======
+              <span>
+                {{ t('newDrawingList.uploadAreaMessageSplit') }}
+                <span class="browse-button">{{ t('newDrawingList.uploadAreaMessageBrowse') }}</span>
+                {{ t('newDrawingList.uploadAreaMessageBottom') }}
+              </span>
+>>>>>>> Stashed changes
             </div>
           </div>
           <dx-file-uploader
