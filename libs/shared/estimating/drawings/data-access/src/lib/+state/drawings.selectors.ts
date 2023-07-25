@@ -158,10 +158,7 @@ const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => st
 
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
-const getCurrentDrawingsSelection = createSelector(
-  getDrawingsState,
-  (state): DrawingsSelection => state.currentDrawingsSelection
-);
+const getCurrentDrawingsSelection = createSelector(getDrawingsState, (state) => state.currentDrawingsSelection);
 
 const getDrawingsFilesAndFolders = createSelector(
   projectsQuery.getFilesAndFolders,
