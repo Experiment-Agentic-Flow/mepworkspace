@@ -122,6 +122,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { es } from 'date-fns/locale';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -362,6 +363,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     autoRenameFacade = MockService(AutoRenameFacade, {
       autoRenameCancelled$: EMPTY,
+      autoRenameCompleted$: EMPTY,
       snapshotAreaSelected$: EMPTY,
       snapshotSelectionCancelled$: EMPTY,
     });
@@ -5314,6 +5316,39 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
     });
+
+    describe('autoRenameCompleted$', () => {
+      it('should toggle the rename drawing form when auto rename completed', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        (annotationsFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+  
+        autoRenameCompletedSubject.next({});
+  
+        expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it('should load renamed drawings when auto rename completed', () => {
+        stateService.selectedEstimateId$ = of('estimate-id-1');
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        spyOn(drawingsFacade, 'loadAll');
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        autoRenameCompletedSubject.next({});
+  
+        expect(drawingsFacade.loadAll).toHaveBeenCalledWith('estimate-id-1');
+      });
+    })
 
     describe('Auto Rename snapshot', () => {
       it('should place the canvas into pattern search mode', () => {

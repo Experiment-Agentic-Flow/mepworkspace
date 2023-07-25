@@ -14,16 +14,14 @@ describe('AutoRenameDrawingsContainerFacade', () => {
     });
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
   describe('activeSnapshotMode$', () => {
     it('should provide active snapshot mode from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getActiveSnapshotMode) {
-          return of(SnapshotMode.DrawingName);
-        }
-
-        return of(undefined);
-      });
+      store.overrideSelector(AutoRenameSelectors.getActiveSnapshotMode, SnapshotMode.DrawingName);
 
       const subject = TestBed.inject(AutoRenameDrawingsContainerFacade);
       let activeSnapshotMode;
@@ -36,13 +34,7 @@ describe('AutoRenameDrawingsContainerFacade', () => {
   describe('isDrawingsSelectionPopupOpen$', () => {
     it('should provide the drawings selection popup open from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getIsDrawingsSelectionPopupOpen) {
-          return of(true);
-        }
-
-        return of(false);
-      });
+      store.overrideSelector(AutoRenameSelectors.getIsDrawingsSelectionPopupOpen, true);
 
       const subject = TestBed.inject(AutoRenameDrawingsContainerFacade);
       let isDrawingsSelectionPopupOpen;
