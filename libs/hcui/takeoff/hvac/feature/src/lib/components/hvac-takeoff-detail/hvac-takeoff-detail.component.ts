@@ -16,8 +16,7 @@ export class HvacTakeoffDetailComponent implements OnInit, OnDestroy {
 
   unsubscribe$ = new Subject<void>();
   takeoffDetail: ActiveTakeoff;
-  availableSizes$: Observable<string[]>;
-
+  
   constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
 
   ngOnInit(): void {
