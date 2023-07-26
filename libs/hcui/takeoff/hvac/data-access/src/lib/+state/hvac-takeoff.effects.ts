@@ -26,7 +26,7 @@ export class HvacTakeoffEffects {
             catalogNumber: action.content.catalogNumber,
             description: action.content.itemDescription,
             itemId: action.content.id,
-            measureType: action.content.measureType.toLowerCase() === "count" ? ItemMeasureType.Count : action.content.measureType,
+            measureType: action.content.measureType.toLowerCase() as ItemMeasureType,
             manufacturer: action.content.manufacturer,
             itemType: action.content.itemType
           },
