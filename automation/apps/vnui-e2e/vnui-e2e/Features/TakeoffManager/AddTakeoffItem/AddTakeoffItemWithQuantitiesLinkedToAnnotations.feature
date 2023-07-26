@@ -8,11 +8,12 @@ Scenario: Add new Takeoff Item with the Takeoff Quantities linked to annotations
   And the estimator is on the graphical takeoff page
   When the estimator clicks the Add Takeoff button
   And enters the Item Description
-  * selects <item type> from the Item Type dropdown menu
-  * links the Takeoff Quantities of <item type> to annotations on the drawing
+  * selects Window from the Item Type dropdown menu
+  * links the Quantities of Window based Takeoff Item to annotations on the drawing
   * clicks the Create Takeoff button
   Then the new Takeoff Item should be added to the Takeoff Manager Table
 
   Examples:
-    | estimator  | item type |
-    | VnQAPoovin | Window    |
+    | estimator  |
+    | VnQAPoovin |
+
