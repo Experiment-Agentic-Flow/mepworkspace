@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ContentChild } from '@angular/core';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -98,6 +98,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
+  @ContentChild('actionBarTemplate') public actionBarTemplate: TemplateRef<any>;
 
   readonly unsubscribe = new Subject();
   allDrawings: Drawing[];
@@ -617,19 +618,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         }
       });
-
-    this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
-      if (nextTakeoff) {
-        if (nextTakeoff.isLinkToEstimatingStep) {
-          this.snackbarService.toggleLinkToEstimating(true);
-        } else {
-          this.snackbarService.toggleLinkExistingTakeoff(true);
-        }
-      } else {
-        this.snackbarService.toggleLinkExistingTakeoff(false);
-        this.snackbarService.toggleLinkToEstimating(false);
-      }
-    });
 
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);

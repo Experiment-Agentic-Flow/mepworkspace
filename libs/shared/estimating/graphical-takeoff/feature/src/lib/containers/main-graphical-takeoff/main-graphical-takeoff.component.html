@@ -184,8 +184,10 @@
     >
     </mep-canvas-alert>
   </div>
-
-  <mep-link-takeoff class="action-bar"></mep-link-takeoff>
+  
+  <div>
+    <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
+  </div>
 
   <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
 

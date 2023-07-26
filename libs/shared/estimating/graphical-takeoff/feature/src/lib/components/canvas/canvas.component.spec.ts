@@ -416,8 +416,7 @@ describe('CanvasComponent', () => {
     });
 
     describe('next takeoff', () => {
-      describe('if takeoff editing is enabled', () => {
-        it('should do nothing when nexttakeoff is emitted and detached window is used', fakeAsync(() => {
+        it('should do nothing when detached window is used', fakeAsync(() => {
           const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
           activeCanvasService.nextTakeoff$ = of(nextTakeOff);
           activeCanvasService.takeoffEditingDisabled$ = of(false);
@@ -426,11 +425,10 @@ describe('CanvasComponent', () => {
           component.ngOnInit();
           tick();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
-          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
+          expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).not.toHaveBeenCalled();
         }));
 
-        it('should enable takeoff linked annotations if is in link to estimating step', fakeAsync(() => {
+        it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
           const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
           activeCanvasService.nextTakeoff$ = of(nextTakeOff);
           activeCanvasService.takeoffEditingDisabled$ = of(false);
@@ -439,63 +437,9 @@ describe('CanvasComponent', () => {
           component.ngOnInit();
           tick();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
-          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
+          expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalled();
         }));
 
-        it('should enable takeoff linked annotations if is in link to estimating step', fakeAsync(() => {
-          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
-          activeCanvasService.takeoffEditingDisabled$ = of(false);
-          component.detachedMode = false;
-
-          component.ngOnInit();
-          tick();
-          fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
-          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
-        }));
-
-        [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
-          it(`should enable takeoff linked annotations if NOT in link to estimating step: ${
-            nextTakeOff ? true : false
-          }`, fakeAsync(() => {
-            activeCanvasService.nextTakeoff$ = of(nextTakeOff as NextTakeoff);
-            activeCanvasService.takeoffEditingDisabled$ = of(false);
-            component.detachedMode = false;
-
-            component.ngOnInit();
-            tick();
-            fixture.detectChanges();
-            expect(component.canvasManager.resetTakeoffSelectionBehavior).toHaveBeenCalled();
-            expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
-          }))
-        );
-      });
-
-      describe('if nextTakeoff is not set', () => {
-        [true, false].forEach((value) => {
-          it(`should ${value ? 'disable' : 'enable'} all takeoffs if takeoff editing is ${
-            value ? 'disabled' : 'enabled'
-          }`, fakeAsync(() => {
-            activeCanvasService.nextTakeoff$ = of(null);
-            activeCanvasService.takeoffEditingDisabled$ = of(value);
-            component.detachedMode = false;
-
-            component.ngOnInit();
-            tick();
-            fixture.detectChanges();
-
-            if (value) {
-              expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
-              expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
-            } else {
-              expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
-              expect(component.canvasManager.resetTakeoffSelectionBehavior).toHaveBeenCalled();
-            }
-          }));
-        });
-      });
     });
   });
 
