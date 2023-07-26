@@ -1,19 +1,20 @@
+import { CrossReference } from './cross-reference-model';
 import { OrderLineModel } from './order-line-model';
-import { PriceOrigin } from './price-origin.enum';
+import { Pricing } from './pricing-model';
+import { Product } from './product-model';
+import { Supplier } from './supplier';
+import { WorkBreakdown } from './work-breakdown-model';
 
-export interface BomLineModel {
+export class BomLineResponse {
   id: string;
-  bomId: string;
-  componentId: string;
   catalog: string;
-  manufacturerName: string;
-  catalogNumber: string;
-  description: string;
-  productType: string;
-  sourcePrice: number;
-  priceOrigin: PriceOrigin;
-  priceQuantity: number;
-  requiredQuantity: number;
+  bomId: string;
   lastUpdatedDate: Date;
-  orders: OrderLineModel[];
+  orderLines: OrderLineModel[];
+  pricing: Pricing;
+  product: Product;
+  quantity: number;
+  references: CrossReference[];
+  supplier: Supplier;
+  workBreakdown: WorkBreakdown
 }

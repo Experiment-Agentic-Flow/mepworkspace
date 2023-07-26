@@ -22,6 +22,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   approvedDistributors$ = this.store.select(projectsQuery.getApprovedDistributors);
   boms$ = this.store.select(projectsQuery.getBoms);
   bom$ = this.store.select(projectsQuery.getBom);
+  bomLines$ = this.store.select(projectsQuery.getBomLines);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
 
@@ -66,5 +67,13 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   createBomDefinition(createBomDefinitionRequest: CreateBomDefinitionRequest, fileName: File){
     this.store.dispatch(SxuiProjectsActions.createBomDefinition(createBomDefinitionRequest, fileName));
+  }
+
+  loadBomLines(bomId: string, pageNumber: number, pageSize: number) {
+    this.store.dispatch(SxuiProjectsActions.loadBomLines({bomId, pageNumber, pageSize }));
+  }
+
+  updateBomLine(bomLineId: string, operation: string, path: string, value?: string) {
+    this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operation, path, value }));
   }
 }
