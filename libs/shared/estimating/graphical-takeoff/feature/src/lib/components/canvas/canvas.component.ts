@@ -152,16 +152,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
       combineLatest([this.activeCanvasService.nextTakeoff$, this.activeCanvasService.takeoffEditingDisabled$])
         .pipe(takeUntil(this.unsubscribe$))
-        .subscribe(([nextTakeOff, takeoffToolsDisabled]) => {
+        .subscribe(() => {
           if (this.detachedMode) {
             return;
           }
-
-          if ((nextTakeOff && nextTakeOff.isLinkToEstimatingStep) || takeoffToolsDisabled) {
-            this.canvasManager.disableAllTakeoffSelection();
-          } else {
-            this.canvasManager.resetTakeoffSelectionBehavior();
-          }
+          
+        this.canvasManager.resetAllAnnotationsSelectionBehavior();
         });
     });
   }
