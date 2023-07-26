@@ -256,23 +256,23 @@ export class NotificationsHandler {
   }
 
   private setAnnotationsVisibilityByTakeoffIds(drawingWithTakeOffIds: TakeOffIdsByDrawingId[], isVisible: boolean) {
-    let drawingWithFilteredTakeOffIds: TakeOffIdsByDrawingId[] = [];
+    let drawingsWithFilteredTakeOffIds: TakeOffIdsByDrawingId[] = [];
 
     drawingWithTakeOffIds.forEach((item) => {
       if (item.drawingId && Array.isArray(item.takeoffIds)) {
         let filteredTakeoffIds = item.takeoffIds.filter((takeoffId) => takeoffId);
 
         if (filteredTakeoffIds.length > 0) {
-          drawingWithFilteredTakeOffIds.push({ drawingId: item.drawingId, takeoffIds: filteredTakeoffIds });
+          drawingsWithFilteredTakeOffIds.push({ drawingId: item.drawingId, takeoffIds: filteredTakeoffIds });
         }
       }
     });
 
-    if (drawingWithFilteredTakeOffIds.length === 0) {
+    if (drawingsWithFilteredTakeOffIds.length === 0) {
       return;
     }
 
-    this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingWithFilteredTakeOffIds, isVisible);
+    this.annotationsFacade.setAnnotationsVisibilityByTakeoffId(drawingsWithFilteredTakeOffIds, isVisible);
   }
 
   private setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean) {
