@@ -5,7 +5,9 @@
   padding: 2px 16px 42px 16px;
 }
 
-
+.supplier-select {
+  width: 175px;
+}
 
 .order-status-select {
   width: 150px;
@@ -164,6 +166,10 @@
 
 .fx-flex-28{
   @include fx-flex-width(28%);
+}
+
+.fx-flex-34 {
+  @include fx-flex-width(34%);
 }
 
 .fx-flex-47 {
