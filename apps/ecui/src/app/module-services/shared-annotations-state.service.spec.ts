@@ -53,7 +53,6 @@ describe('SharedAnnotationStateService', () => {
     loadAllScales() {},
     selectDrawing() {},
     clearSelectedDrawing() {},
-    editDrawingName() {},
     editDrawingOrder() {},
     editDrawingRotation() {},
     editDrawingScale() {},
