@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
@@ -96,6 +96,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();
         },
+        dataProductAttribute: 'createEstimateFromProjectsButton'
       },
       {
         ...defaultLinkToolbarItem,
