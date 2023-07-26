@@ -35,18 +35,10 @@ describe('DiscoverySearchRectangularAdapter', () => {
           values: ['EU'], // Switch to NA once that starts returning results
         },
         {
-          property: 'TradeDisciplines',
-          values: ['Sheet Metal'],
-        },
-        {
           property: 'Shape',
           values: ['Rectangular'],
         },
       ],
-      search: {
-        mode: 'end',
-        text: 'steel',
-      },
     };
 
     TestBed.configureTestingModule({
