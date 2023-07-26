@@ -10,7 +10,7 @@ import {
   ConnectFileOrFolderItem,
   FILE_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -27,19 +27,20 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly unsubscribe$ = new Subject();
   selectedEstimateName: string;
   selectedEstimateId: string;
-  selectedFileIds$ = new BehaviorSubject<string[]>([]);
-  activeFolderId$ = new BehaviorSubject<string>('');
-  FILE_TYPE = FILE_TYPE;
+  readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
+  readonly activeFolderId$ = new BehaviorSubject<string>('');
+  readonly FILE_TYPE = FILE_TYPE;
+  readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
   isDropZoneActive = false;
-  selectedProject = null;
   uploadInProgress = false;
   uploadMoreEnabled = false;
   filesToUpload: {
     name: string;
     uploadInProgress: boolean;
+    uploadSuccessIcon: boolean;
   }[] = [];
 
-  drawingsFilesOrFolders$ = combineLatest([
+  readonly drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
     this.stateService.selectedProject$,
   ]).pipe(
@@ -62,7 +63,17 @@ export class AddDrawingsComponent implements OnDestroy {
     })
   );
 
-  activeFiles$ = combineLatest([this.drawingsFilesOrFolders$, this.activeFolderId$, this.selectedFileIds$]).pipe(
+  readonly projectIsEmpty$ = this.drawingsFilesOrFolders$.pipe(
+    map((filesOrFolders) => {
+      return filesOrFolders.length < 1;
+    })
+  );
+
+  readonly activeFiles$ = combineLatest([
+    this.drawingsFilesOrFolders$,
+    this.activeFolderId$,
+    this.selectedFileIds$,
+  ]).pipe(
     map(([drawingsFilesOrFolders, activeFolderId, selectedFileIds]) => {
       return drawingsFilesOrFolders
         .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
@@ -75,23 +86,23 @@ export class AddDrawingsComponent implements OnDestroy {
     })
   );
 
-  allActiveFilesSelected$ = this.activeFiles$.pipe(
+  readonly allActiveFilesSelected$ = this.activeFiles$.pipe(
     map((activeFiles) => {
       return activeFiles.every((activeFile) => activeFile.selected);
     })
   );
 
   constructor(
-    private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService,
-    private stateService: StateService
+    private readonly drawingsFacade: DrawingsFacade,
+    private readonly drawingsService: DrawingsService,
+    private readonly stateService: StateService
   ) {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.selectedEstimateId = selectedEstimate.id;
     });
 
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.stateService.getFilesAndFolders();
     });
   }
@@ -211,15 +222,15 @@ export class AddDrawingsComponent implements OnDestroy {
     this.isDropZoneActive = false;
     this.uploadInProgress = true;
 
-    const fileToUpload = { name: file.name, uploadInProgress: true };
+    const fileToUpload = { name: file.name, uploadInProgress: true, uploadSuccessIcon: true };
     this.filesToUpload.push(fileToUpload);
 
     try {
       const selectedProject = await this.stateService.selectedProject$.pipe(take(1)).toPromise();
 
-      await this.drawingsService.uploadFileToConnect(file, selectedProject.rootId);
+      const { connectFileIdPromise } = await this.drawingsFacade.uploadFileToConnect(file, selectedProject.rootId);
       await this.drawingsFacade.uploadDrawings(
-        [{ blob: file, fileName: file.name, connectFileId: null /* TODO: pass file id from Connect*/ }],
+        [{ blob: file, fileName: file.name, connectFileId: connectFileIdPromise }],
         this.selectedEstimateId
       );
 
@@ -227,6 +238,8 @@ export class AddDrawingsComponent implements OnDestroy {
 
       fileToUpload.uploadInProgress = false;
     } catch (error) {
+      fileToUpload.uploadInProgress = false;
+      fileToUpload.uploadSuccessIcon = false;
       console.error(error);
     }
   };

@@ -10,6 +10,7 @@ export interface NextTakeoff {
   takeoffId: string;
   command: CanvasCommand;
   isLinkToEstimatingStep: boolean;
+  canDraw: boolean;
 }
 
 @Injectable({

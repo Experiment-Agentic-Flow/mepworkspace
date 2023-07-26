@@ -24,7 +24,7 @@
   },
   "drawingsRenameReview": {
     "cancel": "Cancel",
-    "instructionalText": "Review the following findings for your drawing rename search. You can manually edit each drawing's name.",
+    "instructionalText": "Review the following findings for your drawing rename search.",
     "renameDrawings": "Rename Drawings",
     "title": "Drawing Rename Review",
     "grid": {

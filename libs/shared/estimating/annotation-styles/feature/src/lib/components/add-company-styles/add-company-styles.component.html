@@ -1,0 +1,30 @@
+<div *transloco="let t; read: 'stylesFeature.style'">
+  <p class="content-description">{{ t('addCompanyStylesDialogDescription') }}</p>
+  <div class="list-container">
+    <dx-list
+      #list
+      [dataSource]="styles"
+      [height]="'450px'"
+      [selectionMode]="'all'"
+      [showSelectionControls]="true"
+      [(selectedItemKeys)]="selectedIds"
+      itemTemplate="item"
+      pageLoadMode="scrollBottom"
+      (onContentReady)="onContentReady($event)"
+    >
+      <div *dxTemplate="let item of 'item'">
+        <div class="style">
+          <div>{{ item.name }}</div>
+        </div>
+      </div>
+    </dx-list>
+  </div>
+  <div class="buttons-section">
+    <button class="theme-button-secondary" (click)="onClose()">
+      {{ t('cancel') }}
+    </button>
+    <button class="theme-button-primary" [disabled]="isAddStylesButtonDisabled()" (click)="onAddCompanyStyles()">
+      {{ t('addStyles') }}
+    </button>
+  </div>
+</div>

@@ -161,7 +161,7 @@ const getDrawingsFilesAndFolders = createSelector(
   (filesAndFolders, selectedProject, allDrawings) => {
     const drawingsFilesOrFolders: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
       filesAndFolders,
-      selectedProject.rootId
+      selectedProject?.rootId
     );
 
     const drawingsConnectFileIds = allDrawings.map((drawing) => drawing.connectFileId).filter(Boolean);
@@ -173,22 +173,29 @@ const getDrawingsFilesAndFolders = createSelector(
   }
 );
 
+const getUnmanagedDrawings = createSelector(
+  getAllDrawings,
+  getDrawingsFilesAndFolders,
+  (allDrawings, drawingsFilesAndFolders) => {
+    return allDrawings.filter((drawing) => {
+      return !drawing.connectFileId || !drawingsFilesAndFolders.some((file) => file.id === drawing.connectFileId);
+    });
+  }
+);
+
 const getCurrentDrawings = createSelector(
   getAllDrawings,
+  getUnmanagedDrawings,
   getCurrentDrawingsSelection,
   getDrawingsFilesAndFolders,
-  (drawingsList, connectDropdownValue, drawingsFilesAndFolders) => {
-    switch (connectDropdownValue?.type) {
+  (allDrawings, unmanagedDrawings, selection, drawingsFilesAndFolders) => {
+    switch (selection?.type) {
       case 'unmanaged': {
-        return drawingsList.filter((drawing) => {
-          return !drawing.connectFileId || !drawingsFilesAndFolders.some((file) => file.id === drawing.connectFileId);
-        });
+        return unmanagedDrawings;
       }
       case 'folder': {
-        const selectedFiles = drawingsFilesAndFolders.filter(
-          (fileOrFolder) => fileOrFolder.parentId === connectDropdownValue.id
-        );
-        const filteredDrawingList = drawingsList.filter((drawing) => {
+        const selectedFiles = drawingsFilesAndFolders.filter((fileOrFolder) => fileOrFolder.parentId === selection.id);
+        const filteredDrawingList = allDrawings.filter((drawing) => {
           return selectedFiles.some((selectedConnectFile) => drawing.connectFileId === selectedConnectFile.id);
         });
 
@@ -196,7 +203,7 @@ const getCurrentDrawings = createSelector(
       }
       case 'all':
       default:
-        return drawingsList;
+        return allDrawings;
     }
   }
 );
@@ -239,4 +246,5 @@ export const drawingsQuery = {
   getCurrentDrawingsSelection,
   getCurrentDrawings,
   getDrawingsFilesAndFolders,
+  getUnmanagedDrawings,
 };

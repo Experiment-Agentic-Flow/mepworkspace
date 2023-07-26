@@ -7,6 +7,7 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { hot } from 'jasmine-marbles';
@@ -118,5 +119,18 @@ describe('EstimatesStateService', () => {
     subject.isUkLicense$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeFalsy();
+  });
+
+  [true, false].forEach((testCase) => {
+    it('should set featureDevBreadcrumbs$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testCase } as FeatureToggleData);
+      const subject: EstimatesStateService = TestBed.inject(EstimatesStateService);
+
+      const emit = [];
+      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testCase);
+    });
   });
 });
