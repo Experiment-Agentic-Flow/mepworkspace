@@ -8,10 +8,10 @@ import { OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model'
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  templateUrl: './order-list.component.html',
-  styleUrls: ['./order-list.component.scss']
+  templateUrl: './quote-and-order-list.component.html',
+  styleUrls: ['./quote-and-order-list.component.scss']
 })
-export class OrderListComponent implements OnInit, OnDestroy {
+export class QuoteAndOrderListComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
   orderSummaries$: Observable<OrderSummaryResponse[]>;
@@ -75,7 +75,7 @@ export class OrderListComponent implements OnInit, OnDestroy {
         path: '/projects/' + project?.id,
       },
       {
-        name: this.translocoService.translate(`${this.translationBaseSelector}.orders`),
+        name: this.translocoService.translate(`${this.translationBaseSelector}.quotesAndOrders`),
         path: '/orderlist',
       },
     ];
