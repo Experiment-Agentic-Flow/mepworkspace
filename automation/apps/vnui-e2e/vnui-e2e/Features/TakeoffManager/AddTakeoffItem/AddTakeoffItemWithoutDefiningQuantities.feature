@@ -14,7 +14,6 @@ Scenario: Add new Takeoff Items without defining the Takeoff Quantities
   Examples:
     | estimator  |
     | VnQAPoovin |
-   #| VnQAVenkat |
 
 Scenario: Clicking on the Cancel button in the New Takeoff Item side panel should cancel Takeoff
   Given the <estimator> has logged in
@@ -28,7 +27,6 @@ Scenario: Clicking on the Cancel button in the New Takeoff Item side panel shoul
   Examples:
     | estimator  |
     | VnQAPoovin |
-   #| VnQAVenkat |
 
 
  Scenario: Clicking on the Close icon in the New Takeoff Item side panel should cancel Takeoff
@@ -43,4 +41,3 @@ Scenario: Clicking on the Cancel button in the New Takeoff Item side panel shoul
   Examples:
     | estimator  |
     | VnQAPoovin |
-   #| VnQAVenkat |

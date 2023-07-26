@@ -29,7 +29,7 @@ export class LivecountConnectLicenseService {
       const VALID_POOLED_FEATURES = ['FEA-MEP-ANYW-CORE-POOL'];
 
       return VALID_POOLED_FEATURES.some((feature) => {
-        return license.features.includes(feature);
+        return license?.features.includes(feature);
       });
     })
   );

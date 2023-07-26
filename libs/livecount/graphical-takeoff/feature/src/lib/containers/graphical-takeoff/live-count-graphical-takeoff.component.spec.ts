@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService, NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CompareDrawingsComponent,
+  DrawingCanvasSnackbarService,
   MainGraphicalTakeoffComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -13,14 +14,19 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { StateService } from '../../..';
 import { LiveCountGraphicalTakeoffComponent } from './live-count-graphical-takeoff.component';
+import { of } from 'rxjs';
+import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
+  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let component: LiveCountGraphicalTakeoffComponent;
   let fixture: ComponentFixture<LiveCountGraphicalTakeoffComponent>;
 
   beforeEach(async () => {
-    activeCanvasService = MockService(ActiveCanvasService);
+    activeCanvasService = MockService(ActiveCanvasService, {
+      nextTakeoff$: of(null),
+    });
     spyOnAllFunctions(activeCanvasService);
 
     const navigationFacadeStub = MockService(NavigationFacade);
@@ -31,11 +37,15 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
     const annotationsFacadeStub = MockService(AnnotationsFacade);
 
+    drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
+    spyOnAllFunctions(drawingCanvasSnackbarService);
+
     await TestBed.configureTestingModule({
       declarations: [
         LiveCountGraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
         MockComponent(CompareDrawingsComponent),
+        MockComponent(LinkTakeoffComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
@@ -44,6 +54,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: DrawingCanvasSnackbarService, useFactory: () => drawingCanvasSnackbarService },
       ],
     }).compileComponents();
   });
@@ -226,6 +237,45 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component.onCancelCurrentTakeoff();
 
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+    });
+  });
+
+  describe('next Takeoff', () => {
+    it('should display linkExistingTakeoff snackbar', () => {
+      activeCanvasService.nextTakeoff$ = of({
+        takeoffId: 'takeoffId',
+        isLinkToEstimatingStep: false,
+      } as NextTakeoff);
+
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(true);
+    });
+
+    it('should display linkToEstimating snackbar', () => {
+      activeCanvasService.nextTakeoff$ = of({
+        takeoffId: 'takeoffId',
+        isLinkToEstimatingStep: true,
+      } as NextTakeoff);
+
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(true);
+    });
+
+    it('should hide linkTakeoff snackbars when next takeoff model is undefined', () => {
+      activeCanvasService.nextTakeoff$ = of(null);
+
+      fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(false);
     });
   });
 });
