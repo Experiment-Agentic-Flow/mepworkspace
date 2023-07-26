@@ -12,8 +12,8 @@ import {
 import { defaultDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
-import { combineLatest, Subject } from 'rxjs';
-import { filter, skip, take, takeUntil } from 'rxjs/operators';
+import { Subject, combineLatest } from 'rxjs';
+import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
@@ -80,9 +80,13 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.automaticallyAlignDrawings();
 
     this.annotationsFacade.drawingCompareMatrix$
-      .pipe(takeUntil(this.unsubscribe$), skip(1))
-      .subscribe((matrix: any) => {
-        let returnedMatrix = { ...matrix };
+      .pipe(
+        takeUntil(this.unsubscribe$), 
+        skip(1),
+        withLatestFrom(this.annotationsFacade.isDrawingAlignError$),
+      )
+      .subscribe(([matrix, isDrawingAlignError]) => {
+        let returnedMatrix = <any>{ ...matrix };
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
           returnedMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
         }
@@ -96,10 +100,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
         this.currentMatrix = returnedMatrix;
 
-        if (this.drawingCompareMode === DrawingCompareMode.auto) {
-          this.snackbarService.toggleAutoAlignSuccess(true);
-        } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
-          this.snackbarService.toggleManualAlignSuccess(true);
+        if (!isDrawingAlignError) {
+          if (this.drawingCompareMode === DrawingCompareMode.auto) {
+            this.snackbarService.toggleAutoAlignSuccess(true);
+          } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
+            this.snackbarService.toggleManualAlignSuccess(true);
+          }
         }
       });
   }
