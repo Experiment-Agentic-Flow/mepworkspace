@@ -12,6 +12,8 @@ import {
   ListPSetsResponse,
   PSetRequest,
 } from 'trimble-connect-sdk';
+import * as TC from 'trimble-connect-sdk';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -24,22 +26,22 @@ export class ModelsService {
     );
   }
 
-  createLibrary(projectId: string, customerId: string): Observable<LibraryResponse> {
-    return this.httpClient.post<LibraryResponse>(
+  createLibrary(projectId: string, customerId: string): Observable<TC.ServiceResponse<LibraryResponse>> {
+    return this.httpClient.post<TC.ServiceResponse<LibraryResponse>>(
       `${this.models3DConfig.psetsURI}libs/`,
       this.psetLibrary(projectId, customerId)
     );
   }
 
-  createDefinition(projectId: string, estimateId: string): Observable<DefinitionResponse> {
-    return this.httpClient.post<DefinitionResponse>(
+  createDefinition(projectId: string, estimateId: string): Observable<TC.ServiceResponse<DefinitionResponse>> {
+    return this.httpClient.post<TC.ServiceResponse<DefinitionResponse>>(
       `${this.models3DConfig.psetsURI}libs/${projectId}/defs`,
       this.psetDefinition(projectId, estimateId)
     );
   }
 
-  addModel(model3D: Model3D): Observable<PSetResponse> {
-    return this.httpClient.patch<PSetResponse>(
+  addModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
+    return this.httpClient.patch<TC.ServiceResponse<PSetResponse>>(
       `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`,
       this.psetToCreate(model3D)
     );
