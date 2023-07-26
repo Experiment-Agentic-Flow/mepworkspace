@@ -30,7 +30,7 @@ describe('FabricExtensionsActiveSelection', () => {
     }).inject(FabricExtensionsActiveSelection);
   });
 
-  let canvas: fabric.AnnotationCanvas;
+  let canvas: fabric.MepCanvas;
   beforeEach(() => {
     spyOn(fabric.ActiveSelection.prototype, 'initialize').and.callFake(function (objects, options) {
       Object.assign(this, options);

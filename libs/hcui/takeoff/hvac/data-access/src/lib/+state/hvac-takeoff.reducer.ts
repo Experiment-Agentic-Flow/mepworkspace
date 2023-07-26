@@ -19,6 +19,6 @@ export const hvacTakeoffReducer = createReducer(
   initialState,
   on(HvacTakeoffAction.contentSelected, (state, action) => ({
     ...state,
-    contentCatalog: action.catalog
+    contentCatalog: action.content.catalog
   }))
 );

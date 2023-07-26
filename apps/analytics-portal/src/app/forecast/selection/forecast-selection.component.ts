@@ -53,7 +53,16 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
     ) { }
 
     ngOnInit(): void {
-        this.getCommoditiesForDropdown(1);
+        // Load search results on a debounce,
+        // lastSearch is the most recently entered text.
+        // Load search results on a debounce
+        this.lastSearch$.pipe(
+          debounceTime(500),
+          distinctUntilChanged()
+        ).subscribe(((text) => {
+          this.itemList = [];
+          return this.getCommoditiesForDropdown(1);
+         }));
 
         this.forecastForm = new FormGroup({
             // forecastAggregation: new FormControl(this.forecastReq.userInputType, [Validators.required]),
@@ -63,16 +72,6 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
                 [Validators.required]),
             forecastPredictionRange: new FormControl(null, [Validators.required])
         });
-
-        // Load search results on a debounce
-        this.lastSearch$.pipe(
-          debounceTime(500),
-          distinctUntilChanged(),
-          map((text) => {
-            this.itemList = [];
-            return this.getCommoditiesForDropdown(1);
-           })
-        );
     }
 
     ngOnDestroy(): void {
@@ -96,11 +95,23 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
      * @memberof ForecastSelectionComponent
      */
     addFilter(e) {
+        this.resetDropdown();
         this.lastSearch$.next(e.term);
-        this.totalItems = 0;
-        this.maxItems = 101;
-        this.currentPage = 0;
-        this.maxPage = 2;
+    }
+
+    clearSearch() {
+      // clear the search text and load the first page of all commodities
+      this.resetDropdown();
+      this.lastSearch$.next(null);
+      this.getCommoditiesForDropdown(1);
+    }
+
+    resetDropdown(){
+      this.itemList = [];
+      this.totalItems = 0;
+      this.maxItems = 101;
+      this.currentPage = 0;
+      this.maxPage = 2;
     }
 
     onScrollToEnd(){
@@ -114,28 +125,25 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
      * @memberof ForecastSelectionComponent
      */
     onScroll({ end }) {
+      // if we are 20 items from the bottom of the page, load more
         if(end + 20 >= this.totalItems && this.currentPage !== 0) {
             this.loadMore();
         }
     }
 
-    clearSearch() {
-      this.itemList = [];
-      this.lastSearch$.next(null);
-      this.getCommoditiesForDropdown(1);
-    }
-
     loadMore() {
         if (this.loading$.value || this.maxItems <= this.totalItems) {
-            return;
+          //don't load more if we're at the bottom or if a call is currently being made
+          return;
         }
         this.getCommoditiesForDropdown(this.currentPage + 1);
     }
 
     getCommoditiesForDropdown(page: number) {
-      this.loading$.next(true);
+      this.loading$.next(true); // indicates endpoint call is in progress
         return this.reportService.getCommodities(page, 100, this.lastSearch$.value).subscribe(x => {
             if(!x){
+              // if the endpoint returns null, the dropdown is empty
               this.totalItems = 0;
               this.maxItems = 0;
               this.currentPage = 0;
@@ -149,6 +157,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
               this.maxPage = x.totalPages;
 
               if (this.itemList.length > 0) {
+              // if there are items loaded, add the result to the end of the list
                   this.itemList = [...this.itemList, ...x.items];
               }
               else {
@@ -156,7 +165,7 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
               }
             }
 
-            this.loading$.next(false);
+            this.loading$.next(false); //finished
         });
     }
 }

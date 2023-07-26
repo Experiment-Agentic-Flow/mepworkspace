@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -12,6 +11,7 @@ import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/sha
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest } from 'rxjs';
@@ -282,13 +282,13 @@ export class NotificationsHandler {
   private getToolByTakeoffMode(takeoffMode) {
     switch (takeoffMode) {
       case 'Length': {
-        return this.toolsProvider.connectedLine;
+        return this.toolsProvider.lengthTakeoffAnnotation;
       }
       case 'Count': {
-        return this.toolsProvider.pointGroup;
+        return this.toolsProvider.manualCountTakeoffAnnotation;
       }
       case 'Area': {
-        return this.toolsProvider.area;
+        return this.toolsProvider.areaTakeoffAnnotation;
       }
       default: {
         throw new Error(`Failed to handle "addTakeoff": takeoffMode="${takeoffMode} not supported`);
@@ -376,7 +376,7 @@ export class NotificationsHandler {
           this.updateLayerStyle(layer, style);
           this.stylesFacade.setActiveStyle(style.id);
         } else {
-          this.stylesFacade.toggleCreateStyleForLayerDialog(true, layer.id, layer.nodeName);
+          this.stylesFacade.toggleCreateStyleForLayerDialog(layer.id, layer.nodeName);
         }
       });
   }

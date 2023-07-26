@@ -1,5 +1,5 @@
+import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
-import { AmorphousVertex } from 'fabric/fabric-impl';
 
 export class FabricExtensionsAmorphousVertex {
   static initialize() {
@@ -7,16 +7,16 @@ export class FabricExtensionsAmorphousVertex {
       return;
     }
 
-    const extension: Partial<AmorphousVertex> = {
-      type: 'amorphousVertex',
+    const extension: Partial<fabric.AmorphousVertex> = {
+      type: AnnotationType.amorphousVertex,
       initialize: function (options) {
         options ||= {};
         this.callSuper('initialize', options);
-      },
-      toObject: function (this: AmorphousVertex) {
+      } as any,
+      toObject: function (this: fabric.AmorphousVertex) {
         return fabric.util.object.extend(this.callSuper('toObject'), {});
       },
-      _render: function (this: AmorphousVertex, ctx) {
+      _render: function (this: fabric.AmorphousVertex, ctx) {
         ctx.fillStyle = this.stroke;
         ctx.lineWidth = 2;
 
@@ -95,17 +95,5 @@ export class FabricExtensionsAmorphousVertex {
     fabric.AmorphousVertex.fromObject = function (object, callback?, forceAsync?) {
       return fabric.Object._fromObject('AmorphousVertex', object, callback, forceAsync) as fabric.AmorphousVertex;
     };
-  }
-}
-
-declare global {
-  namespace fabric {
-    class AmorphousVertex extends fabric.Object {
-      readonly type: 'amorphousVertex';
-      lineEnding: 'singleLine' | 'doubleLine' | 'circle' | 'arrow' | 'reverseArrow';
-      static fromObject(object: any, callback?: any, forceAsync?: any): AmorphousVertex;
-      constructor(options?: ICircleOptions & { polygon?: any });
-      initialize(this: AmorphousVertex, options?: IObjectOptions);
-    }
   }
 }

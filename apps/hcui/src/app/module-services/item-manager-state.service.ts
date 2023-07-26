@@ -27,6 +27,7 @@ export class ItemManagerStateService extends StateService {
   customerId$: Observable<string>;
   accessCraftTableEnabled$: Observable<boolean>;
   contentViewType$: Observable<ContentViewType>;
+  hvacFeatureEnabled$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -45,6 +46,7 @@ export class ItemManagerStateService extends StateService {
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.improveFavoritesFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
+    this.hvacFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
     this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
     const license$ = this.licenseFacade.license$;

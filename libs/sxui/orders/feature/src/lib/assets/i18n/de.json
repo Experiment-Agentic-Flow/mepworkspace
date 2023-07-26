@@ -81,7 +81,6 @@
     "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
     "noSupplierQuantityTooltip": "Der Lieferant kann diesen Artikel nicht liefern",
     "smallerSupplierQuantityTooltip": "Der Lieferant kann die angegebene Menge für diesen Artikel nicht liefern",
-    "biggerSupplierQuantityTooltip": "The supplier requires a larger order quantity",
     "quantityRangeWarning": "Die Menge muss grösser als 0 sein",
     "deleteIconTooltip": {
       "enabled": "Artikel aus der Bestellung entfernen",
@@ -132,14 +131,15 @@
     "continue": "Fortfahren"
   },
   "orderListGrid": {
-    "po#": "Bestellnummer",
+    "po#": "Quote/Order #",
+    "type": "Type",
     "supplier": "Lieferant",
     "projectName": "Name des Projekts",
     "bomName": "Stücklistenname",
     "needByDate": "Erforderlich-bis-Datum",
     "lastModified": "Zuletzt geändert",
-    "totalOrderAmount": "Gesamtkosten der Bestellung",
-    "totalOfItems": "Gesamtmenge der Bestellung",
+    "totalOrderAmount": "Gesamtkosten",
+    "totalOfItems": "Gesamtmenge",
     "status": "Status",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd.MM.yyyy",
