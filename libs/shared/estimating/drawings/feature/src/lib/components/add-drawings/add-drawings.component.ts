@@ -9,6 +9,7 @@ import {
   ACCEPTED_FILE_EXTENSIONS,
   ConnectFileOrFolderItem,
   FILE_TYPE,
+  FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -39,16 +40,25 @@ export class AddDrawingsComponent implements OnDestroy {
     uploadInProgress: boolean;
     uploadSuccessIcon: boolean;
   }[] = [];
+  rootFolderId: string;
 
   readonly drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
     this.stateService.selectedProject$,
   ]).pipe(
     map(([filesAndFolders, selectedProject]) => {
-      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
-        filesAndFolders,
-        selectedProject.rootId
-      );
+      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined);
+
+      const rootFolder = <ConnectFileOrFolderItem>{
+        id: selectedProject.rootId,
+        name: selectedProject.name,
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: false,
+        icon: './assets/shared/images/folder-project.svg',
+        expanded: true,
+      };
+      fileOrFolderItems.push(rootFolder);
 
       const itemsFilteredByExtension = fileOrFolderItems.filter((fileOrFolder) => {
         if (fileOrFolder.type === FILE_TYPE) {
@@ -102,8 +112,9 @@ export class AddDrawingsComponent implements OnDestroy {
       this.selectedEstimateId = selectedEstimate.id;
     });
 
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
       this.stateService.getFilesAndFolders();
+      this.rootFolderId = selectedProject.rootId;
     });
   }
 
