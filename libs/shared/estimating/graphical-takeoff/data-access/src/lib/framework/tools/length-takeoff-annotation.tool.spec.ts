@@ -33,9 +33,11 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { LengthTakeoffAnnotationTool } from './length-takeoff-annotation.tool';
+import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 describe('LengthTakeoffAnnotationTool', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let takeoffMeasureFacade: TakeoffMeasureFacade;
   let tool: LengthTakeoffAnnotationTool;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
@@ -67,6 +69,8 @@ describe('LengthTakeoffAnnotationTool', () => {
       )
     );
 
+    takeoffMeasureFacade = MockService(TakeoffMeasureFacade);
+
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
@@ -80,6 +84,7 @@ describe('LengthTakeoffAnnotationTool', () => {
     spyOnAllFunctions(workspaceUtil);
 
     tool = new LengthTakeoffAnnotationTool(
+      takeoffMeasureFacade,
       annotationQuantityProcessor,
       connection,
       cursorEventsProcessor,

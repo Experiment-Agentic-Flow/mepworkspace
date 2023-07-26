@@ -34,6 +34,7 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { AnnotationTool } from './tool.annotation';
+import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 export class LengthTakeoffAnnotationTool extends AnnotationTool {
   private additionStarts = 0;
@@ -45,6 +46,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
   private runStarted = false;
 
   constructor(
+    private takeoffMeasureFacade: TakeoffMeasureFacade,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
@@ -504,6 +506,9 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
         ObjectUtils.destroy(obj);
       }
     });
+
+    this.takeoffMeasureFacade.takeoffCountCleared();
+    this.takeoffMeasureFacade.takeoffLengthCleared();
 
     this.removeLineInProgress();
     this.canvas.requestRenderAll();
