@@ -17,6 +17,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
@@ -28,6 +29,7 @@ import Connection from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 import { ObjectUtils } from './utilities.object';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -41,6 +43,7 @@ export default class Utilities implements OnDestroy {
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
     private decoration: Decoration,
+    private activeCanvasService: ActiveCanvasService,
     private stateService: StateService
   ) {
     this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
@@ -74,13 +77,6 @@ export default class Utilities implements OnDestroy {
   setObjectSelectionBehavior(object) {
     object.perPixelTargetFind = true;
     object.hasControls = object.hasBorders = true;
-
-    // locked objects that can be unlocked should still be selectable per HON-20144
-    object.selectable = !object.locked || this.annotationObjectInfo.supportsLock(object);
-
-    if (object.specialType) {
-      object.selectable = false;
-    }
 
     this.setObjectSelectionStyle(object);
 
@@ -199,10 +195,12 @@ export default class Utilities implements OnDestroy {
         break;
       }
     }
+
     if (object.reviewCircle) {
       object.lockMovementY = object.lockMovementX = true;
-      object.selectable = false;
     }
+
+    object.selectable = this.canObjectBeSelected(object);
 
     // TODO: verify linked view by type?
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
@@ -214,6 +212,33 @@ export default class Utilities implements OnDestroy {
       object.lockMovementX = Boolean(object.locked);
       object.lockMovementY = Boolean(object.locked);
     }
+  }
+
+  private canObjectBeSelected(object: any) {
+    // locked objects that can be unlocked should still be selectable per HON-20144
+    let isObjectSelectable = !object.locked || this.annotationObjectInfo.supportsLock(object);
+
+    if (object.specialType) {
+      isObjectSelectable = false;
+    } else if (!this.activeCanvasService.takeoffEditingEnabled && object.takeoffId) {
+      isObjectSelectable = false;
+    }
+
+    if (
+      this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep &&
+      !this.annotationObjectInfo.canBeLinkedWithEstimating(
+        object,
+        this.activeCanvasService.nextTakeoff?.command.tool.name as AnnotationGroupType
+      )
+    ) {
+      isObjectSelectable = false;
+    }
+
+    if (object.reviewCircle) {
+      isObjectSelectable = false;
+    }
+
+    return isObjectSelectable;
   }
 
   private setObjectSelectionStyle(object) {

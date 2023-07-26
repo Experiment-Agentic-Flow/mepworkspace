@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { ConnectFileOrFolderItem, Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConnectFileOrFolderItem,
+  Drawing,
+  DrawingOverlay,
+  DrawingsSelectionOptions,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { ProjectsState } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
@@ -513,14 +518,14 @@ describe('Drawings Selectors', () => {
   describe('getCurrentDrawingsSelection()', () => {
     it('should return the currentDrawingsSelection from state', () => {
       storeState.drawings.currentDrawingsSelection = {
-        type: 'folder',
+        type: DrawingsSelectionOptions.folder,
         name: 'folder_1',
         id: 'folder_id',
       };
       const result = drawingsQuery.getCurrentDrawingsSelection(storeState);
 
       expect(result).toEqual({
-        type: 'folder',
+        type: DrawingsSelectionOptions.folder,
         name: 'folder_1',
         id: 'folder_id',
       });
@@ -584,6 +589,12 @@ describe('Drawings Selectors', () => {
         },
       ]);
     });
+
+    it('should return empty array if files or folders from Trimble Connect do NOT exist and selected project is NOT set', () => {
+      const result  = drawingsQuery.getDrawingsFilesAndFolders(storeState);
+
+      expect(result).toEqual([]);
+    });
   });
 
   describe('getCurrentDrawings', () => {
@@ -602,7 +613,7 @@ describe('Drawings Selectors', () => {
 
       storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
       storeState.drawings.currentDrawingsSelection = {
-        type: 'unmanaged',
+        type: DrawingsSelectionOptions.unmanaged,
       };
       const result = drawingsQuery.getCurrentDrawings(storeState);
 
@@ -624,7 +635,7 @@ describe('Drawings Selectors', () => {
 
       storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
       storeState.drawings.currentDrawingsSelection = {
-        type: 'all',
+        type: DrawingsSelectionOptions.all,
       };
       const result = drawingsQuery.getCurrentDrawings(storeState);
 
@@ -650,7 +661,7 @@ describe('Drawings Selectors', () => {
 
       storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
       storeState.drawings.currentDrawingsSelection = {
-        type: 'folder',
+        type: DrawingsSelectionOptions.folder,
         id: 'folder1-id',
         name: 'folder1',
       };
