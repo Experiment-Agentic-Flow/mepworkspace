@@ -7,6 +7,7 @@ import {
   Legend,
   StatusType,
   UploadRequest,
+  DrawingsSelection,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
@@ -302,7 +303,7 @@ export class DrawingsFacade {
   }
 
   setCurrentDrawingsSelection(
-    currentDrawingsSelection: { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string }
+    currentDrawingsSelection: DrawingsSelection
   ) {
     this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
   }
