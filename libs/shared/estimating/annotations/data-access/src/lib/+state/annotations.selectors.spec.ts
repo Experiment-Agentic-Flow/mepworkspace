@@ -39,6 +39,7 @@ describe('Annotations Selectors', () => {
         isMeasurementReportInProgress: false,
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
+        isDrawingAlignError: false,
       } as AnnotationsState,
     };
   });
@@ -1121,6 +1122,11 @@ describe('Annotations Selectors', () => {
 
   it('getIsAutoAlignComplete() should return getIsAutoAlignComplete value', () => {
     const result = annotationsQuery.getIsAutoAlignComplete(storeState);
+    expect(result).toBe(false);
+  });
+
+  it('getIsDrawingAlignError() should return isDrawingAlignError value', () => {
+    const result = annotationsQuery.getIsDrawingAlignError(storeState);
     expect(result).toBe(false);
   });
 });
