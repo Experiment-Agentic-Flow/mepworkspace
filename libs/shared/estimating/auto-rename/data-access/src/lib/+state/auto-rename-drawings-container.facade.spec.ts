@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of } from 'rxjs';
 
 import * as AutoRenameActions from './auto-rename.actions';
 import * as AutoRenameSelectors from './auto-rename.selectors';
