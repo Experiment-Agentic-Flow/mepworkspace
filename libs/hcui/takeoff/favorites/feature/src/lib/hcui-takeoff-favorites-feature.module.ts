@@ -1,14 +1,16 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
-import { TranslocoModule } from '@ngneat/transloco';
-import { FavoriteTakeoffComponent } from './container/favorite-takeoff.component';
+import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { FavoriteTakeoffSearchComponent } from './container/favorite-takeoff-search.component';
 import { Route, RouterModule } from '@angular/router';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 export const featureRoutes: Route[] = [
   {
-    path: 'takeoff',
-    component: FavoriteTakeoffComponent,
+    path: 'favorite-takeoff',
+    component: FavoriteTakeoffSearchComponent,
   },
 ];
 
@@ -16,10 +18,21 @@ export const featureRoutes: Route[] = [
   imports: [
     CommonModule,
     SharedContentUnifiedSearchFeatureModule,
+    HcuiTakeoffLibraryFeatureModule,
     RouterModule.forChild(featureRoutes),
-    TranslocoModule,
+    TranslocoModule
   ],
-  declarations: [FavoriteTakeoffComponent],
-  exports:[FavoriteTakeoffComponent]
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
+  ],
+  declarations: [FavoriteTakeoffSearchComponent],
+  exports:[FavoriteTakeoffSearchComponent]
 })
 export class HcuiTakeoffFavoritesFeatureModule {}

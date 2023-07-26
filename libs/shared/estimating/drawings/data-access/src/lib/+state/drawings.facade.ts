@@ -63,7 +63,7 @@ export class DrawingsFacade {
     private drawingsService: DrawingsService,
     private stateService: StateService,
     private store: Store<any>,
-    private trimbleConversionService: TrimbleConversionService,
+    private trimbleConversionService: TrimbleConversionService
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -127,6 +127,8 @@ export class DrawingsFacade {
   currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings);
 
   drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders);
+
+  unmanagedDrawings$ = this.store.select(drawingsQuery.getUnmanagedDrawings);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
