@@ -19,11 +19,12 @@ export class ModelsEffects {
       ),
       switchMap(([_action, customerId, projectId, estimateId]) => {
         return this.modelsService.loadModels(_action.estimateId, projectId).pipe(
-          map((data) => {
+          map((result) => {
             let models: Model3D[] = [];
-            if (data.items.length === 0) return ModelsActions.createDefinition({ projectId, estimateId }); //// This line should be removed when implementing add models
-            data.items.forEach((element) => {
-              models.push(element.props as Model3D);
+            let psets = result.items;
+            if (psets.length === 0) return ModelsActions.createDefinition({ projectId, estimateId });
+            psets.forEach((pset) => {
+              models.push(pset.props as Model3D);
             });
             return ModelsActions.modelsLoaded({ models });
           }),
@@ -74,8 +75,7 @@ export class ModelsEffects {
             return ModelsActions.createDefinitionSuccess();
           }),
           catchError((error) => {
-            if (error.error.code === 'ALREADY_EXISTS' || error.status === 409)
-              return of(ModelsActions.createDefinitionSuccess());
+            if (error.response?.status === 409) return of(ModelsActions.createDefinitionSuccess());
             return of(ModelsActions.createDefinitionError(error));
           })
         );
