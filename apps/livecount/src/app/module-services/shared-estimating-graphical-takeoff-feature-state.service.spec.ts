@@ -38,6 +38,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let stylesFacade: StylesFacade;
   let licenseFacade: LicenseFacade;
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
+  let drawingsService: DrawingsService;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
@@ -74,6 +75,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       userSettings$: of(),
     });
 
+    drawingsService = MockService(DrawingsService);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -89,6 +92,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
+        { provide: DrawingsService, useValue: drawingsService },
       ],
     });
   });
@@ -741,13 +745,12 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   it('should call editDrawingName and rename drawing through drawings service', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-    const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
+    const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
 
     const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
     subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
 
-    expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
+    expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
   });
 
   it('should get drawingNameExists observable from drawings service', () => {

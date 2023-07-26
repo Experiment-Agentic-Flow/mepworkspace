@@ -65,7 +65,6 @@ describe('SharedAnnotationStateService', () => {
     setSelectedDrawingIds() {},
     clearSelectedDrawingIds() {},
     swapDrawings() {},
-    drawingNameExists() {},
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
@@ -94,7 +93,6 @@ describe('SharedAnnotationStateService', () => {
 
   const drawingsService = {
     getDrawingsForEstimate() {},
-    drawingNameExists() {},
   };
 
   const sharedGraphicalTakeoffSettingsStateService = <any>{

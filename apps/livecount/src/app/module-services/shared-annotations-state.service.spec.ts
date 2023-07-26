@@ -26,7 +26,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 describe('SharedAnnotationStateService', () => {
   const drawingsService = {
     getDrawingsForEstimate() {},
-    drawingNameExists() {},
     downloadDrawingOverlay() {},
   };
 
