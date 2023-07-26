@@ -19,9 +19,9 @@ export class MenuDefinition {
     };
   }
 
-  myOrders(): Menu {
+  myQuotesAndOrders(): Menu {
     return {
-      id: 'menuMyOrders',
+      id: 'menuMyQuotesAndOrders',
       text: this.translocoService.translate('leftNavigation.myQuotesAndOrders'),
       link: 'orders/myquotesandorders',
       icon: 'icon-shopping-cart.svg',

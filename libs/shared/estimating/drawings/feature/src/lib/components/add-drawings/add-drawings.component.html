@@ -42,7 +42,7 @@
             {{ t('newDrawingList.drawingName') }}
           </label>
           <div id="drawings-file-view-container">
-            <dx-scroll-view>
+            <dx-scroll-view *ngIf="!(projectIsEmpty$ | async)">
               <div id="all-files" *ngFor="let file of activeFiles$ | async">
                 <label class="drawing-item-label">
                   <input
@@ -55,6 +55,15 @@
                 </label>
               </div>
             </dx-scroll-view>
+
+            <mep-infographic-compact
+              *ngIf="projectIsEmpty$ | async"
+              imgSrc="assets/estimation/images/icon-document-manager_blue.svg"
+              title="{{ t('newDrawingList.projectIsEmpty.title') }}"
+            >
+              {{ t('newDrawingList.projectIsEmpty.messageBeforeLink')
+              }}<a [routerLink]="documentManagerRouteLink">{{ t('newDrawingList.projectIsEmpty.messageLink') }}</a>{{ t('newDrawingList.projectIsEmpty.messageAfterLink') }}
+            </mep-infographic-compact>
           </div>
         </div>
       </div>
@@ -93,7 +102,11 @@
             <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
             <div id="dropzone-text" class="flex-box">
               <span>{{ t('newDrawingList.uploadAreaMessageTop') }}</span>
-              <span>{{ t('newDrawingList.uploadAreaMessageSplit') }}<span class="browse-button">{{ t('newDrawingList.uploadAreaMessageBrowse') }}</span>{{ t('newDrawingList.uploadAreaMessageBottom') }}</span>
+              <span
+                >{{ t('newDrawingList.uploadAreaMessageSplit')
+                }}<span class="browse-button">{{ t('newDrawingList.uploadAreaMessageBrowse') }}</span
+                >{{ t('newDrawingList.uploadAreaMessageBottom') }}</span
+              >
             </div>
           </div>
           <dx-file-uploader
@@ -110,7 +123,7 @@
             (onDropZoneLeave)="onDropZoneLeave($event)"
           ></dx-file-uploader>
         </div>
-        <dx-scroll-view class="scroll-view " [ngClass]="!uploadInProgress ? ['collapse-scroll-view'] : ['']">
+        <dx-scroll-view class="scroll-view" [ngClass]="!uploadInProgress ? ['collapse-scroll-view'] : ['']">
           <div class="upload-status" *ngIf="uploadInProgress">
             <div class="file-to-upload" *ngFor="let file of filesToUpload">
               <img
@@ -119,8 +132,12 @@
                 src="assets/shared/images/blueSpinner.gif"
               />
               <i
-                *ngIf="!file.uploadInProgress"
-                class="input-check-icon ticons ticons-check_circle uploadCompletedIcon"
+                *ngIf="!file.uploadInProgress && file.uploadSuccessIcon"
+                class="input-check-icon ticons ticons-check_circle upload-icon upload-icon-completed"
+              ></i>
+              <i
+                *ngIf="!file.uploadInProgress && !file.uploadSuccessIcon"
+                class="input-check-icon ticons ticons-cancel upload-icon upload-icon-failed"
               ></i>
               <span>
                 {{ file.name }}

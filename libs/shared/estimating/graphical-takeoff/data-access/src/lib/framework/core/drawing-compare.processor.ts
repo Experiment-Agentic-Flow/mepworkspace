@@ -3,11 +3,11 @@ import {
   DrawingCompareConfig,
   ImageConfig,
   ImageName,
-  ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import cloneDeep from 'lodash/cloneDeep';
 import ActiveCanvas from '../+state/active-canvas';
 

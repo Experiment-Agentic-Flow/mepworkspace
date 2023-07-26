@@ -234,7 +234,6 @@ describe('ActiveTool', () => {
         groupMode: true,
         groupId: 'gid1',
         takeoffId: 'tid1',
-        takeoffItem: null,
       };
       ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool);
       ActiveTool.setTool(tool);
