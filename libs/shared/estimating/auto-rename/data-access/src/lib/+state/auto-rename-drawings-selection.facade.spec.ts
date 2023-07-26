@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
 
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 

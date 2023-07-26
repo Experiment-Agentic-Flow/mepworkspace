@@ -122,7 +122,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { es } from 'date-fns/locale';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;

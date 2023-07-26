@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { from, of, race } from 'rxjs';
-import { catchError, delay, filter, map, mapTo, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { catchError, delay, filter, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
 import { ImageTextExtractionStatus, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
