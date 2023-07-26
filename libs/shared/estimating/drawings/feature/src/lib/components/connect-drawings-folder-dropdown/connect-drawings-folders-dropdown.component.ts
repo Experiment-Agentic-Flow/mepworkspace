@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConnectFileOrFolderItem, DrawingsSelection } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -14,9 +14,7 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit {
   @ViewChild(DxDropDownBoxComponent, { static: false }) dropDownBox: DxDropDownBoxComponent;
 
   drawingsFilesOrFolders$: Observable<ConnectFileOrFolderItem[]>;
-  currentDrawingsSelection$: Observable<
-    { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string }
-  >;
+  currentDrawingsSelection$: Observable<DrawingsSelection>;
 
   constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) {}
 
