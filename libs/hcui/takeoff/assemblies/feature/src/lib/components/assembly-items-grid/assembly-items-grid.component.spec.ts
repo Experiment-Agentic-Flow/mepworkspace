@@ -668,6 +668,21 @@ describe('AssemblyItemsGridComponent', () => {
       expect(assemblyItemsFacade.itemsFrequencyChanged).toHaveBeenCalledWith('1', 10);
     });
 
+    it('should call itemsFrequencyChange if an items assemblyItemFrequency is changed to Zero', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemsFrequencyChanged');
+
+      TestBed.inject(AssemblyTakeoffFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { changes: [{ data: { assemblyItemFrequency: 0 }, key: { itemId: '1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemsFrequencyChanged).toHaveBeenCalledWith('1', 0);
+    });
+
     it('should call measureTypeChanged if an items measureType is changed', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(assemblyItemsFacade, 'measureTypeChanged');
