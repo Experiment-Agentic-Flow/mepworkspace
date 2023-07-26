@@ -281,6 +281,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.onToggleSpinner(false);
       });
+
+    this.stateService.isAutoRenameSnapshotPanelOpen$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isAutoRenameSnapshotPanelOpen) => {
+        this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
+      });
   }
 
   private setupSaveAnnotations() {
@@ -294,6 +300,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.cancelCurrentTakeoff();
         this.openBottomPanel();
       });
+  }
+
+  private setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen: boolean) {
+    if (isAutoRenameSnapshotPanelOpen) {
+      this.isBottomPanelOpen$.next(true);
+      this.closeBottomPanel();
+    } else {
+      this.isBottomPanelOpen$.next(false);
+      this.openBottomPanel();
+    }
   }
 
   private createRunOnTakeoffStarted() {
