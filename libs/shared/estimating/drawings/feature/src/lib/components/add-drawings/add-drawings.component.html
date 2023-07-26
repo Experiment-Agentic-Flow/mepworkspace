@@ -132,8 +132,12 @@
                 src="assets/shared/images/blueSpinner.gif"
               />
               <i
-                *ngIf="!file.uploadInProgress"
-                class="input-check-icon ticons ticons-check_circle uploadCompletedIcon"
+                *ngIf="!file.uploadInProgress && file.uploadSuccessIcon"
+                class="input-check-icon ticons ticons-check_circle upload-icon upload-icon-completed"
+              ></i>
+              <i
+                *ngIf="!file.uploadInProgress && !file.uploadSuccessIcon"
+                class="input-check-icon ticons ticons-cancel upload-icon upload-icon-failed"
               ></i>
               <span>
                 {{ file.name }}

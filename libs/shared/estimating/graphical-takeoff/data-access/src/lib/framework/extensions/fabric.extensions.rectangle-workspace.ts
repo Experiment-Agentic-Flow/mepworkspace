@@ -1,6 +1,5 @@
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
-import { RectangleWorkspace } from 'fabric/fabric-impl';
 
 export class FabricExtensionsRectangleWorkspace {
   /**
@@ -11,23 +10,24 @@ export class FabricExtensionsRectangleWorkspace {
       return;
     }
 
-    const extension: Partial<RectangleWorkspace> = {
-      type: 'rectangleWorkspace',
-      groupType: 'rectangleWorkspace',
+    const extension: Partial<fabric.RectangleWorkspace> = {
+      type: AnnotationType.rectangularWorkspace,
+      groupType: AnnotationGroupType.rectangularWorkspace,
 
       cacheProperties: fabric.Rect.prototype.cacheProperties.concat('label'),
 
-      initialize(this: RectangleWorkspace, options) {
+      initialize(this: fabric.RectangleWorkspace, options: Partial<fabric.RectangleWorkspace>) {
         options || (options = {});
         this.callSuper('initialize', options);
         this.set('label', options.label || '');
         this.set('fontSize', options.fontSize || 10);
         this.set('fontFamily', options.fontFamily || 'Helvetica');
         this.set('fontWeight', options.fontWeight || 'normal');
-        this.set('type', 'rectangleWorkspace');
+        this.set('type', AnnotationType.rectangularWorkspace);
+        return this;
       },
 
-      toObject(this: RectangleWorkspace) {
+      toObject(this: fabric.RectangleWorkspace) {
         return fabric.util.object.extend(this.callSuper('toObject'), {
           label: this.get('label'),
           fontSize: this.get('fontSize'),
@@ -37,7 +37,7 @@ export class FabricExtensionsRectangleWorkspace {
         });
       },
 
-      _render(this: RectangleWorkspace, ctx) {
+      _render(this: fabric.RectangleWorkspace, ctx) {
         this.callSuper('_render', ctx);
         if (this.isValidSize()) {
           ctx.font = this.fontWeight + ' ' + this.fontSize + 'px ' + this.fontFamily;
@@ -50,28 +50,7 @@ export class FabricExtensionsRectangleWorkspace {
     fabric.RectangleWorkspace = fabric.util.createClass(fabric.Rect, extension);
 
     fabric.RectangleWorkspace.fromObject = function (object, callback?, forceAsync?) {
-      return fabric.Object._fromObject('RectangleWorkspace', object, callback, forceAsync) as fabric.RectangleWorkspace;
+      return fabric.Object._fromObject('RectangleWorkspace', object, callback, forceAsync) as fabric.Rect;
     };
-  }
-}
-
-declare global {
-  namespace fabric {
-    class RectangleWorkspace extends fabric.Rect {
-      readonly type: 'rectangleWorkspace';
-      readonly groupType: 'rectangleWorkspace';
-      constructor(
-        options?: IRectOptions & { label?: string; fontSize?: number; fontFamily?: string; fontWeight?: string }
-      );
-      initialize(
-        this: RectangleWorkspace,
-        options?: IRectOptions & { label?: string; fontSize?: number; fontFamily?: string; fontWeight?: string }
-      );
-      detailScale: Scale;
-      label: string;
-      fontSize: number;
-      fontFamily: string;
-      fontWeight: string;
-    }
   }
 }

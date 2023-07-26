@@ -9,28 +9,33 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
-  COMMAND,
-  CanvasCallback,
-  CanvasCommand,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
+import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
   PolarSettings,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import {
+  ActiveCanvasService,
+  AnnotationReverter,
+  CanvasManager,
+  CanvasMode,
+  MODES,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_CALLBACK_TYPE,
+  COMMAND,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject, combineLatest } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 
@@ -64,12 +69,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     });
   }
 
-  @Input() userSettings: any;
-  @Input() appSettings: any;
+  @Input() userSettings: {
+    userId: string;
+    subJobId: string;
+  };
   @Input() activeAnnotations: { objects?: UngroupedAnnotation[] };
   @Input() activeDrawing: Drawing;
-  @Input() tempAnnotations: any;
-  @Input() runValid: boolean;
   @Input() isInAdderMode: boolean;
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
@@ -84,7 +89,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   currentRotation = 0;
   resizeId = null;
-  options = null;
   currentViewport: { width: number; height: number };
   masterContainerElement;
   polarSettings: PolarSettings;
@@ -112,33 +116,23 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.canvasManager.togglePointText(showPointText);
     });
 
-    this.options = {
-      canvasId: 'annotationCanvas',
-      drawingId: this.appSettings ? this.appSettings.drawingId : '',
-      drawingName: this.appSettings ? this.appSettings.drawingName : '',
-      jobId: this.appSettings ? this.appSettings.jobId : '',
-      jobName: this.appSettings ? this.appSettings.jobName : '',
-      activeUser: this.userSettings ? this.userSettings.userId : '',
-      detached: this.detachedMode,
-      activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
-      activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
-      polarCountEnabled: this.polarSettings.polarCountEnabled,
-      snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-      adderValue: this.adderValue,
-      showAdderAndElevation: showVerticalLength,
-      canvasLock: false,
-      // one callback to rule them all
-      callback: this.callbackDelegate,
-      perimeter: this.translocoService.translate('canvas.perimeter'),
-      area: this.translocoService.translate('canvas.area'),
-      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
-      subJobId: this.userSettings ? this.userSettings.subJobId : '',
-      runValid: this.runValid,
-      maxZoomLevel: this.canvasMaxZoomLevel,
-    };
-
     setTimeout(() => {
-      this.canvasManager.init(this.options);
+      this.canvasManager.init({
+        canvasId: 'annotationCanvas',
+        activeUserId: this.userSettings ? this.userSettings.userId : '',
+        detached: this.detachedMode,
+        polarCountEnabled: this.polarSettings.polarCountEnabled,
+        snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
+        adderValue: this.adderValue,
+        showAdderAndElevation: showVerticalLength,
+        canvasLock: false,
+        callback: this.callbackDelegate,
+        perimeterText: this.translocoService.translate('canvas.perimeter'),
+        areaText: this.translocoService.translate('canvas.area'),
+        stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+        subJobId: this.userSettings ? this.userSettings.subJobId : '',
+        maxZoomLevel: this.canvasMaxZoomLevel,
+      });
 
       this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
         this.canvasManager.clearSelection();
@@ -158,21 +152,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
       combineLatest([this.activeCanvasService.nextTakeoff$, this.activeCanvasService.takeoffEditingDisabled$])
         .pipe(takeUntil(this.unsubscribe$))
-        .subscribe(([nextTakeOff, takeoffToolsDisabled]) => {
+        .subscribe(() => {
           if (this.detachedMode) {
             return;
           }
-
-          if ((nextTakeOff && nextTakeOff.isLinkToEstimatingStep) || takeoffToolsDisabled) {
-            this.canvasManager.disableAllTakeoffSelection();
-          } else {
-            this.canvasManager.resetTakeoffSelectionBehavior();
-          }
+          
+        this.canvasManager.resetAllAnnotationsSelectionBehavior();
         });
     });
   }
 
-  private getSnapAngles(interval) {
+  private getSnapAngles(interval: number) {
     const snapAngles = [];
     for (let i = 0; i <= 360; i += interval) {
       snapAngles.push(i);
@@ -235,10 +225,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       }
     }
 
-    if (changes.appSettings) {
-      this.processStateChange(changes.appSettings.currentValue);
-    }
-
     if (changes.activeDrawing) {
       this.activeCanvasService.whenViewportIsSet(() => {
         this.canvasManager.loadDrawing({ ...this.activeDrawing });
@@ -254,10 +240,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.canvasManager.hideAnnotations();
         }
       });
-    }
-
-    if (changes.runValid) {
-      this.canvasManager.setRunValid(changes.runValid.currentValue);
     }
 
     if (changes.isInAdderMode) {
@@ -389,12 +371,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   private saveLegendPosition(legendPosition: LegendPosition) {
     this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
-  }
-
-  processStateChange(change) {
-    // console.log(
-    //   'settings change handler'
-    // );
   }
 
   // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event
