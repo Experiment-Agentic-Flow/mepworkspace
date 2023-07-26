@@ -68,7 +68,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         
         this.overlaysForDrawing = savedOverlays.filter(
           (overlay) => 
-            overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
+            overlay?.initialDrawingId === selectedDrawing?.id || overlay?.revisedDrawingId === selectedDrawing?.id
         ).sort((a,b) => a.name.localeCompare(b.name));
 
     	  // if we have no overlays or if the active drawing changed, reset
