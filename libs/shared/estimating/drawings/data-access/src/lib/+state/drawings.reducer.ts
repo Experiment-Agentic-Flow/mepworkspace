@@ -142,9 +142,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.LoadDrawings: {
-      const currentEstimateId = state.drawingsList[0]?.estimateId;
+      const oldEstimateId = state.drawingsList[0]?.estimateId;
       const currentDrawingsSelection =
-        action.estimateId !== currentEstimateId
+        action.estimateId !== oldEstimateId
           ? { type: DrawingsSelectionOptions.all as const }
           : state.currentDrawingsSelection;
 
