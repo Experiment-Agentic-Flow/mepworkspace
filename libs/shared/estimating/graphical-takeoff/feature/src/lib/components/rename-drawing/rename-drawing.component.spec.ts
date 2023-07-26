@@ -21,7 +21,7 @@ describe('RenameDrawingComponent', () => {
   let stateService: StateService;
 
   beforeEach(async () => {
-    sharedGraphicalTakeoffFacade = MockService(sharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     const formBuilder: FormBuilder = new FormBuilder();
@@ -62,7 +62,7 @@ describe('RenameDrawingComponent', () => {
       declarations: [RenameDrawingComponent, FormGroupStubDirective],
       providers: [
         FormBuilder,
-        { provide: sharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: FormBuilder, useValue: formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
