@@ -6,6 +6,7 @@ import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { CivicAddress, OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
@@ -18,6 +19,7 @@ import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/us
 import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -49,6 +51,11 @@ export class OrderDetailsComponent implements OnInit {
   isBillingValid: boolean;
   isDeliveryValid: boolean;
   deliveryMethods: string[];
+  suppliersObs$: Observable<MyDistributor[]>;
+  suppliers = [""];
+
+  // TEMPORARY
+  isQuote = true;
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -100,7 +107,8 @@ export class OrderDetailsComponent implements OnInit {
     private stateService: StateService,
     private matIconRegistry: MatIconRegistry,
     private domSanitzer: DomSanitizer,
-    private cdref: ChangeDetectorRef
+    private cdref: ChangeDetectorRef,
+    private sxuiProjectsFacade: SxuiProjectsFacade,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
 
@@ -137,6 +145,11 @@ export class OrderDetailsComponent implements OnInit {
       filter((order) => !!order),
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
+
+    this.sxuiProjectsFacade.approvedDistributors$
+    // .pipe(
+    //   map()
+    .subscribe((distributors) => distributors.forEach(distributor => this.suppliers.push(distributor.name)));
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
