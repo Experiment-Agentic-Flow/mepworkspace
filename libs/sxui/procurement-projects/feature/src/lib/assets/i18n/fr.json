@@ -34,6 +34,7 @@
       "catalogNumber": "Référence catalogue",
       "itemDescription": "Description de l'élément",
       "commodity": "Commodité",
+      "costCode": "Cost Code",
       "estimatePrice": "Prix de l'offre",
       "uom": "UDM",
       "supplier": "Fournisseur",

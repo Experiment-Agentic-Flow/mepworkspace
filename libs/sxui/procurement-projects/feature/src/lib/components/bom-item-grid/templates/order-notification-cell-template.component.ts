@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BomLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { take } from 'rxjs/operators';
 import { BomBreadcrumbsService } from '../../../services/bom-breadcrumbs.service';
 
@@ -30,7 +29,7 @@ export class OrderNotificationCellTemplateComponent extends BaseCellTemplateComp
     super();
   }
 
-  navigateToOrders(bomLine: BomLineModel) {
+  navigateToOrders(bomLine: any) {
     const orderIds = bomLine.orders.map((orderedDetail) => orderedDetail.orderId);
 
     this.bomBreadcrumbsService.projectBreadCrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
