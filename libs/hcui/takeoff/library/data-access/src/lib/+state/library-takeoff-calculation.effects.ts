@@ -1,21 +1,20 @@
 import { Injectable } from '@angular/core';
-import { SharedTakeoffFacade, broadcastEvents } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
-import { filter, map, mapTo, switchMap, take, withLatestFrom } from 'rxjs/operators';
-import { LibraryTakeoffFacade } from './library-takeoff.facade';
-import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/shared/util';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { SharedTakeoffFacade, broadcastEvents } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/shared/util';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
-import { Store } from '@ngrx/store';
 
 @Injectable()
 export class LibraryTakeoffCalculationEffects {
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
-      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.libraryTakeoffFacade.contentCatalog$),
+      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.store.select(LibraryTakeoffQuery.getContentCatalog)),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
           contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
@@ -37,7 +36,7 @@ export class LibraryTakeoffCalculationEffects {
   recalculateLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
-      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.libraryTakeoffFacade.contentCatalog$),
+      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.store.select(LibraryTakeoffQuery.getContentCatalog)),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
           contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
@@ -80,7 +79,6 @@ export class LibraryTakeoffCalculationEffects {
   constructor(
     private actions$: Actions,
     private sharedTakeoffFacade: SharedTakeoffFacade,
-    private libraryTakeoffFacade: LibraryTakeoffFacade,
     private store: Store
   ) {}
 }

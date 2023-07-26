@@ -27,7 +27,7 @@ export class SummaryBreadcrumbResolver implements Resolve<BreadcrumbData[]>
         const keys = breadcrumbInformation?.map(b => b.key);
 
         const result$ = combineLatest([
-            this.projectResolver.resolve(),
+            this.projectResolver.resolve(route),
             this.estimateNameBreadCrumb.resolve()
         ]).pipe(
             take(1),
