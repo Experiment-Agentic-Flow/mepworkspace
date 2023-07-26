@@ -146,7 +146,7 @@
     "noData": "No data"
   },
   "projects": "Projects",
-  "orders": "Orders",
+  "quotesAndOrders": "Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Zero Quantity Items",
     "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",

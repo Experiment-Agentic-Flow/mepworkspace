@@ -6,7 +6,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 
-import { OrderListComponent } from './order-list.component';
+import { QuoteAndOrderListComponent } from './quote-and-order-list.component';
 import { By } from '@angular/platform-browser';
 import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -14,9 +14,9 @@ import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/s
 import { StateService } from '../../application-services/state.service';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
-describe('OrderListComponent', () => {
-  let component: OrderListComponent;
-  let fixture: ComponentFixture<OrderListComponent>;
+describe('QuoteAndOrderListComponent', () => {
+  let component: QuoteAndOrderListComponent;
+  let fixture: ComponentFixture<QuoteAndOrderListComponent>;
   let mockOrderSummary1, mockOrderSummary2: OrderSummaryResponse;
   let mockOrderSummaries1, mockOrderSummaries2, mockOrderSummaries3: Paginated<OrderSummaryResponse>
 
@@ -98,7 +98,7 @@ describe('OrderListComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
-        OrderListComponent,
+        QuoteAndOrderListComponent,
         MockComponent(MepBreadcrumbComponent),
         MockComponent(OrderListGridComponent),
         MockDirective(SpinnerDirective),
@@ -118,7 +118,7 @@ describe('OrderListComponent', () => {
   });
 
   it('should create', () => {
-    fixture = TestBed.createComponent(OrderListComponent);
+    fixture = TestBed.createComponent(QuoteAndOrderListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
@@ -128,7 +128,7 @@ describe('OrderListComponent', () => {
     const stateService = TestBed.inject(StateService);
     stateService.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
 
-    fixture = TestBed.createComponent(OrderListComponent);
+    fixture = TestBed.createComponent(QuoteAndOrderListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -143,7 +143,7 @@ describe('OrderListComponent', () => {
     const stateService = TestBed.inject(StateService);
     stateService.selectedProject$ = of(undefined);
 
-    fixture = TestBed.createComponent(OrderListComponent);
+    fixture = TestBed.createComponent(QuoteAndOrderListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     component.ngOnInit();
@@ -166,7 +166,7 @@ describe('OrderListComponent', () => {
       ordersFcade.orderSummaries$ = of(mockOrderSummaries1);
       stateService.selectedProject$ = of({ id: 'projectId-1', name: 'test-project' } as ProjectResponse);
 
-      fixture = TestBed.createComponent(OrderListComponent);
+      fixture = TestBed.createComponent(QuoteAndOrderListComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -185,7 +185,7 @@ describe('OrderListComponent', () => {
       stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
       spyOn(ordersFcade, 'loadOrderSummariesByProjectId');
 
-      fixture = TestBed.createComponent(OrderListComponent);
+      fixture = TestBed.createComponent(QuoteAndOrderListComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.ngOnInit();

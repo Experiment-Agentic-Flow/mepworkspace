@@ -146,7 +146,7 @@
     "noData": "Keine Daten"
   },
   "projects": "Projekte",
-  "orders": "Bestellungen",
+  "quotesAndOrders": "Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Nullmengen-Positionen",
     "message": "Die Bestellung kann nicht gespeichert werden, wenn sie Positionen mit Nullmengen enthält. Bitte entfernen oder ändern Sie diese",
