@@ -36,6 +36,7 @@ export class MenuDefinition {
       link: '/drawings',
       icon: 'icon-drawings.svg',
       items: [],
+      dataProductAttribute:'drawingsTab'
     };
   }
 
@@ -86,6 +87,7 @@ export class MenuDefinition {
       link: '/estimate-takeoff/audit-trail',
       icon: 'icon-takeoff.svg',
       items: [],
+      dataProductAttribute:'takeoffTab'
     };
   }
 
@@ -106,6 +108,7 @@ export class MenuDefinition {
       link: '/mycontent',
       icon: 'icon-mycontent.svg',
       items: [],
+      dataProductAttribute:'myContentTab'
     };
   }
 
@@ -196,6 +199,7 @@ export class MenuDefinition {
       link: '/estimate-closeout',
       icon: 'icon-closeout.svg',
       items: [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.finalPricing()],
+      dataProductAttribute:'closeoutTab'
     };
   }
 
