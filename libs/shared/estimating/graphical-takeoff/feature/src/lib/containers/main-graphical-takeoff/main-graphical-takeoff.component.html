@@ -2,7 +2,6 @@
   <mep-drawing-tab
     #drawingTab
     *ngFor="let tab of tabs"
-    [drawingsAndScales]="drawingAndScale$ | async"
     [selectedDrawing]="activeDrawing"
     [isDisabled]="isActiveTakeoff"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
@@ -246,7 +245,6 @@
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="this.defaultUserSettings"
     [canvasCommand]="activeCommand"
-    [runValid]="true"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
     (dataChangedEvent)="onDataChanged($event)"
@@ -424,7 +422,7 @@
 ></mep-scale-change-notification-pop-up>
 
 <dx-popup
-  *ngIf="isStylePopupVisible$ | async"
+  *ngIf="isCreateStylePopupVisible$ | async"
   [width]="450"
   [height]="'auto'"
   [showTitle]="true"
@@ -433,7 +431,7 @@
   [hideOnOutsideClick]="false"
   [showCloseButton]="true"
   (onHiding)="onCreateStyleCanceled()"
-  [visible]="isStylePopupVisible$ | async"
+  [visible]="isCreateStylePopupVisible$ | async"
   [mepSpinner]="isStyleSaving$ | async"
   mepSpinnerSize="large"
 >

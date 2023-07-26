@@ -1,4 +1,4 @@
-import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
 import { PolarUtils } from './utilities.polar';
@@ -7,7 +7,7 @@ describe('PolarUtils', () => {
   beforeEach(() => {
     ActiveCanvas.foregroundCanvas = {
       getPointer: jasmine.createSpy('ActiveCanvas.canvas.getPointer') as any,
-    } as AnnotationCanvas;
+    } as MepCanvas;
 
     spyOn(Calculate, 'calculatePolarAngle');
   });

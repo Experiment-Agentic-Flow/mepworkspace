@@ -44,6 +44,7 @@ describe('FavoriteListsComponent', () => {
       }),
       importFavourites$: of(false),
       customerId$: of('testId123'),
+      hvacFeatureEnabled$: of(false)
     };
 
     const favouritesGridConfigStub = {
@@ -285,6 +286,41 @@ describe('FavoriteListsComponent', () => {
       ]);
     });
 
+    it('shouldnt show HVAC in the industry list if the feature flag is false even if a selected industry', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of(<any>{
+        region: 'CA',
+        industry: 'Electrical',
+        selectedIndustries: ['Electrical', 'Mechanical', 'HVAC'],
+      });
+
+      component.ngOnInit();
+
+      expect(component.industryList).toEqual([
+        { industry: 'Mechanical', localisedIndustry: 'itemManagerFeature.region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'itemManagerFeature.region.electrical' },
+      ]);
+    });
+
+    it('should show HVAC in the industry list if the feature flag is true and it is a selectedIndustry', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of(<any>{
+        region: 'CA',
+        industry: 'Electrical',
+        selectedIndustries: ['Electrical', 'Mechanical', 'HVAC'],
+      });
+      stateService.hvacFeatureEnabled$ = of(true);
+
+      component.ngOnInit();
+
+      expect(component.industryList).toEqual([
+        { industry: 'Mechanical', localisedIndustry: 'itemManagerFeature.region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'itemManagerFeature.region.electrical' },
+        { industry: 'HVAC', localisedIndustry: 'itemManagerFeature.region.hvac' },
+      ]);
+    });
+
+
     it('should set hasFavourites to true if the favourites list is greater or equal to one', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.favoriteLists$ = of(<any>[{ id: '12346', industry: 'Electrical' }]);
@@ -507,32 +543,28 @@ describe('FavoriteListsComponent', () => {
     });
 
     it(`should set companyIndustry to the 1st value in industryList AND not found in local storage`, () => {
-      const appSettingsStateService = TestBed.inject(StateService);
-
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
+      fixture.detectChanges();
+
       component.industryList = [
         { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
         { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
       ];
-      fixture.detectChanges();
       component.addItem('');
 
       expect(component.companyIndustry).toEqual('Electrical');
     });
 
     it(`should set companyIndustry to the previously used industry`, () => {
-      const appSettingsStateService = TestBed.inject(StateService);
-
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Mechanical');
+      fixture.detectChanges();
       component.industryList = [
         { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
         { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
       ];
-
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Mechanical');
-      fixture.detectChanges();
       component.addItem('');
 
       expect(component.companyIndustry).toEqual('Mechanical');

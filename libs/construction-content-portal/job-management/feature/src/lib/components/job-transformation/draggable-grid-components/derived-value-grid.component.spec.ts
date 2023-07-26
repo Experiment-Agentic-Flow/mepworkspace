@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { DerivedValueGridComponent } from './derived-value-grid.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+
 describe('DerivedValueGridComponent', () => {
   let component: DerivedValueGridComponent;
   let fixture: ComponentFixture<DerivedValueGridComponent>;
@@ -29,9 +33,10 @@ describe('DerivedValueGridComponent', () => {
   ];
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [ TranslocoLocaleModule.forRoot()],
       declarations: [DerivedValueGridComponent],
-      providers: [],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DerivedValueGridComponent);
