@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 
+import * as AutoRenameSelectors from './auto-rename.selectors';
 import * as AutoRenameActions from './auto-rename.actions';
 import { AutoRenameFacade } from './auto-rename.facade';
 
@@ -107,6 +108,25 @@ describe('AutoRenameFacade', () => {
       actions$.next(AutoRenameActions.snapshotSelectionSnackbarCancelClicked());
 
       expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('isAutoRenameSnapshotPanelOpen$', () => {
+    it('should provide the snapshot selection panel open from state', () => {
+      const store = TestBed.inject(MockStore);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === AutoRenameSelectors.getIsSnapshotSelectionPanelOpen) {
+          return of(true);
+        }
+
+        return of(undefined);
+      });
+
+      const subject = TestBed.inject(AutoRenameFacade);
+      let isAutoRenameSnapshotPanelOpen;
+      subject.isAutoRenameSnapshotPanelOpen$.subscribe((response) => (isAutoRenameSnapshotPanelOpen = response));
+
+      expect(isAutoRenameSnapshotPanelOpen).toBeTruthy();
     });
   });
 

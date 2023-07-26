@@ -79,7 +79,8 @@ export class OrderService {
         erpJobCode: orderResponse.erpSync.erpJobCode,
         glCode: orderResponse.erpSync.glCode,
         vendorCode: orderResponse.erpSync.vendorCode
-      }
+      },
+      phaseType: "Order"
     } as UpdateOrderRequest;
 
     const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${orderResponse.id}`;
@@ -100,8 +101,13 @@ export class OrderService {
   }
 
   sendOrder(order: OrderResponse, orderLines: OrderLineResponse[], emailRequest: OrderEmailRequestModel) {
+    const newOrder = {
+      ...order,
+      phaseType: "Order"
+    } as OrderResponse;
+
     const sendOrderRequest = {
-      order,
+      order: newOrder,
       orderLines,
       emailRequest
     } as SendOrderRequest;

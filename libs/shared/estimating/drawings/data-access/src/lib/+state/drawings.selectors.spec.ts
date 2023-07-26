@@ -584,6 +584,12 @@ describe('Drawings Selectors', () => {
         },
       ]);
     });
+
+    it('should return empty array if files or folders from Trimble Connect do NOT exist and selected project is NOT set', () => {
+      const result  = drawingsQuery.getDrawingsFilesAndFolders(storeState);
+
+      expect(result).toEqual([]);
+    });
   });
 
   describe('getCurrentDrawings', () => {
