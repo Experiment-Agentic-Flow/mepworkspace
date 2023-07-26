@@ -81,7 +81,7 @@ describe('HvacTakeoffEffects', () => {
         catalogNumber: 'cat-no',
         itemDescription: 'elbow',
         id: 'itemId',
-        measureType: "Count",
+        measureType: "COunT",
         manufacturer: 'Trimble',
         itemType: "hvac"
       };
@@ -104,13 +104,13 @@ describe('HvacTakeoffEffects', () => {
       }));
     });
 
-    it('should set measuretype to length if measuretype is not count', () => {
+    it('should set measuretype to length if length is an uppercase string', () => {
       const selectedContent = {
         catalog: 'Hvac',
         catalogNumber: 'cat-no',
         itemDescription: 'elbow',
         id: 'itemId',
-        measureType: "length",
+        measureType: "LeNgth",
         manufacturer: 'Trimble',
         itemType: "hvac"
       };
