@@ -81,6 +81,7 @@ export class SavedOverlaysComponent implements OnChanges {
 
       if (this.currentOverlayToggleComponent && this.currentOverlayToggleComponent !== e.component) {
         this.setCurrentOverlayToggleState(false);
+        this.showOverlayClicked.emit({ show: false, overlayId: this.currentToggledOnId });
       }
 
       this.currentOverlayToggleComponent = e.component;
@@ -89,9 +90,8 @@ export class SavedOverlaysComponent implements OnChanges {
       } else {
         this.currentToggledOnId = undefined;
       }
+      this.showOverlayClicked.emit({ show: e.value, overlayId: itemId });
     }
-    
-    this.showOverlayClicked.emit({ show: e.value, overlayId: itemId });
   }
 
   onSelectionChanged(e: { addedItems: DrawingOverlay[], removedItems: DrawingOverlay[]}) {

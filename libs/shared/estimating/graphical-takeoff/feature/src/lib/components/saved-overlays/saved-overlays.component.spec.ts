@@ -227,7 +227,7 @@ describe('SavedOverlaysComponent', () => {
 
       component.onToggleValueChanged(event, '5678');
 
-      expect(component.showOverlayClicked.emit).toHaveBeenCalledTimes(1);
+      expect(component.showOverlayClicked.emit).toHaveBeenCalledTimes(0);
     });
 
     it('should not emit showOverlayClicked twice if the itemId is falsy', () => {
@@ -241,7 +241,7 @@ describe('SavedOverlaysComponent', () => {
 
       component.onToggleValueChanged(event, '');
 
-      expect(component.showOverlayClicked.emit).toHaveBeenCalledTimes(1);
+      expect(component.showOverlayClicked.emit).toHaveBeenCalledTimes(0);
     });
 
     it('should reset the current overlay use as background value to false if there is a current overlay and it is not the overlay in the event', () => {
