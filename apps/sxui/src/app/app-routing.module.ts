@@ -74,7 +74,7 @@ const routes: Routes = [
     },
   },
   {
-    path: 'quotesandorders',
+    path: 'orders',
     canActivate: [MepAuthenticateGuard, AccessGuard],
     loadChildren: () => import('@hcworkspace/sxui/orders/feature').then((m) => m.SxuiOrdersFeatureModule),
     data: {

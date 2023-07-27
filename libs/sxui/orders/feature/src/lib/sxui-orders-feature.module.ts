@@ -52,7 +52,7 @@ export const ordersFeatureRoutes: Route[] = [
     }
   },
   {
-    path: 'orderlist',
+    path: 'quoteandorderlist',
     component: QuoteAndOrderListComponent,
     data:{
       menuType: "Home",
