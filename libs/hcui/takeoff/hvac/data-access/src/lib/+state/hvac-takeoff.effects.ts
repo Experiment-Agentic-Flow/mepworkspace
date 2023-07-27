@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class HvacTakeoffEffects {
@@ -24,9 +25,10 @@ export class HvacTakeoffEffects {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
             description: action.content.itemDescription,
-            itemId: action.content.itemId,
-            measureType: action.content.measureType,
+            itemId: action.content.id,
+            measureType: action.content.measureType.toLowerCase() as ItemMeasureType,
             manufacturer: action.content.manufacturer,
+            itemType: action.content.itemType
           },
         })
       )
