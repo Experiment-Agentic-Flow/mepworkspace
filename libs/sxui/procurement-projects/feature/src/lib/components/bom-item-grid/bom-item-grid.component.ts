@@ -85,46 +85,29 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.setupToolbarOptions();
 
     this.loadAllBomLines(this.selectedBom.id);
+
+    this.projectsFacade.isLoadBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.isBusy = false;
+    });
+
+    this.projectsFacade.isLoadBomLinesFailure$.pipe(take(1)).subscribe((_) => {
+      this.toastService.error(this.translocoService.translateObject('procurementProjects.loadBomLinesFailure'), null, 1000);
+    });
   }
 
   async loadAllBomLines(bomId: string) {
-    let results: BomLineResponse[] = [];
-    let bomLines = [];
+    this.isBusy = true;
+    let bomLines: BomLineResponse[] = [];
 
     const response = await this.loadBomLinesByBomId(bomId, 1);
-    results = [...response.bomLines];
+    bomLines = [...response.bomLines];
 
     for (let index = 2; index <= response.totalPages; index++) {
       const nextPageResponse = await this.loadBomLinesByBomId(bomId, index);
-      results = [...nextPageResponse.bomLines];
+      bomLines = bomLines.concat(nextPageResponse.bomLines);
     }
 
-    results.forEach(result => {
-      let bomLine = {
-        bomId: result.bomId,
-        catalogNumber: result.references.find(reference => reference.source === "CatalogNumber").identifier,
-        componentId: result.references.find(reference => reference.source === "ComponentId").identifier,
-        description: result.product.description,
-        id: result.id,
-        lastUpdatedDate: result.lastUpdatedDate,
-        manufacturerName: result.product.manufacturerName,
-        orders: [...result.orderLines],
-        priceQuantity: result.quantity,
-        productType: result.product.type,
-        requiredQuantity: result.quantity,
-        size: result.product.size,
-        sourcePrice: result.pricing.sourcePrice,
-        supplierId: result.supplier.id,
-        supplierName: result.supplier.name,
-        supplierPrice: result.pricing.supplierPrice,
-        unitPrice: result.pricing.supplierPrice,
-        costCode: result.workBreakdown.costCode
-      }
-
-      bomLines.push(bomLine);
-    });
-
-    this.gridOptions.dataSource = bomLines;
+    this.gridOptions.dataSource = this.mapResponseToGrid(bomLines);
   }
 
   async loadBomLinesByBomId(bomId: string, pageNumber: number, pageSize = 100): Promise<{bomLines: BomLineResponse[], totalPages: number}> {
@@ -194,13 +177,54 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
+  private mapResponseToGrid(results: BomLineResponse[]) {
+    let bomLines = [];
+
+    results.forEach(result => {
+      let bomLine = {
+        bomId: result.bomId,
+        catalogNumber: result.references.find(reference => reference.source === "CatalogNumber").identifier,
+        componentId: result.references.find(reference => reference.source === "ComponentId").identifier,
+        description: result.product.description,
+        id: result.id,
+        lastUpdatedDate: result.lastUpdatedDate,
+        manufacturerName: result.product.manufacturerName,
+        orders: [...result.orderLines],
+        priceQuantity: result.quantity,
+        productType: result.product.type,
+        requiredQuantity: result.quantity,
+        size: result.product.size,
+        sourcePrice: result.pricing.sourcePrice,
+        supplierId: result.supplier.id,
+        supplierName: result.supplier.name,
+        supplierPrice: result.pricing.supplierPrice,
+        unitPrice: result.pricing.supplierPrice,
+        costCode: result.workBreakdown.costCode
+      };
+
+      bomLines.push(bomLine);
+    });
+
+    return bomLines;
+  }
+
   private onRowUpdating = (event: any) => {
     if(event) {
       const bomLineId = event.oldData.id;
       const newCostCode = event.newData.costCode;
       const oldCostCode = event.oldData.costCode;
 
-      this.projectsFacade.updateBomLine(bomLineId, 'add', '/costCode', newCostCode);
+      if(newCostCode !== oldCostCode) {
+        this.projectsFacade.updateBomLine(bomLineId, 'add', '/costCode', newCostCode);
+
+        this.projectsFacade.isUpdatedBomLineSuccess$.pipe(take(1)).subscribe((_) => {
+          this.toastService.success(this.translocoService.translateObject('procurementProjects.updateBomLineSuccess'), null, 1000);
+        });
+
+        this.projectsFacade.isUpdatedBomLineFailure$.pipe(take(1)).subscribe((_) => {
+          this.toastService.error(this.translocoService.translateObject('procurementProjects.updateBomLineFailure'), null, 1000);
+        });
+      }
     }
   }
 
