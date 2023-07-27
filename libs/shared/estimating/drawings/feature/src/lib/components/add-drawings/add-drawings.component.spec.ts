@@ -122,11 +122,20 @@ describe('AddDrawingsComponent', () => {
           {
             id: 'Folder_1_Id',
             name: 'Folder_1',
-            parentId: undefined, // should discard root project id
+            parentId: project_root_Id,
             type: FOLDER_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
+          },
+          {
+            id: project_root_Id,
+            name: 'selected_project_name',
+            parentId: undefined, //root folder has no parent
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-project.svg',
+            expanded: true,
           },
         ] as ConnectFileOrFolderItem[]);
         done();
@@ -189,11 +198,20 @@ describe('AddDrawingsComponent', () => {
           {
             id: 'Folder_1_Id',
             name: 'Folder_1',
-            parentId: undefined, // should discard root project id
+            parentId: project_root_Id,
             type: FOLDER_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
+          },
+          {
+            id: project_root_Id,
+            name: 'selected_project_name',
+            parentId: undefined, //root folder has no parent
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-project.svg',
+            expanded: true,
           },
         ] as ConnectFileOrFolderItem[]);
         done();
@@ -252,11 +270,20 @@ describe('AddDrawingsComponent', () => {
           {
             id: 'Folder_1_Id',
             name: 'Folder_1',
-            parentId: undefined, // should discard root project id
+            parentId: project_root_Id,
             type: FOLDER_TYPE,
             selected: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
+          },
+          {
+            id: project_root_Id,
+            name: 'selected_project_name',
+            parentId: undefined, //root folder has no parent
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-project.svg',
+            expanded: true,
           },
         ] as ConnectFileOrFolderItem[]);
         done();
