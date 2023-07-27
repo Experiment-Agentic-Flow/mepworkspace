@@ -4,7 +4,12 @@ import { Component } from '@angular/core';
   selector: 'mep-quotes-and-orders-header-custom-cell-template',
   template: `
     <div *dxTemplate="let cell of 'headerCustomCellTemplate'" [attr.data-test-field]="cell.column.name + 'Header'">
-      {{ cell.column.caption }}
+    <ng-container *ngIf="cell.column.name === 'totalCost'; else defaultTemplate">
+        {{ cell.column.caption + ' ($)' }}
+      </ng-container>
+      <ng-template #defaultTemplate>
+        {{ cell.column.caption }}
+      </ng-template>
     </div>
   `,
 })
