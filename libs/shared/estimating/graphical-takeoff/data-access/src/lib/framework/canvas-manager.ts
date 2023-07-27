@@ -103,7 +103,6 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -138,7 +137,6 @@ export class CanvasManager {
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
-    private takeoffMeasureFacade: TakeoffMeasureFacade,
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
@@ -448,7 +446,6 @@ export class CanvasManager {
         this.utilities
       ),
       new LengthTakeoffAnnotationTool(
-        this.takeoffMeasureFacade,
         this.annotationQuantityProcessor,
         this.connection,
         this.cursorEventsProcessor,

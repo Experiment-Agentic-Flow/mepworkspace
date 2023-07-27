@@ -103,7 +103,6 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -126,7 +125,6 @@ describe('CanvasManager', () => {
   let dialogService: MepDialogService;
   let drawingCompareProcessor: DrawingCompareProcessor;
   let fabricExtensionsService: FabricExtensionsService;
-  let takeoffMeasureFacade: TakeoffMeasureFacade;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
   let objectFactory: ObjectFactory;
@@ -143,8 +141,6 @@ describe('CanvasManager', () => {
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-
-    takeoffMeasureFacade = MockService(TakeoffMeasureFacade);
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
@@ -333,7 +329,6 @@ describe('CanvasManager', () => {
         { provide: Decoration, useValue: decoration },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
-        { provide: TakeoffMeasureFacade, useValue: takeoffMeasureFacade },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: MepDialogService, useValue: dialogService },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
@@ -382,7 +377,6 @@ describe('CanvasManager', () => {
       ActiveTool.setToolCallback = undefined;
       canvasManager = new CanvasManager(
         fabricExtensionsService,
-        takeoffMeasureFacade,
         activeCanvasService,
         annotationDeleteProcessor,
         annotationMergeProcessor,
