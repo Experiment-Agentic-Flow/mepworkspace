@@ -76,7 +76,7 @@ export class QuoteAndOrderListComponent implements OnInit, OnDestroy {
       },
       {
         name: this.translocoService.translate(`${this.translationBaseSelector}.quotesAndOrders`),
-        path: '/orderlist',
+        path: '/quoteandorderlist',
       },
     ];
   }
