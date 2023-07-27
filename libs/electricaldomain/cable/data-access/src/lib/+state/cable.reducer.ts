@@ -159,6 +159,15 @@ on(CableActions.setShouldOverrideCd, (state, {shouldOverrideCd}) => ({...state,
     }
   })),
 
+on(CableActions.setConfiguration, (state, {configuration}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, configuration: configuration
+      }
+    }
+  })),
+
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

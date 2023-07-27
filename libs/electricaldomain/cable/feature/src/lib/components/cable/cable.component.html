@@ -43,6 +43,10 @@
                 [calculatedCd]="calculatedCd"
                 (isValid)="isValidDepthOfLay=$event">     
             </mep-cable-depth-of-lay>
+            <mep-cable-configuration
+                [configuration]="cable.configuration"
+                [configurationOptions]="configurationOptions">       
+            </mep-cable-configuration>
         </section>
         <br><br><br>
         <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>
