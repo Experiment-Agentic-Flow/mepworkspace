@@ -179,13 +179,11 @@ export class TakeoffContainerComponent implements OnInit {
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
-        if (e.data) {
-          // Update area annotation quantity takeoff state
-          this.updateTakeoffWithAreaAnnotation(e.data);
+        // Update area annotation quantity takeoff state
+        this.updateTakeoffWithAreaAnnotation(e.data);
 
-          // Save annotation group
-          this.saveAnnotationGroup(e.data);
-        }
+        // Save annotation group
+        this.saveAnnotationGroup(e.data);
         
         this.quantitiesResolvedWithAnnotation = true;
         this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
