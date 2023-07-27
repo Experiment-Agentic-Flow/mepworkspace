@@ -32,13 +32,17 @@ describe('DiscoverySearchRectangularAdapter', () => {
       filters: [
         {
           property: 'ContinentCode',
-          values: ['EU'], // Switch to NA once that starts returning results
+          values: ['NS'], 
         },
         {
           property: 'Shape',
           values: ['Rectangular'],
         },
       ],
+      search: {
+        mode: 'end',
+        text: 'steel',
+      },
     };
 
     TestBed.configureTestingModule({
