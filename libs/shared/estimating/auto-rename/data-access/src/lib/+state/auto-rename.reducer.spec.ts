@@ -33,6 +33,16 @@ describe('AutoRename Reducer', () => {
 
       expect(result.activeDrawingImage).toEqual({} as DrawingImage);
     });
+
+    it('should set drawing image as snapshot mode when auto rename started', () => {
+      const result = autoRenameReducer(
+        state,
+        AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
+      );
+
+      expect(result.activeSnapshotMode).toEqual(SnapshotMode.DrawingName);
+    });
+
     it('should open the auto rename selection panel', () => {
       const result = autoRenameReducer(
         state,
