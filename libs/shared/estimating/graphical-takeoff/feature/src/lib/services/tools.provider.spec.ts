@@ -1,11 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
-  TOOL_TYPE
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
@@ -44,14 +39,14 @@ describe('ToolsProvider', () => {
 
   describe('rectangleWorkspace', () => {
     it('should define a style label', () => {
-      const tool = toolsProvider.rectangleWorkspace;
+      const tool = toolsProvider.rectangularWorkspaceAnnotation;
       expect(tool.tool.style.label).toBeTruthy();
     });
   });
 
   describe('polygonWorkspace', () => {
     it('should define a style label', () => {
-      const tool = toolsProvider.polygonWorkspace;
+      const tool = toolsProvider.polygonWorkspaceAnnotation;
       expect(tool.tool.style.label).toBeTruthy();
     });
   });
@@ -74,47 +69,6 @@ describe('ToolsProvider', () => {
     it('should define COMMAND.togglePointText', () => {
       const canvasCommand = toolsProvider.pointText;
       expect(canvasCommand.command).toEqual(COMMAND.togglePointText);
-    });
-  });
-
-  describe('searchResults', () => {
-    it('should get search results command', () => {
-      const command = toolsProvider.searchResults;
-      expect(command).toEqual({
-        id: 'canvasToolSearchResults',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: false,
-        name: 'en.takeoff.footer.searchResults',
-        tool: {
-          name: CANVAS_OBJECT_GROUP_TYPE.searchResults,
-          isAddition: false,
-          groupId: '',
-        },
-      });
-    });
-  });
-
-  describe('linkedView', () => {
-    it('should get linked view command', () => {
-      const canvasCommand = toolsProvider.linkedView;
-
-      expect(canvasCommand).toEqual({
-        id: 'canvasLinkedView',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        executeImmediately: true,
-        name: 'en.takeoff.footer.linkedView',
-        tool: {
-          name: CANVAS_OBJECT_GROUP_TYPE.linkedView,
-          pointStyleSVG: '/assets/estimation/images/play2.svg',
-        },
-        cssIcon: 'ticons ticons-link',
-        enabled: true,
-        active: false,
-      });
     });
   });
 

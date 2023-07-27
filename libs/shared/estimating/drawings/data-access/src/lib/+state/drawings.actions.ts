@@ -8,6 +8,7 @@ import {
   TransformMatrix,
   UploadRequest,
   UploadRequestResponse,
+  DrawingsSelection,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action } from '@ngrx/store';
 
@@ -559,10 +560,7 @@ export class ClearSelectedDrawingIds implements Action {
 export class SetCurrentDrawingsSelection implements Action {
   readonly type = DrawingsActionTypes.SetCurrentDrawingsSelection;
   constructor(
-    public currentDrawingsSelection:
-      | { type: 'all' }
-      | { type: 'unmanaged' }
-      | { type: 'folder'; id: string; name: string }
+    public currentDrawingsSelection: DrawingsSelection
   ) {}
 }
 

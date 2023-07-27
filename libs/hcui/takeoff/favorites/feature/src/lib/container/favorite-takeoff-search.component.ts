@@ -3,6 +3,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { featureScopeName as sharedFeatureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -17,12 +18,13 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
   
   contentSearchOptions = new ContentSearchOptions();
   destroyed$ = new Subject();
-  isLibraryItem = false;
+  isLibraryItemSelected = false;
 
   constructor(
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private stateService: TakeoffFavoritesFeatureStateServiceInterface,
     private translocoService: TranslocoService,
+    private toastService: MepToastService,
     @Inject(TRANSLOCO_SCOPE) private scopes: ProviderScope[]
   ) {
 
@@ -49,9 +51,20 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
       const selectedItem = e.data[0] as any;
       const itemId = selectedItem.sourceId;
       const catalog = selectedItem.source;
-      this.isLibraryItem = ![Catalog.Assemblies, Catalog.AssemblyLibrary].some(x => x === catalog);
-      if(this.isLibraryItem) {
-        this.libraryTakeoffFacade.takeoffLibraryContent(catalog, itemId);
+
+      switch(catalog) {
+        case Catalog.Assemblies:
+        case Catalog.AssemblyLibrary:
+          this.isLibraryItemSelected = false;
+          break;
+        case Catalog.Luckins:
+          this.toastService.error(
+            this.translocoService.translate('favoriteTakeoffFeature.addItem.luckinsError')
+          );
+          break;
+        default:
+          this.isLibraryItemSelected = true;
+          this.libraryTakeoffFacade.takeoffLibraryContent(catalog, itemId);
       }
     });
   }
