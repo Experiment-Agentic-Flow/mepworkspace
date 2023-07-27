@@ -2,16 +2,15 @@ import { Observable, of, throwError } from 'rxjs';
 import { ModelsEffects } from './models.effects';
 import { ModelsService } from '../services/models.service';
 import { EffectsModule } from '@ngrx/effects';
-import { TestBed, fakeAsync } from '@angular/core/testing';
-import { StoreModule, props } from '@ngrx/store';
+import { TestBed } from '@angular/core/testing';
+import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ModelsActions from './models.actions';
 import { MockService } from 'ng-mocks';
-import { hot, cold, getTestScheduler } from 'jasmine-marbles';
+import { hot } from 'jasmine-marbles';
 import { ModelsStateService } from '../application-services/models-state.service';
 import * as TC from 'trimble-connect-sdk';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { HttpErrorResponse } from '@angular/common/http';
 
 describe(ModelsEffects.name, () => {
   let actions: Observable<any>;
