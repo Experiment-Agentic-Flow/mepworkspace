@@ -1,9 +1,9 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { DxDropDownBoxComponent } from 'devextreme-angular';
-import { Observable } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import {
+  ConnectFileOrFolderItem,
+  DrawingsSelectionOptions
+} from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-drawings-folder-options',
@@ -21,7 +21,7 @@ export class DrawingFolderOptionsComponent {
 
   onUnmanagedDrawingSelection() {
     this.closeDropdown.emit();
-    this.drawingsFacade.setCurrentDrawingsSelection({ type: 'unmanaged' });
+    this.drawingsFacade.setCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged });
   }
 
   onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
@@ -32,11 +32,15 @@ export class DrawingFolderOptionsComponent {
 
     this.closeDropdown.emit();
 
-    this.drawingsFacade.setCurrentDrawingsSelection({ type: 'folder', id: folder.id, name: folder.name });
+    this.drawingsFacade.setCurrentDrawingsSelection({
+      type: DrawingsSelectionOptions.folder,
+      id: folder.id,
+      name: folder.name,
+    });
   }
 
   onSelectAll() {
     this.closeDropdown.emit();
-    this.drawingsFacade.setCurrentDrawingsSelection({ type: 'all' });
+    this.drawingsFacade.setCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all });
   }
 }
