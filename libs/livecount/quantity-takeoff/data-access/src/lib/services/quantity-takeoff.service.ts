@@ -41,12 +41,7 @@ export class QuantityTakeoffService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
         errorHandler = (error) => this.onErrorHandler(method, error);
-        return this.stateService.accessToken$
-          .pipe(
-            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
-            take(1)
-          )
-          .toPromise();
+        this.onBeforeSend(method, options, requestOptions);
       },
       loadUrl: loadUrl,
       updateUrl: `${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`,
@@ -88,6 +83,22 @@ export class QuantityTakeoffService {
     return this.httpClient.delete<boolean>(`${this.quantityTakeoffConfig.quantityTakeoffURI}/QuantityTakeoffItem`, {
       body: takeoffItemIds,
     });
+  }
+
+  private onBeforeSend(method: any, options: any, requestOptions: RequestOptions){
+    if (method === 'load') {
+      options.url = `${options.url}?rollUpKeys=${JSON.stringify([
+        ...(requestOptions.filterOptions.groupKeys || []),
+      ])}`;
+    }
+    options.data.group = "[{\"desc\": false,\"isExpanded\": false, \"Selector\": \"ItemType\"}]";
+    console.log("options", options);
+    return this.stateService.accessToken$
+      .pipe(
+        tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
+        take(1)
+      )
+      .toPromise();
   }
 
   private buildFilter(filterOptions: FilterOptions) {
