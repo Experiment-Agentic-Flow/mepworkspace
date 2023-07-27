@@ -5,13 +5,23 @@
   "sourceRoot": "libs/shared/user-interface/mep-spinner/src",
   "prefix": "hcworkspace",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-spinner/**/*.ts",
+          "libs/shared/user-interface/mep-spinner/**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/shared/user-interface/mep-spinner/src/test.ts",
         "tsConfig": "libs/shared/user-interface/mep-spinner/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-spinner/karma.conf.js"
-      }
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-spinner"]
     }
   },
   "tags": ["scope:shared", "type:ui"]
