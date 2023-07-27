@@ -146,6 +146,7 @@
     "noData": "No data"
   },
   "projects": "Projects",
+  "orders": "Orders",
   "quotesAndOrders": "Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Zero Quantity Items",
