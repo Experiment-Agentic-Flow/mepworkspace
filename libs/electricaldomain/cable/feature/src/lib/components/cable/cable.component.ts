@@ -3,8 +3,9 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
+import { SelectionOptions } from "../../../../../../common/data-access/src/lib/common.models";
 import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions,
-  InGroundPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+  InGroundPropertiesOptions, CableConfig } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableLengthComponent } from '../cable-length/cable-length.component';
@@ -27,6 +28,7 @@ export class CableComponent implements OnInit {
     this.cableLengthOptions = {} as CableLengthOptions;
     this.inGroundPropertiesOptions = {} as InGroundPropertiesOptions;
     this.calculatedCd = {} as number | undefined;
+    this.configurationOptions = {} as SelectionOptions<CableConfig>;
 
     // Proprieties used for Validation
     this.isValidCableType = true;
@@ -44,6 +46,7 @@ export class CableComponent implements OnInit {
   cableLengthOptions: CableLengthOptions | undefined;
   inGroundPropertiesOptions: InGroundPropertiesOptions | undefined;
   calculatedCd: number | undefined;
+  configurationOptions: SelectionOptions<CableConfig> | undefined;
 
   @ViewChild(CableLengthComponent) cableLengthComponent!: CableLengthComponent;
   
@@ -111,6 +114,12 @@ export class CableComponent implements OnInit {
       //console.log("calculatedCd: ", calculatedCd);
 
       this.calculatedCd = calculatedCd
+    });
+
+    this.cableFacade.fetchedConfigurationOptions$.pipe().subscribe(configurationOpts => {
+      //console.log('%cIn fetchedConfigurationOptions$.pipe()', 'background: black; color: LightGreen');
+      
+      this.configurationOptions = configurationOpts;
     });
   }
 

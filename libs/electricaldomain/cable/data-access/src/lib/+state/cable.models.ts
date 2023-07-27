@@ -37,6 +37,7 @@ export interface CableOptions {
   euroClassification?: CableEuroClassificationOptions;
   installationMethod?: InstallationMethodOptions;
   inGroundProperties?: InGroundPropertiesOptions;
+  configuration?: SelectionOptions<CableConfig>;
 }
 
 export interface CableType {
@@ -48,7 +49,7 @@ export interface InstallationMethod {
 }
 
 export enum CableConfig {
-  Normal,
+  FlatTouching,
   HorizontalFlatSpaced,
   VerticalFlatSpaced,
   Trefoil

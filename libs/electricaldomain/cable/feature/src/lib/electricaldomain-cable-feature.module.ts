@@ -12,6 +12,7 @@ import { CableEuroClassComponent } from './components/cable-euro-class/cable-eur
 import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
 import { CableLengthComponent } from './components/cable-length/cable-length.component';
 import { CableDepthOfLayComponent } from './components/cable-depth-of-lay/cable-depth-of-lay.component';
+import { CableConfigurationComponent } from './components/cable-configuration/cable-configuration.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -37,6 +38,7 @@ export const cableRoutes: Route[] = [
     CableInstallationMethodComponent,
     CableLengthComponent,
     CableDepthOfLayComponent,
+    CableConfigurationComponent,
   ],
 
   exports: [CableComponent],
