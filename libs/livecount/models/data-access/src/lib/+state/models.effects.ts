@@ -49,6 +49,7 @@ export class ModelsEffects {
             return ModelsActions.createLibrarySuccess();
           }),
           catchError((error) => {
+            if (error.status === 409) return of(ModelsActions.createLibrarySuccess());
             return of(ModelsActions.createLibraryError(error));
           })
         );
@@ -75,7 +76,7 @@ export class ModelsEffects {
             return ModelsActions.createDefinitionSuccess();
           }),
           catchError((error) => {
-            if (error.response?.status === 409) return of(ModelsActions.createDefinitionSuccess());
+            if (error.status === 409) return of(ModelsActions.createDefinitionSuccess());
             return of(ModelsActions.createDefinitionError(error));
           })
         );
@@ -107,12 +108,16 @@ export class ModelsEffects {
   addModel$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.addModel),
-      switchMap((_action) => {
+      withLatestFrom(this.stateService.customerId$, this.stateService.selectedProjectId$),
+      switchMap(([_action, customerId, projectId]) => {
         return this.modelsService.addModel(_action.model).pipe(
           map((model) => {
             return ModelsActions.addModelSuccess();
           }),
           catchError((error) => {
+            if (error.status === 404) {
+              return of(ModelsActions.createLibrary({ projectId, customerId }));
+            }
             return of(ModelsActions.addModelError(error));
           })
         );

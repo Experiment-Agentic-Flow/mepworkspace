@@ -78,9 +78,6 @@ describe(ModelsEffects.name, () => {
 
     it('should dispatch createLibrary when loadmodels returns error status 404', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const listPsetResponse: TC.ListPSetsResponse = <any>{
-        items: [],
-      };
       const serviceSpy = spyOn(serviceStub, 'loadModels').and.returnValue(throwError({ status: 404 }));
       actions = hot('-a-|', { a: ModelsActions.loadModels({ estimateId: 'estimateId', projectId: 'projectId' }) });
       const expected = hot('-a-|', {
@@ -131,6 +128,18 @@ describe(ModelsEffects.name, () => {
 
       subject.createLibrary$.subscribe((result) => expect(result.type).toEqual(ModelsActions.createLibraryError.type));
     });
+    it('should dispatch createLibrarySuccess where error status is 409 duplicate', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = spyOn(serviceStub, 'createLibrary').and.returnValue(throwError({ status: 409 }));
+      actions = hot('-a-|', {
+        a: ModelsActions.createLibrary({ projectId: 'projectId', customerId: 'customerId' }),
+      });
+      const expected = hot('-a-|', {
+        a: ModelsActions.createLibrarySuccess(),
+      });
+      expect(effects.createLibrary$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('createLibrarySuccess$', () => {
@@ -177,14 +186,7 @@ describe(ModelsEffects.name, () => {
     });
     it('should dispatch createDefinitionSuccess where error status is 409 duplicate', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const definitionResponse: TC.DefinitionResponse = <any>{
-        id: 'DefinitionID',
-      };
-      const serviceResponse: TC.ServiceResponse<TC.DefinitionResponse> = <any>{
-        data: definitionResponse,
-        response: new HttpErrorResponse({ status: 409, statusText: 'ALREADY EXISTS' }),
-      };
-      const serviceSpy = spyOn(serviceStub, 'createDefinition').and.returnValue(throwError(serviceResponse));
+      const serviceSpy = spyOn(serviceStub, 'createDefinition').and.returnValue(throwError({ status: 409 }));
       actions = hot('-a-|', {
         a: ModelsActions.createDefinition({ projectId: 'projectId', estimateId: 'estimateId' }),
       });
@@ -261,6 +263,25 @@ describe(ModelsEffects.name, () => {
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
       subject.addModel$.subscribe((result) => expect(result.type).toEqual(ModelsActions.addModelError.type));
+    });
+    it('should dispatch createLibrary when addModel returns error status 404', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = spyOn(serviceStub, 'addModel').and.returnValue(throwError({ status: 404 }));
+      let model: Model3D = {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'mode1.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        projectId: 'projectId',
+      };
+      actions = hot('-a-|', { a: ModelsActions.addModel({ model }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.createLibrary({ projectId: 'projectId', customerId: 'customerId' }),
+      });
+      expect(effects.addModel$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 
