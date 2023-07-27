@@ -140,7 +140,7 @@
         ></dxi-column>
         <dxi-column
           dataField="price"
-          caption="{{ t('price') }}"
+          caption="{{ t('price') }} ($)"
           filterType="exclude"
           [allowHeaderFiltering]="false"
           [minWidth]="100"
@@ -208,7 +208,7 @@
         [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField"
       >
-        {{ cell.data[cell.column.dataField] | currency: 'USD' }}
+        {{ cell.data[cell.column.dataField] }}
       </div>
       <mep-alt-cell-template [dataGrid]="dataGrid"></mep-alt-cell-template>
       <mep-response-manufacturer-cell-template></mep-response-manufacturer-cell-template>
