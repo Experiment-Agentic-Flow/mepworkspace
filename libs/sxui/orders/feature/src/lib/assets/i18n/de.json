@@ -146,6 +146,7 @@
     "noData": "Keine Daten"
   },
   "projects": "Projekte",
+  "orders": "Bestellungen",
   "quotesAndOrders": "Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Nullmengen-Positionen",
