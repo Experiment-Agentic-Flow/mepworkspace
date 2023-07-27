@@ -24,6 +24,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
   performanceSettingsData: PerformanceSettings;
+  enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
   keyboardShortcuts: KeyboardShortcuts;
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
@@ -64,13 +65,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
     companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings' });
 
-    this.stateService.enableSymbolPointsFeature$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableSymbolPointsFeature) => {
-        if (enableSymbolPointsFeature) {
-          userSettingsSection.links.push({ template: 'symbolPoints', name: 'canvasSettings.symbolPointsSettings' });
-        }
-      });
+    this.enableSymbolPointsFeature$.pipe(takeWhile(() => this.alive)).subscribe((enableSymbolPointsFeature) => {
+      if (enableSymbolPointsFeature) {
+        userSettingsSection.links.push({ template: 'symbolPoints', name: 'canvasSettings.symbolPointsSettings' });
+      }
+    });
 
     this.stateService.enableLayerTemplatesFeature$
       .pipe(takeWhile(() => this.alive))

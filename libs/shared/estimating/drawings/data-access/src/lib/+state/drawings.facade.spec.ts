@@ -4,7 +4,8 @@ import {
   ConnectFileOrFolderItem,
   Drawing,
   DrawingOverlay,
-  Legend,
+  DrawingsSelectionOptions,
+  Legend
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -589,7 +590,7 @@ describe('DrawingsFacade', () => {
     it('should provide the connect Folder Dropdown Selected Value from state', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getCurrentDrawingsSelection, {
-        type: 'folder',
+        type: DrawingsSelectionOptions.folder,
         id: 'connect-id-1',
         name: 'connect-folder-1',
       });
@@ -832,9 +833,9 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.setCurrentDrawingsSelection({ type: 'unmanaged' });
+      subject.setCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCurrentDrawingsSelection({ type: 'unmanaged' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }));
     });
   });
 });
