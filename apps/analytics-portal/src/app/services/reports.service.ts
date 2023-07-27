@@ -42,10 +42,9 @@ export class ReportsService {
     this.powerBiService = new NgxPowerBiService();
   }
 
-  public getEmbedReport(customerId: string, reportId: string,): Observable<EmbedReportViewModel> {
+  public getEmbedReport(reportId: string,): Observable<EmbedReportViewModel> {
     const apiUrl = this.getUrlForEmbedReport(
-      customerId,
-      reportId
+     reportId
     );
     return this.http
       .get<EmbedReportViewModel>(apiUrl)
@@ -56,10 +55,8 @@ export class ReportsService {
     return this.http.get<EmbedReportViewModel>(`${environment.reportServiceUrl}Reports/Alert/${alertDefinitionId}`);
   }
 
-  public getChildEmbedReport(customerId: string, childCustomerId: string, reportId: string): Observable<EmbedReportViewModel> {
+  public getChildEmbedReport(reportId: string): Observable<EmbedReportViewModel> {
     const apiUrl = this.getUrlForChildEmbedReport(
-      customerId,
-      childCustomerId,
       reportId
     );
     return this.http
@@ -81,12 +78,12 @@ export class ReportsService {
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
-  public getUrlForEmbedReport(customerId: string, reportId: string): string {
-    return `${environment.reportServiceUrl}Reports/Customers/${customerId}/${reportId}`;
+  public getUrlForEmbedReport(reportId: string): string {
+    return `${environment.reportServiceUrl}Reports/Customers/${reportId}`;
   }
 
-  public getUrlForChildEmbedReport(customerId: string, childCustomerId: string, reportId: string): string {
-    return `${environment.reportServiceUrl}Reports/Customers/${customerId}/${reportId}?ChildCustomerId=${childCustomerId}`;
+  public getUrlForChildEmbedReport(reportId: string): string {
+    return `${environment.reportServiceUrl}Reports/Customers/${reportId}`;
   }
 
   public getUrlForInternalEmbedReport(customerId: string, reportId: string, currentRole: string): string {
@@ -141,7 +138,7 @@ export class ReportsService {
   }
 
   public getCommodityForecast(forecastReq: ForecastRequestModel): any {
-    const url = environment.reportServiceUrl + "Forecast/RunForecast";
+    const url = environment.reportServiceUrl + 'Forecast/RunForecast';
 
     return this.http
       .post<EmbedReportViewModel>(url, forecastReq)

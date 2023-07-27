@@ -251,7 +251,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   getStrokeWidthValidationMessage$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
-    map((groupType: string) => {
+    map((groupType) => {
       let label = this.transLoco.translate('stylesFeature.style.strokeWidthValidation');
 
       if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {

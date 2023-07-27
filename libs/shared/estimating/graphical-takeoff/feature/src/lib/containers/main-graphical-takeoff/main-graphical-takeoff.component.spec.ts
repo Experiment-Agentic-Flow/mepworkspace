@@ -20,7 +20,6 @@ import {
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
-  LinkTakeoffComponent,
   QuantityPopupComponent,
   RenameDrawingComponent,
   ScaleChangeNotificationPopUpComponent,
@@ -68,7 +67,6 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import {
   ActiveCanvasService,
   CanvasManager,
-  NextTakeoff,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -411,7 +409,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DrawingTabComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(HoverPanelComponent),
-        MockComponent(LinkTakeoffComponent),
         MockComponent(MainGraphicalTakeoffToolbarComponent),
         MockComponent(MepInfographicComponent),
         MockComponent(QuantityPopupComponent),
@@ -1989,7 +1986,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
 
         component.annotationGroups = groups;
-        component.onToolSelected(toolsProvider['linkedView']);
+        component.onToolSelected(toolsProvider['linkedViewAnnotation']);
 
         expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
       });
@@ -3215,7 +3212,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.lengthTakeoffAnnotation);
       });
 
       it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
@@ -3232,7 +3229,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.pointGroup);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.manualCountTakeoffAnnotation);
       });
 
       it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
@@ -5109,39 +5106,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         expect(component.hasVisibleAnnotations).toEqual(false);
       });
-    });
-  });
-
-  describe('next Takeoff', () => {
-    it('should display linkExistingTakeoff snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(true);
-    });
-
-    it('should display linkToEstimating snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: true,
-      } as NextTakeoff);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(true);
-    });
-
-    it('should hide linkTakeoff snackbars when next takeoff model is undefined', () => {
-      activeCanvasService.nextTakeoff$ = of(null);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(false);
     });
   });
 

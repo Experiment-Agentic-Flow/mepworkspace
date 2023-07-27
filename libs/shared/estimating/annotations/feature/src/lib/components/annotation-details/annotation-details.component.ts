@@ -96,7 +96,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         this.detailScale.setValue(detailScale?.name);
         this.label.setValue('label' in firstAnnotation ? firstAnnotation.label : undefined);
         this.customDescription = this.annotationGroupDetails.customDescription || '';
-        if (firstAnnotation.groupType === AnnotationGroupType.stickyNote) {
+        if (firstAnnotation.groupType === AnnotationGroupType.note) {
           this.previousNoteTextValue = firstAnnotation.text;
           this.text.setValue(firstAnnotation.text);
         }

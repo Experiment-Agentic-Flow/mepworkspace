@@ -1,8 +1,9 @@
-export interface CanvasCallback {
+export type CanvasCallback = {
   name: CANVAS_CALLBACK_NAME;
   type: CANVAS_CALLBACK_TYPE;
-  data: any;
-}
+  action?: 'save' | 'saveGroups';
+  data?: any;
+};
 
 export enum CANVAS_CALLBACK_NAME {
   activateMergeModeCallback = 'activateMergeModeCallback',
