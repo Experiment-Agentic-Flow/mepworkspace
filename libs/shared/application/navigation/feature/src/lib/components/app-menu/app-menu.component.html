@@ -5,7 +5,7 @@
         <div
           class="menu-item-content"
           id="{{ menuTop.id }}"
-          attr.data-product-menu= "{{ menuTop.dataProductAttribute}}"
+          attr.data-product-menu="{{ menuTop.dataProductAttribute }}"
           [ngClass]="menuTop.items.length > 0 && !isSubMenuExpanded ? 'menu-children-container' : ''"
           *ngIf="menuTop.items.length > 0"
           (click)="toggleSubMenu()"
@@ -46,7 +46,7 @@
           (click)="navigateTo(menuTop.link)"
           [ngClass]="{ 'menu-active': element?.id === menuTop.id }"
         >
-          <div class="menu-item-content center" attr.data-product-menu= "{{ menuTop.dataProductAttribute}}">
+          <div class="menu-item-content center" attr.data-product-menu="{{ menuTop.dataProductAttribute }}">
             <span class="menu-icon"
               ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon
             ></span>
@@ -128,7 +128,7 @@
         (click)="navigateTo(menuBottom.link)"
         [ngClass]="{ 'menu-active': element?.id === menuBottom.id }"
       >
-        <div class="menu-item-content center" attr.data-product-menu= "{{ menuBottom.dataProductAttribute}}">
+        <div class="menu-item-content center" attr.data-product-menu="{{ menuBottom.dataProductAttribute }}">
           <span class="menu-icon"
             ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuBottom.icon }}"></svg-icon
           ></span>
