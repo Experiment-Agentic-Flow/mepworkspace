@@ -77,7 +77,7 @@ namespace hcui_e2e.Helpers.Content
 
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/search");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
 
       switch (scenarioRegionIndustry)
@@ -178,7 +178,7 @@ namespace hcui_e2e.Helpers.Content
     public void CommonStepsToSearchForAssembliesInGraphicalTakeOff(string contentSource, string searchString)
     {
       _contentSearchPage.ClickAssembliesLink();
-      _waitHelper.WaitUntilUrlContains("/graphical-takeoff");
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.ClickAssemblySourcesDropdownArrow();
       _contentSearchPage.SelectAssemblySource(contentSource);
       _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
@@ -198,7 +198,6 @@ namespace hcui_e2e.Helpers.Content
     {
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("/graphical-takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
     }
@@ -292,10 +291,12 @@ namespace hcui_e2e.Helpers.Content
         {
           case "C":
             _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.IsLengthQuantityTextBoxDisabled();
             break;
 
           case "L":
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
+            _contentSearchPage.IsCountQuantityTextBoxDisabled();
             break;
 
           default:
@@ -328,10 +329,12 @@ namespace hcui_e2e.Helpers.Content
         {
           case "C":
             _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.IsLengthQuantityTextBoxDisabled();
             break;
 
           case "L":
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
+            _contentSearchPage.IsCountQuantityTextBoxDisabled();
             break;
 
           default:
@@ -354,7 +357,7 @@ namespace hcui_e2e.Helpers.Content
     public void CommonStepsToSearchForAssemblies(string contentSource, string searchString)
     {
       _contentSearchPage.ClickAssembliesLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
       _contentSearchPage.ClickAssemblySourcesDropdownArrow();
       _contentSearchPage.SelectAssemblySource(contentSource);
       _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
@@ -402,14 +405,18 @@ namespace hcui_e2e.Helpers.Content
         {
           case "C":
             _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.IsLengthQuantityTextBoxDisabled();
             break;
 
           case "L":
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
+            _contentSearchPage.IsCountQuantityTextBoxDisabled();
             break;
 
           default:
+            _contentSearchPage.IsCountQuantityTextBoxEnabled();
             _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.IsLengthQuantityTextBoxEnabled();
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             break;
         }
