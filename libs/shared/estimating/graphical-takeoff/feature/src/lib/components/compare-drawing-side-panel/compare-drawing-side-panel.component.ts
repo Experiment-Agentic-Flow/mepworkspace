@@ -68,7 +68,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         
         this.overlaysForDrawing = savedOverlays.filter(
           (overlay) => 
-          !(selectedDrawing == null) && (overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id)
+            (selectedDrawing) && (overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id)
         ).sort((a,b) => a.name.localeCompare(b.name));
 
     	  // if we have no overlays or if the active drawing changed, reset
@@ -236,7 +236,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       return drawing.name;
     }
     else{
-            return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
+      return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
     }
   }
 }
