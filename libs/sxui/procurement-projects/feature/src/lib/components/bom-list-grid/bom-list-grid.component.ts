@@ -55,11 +55,11 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     });
     if(this.isCreateBomEnabled){
       this.setupToolbarOptions();
-      this.signalRService.bomResultReceived$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
+      this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
         if (val) {
           this.projectsFacade.loadBoms(this.projetsEffects.currentProjectId);
           this.isBusy$.next(false);
-          this.dialogRef?.close();
+          this.closeDialog();
           this.toastService.success(`${this.translocoService.translate(
             'procurementProjects.createBomDialog.uploadComplete'
           )}`);
@@ -75,6 +75,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       this.signalRService.createBomFailed$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
         if (value !== undefined) {
           console.log(value);
+          this.isBusy$.next(false);
+          this.closeDialog();
           this.toastService.error(`${this.translocoService.translate(
             'procurementProjects.createBomDialog.processError'
           )}`);  
@@ -126,9 +128,13 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.bomDblClick.emit(e.data);
   }
 
-  ngOnDestroy(): void {
-    this.isBusy$.next(false);
+  public closeDialog() {
     this.dialogRef?.close();
+  }
+
+  ngOnDestroy(): void {
+    this.closeDialog();
+    this.isBusy$.next(false);
     this.unsubscribe$.next();
   }
 }

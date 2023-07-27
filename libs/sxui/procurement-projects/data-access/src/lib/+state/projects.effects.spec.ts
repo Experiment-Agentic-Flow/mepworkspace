@@ -301,7 +301,8 @@ describe('ProjectsEffects', () => {
           applicationName: '', 
           projectId: '', 
           description: '', 
-          name: ''
+          name: '',
+          costCode: ''
         }, 
         new File([], ''),
         JobContentsSource.Estimation));
@@ -333,7 +334,8 @@ describe('ProjectsEffects', () => {
           applicationName: '', 
           projectId: '', 
           description: '', 
-          name: ''
+          name: '',
+          costCode: ''
         }, 
         new File([], ''),
         JobContentsSource.Estimation));
