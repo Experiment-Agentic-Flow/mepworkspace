@@ -29,7 +29,7 @@ export class OrderNotificationCellTemplateComponent extends BaseCellTemplateComp
     super();
   }
 
-  navigateToOrders(bomLine: any) {
+  navigateToOrders(bomLine) {
     const orderIds = bomLine.orders.map((orderedDetail) => orderedDetail.orderId);
 
     this.bomBreadcrumbsService.projectBreadCrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
