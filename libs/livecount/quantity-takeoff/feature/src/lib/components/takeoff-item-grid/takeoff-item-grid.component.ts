@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods, addOrRemoveReadOnlyCSS } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -36,6 +36,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private isColumnFilterActive = false;
   filter: FilterOptions;
   takeoffItems: DataSource;
+  requestOptions: RequestOptions;
 
   @Output() addTakeoff = new EventEmitter();
   constructor(
@@ -60,11 +61,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.filter = {
           estimateId: selectedEstimateId,
         };
-        const requestOptions: RequestOptions = {
+        this.requestOptions = {
           filterOptions: this.filter,
         };
         //takeoff manager items fetch call
-        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
+        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, this.requestOptions);
         //grid options set up
         this.setUpGridOptions();
       });
@@ -156,12 +157,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
+    this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
     this.setUpToolbarOptions();
   }
 
   setUpToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -272,6 +275,33 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
   }
+
+  private onGroupingSelectionChanged(groupKeys: string[]) {
+    this.filter.groupKeys = [...groupKeys];
+    // this.requestOptions = {
+    //   filterOptions: this.filter,
+    // };
+    
+    const isGroupingApplied = groupKeys.length > 0;
+    const editingOptions = this.mepGrid.dxGrid.instance.option('editing');
+    const columns = this.mepGrid.dxGrid.instance.getVisibleColumns();
+
+    if (editingOptions.allowUpdating !== !isGroupingApplied) {
+      editingOptions.allowUpdating = !isGroupingApplied;
+      this.mepGrid.dxGrid.instance.beginUpdate();
+      columns
+        .filter((column) => column.allowEditing)
+        .forEach((column) => {
+          this.mepGrid.dxGrid.instance.columnOption(
+            column.dataField,
+            'cssClass',
+            addOrRemoveReadOnlyCSS(<boolean>editingOptions.allowUpdating, column.cssClass)
+          );
+        });
+      this.mepGrid.dxGrid.instance.endUpdate();
+    }
+  }
+
   deleteSelectedRow() {
     this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
   }

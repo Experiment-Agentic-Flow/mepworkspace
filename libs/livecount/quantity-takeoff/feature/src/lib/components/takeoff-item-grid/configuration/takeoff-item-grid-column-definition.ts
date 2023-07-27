@@ -43,7 +43,7 @@ export class TakeoffItemGridColumnDefinition {
     allowFixing: true,
     allowFiltering: true,
     allowEditing: true,
-    fixed: true,
+    allowGrouping: true,
     calculateDisplayValue: this.itemTypeDisplayValue.bind(this),
     customEditCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
