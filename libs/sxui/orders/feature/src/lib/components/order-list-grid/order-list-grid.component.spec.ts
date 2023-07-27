@@ -11,7 +11,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
