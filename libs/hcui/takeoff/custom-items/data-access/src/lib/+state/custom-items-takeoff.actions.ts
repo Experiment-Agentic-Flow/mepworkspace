@@ -8,6 +8,8 @@ export const contentSelected = createAction(
 
 export const createCustomItem = createAction('[Custom Items Takeoff] Create Custom Item');
 
+export const replaceCustomItem = createAction('[Custom Items Takeoff] Replace Custom Item', props<EstimateLineItem>());
+
 export const updateSizeDimensions = createAction(
   '[Custom Items Takeoff] Update Size Dimensions',
   props<{ sizeDimensions: string[] }>()

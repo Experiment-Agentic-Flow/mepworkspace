@@ -2,7 +2,7 @@ import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from './custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -11,11 +11,12 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemDataSourceBuilderService, CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 describe('CustomItemGridComponent', () => {
   let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
+  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   beforeEach(() => {
     const mockGridOptions = (): Partial<MEPGridOptions> => {
@@ -45,6 +46,10 @@ describe('CustomItemGridComponent', () => {
     const sharedTakeoffFacade = {
       takeoffSuccess$: EMPTY
     };
+    
+    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
+    spyOnAllFunctions(customItemsTakeoffFacade);
+    customItemsTakeoffFacade.replaceSuccess$ = new Subject();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
@@ -55,6 +60,7 @@ describe('CustomItemGridComponent', () => {
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
+        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -92,6 +98,23 @@ describe('CustomItemGridComponent', () => {
       spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
       const facade = TestBed.inject(SharedTakeoffFacade);
       facade.takeoffSuccess$ = new BehaviorSubject(undefined);
+      const stateservice = TestBed.inject(StateService);
+      stateservice.contentViewType$ = of(ContentViewType.UK);
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      const spy = spyOn(component, 'refreshGrid');
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+    
+    it('should refresh grid when the takeoffSuccess$ emits a value', () => {
+      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
+      spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
+      const facade = TestBed.inject(CustomItemsTakeoffFacade);
+      facade.replaceSuccess$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);

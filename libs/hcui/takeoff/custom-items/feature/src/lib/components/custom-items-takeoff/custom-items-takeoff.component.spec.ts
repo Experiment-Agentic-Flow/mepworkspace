@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import {
-  CustomItemDataSourceBuilderService,
-  CustomItemsTakeoffFacade,
-} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -66,6 +63,23 @@ describe('CustomItemsTakeoffComponent', () => {
       component.onCreateCustomItem();
       
       expect(customItemsTakeoffFacade.createCustomItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('onReplaceSelectedItem', () => {
+    it('should call replaceCustomItem from customItemsTakeoffFacade', () => {
+      const item = <any>{};
+      component.onReplaceSelectedItem(item);
+      
+      expect(customItemsTakeoffFacade.replaceCustomItem).toHaveBeenCalled();
+    });
+
+    it('should reaplce the id array with a single string id and call replaceCustomItem from customItemsTakeoffFacade', () => {
+      const item = <any>{ id: ['id'] };
+
+      component.onReplaceSelectedItem(item);
+      
+      expect(customItemsTakeoffFacade.replaceCustomItem).toHaveBeenCalledOnceWith({...item, id:'id'});
     });
   });
 
