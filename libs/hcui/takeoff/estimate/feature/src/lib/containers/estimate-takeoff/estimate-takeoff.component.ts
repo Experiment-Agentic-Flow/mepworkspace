@@ -89,7 +89,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   onTakeoffToolbarSearch() {
     this.stateService.featureDevRefactorTakeoff$.pipe(take(1)).subscribe((featureDevRefactorTakeoff) => {
       if (featureDevRefactorTakeoff) {
-        this.router.navigateByUrl(`${this.URL_ROOT}/library/takeoff`);
+        this.router.navigateByUrl(`${this.URL_ROOT}/library/library-takeoff`);
       } else {
         this.router.navigateByUrl(`${this.URL_ROOT}/search`);
       }
@@ -111,7 +111,13 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeOffToolbarFavoritesTakeoff() {
-    this.router.navigateByUrl(`${this.URL_ROOT}/favorites`);
+    this.stateService.featureRefactorFavoriteTakeoff$.pipe(take(1)).subscribe((favoriteTakeoffRefactor) => {
+      if (favoriteTakeoffRefactor) {
+        this.router.navigateByUrl(`${this.URL_ROOT}/favorite/favorite-takeoff`);
+      } else {
+        this.router.navigateByUrl(`${this.URL_ROOT}/favorites`);
+      }
+    });
   }
 
   onTakeoffToolbarHvac() {

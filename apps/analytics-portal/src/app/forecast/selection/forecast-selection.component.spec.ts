@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
@@ -32,9 +32,17 @@ describe('ForecastSelectionComponent', () => {
     );
 
     beforeEach(() => {
+        jasmine.clock().install();
+        jasmine.clock().mockDate(new Date());
+
         fixture = TestBed.createComponent(ForecastSelectionComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+    });
+
+    afterEach(() => {
+      jasmine.clock().uninstall();
+      fixture.destroy();
     });
 
     it('should create', () => {
@@ -55,8 +63,10 @@ describe('ForecastSelectionComponent', () => {
         expect(component).toBeTruthy();
         spyOn(component, 'getCommoditiesForDropdown');
 
+        component.ngOnInit();
+
         component.addFilter({ term: 'yes' });
-        expect(component.loading).toBeTruthy();
+        jasmine.clock().tick(501);
         expect(component.getCommoditiesForDropdown).toHaveBeenCalled();
     });
 
@@ -81,7 +91,7 @@ describe('ForecastSelectionComponent', () => {
         expect(component).toBeTruthy();
         spyOn(component, 'getCommoditiesForDropdown');
 
-        component.loading = true;
+        component.loading$.next(true);
         component.loadMore();
         expect(component.getCommoditiesForDropdown).not.toHaveBeenCalled();
     });
@@ -90,10 +100,9 @@ describe('ForecastSelectionComponent', () => {
         expect(component).toBeTruthy();
         spyOn(component, 'getCommoditiesForDropdown');
 
-        component.loading = false;
+        component.loading$.next(false);
         component.totalItems = 0;
         component.loadMore();
-        expect(component.loading).toBeTruthy();
         expect(component.getCommoditiesForDropdown).toHaveBeenCalled();
     });
 

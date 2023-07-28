@@ -3,10 +3,18 @@ import { PropertyHeaderEditingToolComponent } from './property-header-editing-to
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('PropertyHeaderEditingToolComponent', () => {
   let component: PropertyHeaderEditingToolComponent;
   let fixture: ComponentFixture<PropertyHeaderEditingToolComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -14,10 +22,11 @@ describe('PropertyHeaderEditingToolComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ PropertyHeaderEditingToolComponent ],
+      declarations: [ PropertyHeaderEditingToolComponent, DxTemplateStubDirective ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     })
     .compileComponents();
 

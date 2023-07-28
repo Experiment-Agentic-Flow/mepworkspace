@@ -59,7 +59,8 @@
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
-    "message": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
+    "messageAddDrawings": "Tippen Sie auf „Zeichnungen hinzufügen“, um Ihre erste Zeichnung in diese Liste einzutragen.",
+    "messageUploadDrawings": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
   },
   "newDrawingList": {
     "download": "Herunterladen",
@@ -75,6 +76,12 @@
     "unmanagedDrawings": "Nicht verwaltete Zeichnungen",
     "upload": "Hochladen",
     "addDrawingsTo": "Fügen Sie Zeichnungen aus dem Dokumentenmanager zu",
+    "projectIsEmpty": {
+      "title": "[There's nothing here]",
+      "messageBeforeLink": "[You can use the upload tab or go to the ]",
+      "messageLink": "[Document Manager]",
+      "messageAfterLink": " [to add files and folders.]"
+    },
     "uploadDrawingsTo": "Laden Sie Zeichnungen zu",
     "uploadMore": "Lade mehr hoch",
     "uploadAreaMessageTop": "Dateien hierher ziehen",
@@ -115,6 +122,7 @@
   },
   "graphicalTakeoff": {
     "filterList": "Liste filtern",
+    "searchDrawings": "[Search Drawings]",
     "footer": {
       "scale": "Massstab"
     },

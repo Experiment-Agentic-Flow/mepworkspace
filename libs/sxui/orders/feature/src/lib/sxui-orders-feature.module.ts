@@ -26,7 +26,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { OrderListComponent } from './containers/order-list/order-list.component';
-import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
+import { MyQuotesAndOrdersComponent } from './containers/my-orders/my-quotes-and-orders.component';
 import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { OrderItemsResolutionCellTemplateComponent } from './components/order-items/templates/order-items-resolution-cell-template.component';
@@ -44,11 +44,11 @@ export const ordersFeatureRoutes: Route[] = [
     canDeactivate: [CanDeactivateGuard]
   },
   {
-    path: 'myorders',
-    component: MyOrdersComponent,
+    path: 'myquotesandorders',
+    component: MyQuotesAndOrdersComponent,
     data:{
       menuType: "Home",
-      menuItemIds: ['menuMyOrders']
+      menuItemIds: ['menuMyQuotesAndOrders']
     }
   },
   {
@@ -95,7 +95,7 @@ export const ordersFeatureRoutes: Route[] = [
     OrderItemsResolutionCellTemplateComponent,
     OrderSelectionComponent,
     OrderListComponent,
-    MyOrdersComponent,
+    MyQuotesAndOrdersComponent,
     OrderListGridComponent,
     OrderStatusCellTemplateComponent,
     PurchaseOrderCellTemplateComponent,

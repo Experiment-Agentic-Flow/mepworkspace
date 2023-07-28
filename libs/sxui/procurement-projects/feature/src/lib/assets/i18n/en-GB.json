@@ -83,6 +83,8 @@
   "editProjectTooltip": "Edit Project",
   "orders":"Orders",
   "order":"Order",
+  "quotesAndOrders":"Quotes & Orders",
+  "quoteAndOrder":"Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
@@ -97,7 +99,7 @@
     "processError": "Error processing BOM file.",
     "uploadComplete": "BOM created."
   },
-  "myOrders": "My Orders",
+  "myQuotesAndOrders": "My Quotes & Orders",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
@@ -111,5 +113,6 @@
     "country": "Country",
     "postalCode": "PostalCode",
     "state": "State / Province"
-  }
+  },
+  "createBomFailure": "The BOM {{bomName}} was not successfully created"
 }

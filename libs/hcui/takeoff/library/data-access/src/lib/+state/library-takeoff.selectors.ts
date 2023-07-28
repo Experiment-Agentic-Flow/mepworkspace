@@ -8,8 +8,10 @@ export const getContentCatalog = createSelector(
   (state: LibraryTakeoffState) => state.contentCatalog
 );
 
-
-export const getAvailableSizes = createSelector(
-  getLibraryTakeoffState,
-  (state: LibraryTakeoffState) => state.availableSizes
+export const getAvailableSizes = createSelector(getLibraryTakeoffState, (state: LibraryTakeoffState) =>
+  state.availableSizes.map((x) => x.size)
 );
+
+export const getSelectedSizePriceLabor = createSelector(getLibraryTakeoffState, (state: LibraryTakeoffState) => {
+  return state.availableSizes.find((availableSize) => availableSize.size === state.itemSize);
+});

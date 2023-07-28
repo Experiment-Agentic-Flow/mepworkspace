@@ -1,4 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { MiscFabricType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { AnnotationOutline } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
@@ -34,9 +35,8 @@ export class FabricExtensionsAnnotationOutline implements OnDestroy {
     }
     const outlineConfig = this.outlineConfig;
 
-
     const extension: Partial<AnnotationOutline> = {
-      type: 'outline',
+      type: MiscFabricType.outline,
 
       initialize(points) {
         this.callSuper('initialize', points, getOptions());
@@ -64,22 +64,11 @@ export class FabricExtensionsAnnotationOutline implements OnDestroy {
     fabric.AnnotationOutline = fabric.util.createClass(fabric.Polygon, extension);
 
     fabric.AnnotationOutline.fromObject = function (object, callback?, forceAsync?) {
-      return fabric.Object._fromObject('AnnotationOutline', object, callback, forceAsync) as fabric.AnnotationOutline;
+      return fabric.Object._fromObject('AnnotationOutline', object, callback, forceAsync) as fabric.Polygon;
     };
 
     function getOptions() {
       return outlineConfig;
-    }
-
-  }
-}
-
-declare global {
-  namespace fabric {
-    class AnnotationOutline extends fabric.Polygon {
-      readonly type: 'outline';
-      constructor();
-      initialize(this: AnnotationOutline, points, options?: IPolylineOptions);
     }
   }
 }

@@ -1,4 +1,5 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
 
 export default class AnnotationsHelper {
@@ -313,7 +314,7 @@ export default class AnnotationsHelper {
   static generateLegend() {
     return Object.assign(AnnotationsHelper.generateAnnotationObject(), {
       type: 'legend',
-      groupType: AnnotationsConstants.GROUP_TYPE.legend,
+      groupType: MiscFabricGroupType.legend,
       groupId: 'legendGroupId',
       selectable: true,
       left: 550,
