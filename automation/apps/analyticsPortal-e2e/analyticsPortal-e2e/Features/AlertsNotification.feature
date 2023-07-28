@@ -67,7 +67,7 @@ Scenario: Edit an existing ItemSearch Alert
 Scenario: Verify details on an existing Ad Alert 
  Given the user '<UserRole>' has logged in
  When User selects an existing Alert - AdClick
- Then The Alert details and embedded report are displayed 
+ Then The Alert details are matched to the inputs when Alert was created 
 
      Examples:
 	 | UserRole           |
@@ -77,7 +77,7 @@ Scenario: Verify details on an existing Ad Alert
 Scenario: Verify details on an existing ItemSearch Alert
  Given the user '<UserRole>' has logged in
  When User selects an existing Alert - ItemSearch
- Then The Alert details and embedded report are displayed 
+ Then The Alert details are matched to the inputs when Alert was created 
 
      Examples:
 	 | UserRole           |

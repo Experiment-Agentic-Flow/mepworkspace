@@ -1,9 +1,7 @@
 using analyticsPortal_e2e.Pages;
 using analyticsPortal_e2e.Steps;
-using iText.Commons.Bouncycastle.Cert.Ocsp;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using Microsoft.AspNetCore.Components.Forms;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -72,7 +70,7 @@ namespace analyticsPortal_e2e.Helper
 
       SelectFrequency(summData.trigger);
       _alertsPage.ClickPage1NextButton();
-      Assert.True(_alertsPage.Page2TextAtTop());                                  // Page 2
+      Assert.True(_alertsPage.Page2TextAtTop());                                 // Page 2
       int numberAds = SelectAds(summData.ads);
       _alertsPage.ClickPage2NextButton();
       Assert.True(_alertsPage.Page3TextAtTop());                                 // Page 3
@@ -120,50 +118,74 @@ namespace analyticsPortal_e2e.Helper
       return summaryPageValues;
     }
 
-    public IDictionary<string, bool> SummaryPageValidations(SummaryData summaryData, string testName)
-    {
-      IDictionary<string, string> jsonData = _dataHelper.ReadAlertsData(summaryData.monitor, testName);  // retrieve data for specified testName
-
-      IDictionary<string, bool> validationDict = new Dictionary<string, bool>();
-      validationDict.Add("Monitor", jsonData["Monitor"] == summaryData.monitor);
-      validationDict.Add("Trigger", jsonData["Trigger"] == summaryData.trigger);
-
-      if (jsonData["Monitor"] == "ItemSearchCount")
-      {
-        validationDict.Add("FilterStates", jsonData["FilterStates"] == summaryData.filterStates);
-        validationDict.Add("FilterCounties", jsonData["FilterCounties"] == summaryData.filterCounties);
-        if (jsonData["FilterCatalogs"] == "All") validationDict.Add("FilterCatalogs", jsonData["FilterCatalogs"] == summaryData.filterCatalogs);
-        else if (jsonData["FilterCatalogs"] == "one") validationDict.Add("FilterCatalogs", summaryData.filterCatalogs == "1");
-      }
-      else
-      {
-        if (jsonData["Ads"] == "All") validationDict.Add("Ads", int.Parse(summaryData.ads) > 0);
-        else if (jsonData["Ads"] == "one") validationDict.Add("Ads", summaryData.ads == "1");
-        else if (jsonData["Ads"] == "two") validationDict.Add("Ads", summaryData.ads == "2");
-      }
-
-      if (jsonData["AlertName"] == "default") validationDict.Add("AlertName", summaryData.alertName.Contains(testName));
-
-      if (jsonData["NotifEndDate"] == "default") validationDict.Add("NotifEndDate", summaryData.notificationEndDate.Contains("/202"));
-
-      if (jsonData["NotifEmail"] == "default") validationDict.Add("NotifEmail", summaryData.emailAddresses.Contains("mep1-nibco@trimbleautomation.com"));
-
-      return validationDict;
-    }
-
     public void ValidateAlertSummaryPage(SummaryData results, string testName)
     {
       _waitHelper.PowerNap("small");
+      IDictionary<string, string> jsonData = _dataHelper.ReadAlertsData(results.monitor, testName);  // read from JSON data file
 
-      IDictionary<string, bool> dataValidations;
-      dataValidations = SummaryPageValidations(results, testName);
+      IDictionary<string, bool> validationDict = new Dictionary<string, bool>();
+      validationDict.Add("Monitor", jsonData["Monitor"] == results.monitor);
+      validationDict.Add("Trigger", jsonData["Trigger"] == results.trigger);
 
-      foreach (var (key, value) in dataValidations)
+      if (jsonData["Monitor"] == "ItemSearchCount")
+      {
+        validationDict.Add("FilterStates", jsonData["FilterStates"] == results.filterStates);
+        validationDict.Add("FilterCounties", jsonData["FilterCounties"] == results.filterCounties);
+        if (jsonData["FilterCatalogs"] == "All") validationDict.Add("FilterCatalogs", jsonData["FilterCatalogs"] == results.filterCatalogs);
+        else if (jsonData["FilterCatalogs"] == "one") validationDict.Add("FilterCatalogs", results.filterCatalogs == "1");
+      }
+      else
+      {
+        if (jsonData["Ads"] == "All") validationDict.Add("Ads", int.Parse(results.ads) > 0);
+        else if (jsonData["Ads"] == "one") validationDict.Add("Ads", results.ads == "1");
+        else if (jsonData["Ads"] == "two") validationDict.Add("Ads", results.ads == "2");
+      }
+
+      if (jsonData["AlertName"] == "default") validationDict.Add("AlertName", results.alertName.Contains(testName));
+
+      if (jsonData["NotifEndDate"] == "default") validationDict.Add("NotifEndDate", results.notificationEndDate.Contains("/202"));
+
+      if (jsonData["NotifEmail"] == "default") validationDict.Add("NotifEmail", results.emailAddresses.Contains("mep1-nibco@trimbleautomation.com"));
+
+      foreach (var (key, value) in validationDict)
       {
         _output.WriteLine($" --- {key}: {value}");      // verify UI matches to expected values from JSON data file
         Assert.True(value);
       }
     }
+
+    public void ValidateDisplayedAlert(SummaryData results, SummaryData newAlert) 
+    {
+      IDictionary<string, bool> validationDict = new Dictionary<string, bool>();
+      validationDict.Add("Trigger", newAlert.trigger == results.trigger);
+
+      if (results.monitor == "ItemSearchCount")
+      {
+        validationDict.Add("Monitor", newAlert.monitor.Contains("Search"));
+        validationDict.Add("FilterStates", newAlert.filterStates == results.filterStates);      // filterCounties is combined w/ filterStates in Regions field
+        if (results.filterCatalogs == "All") validationDict.Add("FilterCatalogs", results.filterCatalogs == newAlert.filterCatalogs);
+        else if (results.filterCatalogs == "1") validationDict.Add("FilterCatalogs", newAlert.filterCatalogs.Length > 0);  // check if catalog # can be captured from newAlert.DONE
+      }
+      else
+      {
+        validationDict.Add("Monitor", newAlert.monitor.Contains("Ad"));
+        if (results.ads == "1") validationDict.Add("Ads", newAlert.ads.Contains("Single Ad"));
+        else validationDict.Add("Ads", newAlert.ads.Contains("Multiple Ads"));
+      }
+
+      validationDict.Add("AlertName", newAlert.alertName == results.alertName);
+
+      validationDict.Add("NotifEnddate", newAlert.notificationEndDate == results.notificationEndDate);
+      validationDict.Add("Email", newAlert.emailAddresses == results.emailAddresses); 
+      if (results.trigger != "Count")  validationDict.Add("dateRange", results.dateRange is null && newAlert.dateRange.Length > 0);
+
+      foreach (var (key, value) in validationDict)
+      {
+        _output.WriteLine($" --- {key}: {value}");      // verify UI matches to expected values from input data
+        Assert.True(value);
+      }
+    }
+
 
     public void SubmitAlert(string alertAction)
     {
@@ -373,7 +395,7 @@ namespace analyticsPortal_e2e.Helper
           newEmail = _alertsPage.ReturnNotificationEmailAddresses();
           break;
         case "AddOneEmail":
-          _alertsPage.AddEmailAddress("test123@abc.com");
+          _alertsPage.AddEmailAddress("test123@test123.net");
           newEmail = _alertsPage.ReturnNotificationEmailAddresses();
           break;
         default:
@@ -386,7 +408,8 @@ namespace analyticsPortal_e2e.Helper
     public void SelectAlert(string alertName)
     {
       Regex regx = new Regex(@"\r\nnotifications");
-      string[] adCountArray = regx.Split(_alertsPage.CaptureAlertsList());
+      string temp = _alertsPage.CaptureAlertsList();
+      string[] adCountArray = regx.Split(temp);
       int position = 100;
       for (int a = 0; a < adCountArray.Length; a++)
       {
@@ -400,6 +423,9 @@ namespace analyticsPortal_e2e.Helper
 
     public SummaryData CaptureAlertSettings(string alertType, string alertName)
     {
+      _alertsPage.ClickAlertEmailsButton();
+      string emailTemp = _alertsPage.CaptureAlertEmails();  
+
       SummaryData _newAlert = new SummaryData
       {
         alertName = _alertsPage.CaptureAlertName(),
@@ -407,13 +433,18 @@ namespace analyticsPortal_e2e.Helper
         notificationEndDate = _alertsPage.CaptureAlertEnddate(),
         monitor = _alertsPage.CaptureAlertMonitor(),
         dateRange = _alertsPage.CaptureAlertDateRange(),
-        emailAddresses = _alertsPage.CaptureAlertEmails(),
+        emailAddresses = emailTemp.Replace("Recipients\r\n", ""),
       };
    
       if (alertType.Contains("Search"))
       {
         _newAlert.filterCatalogs = _alertsPage.CaptureAlertCatalogs();
         _newAlert.filterStates = _alertsPage.CaptureAlertRegions();
+        if(_newAlert.filterCatalogs != "All")
+        {
+          _alertsPage.ClickAlertProductsDropdownBtn();
+          _newAlert.filterCatalogs = _alertsPage.ReturnProductsText();
+        }
       }
       else
       {
