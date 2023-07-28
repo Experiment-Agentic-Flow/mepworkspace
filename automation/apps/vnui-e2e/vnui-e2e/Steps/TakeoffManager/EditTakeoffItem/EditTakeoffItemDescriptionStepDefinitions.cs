@@ -44,7 +44,7 @@ namespace vnui_e2e.Steps.TakeoffManager.EditTakeoffItem
     [Then(@"the updated description should be displayed in the takeoff manager")]
     public void ThenTheUpdatedDescriptionShouldBeDisplayedInTheTakeoffManager()
     {
-      Assert.Equal(_takeoffItemDataProvided.Description, _takeoffManagerTablePage.ReturnTakeoffItemDescriptionByIndex(0));
+      Assert.Equal(_takeoffItemDataProvided.Description, _takeoffManagerTablePage.ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode());
     }
 
     [When(@"presses the tab key")]
@@ -53,8 +53,8 @@ namespace vnui_e2e.Steps.TakeoffManager.EditTakeoffItem
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
 
-    [When(@"the estimator updates the description of a takeoff item")]
-    public void WhenTheEstimatorUpdatesTheDescriptionOfATakeoffItem()
+    [When(@"the estimator modifies the description of a takeoff item")]
+    public void WhenTheEstimatorModifiesTheDescriptionOfATakeoffItem()
     {
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _takeoffItemDataProvided.Description = TakeoffItemDescription;
