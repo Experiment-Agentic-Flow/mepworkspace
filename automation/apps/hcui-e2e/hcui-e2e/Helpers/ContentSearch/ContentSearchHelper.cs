@@ -66,6 +66,15 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void SearchForFavoritesInGraphical()
+    {
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _contentSearchPage.ClickFavoritesLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _contentSearchPage.ClickFavoritesFirstItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     //To do : change the references to new SearchContent method
     public void SearchContent(string scenarioRegionIndustry, string contentSearchData, bool searchAssembly = false)
     {
@@ -214,6 +223,14 @@ namespace hcui_e2e.Helpers.Content
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRowForGraphicalLibrary();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void TakeOffMyContentInGraphicalTakeOff()
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

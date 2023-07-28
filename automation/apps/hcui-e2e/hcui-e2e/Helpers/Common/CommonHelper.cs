@@ -7,6 +7,15 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData.CustomItems;
+using liveCount_e2e.Helper;
+using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.Canvas;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
+using MEP.automation.drawingUpload.Helper;
+using MEP.automation.drawingUpload.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System;
@@ -20,52 +29,79 @@ namespace hcui_e2e.Helpers.Common
 {
   public class CommonHelper
   {
-    public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private AuditTrailPage _auditTrailPage;
-    private ContentSearchHelper _contentSearchHelper;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+    private CanvasSetupHelper _canvasSetupHelper;
     private Content.Content _countBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    private CustomItemsData _countBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private Content.Content _countBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private Content.Content _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    private SearchItem _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
+    private Content.Content _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
+    private Content.Content _lengthAndCountBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
+    private Content.Content _lengthBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
+    private Content.Content _lengthBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
+    private Content.Content _lengthBasedTradeService = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private ContentSearchHelper _contentSearchHelper;
     private CustomItemHelper.CustomItemHelper _customItemHelper;
+    private CustomItemsData _countBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private CustomItemsData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
+    private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
+    private DrawingsHelper _lcuiDrawingHelper;
     private EstimateHelper _estimateHelper;
     private EstimateHelper _estimateSetUp;
     private EstimatesPage _estimatesPage;
-    private string _favoritesListName = "TestFirstListName";
     private FavoritesListsHelper _favoritesListsHelper;
+    private GraphicalTakeOffHelper.GraphicalTakeOffHelper _graphicalTakeOffHelper;
+    private int[] xyCoords = { 100, 100, 300, 300 };
     private ItemHelper _itemHelper;
     private ItemLibrary.ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
-    private ItemLibraryHelper _itemLibraryHelper;
-    private Content.Content _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private Content.Content _lengthBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
-    private CustomItemsData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
-    private Content.Content _lengthBasedTradeService = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
-    private SearchItem _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
-    private ProjectHelper _projectHelper;
-    private string _scenarioRegionIndustry;
-    private TakeoffOptionsPage _takeoffOptionsPage;
     private ItemLibrary.ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private ItemLibrary.ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private ItemLibraryHelper _itemLibraryHelper;
+    private ProjectHelper _projectHelper;
+    private SearchItem _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
+    private SearchItem _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
+    private Spinners _spinner;
+    private string _favoritesListName = "TestFirstListName";
+    private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
-    public CommonHelper(AuditTrailPage auditTrailPage, CustomItemHelper.CustomItemHelper customItemHelper,
-      ContentSearchHelper contentSearchHelper, ItemLibraryHelper itemLibraryHelper,
+    private TakeoffOptionsPage _takeoffOptionsPage;
+    private WaitHelper _waitHelper;
+    public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+
+    public CommonHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
+      ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
+      DrawingsHelper lcuiDrawingsHelper,
       EstimateHelper estimateHelper, EstimatesPage estimatesPage,
+      GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
       ItemHelper itemHelper, FavoritesListsHelper favoritesListsHelper, ScenarioContext scenarioContext,
-      ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage)
+      ItemLibraryHelper itemLibraryHelper,
+      ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
+      Spinners spinners, WaitHelper waitHelper)
     {
       _auditTrailPage = auditTrailPage;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasSetupHelper = canvasSetupHelper;
       _contentSearchHelper = contentSearchHelper;
       _customItemHelper = customItemHelper;
       _estimateHelper = estimateHelper;
       _estimateSetUp = estimateHelper;
       _estimatesPage = estimatesPage;
       _favoritesListsHelper = favoritesListsHelper;
+      _graphicalTakeOffHelper = graphicalTakeOffHelper;
+      _hcuiDrawingHelper = hcuiDrawingHelper;
       _itemHelper = itemHelper;
       _itemLibraryHelper = itemLibraryHelper;
+      _lcuiDrawingHelper = lcuiDrawingsHelper;
       _projectHelper = projectHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
+      _waitHelper = waitHelper;
     }
 
     public void CommonStepsTillTakeOffWithDrawings()
@@ -89,6 +125,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
+
     public void CommonStepsToTakeoffACountBasedCustomItemInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
@@ -125,11 +162,25 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.TakeoffContent(_countBasedTradeServiceContent, quantity, true);
     }
 
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      _contentSearchHelper.TakeoffContent(_lengthBasedTradeService, quantity, true);
+    }
+
     public void CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       _contentSearchHelper.TakeoffContent(_countBasedAssembly, quantity, true);
+    }
+
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      _contentSearchHelper.TakeoffContent(_lengthBasedAssembly, quantity, true);
     }
 
     public void CommonStepsToTakeoffALengthAndCountAssemblyItemInFullscreen()
@@ -145,6 +196,7 @@ namespace hcui_e2e.Helpers.Common
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
     }
+
     public void CommonStepsToTakeoffALengthBasedItemLibraryItemInFullscreen()
     {
       _itemLibraryHelper.DeleteAllFolders();
@@ -167,17 +219,145 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.TakeoffContent(quantity);
     }
 
-    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen()
+    public void CommonStepsToUploadASinglePageDrawingAndSetScale()
     {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
-      _contentSearchHelper.TakeoffContent(_lengthBasedTradeService, quantity, true);
+      _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.singlePageDrawing, FileExtension.Png);
+      _lcuiDrawingHelper.WaitForDrawingToBeUploaded(canvasDrawing.singlePageDrawing);
+      _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
     }
-    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen()
+
+    public void CommonStepsToDrawInCanvasAndContextMenuCommit()
     {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
-      _contentSearchHelper.TakeoffContent(_lengthBasedAssembly, quantity, true);
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CommonStepsToTakeoffACountOnlyAssemblyItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountBasedCustomItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_countBasedCustomItem, xyCoords);
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedCustomItemInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_lengthBasedCustomItem, xyCoords);
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem);
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(naElecItem.Source, naElecItem.CatalogNumber);
+      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(naElecItem_lengthBased.Source, naElecItem_lengthBased.CatalogNumber);
+      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical()
+    {
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForFavoritesInGraphical();
+      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical()
+    {
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _lengthBasedTradeServiceFavoriteItem);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForFavoritesInGraphical();
+      _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
   }
 }

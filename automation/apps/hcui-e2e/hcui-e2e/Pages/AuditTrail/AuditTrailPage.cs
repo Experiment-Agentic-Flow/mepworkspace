@@ -20,7 +20,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byAssembliesLink = By.Id("assembliesTakeoff");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
-    private By _byDeleteButton = By.Id("deleteButton");
+    private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
     private By _byGreenToastMessage = By.Id("dx-toast-message");
