@@ -79,7 +79,8 @@ import {
   TOOL_CATEGORY,
   RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,

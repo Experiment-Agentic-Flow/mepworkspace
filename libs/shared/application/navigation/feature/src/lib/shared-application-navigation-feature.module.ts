@@ -15,6 +15,7 @@ import { LayoutComponent } from './containers/layout/layout.component';
 import { TopNavigationComponent } from './containers/top-navigation/top-navigation.component';
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
 import { XngBreadcrumbTemplateComponent } from './components/xng-breadcrumb-template/xng-breadcrumb-template.component';
+import { SharedUserInterfaceMepSpinnerModule } from 'libs/shared/user-interface/mep-spinner/src/lib/shared-user-interface-mep-spinner.module';
 
 @NgModule({
   imports: [
@@ -27,6 +28,7 @@ import { XngBreadcrumbTemplateComponent } from './components/xng-breadcrumb-temp
     AngularSvgIconModule.forRoot(),
     SharedLegacyUiModule,
     SharedUserInterfaceXngBreadcrumbModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     LayoutComponent,
