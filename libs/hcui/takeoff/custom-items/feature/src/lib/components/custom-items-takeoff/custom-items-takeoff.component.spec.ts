@@ -67,19 +67,20 @@ describe('CustomItemsTakeoffComponent', () => {
   });
 
   describe('onReplaceSelectedItem', () => {
-    it('should call replaceCustomItem from customItemsTakeoffFacade', () => {
+    it('should call replaceItemInitiated from customItemsTakeoffFacade', () => {
       const item = <any>{};
+      
       component.onReplaceSelectedItem(item);
       
-      expect(customItemsTakeoffFacade.replaceCustomItem).toHaveBeenCalled();
+      expect(customItemsTakeoffFacade.replaceItemInitiated).toHaveBeenCalled();
     });
 
-    it('should reaplce the id array with a single string id and call replaceCustomItem from customItemsTakeoffFacade', () => {
+    it('should reaplce the id array with a single string id and call replaceItemInitiated from customItemsTakeoffFacade', () => {
       const item = <any>{ id: ['id'] };
 
       component.onReplaceSelectedItem(item);
       
-      expect(customItemsTakeoffFacade.replaceCustomItem).toHaveBeenCalledOnceWith({...item, id:'id'});
+      expect(customItemsTakeoffFacade.replaceItemInitiated).toHaveBeenCalledOnceWith({...item, id:'id'});
     });
   });
 

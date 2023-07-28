@@ -66,24 +66,25 @@ describe('CustomItemsTakeoffFacade', () => {
   });
 
   describe('loadCustomItems', () => {
-    it('should dispatch the loadCustomItems action', () => {
+    it('should dispatch the refreshCustomItems action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(CustomItemsTakeoffFacade);
-      const spy = spyOn(subject.replaceSuccess$, 'next');
       subject.loadCustomItems();
 
-      expect(spy).toHaveBeenCalledOnceWith();
+      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.refreshCustomItems());
     });
   });
 
-  describe('replaceCustomItem', () => {
-    it('should dispatch the replaceCustomItem action', () => {
+  describe('replaceItemInitiated', () => {
+    it('should dispatch the replaceItemInitiated action', () => {
       const expected = <any>{ id: 'id' };
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(CustomItemsTakeoffFacade);
-      subject.replaceCustomItem(expected);
+      subject.replaceItemInitiated(expected);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.replaceCustomItem(expected));
+      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.replaceItemInitiated(expected));
     });
   });
 
@@ -126,11 +127,9 @@ describe('CustomItemsTakeoffFacade', () => {
 
     subject.replaceItem$.subscribe((replaceItem) => emits.push(replaceItem));
 
-    actions$.next(
-      CustomItemsTakeoffAction.replaceCustomItem(expected)
-    );
+    actions$.next(CustomItemsTakeoffAction.replaceItemInitiated(expected));
 
-    expect(emits[0]).toEqual({...expected, type: '[Custom Items Takeoff] Replace Custom Item' });
+    expect(emits[0]).toEqual({ ...expected, type: '[Custom Items Takeoff] Replace Custom Item' });
   });
 
   it('should dispatch the updateSizeDimensions action', () => {
