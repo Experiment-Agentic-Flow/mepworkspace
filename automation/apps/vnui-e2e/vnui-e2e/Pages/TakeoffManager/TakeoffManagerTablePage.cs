@@ -6,15 +6,18 @@ namespace vnui_e2e.Pages.TakeoffManager
 {
   public class TakeoffManagerTablePage : BasePageModel
   {
+    private WebDriverManager _webDriverManager;
     public TakeoffManagerTablePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
+      _webDriverManager = webDriverManager;
     }
 
     #region By Elements
 
     private By _byAddTakeoffButton = By.Id("createButton");
-    private By _byItemDescription = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td div[data-test-field='itemDescription']");
+    private By _byItemDescription = By.CssSelector("td[class='item-description-class'] div[data-test-field='itemDescription']");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
+    private IWebElement _itemDescription => WebDriver.FindElement(_byItemDescription);
 
     #endregion By Elements
 
@@ -34,6 +37,13 @@ namespace vnui_e2e.Pages.TakeoffManager
     public List<string> ReturnListOfTakeoffItemDescription() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byItemDescription, "title");
 
     public string ReturnTakeoffItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescription, "title", index);
+
+    public void EditTakeoffItemDescription(string description, int index)
+    {
+      ActionsHelper.Click(_byItemDescription, index);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(description);
+      //ActionsHelper.SendKeys(_byItemDescription, description, index);
+    }
 
     #endregion Methods
   }
