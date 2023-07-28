@@ -74,7 +74,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       this.refreshGrid();
     })
 
-    this.customItemsTakeoffFacade.replaceSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.customItemsTakeoffFacade.refreshCustomItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
         this.refreshGrid();
     })
   }

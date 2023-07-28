@@ -49,7 +49,7 @@ describe('CustomItemGridComponent', () => {
     
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
     spyOnAllFunctions(customItemsTakeoffFacade);
-    customItemsTakeoffFacade.replaceSuccess$ = new Subject();
+    customItemsTakeoffFacade.refreshCustomItems$ = new Subject();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
@@ -114,7 +114,7 @@ describe('CustomItemGridComponent', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
       spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
       const facade = TestBed.inject(CustomItemsTakeoffFacade);
-      facade.replaceSuccess$ = new BehaviorSubject(undefined);
+      facade.refreshCustomItems$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);

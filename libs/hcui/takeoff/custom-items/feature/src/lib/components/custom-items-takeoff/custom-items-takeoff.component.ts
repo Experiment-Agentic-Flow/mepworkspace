@@ -41,7 +41,7 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
     if (itemToReplace?.id?.length > 0) {
       itemToReplace.id = item.id[0];
     }
-    this.customItemsTakeoffFacade.replaceCustomItem(itemToReplace);
+    this.customItemsTakeoffFacade.replaceItemInitiated(itemToReplace);
   }
 
   ngOnDestroy(): void {

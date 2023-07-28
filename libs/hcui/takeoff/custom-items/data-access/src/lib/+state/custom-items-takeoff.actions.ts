@@ -8,7 +8,10 @@ export const contentSelected = createAction(
 
 export const createCustomItem = createAction('[Custom Items Takeoff] Create Custom Item');
 
-export const replaceCustomItem = createAction('[Custom Items Takeoff] Replace Custom Item', props<EstimateLineItem>());
+export const replaceItemInitiated = createAction(
+  '[Custom Items Takeoff] Replace Custom Item',
+  props<EstimateLineItem>()
+);
 
 export const updateSizeDimensions = createAction(
   '[Custom Items Takeoff] Update Size Dimensions',
@@ -16,3 +19,5 @@ export const updateSizeDimensions = createAction(
 );
 
 export const takeoffCommitted = createAction('[Custom Items Takeoff] Committed');
+
+export const refreshCustomItems = createAction('[Custom Items Takeoff] Refresh Custom Items');
