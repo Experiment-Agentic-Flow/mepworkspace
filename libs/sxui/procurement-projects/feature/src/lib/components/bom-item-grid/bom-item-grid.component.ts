@@ -2,7 +2,7 @@ import { ofType } from '@ngrx/effects';
 import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BomLineResponse, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
@@ -92,6 +92,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     this.projectsFacade.isLoadBomLinesFailure$.pipe(take(1)).subscribe((_) => {
       this.toastService.error(this.translocoService.translateObject('procurementProjects.loadBomLinesFailure'), null, 1000);
+      this.isBusy = false;
     });
   }
 
@@ -99,7 +100,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.isBusy = true;
     let bomLines: BomLineResponse[] = [];
 
-    const response = await this.loadBomLinesByBomId(bomId, 1);
+    const response = await this.loadBomLinesByBomId(bomId);
     bomLines = [...response.bomLines];
 
     for (let index = 2; index <= response.totalPages; index++) {
@@ -107,10 +108,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       bomLines = bomLines.concat(nextPageResponse.bomLines);
     }
 
-    this.gridOptions.dataSource = this.mapResponseToGrid(bomLines);
+    this.gridOptions.dataSource = this.mapResponse(bomLines);
   }
 
-  async loadBomLinesByBomId(bomId: string, pageNumber: number, pageSize = 100): Promise<{bomLines: BomLineResponse[], totalPages: number}> {
+  async loadBomLinesByBomId(bomId: string, pageNumber = 1, pageSize = 100): Promise<{bomLines: BomLineResponse[], totalPages: number}> {
     return new Promise((resolve) => {
       this.projectsFacade.loadBomLines(bomId, pageNumber, pageSize);
       this.projectsFacade.bomLines$
@@ -177,14 +178,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  private mapResponseToGrid(results: BomLineResponse[]) {
+  private mapResponse(results: BomLineResponse[]) {
     let bomLines = [];
 
     results.forEach(result => {
       let bomLine = {
         bomId: result.bomId,
-        catalogNumber: result.references.find(reference => reference.source === "CatalogNumber").identifier,
-        componentId: result.references.find(reference => reference.source === "ComponentId").identifier,
+        catalogNumber: result.references.find(reference => reference.source === SourceEnum.CatalogNumber)?.identifier,
+        componentId: result.references.find(reference => reference.source === SourceEnum.ComponentId)?.identifier,
         description: result.product.description,
         id: result.id,
         lastUpdatedDate: result.lastUpdatedDate,
@@ -198,7 +199,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         supplierId: result.supplier.id,
         supplierName: result.supplier.name,
         supplierPrice: result.pricing.supplierPrice,
-        unitPrice: result.pricing.supplierPrice,
+        unitPrice: result.pricing.unitPrice,
         costCode: result.workBreakdown.costCode
       };
 
@@ -416,7 +417,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         currency: 'USD',
         unitPrice: row.unitPrice,
         uomQuantity: row.priceQuantity,
-        quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
+        quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row.requiredQuantity, row.orders),
       }
     }
   }

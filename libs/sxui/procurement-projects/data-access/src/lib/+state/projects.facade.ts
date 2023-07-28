@@ -77,7 +77,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadBomLines({bomId, pageNumber, pageSize }));
   }
 
-  updateBomLine(bomLineId: string, operation: string, path: string, value?: string) {
+  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
     this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operation, path, value }));
   }
 }

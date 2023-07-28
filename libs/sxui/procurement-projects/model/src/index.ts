@@ -14,3 +14,6 @@ export * from './lib/models/bom-metadata-model';
 export * from './lib/models/product-model';
 export * from './lib/models/cross-reference-model';
 export * from './lib/models/work-breakdown-model';
+export * from './lib/models/supplier';
+export * from './lib/models/order-line-model';
+export * from './lib/models/source-enum';
