@@ -59,7 +59,7 @@ describe('FabricExtensionsPolygonWorkspace', () => {
       spyOn(obj, 'set');
 
       const options = { left: 100, top: 50 };
-      obj.initialize(points, options);
+      (obj.initialize as any)(points, options);
 
       expect(obj.callSuper).toHaveBeenCalledBefore(obj.set as jasmine.Spy);
       expect(obj.callSuper).toHaveBeenCalledWith('initialize', points, options);
@@ -70,7 +70,7 @@ describe('FabricExtensionsPolygonWorkspace', () => {
       spyOn(obj, 'callSuper');
       spyOn(obj, 'set');
 
-      obj.initialize(points);
+      (obj.initialize as any)(points);
 
       expect(obj.callSuper).toHaveBeenCalledBefore(obj.set as jasmine.Spy);
       expect(obj.callSuper).toHaveBeenCalledWith('initialize', points, {});
@@ -153,7 +153,12 @@ describe('FabricExtensionsPolygonWorkspace', () => {
       spyOn(fabric.Object, '_fromObject');
 
       fabric.PolygonWorkspace.fromObject({});
-      expect(fabric.Object._fromObject).toHaveBeenCalledWith('PolygonWorkspace', {} as fabric.Object, undefined, 'points');
+      expect(fabric.Object._fromObject).toHaveBeenCalledWith(
+        'PolygonWorkspace',
+        {} as fabric.Object,
+        undefined,
+        'points'
+      );
     });
   });
 });

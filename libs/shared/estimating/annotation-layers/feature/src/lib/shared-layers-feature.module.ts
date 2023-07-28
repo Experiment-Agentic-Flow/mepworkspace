@@ -16,6 +16,7 @@ import { LayerSelectorComponent } from './components/layer-selector/layer-select
 import { ManageAnnotationLayerComponent } from './components/manage-annotation-layer/manage-annotation-layer.component';
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { LayerTemplatesComponent } from './components/layer-templates/layer-templates.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -33,8 +34,8 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     NgxTrimDirectiveModule,
     AngularSvgIconModule.forRoot(),
   ],
-  declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent, LayerSelectorComponent],
-  exports: [AnnotationLayerComponent, LayerSelectorComponent],
+  declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent, LayerSelectorComponent, LayerTemplatesComponent],
+  exports: [AnnotationLayerComponent, LayerSelectorComponent, LayerTemplatesComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

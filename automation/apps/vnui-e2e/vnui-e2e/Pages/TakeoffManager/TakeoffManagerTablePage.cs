@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
 namespace vnui_e2e.Pages.TakeoffManager
@@ -13,7 +14,7 @@ namespace vnui_e2e.Pages.TakeoffManager
 
     private By _byAddTakeoffButton = By.Id("createButton");
     private By _byItemDescription = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td div[data-test-field='itemDescription']");
-    private By _byItemTypeSelected = By.CssSelector("table[style=\"table-layout: fixed;\"] tbody tr td div dx-select-box div input[type='hidden']");
+    private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
 
     #endregion By Elements
 
@@ -21,7 +22,14 @@ namespace vnui_e2e.Pages.TakeoffManager
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
 
-    public string ReturnItemTypeSelectedByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemTypeSelected, "value", index);
+    public decimal GetQuantityGridCellValueByIndex(string quantityCellName, int index)
+    {
+      var quantityCell = By.CssSelector("div[data-test-field^='" + quantityCellName + "']");
+      string text = ActionsHelper.ReturnText(quantityCell, index);
+      return Math.Round(decimal.Parse(text), 2);
+    }
+
+    public string ReturnItemTypeSelectedByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemTypeSelected, "title", index);
 
     public List<string> ReturnListOfTakeoffItemDescription() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byItemDescription, "title");
 

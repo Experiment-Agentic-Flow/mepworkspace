@@ -8,11 +8,12 @@ describe('LivecountModelsDataAccessModule', () => {
     }).compileComponents();
   }));
 
-  // TODO: Add real tests here.
-  //
-  // NB: This particular test does not do anything useful.
-  //     It does NOT check for correct instantiation of the module.
   it('should have a module definition', () => {
     expect(LivecountModelsDataAccessModule).toBeDefined();
+    expect(LivecountModelsDataAccessModule.forRoot({ psetsURI: 'https://pset-test.uri.comlibs/' })).toBeDefined();
+  });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
   });
 });

@@ -47,7 +47,6 @@ import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphic
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 
 @NgModule({
   imports: [
@@ -80,8 +79,7 @@ import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
-    SharedEstimatingAutoRenameFeatureModule,
-    SharedEstimatingAutoRenameDataAccessModule
+    SharedEstimatingAutoRenameFeatureModule
   ],
   declarations: [
     CanvasComponent,

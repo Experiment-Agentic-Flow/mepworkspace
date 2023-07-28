@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { ExportButtonComponent } from './export-button.component';
+import { DxDropDownButtonModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ExportButtonComponent', () => {
   let component: ExportButtonComponent;
@@ -39,7 +40,8 @@ describe('ExportButtonComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ExportButtonComponent],
-      imports: [],
+      imports: [DxDropDownButtonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ],

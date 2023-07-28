@@ -17,7 +17,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable, of } from 'rxjs';
-import { switchMap, takeWhile } from 'rxjs/operators';
+import { map, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -43,6 +43,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   allUserProjects$: Observable<any>;
   featureCreateJobs$: Observable<boolean> = of(false);
   selectedProject$: Observable<ProjectResponse>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -71,6 +72,9 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
+    this.featureDevBreadcrumbs$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_Breadcrumbs || environment.features.showBreadcrumbs)
+    );
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,

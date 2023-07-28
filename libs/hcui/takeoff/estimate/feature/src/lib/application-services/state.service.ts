@@ -40,13 +40,13 @@ export abstract class StateService {
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
-  abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract userName$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract featureDevRefactorTakeoff$: Observable<boolean>;
+  abstract featureRefactorFavoriteTakeoff$:  Observable<boolean>;
   abstract featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureTopazDiscoveryUK$: Observable<boolean>;
@@ -62,7 +62,7 @@ export abstract class StateService {
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
-  abstract saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
+  abstract createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
   abstract unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string, estimateId: string, annotationGroupId: string });
   abstract initializeGraphicalTakeoffStateForSaga();
   abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string });

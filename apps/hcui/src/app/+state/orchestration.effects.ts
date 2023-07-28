@@ -301,37 +301,19 @@ export class OrchestrationEffects {
       ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
-        this.licenseFacade.featureDevAddTakeoffSaga$,
         this.annotationsFacade.currentAnnotation$,
         this.licenseFacade.featureDevRefactorTakeoff$
       ),
       filter(
-        ([_, featureAutomaticFittings, , , isDevTakeoffRefactor]) =>
+        ([_, featureAutomaticFittings, , isDevTakeoffRefactor]) =>
           featureAutomaticFittings === true && !isDevTakeoffRefactor
       ),
-      map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
+      map(([action, _, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
-        if (isAddTakeoffSagaEnabled) {
-          return TakeoffOrchestratorActions.saveTakeoff({
-            lineItems: lineItemsToCreate,
-            annotationGroup: annotationGroup,
-          });
-        }
-        return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
-      })
-    )
-  );
-
-  createLineItemsSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.createLineItemsSuccess),
-      mergeMap((action) => {
-        //get the first item in the list, but all the items should have the wbs populated with the same values
-        const estimateLineItem = action.lineItems[0];
-        return [
-          WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }),
-          GraphicalTakeoffActions.saveAnnotations(),
-        ];
+        return TakeoffOrchestratorActions.createLineItemsAnnotations({
+          lineItems: lineItemsToCreate,
+          annotationGroup: annotationGroup,
+        });
       })
     )
   );
@@ -417,12 +399,12 @@ export class OrchestrationEffects {
     )
   );
 
-  takeoffWithSagaCreated$ = createEffect(() =>
+  takeoffCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.takeoffCreated),
       mergeMap((action) => {
         return [
-          EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+          EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
           AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
@@ -440,12 +422,12 @@ export class OrchestrationEffects {
       withLatestFrom(this.estimateTakeoffFacade.isLineItemCreated$),
       filter(([_, isLineItemCreated]) => isLineItemCreated),
       map(() => {
-        return GraphicalTakeoffActions.saveTakeoffBySagaCompleted();
+        return GraphicalTakeoffActions.saveTakeoffCompleted();
       })
     )
   );
 
-  takeoffWithSagaError$ = createEffect(() =>
+  takeoffError$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.takeoffError),
       mergeMap((action) => {
@@ -457,7 +439,7 @@ export class OrchestrationEffects {
         }
 
         return [
-          EstimateTakeoffActions.saveTakeoffBySagaError(),
+          EstimateTakeoffActions.saveTakeoffError(),
           GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
         ];
       })
@@ -494,7 +476,10 @@ export class OrchestrationEffects {
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(([action, _]) => {
-        return AnnotationsActions.linkAnnotationSuccess(action.linkInformation.estimateLineItemId, action.linkInformation.annotationGroupId);
+        return AnnotationsActions.linkAnnotationSuccess(
+          action.linkInformation.estimateLineItemId,
+          action.linkInformation.annotationGroupId
+        );
       })
     )
   );
@@ -535,16 +520,15 @@ export class OrchestrationEffects {
     )
   );
 
-  getRootFoldersFailure$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.getRootFoldersFailure),
-      map((_) => {
-        const error = this.translocoService.translate(
-          'takeoff.assemblyLibraryUnavailable'
-        );       
-         this.toastService.error('', 'toastError', 5000, [error]);
-      })     
-    ),
+  getRootFoldersFailure$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.getRootFoldersFailure),
+        map((_) => {
+          const error = this.translocoService.translate('takeoff.assemblyLibraryUnavailable');
+          this.toastService.error('', 'toastError', 5000, [error]);
+        })
+      ),
     { dispatch: false }
   );
 

@@ -216,4 +216,20 @@ export class StylesEffects implements OnInitEffects {
       })
     )
   );
+
+  addCompanyStylesToJob$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.addCompanyStylesToJob),
+      switchMap((action: any) => {
+        return this.stylesService.addCompanyStylesToJob(action.styleIds, action.jobId).pipe(
+          map((data: Style[]) => {
+            return StylesActions.addCompanyStylesToJobSuccess({ styles: data });
+          }),
+          catchError((_) => {
+            return of(StylesActions.addCompanyStylesToJobError());
+          })
+        );
+      })
+    )
+  );
 }
