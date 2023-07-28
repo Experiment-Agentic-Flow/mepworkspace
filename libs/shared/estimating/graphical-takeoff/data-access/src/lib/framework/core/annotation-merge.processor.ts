@@ -127,7 +127,6 @@ export class AnnotationMergeProcessor {
       'opacity',
       'subJobId',
       'takeoffId',
-      'takeoffItem',
     ].forEach((prop) => {
       commonPropertySet[prop] = propertySetSource[prop];
     });

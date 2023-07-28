@@ -78,11 +78,11 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     });
 
     it('should set height', () => {
-      expect(snapshotSelectionSidePanel.panelHeight).toEqual('calc(100% - 103px)');
+      expect(snapshotSelectionSidePanel.panelHeight).toEqual('calc(100% - 119px)');
     });
 
     it('should set top position', () => {
-      expect(snapshotSelectionSidePanel.panelTopPosition).toEqual('103px');
+      expect(snapshotSelectionSidePanel.panelTopPosition).toEqual('119px');
     });
 
     it('should set width', () => {

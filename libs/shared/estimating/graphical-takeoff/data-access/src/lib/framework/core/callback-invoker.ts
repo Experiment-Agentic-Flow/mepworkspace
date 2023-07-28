@@ -1,28 +1,52 @@
 import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasCallback,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_CALLBACK_TYPE,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export default class CallbackInvoker {
-  static invoke = function (args: {
-    type: 'input' | 'notify' | 'switchCanvas' | 'keyboard' | 'data' | 'legend';
-    name: string;
-    action?: 'save' | 'saveGroups';
-    data?: any;
-  }) {
+  static invoke = function (args: CanvasCallback) {
     console.log('callback handler not set.', args);
   };
 
-  static invokeInput(name, data = {}) {
+  static invokeInput(name: CANVAS_CALLBACK_NAME, data = {}) {
     CallbackInvoker.invoke({
-      type: 'input',
+      type: CANVAS_CALLBACK_TYPE.input,
       name,
       data,
     });
   }
 
-  static invokeNotify(name: string, data = {}) {
+  static invokeNotify(name: CANVAS_CALLBACK_NAME, data = {}) {
     CallbackInvoker.invoke({
-      type: 'notify',
+      type: CANVAS_CALLBACK_TYPE.notify,
+      name,
+      data,
+    });
+  }
+
+  static invokeData(name: CANVAS_CALLBACK_NAME, action: CanvasCallback['action'], data: any) {
+    CallbackInvoker.invoke({
+      type: CANVAS_CALLBACK_TYPE.data,
+      name,
+      action,
+      data,
+    });
+  }
+
+  static invokeKeyboard(name: CANVAS_CALLBACK_NAME, data = {}) {
+    CallbackInvoker.invoke({
+      type: CANVAS_CALLBACK_TYPE.keyboard,
+      name,
+      data,
+    });
+  }
+
+  static invokeLegend(name: CANVAS_CALLBACK_NAME,  data = {}) {
+    CallbackInvoker.invoke({
+      type: CANVAS_CALLBACK_TYPE.legend,
       name,
       data,
     });
@@ -38,8 +62,8 @@ export default class CallbackInvoker {
 
   static invokeToggleForegroundCanvasCallback(visible: boolean) {
     CallbackInvoker.invoke({
-      type: 'switchCanvas',
-      name: 'foregroundCanvasCallback',
+      type: CANVAS_CALLBACK_TYPE.switchCanvas,
+      name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
       data: { visibleForegroundCanvas: visible },
     });
   }
@@ -51,12 +75,9 @@ export default class CallbackInvoker {
   static invokeDeleteAnnotationCallBack(args: { groupId: string; takeoffId?: string }) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, args);
   }
-  
+
   static invokeToggleLegendCallBack() {
-    CallbackInvoker.invoke({
-      type: CANVAS_CALLBACK_TYPE.legend,
-      name: CANVAS_CALLBACK_NAME.toggleLegend,
-    });
+    CallbackInvoker.invokeLegend(CANVAS_CALLBACK_NAME.toggleLegend);
   }
 
   static invokePresentCalibratedScaleCallBack(calculatedScale: {
@@ -80,8 +101,6 @@ export default class CallbackInvoker {
   static invokePatternSearchArea(data: PatternSearchArea) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.patternSearchAreaCallBack, data);
   }
-
-  static deleteRemoteAnnotationById: any;
 }
 
 export interface CancelRunCallBackData {
