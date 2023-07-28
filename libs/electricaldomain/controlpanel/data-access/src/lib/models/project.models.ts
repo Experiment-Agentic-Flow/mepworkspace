@@ -5,7 +5,7 @@
 export interface Project {
   id?: string;
   name?: string;
-  components : IViewComponentDictionary;
+  Components : IViewComponentDictionary;
 }
 
 export interface ViewComponent{

@@ -83,7 +83,7 @@ export class HvacProjectsComponent implements OnInit {
     }
 
     if (this.isNoProjectSelected$.value) {
-      this.selectTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.selectProject'));
+      this.selectTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.selectProjectDisabled'));
     }
     else {
       this.selectTooltipText$.next(this.translocoService.translate('hvacStandards.projects.tooltips.selectProject'));

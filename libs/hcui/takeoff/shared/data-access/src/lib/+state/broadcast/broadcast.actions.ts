@@ -18,6 +18,23 @@ export const takeoffLengthChanged = createAction(
   props<{ updatedValue: number }>()
 );
 
+export const takeoffPriceChanged = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Price Changed',
+  props<{ updatedValue: number }>()
+);
+
+export const takeoffPriceQuantityChanged = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Price Quantity Changed',
+  props<{ updatedValue: number }>()
+);
+
+export const takeoffPriceCleared = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Price Cleared',
+);
+
+export const takeoffPriceQuantityCleared = createAction(
+  '[Shared Takeoff Broadcast] Takeoff Price Quantity Cleared',
+);
 export const takeoffLaborChanged = createAction(
   '[Shared Takeoff Broadcast] Takeoff Labor Changed',
   props<{ updatedValue: number }>()
@@ -35,6 +52,10 @@ export const takeoffLaborUnitCleared = createAction('[Shared Takeoff Broadcast] 
 export const broadcastEvents = {
   takeoffCountChanged,
   takeoffLengthChanged,
+  takeoffPriceChanged,
+  takeoffPriceQuantityChanged,
+  takeoffPriceCleared,
+  takeoffPriceQuantityCleared,
   takeoffLaborChanged,
   takeoffLaborUnitChanged,
   takeoffLaborCleared,

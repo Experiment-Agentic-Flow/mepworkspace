@@ -41,10 +41,12 @@ describe('ProjectsFacade', () => {
       totalPages: 1,
     } as Paginated<ErpProjectResponse>;
 
+    actions$ = new ReplaySubject(1);
+
     TestBed.configureTestingModule({
       providers: [SxuiProjectsFacade, provideMockStore(), provideMockActions(() => actions$), { provide: ProjectsService, useValue: projectsService }],
     });
-    
+
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });
 
@@ -304,6 +306,30 @@ describe('ProjectsFacade', () => {
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
       new File([], ''), JobContentsSource.Estimation));
+    });
+  });
+
+  describe('isCreatedBomDefinitionSuccess$', () => {
+    it('should capture BOM definition created success action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isCreatedBomDefinitionSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: '1' }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: '1' }));
+    });
+  });
+
+  describe('isCreatedBomDefinitionFailure$', () => {
+    it('should capture BOM definition created failure action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isCreatedBomDefinitionFailure$.subscribe((success) => emits.push(success));
+
+      actions$.next(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: 'error' }));
     });
   });
 });

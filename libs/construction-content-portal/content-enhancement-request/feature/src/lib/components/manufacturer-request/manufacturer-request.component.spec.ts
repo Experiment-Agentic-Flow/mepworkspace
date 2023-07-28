@@ -3,11 +3,19 @@ import { ManufacturerRequestComponent } from './manufacturer-request.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('ManufactureRequestComponent', () => {
   let component: ManufacturerRequestComponent;
   let fixture: ComponentFixture<ManufacturerRequestComponent>;
   let confirmDialog = custom;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -15,10 +23,11 @@ describe('ManufactureRequestComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ ManufacturerRequestComponent ],
+      declarations: [ ManufacturerRequestComponent, DxTemplateStubDirective ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     })
     .compileComponents();
 
@@ -162,7 +171,7 @@ describe('ManufactureRequestComponent', () => {
       });
     });
   });
-  
+
   describe('canDeactivate Confirmation', () => {
     [true, false].forEach((flag) => {
       it('should close popup with confrimation Yes / No', () => {
@@ -175,13 +184,13 @@ describe('ManufactureRequestComponent', () => {
         }));
         fixture.detectChanges();
         component.canDeactivate();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);

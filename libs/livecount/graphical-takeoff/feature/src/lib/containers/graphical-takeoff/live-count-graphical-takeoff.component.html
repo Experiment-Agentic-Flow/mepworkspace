@@ -8,6 +8,9 @@
       (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
       (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
     >
+    <ng-template #actionBarTemplate>
+      <mep-link-takeoff class="action-bar"></mep-link-takeoff>
+    </ng-template>
     </mep-main-graphical-takeoff>
   </ng-container>
   <ng-container *ngIf="isDrawingCompareMode">

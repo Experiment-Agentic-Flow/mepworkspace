@@ -7,10 +7,12 @@ import {
   Legend,
   StatusType,
   UploadRequest,
+  DrawingsSelection,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ClearSelectedDrawing,
@@ -59,9 +61,10 @@ import { drawingsQuery } from './drawings.selectors';
 })
 export class DrawingsFacade {
   constructor(
-    private trimbleConversionService: TrimbleConversionService,
+    private drawingsService: DrawingsService,
+    private stateService: StateService,
     private store: Store<any>,
-    private stateService: StateService
+    private trimbleConversionService: TrimbleConversionService
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -122,15 +125,28 @@ export class DrawingsFacade {
 
   currentDrawingsSelection$ = this.store.select(drawingsQuery.getCurrentDrawingsSelection);
 
-  currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings)
+  currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings);
 
-  drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders)
+  drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders);
+
+  unmanagedDrawings$ = this.store.select(drawingsQuery.getUnmanagedDrawings);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
-  uploadDrawings(files: { blob: Blob; fileName: string; connectFileId: string }[], estimateId: string) {
-    return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId, connectFileId) => {
-      this.saveDocumentToConvert(fileName, estimateId, drawingId, connectFileId);
+  uploadDrawings(
+    files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
+    estimateId: string
+  ) {
+    return this.trimbleConversionService.uploadFiles(files, async (fileName, drawingId, connectFileId) => {
+      this.saveDocumentToConvert(fileName, estimateId, drawingId, await connectFileId);
     });
+  }
+
+  async uploadFileToConnect(file: File, rootId: string) {
+    const uploadId = await this.drawingsService.uploadFileToConnect(file, rootId);
+    const result = {
+      connectFileIdPromise: this.drawingsService.getConnectFileId(uploadId).then((x) => x.fileId),
+    };
+    return result;
   }
 
   loadAll(estimateId) {
@@ -287,13 +303,8 @@ export class DrawingsFacade {
   }
 
   setCurrentDrawingsSelection(
-    currentDrawingsSelection:
-      | { type: 'all' }
-      | { type: 'unmanaged' }
-      | { type: 'folder'; id: string; name: string }
+    currentDrawingsSelection: DrawingsSelection
   ) {
-    this.store.dispatch(
-      new SetCurrentDrawingsSelection(currentDrawingsSelection)
-    );
+    this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
   }
 }

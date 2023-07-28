@@ -18,7 +18,6 @@ export interface EstimateLineItem {
   children?: EstimateLineItem[];
   discountMultiplier: number;
   drawingId?: string;
-  drawingName?: string;
   estimateId: string;
   id: string;
   isAssembly: boolean;

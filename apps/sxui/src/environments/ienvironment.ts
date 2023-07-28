@@ -30,6 +30,9 @@ export interface IEnvironment {
   readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly logRocketKey: string;
+  readonly relationshipsManagerUrl: string;
+  readonly distributorServiceUrl: string;
+  readonly contractorServiceUrl: string;
   readonly procurementOrderURI: string;
   readonly contractorIntegrationURI: string;
   readonly productId: string;
@@ -83,6 +86,9 @@ export class IEnvironmentTest implements IEnvironment {
   contractorIntegrationURI = null;
   productId = null;
   production = null;
+  relationshipsManagerUrl = null;
+  distributorServiceUrl = null;
+  contractorServiceUrl = null;
   redirectUrl = null;
   regionLocales = null;
   showToasts = null;
@@ -103,4 +109,6 @@ interface IEnvironmentFeatures {
   useLicenseV4: LicenseV4Using;
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
+  showVendorCode: boolean;
+
 }

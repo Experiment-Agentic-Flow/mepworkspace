@@ -60,8 +60,8 @@ const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: A
   return state.annotationGroups?.find((x) => x.id === state.selectedAnnotationGroupId);
 });
 
-const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
-  return currentAnnotation?.annotations[0].groupType;
+const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (selectedGroup) => {
+  return selectedGroup?.annotations[0].groupType;
 });
 
 const getSelectedAnnotationStyleId = createSelector(
@@ -234,6 +234,8 @@ const getcurrentAdderOrElevationValue = createSelector(
 
 const getIsAutoAlignComplete = createSelector(getAnnotationsState, (state) => state.isAutoAlignComplete);
 
+const getIsDrawingAlignError = createSelector(getAnnotationsState, (state) => state.isDrawingAlignError);
+
 function isCountedAnnotationGroup(
   group: AnnotationGroup
 ): group is AnnotationGroup<LengthTakeoffAnnotation | CountTakeoffAnnotation> {
@@ -278,4 +280,5 @@ export const annotationsQuery = {
   getIsMeasurementReportInProgress,
   getcurrentAdderOrElevationValue,
   getIsAutoAlignComplete,
+  getIsDrawingAlignError,
 };

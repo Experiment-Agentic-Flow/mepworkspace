@@ -133,10 +133,8 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
 
   onDrawingSelectionChanged(selectedDrawing) {
     this.duplicateItem.drawingId = selectedDrawing.id;
-    this.duplicateItem.drawingName = selectedDrawing.name;
     this.duplicateItem.children?.forEach((item) => {
       item.drawingId = selectedDrawing.id;
-      item.drawingName = selectedDrawing.name;
     });
   }
 
