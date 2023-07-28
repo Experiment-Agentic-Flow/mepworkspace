@@ -37,18 +37,18 @@
   position: absolute;
   height: inherit;
   width: inherit;
-  left: 54%;
   z-index: 1050;
-  padding-top: 4px;
+  margin-left: -120px;
+  padding-top: 5px;
 }
 
 .rename-drawing-menu-container {
   position: absolute;
-  height: inherit;
-  width: inherit;
-  left: 69%;
-  z-index: 1050;
-  padding-top: 4px;
+    height: inherit;
+    width: inherit;
+    z-index: 1050;
+    margin-left: -20px;
+    padding-top: 5px;
 }
 
 #annotation-flyout-container {

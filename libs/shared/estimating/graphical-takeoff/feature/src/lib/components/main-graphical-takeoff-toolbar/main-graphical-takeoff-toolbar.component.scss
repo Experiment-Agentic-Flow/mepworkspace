@@ -177,3 +177,8 @@
     transform: rotate(313deg);
   }
 }
+
+.canvas-mode-tools-container{
+  display: flex;
+  flex-direction: column;
+}
