@@ -3,5 +3,14 @@
     "toastContent": "Select an annotation to link to your Audit Trail item",
     "linkButton": "Link",
     "cancelButton": "Cancel"
+  },
+  "drawings": {
+    "manualRenameDrawing": "Manual Rename",
+    "autoRenameDrawing": "Auto Rename",
+    "renameCurrentDrawing": "Rename Drawing",
+    "nameRequired": "Name is required",
+    "duplicateDrawingName": "Please enter a unique drawing name",
+    "cancel": "Cancel",
+    "save": "Save"
   }
 }

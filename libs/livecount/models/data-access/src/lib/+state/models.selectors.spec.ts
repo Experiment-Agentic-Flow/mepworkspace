@@ -19,7 +19,7 @@ describe('models selectors', () => {
         id: 'id1',
         name: '3DModel1',
         thumbnailPath: 'model1.png',
-        status: 1,
+        status: '1',
         createdDate: '21/06/23',
         estimateId: 'estimateid',
       },
@@ -27,7 +27,7 @@ describe('models selectors', () => {
         id: 'id2',
         name: '3DModel2',
         thumbnailPath: 'model2.png',
-        status: 2,
+        status: '2',
         createdDate: '21/06/23',
         estimateId: 'estimateid',
       },
@@ -35,7 +35,7 @@ describe('models selectors', () => {
         id: 'id3',
         name: '3DModel3',
         thumbnailPath: 'model3.png',
-        status: 0,
+        status: '0',
         createdDate: '21/06/23',
         estimateId: 'estimateid',
       },
@@ -49,7 +49,7 @@ describe('models selectors', () => {
     expect(results).toBe(true);
   });
   it('getModelsLoadError() should return the error message', () => {
-    let error = "error-exist";
+    let error = 'error-exist';
     modelsState.modelsLoadError = error;
     const results = ModelsQuery.getModelsLoadError(storeState);
     expect(results).toBe(error);

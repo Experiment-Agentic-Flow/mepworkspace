@@ -60,7 +60,7 @@ export class DiscoveryHvacRectangularProvider implements ContentProvider {
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
-          measureType: discoveryItem.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
+          measureType: discoveryItem.measureType.toLowerCase() as ItemMeasureType,
           laborHours: discoveryItem.laborHours,
           unitPrice: discoveryItem.unitPrice,
           itemId: itemId,

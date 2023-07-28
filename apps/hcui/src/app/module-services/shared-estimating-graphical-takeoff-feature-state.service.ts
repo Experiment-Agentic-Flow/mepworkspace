@@ -7,7 +7,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest, of } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -143,6 +143,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private autocountFacade: AutocountFacade,
     private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
+    private drawingsService: DrawingsService,
     private estimatesFacade: HcuiEstimatesFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
@@ -176,5 +177,12 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   selectNextSelectedDrawing(): void {
     this.drawingsFacade.selectNextSelectedDrawing();
+  }
+
+  checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
+    this.drawingsService.drawingNameExists(estimateId, drawingName);
+
+  renameDrawing(drawingId: string, newName: string, oldName: string) {
+    this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 }

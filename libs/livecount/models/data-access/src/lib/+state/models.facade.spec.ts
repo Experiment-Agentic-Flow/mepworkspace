@@ -27,7 +27,7 @@ describe('ModelsFacade', () => {
           id: 'id1',
           name: '3DModel1',
           thumbnailPath: 'model.png',
-          status: 1,
+          status: '1',
           createdDate: '21/06/23',
           estimateId: 'estimateid',
         },
@@ -48,7 +48,7 @@ describe('ModelsFacade', () => {
       storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModelsLoaded, expectedModelstatus);
       const subject = TestBed.inject(ModelsFacade);
       let actualModelstatus;
-      subject.modelsLoaded$.subscribe((staus) => (actualModelstatus = staus));
+      subject.modelsLoaded$.subscribe((status) => (actualModelstatus = status));
 
       expect(actualModelstatus).toEqual(expectedModelstatus);
     });
@@ -59,9 +59,9 @@ describe('ModelsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      subject.loadEstimateModels('estimateid');
+      subject.loadEstimateModels('estimateid', 'projectId');
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateid' }));
+      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateid', projectId: 'projectId' }));
     });
   });
 });

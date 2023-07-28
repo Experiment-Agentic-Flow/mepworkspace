@@ -112,14 +112,7 @@
       "labelMetric": "Distance In Metres",
       "placeholder": "Enter Distance",
       "setScale": "Set Scale"
-    },
-    "renameCurrentDrawing": "Rename Drawing",
-    "nameRequired": "Name is required",
-    "duplicateDrawingName": "Please enter a unique drawing name",
-    "cancel": "Cancel",
-    "save": "Save",
-    "manualRenameDrawing": "Manual Rename",
-    "autoRenameDrawing": "Auto Rename"
+    }
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",
@@ -140,10 +133,10 @@
   "drawingCompare": {
     "title": "Drawing Compare",
     "savedOverlays": "Saved Overlays",
-    "overlaySettings": "Overlay Settings",  
+    "overlaySettings": "Overlay Settings",
     "color": "Colour",
     "hide": "Hide",
-    "transparency": "Transparency",      
+    "transparency": "Transparency",
     "compareButton": "Compare",
     "cancelButton": "Cancel",
     "exitButton": "Exit",
