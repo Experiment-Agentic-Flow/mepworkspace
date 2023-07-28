@@ -113,7 +113,7 @@ describe('AutoRenameEffects', () => {
       );
     }));
 
-    it('should dispatch failure event when snapshot is unable to crop from drawing', fakeAsync(() => {
+    it('should dispatch failure event when drawing name snapshot is unable to crop from drawing', fakeAsync(() => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(AutoRenameSelectors.getActiveDrawingImage, {
         id: 'id-1',
@@ -121,6 +121,7 @@ describe('AutoRenameEffects', () => {
         imageUrl: 'image-url-1',
       });
       store.overrideSelector(AutoRenameSelectors.getActiveSnapshotMode, SnapshotMode.DrawingName);
+      store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotImageUrl, '');
       const coordinates = {} as PatternSearchArea;
       const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
       spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
@@ -300,7 +301,7 @@ describe('AutoRenameEffects', () => {
       );
     }));
 
-    it('should dispatch failure event when snapshot is unable to crop from drawing', fakeAsync(() => {
+    it('should dispatch failure event when sheet number snapshot is unable to crop from drawing', fakeAsync(() => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(AutoRenameSelectors.getActiveDrawingImage, {
         id: 'id-1',

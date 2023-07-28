@@ -128,12 +128,12 @@ export class AutoRenameEffects {
               imageUrl: imageUrls[0],
               coordinates: action.coordinates,
             });
+          }),
+          catchError(() => {
+            return of(AutoRenameActions.sheetNumberSnapshotCropFailure());
           })
         )
-      ),
-      catchError(() => {
-        return of(AutoRenameActions.sheetNumberSnapshotCropFailure());
-      })
+      )
     )
   );
 

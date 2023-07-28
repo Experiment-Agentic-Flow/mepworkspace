@@ -5282,18 +5282,18 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('autoRenameCompleted$', () => {
       it('should toggle the rename drawing form when auto rename completed', () => {
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const sharedGraphicalTakeoffFacade = TestBed.inject(SharedGraphicalTakeoffFacade);
         const autoRenameCompletedSubject = new Subject<any>();
         const autoRenameFacade = TestBed.inject(AutoRenameFacade);
         autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
         fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
-        (annotationsFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
   
         autoRenameCompletedSubject.next({});
   
-        expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
 
       it('should load renamed drawings when auto rename completed', () => {

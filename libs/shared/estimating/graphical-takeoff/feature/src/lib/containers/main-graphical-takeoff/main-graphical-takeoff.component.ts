@@ -1444,7 +1444,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private prepareAutoRenameCompleted(): void {
     this.autoRenameFacade.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
       this.drawingsFacade.loadAll(this.selectedEstimateId);
     });
   }
