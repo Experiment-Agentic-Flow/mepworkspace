@@ -21,7 +21,7 @@ import { environment } from '../../environments/environment';
 
 export class ContractorReportsComponent extends ReportsBaseComponent {
   @ViewChild('reportElement', { read: ElementRef }) reportElement: ElementRef;
-  public reportName: string;
+  public reportName: string = null;
   public expirationTimer: any;
   public errorMessage = 'There was an error.';
 
@@ -41,9 +41,9 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
       stateService,
       modalService,
       errorService);
-      //redirect all users who are not Contractors to /home. If they got this far then the user at the least has a valid TID
-      if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
-      !== CustomerRole.contractor){
+    //redirect all users who are not Contractors to /home. If they got this far then the user at the least has a valid TID
+    if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
+    !== CustomerRole.contractor){
       this.router.navigateByUrl('/home');
       return;
     }
@@ -60,25 +60,33 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
   //This is different from general error message such as Page not found or mistyped url
 
   public get reportId(): string {
+    if(!this.reportName){
+      this.displayError('Unrecognized report');
+      return null;
+    }
     switch(this.reportName.toLowerCase()){
       case('sysque'):
         return environment.reportIds.contractor.sysque;
       case('fabshop'):
         return environment.reportIds.contractor.fabShop;
       default:
-        this.displayError('Unrecognised report');
+        this.displayError('Unrecognized report');
         return null;
     }
   }
 
   public get reportFriendlyName(): string {
+    if(!this.reportName){
+      this.displayError('Unrecognized report');
+      return null;
+    }
     switch(this.reportName.toLowerCase()){
       case('sysque'):
         return 'Sysque';
       case('fabshop'):
         return 'Fabshop';
       default:
-        this.displayError('Unrecognised report');
+        this.displayError('Unrecognized report');
         return null;
     }
   }
