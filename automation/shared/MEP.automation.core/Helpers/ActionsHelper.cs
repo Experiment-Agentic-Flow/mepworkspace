@@ -517,10 +517,7 @@ namespace MEP.automation.core.Helpers
       {
         element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
         _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-        if (element.Displayed)
-        {
-          _wait.Until(ExpectedConditions.ElementToBeClickable(element));
-        }
+        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
       }
       else
       {

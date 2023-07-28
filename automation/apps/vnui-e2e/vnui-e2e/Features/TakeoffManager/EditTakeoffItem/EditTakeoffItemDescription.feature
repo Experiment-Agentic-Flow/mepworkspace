@@ -1,8 +1,8 @@
 Feature: EditTakeoffItemDescription
 
-Scenario: Edit Takeoff Item Description
+Scenario: Update Description of a Takeoff Item
   Given the estimator is on the graphical takeoff page
-  When the estimator updates the description of a takeoff item
+  When the estimator modifies the description of a takeoff item
   And presses the tab key
   Then the updated description should be displayed in the takeoff manager
 
