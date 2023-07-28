@@ -68,6 +68,17 @@ export class IdentityService {
     ).pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
+  public checkLicenseType(){
+    this.licenseCall().subscribe((res) => {
+      console.log(res);
+    });
+  }
+
+  public licenseCall(): Observable<any>{
+    const url = `${environment.authenticationUrl}/licenses/Customer/${this.stateService.currentUser.customerCTidv1}/products`;
+    return this.http.get<any>(url, {});
+  }
+
   public async setUser(res: AuthExchangeResponseModel) {
     this.userService.getUserProfile(environment.appId, res.uuid).subscribe(
       (user: UserViewModel) => {
@@ -76,6 +87,10 @@ export class IdentityService {
           this.incrementLoginCountAndDateForUser(user);
           this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
           this.stateService.effectiveChildCustomer, true);
+          if(this.stateService.currentUser.customerRole.toLowerCase() ===
+            CustomerRole.contractor.toLowerCase()){
+              this.checkLicenseType();
+            }
         }
       },
       async (error) => {
