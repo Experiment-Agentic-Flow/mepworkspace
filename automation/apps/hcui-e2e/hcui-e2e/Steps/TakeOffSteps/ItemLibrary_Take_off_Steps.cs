@@ -61,28 +61,52 @@ namespace hcui_e2e.Steps.TakeOffSteps
       CommonStepsTillTakeOffWithoutDrawings();
     }
 
-    [Given(@"the estimator takeoff a count based Item Library item")]
-    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItem()
+    [Given(@"the estimator takeoff a count based Item Library item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a count based Trade Service item from Favorites")]
-    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavorites()
+    [Given(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a length based Item Library item")]
-    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItem()
+    [Given(@"the estimator takeoff a length based Item Library item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a length based Trade Service item from Favorites")]
-    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavorites()
+    [Given(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
+    }
+
+    [Given(@"the estimator takeoff a count based Item Library item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a count based Trade Service item from Favorites in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a length based Item Library item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a length based Trade Service item from Favorites in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical();
     }
 
     [Then(@"the favorite Assembly item is displayed in the audit trail")]

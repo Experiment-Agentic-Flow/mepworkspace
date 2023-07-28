@@ -356,34 +356,64 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.SearchContent(_lengthBasedTradeService, _scenarioRegionIndustry);
     }
 
-    [Given(@"the estimator takeoff a count based Trade Service item")]
-    public void GivenTheEstimatorTakeoffACountBasedTradeServiceItem()
+    [Given(@"the estimator takeoff a count based Trade Service item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a length based Trade Service item")]
-    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceItem()
+    [Given(@"the estimator takeoff a length based Trade Service item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a Count only Assembly item")]
-    public void GivenTheEstimatorTakeoffACountOnlyAssemblyItem()
+    [Given(@"the estimator takeoff a Count only Assembly item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a Length only Assembly item")]
-    public void GivenTheEstimatorTakeoffALengthOnlyAssemblyItem()
+    [Given(@"the estimator takeoff a Length only Assembly item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthOnlyAssemblyItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a Length and Count Assembly item")]
-    public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItem()
+    [Given(@"the estimator takeoff a Length and Count Assembly item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInFullscreen();
+    }
+
+    [Given(@"the estimator takeoff a count based Trade Service item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a length based Trade Service item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a Count only Assembly item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a Length only Assembly item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthOnlyAssemblyItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphical();
     }
 
     [When(@"the estimator takes off a count based Trade service item")]
