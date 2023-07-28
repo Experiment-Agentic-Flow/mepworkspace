@@ -19,6 +19,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() isLengthDisabled = false;
   @Input() minCountValue = 0;
   @Input() minLengthValue = 0;
+  @Input() isMeasureTypeReadOnly = false;
   @Output() lengthChanged = new EventEmitter();
   @Output() countChanged = new EventEmitter();
 

@@ -102,6 +102,18 @@ describe('AssemblyTakeoffDetailComponent', () => {
       expect(fixture.componentInstance.takeoffForm.controls.description.value).toBe(expectedDescription);
     });
 
+    it('should populate the description with empty string when activeTakeoff$ emits undefined description', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      sharedTakeoffFacade.activeTakeoff$ = of({ description: undefined } as any);
+  
+      const fixture = setupFixture();
+  
+      const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent));
+  
+      expect(descriptionComponent.attributes['formControlName']).toEqual('description');
+      expect(fixture.componentInstance.takeoffForm.controls.description.value).toBe('');
+    });
+
     it('should configure the description to be multiline', () => {
       const fixture = setupFixture();
   
