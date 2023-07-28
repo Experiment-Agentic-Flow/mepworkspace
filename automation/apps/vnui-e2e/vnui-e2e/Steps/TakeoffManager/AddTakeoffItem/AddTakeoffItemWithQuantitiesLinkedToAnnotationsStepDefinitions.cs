@@ -52,25 +52,18 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       _newTakeoffItemSidePanelPage.EnterTakeoffItemDescription(_takeoffItemDataProvided.Description);
     }
 
-    [When(@"selects (.*) from the Item Type dropdown menu")]
-    public void WhenSelectsFromTheItemTypeDropdownMenu(string itemType)
+    [When(@"selects Window from the Item Type dropdown menu")]
+    public void WhenSelectsWindowFromTheItemTypeDropdownMenu()
     {
-      _takeoffItemDataProvided.ItemType = itemType;
+      _takeoffItemDataProvided.ItemType = "Window";
       _newTakeoffItemSidePanelPage.SelectItemType(_takeoffItemDataProvided.ItemType);
     }
 
-    [When(@"links the Takeoff Quantities of (.*) to annotations on the drawing")]
-    public void WhenLinksTheTakeoffQuantitiesOfItemTypeToAnnotationsOnTheDrawing(string itemType)
+    [When(@"links the Quantities of Window based Takeoff Item to annotations on the drawing")]
+    public void WhenLinksTheQuantitiesOfWindowBasedTakeoffItemToAnnotationsOnTheDrawing()
     {
-      if (_takeoffItemConfig.ItemTypeQuantitiesMapping.ContainsKey(itemType))
-      {
-        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-        _newTakeoffItemSidePanelHelper.LinkQuantitiesToAnnotationsOnTheDrawing(_takeoffItemConfig.ItemTypeQuantitiesMapping[itemType]);
-      }
-      else
-      {
-        throw new ArgumentException($"Item type \"{itemType}\" not found in the configuration");
-      }
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _newTakeoffItemSidePanelHelper.LinkQuantitiesToAnnotationsOnTheDrawing(_takeoffItemConfig.ItemTypeQuantitiesMapping["Window"]);
     }
 
     [Then(@"the new Takeoff Item should be added to the Takeoff Manager Table")]

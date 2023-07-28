@@ -42,7 +42,6 @@ import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
-import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   SharedEstimatingAttachmentsFeatureModule,
   StateService as AttachmentsStateServiceInterface,
@@ -148,7 +147,6 @@ import { MepFeatureAuthService } from './module-services/mep-feature-auth.servic
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
-import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
@@ -173,12 +171,16 @@ import {
   LivecountModelsFeatureModule,
   StateService as ModelsFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/models/feature';
-import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
+import { LivecountModelsDataAccessModule,
+  ModelsStateService as ModelsDataAccessStateServiceInterface,
+ } from '@hcworkspace/livecount/models/data-access';
 import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
+import { ModelsDataAccessStateService } from './module-services/models-data-access-state.service';
 import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
+import { models3DConfig } from './module-configs/models-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -249,7 +251,7 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
-    LivecountModelsDataAccessModule,
+    LivecountModelsDataAccessModule.forRoot(models3DConfig),
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
   ],
   providers: [
@@ -275,7 +277,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
@@ -341,6 +342,10 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     {
       provide: ModelsFeatureStateServiceInterface,
       useExisting: ModelsFeatureStateService,
+    },
+    {
+      provide: ModelsDataAccessStateServiceInterface,
+      useExisting: ModelsDataAccessStateService,
     },
     LivecountConnectLicenseService,
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },

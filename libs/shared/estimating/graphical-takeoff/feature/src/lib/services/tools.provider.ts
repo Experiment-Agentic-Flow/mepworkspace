@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { MODES, TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasCommand,
-  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
+  MiscFabricGroupType,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MODES, TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 
@@ -119,7 +120,7 @@ export class ToolsProvider {
     };
   }
 
-  get rectangle(): CanvasCommand {
+  get rectangleAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolRectangle',
       type: TOOL_TYPE.annotation,
@@ -127,7 +128,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.rectangle'),
-      tool: { name: 'rectangle' },
+      tool: { name: AnnotationGroupType.rectangle },
       cssIcon: 'ticons ticons-draw_rectangle',
       enabled: true,
       active: false,
@@ -135,7 +136,7 @@ export class ToolsProvider {
     };
   }
 
-  get circle(): CanvasCommand {
+  get circleAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolCircle',
       type: TOOL_TYPE.annotation,
@@ -143,7 +144,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.circle'),
-      tool: { name: 'circle' },
+      tool: { name: AnnotationGroupType.circle },
       cssIcon: 'ticons ticons-draw_circle',
       enabled: true,
       active: false,
@@ -151,7 +152,7 @@ export class ToolsProvider {
     };
   }
 
-  get stickyNote(): CanvasCommand {
+  get noteAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolNote',
       type: TOOL_TYPE.annotation,
@@ -159,7 +160,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.note'),
-      tool: { name: 'stickyNote' },
+      tool: { name: AnnotationGroupType.note },
       svgIcon: this.assetPath('stickyNote.svg'),
       enabled: true,
       active: false,
@@ -167,7 +168,7 @@ export class ToolsProvider {
     };
   }
 
-  get polygon(): CanvasCommand {
+  get polygonAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolPolygon',
       type: TOOL_TYPE.annotation,
@@ -175,7 +176,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.polygon'),
-      tool: { name: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon },
+      tool: { name: AnnotationGroupType.polygon },
       svgIcon: this.assetPath('polygon.svg'),
       enabled: true,
       active: false,
@@ -183,7 +184,7 @@ export class ToolsProvider {
     };
   }
 
-  get area(): CanvasCommand {
+  get areaTakeoffAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolArea',
       type: TOOL_TYPE.annotation,
@@ -191,7 +192,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.area'),
-      tool: { name: CANVAS_OBJECT_GROUP_TYPE.areaAnnotation },
+      tool: { name: AnnotationGroupType.areaTakeoff },
       svgIcon: this.assetPath('area.svg'),
       enabled: true,
       active: false,
@@ -199,7 +200,7 @@ export class ToolsProvider {
     };
   }
 
-  get dimensionLine(): CanvasCommand {
+  get dimensionAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolDimensionLine',
       type: TOOL_TYPE.annotation,
@@ -207,14 +208,14 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.dimension'),
-      tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
+      tool: { name: AnnotationGroupType.dimension },
       cssIcon: 'ticons ticons-measure_up',
       enabled: true,
       active: false,
     };
   }
 
-  get arrow(): CanvasCommand {
+  get arrowAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolArrow',
       type: TOOL_TYPE.annotation,
@@ -222,14 +223,14 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.arrow'),
-      tool: { name: CANVAS_OBJECT_GROUP_TYPE.arrowLine },
+      tool: { name: AnnotationGroupType.arrow },
       cssIcon: 'ticons ticons-arrow_forward',
       enabled: true,
       active: false,
     };
   }
 
-  get highlighterLine(): CanvasCommand {
+  get lineHighlighterAnnotation(): CanvasCommand {
     return {
       id: 'canvasHighlighterLine',
       type: TOOL_TYPE.annotation,
@@ -237,14 +238,14 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.highlighter'),
-      tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighterLine },
+      tool: { name: AnnotationGroupType.lineHighlighter },
       svgIcon: this.assetPath('highlighterLine.svg'),
       enabled: true,
       active: false,
     };
   }
 
-  get linkedView(): CanvasCommand {
+  get linkedViewAnnotation(): CanvasCommand {
     return {
       id: 'canvasLinkedView',
       type: TOOL_TYPE.annotation,
@@ -253,8 +254,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.linkedView'),
       tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.linkedView,
-        pointStyleSVG: this.assetPath('play2.svg'),
+        name: AnnotationGroupType.linkedView,
       },
       cssIcon: 'ticons ticons-link',
       enabled: true,
@@ -262,7 +262,7 @@ export class ToolsProvider {
     };
   }
 
-  get highlighter(): CanvasCommand {
+  get freehandHighlighterAnnotation(): CanvasCommand {
     return {
       id: 'canvasFreeHandHighlighter',
       type: TOOL_TYPE.annotation,
@@ -270,7 +270,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.freeHandHighlighter'),
-      tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighter },
+      tool: { name: AnnotationGroupType.freehandHighlighter },
       svgIcon: this.assetPath('highlighterFreehand.svg'),
       enabled: true,
       active: false,
@@ -286,7 +286,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: 'Manual Align Drawing',
       tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.pointGroupDrawingCompare,
+        name: MiscFabricGroupType.manualDrawingAlign,
         pointStyleSVG: this.assetPath('gps_fixed.svg'),
         drawingCompare: true,
       },
@@ -296,7 +296,7 @@ export class ToolsProvider {
     };
   }
 
-  get rectangleWorkspace(): CanvasCommand {
+  get rectangularWorkspaceAnnotation(): CanvasCommand {
     return {
       id: 'canvasRectangleWorkspace',
       type: TOOL_TYPE.annotation,
@@ -305,7 +305,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
       tool: {
-        name: 'rectangleWorkspace',
+        name: AnnotationGroupType.rectangularWorkspace,
         style: {
           label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
         },
@@ -348,7 +348,7 @@ export class ToolsProvider {
     };
   }
 
-  get polygonWorkspace(): CanvasCommand {
+  get polygonWorkspaceAnnotation(): CanvasCommand {
     return {
       id: 'canvasPolygonWorkspace',
       type: TOOL_TYPE.annotation,
@@ -357,7 +357,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
       tool: {
-        name: 'polygonWorkspace',
+        name: AnnotationGroupType.polygonWorkspace,
         style: {
           label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
         },
@@ -368,7 +368,7 @@ export class ToolsProvider {
     };
   }
 
-  get pointGroup(): CanvasCommand {
+  get manualCountTakeoffAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolManualCount',
       type: TOOL_TYPE.annotation,
@@ -377,7 +377,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.count'),
       tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        name: AnnotationGroupType.manualCountTakeoff,
         isAddition: false,
         groupId: '',
         takeoffId: null,
@@ -389,7 +389,7 @@ export class ToolsProvider {
     };
   }
 
-  get searchResults(): CanvasCommand {
+  get autoCountTakeoffAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolSearchResults',
       type: TOOL_TYPE.annotation,
@@ -398,14 +398,14 @@ export class ToolsProvider {
       executeImmediately: false,
       name: this.translocoService.translate('takeoff.footer.searchResults'),
       tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.searchResults,
+        name: AnnotationGroupType.autoCountTakeoff,
         isAddition: false,
         groupId: '',
       },
     };
   }
 
-  get connectedLine(): CanvasCommand {
+  get lengthTakeoffAnnotation(): CanvasCommand {
     return {
       id: 'canvasToolLength',
       type: TOOL_TYPE.annotation,
@@ -414,7 +414,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.length'),
       tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        name: AnnotationGroupType.lengthTakeoff,
         isAddition: false,
         groupId: '',
         takeoffId: null,
@@ -441,7 +441,7 @@ export class ToolsProvider {
     };
   }
 
-  get autoCountSearch() : CanvasCommand {
+  get autoCountSearch(): CanvasCommand {
     const id = 'canvasToolAutoCountSearch';
     return {
       id: id,
@@ -457,16 +457,16 @@ export class ToolsProvider {
         groupId: '',
         hoverCursor: 'default',
         secondarySearchArea: null,
-        source: id
+        source: id,
       },
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,
       hotkey: KEY_BINDING_ACTION.search,
-    }
+    };
   }
 
-  get autoRenameDrawing() : CanvasCommand {
+  get autoRenameDrawing(): CanvasCommand {
     const id = 'canvasToolAutoRenameDrawing';
     return {
       id: id,
@@ -481,11 +481,11 @@ export class ToolsProvider {
         groupId: '',
         hoverCursor: 'default',
         secondarySearchArea: null,
-        source: id
+        source: id,
       },
       enabled: true,
       active: false,
-    }
+    };
   }
 
   get automateTakeoff(): CanvasCommand {
@@ -611,7 +611,7 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
-      hotkey: KEY_BINDING_ACTION.renameDrawing
+      hotkey: KEY_BINDING_ACTION.renameDrawing,
     };
   }
 
@@ -673,6 +673,7 @@ export class ToolsProvider {
       hotkey: KEY_BINDING_ACTION.cancelRun,
     };
   }
+
   get copy(): CanvasCommand {
     return {
       id: 'copy',

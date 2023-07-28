@@ -20,9 +20,7 @@ import {
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
-  LinkTakeoffComponent,
   QuantityPopupComponent,
-  RenameDrawingComponent,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -35,7 +33,6 @@ import {
   defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
-  RenameMenuOptions,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -68,7 +65,6 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import {
   ActiveCanvasService,
   CanvasManager,
-  NextTakeoff,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -81,6 +77,7 @@ import {
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
+  RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
@@ -122,6 +119,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -307,7 +305,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isMigratingCompanyStylesInProgress$: of(false),
+      showRenameCurrentDrawingForm$: EMPTY,
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -338,7 +338,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade.currentAnnotation$ = EMPTY;
     annotationsFacade.activeCanvasCommand$ = EMPTY;
     annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
-    annotationsFacade.showRenameCurrentDrawingForm$ = EMPTY;
     annotationsFacade.selectedAnnotationGroup$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
@@ -411,7 +410,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DrawingTabComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(HoverPanelComponent),
-        MockComponent(LinkTakeoffComponent),
         MockComponent(MainGraphicalTakeoffToolbarComponent),
         MockComponent(MepInfographicComponent),
         MockComponent(QuantityPopupComponent),
@@ -1989,7 +1987,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
 
         component.annotationGroups = groups;
-        component.onToolSelected(toolsProvider['linkedView']);
+        component.onToolSelected(toolsProvider['linkedViewAnnotation']);
 
         expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
       });
@@ -2047,10 +2045,10 @@ describe('MainGraphicalTakeoffComponent', () => {
           command: COMMAND.renameCurrentDrawing,
         };
 
-        (annotationsFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
         component.onToolSelected(renameCanvasCommand);
 
-        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
 
       it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
@@ -3215,7 +3213,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.lengthTakeoffAnnotation);
       });
 
       it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
@@ -3232,7 +3230,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.pointGroup);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.manualCountTakeoffAnnotation);
       });
 
       it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
@@ -5112,39 +5110,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('next Takeoff', () => {
-    it('should display linkExistingTakeoff snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(true);
-    });
-
-    it('should display linkToEstimating snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: true,
-      } as NextTakeoff);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(true);
-    });
-
-    it('should hide linkTakeoff snackbars when next takeoff model is undefined', () => {
-      activeCanvasService.nextTakeoff$ = of(null);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('create style modal', () => {
     it('should hide the modal on onCreateStyleCanceled', () => {
       spyOn(stylesFacade, 'toggleCreateStyleDialog');
@@ -5250,7 +5215,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('showRenameCurrentDrawingForm', () => {
     [true, false].forEach((value) => {
       it(`should set the showRenameCurrentDrawingForm to ${value} when state is ${value}`, () => {
-        annotationsFacade.showRenameCurrentDrawingForm$ = of(value);
+        sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$ = of(value);
         component.startSubscriptions();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
@@ -5300,7 +5265,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should toggle the rename drawing form on panel cancelled', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const autoRenameCancelledSubject = new Subject<any>();
       const autoRenameFacade = TestBed.inject(AutoRenameFacade);
       autoRenameFacade.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
@@ -5308,11 +5272,11 @@ describe('MainGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      (annotationsFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+      (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
 
       autoRenameCancelledSubject.next({});
 
-      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
     });
 
     describe('Auto Rename snapshot', () => {

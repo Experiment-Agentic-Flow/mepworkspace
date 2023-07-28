@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ContentChild } from '@angular/core';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -17,7 +17,6 @@ import {
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
-  RenameMenuOptions,
   UngroupedAnnotation,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -63,6 +62,7 @@ import {
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
+  RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -98,6 +98,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
+  @ContentChild('actionBarTemplate') public actionBarTemplate: TemplateRef<any>;
 
   readonly unsubscribe = new Subject();
   allDrawings: Drawing[];
@@ -197,7 +198,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
+  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
     countedCount: number;
@@ -337,7 +338,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.prepareAutoRenameCancelled();
     this.prepareAutoRenameSnapshotAreaSelected();
     this.prepareAutoRenameSnapshotSelectionCancelled();
-    this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
+    this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
   }
 
   getScalesData() {
@@ -618,24 +619,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
-      if (nextTakeoff) {
-        if (nextTakeoff.isLinkToEstimatingStep) {
-          this.snackbarService.toggleLinkToEstimating(true);
-        } else {
-          this.snackbarService.toggleLinkExistingTakeoff(true);
-        }
-      } else {
-        this.snackbarService.toggleLinkExistingTakeoff(false);
-        this.snackbarService.toggleLinkToEstimating(false);
-      }
-    });
-
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
 
-    this.annotationsFacade.showRenameCurrentDrawingForm$
+    this.sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
@@ -833,7 +821,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.showManualRenameDrawing = false;
       this.showAutoRenameDrawingPanel = false;
       this.cancelAutoRename();
-      this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
 
@@ -1255,11 +1243,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     ) {
       switch (this.activeCanvasService.currentMultiPageRunInfo?.groupType) {
         case AnnotationGroupType.manualCountTakeoff: {
-          this.processCommand(this.toolsProvider.pointGroup);
+          this.processCommand(this.toolsProvider.manualCountTakeoffAnnotation);
           break;
         }
         case AnnotationGroupType.lengthTakeoff: {
-          this.processCommand(this.toolsProvider.connectedLine);
+          this.processCommand(this.toolsProvider.lengthTakeoffAnnotation);
           break;
         }
       }
@@ -1449,7 +1437,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private prepareAutoRenameCancelled(): void {
     this.autoRenameFacade.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.resetActiveTool();
-      this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
     });
   }
 
