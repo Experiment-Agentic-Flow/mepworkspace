@@ -5,6 +5,7 @@
     [gridStoreKey]="gridStoreKey"
     (takeoffSelectedCustomItem)="onTakeoffContentSelected($event)"
     (createCustomItem)="onCreateCustomItem()"
+    (replaceSelectedRowClicked)="onReplaceSelectedItem($event)"
   ></mep-custom-item-takeoff-grid>
 
   <div *ngIf="isDisplayTakeoffCustomItemPanel$ | async">

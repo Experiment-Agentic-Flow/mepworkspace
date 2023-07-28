@@ -1,18 +1,22 @@
 import { Injectable } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffPartialState } from './custom-items-takeoff.reducer';
 import * as CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({ providedIn: 'root' })
 export class CustomItemsTakeoffFacade {
   contentSize$ = this.store.select(CustomItemsTakeoffSelectors.getContentSize);
   contentCatalog$: Observable<string>;
+  replaceItem$: Observable<EstimateLineItem>;
+  replaceSuccess$: Subject<void> = new Subject();
 
-  constructor(private store: Store<CustomItemsTakeoffPartialState>) {
+  constructor(private store: Store<CustomItemsTakeoffPartialState>, private actions$: Actions) {
     this.contentCatalog$ = this.store.select(CustomItemsTakeoffSelectors.getContentCatalog);
+    this.replaceItem$ = this.actions$.pipe(ofType(CustomItemsTakeoffAction.replaceCustomItem));
   }
 
   isDisplayTakeoffCustomItemPanel$: Observable<boolean> = this.store.select(
@@ -28,6 +32,14 @@ export class CustomItemsTakeoffFacade {
 
   createCustomItem() {
     this.store.dispatch(CustomItemsTakeoffAction.createCustomItem());
+  }
+
+  loadCustomItems() {
+    this.replaceSuccess$.next();
+  }
+
+  replaceCustomItem(item: EstimateLineItem) {
+    this.store.dispatch(CustomItemsTakeoffAction.replaceCustomItem(item));
   }
 
   updateSizeDimensions(sizeDimensions: string[]) {
