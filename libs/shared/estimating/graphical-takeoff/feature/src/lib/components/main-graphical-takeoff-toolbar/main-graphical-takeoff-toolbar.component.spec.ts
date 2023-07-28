@@ -1,4 +1,4 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { ContentChild, ElementRef, SimpleChange, SimpleChanges, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -17,7 +17,7 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
@@ -25,6 +25,12 @@ import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
+import { RenameDrawingMenuDirective } from '../../directives/rename-drawing-menu-dropdown/rename-drawing-menu-dropdown.directive';
+
+
+class MockRenameDrawingMenuDirective {
+  constructor(public templateRef: TemplateRef<any> = null) {}
+}
 
 describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
@@ -139,6 +145,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateService },
+        { provide: RenameDrawingMenuDirective, useClass: MockRenameDrawingMenuDirective}
       ],
     }).compileComponents();
   });
