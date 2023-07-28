@@ -42,7 +42,6 @@ namespace vnui_e2e.Pages.TakeoffManager
     {
       ActionsHelper.Click(_byItemDescription, index);
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(description);
-      //ActionsHelper.SendKeys(_byItemDescription, description, index);
     }
 
     #endregion Methods
