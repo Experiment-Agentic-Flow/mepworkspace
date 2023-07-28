@@ -20,8 +20,8 @@ namespace analyticsPortal_e2e.Pages
     private By _byGettingAlertsModal = By.CssSelector("div.progress-container > img[alt='Loading Animation']");
     private By _byTextElementGettingAlertsModal = By.CssSelector("p.card-caption");
     private By _byDataLoadingModal = By.Id("dataLoadingModal");
-    private By _bySubmittingAlertModal = By.CssSelector("app-spinner > div.modal-progress");                    // text= 'Submitting alert...'
-    private By _byAlertCreatedToastMsg = By.CssSelector("div.hot-toast-message > div > dynamic-view > div");    // text= 'Alert Successfully created!'
+    private By _bySubmittingAlertModal = By.CssSelector("app-spinner > div.modal-progress");                   
+    private By _byAlertCreatedToastMsg = By.CssSelector("div.hot-toast-message > div > dynamic-view > div");    
     private By _byAlertsPageTitleTextMFG = By.CssSelector("div > h4");                        
     private By _byAlertsPageTitleTextMFGbasic = By.CssSelector("div > h1");                   
     private By _byRightPanelTitle = By.Id("alertsHeader");
@@ -39,15 +39,19 @@ namespace analyticsPortal_e2e.Pages
     private By _byRightPanelAlertStandardDescription = By.Id("alertTextSetup");
     private By _byAlertDetailsTrigger = By.Id("alertDetailsTrigger");
     private By _byAlertDetailsEmail = By.Id("alertDetailsEmails");
+    private By _byAlertDetailsEmailButton = By.CssSelector("#button-basic\\ alertDetailsButtonEmails");
     private By _byAlertDetailsEnddate = By.Id("alertDetailsEndDate");
     private By _byAlertDetailsMonitor = By.Id("alertDetailsMonitoring");
     private By _byAlertDetailsDateRange = By.Id("alertDetailsDateRange");
     private By _byAlertDetailsAdfilters = By.Id("alertDetailsAdFilters");
     private By _byAlertDetailsCatalogs = By.Id("alertDetailsCatalogs");
+    private By _byAlertDetailsCatalogsText = By.CssSelector("#alertDetailsCatalogs > div");
+    private By _byAlertDetailsCatalogsButton2 = By.CssSelector("#button-basic\\ alertDetailsButtonCatalogs");
+    private By _byAlertDetailsCatalogsButton = By.Id("alertDetailsButtonCatalogs");   // doesnt work
     private By _byAlertDetailsRegions = By.Id("alertDetailsRegions");
+    private By _byAlertDetailsRegionsDropdown = By.CssSelector("a.dropdown - item");
+    private By _byAlertDetailProductsDropdown = By.CssSelector("#alertDetailsCatalogs #dropdown-basic > li > a");
     private By _byAlertReportLink = By.Id("alertReportLink");
-//#pvExplorationHost explore-canvas div.visualContainerHost.visualContainerOutOfFocus > visual-container-repeat > visual-container:nth-child(2) > transform > div > div.visualContent div > p > span
-
     private By _byAlertSetupDescription = By.Id("alertSetupDescription");                                       // ~~~~~~~~~ Page 1
     private By _byPageNumberText = By.CssSelector("#alertSetupStep > em");
     private By _byAdImpressionRadioButton = By.Id("alertSetupMonitorAdImpressions");
@@ -64,8 +68,11 @@ namespace analyticsPortal_e2e.Pages
     private By _byFiltersSelectAllButton = By.Id("alertSetupSelectAllCatalogs");
     private By _byAlertState = By.Id("alertSetupInputState");
     private By _byFiltersStatePage2 = By.CssSelector("#step-2 div:nth-child(3) > ng-select div.ng-value-container");  
-    private By _byFiltersCountiesPage2 = By.CssSelector("#step-2 div:nth-child(5) > ng-select div.ng-value-container"); 
+    private By _byFiltersCountiesPage2 = By.CssSelector("#step-2 div:nth-child(5) > ng-select div.ng-value-container");
+    private By _byFiltersCountiesField = By.CssSelector("#alertSetupInputCounties > div > div > div > span");
     private By _byFiltersCatalogPage2 = By.CssSelector("#step-2 div:nth-child(7) > ng-select div.ng-value-container");
+    private By _byFiltersCatalogCard0 = By.Id("alertSetupCardCounty0");
+    private By _byFiltersCatalogCard5 = By.Id("alertSetupCardCounty5");
     private By _byCatalogFirstItemCheckbox = By.Id("item-0");
     private By _byCatalogSecondItemCheckbox = By.Id("item-1");
     private By _byCatalogFieldAllItems = By.CssSelector("#alertSetupInputCatalogs > div > div");      //# alertSetupInputCatalogs > div > div.ng-value-container
@@ -105,12 +112,11 @@ namespace analyticsPortal_e2e.Pages
 
     #region Methods
     public void ClickById(string elementId) => ActionsHelper.Click(By.Id(elementId));
+    public string GetTextById(string elementId) => ActionsHelper.ReturnText(By.Id(elementId));
     public void WaitForGettingAlertsModalToClose() => ActionsHelper.IsElementInvisible(_byGettingAlertsModal);
     public void WaitForGettingAlertsModalToBeVisible() => ActionsHelper.IsElementTextPresent(_byTextElementGettingAlertsModal, "Getting Alerts...");
     public void WaitForGettingFiltersModalToBeVisible() => ActionsHelper.IsElementTextPresent(_byTextElementGettingAlertsModal, "Getting Filters...");
     public void WaitForGettingFiltersModalToClose() => ActionsHelper.IsElementInvisible(_byTextElementGettingAlertsModal);
-    public void ClickAlertSetupDescription() => ActionsHelper.Click(_byAlertSetupDescription);
-    public string CaptureAlertDescription() => ActionsHelper.ReturnText(_byAlertSetupDescription);
     public void WaitForSubmittingAlertModalToBeVisible() => ActionsHelper.IsElementTextPresent(_bySubmittingAlertModal, "Submitting Alert...");
     public void WaitForSubmittingAlertModalToClose() => ActionsHelper.IsElementInvisible(_bySubmittingAlertModal);
     public void WaitForAlertCreatedToastMsgToBeVisible() => ActionsHelper.IsElementTextPresent(_byAlertCreatedToastMsg, "Alert successfully created!");
@@ -119,6 +125,8 @@ namespace analyticsPortal_e2e.Pages
     public void WaitForDataLoadingModalToClose() => ActionsHelper.IsElementInvisible(_byDataLoadingModal);
     public void WaitForToastMsgToBeVisible(string text) => ActionsHelper.IsElementTextPresent(_byAlertCreatedToastMsg, text);
     public void WaitForToastMsgToClose() => ActionsHelper.IsElementInvisible(_byAlertCreatedToastMsg);
+    public void ClickAlertSetupDescription() => ActionsHelper.Click(_byAlertSetupDescription);                        // Alerts page
+    public string CaptureAlertDescription() => ActionsHelper.ReturnText(_byAlertSetupDescription);
     public string CaptureAlertsList() => ActionsHelper.ReturnText(_byLeftPanelAlertsList);
     public void ClickAddNewButton() => ActionsHelper.Click(_byAddNewButton);
     public void ClickAlertEditButton() => ActionsHelper.Click(_byAlertEditButton);
@@ -129,12 +137,18 @@ namespace analyticsPortal_e2e.Pages
     public string CaptureStandardDescription() => ActionsHelper.ReturnText(_byRightPanelAlertStandardDescription);
     public string CaptureAlertTrigger() => ActionsHelper.ReturnText(_byAlertDetailsTrigger);
     public string CaptureAlertEmails() => ActionsHelper.ReturnText(_byAlertDetailsEmail);
+    public void ClickAlertEmailsButton() => ActionsHelper.Click(_byAlertDetailsEmailButton);
     public string CaptureAlertEnddate() => ActionsHelper.ReturnText(_byAlertDetailsEnddate);
     public string CaptureAlertMonitor() => ActionsHelper.ReturnText(_byAlertDetailsMonitor);
     public string CaptureAlertDateRange() => ActionsHelper.ReturnText(_byAlertDetailsDateRange);
     public string CaptureAlertAdFilters() => ActionsHelper.ReturnText(_byAlertDetailsAdfilters);
     public string CaptureAlertCatalogs() => ActionsHelper.ReturnText(_byAlertDetailsCatalogs);
+    public string CaptureAlertCatalogsText() => ActionsHelper.ReturnText(_byAlertDetailsCatalogsText);
+    public void ClickAlertProductsDropdownBtn() => ActionsHelper.Click(_byAlertDetailsCatalogsButton2);
     public string CaptureAlertRegions() => ActionsHelper.ReturnText(_byAlertDetailsRegions);
+    public string ReturnRegionsText(int index) => ActionsHelper.ReturnText(_byAlertDetailsRegionsDropdown, index);
+    public string ReturnProductsText(int index) => ActionsHelper.ReturnText(_byAlertDetailProductsDropdown, index);
+    public string ReturnProductsText() => ActionsHelper.ReturnText(_byAlertDetailProductsDropdown);
 
     public void SelectAdImpressionRadioButton() => ActionsHelper.Click(_byAdImpressionRadioButton);               // ~~~~~~~~~~ Page 1
     public void SelectAdClickRadioButton() => ActionsHelper.Click(_byAdClickRadioButton);
@@ -155,6 +169,7 @@ namespace analyticsPortal_e2e.Pages
     public void ClickFiltersCatalogComboxBox() => ActionsHelper.Click(_byFiltersCatalogComboBox);    
     public string ReturnFiltersStateText() => ActionsHelper.ReturnText(_byFiltersStatePage2);
     public string ReturnFiltersCountiesText() => ActionsHelper.ReturnText(_byFiltersCountiesPage2);
+    public string ReturnFiltersCountiesText2() => ActionsHelper.ReturnText(_byFiltersCountiesField);
     public string ReturnFiltersCatalogText() => ActionsHelper.ReturnText(_byFiltersCatalogPage2);
     public void ClickCatalogsSelectAllButton() => ActionsHelper.Click(_byFiltersSelectAllButton);
     public void CatalogsSelectFirstItemCheckbox() => ActionsHelper.Click(_byCatalogFirstItemCheckbox);
