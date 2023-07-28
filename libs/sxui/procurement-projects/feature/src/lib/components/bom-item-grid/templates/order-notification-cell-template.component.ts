@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { take } from 'rxjs/operators';
 import { BomBreadcrumbsService } from '../../../services/bom-breadcrumbs.service';
+import { OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-order-notification-cell-template',
@@ -13,7 +14,7 @@ import { BomBreadcrumbsService } from '../../../services/bom-breadcrumbs.service
       [attr.data-test-field]="cell.column.dataField"
     >
       <div class="order-notification" *ngIf="cell.value?.length > 0">
-        <a class="order-number-notification" href="javascript:;" (click)="navigateToOrders(cell.data)"> {{ cell.value.length }} </a>
+        <a class="order-number-notification" href="javascript:;" (click)="navigateToOrders(cell.data.orders)"> {{ cell.value.length }} </a>
         <img class="order-icon-notification" src="assets/images/order-notification.svg" />
       </div>
     </div>
@@ -29,8 +30,8 @@ export class OrderNotificationCellTemplateComponent extends BaseCellTemplateComp
     super();
   }
 
-  navigateToOrders(bomLine) {
-    const orderIds = bomLine.orders.map((orderedDetail) => orderedDetail.orderId);
+  navigateToOrders(orders: OrderLineModel[]) {
+    const orderIds = orders.map((orderedDetail) => orderedDetail.orderId);
 
     this.bomBreadcrumbsService.projectBreadCrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
       this.router.navigate(['/orders'], {

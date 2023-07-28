@@ -3,7 +3,7 @@ import { OrderLineModel } from './order-line-model';
 import { Pricing } from './pricing-model';
 import { Product } from './product-model';
 import { Supplier } from './supplier';
-import { WorkBreakdown } from './work-breakdown-model';
+import { WorkBreakDown } from './work-breakdown-model';
 
 export class BomLineResponse {
   id: string;
@@ -16,5 +16,5 @@ export class BomLineResponse {
   quantity: number;
   references: CrossReference[];
   supplier: Supplier;
-  workBreakdown: WorkBreakdown
+  workBreakdown: WorkBreakDown
 }

@@ -1,4 +1,4 @@
-export class WorkBreakdown {
+export class WorkBreakDown {
   costCode: string;
   phase: string;
 }

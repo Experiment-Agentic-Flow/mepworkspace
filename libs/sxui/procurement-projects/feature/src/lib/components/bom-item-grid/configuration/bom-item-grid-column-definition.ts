@@ -136,7 +136,7 @@ export class BomGridColumnDefinition {
     name: 'orderedQuantity',
     alignment: 'right',
     calculateCellValue: (rowData: BomLineResponse) => {
-      return this.bomOrderCalculationService.calculateOrderedQuantity(rowData);
+      return this.bomOrderCalculationService.calculateOrderedQuantity(rowData.orderLines);
     },
   });
 
@@ -146,7 +146,7 @@ export class BomGridColumnDefinition {
     name: 'outstandingQuantity',
     alignment: 'right',
     calculateCellValue: (rowData: BomLineResponse) => {
-      return this.bomOrderCalculationService.calculateOutstandingQuantity(rowData);
+      return this.bomOrderCalculationService.calculateOutstandingQuantity(rowData.quantity, rowData.orderLines);
     },
   });
 

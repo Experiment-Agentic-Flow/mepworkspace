@@ -28,6 +28,9 @@ describe('BomItemGridConfig', () => {
       description: {
         dataField: 'description',
       },
+      costCode: {
+        dataField: 'costCode',
+      },
       commodity: {
         dataField: 'productType',
       },
@@ -78,6 +81,7 @@ describe('BomItemGridConfig', () => {
       'catalogNumber',
       'description',
       'productType',
+      'costCode',
       'sourcePrice',
       'priceQuantity',
       'supplierName',
