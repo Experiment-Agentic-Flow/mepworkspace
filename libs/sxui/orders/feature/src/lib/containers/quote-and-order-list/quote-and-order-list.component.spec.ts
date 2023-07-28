@@ -12,7 +12,7 @@ import { OrderListGridComponent } from '../../components/order-list-grid/order-l
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('QuoteAndOrderListComponent', () => {
   let component: QuoteAndOrderListComponent;
