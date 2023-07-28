@@ -47,6 +47,7 @@ import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphic
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -79,7 +80,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
-    SharedEstimatingAutoRenameFeatureModule
+    SharedEstimatingAutoRenameFeatureModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     CanvasComponent,

@@ -19,7 +19,7 @@ import {
   DxScrollViewModule,
   DxSelectBoxModule,
   DxTagBoxModule,
-  DxTextBoxModule
+  DxTextBoxModule,
 } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
@@ -30,6 +30,7 @@ import { LinePreviewTemplateComponent } from './components/styles-overview/confi
 import { PointStyleTemplateComponent } from './components/styles-overview/configuration/templates/point-style-template/point-style-template.component';
 import { StylesOverviewComponent } from './components/styles-overview/styles-overview.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -55,7 +56,8 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     DxTextBoxModule,
     DxTagBoxModule,
     DxListModule,
-    DxCheckBoxModule
+    DxCheckBoxModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     StylesOverviewComponent,
