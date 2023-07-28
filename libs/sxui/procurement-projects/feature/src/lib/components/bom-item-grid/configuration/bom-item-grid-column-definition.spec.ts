@@ -225,7 +225,7 @@ describe('BomGridColumnDefinition', () => {
     it('should sum of each order line quantity in each bom line', () => {
       const orders = [{ quantity: 1 }, { quantity: 2 }] as OrderLineModel[];
       const rowData = {
-        orderLines: orders
+        orders: orders
        };
 
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -242,8 +242,8 @@ describe('BomGridColumnDefinition', () => {
       const requiredQuantity = 20;
       const orders = [{ quantity: 3 }, { quantity: 7 }] as OrderLineModel[];
       const rowData = {
-        quantity: requiredQuantity,
-        orderLines: orders
+        requiredQuantity: requiredQuantity,
+        orders: orders
        };
 
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
