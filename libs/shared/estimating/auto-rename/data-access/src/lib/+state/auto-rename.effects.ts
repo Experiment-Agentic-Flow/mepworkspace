@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { from, of, race } from 'rxjs';
-import { catchError, delay, filter, map, mapTo, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { catchError, delay, filter, map, mapTo, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
 import { ImageTextExtractionStatus, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -27,18 +27,27 @@ export class AutoRenameEffects {
       ofType(AutoRenameActions.snapshotTaken),
       withLatestFrom(
         this.store.select(AutoRenameSelectors.getActiveSnapshotMode),
-        this.store.select(AutoRenameSelectors.getActiveDrawingImage)
+        this.store.select(AutoRenameSelectors.getActiveDrawingImage),
+        this.store.select(AutoRenameSelectors.getSheetNumberSnapshotImageUrl)
       ),
-      filter(([_, activeSnapshotMode, __]) => activeSnapshotMode === SnapshotMode.DrawingName),
-      switchMap(([action, _, activeDrawingImage]) =>
+      filter(([_, activeSnapshotMode, __, ___]) => activeSnapshotMode === SnapshotMode.DrawingName),
+      switchMap(([action, _, activeDrawingImage, sheetNumberSnapshotImageUrl]) =>
         from(
           this.autoRenameDrawingImageService.getCroppedImageDataURLs([action.coordinates], activeDrawingImage.imageUrl)
         ).pipe(
-          map((imageUrls) => {
-            return AutoRenameActions.drawingNameSnapshotCropSuccess({
-              imageUrl: imageUrls[0],
-              coordinates: action.coordinates,
-            });
+          mergeMap((imageUrls) => {
+            const emits: any[] = [
+              AutoRenameActions.drawingNameSnapshotCropSuccess({
+                imageUrl: imageUrls[0],
+                coordinates: action.coordinates,
+              }),
+            ];
+
+            if (!sheetNumberSnapshotImageUrl) {
+              emits.push(AutoRenameActions.sheetNumberSnapshotAreaSelected());
+            }
+
+            return emits;
           })
         )
       ),

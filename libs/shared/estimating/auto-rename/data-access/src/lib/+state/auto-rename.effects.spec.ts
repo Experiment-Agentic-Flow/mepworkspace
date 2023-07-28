@@ -55,21 +55,15 @@ describe('AutoRenameEffects', () => {
   });
 
   describe('drawingNameSnapshotCrop$', () => {
-    it('should dispatch success event when snapshot is cropped from drawing', fakeAsync(() => {
+    it('should dispatch only success event when snapshot is cropped from drawing', fakeAsync(() => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getActiveDrawingImage) {
-          return of({
-            id: 'id-1',
-            name: 'name-1',
-            imageUrl: 'image-url-1',
-          });
-        } else if (selector === AutoRenameSelectors.getActiveSnapshotMode) {
-          return of(SnapshotMode.DrawingName);
-        }
-
-        return of(undefined);
+      store.overrideSelector(AutoRenameSelectors.getActiveDrawingImage, {
+        id: 'id-1',
+        name: 'name-1',
+        imageUrl: 'image-url-1',
       });
+      store.overrideSelector(AutoRenameSelectors.getActiveSnapshotMode, SnapshotMode.DrawingName);
+      store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotImageUrl, 'sheet-number-shapshot-image-url');
       const coordinates = {} as PatternSearchArea;
       const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
       spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
@@ -82,8 +76,39 @@ describe('AutoRenameEffects', () => {
       actions$.next(AutoRenameActions.snapshotTaken({ coordinates }));
       tick();
 
+      expect(emits.length).toEqual(1);
       expect(emits[0]).toEqual(
         AutoRenameActions.drawingNameSnapshotCropSuccess({ imageUrl: 'croppedSnapshotUrl', coordinates })
+      );
+    }));
+
+    it('should dispatch success event and sheet number selected event if sheet number not already selected when snapshot is cropped from drawing', fakeAsync(() => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getActiveDrawingImage, {
+        id: 'id-1',
+        name: 'name-1',
+        imageUrl: 'image-url-1',
+      });
+      store.overrideSelector(AutoRenameSelectors.getActiveSnapshotMode, SnapshotMode.DrawingName);
+      store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotImageUrl, '');
+      const coordinates = {} as PatternSearchArea;
+      const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
+      spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
+        .withArgs([coordinates], 'image-url-1')
+        .and.resolveTo(['croppedSnapshotUrl']);
+      const effect = TestBed.inject(AutoRenameEffects);
+      const emits = [];
+      effect.drawingNameSnapshotCrop$.subscribe((action) => emits.push(action));
+
+      actions$.next(AutoRenameActions.snapshotTaken({ coordinates }));
+      tick();
+
+      expect(emits.length).toEqual(2);
+      expect(emits[0]).toEqual(
+        AutoRenameActions.drawingNameSnapshotCropSuccess({ imageUrl: 'croppedSnapshotUrl', coordinates })
+      );
+      expect(emits[1]).toEqual(
+        AutoRenameActions.sheetNumberSnapshotAreaSelected()
       );
     }));
 

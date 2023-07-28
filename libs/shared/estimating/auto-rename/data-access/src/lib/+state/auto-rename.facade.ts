@@ -15,6 +15,7 @@ export class AutoRenameFacade {
   );
   snapshotAreaSelected$ = this.actions$.pipe(
     ofType(
+      AutoRenameActions.autoRenameStarted,
       AutoRenameActions.drawingNameSnapshotAreaSelected,
       AutoRenameActions.drawingNameSnapshotEditSelectionClicked,
       AutoRenameActions.sheetNumberSnapshotAreaSelected,
