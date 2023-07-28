@@ -1,7 +1,7 @@
 import { DialogRef } from '@ngneat/dialog';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { take, takeUntil } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomConstants } from '../../assets/constants/create-bom-constants';
@@ -9,8 +9,6 @@ import { Subject } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { SxuiProjectsFacade } from 'libs/sxui/procurement-projects/data-access/src/lib/+state/projects.facade';
-
 @Component({
   selector: 'mep-app-create-bom',
   templateUrl: './create-bom.component.html',
@@ -43,8 +41,6 @@ export class CreateBomComponent implements OnInit, OnDestroy {
   projectDisplayList = [];
   costCodeRequired = false;
 
-  private unsubscribe$ = new Subject();
-  
   constructor(
     public projectsFacade: SxuiProjectsFacade,
     private mepAuthFacade: MepAuthenticateFacade,
@@ -133,11 +129,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     this.dialogRef.close();
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
-
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-  }  
+  }
 }
