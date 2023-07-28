@@ -1,19 +1,19 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { CANVAS_CALLBACK_NAME, COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  Annotation,
-  DrawingCompareConfig,
-  DrawingCompareMode,
-  ManualAlignStep,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  COMMAND,
+  ManualAlignStep,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { defaultDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Subject, combineLatest } from 'rxjs';
-import { filter, skip, take, takeUntil } from 'rxjs/operators';
+import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
@@ -80,11 +80,15 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.automaticallyAlignDrawings();
 
     this.annotationsFacade.drawingCompareMatrix$
-      .pipe(takeUntil(this.unsubscribe$), skip(1))
-      .subscribe((matrix: any) => {
-        let returnedMatrix = { ...matrix };
+      .pipe(
+        takeUntil(this.unsubscribe$), 
+        skip(1),
+        withLatestFrom(this.annotationsFacade.isDrawingAlignError$),
+      )
+      .subscribe(([matrix, isDrawingAlignError]) => {
+        let returnedMatrix = <any>{ ...matrix };
         if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
-          returnedMatrix = {a:1, b:0, c:0, d:1, tx:0, ty:0};
+          returnedMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
         }
 
         //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
@@ -96,10 +100,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
         this.currentMatrix = returnedMatrix;
 
-        if (this.drawingCompareMode === DrawingCompareMode.auto) {
-          this.snackbarService.toggleAutoAlignSuccess(true);
-        } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
-          this.snackbarService.toggleManualAlignSuccess(true);
+        if (!isDrawingAlignError) {
+          if (this.drawingCompareMode === DrawingCompareMode.auto) {
+            this.snackbarService.toggleAutoAlignSuccess(true);
+          } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
+            this.snackbarService.toggleManualAlignSuccess(true);
+          }
         }
       });
   }
@@ -345,7 +351,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
       initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
       initialDrawingColor: '#A10000',
-      initialDrawingTransparency: 0,  // this is 1.0 opacity
+      initialDrawingTransparency: 0, // this is 1.0 opacity
       revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
       revisedDrawingPath:
         this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,

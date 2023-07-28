@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
@@ -18,6 +18,7 @@ import Connection from './connection';
 import DataSerializer from './data-serializer';
 import PendingSelectionManager from './pending-selection.manager';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 
 @Injectable({
   providedIn: 'root',
@@ -59,10 +60,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       Boolean(selectedAnnotationGroup[0].takeoffId) &&
       selectedAnnotationGroup[0].groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine
     ) {
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
-        type: 'notify',
-      });
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
 
       if (selectedObject.type === CANVAS_OBJECT_TYPE.line) {
         const ids = selectedAnnotationGroup.map((x) => x.id);

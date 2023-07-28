@@ -8,7 +8,6 @@ export interface CanvasTool {
   groupMode?: boolean;
   takeoffId?: string;
   groupId?: string;
-  takeoffItem?: any;
   isAddition?: boolean;
   continuedRun?: boolean;
   runInfo?: MultiPageRunInfo;

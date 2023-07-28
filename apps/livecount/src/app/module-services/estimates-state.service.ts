@@ -33,7 +33,7 @@ export class EstimatesStateService extends StateService {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   featureCreateJobs$: Observable<boolean>;
-
+  featureDevBreadcrumbs$: Observable<boolean>;
   selectedProject$ = this.projectsFacade.selectedProject$;
   selectedProjectId$ = this.projectsFacade.selectedProjectId$;
   allUserProjects$ = this.projectsFacade.allUserProjects$;
@@ -61,6 +61,9 @@ export class EstimatesStateService extends StateService {
       map((data) => data.LC_CreateJobs || environmentFeatures.createJobs)
     );
     this.applicationId$ = of(environment.applicationId);
+    this.featureDevBreadcrumbs$ = licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_Breadcrumbs || environment.features.showBreadcrumbs)
+    );
   }
 
   setProjectId(projectId: string) {

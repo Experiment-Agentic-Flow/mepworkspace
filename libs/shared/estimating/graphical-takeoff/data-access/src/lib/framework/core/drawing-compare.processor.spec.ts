@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { DrawingCompareConfig, ImageName } from '@hcworkspace/shared/estimating/annotations/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import { DrawingCompareProcessor } from './drawing-compare.processor';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { DrawingCompareConfig, ImageName, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareProcessor } from './drawing-compare.processor';
 
 describe('DrawingCompareProcessor', () => {
   let drawingCompareProcessor: DrawingCompareProcessor;

@@ -6,6 +6,7 @@ import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/mode
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
+import * as AutoRenameSelectors from './auto-rename.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class AutoRenameFacade {
@@ -14,6 +15,7 @@ export class AutoRenameFacade {
   );
   snapshotAreaSelected$ = this.actions$.pipe(
     ofType(
+      AutoRenameActions.autoRenameStarted,
       AutoRenameActions.drawingNameSnapshotAreaSelected,
       AutoRenameActions.drawingNameSnapshotEditSelectionClicked,
       AutoRenameActions.sheetNumberSnapshotAreaSelected,
@@ -21,6 +23,7 @@ export class AutoRenameFacade {
     )
   );
   snapshotSelectionCancelled$ = this.actions$.pipe(ofType(AutoRenameActions.snapshotSelectionSnackbarCancelClicked));
+  isAutoRenameSnapshotPanelOpen$ = this.store.select(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen);
 
   constructor(private store: Store, private actions$: Actions) {}
 
