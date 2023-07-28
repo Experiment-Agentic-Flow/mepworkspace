@@ -3,7 +3,7 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/mep-spinner/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -24,5 +24,6 @@
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-spinner"]
     }
   },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
   "tags": ["scope:shared", "type:ui"]
 }

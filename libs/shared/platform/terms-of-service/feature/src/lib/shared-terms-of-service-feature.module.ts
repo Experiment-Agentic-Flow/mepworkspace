@@ -9,6 +9,7 @@ import { TermsRendererComponent } from './components/terms-renderer/terms-render
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -18,7 +19,8 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     TranslocoModule,
     SharedLegacyUtilsCommonModule,
     SharedTermsOfServiceUiModule,
-    SharedLegacyUiModule
+    SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [TermsOfServiceComponent, TermsRendererComponent],
   providers: [

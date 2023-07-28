@@ -36,11 +36,6 @@ class DxTextBoxStubComponent {
   };
 }
 
-@Directive({ selector: '[mepSpinner]' })
-class MepSpinnerDirectiveStub {
-  @Input() mepSpinner;
-  @Input() mepSpinnerSize;
-}
 describe('McaaAuthenticationComponent', () => {
 
   beforeEach(waitForAsync(() => {
@@ -64,7 +59,6 @@ describe('McaaAuthenticationComponent', () => {
       declarations: [
         McaaAuthenticationComponent,
         DxButtonStubComponent,
-        MepSpinnerDirectiveStub,
         DxTextBoxStubComponent
       ],
       providers: [
