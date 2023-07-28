@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BomLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
@@ -8,6 +7,7 @@ import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-compon
 import { BomSupplierGroupingTemplateComponent } from '../templates/bom-supplier-grouping-template.component';
 import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
 import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
+import { BomLineResponse } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Injectable()
 export class BomGridColumnDefinition {
@@ -53,6 +53,16 @@ export class BomGridColumnDefinition {
     dataField: 'productType',
     name: 'productType',
     allowGrouping: true,
+  });
+
+  costCode = createColumnOptions({
+    caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.costCode'),
+    dataField: 'costCode',
+    name: 'costCode',
+    allowGrouping: true,
+    allowEditing: true,
+    dataType: 'string',
+    minWidth: 100
   });
 
   sourcePrice = createColumnOptions({
@@ -125,8 +135,8 @@ export class BomGridColumnDefinition {
     dataField: 'orderedQuantity',
     name: 'orderedQuantity',
     alignment: 'right',
-    calculateCellValue: (rowData: BomLineModel) => {
-      return this.bomOrderCalculationService.calculateOrderedQuantity(rowData);
+    calculateCellValue: (rowData) => {
+      return this.bomOrderCalculationService.calculateOrderedQuantity(rowData.orders);
     },
   });
 
@@ -135,8 +145,8 @@ export class BomGridColumnDefinition {
     dataField: 'outstandingQuantity',
     name: 'outstandingQuantity',
     alignment: 'right',
-    calculateCellValue: (rowData: BomLineModel) => {
-      return this.bomOrderCalculationService.calculateOutstandingQuantity(rowData);
+    calculateCellValue: (rowData) => {
+      return this.bomOrderCalculationService.calculateOutstandingQuantity(rowData.requiredQuantity, rowData.orders);
     },
   });
 

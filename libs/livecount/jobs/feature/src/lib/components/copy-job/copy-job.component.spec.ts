@@ -5,7 +5,7 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui'
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('CopyJobComponent', () => {
   let component: CopyJobComponent;

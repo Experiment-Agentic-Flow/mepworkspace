@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { EMPTY, of } from 'rxjs';
 import { MepCustomerComponent } from './mep-customer.component';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective } from 'ng-mocks';
 
 describe('MepCustomerComponent', () => {
