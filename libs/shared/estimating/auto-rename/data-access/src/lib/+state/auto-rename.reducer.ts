@@ -50,6 +50,7 @@ const reducer = createReducer(
   on(AutoRenameActions.autoRenameStarted, (state, action) => ({
     ...state,
     activeDrawingImage: action.activeDrawingImage,
+    activeSnapshotMode: SnapshotMode.DrawingName,
     isSnapshotSelectionPanelOpen: true,
   })),
   on(AutoRenameActions.drawingNameSnapshotAreaSelected, (state) => ({

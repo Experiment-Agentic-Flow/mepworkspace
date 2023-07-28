@@ -96,6 +96,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();
         },
+        dataProductAttribute: 'createEstimateFromProjectsButton',
       },
       {
         ...defaultLinkToolbarItem,
