@@ -336,6 +336,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.defaultUserSettings = this.getDefaultUserSettings();
     this.prepareAutoRenameCancelled();
+    this.prepareAutoRenameCompleted();
     this.prepareAutoRenameSnapshotAreaSelected();
     this.prepareAutoRenameSnapshotSelectionCancelled();
     this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
@@ -1438,6 +1439,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autoRenameFacade.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.resetActiveTool();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+    });
+  }
+
+  private prepareAutoRenameCompleted(): void {
+    this.autoRenameFacade.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+      this.drawingsFacade.loadAll(this.selectedEstimateId);
     });
   }
 

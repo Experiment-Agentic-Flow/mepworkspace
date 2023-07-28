@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { ReplaySubject } from 'rxjs';
 
 import * as AutoRenameActions from './auto-rename.actions';
 import * as AutoRenameSelectors from './auto-rename.selectors';
 import { AutoRenameSnapshotSelectionPanelFacade } from './auto-rename-snapshot-selection-panel.facade';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { ReplaySubject, of } from 'rxjs';
 
 describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -24,13 +24,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('drawingNameSnapshotImageUrl$', () => {
     it('should provide the drawing name snapshot image url from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getDrawingNameSnapshotImageUrl) {
-          return of('url');
-        }
-
-        return of(undefined);
-      });
+      store.overrideSelector(AutoRenameSelectors.getDrawingNameSnapshotImageUrl, 'url');
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       let drawingNameSnapshotImageUrl;
@@ -43,13 +37,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('isDrawingNameSnapshotAreaSelected$', () => {
     it('should provide the drawing name snapshot area selected from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getIsDrawingNameSnapshotAreaSelected) {
-          return of(true);
-        }
-
-        return of(undefined);
-      });
+      store.overrideSelector(AutoRenameSelectors.getIsDrawingNameSnapshotAreaSelected, true);
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       let isDrawingNameSnapshotAreaSelected;
@@ -64,13 +52,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('isOpen$', () => {
     it('should provide the snapshot selection panel open from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getIsSnapshotSelectionPanelOpen) {
-          return of(true);
-        }
-
-        return of(undefined);
-      });
+      store.overrideSelector(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen, true);
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       let isOpen;
@@ -83,13 +65,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('isSheetNumberSnapshotAreaSelected$', () => {
     it('should provide the sheet number snapshot area selected from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getIsSheetNumberSnapshotAreaSelected) {
-          return of(true);
-        }
-
-        return of(undefined);
-      });
+      store.overrideSelector(AutoRenameSelectors.getIsSheetNumberSnapshotAreaSelected, true);
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       let isSheetNumberSnapshotAreaSelected;
@@ -104,13 +80,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('sheetNumberSnapshotImageUrl$', () => {
     it('should provide the drawing name snapshot image url from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getSheetNumberSnapshotImageUrl) {
-          return of('url');
-        }
-
-        return of(undefined);
-      });
+      store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotImageUrl, 'url');
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       let sheetNumberSnapshotImageUrl;
