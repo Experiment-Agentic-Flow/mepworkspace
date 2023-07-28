@@ -1,13 +1,11 @@
 import { ofType } from '@ngrx/effects';
 import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Router } from '@angular/router';
-import { BomService, SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BomLineModel, BomModel, BomRequestOptions, PriceOrigin } from '@hcworkspace/sxui/procurement-projects/model';
+import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomLineResponse, BomModel, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
-  createExtensionMethods,
-  createMEPCellNotification,
   createScrollOptions,
   createSelectionOptions,
   MEPGridComponent,
@@ -18,13 +16,13 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, merge, Subject } from 'rxjs';
-import { filter, map, mapTo, take, takeUntil } from 'rxjs/operators';
+import { map, mapTo, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateOrderLineViewModel, ErpSync, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { Actions } from '@ngrx/effects';
@@ -51,10 +49,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private applicationName = this.stateService.applicationName;
   private selectedProject: ProjectResponse;
 
-  requestOptions: BomRequestOptions = {
-    bomId: undefined,
-    authorizationToken: undefined,
-  };
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<any[]>([]);
   private unsubscribe$ = new Subject();
@@ -71,7 +65,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private router: Router,
     private stateService: StateService,
     private toastService: ToastService,
-    private bomService: BomService,
     private projectsFacade: SxuiProjectsFacade,
     private dialogService: MepDialogService,
     private bomOrderCalculationService: BomOrderCalculationService,
@@ -91,17 +84,44 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
     this.setupToolbarOptions();
 
-    this.stateService.sessionToken$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((accessToken) => accessToken != null)
-      )
-      .subscribe((sessionToken) => {
-        this.requestOptions.authorizationToken = sessionToken.accessToken;
-        this.requestOptions.bomId = this.selectedBom.id;
-        const dataSourceConfig = this.bomService.getDataSourceConfiguration(this.requestOptions);
-        this.gridOptions.dataSource = dataSourceConfig.dataSource;
-      });
+    this.loadAllBomLines(this.selectedBom.id);
+
+    this.projectsFacade.isLoadBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.isBusy = false;
+    });
+
+    this.projectsFacade.isLoadBomLinesFailure$.pipe(take(1)).subscribe((_) => {
+      this.toastService.error(this.translocoService.translateObject('procurementProjects.loadBomLinesFailure'), null, 1000);
+      this.isBusy = false;
+    });
+  }
+
+  async loadAllBomLines(bomId: string) {
+    this.isBusy = true;
+    let bomLines: BomLineResponse[] = [];
+
+    const response = await this.loadBomLinesByBomId(bomId);
+    bomLines = [...response.bomLines];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.loadBomLinesByBomId(bomId, index);
+      bomLines = bomLines.concat(nextPageResponse.bomLines);
+    }
+
+    this.gridOptions.dataSource = this.mapResponse(bomLines);
+  }
+
+  async loadBomLinesByBomId(bomId: string, pageNumber = 1, pageSize = 100): Promise<{bomLines: BomLineResponse[], totalPages: number}> {
+    return new Promise((resolve) => {
+      this.projectsFacade.loadBomLines(bomId, pageNumber, pageSize);
+      this.projectsFacade.bomLines$
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe((response) => {
+          if (response && response.items) {
+            resolve({ bomLines: response.items, totalPages: response.totalPages });
+          }
+        });
+    });
   }
 
   setupGridOptions(): void {
@@ -123,7 +143,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
-
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
 
     // event handlers
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
@@ -155,6 +175,57 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateFailedMessage'
         )}`
       );
+    }
+  }
+
+  private mapResponse(results: BomLineResponse[]) {
+    let bomLines = [];
+
+    results.forEach(result => {
+      let bomLine = {
+        bomId: result.bomId,
+        catalogNumber: result.references.find(reference => reference.source === SourceEnum.CatalogNumber)?.identifier,
+        componentId: result.references.find(reference => reference.source === SourceEnum.ComponentId)?.identifier,
+        description: result.product.description,
+        id: result.id,
+        lastUpdatedDate: result.lastUpdatedDate,
+        manufacturerName: result.product.manufacturerName,
+        orders: [...result.orderLines],
+        priceQuantity: result.quantity,
+        productType: result.product.type,
+        requiredQuantity: result.quantity,
+        size: result.product.size,
+        sourcePrice: result.pricing.sourcePrice,
+        supplierId: result.supplier.id,
+        supplierName: result.supplier.name,
+        supplierPrice: result.pricing.supplierPrice,
+        unitPrice: result.pricing.unitPrice,
+        costCode: result.workBreakdown.costCode
+      };
+
+      bomLines.push(bomLine);
+    });
+
+    return bomLines;
+  }
+
+  private onRowUpdating = (event: any) => {
+    if(event) {
+      const bomLineId = event.oldData.id;
+      const newCostCode = event.newData.costCode;
+      const oldCostCode = event.oldData.costCode;
+
+      if(newCostCode !== oldCostCode) {
+        this.projectsFacade.updateBomLine(bomLineId, 'add', '/costCode', newCostCode);
+
+        this.projectsFacade.isUpdatedBomLineSuccess$.pipe(take(1)).subscribe((_) => {
+          this.toastService.success(this.translocoService.translateObject('procurementProjects.updateBomLineSuccess'), null, 1000);
+        });
+
+        this.projectsFacade.isUpdatedBomLineFailure$.pipe(take(1)).subscribe((_) => {
+          this.toastService.error(this.translocoService.translateObject('procurementProjects.updateBomLineFailure'), null, 1000);
+        });
+      }
     }
   }
 
@@ -346,7 +417,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         currency: 'USD',
         unitPrice: row.unitPrice,
         uomQuantity: row.priceQuantity,
-        quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
+        quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row.requiredQuantity, row.orders),
       }
     }
   }
@@ -382,7 +453,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  private mapDistributorPricingItem(item: BomLineModel): PricingItem {
+  private mapDistributorPricingItem(item): PricingItem {
     const pricingItem: PricingItem = {
       itemDescription: item.description,
       quantity: item.requiredQuantity,

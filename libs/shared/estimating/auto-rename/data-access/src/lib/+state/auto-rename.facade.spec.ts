@@ -45,7 +45,29 @@ describe('AutoRenameFacade', () => {
     });
   });
 
-  describe('drawingNameSnapshotAreaSelected$', () => {
+  describe('autoRenameCompleted$', () => {
+    it('should subscribe to rename drawings success', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.autoRenameCompleted$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.renameDrawingsSuccess());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+  describe('snapshotAreaSelected$', () => {
+    it('should subscribe to auto rename started action', () => {
+      const subject = TestBed.inject(AutoRenameFacade);
+      let emit;
+      subject.snapshotAreaSelected$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage }));
+
+      expect(emit).toBeTruthy();
+    });
+
     it('should subscribe to drawing name snapshot area selected action', () => {
       const subject = TestBed.inject(AutoRenameFacade);
       let emit;
