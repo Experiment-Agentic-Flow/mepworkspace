@@ -47,7 +47,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.takeoffForm.addControl(this.formControlName, this.measureForm, this.withoutEmit);
+    this.takeoffForm.addControl(this.formControlName, this.measureForm);
+
     this.disableCountLengthOnMeasureTypeChange();
     this.updateFormValuesOnStateChange();
     this.updateStateOnFormEdits();

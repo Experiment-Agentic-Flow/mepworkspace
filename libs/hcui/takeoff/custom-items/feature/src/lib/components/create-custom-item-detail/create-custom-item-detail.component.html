@@ -9,7 +9,7 @@
     <div
       class="theme-input-error-message"
       data-test-error="notUniqueDescriptionSize"
-      *ngIf="validationErrorState?.notUniqueDescriptionSize"
+      *ngIf="takeoffForm.controls.description.errors?.notUniqueDescriptionSize"
     >
       {{ t('itemDescriptionAndSizeMustBeUniqueShort') }}
     </div>
