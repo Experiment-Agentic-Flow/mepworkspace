@@ -48,6 +48,7 @@ describe('ScalesSettingsComponent', () => {
         hoverStateEnabled: false,
         onSelectionChanged: undefined,
         onRowClick: undefined,
+        toolbarOptions: { items: [], showColumnGrouping: false, showColumnPicker: false },
       };
     },
   };

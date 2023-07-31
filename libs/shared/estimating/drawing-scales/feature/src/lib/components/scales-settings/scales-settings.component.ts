@@ -71,6 +71,7 @@ export class ScalesSettingsComponent implements OnInit {
       width: 240,
       placeholder: this.translocoService.translate('scalesFeature.scalesList.search'),
     };
+    this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
         location: 'after',

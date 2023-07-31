@@ -76,6 +76,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.gridOptions.sorting.mode = 'single';
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
