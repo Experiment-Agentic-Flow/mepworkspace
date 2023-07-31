@@ -204,6 +204,16 @@ describe('PolygonAnnotationTool', () => {
       expect(Calculate.setAndRenderPolygonPerimeter as jasmine.Spy).toHaveBeenCalled();
       expect(Calculate.setAndRenderPolygonArea as jasmine.Spy).toHaveBeenCalled();
 
+      const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
+
+      const options = saveObjectsArgs[1];
+      expect(options).toEqual({
+        isNew: true,
+        notify: false,
+        runEnded: true,
+        unCount: false,
+      });
+
       expect(canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(utilities.resetActiveTool).toHaveBeenCalled();
     });
