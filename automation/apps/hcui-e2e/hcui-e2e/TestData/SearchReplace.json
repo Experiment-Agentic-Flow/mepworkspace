@@ -1,4 +1,5 @@
 [
+  //Assertion - After count based custom item replaced as count based trade service item
   {
     "itemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "catalogueNumber": "TP7102",
@@ -24,6 +25,7 @@
     "source": "Trade Service",
     "measure": "C"
   },
+  //Assertion - After length based custom item replaced as count based trade service item
   {
     "itemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "catalogueNumber": "TP7102",
@@ -50,6 +52,7 @@
     "source": "Trade Service",
     "measure": "L"
   },
+  //Assertion - After length based custom item replaced as length based trade service item
   {
     "itemDescription": "Wire THHN - Aluminum Compact",
     "catalogueNumber": "THHN-2-RED-STR-AL-1000R",
@@ -71,6 +74,7 @@
     "source": "Trade Service",
     "measure": "L"
   },
+  //Assertion - After count based custom item replaced as length based trade service item
   {
     "itemDescription": "Wire THHN - Aluminum Compact",
     "catalogueNumber": "THHN-2-RED-STR-AL-1000R",
