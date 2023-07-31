@@ -2,7 +2,6 @@
   <mep-drawing-tab
     #drawingTab
     *ngFor="let tab of tabs"
-    [drawingsAndScales]="drawingAndScale$ | async"
     [selectedDrawing]="activeDrawing"
     [isDisabled]="isActiveTakeoff"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
@@ -43,7 +42,11 @@
   </mep-adder-elevation-pane>
 </div>
 
-<div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
+<div
+  id="calibrationContainer"
+  *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'"
+  [class]="isFilterAndViewsPanelOpen ? 'left-panel-open-calibrate-drawing' : ''"
+>
   <mep-calibrate-drawing-pane
     #calibratePane
     *ngIf="isCalibratePaneVisible"
@@ -181,8 +184,10 @@
     >
     </mep-canvas-alert>
   </div>
-
-  <mep-link-takeoff class="action-bar"></mep-link-takeoff>
+  
+  <div>
+    <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
+  </div>
 
   <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
 
@@ -242,7 +247,6 @@
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="this.defaultUserSettings"
     [canvasCommand]="activeCommand"
-    [runValid]="true"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
     (dataChangedEvent)="onDataChanged($event)"
@@ -420,7 +424,7 @@
 ></mep-scale-change-notification-pop-up>
 
 <dx-popup
-  *ngIf="isStylePopupVisible$ | async"
+  *ngIf="isCreateStylePopupVisible$ | async"
   [width]="450"
   [height]="'auto'"
   [showTitle]="true"
@@ -429,7 +433,7 @@
   [hideOnOutsideClick]="false"
   [showCloseButton]="true"
   (onHiding)="onCreateStyleCanceled()"
-  [visible]="isStylePopupVisible$ | async"
+  [visible]="isCreateStylePopupVisible$ | async"
   [mepSpinner]="isStyleSaving$ | async"
   mepSpinnerSize="large"
 >

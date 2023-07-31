@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchEditToolComponent } from './search-edit-tool.component';
 import { ContentToolsFacade } from '@hcworkspace/construction-content-portal/content-tools/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
+import { SearchEditComponent } from '../search-edit/search-edit.component';
 
 describe('SearchEditToolComponent', () => {
   let component: SearchEditToolComponent;
@@ -23,8 +25,11 @@ describe('SearchEditToolComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [SearchEditToolComponent],
-      providers: [{ provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub }],
+      declarations: [SearchEditToolComponent, MockComponent(ContentSearchComponent), MockComponent(SearchEditComponent)],
+      providers: [
+        { provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ],
     })
       .compileComponents();
 

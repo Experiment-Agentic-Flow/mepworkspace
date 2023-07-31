@@ -2,6 +2,11 @@
 
 ::ng-deep .drawings-rename-review-content {
   height: 400px;
+  position: relative;
+
+  .mep-spinner-background {
+    position: absolute;
+  }
 }
 
 ::ng-deep .drawings-rename-review-footer {

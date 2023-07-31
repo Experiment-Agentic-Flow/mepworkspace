@@ -79,7 +79,7 @@ const routes: Routes = [
     loadChildren: () => import('@hcworkspace/sxui/orders/feature').then((m) => m.SxuiOrdersFeatureModule),
     data: {
       menuType: menuType.home,
-      menuItemIds: ['menuMyOrders'],
+      menuItemIds: ['menuMyQuotesAndOrders'],
     },
   },
    {

@@ -14,20 +14,12 @@ import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
   templateUrl: './hvac-takeoff.component.html',
   styleUrls: ['./hvac-takeoff.component.scss'],
 })
-export class HvacTakeoffComponent implements OnInit, OnDestroy {
+export class HvacTakeoffComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
-  activeTakeoff: ActiveTakeoff;
-
-  unsubscribe$ = new Subject();
-
-  get description() {
-    return this.activeTakeoff.description;
-  }
 
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
     private hvacTakeoffFacade: HvacTakeoffFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
@@ -42,19 +34,12 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.hvacContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
-      this.activeTakeoff = activeTakeoff;
-    });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.subscribe((e) => {
       const searchedItem = e.data[0] as any;
-      this.hvacTakeoffFacade.takeoffContentSelected(searchedItem.catalog, searchedItem.itemId);
+      this.hvacTakeoffFacade.takeoffContentSelected(searchedItem);
     });
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
   }
 }

@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CANVAS_CALLBACK_NAME, DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
-import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextProcessor } from './context.processor';
 
 @Injectable({
@@ -44,11 +43,7 @@ export class CursorEventsProcessor {
       });
       target.selected = !target.selected;
 
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
-        type: 'notify',
-        data: { target },
-      });
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback, { target });
     }
   }
 
@@ -64,7 +59,7 @@ export class CursorEventsProcessor {
       if (
         (target?.selectable && target.supportHover) ||
         (target?.specialType === DecorationSpecialTypes.linkDecoration && target.supportHover) ||
-        target?.groupType === AnnotationsConstants.GROUP_TYPE.linkedView
+        target?.groupType === AnnotationGroupType.linkedView
       ) {
         const coords = new fabric.Point(e.offsetX, e.offsetY);
         tooltipInfo = {
@@ -74,11 +69,7 @@ export class CursorEventsProcessor {
         };
       }
 
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.displayTooltipCallBack,
-        type: 'notify',
-        data: { tooltipInfo },
-      });
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.displayTooltipCallBack, { tooltipInfo });
     }
   }
 

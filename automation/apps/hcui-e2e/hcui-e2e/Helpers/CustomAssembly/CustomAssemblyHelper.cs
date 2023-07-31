@@ -23,7 +23,7 @@ namespace hcui_e2e.Helpers.CustomAssembly
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
-      _waitHelper.WaitUntilUrlContains("assemblies");
+      _waitHelper.WaitUntilUrlContains("assemblytakeoff");
       _addAssemblyPage.WaitForCusomItemLinkToBeClickable();
       _addAssemblyPage.ClickCustomItemLink();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -36,15 +36,15 @@ namespace hcui_e2e.Helpers.CustomAssembly
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
-      _waitHelper.WaitUntilUrlContains("assemblies");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
       _addAssemblyPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
       _addAssemblyPage.ClickContentSourcesDropdownArrow();
       _addAssemblyPage.SelectContentSource(contentSource);
       _addAssemblyPage.ClickFirstItemListName();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickFirstDataRow();
       _addAssemblyPage.ClickAddItem();
+      _addAssemblyPage.WaitForGreenToastMessageToBeInVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickClosePanel();
     }
@@ -53,9 +53,9 @@ namespace hcui_e2e.Helpers.CustomAssembly
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
-      _waitHelper.WaitUntilUrlContains("assemblies");
+      _waitHelper.WaitUntilUrlContains("assemblytakeoff");
       _addAssemblyPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
       _addAssemblyPage.ClickContentSourcesDropdownArrow();
       _addAssemblyPage.SelectContentSource(contentSource);
       _addAssemblyPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
@@ -71,10 +71,10 @@ namespace hcui_e2e.Helpers.CustomAssembly
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
-      _waitHelper.WaitUntilUrlContains("assemblies");
+      _waitHelper.WaitUntilUrlContains("assemblytakeoff");
       _addAssemblyPage.ClickFavoritesLink();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
       _addAssemblyPage.ClickFavoritesFirstItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickFirstDataRow();

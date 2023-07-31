@@ -15,6 +15,7 @@ import { Route, RouterModule } from '@angular/router';
 import { CopyJobComponent } from './components/copy-job/copy-job.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const jobsRoutes: Route[] = [
   {
@@ -45,6 +46,7 @@ export const jobsRoutes: Route[] = [
     NgSelectModule,
     HcuiEstimatesFeatureModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [JobsComponent, SubJobSelectorComponent, CopyJobComponent],
   exports: [RouterModule, JobsComponent, SubJobSelectorComponent],

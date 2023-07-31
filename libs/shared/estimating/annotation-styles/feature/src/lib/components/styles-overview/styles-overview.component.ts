@@ -1,11 +1,11 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
@@ -21,8 +21,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
-  isPopupVisible$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
+  activePopupType$: Observable<PopupType>;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
@@ -33,29 +33,28 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   isDuplicateStyle = false;
   activeTab: StyleLevel;
   tabs: any[];
+  isAddCompanyStylesHidden$ = new BehaviorSubject(true);
 
   constructor(
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
-    private dialogService: MepDialogService,
+    private dialogService: MepDialogService
   ) {
     this.stylesFacade.clearSelectedStyle();
-    this.stylesFacade.toggleCreateStyleDialog(false);
+    this.stylesFacade.forceClosePopupDialogs();
     this.configureGridOptions();
   }
 
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
-    this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
+    this.activePopupType$ = this.stylesFacade.activePopupType$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
 
     this.stylesFacade.jobStyles$
       .pipe(take(1))
-      .subscribe((styles) =>
-        this.setupStyleTabs(styles.length > 0 ? StyleLevel.Job : StyleLevel.Company)
-      );
+      .subscribe((styles) => this.setupStyleTabs(styles.length > 0 ? StyleLevel.Job : StyleLevel.Company));
 
     this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
       this.companyStyles = styles;
@@ -118,6 +117,13 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       },
       {
         location: 'after',
+        template: 'secondaryButtonAction',
+        text: this.translocoService.translate(`${scopeName}.style.addCompanyStyles`),
+        itemClicked: (_) => this.addCompanyStyles(),
+        hideItem$: this.isAddCompanyStylesHidden$,
+      },
+      {
+        location: 'after',
         template: 'createAction',
         text: this.translocoService.translate(`${scopeName}.style.createStyle`),
         itemClicked: (_) => this.createStyle(),
@@ -152,14 +158,14 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.style = null;
     this.isDuplicateStyle = false;
     this.styleTitle = this.translocoService.translate(`${scopeName}.style.createStyle`);
-    this.stylesFacade.toggleCreateStyleDialog(true);
+    this.stylesFacade.toggleCreateStyleDialog();
   }
 
   editStyle() {
     this.style = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
     this.isDuplicateStyle = false;
     this.styleTitle = this.translocoService.translate(`${scopeName}.style.editStyle`);
-    this.stylesFacade.toggleCreateStyleDialog(true);
+    this.stylesFacade.toggleCreateStyleDialog();
   }
 
   duplicateStyle() {
@@ -168,11 +174,20 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.style.id = null;
     this.isDuplicateStyle = true;
     this.styleTitle = this.translocoService.translate(`${scopeName}.style.duplicateStyle`);
-    this.stylesFacade.toggleCreateStyleDialog(true);
+    this.stylesFacade.toggleCreateStyleDialog();
   }
 
   onCreateStyleCanceled() {
-    this.stylesFacade.toggleCreateStyleDialog(false);
+    this.stylesFacade.toggleCreateStyleDialog();
+  }
+
+  addCompanyStyles() {
+    this.stylesFacade.toggleAddCompanyStylesDialog();
+    this.styleTitle = this.translocoService.translate(`${scopeName}.style.addCompanyStyles`);
+  }
+
+  onAddCompanyStylesCanceled() {
+    this.stylesFacade.toggleAddCompanyStylesDialog();
   }
 
   deleteStyle() {
@@ -229,9 +244,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   private setupDataSource(styleLevel: StyleLevel) {
     switch (styleLevel) {
       case StyleLevel.Job:
+        this.isAddCompanyStylesHidden$.next(false);
         this.gridOptions.dataSource = this.jobStyles;
         break;
       case StyleLevel.Company:
+        this.isAddCompanyStylesHidden$.next(true);
         this.gridOptions.dataSource = this.companyStyles;
         break;
     }
@@ -241,8 +258,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     return StyleLevel;
   }
 
+  get PopupType() {
+    return PopupType;
+  }
+
   ngOnDestroy() {
     this.alive = false;
-    this.stylesFacade.toggleCreateStyleDialog(false);
+    this.stylesFacade.forceClosePopupDialogs();
   }
 }
