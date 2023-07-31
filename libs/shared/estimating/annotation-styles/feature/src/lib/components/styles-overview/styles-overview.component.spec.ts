@@ -7,7 +7,7 @@ import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
@@ -74,6 +74,7 @@ describe('StylesOverviewComponent', () => {
           columns: [{ dataField: 'name' }, { dataField: 'industries' }],
           wordWrapEnabled: false,
           hoverStateEnabled: false,
+          toolbarOptions: { items: [], showColumnGrouping: false, showColumnPicker: false },
         };
       },
     };
@@ -213,46 +214,15 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('onToolbarPreparing', () => {
-    it('should add the search panel to the beginning of the toolbar', () => {
-      const fixture = TestBed.createComponent(StylesOverviewComponent);
-      const component = fixture.componentInstance;
-
-      component.gridOptions.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: COMPANY_STYLES_MOCK,
-        },
-      });
-      fixture.detectChanges();
-
-      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onToolbarPreparing(args);
-      fixture.detectChanges();
-      expect(args.toolbarOptions.items[5]).toEqual({ location: 'before', name: 'searchPanel' });
-    });
-
     it('should call createStyle when create button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const createSpy = spyOn(component, 'createStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [
-            { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'createAction' },
-          ],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'createAction');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -262,22 +232,12 @@ describe('StylesOverviewComponent', () => {
     it('should call editStyle when edit button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const createSpy = spyOn(component, 'editStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [
-            { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'editAction' },
-          ],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'editAction');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -287,20 +247,13 @@ describe('StylesOverviewComponent', () => {
     it('should call duplicateStyle when duplicate button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const duplicateStyleSpy = spyOn(component, 'duplicateStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [{ location: 'before', name: 'searchPanel' }],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'customAction');
-      item.itemClicked();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'customAction');
+      item.itemClicked(undefined);
       fixture.detectChanges();
 
       expect(duplicateStyleSpy).toHaveBeenCalled();
@@ -310,23 +263,13 @@ describe('StylesOverviewComponent', () => {
   it('should call addCompanyStyles when import styles button is clicked', () => {
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges();
-
     const addCompanyStyleSpy = spyOn(component, 'addCompanyStyles');
 
-    const args = <any>{
-      toolbarOptions: {
-        items: [
-          { location: 'before', name: 'searchPanel' },
-          { location: 'after', name: 'secondaryButtonAction' },
-        ],
-      },
-    };
-    component.onToolbarPreparing(args);
     fixture.detectChanges();
 
-    const item = args.toolbarOptions.items.find((x) => x.template === 'secondaryButtonAction');
-    item.itemClicked();
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'secondaryButtonAction');
+    item.itemClicked(undefined);
     fixture.detectChanges();
 
     expect(addCompanyStyleSpy).toHaveBeenCalled();
@@ -569,22 +512,12 @@ describe('StylesOverviewComponent', () => {
     it('should call deleteStyle when delete button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const deleteStyleSpy = spyOn(component, 'deleteStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [
-            { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'deleteAction' },
-          ],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -692,7 +625,7 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should destroy the component and cancel popup dialogs',()=>{
+    it('should destroy the component and cancel popup dialogs', () => {
       const stylesFacadeStub = TestBed.inject(StylesFacade);
       spyOn(stylesFacadeStub, 'forceClosePopupDialogs');
 
@@ -700,6 +633,6 @@ describe('StylesOverviewComponent', () => {
 
       expect(component.alive).toEqual(false);
       expect(stylesFacadeStub.forceClosePopupDialogs).toHaveBeenCalled();
-    })
+    });
   });
 });

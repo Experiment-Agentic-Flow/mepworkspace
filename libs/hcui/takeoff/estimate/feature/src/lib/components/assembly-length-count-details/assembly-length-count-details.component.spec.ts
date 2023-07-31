@@ -120,7 +120,6 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     expect(component.gridOptions.onRowUpdated).toBeDefined();
     expect(component.gridOptions.onRowUpdating).toBeDefined();
     expect(component.gridOptions.onSelectionChanged).toBeDefined();
-    expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
   });
 
@@ -651,23 +650,6 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
       expect(items).toEqual(assemblyItems);
     });
-  });
-
-  it('onToolbarPreparing should set id and class for toolbar', () => {
-    const fixture = TestBed.createComponent(AssemblyLengthCountDetailsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const event = {
-      toolbarOptions: {
-        elementAttr: null,
-      },
-    } as any;
-
-    component.gridOptions.onToolbarPreparing(event);
-
-    expect(event.toolbarOptions.elementAttr.id).toEqual('assemblyItemsGridToolbar');
-    expect(event.toolbarOptions.elementAttr.class).toEqual('mep-toolbar-compact');
   });
 
   describe('delete assembly', () => {
