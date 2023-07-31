@@ -306,7 +306,7 @@ describe('EstimateTakeoffComponent', () => {
     });
   });
   
-  it('should call loadCustomItems when the repalcement is successful', () => {
+  it('should call loadCustomItems when the replacement is successful', () => {
     fixture = TestBed.createComponent(EstimateTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
