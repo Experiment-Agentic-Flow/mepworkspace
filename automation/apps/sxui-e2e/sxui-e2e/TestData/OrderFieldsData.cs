@@ -11,6 +11,7 @@ namespace sxui_e2e.TestData
     public string BOMDescription { get; set; }
     public string BOMName { get; set; }
     public string ContactEmail { get; set; }
+    public string DeliveryMethod { get; set; }
     public string DigitalSupplierName { get; set; }
     public string FileName { get; set; }
     public string Folder { get; set; }
