@@ -254,34 +254,6 @@
     "source": "Custom Assembly",
     "measure": "C"
   },
-  // count based custom item after search and replace
-  {
-    "itemDescription": "CustomItem2",
-    "catalogueNumber": "Cat456",
-    "itemIs": "Count Based",
-    "quantity": "100",
-    "wbsTag": "",
-    "sizeOne": "1/4",
-    "sizeTwo": "2/3",
-    "sizeThree": "",
-    "sizes": "1/4x2/3",
-    "itemType": "Connector",
-    "manufacturer": "Manufacturer2",
-    "price": "4.44",
-    "priceUnit": "1",
-    "labor": "9.999",
-    "laborUnit": "1",
-    "drawing": "No drawing",
-    "length": "",
-    "count": "10.00",
-    "discountMultiplier": "1.000",
-    "netPrice": "4.44",
-    "totalPrice": "44.40",
-    "totalLabor": "99.990",
-    "origin": "Manual",
-    "source": "Custom",
-    "measure": "C"
-  },
   // length based custom item after search and replace
   {
     "itemDescription": "CustomItem2",
