@@ -23,14 +23,16 @@ describe('AssemblyTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
+    [AssemblyTakeoffAction.contentSelected, AssemblyTakeoffAction.takeoffAssemblyContent].forEach((testCaseAction) => {
     it('should set the catalog the current content being taken off originates from', () => {
       const contentCatalog = 'catalog';
       const result = assemblyTakeoffReducer(
         state,
-        AssemblyTakeoffAction.contentSelected({ catalog: contentCatalog, itemId: '' })
+        testCaseAction({ catalog: contentCatalog, itemId: '' })
       );
 
       expect(result.contentCatalog).toEqual(contentCatalog);
+    });
     });
   });
 
@@ -287,8 +289,8 @@ describe('AssemblyTakeoffReducer', () => {
           quantityManuallyChanged: true,
         },
       ]);
-    }); 
-    
+    });
+
     it('should change catalog from Assemblies to Custom when how many (count) grid column is changed', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -361,7 +363,7 @@ describe('AssemblyTakeoffReducer', () => {
           measureType: ItemMeasureType.Count,
           assemblyItemFrequency: 5,
           quantity: 1,
-          totalQuantity: 0,          
+          totalQuantity: 0,
           assemblyItemFrequencyManuallyChanged: true,
         },
       ]);
@@ -785,7 +787,7 @@ describe('AssemblyTakeoffReducer', () => {
       ]);
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
       expect(result.contentCatalog).toEqual(Catalog.Custom);
-    });  
+    });
   });
 
   describe('assemblyCustomItemAdded', () => {
@@ -965,7 +967,7 @@ describe('AssemblyTakeoffReducer', () => {
       const result = assemblyTakeoffReducer(
         testState,
         AssemblyTakeoffAction.assemblyItemDetailsLoaded({
-          item: <any>{           
+          item: <any>{
             catalog: '',
             catalogNumber: '',
             laborHours: 0,
