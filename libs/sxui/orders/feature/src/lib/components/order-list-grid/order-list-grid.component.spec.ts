@@ -11,7 +11,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
@@ -132,7 +132,7 @@ describe('OrderListGridComponent', () => {
       fixture.detectChanges();
 
       expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
-      expect(mepGrid.gridOptions.columns.length).toEqual(9);
+      expect(mepGrid.gridOptions.columns.length).toEqual(10);
     });
   });
 

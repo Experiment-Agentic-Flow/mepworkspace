@@ -39,8 +39,7 @@ export const environment: IEnvironment = {
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
-  tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
   type: 'stg',
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
   requestSupplierFromAddress: 'noreply@trimble.com',
@@ -51,6 +50,10 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     isProjectAddressVisible: true,
-    showDistributorStock: true
-  }
+    showDistributorStock: true,
+    showVendorCode: true
+  },
+  relationshipsManagerUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
+  distributorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
+  contractorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor',
 };

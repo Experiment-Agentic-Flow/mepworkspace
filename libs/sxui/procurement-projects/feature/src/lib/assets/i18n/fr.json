@@ -34,6 +34,7 @@
       "catalogNumber": "Référence catalogue",
       "itemDescription": "Description de l'élément",
       "commodity": "Commodité",
+      "costCode": "Cost Code",
       "estimatePrice": "Prix de l'offre",
       "uom": "UDM",
       "supplier": "Fournisseur",
@@ -83,6 +84,8 @@
   "editProjectTooltip": "Modifier le projet",
   "orders":"Commandes",
   "order":"Commande",
+  "quotesAndOrders":"Quotes & Orders",
+  "quoteAndOrder":"Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
@@ -94,7 +97,7 @@
     "createBom": "Create BOM",
     "cancel": "Cancel"
   },
-  "myOrders": "My Orders",
+  "myQuotesAndOrders": "My Quotes & Orders",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
@@ -109,5 +112,8 @@
     "postalCode": "PostalCode",
     "state": "State / Province"
   },
-  "createBomFailure": "The BOM {{bomName}} was not successfully created"
+  "createBomFailure": "The BOM {{bomName}} was not successfully created",
+  "updateBomLineSuccess": "The bom line was successfully updated",
+  "updateBomLineFailure": "Failed to update the bom line",
+  "loadBomLinesFailure": "Failed to load bom lines"
 }

@@ -9,7 +9,7 @@ import { using } from 'jasmine-test-cases';
 import { RequestConnectionDialogComponent } from './request-connection-dialog.component';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { By } from '@angular/platform-browser';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('RequestConnectionDialogComponent', () => {
   let component: RequestConnectionDialogComponent;
