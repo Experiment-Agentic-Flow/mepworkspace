@@ -6,7 +6,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxButtonModule,
   DxDrawerModule,

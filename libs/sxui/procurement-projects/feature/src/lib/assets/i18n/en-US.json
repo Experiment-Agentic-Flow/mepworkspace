@@ -35,6 +35,7 @@
       "catalogNumber": "Catalog Number",
       "itemDescription": "Item Description",
       "commodity": "Commodity",
+      "costCode": "Cost Code",
       "estimatePrice": "Estimate Price",
       "uom": "UOM",
       "supplier": "Supplier",
@@ -112,5 +113,8 @@
     "postalCode": "PostalCode",
     "state": "State / Province"
   },
-  "createBomFailure": "The BOM {{bomName}} was not successfully created"
+  "createBomFailure": "The BOM {{bomName}} was not successfully created",
+  "updateBomLineSuccess": "The bom line was successfully updated",
+  "updateBomLineFailure": "Failed to update the bom line",
+  "loadBomLinesFailure": "Failed to load bom lines"
 }

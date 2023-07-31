@@ -7,7 +7,7 @@ import { FilterPanelComponent } from './filter-panel.component';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { EventEmitter } from '@angular/core';
 import { MockDirective, MockService } from 'ng-mocks';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
 
 describe('FilterPanelComponent', () => {
