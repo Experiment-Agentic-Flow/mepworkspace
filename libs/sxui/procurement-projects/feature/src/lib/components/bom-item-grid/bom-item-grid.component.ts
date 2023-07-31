@@ -191,7 +191,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         lastUpdatedDate: result.lastUpdatedDate,
         manufacturerName: result.product.manufacturerName,
         orders: [...result.orderLines],
-        priceQuantity: result.quantity,
+        priceQuantity: result.pricing.uomQuantity,
         productType: result.product.type,
         requiredQuantity: result.quantity,
         size: result.product.size,
