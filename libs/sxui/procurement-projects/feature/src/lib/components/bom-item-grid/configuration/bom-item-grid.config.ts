@@ -30,6 +30,7 @@ export class BomItemGridConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.description,
       this.columnDefinitions.commodity,
+      this.columnDefinitions.costCode,
       this.columnDefinitions.sourcePrice,
       this.columnDefinitions.priceQuantity,
       this.columnDefinitions.supplier,

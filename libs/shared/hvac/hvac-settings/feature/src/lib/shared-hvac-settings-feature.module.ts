@@ -6,6 +6,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -13,6 +14,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     TranslocoModule,
     TranslocoLocaleModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [UserSettingsComponent, MeasurementUnitsComponent],
   providers: [
