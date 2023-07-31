@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Page } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsSelectionOptions, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -102,6 +102,7 @@ import {
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
+  SetCurrentDrawingsSelection,
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
@@ -727,6 +728,32 @@ export class DrawingsEffects implements OnInitEffects {
             return of(new DeleteDrawingOverlayError(err));
           })
         );
+      })
+    )
+  );
+
+  changeSelectedFolderWhenSelectedDrawingIsChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsActionTypes.SelectDrawing),
+      withLatestFrom(
+        this.drawingFacade.selectedDrawing$,
+        this.drawingFacade.currentDrawingsSelection$,
+        this.drawingFacade.drawingsFilesAndFolders$
+      ),
+      switchMap(([, selectedDrawing, currentDrawingsSelection, drawingsFilesAndFolders]) => {
+        if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) return of(undefined);
+
+        if (!selectedDrawing?.connectFileId) {
+          return of(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }));
+        }
+
+        const drawingFile = drawingsFilesAndFolders.find((x) => x.id === selectedDrawing.connectFileId);
+        const drawingParentFolder = drawingsFilesAndFolders.find((x) => x.id === drawingFile.parentId);
+        const newCurrentDrawingsSelectionValue = drawingParentFolder
+          ? { type: DrawingsSelectionOptions.folder, id: drawingParentFolder.id, name: drawingParentFolder.name }
+          : { type: DrawingsSelectionOptions.unmanaged as const };
+
+        return of(new SetCurrentDrawingsSelection(newCurrentDrawingsSelectionValue));
       })
     )
   );
