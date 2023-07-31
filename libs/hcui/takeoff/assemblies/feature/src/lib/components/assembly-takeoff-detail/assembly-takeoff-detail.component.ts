@@ -66,7 +66,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe((takeoff) => {
-        this.takeoffForm.controls.description.setValue(takeoff.description, { emitEvent: false });
+        this.takeoffForm.controls.description.setValue(takeoff.description ?? '', { emitEvent: false });
       });
 
     this.updateTakeoffOnFormEdit();

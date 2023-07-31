@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectFileOrFolderItem, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConnectFileOrFolderItem,
+  DrawingsSelectionOptions,
+  FOLDER_TYPE,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
@@ -27,7 +31,11 @@ describe('DrawingFolderOptionsComponent', () => {
 
     spyOn(console, 'log');
 
-    drawingsFacade.currentDrawingsSelection$ = of({ type: 'folder', id: 'folder-id-1', name: 'folder1' });
+    drawingsFacade.currentDrawingsSelection$ = of({
+      type: DrawingsSelectionOptions.folder,
+      id: 'folder-id-1',
+      name: 'folder1',
+    });
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -67,7 +75,9 @@ describe('DrawingFolderOptionsComponent', () => {
 
       component.onUnmanagedDrawingSelection();
 
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({ type: 'unmanaged' });
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({
+        type: DrawingsSelectionOptions.unmanaged,
+      });
     });
   });
 
@@ -92,7 +102,9 @@ describe('DrawingFolderOptionsComponent', () => {
 
         component.onFolderSelectionChanged(selectedDropdownValue);
 
-        expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({ type: 'all' });
+        expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({
+          type: DrawingsSelectionOptions.all,
+        });
       });
     });
 
@@ -108,7 +120,7 @@ describe('DrawingFolderOptionsComponent', () => {
       });
 
       expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({
-        type: 'folder',
+        type: DrawingsSelectionOptions.folder,
         id: 'folder-id-1',
         name: 'folder1',
       });
@@ -131,7 +143,9 @@ describe('DrawingFolderOptionsComponent', () => {
 
       component.onSelectAll();
 
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({ type: 'all' });
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({
+        type: DrawingsSelectionOptions.all,
+      });
     });
   });
 });

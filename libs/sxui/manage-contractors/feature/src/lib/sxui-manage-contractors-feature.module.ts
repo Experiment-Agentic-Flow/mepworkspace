@@ -27,6 +27,7 @@ import { SxuiUtilsCommonModule } from 'libs/sxui/utils-common/src';
 import { ContractorHeaderCustomCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-header-custom-cell-template';
 import { ContractorCustomCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-custom-cell-template.component';
 import { ContractorGroupHeaderCustomCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-group-header-cell-template.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const manageContractorsFeatureRoutes: Route[] = [
   {
@@ -64,7 +65,8 @@ export const manageContractorsFeatureRoutes: Route[] = [
     DxRadioGroupModule,
     DxProgressBarModule,
     DxDataGridModule,
-    SxuiUtilsCommonModule
+    SxuiUtilsCommonModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     ContractorsListGridComponent,

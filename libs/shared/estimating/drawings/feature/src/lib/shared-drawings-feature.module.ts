@@ -54,6 +54,8 @@ import { ManageDrawingsComponent } from './components/manage-drawings/manage-dra
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -90,6 +92,8 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepInfographicModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     DrawingScaleComponent,

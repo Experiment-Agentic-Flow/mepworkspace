@@ -262,7 +262,8 @@ describe('OrderDetailsComponent', () => {
       delivery: {
         address1: 'address-1'
       } as CivicAddress,
-      lastModified: new Date()
+      lastModified: new Date(),
+      phaseType: "Order"
     });
 
     selectedProjectBehaviorSubject$.next({
@@ -378,7 +379,8 @@ describe('OrderDetailsComponent', () => {
       totalCost: 1000,
       totalQuantity: 10,
       isDigital: true,
-      lastModified: new Date()
+      lastModified: new Date(),
+      phaseType: "Order"
     });
 
     const statusElement = fixture.debugElement.query(By.css('.order-field-value'));
@@ -435,7 +437,8 @@ describe('OrderDetailsComponent', () => {
       totalCost: 1000,
       totalQuantity: 10,
       isDigital: false,
-      lastModified: new Date()
+      lastModified: new Date(),
+      phaseType: "Order"
     });
 
     const statusElement = fixture.debugElement.query(By.css('#dropDownOrderStatus'));
@@ -482,7 +485,8 @@ describe('OrderDetailsComponent', () => {
       supplierName: 'supplier-name-1',
       totalCost: 1000,
       totalQuantity: 10,
-      lastModified: new Date()
+      lastModified: new Date(),
+      phaseType: "Order"
     });
 
     fixture.detectChanges();

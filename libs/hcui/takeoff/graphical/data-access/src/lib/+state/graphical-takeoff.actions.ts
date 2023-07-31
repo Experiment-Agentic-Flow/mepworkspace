@@ -77,6 +77,6 @@ export const deleteLineItemsByAnnotations = createAction(
   }>()
 );
 
-export const saveTakeoffBySagaCompleted = createAction('[GraphicalTakeoff] Save Takeoff By Saga Completed');
+export const saveTakeoffCompleted = createAction('[GraphicalTakeoff] Save Takeoff Completed');
 
 export const initializeStateForCreateLineItemsAnnotation = createAction('[GraphicalTakeoff] Initialize State For Create Line Items Annotation');
