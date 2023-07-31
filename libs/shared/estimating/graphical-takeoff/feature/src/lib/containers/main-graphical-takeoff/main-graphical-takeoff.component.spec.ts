@@ -5,7 +5,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   AnnotationsFacade,
   AnnotationsService,
@@ -20,9 +20,7 @@ import {
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
-  LinkTakeoffComponent,
   QuantityPopupComponent,
-  RenameDrawingComponent,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -35,7 +33,6 @@ import {
   defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
-  RenameMenuOptions,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -68,7 +65,6 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import {
   ActiveCanvasService,
   CanvasManager,
-  NextTakeoff,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -81,8 +77,10 @@ import {
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
+  RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -122,6 +120,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -307,7 +306,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isMigratingCompanyStylesInProgress$: of(false),
+      showRenameCurrentDrawingForm$: EMPTY,
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -327,7 +328,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-    canvasManager.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
+    activeCanvasService.loadedDrawingId$ = new BehaviorSubject<string>(null) as Observable<string>;
 
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
@@ -338,7 +339,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade.currentAnnotation$ = EMPTY;
     annotationsFacade.activeCanvasCommand$ = EMPTY;
     annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
-    annotationsFacade.showRenameCurrentDrawingForm$ = EMPTY;
     annotationsFacade.selectedAnnotationGroup$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
@@ -356,11 +356,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     stylesFacade = MockService(StylesFacade, {
       jobStyles$: EMPTY,
+      activePopupType$: of(PopupType.None),
       toggleCreateStyleDialog: () => {},
     });
 
     autoRenameFacade = MockService(AutoRenameFacade, {
       autoRenameCancelled$: EMPTY,
+      autoRenameCompleted$: EMPTY,
       snapshotAreaSelected$: EMPTY,
       snapshotSelectionCancelled$: EMPTY,
     });
@@ -410,7 +412,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DrawingTabComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(HoverPanelComponent),
-        MockComponent(LinkTakeoffComponent),
         MockComponent(MainGraphicalTakeoffToolbarComponent),
         MockComponent(MepInfographicComponent),
         MockComponent(QuantityPopupComponent),
@@ -624,7 +625,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('navigationToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
       (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
-      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -637,7 +638,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
-      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -652,7 +653,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         imagePath: 'test-svg-path',
         pngPath: 'test-png-path',
       } as Drawing);
-      (canvasManager.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
 
       component.navigationToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -786,162 +787,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('created with defaults', () => {
-    it('should add old scale to drawing when its having ScaleId', (done) => {
-      stateService.allScales$ = of([{ id: '123', name: null, drawingUoM: {} }] as Scale[]);
-      stateService.allDrawings$ = of([
-        {
-          id: 'mockDrawingId1',
-          name: 'MockSVGDrawing',
-          order: 1,
-          isDigitalDrawing: true,
-          scaleId: '123',
-          scale: null,
-        },
-        {
-          id: 'mockDrawingId3',
-          name: 'MockSVGDrawing3',
-          order: 3,
-          isDigitalDrawing: true,
-          scaleId: '123',
-          scale: null,
-        },
-        {
-          id: 'mockDrawingId2',
-          name: 'MockSVGDrawing2',
-          order: 2,
-          isDigitalDrawing: true,
-          scaleId: '111',
-          scale: null,
-        },
-        {
-          id: 'mockDrawingId4',
-          name: 'MockSVGDrawing4',
-          order: 3,
-          isDigitalDrawing: true,
-          scaleId: '123',
-          scale: null,
-        },
-      ] as Drawing[]);
-
-      component.ngOnInit();
-
-      component.drawingAndScale$.subscribe((combined) => {
-        expect(combined).toEqual([
-          {
-            id: 'mockDrawingId1',
-            name: 'MockSVGDrawing',
-            order: 1,
-            isDigitalDrawing: true,
-            scaleId: '123',
-            scale: { id: '123', name: null, drawingUoM: {} },
-          },
-          {
-            id: 'mockDrawingId3',
-            name: 'MockSVGDrawing3',
-            order: 3,
-            isDigitalDrawing: true,
-            scaleId: '123',
-            scale: { id: '123', name: null, drawingUoM: {} },
-          },
-          {
-            id: 'mockDrawingId2',
-            name: 'MockSVGDrawing2',
-            order: 2,
-            isDigitalDrawing: true,
-            scaleId: '111',
-            scale: undefined,
-          },
-          {
-            id: 'mockDrawingId4',
-            name: 'MockSVGDrawing4',
-            order: 3,
-            isDigitalDrawing: true,
-            scaleId: '123',
-            scale: { id: '123', name: null, drawingUoM: {} },
-          },
-        ] as Drawing[]);
-        done();
-      });
-    });
-
-    it('should return drawing when its having scale and scaleId ', (done) => {
-      stateService.allScales$ = of([{ id: 'allScalesId', name: 'old scale', drawingUoM: {} }] as Scale[]);
-      stateService.allDrawings$ = of([
-        {
-          id: 'drawing1',
-          name: 'MockSVGDrawing',
-          order: 1,
-          isDigitalDrawing: true,
-          scaleId: 'test1',
-          scale: { id: 'test1' },
-        },
-        {
-          id: 'mockDrawingId3',
-          name: 'MockSVGDrawing3',
-          order: 3,
-          isDigitalDrawing: true,
-          scaleId: 'test3',
-          scale: { id: 'test3' },
-        },
-        {
-          id: 'mockDrawingId2',
-          name: 'MockSVGDrawing2',
-          order: 2,
-          isDigitalDrawing: true,
-          scaleId: 'test2',
-          scale: { id: 'test2' },
-        },
-        {
-          id: 'mockDrawingId4',
-          name: 'MockSVGDrawing4',
-          order: 3,
-          isDigitalDrawing: true,
-          scaleId: 'allScalesId',
-          scale: null,
-        },
-      ] as Drawing[]);
-
-      component.ngOnInit();
-
-      component.drawingAndScale$.subscribe((combined) => {
-        expect(combined).toEqual([
-          {
-            id: 'drawing1',
-            name: 'MockSVGDrawing',
-            order: 1,
-            isDigitalDrawing: true,
-            scaleId: 'test1',
-            scale: { id: 'test1' },
-          },
-          {
-            id: 'mockDrawingId3',
-            name: 'MockSVGDrawing3',
-            order: 3,
-            isDigitalDrawing: true,
-            scaleId: 'test3',
-            scale: { id: 'test3' },
-          },
-          {
-            id: 'mockDrawingId2',
-            name: 'MockSVGDrawing2',
-            order: 2,
-            isDigitalDrawing: true,
-            scaleId: 'test2',
-            scale: { id: 'test2' },
-          },
-          {
-            id: 'mockDrawingId4',
-            name: 'MockSVGDrawing4',
-            order: 3,
-            isDigitalDrawing: true,
-            scaleId: 'allScalesId',
-            scale: { id: 'allScalesId', name: 'old scale', drawingUoM: {} },
-          },
-        ] as Drawing[]);
-        done();
-      });
-    });
-
     it('should not break if allDrawings$ emits null', () => {
       stateService.allDrawings$ = of(null);
 
@@ -1428,7 +1273,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.activeDrawing.id = 'test-drawing-id';
           component.activeDrawing.pngPath = '_imagePath_';
           component.activeDrawing.rotation = 90;
-          canvasManager.loadedDrawingId$ = of('test-drawing-id');
+          activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
           stateService.isCountedUpdated$ = of(false);
           annotationsFacade.annotationGroups$ = of(groups);
           stateService.activeDrawingSearches$ = of([searchResult]);
@@ -1759,48 +1604,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
-    });
-  });
-
-  describe('list of drawings in dropdown', () => {
-    ['', null, undefined].forEach((value) => {
-      it(`should contain all drawings if search text is ${value === '' ? 'empty string' : value}`, (done) => {
-        stateService.allDrawings$ = of([
-          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-          { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-        ] as Drawing[]);
-
-        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        stateService.drawingsListFilterText$ = of(value);
-        fixture.detectChanges();
-
-        component.drawings$.subscribe((drawings) => {
-          expect(drawings.length).toEqual(3);
-          done();
-        });
-      });
-    });
-
-    it('should contain only the drawings that match the search text', (done) => {
-      stateService.allDrawings$ = of([
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-      ] as Drawing[]);
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      stateService.drawingsListFilterText$ = of('aBc');
-      fixture.detectChanges();
-
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings.length).toEqual(2);
-        expect(drawings.some((d) => d.name === 'abc')).toEqual(true);
-        expect(drawings.some((d) => d.name === 'def')).toEqual(false);
-        done();
-      });
     });
   });
 
@@ -2186,7 +1989,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
 
         component.annotationGroups = groups;
-        component.onToolSelected(toolsProvider['linkedView']);
+        component.onToolSelected(toolsProvider['linkedViewAnnotation']);
 
         expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
       });
@@ -2244,9 +2047,10 @@ describe('MainGraphicalTakeoffComponent', () => {
           command: COMMAND.renameCurrentDrawing,
         };
 
+        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
         component.onToolSelected(renameCanvasCommand);
 
-        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
 
       it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
@@ -2379,18 +2183,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.selectedEstimateName).toEqual('estimateName');
       });
 
-      it('should set allDrawingsIds from allDrawings$ on ngOnInit', () => {
-        stateService.allDrawings$ = of(<any>[
-          { name: 'drawing 1', id: 'draw1' },
-          { name: 'drawing 2', id: 'draw2' },
-        ]);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        expect(component.allDrawingsIds).toEqual(['draw1', 'draw2']);
-      });
-
       describe('toggleAddersAndElevations command', () => {
         it(`should call toggleAdderElevationPane`, () => {
           const dummyCanvasCommand = <CanvasCommand>{
@@ -2512,45 +2304,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      stateService.activeDrawingScale$ = of(<Scale>{ id: '123' });
-      component.activeScale = { id: '456' };
-      const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
-
-      component.streamActiveScale();
-
-      expect(setScaleSpy).toHaveBeenCalledWith({ id: '123' } as Scale);
-    });
-
-    it('should call setScaleOnDrawing with the default scale if state activeScale is undefined', () => {
-      stateService.activeDrawingScale$ = of(undefined);
-      component.activeScale = { id: '123' };
-      const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
-
-      component.streamActiveScale();
-
-      const scale: Scale = {
-        id: 'defaultscale',
-        name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
-        scaleType: ScaleType.NoScale,
-        screenLength: 1,
-        screenUoM: {
-          id: 'defaultuom1',
-          name: 'Inches',
-          abbreviation: 'In',
-          isMetric: false,
-        },
-        drawingLength: 10,
-        drawingUoM: {
-          id: 'defaultuom2',
-          name: 'Feet',
-          abbreviation: 'ft',
-          isMetric: false,
-        },
-      };
-      expect(setScaleSpy).toHaveBeenCalledWith(scale);
-    });
-
     it('should call cancelMerge when the activeDrawingScale emits', () => {
       stateService.activeDrawingScale$ = of(undefined);
 
@@ -2569,12 +2322,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.streamActiveScale();
 
       expect(component.cancelSplit).toHaveBeenCalled();
-    });
-
-    it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      component.setScaleOnCanvas(<Scale>{ id: '123' });
-
-      expect(component.activeScale).toEqual({ id: '123' });
     });
 
     describe('onScaleChanged', () => {
@@ -3468,7 +3215,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.connectedLine);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.lengthTakeoffAnnotation);
       });
 
       it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
@@ -3485,7 +3232,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
         } as CanvasCallback);
 
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.pointGroup);
+        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.manualCountTakeoffAnnotation);
       });
 
       it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
@@ -4556,7 +4303,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         const popup = fixture.debugElement.query(By.css('#' + parameter.input)).componentInstance as DxPopupComponent;
-        const contentElement = { style: { padding: undefined }, parentElement: { style: {} } };
+        const parentElement = document.createElement('div');
+        const contentElement = { style: { padding: undefined }, parentElement };
         const args = {
           component: { _$content: [{ style: {} }], content: () => contentElement },
           element: { id: parameter.input },
@@ -4571,7 +4319,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
         .componentInstance as DxPopupComponent;
-      const contentElement = { style: { padding: undefined }, parentElement: { style: { overflow: undefined } } };
+
+      const parentElement = document.createElement('div');
+      parentElement.classList.add('dx-popup-normal');
+      parentElement.style.overflow = undefined;
+
+      const contentElement = {
+        style: {
+          padding: undefined,
+        },
+        parentElement,
+      };
+
       const args = {
         component: { _$content: [{ style: {} }], content: () => contentElement },
         element: { id: 'autoCountSearchPatternPopup' },
@@ -4580,6 +4339,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       popup.onContentReady.emit(args);
 
       expect(contentElement.parentElement.style.overflow).toEqual('visible');
+      expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
       expect(contentElement.style.padding).toEqual('0');
     });
 
@@ -4932,7 +4692,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as SearchResult;
 
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('not-test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('not-test-drawing-id');
 
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
@@ -4968,7 +4728,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(expected);
@@ -4988,7 +4748,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.activeDrawing.id = 'test-drawing-id';
       component.activeDrawing.pngPath = '_url';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
@@ -5006,7 +4766,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.activeDrawing.pngPath = '_url';
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
 
@@ -5032,7 +4792,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.activeDrawing.pngPath = '_pngPath_';
 
       (canvasManager.getExistingCounts as jasmine.Spy).and.returnValue([count]);
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
 
       stateService.isCountedUpdated$ = of(false);
       stateService.activeDrawingSearches$ = of([searchResult]);
@@ -5065,7 +4825,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.allCountableAnnotations = oldAnnotations;
 
       component.activeDrawing.id = 'test-drawing-id';
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
+      activeCanvasService.loadedDrawingId$ = of('test-drawing-id');
       stateService.isCountedUpdated$ = of(true);
 
       (annotationObjectInfo.getCountableAnnotationsForGroups as jasmine.Spy).and.returnValue(oldAnnotations);
@@ -5177,21 +4937,21 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should open drawing selector if drawings panel is NOT shown', () => {
-        spyOn(component.drawingTab, 'openDrawingSelector');
+        spyOn(component.drawingTab, 'toggleMenu');
         component.showDrawingsPanel = false;
 
         component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
-        expect(component.drawingTab.openDrawingSelector).toHaveBeenCalled();
+        expect(component.drawingTab.toggleMenu).toHaveBeenCalled();
       });
 
       it('should NOT open drawing selector if drawings panel is shown', () => {
-        spyOn(component.drawingTab, 'openDrawingSelector');
+        spyOn(component.drawingTab, 'toggleMenu');
         component.showDrawingsPanel = true;
 
         component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
-        expect(component.drawingTab.openDrawingSelector).not.toHaveBeenCalled();
+        expect(component.drawingTab.toggleMenu).not.toHaveBeenCalled();
       });
     });
 
@@ -5352,45 +5112,19 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('next Takeoff', () => {
-    it('should display linkExistingTakeoff snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: false,
-      } as NextTakeoff);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(true);
-    });
-
-    it('should display linkToEstimating snackbar', () => {
-      activeCanvasService.nextTakeoff$ = of({
-        takeoffId: 'takeoffId',
-        isLinkToEstimatingStep: true,
-      } as NextTakeoff);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(true);
-    });
-
-    it('should hide linkTakeoff snackbars when next takeoff model is undefined', () => {
-      activeCanvasService.nextTakeoff$ = of(null);
-
-      component.startSubscriptions();
-
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('create style modal', () => {
     it('should hide the modal on onCreateStyleCanceled', () => {
       spyOn(stylesFacade, 'toggleCreateStyleDialog');
       fixture.detectChanges();
       component.onCreateStyleCanceled();
-      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+      expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalled();
+    });
+
+    it('should call isCreateStylePopupVisible$', () => {
+      fixture.detectChanges();
+      component.isCreateStylePopupVisible$.subscribe((data) => {
+        expect(data).toBeFalsy();
+      });
     });
   });
 
@@ -5483,7 +5217,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('showRenameCurrentDrawingForm', () => {
     [true, false].forEach((value) => {
       it(`should set the showRenameCurrentDrawingForm to ${value} when state is ${value}`, () => {
-        annotationsFacade.showRenameCurrentDrawingForm$ = of(value);
+        sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$ = of(value);
         component.startSubscriptions();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
@@ -5540,10 +5274,45 @@ describe('MainGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
+      (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+
       autoRenameCancelledSubject.next({});
 
-      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
     });
+
+    describe('autoRenameCompleted$', () => {
+      it('should toggle the rename drawing form when auto rename completed', () => {
+        const sharedGraphicalTakeoffFacade = TestBed.inject(SharedGraphicalTakeoffFacade);
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+  
+        autoRenameCompletedSubject.next({});
+  
+        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it('should load renamed drawings when auto rename completed', () => {
+        stateService.selectedEstimateId$ = of('estimate-id-1');
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        spyOn(drawingsFacade, 'loadAll');
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        autoRenameCompletedSubject.next({});
+  
+        expect(drawingsFacade.loadAll).toHaveBeenCalledWith('estimate-id-1');
+      });
+    })
 
     describe('Auto Rename snapshot', () => {
       it('should place the canvas into pattern search mode', () => {
@@ -5577,7 +5346,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         snapshotSelectionCancelledSubject.next({});
 
-        expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(jasmine.objectContaining({ command: COMMAND.resetActiveTool }));
+        expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(
+          jasmine.objectContaining({ command: COMMAND.resetActiveTool })
+        );
       });
 
       it('should emit action when pattern search for auto rename completes', () => {

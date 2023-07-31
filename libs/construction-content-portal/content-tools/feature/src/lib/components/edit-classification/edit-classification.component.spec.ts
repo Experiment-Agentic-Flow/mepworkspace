@@ -3,7 +3,8 @@ import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/con
 import mockData from '../../assets/json/edit-classification.json';
 import { EditClassificationComponent } from './edit-classification.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('EditClassificationComponent', () => {
   let component: EditClassificationComponent;
@@ -16,7 +17,10 @@ describe('EditClassificationComponent', () => {
         TranslocoLocaleModule.forRoot()
       ],
       declarations: [ EditClassificationComponent ],
-      providers: [],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     })
     .compileComponents();
 

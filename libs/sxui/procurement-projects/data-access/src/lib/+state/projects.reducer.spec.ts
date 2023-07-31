@@ -1,4 +1,13 @@
-import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import {
+  BomLineResponse,
+  CrossReference,
+  ErpProjectResponse,
+  OrderLineModel,
+  Pricing,
+  Product,
+  Supplier,
+  WorkBreakDown,
+ } from '@hcworkspace/sxui/procurement-projects/model';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsState, reducer } from './projects.reducer';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
@@ -24,6 +33,60 @@ describe('Projects Reducer', () => {
     totalItems: 2,
     totalPages: 1
   } as Paginated<ErpProjectResponse>
+
+  const mockBomLine = {
+    id: 'id',
+    catalog: 'catalog-1',
+    bomId: 'bomId',
+    lastUpdatedDate: new Date(),
+    orderLines: [
+      {
+        id: 'orderLine-id',
+        isDeleted: false,
+        orderId: 'order-id',
+        quantity: 1
+      } as OrderLineModel
+    ] as OrderLineModel[],
+    pricing: {
+      uomQuantity: 1,
+      sourcePrice: 10,
+      supplierPrice: 1000,
+      unitPrice: 1000
+    } as Pricing,
+    product: {
+      description: 'description',
+      manufacturerName: 'manufacturer-name',
+      type: 'type',
+      size: 'size'
+    } as Product,
+    quantity: 20,
+    references: [
+      {
+        source: 'source',
+        identifier: 'identifier'
+      } as CrossReference
+    ] as CrossReference[],
+    supplier: {
+      id: 'supplier-id',
+      name: 'supplier-name',
+      accountNumber: 'account-number'
+    } as Supplier,
+    workBreakdown: {
+      phase: 'phase',
+      costCode: 'costCode'
+    } as WorkBreakDown
+  } as BomLineResponse
+
+  const mockBomLines = {
+    itemCount: 1,
+    items: [
+      mockBomLine
+  ] as BomLineResponse[],
+    pageNumber: 1,
+    pageSize: 1,
+    totalItems: 1,
+    totalPages: 1
+  } as Paginated<BomLineResponse>;
 
   describe('loadProjectMyDistributors ', () => {
     it('Should set myDistributors', () => {
@@ -181,6 +244,40 @@ describe('Projects Reducer', () => {
 
       expect(result.erpProjects).toEqual(mockErpProjectsResponse);
       expect(result.erpProjects.items).toEqual(mockErpProjectsResponse.items);
+    });
+  });
+
+  describe('load bomLines', () => {
+    it('should clear the bomLines object on loadBomLines action', () => {
+      const action = SxuiProjectsActions.loadBomLines({ bomId: 'bomId', pageNumber: 1, pageSize: 1 });
+
+      const result = reducer(
+        <SxuiProjectsState>{
+          bomLines: mockBomLines
+        },
+        action
+      );
+
+      expect(result.bomLines).toEqual(undefined);
+    });
+
+    it('Should set loadBomLines on loadBomLinesSuccess acction', () => {
+      const initialState = {
+        bomLines: undefined,
+      };
+
+      const action = SxuiProjectsActions.loadBomLinesSuccess({ bomLines: mockBomLines });
+      const result = reducer(initialState as any, action);
+
+      expect(result.bomLines.items.length).toEqual(1);
+      expect(result.bomLines.itemCount).toEqual(1);
+      expect(result.bomLines.pageNumber).toEqual(1);
+      expect(result.bomLines.pageSize).toEqual(1);
+      expect(result.bomLines.totalItems).toEqual(1);
+      expect(result.bomLines.totalPages).toEqual(1);
+
+      expect(result.bomLines).toEqual(mockBomLines);
+      expect(result.bomLines.items).toEqual(mockBomLines.items);
     });
   });
 });

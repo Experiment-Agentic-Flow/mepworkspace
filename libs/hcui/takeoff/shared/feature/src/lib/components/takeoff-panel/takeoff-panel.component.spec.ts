@@ -2,10 +2,10 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -17,6 +17,7 @@ describe('TakeoffPanelComponent', () => {
   const commitTakeoffSubject = new Subject<any>();
   const cancelTakeoffSubject = new Subject<any>();
   const activeTakeoffSubject = new Subject<any>();
+  const takeoffErrorSubject = new Subject<any>();
 
   beforeEach(waitForAsync(() => {
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
@@ -24,6 +25,10 @@ describe('TakeoffPanelComponent', () => {
       commitTakeoff$: commitTakeoffSubject.asObservable(),
       cancelTakeoff$: cancelTakeoffSubject.asObservable(),
       activeTakeoff$: activeTakeoffSubject.asObservable(),
+    });
+
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
+      takeoffError$: takeoffErrorSubject.asObservable(),
     });
 
     TestBed.configureTestingModule({
@@ -39,6 +44,7 @@ describe('TakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
+        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -71,7 +77,7 @@ describe('TakeoffPanelComponent', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       component.mepTemplateDirectives = <any>[<any>{ templateName: 'details' }];
-    
+
       const template = component.detailsTemplate;
 
       expect(template).toEqual(<any>{ templateName: 'details' });
@@ -269,6 +275,19 @@ describe('TakeoffPanelComponent', () => {
       activeTakeoffdSubject.next({ id: '123' } as ActiveTakeoff);
 
       expect(component.takeoffPanelForm.markAsUntouched).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Form validation', () => {
+    it('should revalidate the form when a takeoff error occurs', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.takeoffPanelForm, 'updateValueAndValidity');
+      fixture.detectChanges();
+
+      takeoffErrorSubject.next();
+
+      expect(component.takeoffPanelForm.updateValueAndValidity).toHaveBeenCalled();
     });
   });
 });

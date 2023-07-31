@@ -23,6 +23,16 @@
   position: relative;
 }
 
+#calibrationContainer {
+  position: absolute;
+  transform: translateX(46px);
+  z-index: 1;
+
+  &.left-panel-open-calibrate-drawing {
+    transform: translateX(270px);
+  }
+}
+
 .rename-drawing-container {
   position: absolute;
   height: inherit;
@@ -82,7 +92,7 @@
   }
 }
 
-::ng-deep .drawing-compare-dialog, ::ng-deep .drawing-auto-rename-dialog {
+::ng-deep .drawing-compare-dialog {
   & .dx-popup-content {
     max-width: none;
   }
@@ -97,14 +107,14 @@
 }
 
 .hcui-canvas-container {
-  height: calc(100vh - 154px);
+  height: calc(100vh - 170px);
   width: 100%;
   background-color: white;
   position: relative;
 }
 
 .livecount-canvas-container {
-  height: calc(100vh - 105px);
+  height: calc(100vh - 121px);
   width: 100%;
   background-color: white;
   position: relative;

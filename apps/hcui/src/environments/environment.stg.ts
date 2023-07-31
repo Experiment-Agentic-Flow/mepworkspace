@@ -53,6 +53,7 @@ export const environment: IEnvironment = {
     settings: true,
     drawingLegend: false,
     symbolPoints: false,
+    layerTemplates: false,
     manualCountTool: false,
     lengthTool: false,
     autoCountTool: false,
@@ -66,8 +67,9 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
-    isPojectAddressVisible: false,
-    showDistributorStock: false
+    isProjectAddressVisible: false,
+    showDistributorStock: false,
+    showVendorCode: false
   },
   logRocketKey: 'nrtgow/estimationmepstg',
   termsCommonTag: 'MEP-COMMON',

@@ -5,7 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFacade', () => {
   let actions$ = new ReplaySubject(1);
@@ -27,7 +27,7 @@ describe('ModelsFacade', () => {
           id: 'id1',
           name: '3DModel1',
           thumbnailPath: 'model.png',
-          status: 1,
+          status: '1',
           createdDate: '21/06/23',
           estimateId: 'estimateid',
         },
@@ -48,7 +48,7 @@ describe('ModelsFacade', () => {
       storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModelsLoaded, expectedModelstatus);
       const subject = TestBed.inject(ModelsFacade);
       let actualModelstatus;
-      subject.modelsLoaded$.subscribe((staus) => (actualModelstatus = staus));
+      subject.modelsLoaded$.subscribe((status) => (actualModelstatus = status));
 
       expect(actualModelstatus).toEqual(expectedModelstatus);
     });
@@ -59,9 +59,10 @@ describe('ModelsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      subject.loadEstimateModels('estimateid');
+      let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
+      subject.loadEstimateModels(psetParams);
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateid' }));
+      expect(action).toEqual(ModelsAction.loadModels({ psetParams }));
     });
   });
 });

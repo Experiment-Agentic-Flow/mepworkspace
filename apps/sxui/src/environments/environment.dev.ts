@@ -23,7 +23,7 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  jobContentUrl: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1',
+  jobContentUrl: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/fileuploads/v1',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
@@ -39,8 +39,7 @@ export const environment: IEnvironment = {
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
-  tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
   type: 'dev',
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   requestSupplierFromAddress: 'noreply@trimble.com',
@@ -50,7 +49,11 @@ export const environment: IEnvironment = {
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    isPojectAddressVisible: true,
-    showDistributorStock: true
-  }
+    isProjectAddressVisible: true,
+    showDistributorStock: true,
+    showVendorCode: true
+  },
+  relationshipsManagerUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
+  distributorServiceUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
+  contractorServiceUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor',
 };

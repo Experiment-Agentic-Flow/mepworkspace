@@ -162,12 +162,6 @@ export class PicklistService {
       .pipe(catchError(this.handleError('save seeed picklists', null)));
   }
 
-  addCustomsize(payload: CustomSizeData): Observable<string[]> {
-    return this.httpClient
-      .post<string[]>(this.config.picklistURI + '/addcustomsize', payload)
-      .pipe(catchError(this.handleError('add custom size', null)));
-  }
-
   getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {
     return combineLatest([this.stateService.isUkLicenseFlag$, this.stateService.isCHLicenseFlag$]).pipe(
       take(1),

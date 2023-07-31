@@ -35,8 +35,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
   drawingChanged = false;
-  drawings$: Observable<any>;
-  drawingAndScale$: Observable<Drawing>;
   private selectedSubJob: SubJob;
 
   filterAndViewsPanelTitleText: string;
@@ -70,7 +68,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.startSubscriptions();
-    this.defineObservables();
   }
 
   startSubscriptions() {
@@ -148,36 +145,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
-  }
-
-  defineObservables() {
-    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
-      map(([allDrawings, searchText]) => {
-        let sortedFiltered = [];
-        if (allDrawings && allDrawings.length > 0) {
-          if (searchText === '') {
-            sortedFiltered = allDrawings;
-          } else {
-            sortedFiltered = allDrawings.filter((drawing) =>
-              drawing.name.toLowerCase().includes(searchText.toLowerCase())
-            );
-          }
-        }
-        return sortedFiltered;
-      })
-    );
-
-    this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
-      map(([drawings, oldScales]) => {
-        return drawings.map((drawing) => {
-          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
-            const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
-            return { ...drawing, scale: oldScale };
-          }
-          return drawing;
-        });
-      })
-    );
   }
 
   processCommand(command: CanvasCommand) {

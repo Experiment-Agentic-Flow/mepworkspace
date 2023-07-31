@@ -21,7 +21,7 @@ import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -78,7 +78,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   selectedEstimateId: string;
   itemForm: FormGroup;
   priceLaborQuantity: PriceLaborQuantity;
-  isFeatureServerSideCalculations$: Observable<boolean>;
   isSubmitted = false;
   isLineItemDescriptionUniqueError$: Observable<any>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
@@ -88,7 +87,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   measureTypeValue$ = this.measureTypeSubject.asObservable();
   isAutoFittingsToggleVisible$: Observable<boolean>;
   generateAutomaticFittings = false;
-  isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
   userId: string;
   userName: string;
@@ -112,7 +110,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     this.currencySymbol$ = this.stateService.currencySymbol$;
     this.estimateIndustry$ = this.stateService.estimateIndustry$;
     this.isEUContent$ = this.stateService.isEUContent$;
-    this.isFeatureServerSideCalculations$ = this.stateService.featureServerSideCalculations$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
 
@@ -158,10 +155,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
-
-    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
-      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
-    });
 
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
@@ -236,7 +229,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       this.currentAnnotation.description = customLineItem.itemDescription;
     }
 
-    if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+    if (this.annotationGroupId != null) {
       if (!this.currentAnnotation.user) {
         const newUserData = { ...this.currentAnnotation };
         newUserData.user = {
@@ -247,13 +240,13 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       }
       //when the takeoff by SAGA is started, state properties should be re-initialized
       //the properties set by these actions are used for showing/hiding the slider and the grid during takeoff
-      this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
+      this.estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
       this.stateService.initializeGraphicalTakeoffStateForSaga();
 
       if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
       } else {
-        this.stateService.saveTakeoff([customLineItem], this.currentAnnotation);
+        this.stateService.createLineItemsAnnotations([customLineItem], this.currentAnnotation);
       }
     } else {
       this.commitWithDistinctRequests(customLineItem);
@@ -362,7 +355,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       itemDescription: description,
       discountMultiplier: discountMultiplier,
       drawingId: this.activeDrawing?.id ?? this.selectedEstimateId,
-      drawingName: this.activeDrawing?.name,
       estimateId: this.selectedEstimateId,
       id: this.estimateLineItemId,
       itemId: null,
@@ -410,18 +402,15 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   private startTakeoffCommitFailureStream() {
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
-        withLatestFrom(this.stateService.isDevAddTakeoffSagaEnabled$),
-        filter(([error, _]) => this.isOpen && !!error),
+        filter((error) => this.isOpen && !!error),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
         this.showBusy = false;
         this.isSubmitted = false;
 
-        if (this.isDevAddTakeoffSagaEnabled) {
-          //retry the current takeoff in case of an error
-          this.estimateTakeoffFacade.retryStateForSagaTakeoff();
-        }
+        //retry the current takeoff in case of an error
+        this.estimateTakeoffFacade.retryCreateLineItemsAnnotation();
       });
   }
 }

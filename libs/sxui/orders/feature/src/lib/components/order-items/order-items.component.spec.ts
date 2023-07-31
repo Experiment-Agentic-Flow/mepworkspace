@@ -193,7 +193,7 @@ describe('OrderItemsComponent', () => {
         dataField: 'requestPricing.quantity'
       },
       supplierQuantity: {
-        dataField: 'supplierQuantity',
+        dataField: 'responsePricing.quantity',
       },
       supplierPrice: {
         dataField: 'supplierPrice',
@@ -418,24 +418,37 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierQuantity: 0 },
-        column: { dataField: 'supplierQuantity' },
+        data: { responsePricing: { quantity: 0 }, requestPricing: { quantity: 1 } },
+        column: { dataField: 'responsePricing.quantity' },
       });
 
       expect(result.visible).toEqual(true);
     });
 
-    it('should show warning notification if order item supplier quantity is different than submitted quantity', () => {
+    it('should show warning notification if order item supplier quantity is smaller than submitted quantity', () => {
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierQuantity: 10, quantity: 20 },
-        column: { dataField: 'supplierQuantity' },
+        data: { responsePricing: { quantity: 10 }, requestPricing: { quantity: 20 } },
+        column: { dataField: 'responsePricing.quantity' },
       });
 
       expect(result.visible).toEqual(true);
+    });
+
+    it('should not show warning notification if order item supplier quantity is bigger than submitted quantity', () => {
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { responsePricing: { quantity: 100 }, requestPricing: { quantity: 20 } },
+        column: { dataField: 'responsePricing.quantity' },
+      });
+
+      expect(result.visible).toEqual(false);
     });
 
     it('should hide warning notification if order item supplier quantity is positive and same as submitted quantity', () => {
@@ -444,8 +457,8 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierQuantity: 10, quantity: 10 },
-        column: { dataField: 'supplierQuantity' },
+        data: { responsePricing: { quantity: 10 }, requestPricing: { quantity: 10 } },
+        column: { dataField: 'responsePricing.quantity' },
       });
 
       expect(result.visible).toEqual(false);
@@ -457,7 +470,7 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierPrice: 10, totalPrice: 20, supplierQuantity: 5 },
+        data: { responsePricing: { unitPrice: 1, quantity: 1, uomQunatity: 1 }, totalCost: 20 },
         column: { dataField: 'supplierPrice' },
       });
 
@@ -470,7 +483,7 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierPrice: 10, totalPrice: 10 },
+        data: { responsePricing: { unitPrice: 10, quantity: 1, uomQuantity: 1 }, totalCost: 10 },
         column: { dataField: 'supplierPrice' },
       });
 
@@ -1060,17 +1073,17 @@ describe('OrderItemsComponent', () => {
     [
       {
         orderLines: {
-          items: [{ id: 'id-1',  requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 }],
+          items: [{ id: 'id-1',  requestPricing: { quantity: 10 } as Pricing, responsePricing: { unitPrice: 10, quantity: 5, uomQuantity: 5 }, totalCost: 10 }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 100 }],
+          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, responsePricing: { unitPrice: 10, quantity: 10, uomQuantity: 1 }, totalCost: 10 }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 5, totalCost: 10, supplierPrice: 100 }],
+          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, responsePricing: { unitPrice: 20, quantity: 5, uomQuantity: 1 } , totalCost: 10 }],
         } as Paginated<OrderLineResponse>,
       },
     ].forEach((testData) => {
@@ -1094,17 +1107,17 @@ describe('OrderItemsComponent', () => {
     [
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 0, totalCost: 10, supplierPrice: 10 }],
+          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, responsePricing: { unitPrice: 10, quantity: 0, uomQuantity: 1 }, totalCost: 10 }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 0, totalCost: 10, supplierPrice: 100 }],
+          items: [{ id: 'id-2', requestPricing: { quantity: 10 } as Pricing, responsePricing: { unitPrice: 100, quantity: 0, uomQuantity: 1 }, totalCost: 10 }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
+          items: [{ id: 'id-3', requestPricing: { quantity: 10 } as Pricing, responsePricing: { unitPrice: 1000, quantity: 0, uomQuantity: 1 }, totalCost: 10 }],
         } as Paginated<OrderLineResponse>,
       },
     ].forEach((testData) => {
@@ -1216,7 +1229,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 }],
+        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, responsePricing: { unitPrice: 1, quantity: 2, uomQuantity: 10 } , totalCost: 10, }],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1591,6 +1604,11 @@ describe('OrderItemsComponent', () => {
                 textDecoration: '',
               },
             },
+            {
+              style: {
+                textDecoration: 'line-through',
+              },
+            },
           ],
         },
       };
@@ -1613,7 +1631,11 @@ describe('OrderItemsComponent', () => {
       it(`should not set text decoration of all columns of the order item that has supplier quantity greater than zero and the order is ${
         order.isDigital ? 'digital' : 'non digital'
       } with status ${order.status}`, () => {
-        event.data.supplierQuantity = 10;
+        event.data = {
+          responsePricing: {
+            quantity: 10
+          }
+        }
         component.order = order;
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
@@ -1958,7 +1980,7 @@ describe('OrderItemsComponent', () => {
         } as OrderResponse);
 
         expect(columnOptionSpy.calls.all()[7].args).toEqual([
-          'totalPrice',
+          'totalCost',
           'caption',
           'en.orders.orderItems.submittedPrice',
         ]);
@@ -2042,7 +2064,7 @@ describe('OrderItemsComponent', () => {
             orderSubject.next(order);
 
             expect(columnOptionSpy.calls.all()[7].args).toEqual([
-              'totalPrice',
+              'totalCost',
               'caption',
               'en.orders.orderItems.price',
             ]);
@@ -2069,7 +2091,7 @@ describe('OrderItemsComponent', () => {
     ['costCode', 'quantity'].forEach((columnName) => {
       it(`should set the id of input for column = ${columnName}`, () => {
         const fakeElement = <any>{
-          column: { dataField: columnName },
+          column: { name: columnName },
           cellElement: {
             querySelector: () => {},
             querySelectorAll: () => {},
@@ -2148,4 +2170,61 @@ describe('OrderItemsComponent', () => {
       });
     });
   });
+
+  describe('SetupGridHeight', () => {
+    let orderSubject: Subject<OrderResponse>;
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      orderSubject = new Subject<OrderResponse>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+
+      mepGrid = {
+        dxGrid: {
+          height: undefined
+        },
+      } as MEPGridComponent;
+    });
+
+    it('should set the height of grid to 500px when order is not digital', () => {
+      component.setGridInitialization = mepGrid;
+      mockOrder.isDigital = false;
+      orderSubject.next(mockOrder);
+
+      component['setGridHeight'](mockOrder);
+
+      expect(mepGrid.dxGrid.height).toEqual('500px');
+    });
+
+    [
+      { status: OrderStatusEnum.Draft },
+      { status: OrderStatusEnum.Declined },
+      { status: OrderStatusEnum.Ordered },
+      { status: OrderStatusEnum.Resubmitted },
+      { status: OrderStatusEnum.Submitted },
+    ].forEach((testData) => {
+      it('should set the height of grid to 450px when order is digital and status Draft', () => {
+        component.setGridInitialization = mepGrid;
+        mockOrder.isDigital = true;
+        mockOrder.status.value = testData.status;
+        orderSubject.next(mockOrder);
+
+        component['setGridHeight'](mockOrder);
+
+        expect(mepGrid.dxGrid.height).toEqual('450px');
+      });
+   })
+
+    it('should set the height of grid to 385px when order is digital and status ChangesPending', () => {
+      component.setGridInitialization = mepGrid;
+      mockOrder.isDigital = true;
+      mockOrder.status.value = OrderStatusEnum.ChangesPending;
+      orderSubject.next(mockOrder);
+
+      component['setGridHeight'](mockOrder);
+
+      expect(mepGrid.dxGrid.height).toEqual('385px');
+    });
+  })
 });

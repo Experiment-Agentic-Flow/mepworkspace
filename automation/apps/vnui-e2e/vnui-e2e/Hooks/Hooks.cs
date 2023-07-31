@@ -1,6 +1,7 @@
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
+using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using System.Collections;
 using TechTalk.SpecFlow;
@@ -42,19 +43,19 @@ namespace vnui_e2e.Hooks
       {
         _webDriverManager.StartWebDriver(scenarioTestAccount);
 
-        //if (!_webDriverManager.IsWebDriverLoggedin(scenarioTestAccount))
-        //{
-        //  var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioTestAccount);
-        //  new LoginHelper(_webDriverManager).LoginToSite(login.UserName,
-        //                                                 login.Password);
-        //  var headerPage = new HeaderPage(_webDriverManager);
-        //  headerPage.WaitUntilUserProfileButtonIsVisible();
-        //  _webDriverManager.SetDriverLoggedIn(scenarioTestAccount);
-        //}
-        //else
-        //{
-        //  // Since our app is a single-page application, it's not applicable at this moment.
-        //}
+        if (!_webDriverManager.IsWebDriverLoggedin(scenarioTestAccount))
+        {
+          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioTestAccount);
+          new LoginHelper(_webDriverManager).LoginToSite(login.UserName,
+                                                         login.Password);
+          var headerPage = new HeaderPage(_webDriverManager);
+          headerPage.WaitUntilUserProfileButtonIsVisible();
+          _webDriverManager.SetDriverLoggedIn(scenarioTestAccount);
+        }
+        else
+        {
+          // Since our app is a single-page application, it's not applicable at this moment.
+        }
       }
     }
 

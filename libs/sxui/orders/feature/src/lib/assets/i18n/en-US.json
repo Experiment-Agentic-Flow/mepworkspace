@@ -86,7 +86,7 @@
     "totalQuantity": "Total Quantity of Order",
     "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
     "noSupplierQuantityTooltip": "The supplier cannot provide this item",
-    "supplierQuantityDifferentTooltip": "The supplier cannot provide the submitted quantity for this item",
+    "smallerSupplierQuantityTooltip": "The supplier cannot provide the submitted quantity for this item",
     "quantityRangeWarning": "The quantity needs to be greater than 0",
     "deleteIconTooltip": {
       "enabled": "Remove item from order",
@@ -131,14 +131,15 @@
     "continue": "Proceed"
   },
   "orderListGrid":{
-    "po#": "PO #",
+    "po#": "Quote/Order #",
+    "type": "Type",
     "supplier": "Supplier",
     "projectName": "Project Name",
     "bomName": "BOM Name",
     "needByDate": "Required By Date",
     "lastModified": "Last Modified",
-    "totalOrderAmount": "Total Cost of Order",
-    "totalOfItems": "Total Quantity of Order",
+    "totalOrderAmount": "Total Cost",
+    "totalOfItems": "Total Quantity",
     "status": "Status",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "MM/dd/yyyy",
@@ -146,6 +147,7 @@
   },
   "projects": "Projects",
   "orders": "Orders",
+  "quotesAndOrders": "Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Zero Quantity Items",
     "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",

@@ -1,5 +1,6 @@
 export const getProjectJson = (projectName: string, projectPath: string, projectTags: string[]) => {
   return {
+    name: projectName,
     projectType: 'library',
     sourceRoot: `${projectPath}/src`,
     prefix: 'mep',

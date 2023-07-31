@@ -110,6 +110,7 @@ export const environment: IEnvironment = {
     settings: true,
     drawingLegend: true,
     symbolPoints: false,
+    layerTemplates: false,
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,
@@ -125,7 +126,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isPojectAddressVisible: false
+    isProjectAddressVisible: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
@@ -137,4 +138,5 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',
+  psetsURI:'https://pset-api.us-east-1.stage.connect.trimble.com/v1/'
 };

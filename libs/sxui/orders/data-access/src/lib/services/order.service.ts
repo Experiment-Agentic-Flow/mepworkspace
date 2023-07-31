@@ -51,8 +51,10 @@ export class OrderService {
     return this.httpClient.get<Paginated<OrderLineResponse>>(url);
   }
 
-  deleteOrder(id: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/${id}`);
+  deleteOrder(id: string) {
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${id}`;
+
+    return this.httpClient.delete(url, { observe: 'response' });
   }
 
   deleteOrderLine(orderLine: string) {
@@ -66,7 +68,7 @@ export class OrderService {
       status: orderResponse.status.value,
       isEmailToSupplier: orderResponse.isEmailToSupplier,
       contactEmails: orderResponse.contactEmails,
-      requiredByDate: orderResponse.requiredByDate ? orderResponse.requiredByDate.toLocaleString() : undefined,
+      requiredByDate: orderResponse.requiredByDate,
       shipping: this.allPropertiesAreNull(orderResponse.delivery) ? null : orderResponse.delivery,
       billing: this.allPropertiesAreNull(orderResponse.billing) ? null : orderResponse.billing,
       internalNotes: orderResponse.internalNotes,
@@ -77,7 +79,8 @@ export class OrderService {
         erpJobCode: orderResponse.erpSync.erpJobCode,
         glCode: orderResponse.erpSync.glCode,
         vendorCode: orderResponse.erpSync.vendorCode
-      }
+      },
+      phaseType: "Order"
     } as UpdateOrderRequest;
 
     const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${orderResponse.id}`;
@@ -98,8 +101,13 @@ export class OrderService {
   }
 
   sendOrder(order: OrderResponse, orderLines: OrderLineResponse[], emailRequest: OrderEmailRequestModel) {
+    const newOrder = {
+      ...order,
+      phaseType: "Order"
+    } as OrderResponse;
+
     const sendOrderRequest = {
-      order,
+      order: newOrder,
       orderLines,
       emailRequest
     } as SendOrderRequest;

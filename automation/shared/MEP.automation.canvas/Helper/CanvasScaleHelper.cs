@@ -18,13 +18,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffWorkspacePage = new GraphicalTakeoffWorkspacePage(_webDriverManager);
     }
 
-    public void CalibrateDrawingScale(int[] xyCoords2, string distance)
+    public void CalibrateDrawingScale(int[] xyCoords, string distance)
     {
       _canvasScaleDropdownPage.ClickCanvasScaleDropdown();
       _canvasScaleDropdownPage.ClickCalibrateDrawingScaleButton();
       _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCalibrateWorkspaceScaleModal();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _graphicalTakeoffWorkspacePage.SendKeysCalibrateWorkspaceDistanceInputField(distance);
       _graphicalTakeoffWorkspacePage.ClickSetCalibratedScaleButton();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCalibrateWorkspaceScaleModal();
