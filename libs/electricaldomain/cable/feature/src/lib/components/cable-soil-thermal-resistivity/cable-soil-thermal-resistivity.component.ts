@@ -27,17 +27,11 @@ export class CableSoilThermalResistivityComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  showOverrideCsSection(): boolean {
-    return this.inGroundPropertiesOptions !== undefined &&
-    this.inGroundPropertiesOptions.overrideCs !== undefined && this.inGroundPropertiesOptions.overrideCs.available && this.inGroundProperties!.shouldOverrideCs;
-  }
-
-  showOverrideCsNumberSection(): boolean {
-    return this.showOverrideCsSection() && !this.inGroundPropertiesOptions!.overrideCsSelection.available;
-  }
-
-  showOverrideCsSelectionSection(): boolean {
-    return this.showOverrideCsSection() && this.inGroundPropertiesOptions!.overrideCsSelection.available;
+  showOverrideCsSection(): boolean{
+    return this.inGroundPropertiesOptions !== undefined && 
+           this.inGroundPropertiesOptions.overrideCs !== undefined && 
+           this.inGroundPropertiesOptions.overrideCs.available &&
+           this.inGroundProperties!.shouldOverrideCs;
   }
 
   onUpdateSoilThermalResistivity(): void {
@@ -53,8 +47,8 @@ export class CableSoilThermalResistivityComponent implements OnInit {
     this.updateIsValid();
   }
   
-  onUpdateOverrideCsNumber(): void {
-    console.log("Entered the \"onUpdateOverrideCsNumber\" function");
+  onUpdateOverrideCs(): void {
+    console.log("Entered the \"onUpdateOverrideCs\" function");
 
     this.isValidOverrideCs = isNumberValid(this.inGroundProperties!.overrideCs, this.inGroundPropertiesOptions!.overrideCs);
 
@@ -64,17 +58,6 @@ export class CableSoilThermalResistivityComponent implements OnInit {
     }
 
     this.updateIsValid();
-  }
-
-  onUpdateOverrideCsSelection(): void {
-    console.log("Entered the \"onUpdateOverrideCsSelection\" function");
-
-    //TODO
-    //TODO
-    //TODO
-
-    //console.log("Called the \"setOverrideCs\" action");
-    //this.store.dispatch(setOverrideCs({overrideCs: this.inGroundProperties!.overrideCs}));
   }
 
   get uiCalculatedCs(): number | undefined {

@@ -6,29 +6,25 @@
         [ngStyle]="{'background-color': isValidSoilThermalResistivity ? 'white' : 'pink'}" />
         <label class="measurementUnit">K.m/W</label>
     </span>
-    <!-- Override Cs Number -->
-    <!-- Remark: OverrideCsNumber must not be shown when OverrideCsSelection is shown or when CalculatedCs is shown-->
-    <span *ngIf="showOverrideCsNumberSection()">
+    <span *ngIf="inGroundPropertiesOptions.soilThermalResistivitySelOptions !== undefined && inGroundPropertiesOptions.soilThermalResistivitySelOptions.available">
+        <label>Soil Thermal Resistivity</label>
+       &nbsp;
+       <select [(ngModel)]="inGroundProperties!.soilThermalResistivity" name="OverrideCsSelection" (change)="onUpdateSoilThermalResistivity()">
+           <option *ngFor="let item of inGroundPropertiesOptions.soilThermalResistivitySelOptions.availableOptions" [ngValue]="item.value">
+               {{item.displayValue}}
+           </option>    
+       </select>
+   </span>
+    <!-- Override Cs-->
+    <span *ngIf="showOverrideCsSection()">
         &nbsp;&nbsp;&nbsp;&nbsp;
         <label>Cs</label>
         &nbsp;
-        <input type="number" step="0.1" [(ngModel)]="inGroundProperties!.overrideCs" name="OverrideCsNumber" (change)="onUpdateOverrideCsNumber()" 
+        <input type="number" step="0.1" [(ngModel)]="inGroundProperties!.overrideCs" name="OverrideCs" (change)="onUpdateOverrideCs()" 
         [ngStyle]="{'background-color': isValidOverrideCs ? 'white' : 'pink'}" />
     </span>
-    <!-- Override Cs Selection -->
-    <!-- Remark: OverrideCsSelection must not be shown when OverrideCsNumber is shown or when CalculatedCs is shown -->
-    <span *ngIf="showOverrideCsSelectionSection()">
-        &nbsp;&nbsp;&nbsp;&nbsp;
-        <label>Cs</label>
-        &nbsp;
-        <select [(ngModel)]="inGroundProperties!.overrideCs" name="OverrideCsSelection" (change)="onUpdateOverrideCsSelection()">
-            <option *ngFor="let item of inGroundPropertiesOptions.overrideCsSelection.availableOptions" [ngValue]="item.value" [selected]="item.value == inGroundProperties!.overrideCs">
-                {{item.displayValue}}
-            </option>    
-        </select>
-    </span>
+
     <!-- Calculated Cs -->
-    <!-- Remark: CalculatedCs must not be shown when OverrideCsNumber is shown or when OverrideCsSelection is shown -->
     <span *ngIf="inGroundPropertiesOptions.overrideCs !== undefined && inGroundPropertiesOptions.overrideCs.available && !inGroundProperties!.shouldOverrideCs">
         &nbsp;&nbsp;&nbsp;&nbsp;
         <label>Cs</label>
