@@ -16,7 +16,7 @@ export class CustomItemsTakeoffFacade {
 
   constructor(private store: Store<CustomItemsTakeoffPartialState>, private actions$: Actions) {
     this.contentCatalog$ = this.store.select(CustomItemsTakeoffSelectors.getContentCatalog);
-    this.replaceItem$ = this.actions$.pipe(ofType(CustomItemsTakeoffAction.replaceItemInitiated));
+    this.replaceItem$ = this.actions$.pipe(ofType(CustomItemsTakeoffAction.initiateReplaceItem));
     this.refreshCustomItems$ = this.actions$.pipe(ofType(CustomItemsTakeoffAction.refreshCustomItems));
   }
 
@@ -39,8 +39,8 @@ export class CustomItemsTakeoffFacade {
     this.store.dispatch(CustomItemsTakeoffAction.refreshCustomItems());
   }
 
-  replaceItemInitiated(item: EstimateLineItem) {
-    this.store.dispatch(CustomItemsTakeoffAction.replaceItemInitiated(item));
+  initiateReplaceItem(item: EstimateLineItem) {
+    this.store.dispatch(CustomItemsTakeoffAction.initiateReplaceItem(item));
   }
 
   updateSizeDimensions(sizeDimensions: string[]) {

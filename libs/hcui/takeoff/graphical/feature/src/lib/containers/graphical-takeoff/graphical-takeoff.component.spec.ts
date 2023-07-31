@@ -2967,7 +2967,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
   
-  it('should call loadCustomItems when the repalcement is successfull', () => {
+  it('should call loadCustomItems when the repalcement is successful', () => {
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
