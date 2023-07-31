@@ -6,7 +6,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
 import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 import { AutoRenameDrawingsSelectionComponent } from './auto-rename-drawings-selection.component';
 import { DrawingsSelectionGridComponent } from './drawings-selection-grid/drawings-selection-grid.component';

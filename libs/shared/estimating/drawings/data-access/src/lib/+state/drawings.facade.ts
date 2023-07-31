@@ -7,6 +7,7 @@ import {
   Legend,
   StatusType,
   UploadRequest,
+  DrawingsSelection,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
@@ -63,7 +64,7 @@ export class DrawingsFacade {
     private drawingsService: DrawingsService,
     private stateService: StateService,
     private store: Store<any>,
-    private trimbleConversionService: TrimbleConversionService,
+    private trimbleConversionService: TrimbleConversionService
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -127,6 +128,8 @@ export class DrawingsFacade {
   currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings);
 
   drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders);
+
+  unmanagedDrawings$ = this.store.select(drawingsQuery.getUnmanagedDrawings);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
@@ -300,7 +303,7 @@ export class DrawingsFacade {
   }
 
   setCurrentDrawingsSelection(
-    currentDrawingsSelection: { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string }
+    currentDrawingsSelection: DrawingsSelection
   ) {
     this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
   }

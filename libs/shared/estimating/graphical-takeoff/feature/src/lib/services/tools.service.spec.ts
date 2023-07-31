@@ -1,5 +1,5 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -76,15 +76,15 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
 
       expect(tools).toEqual([
-        toolsProvider.polygon,
-        toolsProvider.rectangle,
-        toolsProvider.circle,
-        toolsProvider.stickyNote,
-        toolsProvider.arrow,
-        toolsProvider.highlighterLine,
-        toolsProvider.highlighter,
-        toolsProvider.dimensionLine,
-        toolsProvider.linkedView,
+        toolsProvider.polygonAnnotation,
+        toolsProvider.rectangleAnnotation,
+        toolsProvider.circleAnnotation,
+        toolsProvider.noteAnnotation,
+        toolsProvider.arrowAnnotation,
+        toolsProvider.lineHighlighterAnnotation,
+        toolsProvider.freehandHighlighterAnnotation,
+        toolsProvider.dimensionAnnotation,
+        toolsProvider.linkedViewAnnotation,
       ]);
     });
 
@@ -92,21 +92,21 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
 
       expect(tools).toEqual([
-        toolsProvider.polygon,
-        toolsProvider.rectangle,
-        toolsProvider.circle,
-        toolsProvider.stickyNote,
-        toolsProvider.arrow,
-        toolsProvider.highlighterLine,
-        toolsProvider.highlighter,
+        toolsProvider.polygonAnnotation,
+        toolsProvider.rectangleAnnotation,
+        toolsProvider.circleAnnotation,
+        toolsProvider.noteAnnotation,
+        toolsProvider.arrowAnnotation,
+        toolsProvider.lineHighlighterAnnotation,
+        toolsProvider.freehandHighlighterAnnotation,
       ]);
     });
 
     it('should not include dimension and linkedView tools for detached window', () => {
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
 
-      expect(tools).not.toContain(toolsProvider.dimensionLine);
-      expect(tools).not.toContain(toolsProvider.linkedView);
+      expect(tools).not.toContain(toolsProvider.dimensionAnnotation);
+      expect(tools).not.toContain(toolsProvider.linkedViewAnnotation);
     });
   });
 
@@ -114,7 +114,7 @@ describe('ToolsService', () => {
     it('should return all workspace tools', () => {
       const tools = TestBed.inject(ToolsService).getWorkspaceTools();
 
-      expect(tools).toEqual([toolsProvider.rectangleWorkspace, toolsProvider.polygonWorkspace]);
+      expect(tools).toEqual([toolsProvider.rectangularWorkspaceAnnotation, toolsProvider.polygonWorkspaceAnnotation]);
     });
   });
 
@@ -129,9 +129,9 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
 
       expect(tools).toEqual([
-        toolsProvider.area,
-        toolsProvider.pointGroup,
-        toolsProvider.connectedLine,
+        toolsProvider.areaTakeoffAnnotation,
+        toolsProvider.manualCountTakeoffAnnotation,
+        toolsProvider.lengthTakeoffAnnotation,
         toolsProvider.autoCount,
         toolsProvider.automateTakeoff,
       ]);
@@ -146,19 +146,23 @@ describe('ToolsService', () => {
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools(true);
 
-      expect(tools).toEqual([toolsProvider.area, toolsProvider.pointGroup, toolsProvider.connectedLine]);
+      expect(tools).toEqual([
+        toolsProvider.areaTakeoffAnnotation,
+        toolsProvider.manualCountTakeoffAnnotation,
+        toolsProvider.lengthTakeoffAnnotation,
+      ]);
     });
 
     it('should not include manual count if not enabled', () => {
       stateService.enableManualCountTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.pointGroup);
+      expect(tools).not.toContain(toolsProvider.manualCountTakeoffAnnotation);
     });
 
     it('should not include length if not enabled', () => {
       stateService.enableLengthTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.connectedLine);
+      expect(tools).not.toContain(toolsProvider.lengthTakeoffAnnotation);
     });
 
     it('should not include auto count if not enabled', () => {
@@ -176,7 +180,7 @@ describe('ToolsService', () => {
     it('should not include area if not enabled', () => {
       stateService.enableAreaTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.area);
+      expect(tools).not.toContain(toolsProvider.areaTakeoffAnnotation);
     });
   });
 
@@ -185,7 +189,7 @@ describe('ToolsService', () => {
       stateService.enableLengthTool$ = of(true);
 
       const tool = TestBed.inject(ToolsService).getAdditionTool({
-        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        groupType: AnnotationGroupType.lengthTakeoff,
         groupId: 'gid',
         fill: 'fill',
         baseFill: 'base-fill',
@@ -202,9 +206,9 @@ describe('ToolsService', () => {
       });
 
       expect(tool).toEqual({
-        ...toolsProvider.connectedLine,
+        ...toolsProvider.lengthTakeoffAnnotation,
         tool: {
-          ...toolsProvider.connectedLine.tool,
+          ...toolsProvider.lengthTakeoffAnnotation.tool,
           isAddition: true,
           groupId: 'gid',
         },
@@ -215,7 +219,7 @@ describe('ToolsService', () => {
       stateService.enableManualCountTool$ = of(true);
 
       const tool = TestBed.inject(ToolsService).getAdditionTool({
-        groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         groupId: 'gid',
         fill: 'fill',
         baseFill: 'base-fill',
@@ -232,9 +236,9 @@ describe('ToolsService', () => {
       });
 
       expect(tool).toEqual({
-        ...toolsProvider.pointGroup,
+        ...toolsProvider.manualCountTakeoffAnnotation,
         tool: {
-          ...toolsProvider.pointGroup.tool,
+          ...toolsProvider.manualCountTakeoffAnnotation.tool,
           isAddition: true,
           groupId: 'gid',
         },
@@ -247,7 +251,7 @@ describe('ToolsService', () => {
         '"',
       () => {
         const tool = TestBed.inject(ToolsService).getAdditionTool({
-          groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults,
+          groupType: AnnotationGroupType.autoCountTakeoff,
           groupId: 'gid',
           fill: 'fill',
           baseFill: 'base-fill',
@@ -264,9 +268,9 @@ describe('ToolsService', () => {
         });
 
         expect(tool).toEqual({
-          ...toolsProvider.searchResults,
+          ...toolsProvider.autoCountTakeoffAnnotation,
           tool: {
-            ...toolsProvider.searchResults.tool,
+            ...toolsProvider.autoCountTakeoffAnnotation.tool,
             isAddition: true,
             groupId: 'gid',
           },

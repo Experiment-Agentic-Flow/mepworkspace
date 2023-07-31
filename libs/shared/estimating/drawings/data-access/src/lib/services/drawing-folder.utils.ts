@@ -10,7 +10,7 @@ export function mapToConnectFileOrFolderItems(
       id: fileOrFolder.id,
       name: fileOrFolder.nm,
       parentId: fileOrFolder.pid === selectedProjectRootId ? undefined : fileOrFolder.pid,
-      type: fileOrFolder.tp,
+      type: fileOrFolder.tp as ConnectFileOrFolderItem['type'],
       selected: false,
       icon: './assets/shared/images/folder-closed.svg',
       expanded: false,

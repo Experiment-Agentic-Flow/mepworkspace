@@ -1,4 +1,4 @@
-<div id="estimatesContainer">
+<div id="estimatesContainer" [ngClass]="{ hasBreadcrumbs: featureDevBreadcrumbs }">
   <mep-estimate-grid *ngIf="isAuthenticated$ | async"></mep-estimate-grid>
 
   <div class="logout-container" *ngIf="!(isAuthenticated$ | async)">
