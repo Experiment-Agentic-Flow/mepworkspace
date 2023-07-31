@@ -171,11 +171,8 @@ import {
   LivecountModelsFeatureModule,
   StateService as ModelsFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/models/feature';
-import { LivecountModelsDataAccessModule,
-  ModelsStateService as ModelsDataAccessStateServiceInterface,
- } from '@hcworkspace/livecount/models/data-access';
+import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
-import { ModelsDataAccessStateService } from './module-services/models-data-access-state.service';
 import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
@@ -344,10 +341,6 @@ import { models3DConfig } from './module-configs/models-data-access.config';
     {
       provide: ModelsFeatureStateServiceInterface,
       useExisting: ModelsFeatureStateService,
-    },
-    {
-      provide: ModelsDataAccessStateServiceInterface,
-      useExisting: ModelsDataAccessStateService,
     },
     LivecountConnectLicenseService,
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },

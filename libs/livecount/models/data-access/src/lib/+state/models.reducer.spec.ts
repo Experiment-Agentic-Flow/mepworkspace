@@ -1,12 +1,14 @@
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
 describe('Models Reducer', () => {
+  let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
+
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error' };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId', projectId: 'projectId' });
+      const action = ModelsActions.loadModels({ psetParams });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
@@ -40,25 +42,26 @@ describe('Models Reducer', () => {
     });
     it('should set psetLibraryCreated as true', () => {
       const state = { psetLibraryCreated: false };
-      const action = ModelsActions.createLibrarySuccess();
+
+      const action = ModelsActions.createLibrarySuccess({ psetParams });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.psetLibraryCreated).toBe(true);
     });
     it('should set psetLibraryCreated as false', () => {
       const state = { psetLibraryCreated: true };
-      const action = ModelsActions.createLibrary({ customerId: 'accountId', projectId: 'projectId' });
+      const action = ModelsActions.createLibrary({ psetParams });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.psetLibraryCreated).toBe(false);
     });
     it('should set psetDefinitionCreated as true', () => {
       const state = { psetDefinitionCreated: false };
-      const action = ModelsActions.createDefinitionSuccess();
+      const action = ModelsActions.createDefinitionSuccess({ psetParams });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.psetDefinitionCreated).toBe(true);
     });
     it('should set psetDefinitionCreated as false', () => {
       const state = { psetDefinitionCreated: true };
-      const action = ModelsActions.createDefinition({ estimateId: 'estimateId', projectId: 'projectId' });
+      const action = ModelsActions.createDefinition({ psetParams });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.psetDefinitionCreated).toBe(false);
     });

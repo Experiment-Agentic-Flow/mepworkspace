@@ -3,7 +3,7 @@ import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/dat
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   ApplicationSettingsConfig,
@@ -78,24 +78,17 @@ export class EstimatesStateService extends StateService implements OnDestroy {
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,
-      this.industry$,
       this.licenseFacade.featureProFixedWBS$,
     ]).pipe(
       takeWhile(() => this.alive),
-      switchMap(([region, industry, featureProFixedWBS]) => {
+      switchMap(([region, featureProFixedWBS]) => {
         let tier = Tier.Base;
 
         if (featureProFixedWBS) {
           tier = Tier.Pro;
         }
 
-        const wbsFilter: WbsTreeFilter = {
-          industry: industry,
-          region: region,
-          tier: tier,
-        };
-
-        return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter);
+        return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
       })
     );
     this.applicationId$ = of(environment.applicationId);
