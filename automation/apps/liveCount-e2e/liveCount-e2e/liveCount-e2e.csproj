@@ -15,10 +15,15 @@
 
   <ItemGroup>
     <Compile Remove="Features\Annotations\Dimension\Modify\**" />
+    <Compile Remove="TestData\UnlinkedArea\Move\**" />
     <EmbeddedResource Remove="Features\Annotations\Dimension\Modify\**" />
+    <EmbeddedResource Remove="TestData\UnlinkedArea\Move\**" />
     <None Remove="Features\Annotations\Dimension\Modify\**" />
+    <None Remove="TestData\UnlinkedArea\Move\**" />
     <SpecFlowFeatureFiles Remove="Features\Annotations\Dimension\Modify\**" />
+    <SpecFlowFeatureFiles Remove="TestData\UnlinkedArea\Move\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\Dimension\Modify\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="TestData\UnlinkedArea\Move\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -591,12 +596,14 @@
     <Folder Include="Features\Annotations\LineHighlighter\Delete\" />
     <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
     <Folder Include="Features\Annotations\LinkedArea\Delete\" />
+    <Folder Include="Features\Annotations\LinkedArea\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
     <Folder Include="Features\Annotations\LinkedLength\ScaleChange\" />
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
     <Folder Include="Features\Annotations\Note\CopyPaste\" />
     <Folder Include="Features\Annotations\UnlinkedArea\Delete\" />
+    <Folder Include="Features\Annotations\UnlinkedArea\Move\" />
     <Folder Include="Features\Annotations\UnlinkedLength\Isometric\" />
     <Folder Include="Features\Annotations\UnlinkedLength\ScaleChange\" />
     <Folder Include="Features\DrawingRename\Canvas\" />

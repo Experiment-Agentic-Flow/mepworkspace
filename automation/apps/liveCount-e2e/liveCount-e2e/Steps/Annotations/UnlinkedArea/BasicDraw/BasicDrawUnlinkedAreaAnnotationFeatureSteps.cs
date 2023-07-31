@@ -129,6 +129,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     [When(@"the estimator draws an unlinked area annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+
       {
         int[] xyCoords = {
         //xy coordonates

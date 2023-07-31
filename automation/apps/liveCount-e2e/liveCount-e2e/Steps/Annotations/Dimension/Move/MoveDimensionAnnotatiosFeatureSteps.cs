@@ -55,7 +55,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
     }
 
     [Then(@"the estimator validates the dimension drawn on default layer and style via the Annotation Properties Side Panel for (.*) and (.*)")]
-    public void ThenTheEstimatorValidatesTheDimensionDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelForImperialFeetInchesAndStart(string unitOfMeasure, string point)
+    public void ThenTheEstimatorValidatesTheDimensionDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
     {
       var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
@@ -94,7 +94,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
     }
 
     [Then(@"the estimator validates the dimension drawn on custom layer and style via Annotation Properties Side Panel for (.*) and (.*)")]
-    public void ThenTheEstimatorValidatesTheDimensionDrawnOnCustomLayerAndStyleViaAnnotationPropertiesSidePanelForImperialFeetInchesAndStart(string unitOfMeasure, string point)
+    public void ThenTheEstimatorValidatesTheDimensionDrawnOnCustomLayerAndStyleViaAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
     {
       var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
       var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
