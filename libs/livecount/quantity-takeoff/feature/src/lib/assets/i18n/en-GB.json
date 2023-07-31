@@ -101,5 +101,6 @@
   },
   "takeoffManager":{
     "noDataClearFiltersText": "There are no items to display. Clear the filters."
-  }
+  },
+  "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing."
 }

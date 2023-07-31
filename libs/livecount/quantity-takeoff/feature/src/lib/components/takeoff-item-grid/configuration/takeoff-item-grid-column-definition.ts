@@ -67,6 +67,7 @@ export class TakeoffItemGridColumnDefinition {
 
   getDefaultColumnDefinitions(field: string, caption: string){
     return createColumnOptions({
+      alignment: 'right',
       dataField: field + '.value',
       dataType: "number",
       name: field,

@@ -3,7 +3,7 @@ import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcwor
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
-import { ItemType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem, QuantityTakeoffItemType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
   FilterOptions,
@@ -121,16 +121,35 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   };
 
-  readOnlyCellLookupData = (cell) => {
+  takeoffQuantityCellLookupData = (cell) => {
     let fieldName = cell.column.name;
-    let itemType = cell.row.data.itemType;
+    let isReadOnlyCell = false;
+    let showAnnotation = false;
 
     if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
-      let isExists = this.gridConfig.getValues(QuantityTakeoffItemType[itemType])?.includes(fieldName);
-      return { isReadOnly: !isExists };
+      [isReadOnlyCell, showAnnotation] = this.getTakeoffQuantityInfo(cell);
+
+      return {
+        isReadOnly: isReadOnlyCell,
+        showAnnotationIcon: showAnnotation,
+      };
     }
-    return { isReadOnly: false };
   };
+
+  getTakeoffQuantityInfo(cell) {
+    let isReadOnlyCell = false;
+    let showAnnotation = false;
+    let itemType = cell.row.data.itemType;
+    const columnName = cell.column.name;
+
+    const takeoffQuantity: QuantityValue = cell.data[columnName];
+    showAnnotation = takeoffQuantity && !!takeoffQuantity.annotationId;
+
+    let isExists = this.gridConfig.getValues(QuantityTakeoffItemType[itemType])?.includes(columnName);
+    isReadOnlyCell = !isExists || (isExists && showAnnotation);
+
+    return [isReadOnlyCell, showAnnotation];
+  }
 
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
@@ -151,7 +170,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
-      readOnlyCellLookupData: this.readOnlyCellLookupData,
+      takeoffQuantityCellLookupData: this.takeoffQuantityCellLookupData,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = this.onContentReady;
