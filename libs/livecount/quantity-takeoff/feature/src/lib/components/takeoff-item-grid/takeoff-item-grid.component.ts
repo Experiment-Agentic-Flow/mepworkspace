@@ -128,12 +128,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
       [isReadOnlyCell, showAnnotation] = this.getTakeoffQuantityInfo(cell);
-
-      return {
-        isReadOnly: isReadOnlyCell,
-        showAnnotationIcon: showAnnotation,
-      };
     }
+
+    return {
+      isReadOnly: isReadOnlyCell,
+      showAnnotationIcon: showAnnotation,
+    };
   };
 
   getTakeoffQuantityInfo(cell) {
