@@ -8,8 +8,8 @@ export const contentSelected = createAction(
 
 export const createCustomItem = createAction('[Custom Items Takeoff] Create Custom Item');
 
-export const replaceItemInitiated = createAction(
-  '[Custom Items Takeoff] Replace Custom Item',
+export const initiateReplaceItem = createAction(
+  '[Custom Items Takeoff] Initiate Replace Item',
   props<EstimateLineItem>()
 );
 

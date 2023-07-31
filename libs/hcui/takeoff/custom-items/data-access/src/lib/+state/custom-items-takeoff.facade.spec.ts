@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject, of } from 'rxjs';
@@ -19,6 +19,32 @@ describe('CustomItemsTakeoffFacade', () => {
     isDisplayTakeoffCustomItemPanel: false,
     isDisplayCreateCustomItemPanel: false,
     sizeDimensions: [],
+  };
+  const mockLineItem : EstimateLineItem = {
+    id: '345667',
+    catalog: Catalog.Luckins,
+    catalogNumber: '12345',
+    discountMultiplier: 1,
+    estimateId: '1',
+    itemId: '1',
+    itemDescription: 'Test description',
+    itemType: 'itemType',
+    manufacturer: 'test manufacturer',
+    material: ' ',
+    netPrice: 0,
+    origin: Origin.Manual,
+    priceTotal: 0,
+    sizeString: 'No Size',
+    isAssembly: false,
+    labor: 1,
+    laborQuantity: 1,
+    laborTotal: 100,
+    priceQuantity: 1,
+    quantity: 10,
+    sizes: [],
+    unitPrice: 1,
+    wbsMetadata: undefined,
+    annotationGroupId: 'id'
   };
   let store: MockStore<CustomItemsTakeoffPartialState>;
 
@@ -76,15 +102,15 @@ describe('CustomItemsTakeoffFacade', () => {
     });
   });
 
-  describe('replaceItemInitiated', () => {
-    it('should dispatch the replaceItemInitiated action', () => {
-      const expected = <any>{ id: 'id' };
+  describe('initiateReplaceItem', () => {
+    it('should dispatch the initiateReplaceItem action', () => {
+      const expected = mockLineItem;
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(CustomItemsTakeoffFacade);
-      subject.replaceItemInitiated(expected);
+      subject.initiateReplaceItem(expected);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.replaceItemInitiated(expected));
+      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.initiateReplaceItem(expected));
     });
   });
 
@@ -101,7 +127,7 @@ describe('CustomItemsTakeoffFacade', () => {
     subject.contentSize$.subscribe((contentSize) => emits.push(contentSize));
 
     expect(emits[0]).toEqual(expected);
-    expect(getContentSizeSpy).toHaveBeenCalled();
+    expect(getContentSizeSpy).toHaveBeenCalledWith(CustomItemsTakeoffSelectors.getContentSize);
   });
 
   it('contentCatalog$ should return contentCatalog value', () => {
@@ -121,15 +147,15 @@ describe('CustomItemsTakeoffFacade', () => {
   });
 
   it('replaceItem$ should return replaceItem value', () => {
-    const expected = <any>{ id: 'id', itemId: 'itemId' };
+    const expected = mockLineItem;
     const subject = TestBed.inject(CustomItemsTakeoffFacade);
     const emits = [];
 
     subject.replaceItem$.subscribe((replaceItem) => emits.push(replaceItem));
 
-    actions$.next(CustomItemsTakeoffAction.replaceItemInitiated(expected));
+    actions$.next(CustomItemsTakeoffAction.initiateReplaceItem(expected));
 
-    expect(emits[0]).toEqual({ ...expected, type: '[Custom Items Takeoff] Replace Custom Item' });
+    expect(emits[0]).toEqual({ ...expected, type: '[Custom Items Takeoff] Initiate Replace Item' });
   });
 
   it('should dispatch the updateSizeDimensions action', () => {
