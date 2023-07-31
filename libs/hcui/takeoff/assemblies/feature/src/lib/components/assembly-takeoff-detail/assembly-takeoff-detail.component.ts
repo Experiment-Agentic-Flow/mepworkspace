@@ -1,11 +1,10 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, AsyncValidatorFn, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyTakeoffDetailFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { AssemblyTakeoffService } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/services/assembly-takeoff.service';
 import { Observable, Subject, of } from 'rxjs';
-import { catchError, filter, map, skip, take, takeUntil } from 'rxjs/operators';
+import { filter, map, skip, takeUntil } from 'rxjs/operators';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
@@ -13,6 +12,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
   selector: 'mep-assembly-takeoff-detail',
   templateUrl: './assembly-takeoff-detail.component.html',
   styleUrls: ['./assembly-takeoff-detail.component.scss'],
+  providers: [AssemblyTakeoffDetailFacade]
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
@@ -22,16 +22,16 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private catalog: string = null;
   private validationErrorState;
 
-  isCountDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
+  isCountDisabled$ = this.assemblyTakeoffDetailFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
   );
 
-  isLengthDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
+  isLengthDisabled$ = this.assemblyTakeoffDetailFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
   constructor(
-    private assemblyTakeoffFacade: AssemblyTakeoffFacade, 
+    private assemblyTakeoffDetailFacade: AssemblyTakeoffDetailFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private stateService: TakeoffAssembliesFeatureStateServiceInterface
@@ -42,11 +42,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       this.estimateId = estimationId;
     });
 
-    this.assemblyTakeoffFacade.assemblyCatalog$.pipe(takeUntil(this.isDestroyed$)).subscribe((assemblyCatalog) => {
+    this.assemblyTakeoffDetailFacade.assemblyCatalog$.pipe(takeUntil(this.isDestroyed$)).subscribe((assemblyCatalog) => {
       this.catalog = assemblyCatalog;
     });
 
-    this.assemblyTakeoffFacade.assemblyType$.pipe(
+    this.assemblyTakeoffDetailFacade.assemblyType$.pipe(
       takeUntil(this.isDestroyed$),
       skip(1))
       .subscribe((assemblyType) => {
@@ -90,11 +90,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   countChanged(count) {
-    this.assemblyTakeoffFacade.countChanged(count);
+    this.assemblyTakeoffDetailFacade.countChanged(count);
   }
 
   lengthChanged(length) {
-    this.assemblyTakeoffFacade.lengthChanged(length);
+    this.assemblyTakeoffDetailFacade.lengthChanged(length);
   }
 
   private customAssemblyDescriptionUnique(

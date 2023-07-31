@@ -6,30 +6,29 @@ import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-s
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
-import { AssemblyTakeoffFacade } from './assembly-takeoff.facade';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
+import { AssemblyTakeoffDetailFacade } from './takeoff-detail/assembly-takeoff-detail.facade';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
   constructor(
     private actions$: Actions,
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
-    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private assemblyTakeoffDetailFacade: AssemblyTakeoffDetailFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private store: Store,
   ) {}
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.contentSelected),
+      ofType(AssemblyTakeoffAction.contentSelected, AssemblyTakeoffAction.takeoffAssemblyContent),
       map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
-  
 
   loadAssemblyItemDetails$ = createEffect(() =>
     this.actions$.pipe(
@@ -53,7 +52,7 @@ export class AssemblyTakeoffEffects {
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.contentSelected),
+      ofType(AssemblyTakeoffAction.contentSelected, AssemblyTakeoffAction.takeoffAssemblyContent),
       withLatestFrom(this.stateService.assembliesContentProviders$),
       switchMap(([action, providers]) =>
         providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
@@ -129,9 +128,9 @@ export class AssemblyTakeoffEffects {
         AssemblyTakeoffAction.assemblyCustomItemAdded
       ),
       withLatestFrom(
-        this.assemblyTakeoffFacade.assemblyCount$,
-        this.assemblyTakeoffFacade.assemblyLength$,
-        this.assemblyTakeoffFacade.assemblyItems$
+        this.assemblyTakeoffDetailFacade.assemblyCount$,
+        this.assemblyTakeoffDetailFacade.assemblyLength$,
+        this.assemblyTakeoffDetailFacade.assemblyItems$
       ),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
       switchMap(([action, count, length, items]) => {

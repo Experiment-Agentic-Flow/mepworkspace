@@ -29,7 +29,7 @@ export interface AssemblyTakeoffPartialState {
 
 export const assemblyTakeoffReducer = createReducer(
   initialState,
-  on(AssemblyTakeoffAction.contentSelected, (state, action) => ({
+  on(AssemblyTakeoffAction.contentSelected, AssemblyTakeoffAction.takeoffAssemblyContent, (state, action) => ({
     ...state,
     contentCatalog: action.catalog,
   })),
@@ -70,8 +70,8 @@ export const assemblyTakeoffReducer = createReducer(
     if (!!item) {
       if (item.measureType == ItemMeasureType.Count) {
         item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
-          action.count, 
-          state.assemblyCount, 
+          action.count,
+          state.assemblyCount,
           item.assemblyItemFrequency);
       } else if (item.measureType == ItemMeasureType.Length) {
         item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
@@ -120,7 +120,7 @@ export const assemblyTakeoffReducer = createReducer(
       if (action.measureType === ItemMeasureType.Count) {
         totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
           item.quantity,
-           state.assemblyCount, 
+           state.assemblyCount,
            item.assemblyItemFrequency);
       } else if (action.measureType === ItemMeasureType.Length) {
         totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
@@ -151,11 +151,11 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyItemFrequency: 1,
       quantity: action.item.quantity ?? 1
     };
-    
+
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {
       totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
-        assemblyItem.quantity, 
+        assemblyItem.quantity,
         state.assemblyCount,
         assemblyItem.assemblyItemFrequency);
     } else if (assemblyItem.measureType === ItemMeasureType.Length) {
@@ -184,7 +184,7 @@ export const assemblyTakeoffReducer = createReducer(
     let totalQuantity = 0;
     if (assemblyItem.measureType === ItemMeasureType.Count) {
       totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
-        assemblyItem.quantity, 
+        assemblyItem.quantity,
         state.assemblyCount,
         assemblyItem.assemblyItemFrequency);
     } else if (assemblyItem.measureType === ItemMeasureType.Length) {

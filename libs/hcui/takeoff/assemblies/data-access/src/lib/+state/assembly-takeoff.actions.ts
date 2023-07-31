@@ -1,6 +1,5 @@
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props } from '@ngrx/store';
 
 export const takeoffCommitted = createAction('[Assembly Takeoff] Committed');
@@ -39,18 +38,16 @@ export const calculateAssemblyPriceLaborSuccess = createAction(
   '[Assembly Takeoff] Calculate Assembly Price Labor Success'
 );
 
-export const calculateAssemblyPriceLaborError = createAction(
-  '[Assembly Takeoff] Calculate Assembly Price Labor Error'
-);
+export const calculateAssemblyPriceLaborError = createAction('[Assembly Takeoff] Calculate Assembly Price Labor Error');
 
 export const assemblyLibraryItemAdded = createAction(
   '[Assembly Takeoff] Assembly Library Item Added',
-  props<{ itemId: string, catalog: string }>()
+  props<{ itemId: string; catalog: string }>()
 );
 
 export const assemblyFavoriteItemAdded = createAction(
   '[Assembly Takeoff] Assembly Favorite Item Added',
-  props<{ itemId: string, catalog: string }>()
+  props<{ itemId: string; catalog: string }>()
 );
 
 export const assemblyCustomItemAdded = createAction(
@@ -76,4 +73,9 @@ export const assemblyItemMeasureTypeChanged = createAction(
 export const assemblyItemDeleted = createAction(
   '[Assembly Takeoff] Assembly Item Deleted',
   props<{ itemId: string }>()
+);
+
+export const takeoffAssemblyContent  = createAction(
+  '[Assembly Takeoff] Takeoff Assembly Content',
+  props<{ catalog: string; itemId: string }>()
 );

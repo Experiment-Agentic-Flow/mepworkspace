@@ -8,7 +8,7 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { AssemblyTakeoffDetailComponent } from './components/assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './components/assembly-takeoff-panel/assembly-takeoff-panel.component';
-import { AssemblyTakeoffComponent } from './container/assembly-takeoff-search/assembly-takeoff.component';
+import { AssemblyTakeoffSearchComponent } from './container/assembly-takeoff-search/assembly-takeoff-search.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { AssemblyItemsGridComponent } from './components/assembly-items-grid/assembly-items-grid.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -22,7 +22,7 @@ import { AssemblyTakeoffItemSearchComponent } from './components/assembly-takeof
 export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
     path: 'assemblytakeoff',
-    component: AssemblyTakeoffComponent,
+    component: AssemblyTakeoffSearchComponent,
   },
 ];
 
@@ -44,7 +44,7 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     HcuiTakeoffCustomItemsFeatureModule,
   ],
   declarations: [
-    AssemblyTakeoffComponent,
+    AssemblyTakeoffSearchComponent,
     AssemblyTakeoffPanelComponent,
     AssemblyTakeoffDetailComponent,
     AssemblyItemsGridComponent,
@@ -60,6 +60,6 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
       multi: true,
     },
   ],
-  exports: [AssemblyTakeoffComponent, AssemblyTakeoffDetailComponent],
+  exports: [AssemblyTakeoffSearchComponent, AssemblyTakeoffDetailComponent],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}
