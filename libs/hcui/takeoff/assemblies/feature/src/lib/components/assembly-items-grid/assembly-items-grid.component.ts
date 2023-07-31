@@ -82,10 +82,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
-    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.onSaving = this.onSaving.bind(this);
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -152,10 +152,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       }
     }
   }
-
-  onToolbarPreparing = (event) => {
-    event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
-  };
 
   deleteSelectedAssemblyItem(itemId: string) {
     const deleteDialog = this.dialogService.deleteConfirmation();

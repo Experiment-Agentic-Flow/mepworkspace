@@ -123,6 +123,7 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onContentReady = this.setLoadingDone;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'projectsListsGrid' };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -155,16 +156,7 @@ export class ProjectsComponent implements OnInit {
       width: 240,
       placeholder: this.translocoService.translate('projects.searchProject'),
     };
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.setToolbarOrder();
-  }
-
-  onToolbarPreparing(event) {
-    event.toolbarOptions.elementAttr = { id: 'projectsListsGrid' };
-
-    const { items } = event.toolbarOptions;
-    const searchPanel = items.find((item) => item.name === 'searchPanel');
-    searchPanel.location = 'before';
   }
 
   setToolbarOrder() {

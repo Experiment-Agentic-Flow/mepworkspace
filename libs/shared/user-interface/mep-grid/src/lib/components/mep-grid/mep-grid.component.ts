@@ -89,14 +89,15 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
 
-    if(this.gridOptions.noDataInfoGraphic)
-    this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
-      if (e.fullName === 'dataSource') {
-        this.setupDataGridEmptyStream(e.value);
-      }
-    });
+    if (this.gridOptions.noDataInfoGraphic)
+      this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
+        if (e.fullName === 'dataSource') {
+          this.setupDataGridEmptyStream(e.value);
+        }
+      });
 
     this.loadColumnGroupingState();
+    this.prepareToolbar();
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
@@ -133,21 +134,34 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   };
 
-  /**
-   * This event is called multiple times during initialization by the dxGrid.
-   * Consumers of mep-grid will handle this event callback after all here are handled.
-   * **/
-  onToolbarPreparing(e: { toolbarOptions: Properties }) {
+  private prepareToolbar() {
     if (this.gridOptions.toolbarOptions?.visible) {
-      this.setupConsumerToolbarItems(e.toolbarOptions.items);
+      const toolbarOptions = [...this.gridOptions.toolbarOptions.items] as any[];
+
+      if (this.gridOptions.searchPanel?.visible) {
+        toolbarOptions.unshift({
+          name: 'searchPanel',
+          location: 'before',
+          locateInMenu: 'never',
+          sortIndex: 40,
+        });
+      }
+
+      this.setupConsumerToolbarItems(toolbarOptions);
 
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
-        this.setupGridGroupSelectionPicker(e.toolbarOptions.items);
+        this.setupGridGroupSelectionPicker(toolbarOptions);
       }
 
       if (this.gridOptions.toolbarOptions.showColumnPicker) {
-        this.setupGridColumnPicker(e.toolbarOptions.items);
+        this.setupGridColumnPicker(toolbarOptions);
       }
+
+      this.dxGrid.instance.option('toolbar', {
+        items: [...toolbarOptions],
+      });
+      this.dxGrid.instance.repaint();
+      this.addCustomClassToToolbar();
     }
   }
 
@@ -158,6 +172,16 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostListener('window:resize', ['$event'])
   onResize(e) {
     this.renderedGridHeight = this.dxGridElementRef.nativeElement.offsetHeight;
+  }
+
+  private addCustomClassToToolbar() {
+    const toolbarElement = this.dxGrid?.instance.element().querySelector('.dx-toolbar');
+    if (toolbarElement && this.gridOptions.toolbarOptions?.elementAttr?.class) {
+      toolbarElement.classList.add(this.gridOptions.toolbarOptions.elementAttr.class);
+    }
+    if (toolbarElement && this.gridOptions.toolbarOptions?.elementAttr?.id) {
+      toolbarElement.id = this.gridOptions.toolbarOptions.elementAttr.id;
+    }
   }
 
   private addSummaryTotalsLabel(event: any, totalLabelText: string) {
@@ -426,9 +450,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
       if (value && Array.isArray(value)) {
         value = value.map((val) => (val as string).trim());
-      }
-      else if (typeof value === 'string' || value instanceof String)
-      {
+      } else if (typeof value === 'string' || value instanceof String) {
         value = (value as string).trim();
       }
       event.newData[key] = value;

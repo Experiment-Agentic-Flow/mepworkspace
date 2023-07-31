@@ -43,7 +43,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   ) {
     this.stylesFacade.clearSelectedStyle();
     this.stylesFacade.forceClosePopupDialogs();
-    this.configureGridOptions();
   }
 
   ngOnInit(): void {
@@ -52,6 +51,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.activePopupType$ = this.stylesFacade.activePopupType$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
 
+    this.configureGridOptions();
     this.stylesFacade.jobStyles$
       .pipe(take(1))
       .subscribe((styles) => this.setupStyleTabs(styles.length > 0 ? StyleLevel.Job : StyleLevel.Company));
@@ -81,17 +81,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       width: 240,
       placeholder: this.translocoService.translate('stylesFeature.stylesList.search'),
     };
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
-    this.gridOptions.onRowClick = this.onRowClick;
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-  }
-
-  onToolbarPreparing(e) {
-    const { items } = e.toolbarOptions;
-    const index = items.findIndex((item) => item.name === 'searchPanel');
-    items[index].location = 'before';
-
-    items.unshift(
+    this.gridOptions.toolbarOptions.items = [
       {
         location: 'after',
         template: 'deleteAction',
@@ -127,8 +117,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
         template: 'createAction',
         text: this.translocoService.translate(`${scopeName}.style.createStyle`),
         itemClicked: (_) => this.createStyle(),
-      }
-    );
+      },
+    ];
+
+    this.gridOptions.onRowClick = this.onRowClick;
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
   onRowClick = (event) => {

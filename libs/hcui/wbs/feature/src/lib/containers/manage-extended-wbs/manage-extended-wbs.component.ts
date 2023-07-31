@@ -306,10 +306,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     }
   }
 
-  onToolbarPreparing = (event) => {
-    event.toolbarOptions.elementAttr = { id: 'manageWbsActionToolBar', class: 'mep-toolbar-compact' };
-  };
-
   updateDataSource() {
     this.dataSource = new DataSource({
       store: new ArrayStore({
@@ -350,7 +346,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.gridOptions.onSaved = (event) => this.onSaved(event);
     this.gridOptions.onSaving = (event) => this.onSavingWbs(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'manageWbsActionToolBar', class: 'mep-toolbar-compact' };
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {

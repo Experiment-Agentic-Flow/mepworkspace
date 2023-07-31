@@ -141,8 +141,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     options.onSelectionChanged = (e: { selectedRowsData: SearchedDistributor[] }) => {
       this.selectedRows$.next(e.selectedRowsData);
     };
-    options.onToolbarPreparing = (e) =>
-      (e.toolbarOptions.elementAttr = { id: 'distributorsGridToolbar', class: 'mep-toolbar' });
+    options.toolbarOptions.elementAttr = { id: 'distributorsGridToolbar', class: 'mep-toolbar' };
     options.toolbarOptions.visible = true;
     options.toolbarOptions.items = [
       {
