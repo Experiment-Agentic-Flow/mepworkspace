@@ -283,8 +283,9 @@ export interface InGroundPropertiesOptions {
   soilThermalResistivity: NumberOptions;
   shouldOverrideCs: BooleanOptions;
   overrideCs: NumberOptions;
-  overrideCsSelection: SelectionOptions<number>;
+  soilThermalResistivitySelOptions: SelectionOptions<number>;
   calculatedCs: number; 
+  shouldShowDropDown: boolean;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.
