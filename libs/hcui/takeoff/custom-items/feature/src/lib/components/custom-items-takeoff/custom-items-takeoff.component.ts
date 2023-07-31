@@ -38,7 +38,7 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   onReplaceSelectedItem(item: EstimateLineItem) {
     const itemToReplace = cloneDeep(item);
     //reset with the first, the itemId is used on server in case of custom items all items are replaced
-    if (itemToReplace?.id?.length > 0) {
+    if (Array.isArray(itemToReplace?.id) && itemToReplace.id.length) {
       itemToReplace.id = item.id[0];
     }
     this.customItemsTakeoffFacade.initiateReplaceItem(itemToReplace);
