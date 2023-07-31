@@ -2,7 +2,7 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -30,7 +30,7 @@ describe('TakeoffPanelComponent', () => {
       isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of("test"),
-      takeoffItemTypeUpdated$: of(1),
+      takeoffItemTypeUpdated$: of(QuantityTakeoffItemType.manual),
     });
 
     TestBed.configureTestingModule({
@@ -172,7 +172,7 @@ describe('TakeoffPanelComponent', () => {
       component.onFormSubmit();
 
       expect(takeoffPanelFacade.quantityTakeoffPanelCommitted).toHaveBeenCalled();
-    });   
+    });
   });
 
   describe('onItemTypeChange',()=>{
@@ -183,13 +183,13 @@ describe('TakeoffPanelComponent', () => {
 
       expect(component.showTakeoffQuantitiesSection).toBeFalsy();
 
-      component.onItemTypeChange(QuantityTakeoffItemType.window);
+      component.onItemTypeChange('window');
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
 
-      component.onItemTypeChange(QuantityTakeoffItemType.manual);
+      component.onItemTypeChange('manual');
       expect(component.showTakeoffQuantitiesSection).toBeFalsy();
 
-      component.onItemTypeChange(QuantityTakeoffItemType.pipeFitting);
+      component.onItemTypeChange('pipeFitting');
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
     })
   })

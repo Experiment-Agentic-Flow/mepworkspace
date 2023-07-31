@@ -9,13 +9,16 @@ import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/
 import { TranslocoModule } from '@ngneat/transloco';
 import { LibraryTakeoffDetailComponent } from './components/library-takeoff-detail/library-takeoff-detail.component';
 import { LibraryTakeoffPanelComponent } from './components/library-takeoff-panel/library-takeoff-panel.component';
-import { LibraryTakeoffComponent } from './components/library-takeoff/library-takeoff.component';
+import { LibraryTakeoffSearchComponent } from './container/library-takeoff-search/library-takeoff-search.component';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 
 export const takeoffLibraryFeatureRoutes: Route[] = [
   {
-    path: 'takeoff',
-    component: LibraryTakeoffComponent,
+    path: 'library-takeoff',
+    component: LibraryTakeoffSearchComponent,
+    data: {
+      breadcrumb: { skip: true }
+    }
   },
 ];
 
@@ -32,7 +35,7 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
     SharedEstimatingUserInterfaceContentModule,
     TranslocoModule,
   ],
-  declarations: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
-  exports: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
+  declarations: [LibraryTakeoffSearchComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
+  exports: [LibraryTakeoffSearchComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
 })
-export class HcuiTakeoffLibraryFeatureModule {}
+export class HcuiTakeoffLibraryFeatureModule { }

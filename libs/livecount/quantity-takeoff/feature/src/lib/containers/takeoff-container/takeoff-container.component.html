@@ -4,7 +4,6 @@
       <mep-main-graphical-takeoff
         [hasBottomPanel]="true"
         [selectedItemId]="estimateLineItemId"
-        (canvasLineItemAnnotationsUpdated)="onCanvasLineItemAnnotationsUpdated($event)"
         (canvasCallback)="onCanvasCallback($event)"
       >
       </mep-main-graphical-takeoff>
@@ -16,7 +15,9 @@
       [maxSize]="defaultCanvasSplit"
     >
       <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
-        <mep-takeoff-manager-overview></mep-takeoff-manager-overview>
+        <div class="bottom-panel-container">
+          <mep-takeoff-manager-overview></mep-takeoff-manager-overview>
+        </div>
       </div>
     </as-split-area>
   </as-split>

@@ -12,21 +12,25 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import {
+  DxCheckBoxModule,
   DxDataGridModule,
+  DxListModule,
   DxPopupModule,
   DxScrollViewModule,
   DxSelectBoxModule,
   DxTagBoxModule,
-  DxTextBoxModule
+  DxTextBoxModule,
 } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { NewStyleComponent } from './components/new-style/new-style.component';
+import { AddCompanyStylesComponent } from './components/add-company-styles/add-company-styles.component';
 import { StyleSelectorComponent } from './components/style-selector/style-selector.component';
 import { LinePreviewTemplateComponent } from './components/styles-overview/configuration/templates/line-preview-template/line-preview-template.component';
 import { PointStyleTemplateComponent } from './components/styles-overview/configuration/templates/point-style-template/point-style-template.component';
 import { StylesOverviewComponent } from './components/styles-overview/styles-overview.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -51,15 +55,19 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     NgbTooltipModule,
     DxTextBoxModule,
     DxTagBoxModule,
+    DxListModule,
+    DxCheckBoxModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     StylesOverviewComponent,
     NewStyleComponent,
+    AddCompanyStylesComponent,
     LinePreviewTemplateComponent,
     StyleSelectorComponent,
     PointStyleTemplateComponent,
   ],
-  exports: [StylesOverviewComponent, StyleSelectorComponent, NewStyleComponent],
+  exports: [StylesOverviewComponent, StyleSelectorComponent, NewStyleComponent, AddCompanyStylesComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

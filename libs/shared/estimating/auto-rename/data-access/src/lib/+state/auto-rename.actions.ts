@@ -1,7 +1,12 @@
 import { createAction, props } from '@ngrx/store';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+import {
+  DrawingImage,
+  DrawingRename,
+  ExtractedImageText,
+  ImageTextExtractionResponse,
+} from '@hcworkspace/shared/estimating/auto-rename/model';
 
 export const autoRenameStarted = createAction(
   '[AutoRename] Auto Rename Started',
@@ -11,6 +16,11 @@ export const autoRenameStarted = createAction(
 export const autoRenameCancelled = createAction('[AutoRename] Auto Rename Cancelled');
 
 export const autoRenameContainerDestroyed = createAction('[AutoRename] Auto Rename Container Destroyed');
+
+export const drawingImagesSelected = createAction(
+  '[AutoRename] Drawing Images Selected',
+  props<{ selectedDrawingImages: DrawingImage[] }>()
+);
 
 export const drawingNameSnapshotAreaSelected = createAction('[AutoRename] Drawing Name Snapshot Area Selected');
 
@@ -25,12 +35,33 @@ export const drawingNameSnapshotCropSuccess = createAction(
 
 export const drawingNameSnapshotCropFailure = createAction('[AutoRename] Drawing Name Snapshot Crop Failure');
 
+export const drawingsRenameReviewCancelled = createAction('[AutoRename] Drawings Rename Review Cancelled');
+
+export const drawingsRenameReviewContinueClicked = createAction('[AutoRename] Drawings Rename Review Continue Clicked');
+
 export const drawingsSelectionCancelClicked = createAction('[AutoRename] Drawings Selection Cancel Clicked');
 
-export const drawingImagesSelected = createAction(
-  '[AutoRename] Drawing Images Selected',
-  props<{ selectedDrawingImages: DrawingImage[] }>()
+export const drawingsSelectionContinueClicked = createAction('[AutoRename] Drawings Selection Continue Clicked');
+
+export const imageTextExtractionCancelled = createAction('[AutoRename] Image Text Extraction Cancelled');
+
+export const imageTextExtractionSuccess = createAction(
+  '[AutoRename] Image Text Extraction Success',
+  props<{ extractedImageTexts: Array<ExtractedImageText> }>()
 );
+
+export const imageTextExtractionFailure = createAction('[AutoRename] Image Text Extraction Failure');
+
+export const renameDrawingsCancelled = createAction('[AutoRename] Rename Drawings Cancelled');
+
+export const renameDrawingsSelected = createAction(
+  '[AutoRename] Rename Drawings Selected',
+  props<{ selectedRenameDrawings: Array<DrawingRename> }>()
+);
+
+export const renameDrawingsSuccess = createAction('[AutoRename] Rename Drawings Success');
+
+export const renameDrawingsFailure = createAction('[AutoRename] Rename Drawings Failure');
 
 export const sheetNumberSnapshotAreaSelected = createAction('[AutoRename] Sheet Number Snapshot Area Selected');
 
@@ -56,3 +87,8 @@ export const snapshotSelectionPanelContinueClicked = createAction(
 export const snapshotSelectionPanelCancelClicked = createAction('[AutoRename] Snapshot selection panel cancel clicked');
 
 export const snapshotTaken = createAction('[AutoRename] Snapshot Taken', props<{ coordinates: PatternSearchArea }>());
+
+export const verifyImageTextExtractionStatus = createAction(
+  '[AutoRename] Verify Image Text Extraction Status',
+  props<{ response: ImageTextExtractionResponse }>()
+);

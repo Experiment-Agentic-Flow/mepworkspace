@@ -1,14 +1,10 @@
-@import '../../../../styles.scss';
+@import 'trimbleThemes/theme.scss';
 
 .docked-pane {
   width: 304px;
   border: 1px solid $col_gray_1;
   padding-bottom: 16px;
   background-color: $col_white;
-
-  position: fixed;
-  top: 112px;
-  z-index: 2;
 }
 
 .pane-header {

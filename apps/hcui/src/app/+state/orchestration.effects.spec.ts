@@ -9,8 +9,6 @@ import {
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
-import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -80,9 +78,6 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       get featureAutomaticFittings$() {
-        return EMPTY;
-      },
-      get featureDevAddTakeoffSaga$() {
         return EMPTY;
       },
       get featureDevRefactorTakeoff$() {
@@ -312,13 +307,6 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should dispatch an action to add in state the new custom size added after new size is created in takeoff', () => {
-    const sizes = ['1', '2', '3'];
-    actions$ = hot('a', { a: new CustomSizeAdded(sizes, '1', '7') });
-    const subject = TestBed.inject(OrchestrationEffects);
-    expect(subject.customSizeAdded$).toBeObservable(hot('a', { a: new TakeoffSetCustomSize('7') }));
-  });
-
   describe('api errors', () => {
     it('should redirect to api error on estimates api error', () => {
       const router = TestBed.inject(Router);
@@ -375,33 +363,6 @@ describe('Orchestration effects', () => {
       expect(router.navigate).toHaveBeenCalledWith(
         ['apiError'],
         Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) })
-      );
-    });
-
-    it('should redirect to api error on takeoff api error', () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.isAuthenticated$ = of(true);
-
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      const apiError: ApiErrorTakeoff = new ApiErrorTakeoff('any');
-      actions$ = hot('--a', { a: apiError, b: true });
-      const emits = [];
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.apiError$.subscribe((e) => emits.push(e));
-      getTestScheduler().flush();
-
-      expect(emits[0]).toEqual([apiError, true]);
-
-      spyOn(subject, 'navigateApiError');
-      subject.navigateApiError({});
-      expect(subject.navigateApiError).toHaveBeenCalled();
-
-      expect(router.navigate).toHaveBeenCalledWith(
-        ['apiError'],
-        Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Takeoff"}' }) })
       );
     });
   });
@@ -893,44 +854,9 @@ describe('Orchestration effects', () => {
   });
 
   describe('createLineItemsWithAutomaticFittings$', () => {
-    it('should dispatch createLineItems action with the estimate line item and the auto fittings items', () => {
+    it('should dispatch createLineItemsAnnotations action with the automatic fittings lineItems and the annotationGroup', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(false));
-      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
-
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const currentAnnotationGroup = {
-        id: '1',
-        annotations: [{ id: '244', type: 'circle' }],
-      } as AnnotationsState['currentAnnotation'];
-      annotationsFacade.currentAnnotation$ = of(currentAnnotationGroup);
-
-      const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
-      const automaticFittings: EstimateLineItem[] = [
-        <any>{ itemDescription: 'Bend 1' },
-        <any>{ itemDescription: 'Bend 2' },
-      ];
-      actions$ = hot('a', {
-        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
-          estimateLineItem: estimateLineItem,
-          automaticFittings: automaticFittings,
-        }),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-
-      expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
-        cold('b', {
-          b: EstimateTakeoffActions.createLineItems({ lineItems: [estimateLineItem, ...automaticFittings] }),
-        })
-      );
-    });
-
-    it('should dispatch saveTakeoff action with the automatic fittings lineItems and the annotationGroup', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -956,42 +882,13 @@ describe('Orchestration effects', () => {
 
       expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
         cold('b', {
-          b: TakeoffOrchestratorActions.saveTakeoff({
+          b: TakeoffOrchestratorActions.createLineItemsAnnotations({
             lineItems: [estimateLineItem, ...automaticFittings],
             annotationGroup: currentAnnotationGroup,
           }),
         })
       );
     });
-  });
-
-  it('should dispatch [Wbs] Set Last Used WorkBreakdowns and [GraphicalTakeoff] Save Annotations on [EstimateTakeoff] Create Line Items Success', () => {
-    const estimateLineItem: EstimateLineItem = <any>{
-      estimateId: '123',
-      workBreakdown1: 'Level x',
-      wbsMetadata: {
-        workBreakdown1: {
-          nodeId: 'nodeId',
-          forestId: 'forestId',
-          treeId: 'treeId',
-        },
-      },
-    };
-
-    actions$ = hot('a', {
-      a: EstimateTakeoffActions.createLineItemsSuccess({
-        lineItems: [estimateLineItem, <any>{}],
-      }),
-    });
-
-    const effect = TestBed.inject(OrchestrationEffects);
-
-    expect(effect.createLineItemsSuccess$).toBeObservable(
-      hot('(ab)', {
-        a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }),
-        b: GraphicalTakeoffActions.saveAnnotations(),
-      })
-    );
   });
 
   describe('updateLineItemAnnotationGroup$', () => {
@@ -1057,9 +954,9 @@ describe('Orchestration effects', () => {
 
       const effect = TestBed.inject(OrchestrationEffects);
 
-      expect(effect.takeoffWithSagaCreated$).toBeObservable(
+      expect(effect.takeoffCreated$).toBeObservable(
         cold('(abc)', {
-          a: EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+          a: EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: [estimateLineItem],
           }),
           b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
@@ -1070,7 +967,7 @@ describe('Orchestration effects', () => {
       );
     });
 
-    it('should return saveTakeoffBySagaCompleted on saveAnnotationGroupBySagaSuccess', () => {
+    it('should return saveTakeoffCompleted on saveAnnotationGroupBySagaSuccess', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(true);
       const annotationGroup = {
@@ -1087,7 +984,7 @@ describe('Orchestration effects', () => {
 
       expect(effect.saveAnnotationGroupBySagaSuccess$).toBeObservable(
         cold('b', {
-          b: GraphicalTakeoffActions.saveTakeoffBySagaCompleted(),
+          b: GraphicalTakeoffActions.saveTakeoffCompleted(),
         })
       );
     });
@@ -1101,7 +998,7 @@ describe('Orchestration effects', () => {
 
       const effect = TestBed.inject(OrchestrationEffects);
 
-      expect(effect.takeoffWithSagaError$).toBeObservable(
+      expect(effect.takeoffError$).toBeObservable(
         cold('(ab)', {
           a: EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }),
           b: GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
@@ -1116,7 +1013,7 @@ describe('Orchestration effects', () => {
       null,
       undefined,
     ].forEach((takeoffErrorInformation) => {
-      it('should return saveTakeoffBySagaError and saveAnnotationsFailure on takeoffError when descriptionNotUniqueError is false/undefined', () => {
+      it('should return saveTakeoffError and saveAnnotationsFailure on takeoffError when descriptionNotUniqueError is false/undefined', () => {
         actions$ = hot('a', {
           a: TakeoffOrchestratorActions.takeoffError({
             takeoffErrorInformation: takeoffErrorInformation,
@@ -1125,9 +1022,9 @@ describe('Orchestration effects', () => {
 
         const effect = TestBed.inject(OrchestrationEffects);
 
-        expect(effect.takeoffWithSagaError$).toBeObservable(
+        expect(effect.takeoffError$).toBeObservable(
           cold('(ab)', {
-            a: EstimateTakeoffActions.saveTakeoffBySagaError(),
+            a: EstimateTakeoffActions.saveTakeoffError(),
             b: GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
           })
         );

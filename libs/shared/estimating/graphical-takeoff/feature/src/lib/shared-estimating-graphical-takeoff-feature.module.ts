@@ -47,7 +47,9 @@ import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphic
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
+import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -81,7 +83,7 @@ import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
     SharedEstimatingAutoRenameFeatureModule,
-    SharedEstimatingAutoRenameDataAccessModule
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     CanvasComponent,
@@ -103,6 +105,8 @@ import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/
     CompareDrawingsListComponent,
     ExportOverlayPopupComponent,
     OverlaySettingsComponent,
+    RenameDrawingMenuComponent,
+    RenameDrawingComponent
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
+import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand, CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, race, Subject } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
@@ -9,6 +10,7 @@ export interface NextTakeoff {
   takeoffId: string;
   command: CanvasCommand;
   isLinkToEstimatingStep: boolean;
+  canDraw: boolean;
 }
 
 @Injectable({
@@ -88,6 +90,12 @@ export class ActiveCanvasService {
 
   private areAnyAnnotationsLoadedSubject = new BehaviorSubject<boolean>(false);
   areAnyAnnotationsLoaded$ = this.areAnyAnnotationsLoadedSubject.asObservable();
+
+  private loadedDrawingIdSubject = new BehaviorSubject<string>(null);
+  loadedDrawingId$ = this.loadedDrawingIdSubject.asObservable();
+
+  private loadAnnotationsRequestedSubject = new Subject<void>();
+  loadAnnotationsRequested$ = this.loadAnnotationsRequestedSubject.asObservable();
 
   enableTakeoffEditing() {
     this.takeoffEditingEnabledSubject.next(true);
@@ -177,6 +185,14 @@ export class ActiveCanvasService {
     this.areAnyAnnotationsLoadedSubject.next(isLoaded);
   }
 
+  setLoadedDrawingId(drawingId: string) {
+    this.loadedDrawingIdSubject.next(drawingId);
+  }
+
+  emitLoadAnnotationsRequested() {
+    this.loadAnnotationsRequestedSubject.next();
+  }
+
   /**
    * Runs the given callback when CanvasManager is initialized (immediately if already initialized).
    */
@@ -203,5 +219,27 @@ export class ActiveCanvasService {
       .subscribe(() => {
         callback();
       });
+  }
+
+  async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
+    if (annotations.length < 1) {
+      // no particular drawing needed, the loaded one is ok
+      return true;
+    }
+
+    const drawingId = annotations[0].drawingId;
+
+    const loadedDrawingId = await race(
+      this.loadedDrawingId$.pipe(filter((loadedId) => loadedId === drawingId)),
+      this.loadAnnotationsRequested$
+    )
+      .pipe(take(1))
+      .toPromise();
+    if (!loadedDrawingId) {
+      // another annotations load was requested, forget this
+      return false;
+    }
+
+    return true;
   }
 }

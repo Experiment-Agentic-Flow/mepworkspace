@@ -6,6 +6,7 @@ import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import { AssemblyTakeoffFacade } from './assembly-takeoff.facade';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblySearchItemsFacade } from './assembly-search-items.facade';
 
 describe('AssemblyTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -88,6 +89,18 @@ describe('AssemblyTakeoffFacade', () => {
       subject.lengthChanged(111);
 
       expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyLengthChanged({ length: 111 }));
+    });
+  });
+
+  describe('addAssemblyComponentItem', () => {
+    it('should dispatch the assemblyLibraryItemAdded action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblySearchItemsFacade);
+      subject.assemblyLibraryItemAdded('abc', 'cat');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyLibraryItemAdded({itemId: 'abc', catalog:'cat'}));
     });
   });
 });

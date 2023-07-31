@@ -2,7 +2,8 @@ import { getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { EmailInputComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { AddressRequest, AddressResponse, ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -72,7 +73,7 @@ describe('ManageProjectComponent', () => {
           useFactory: () =>
             MockService(StateService, {
               userId$: of('userId'),
-              isPojectAddressVisible$: EMPTY
+              isProjectAddressVisible$: EMPTY
             }),
         },
       ],
@@ -125,7 +126,7 @@ describe('ManageProjectComponent', () => {
     [true, false].forEach((value) => {
     it('should set the isProjectAddressVisible from state', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.isPojectAddressVisible$ = of(value);
+        stateService.isProjectAddressVisible$ = of(value);
 
         const fixture = TestBed.createComponent(ManageProjectComponent);
         const component = fixture.componentInstance;
@@ -272,7 +273,7 @@ describe('ManageProjectComponent', () => {
       expect(clearSpy).toHaveBeenCalled();
     });
 
-    it('should load the address infromation when the isPojectAddressVisible flag is true', () => {
+    it('should load the address infromation when the isProjectAddressVisible flag is true', () => {
       const address = {
         address: 'address',
         addressLine2: 'address2',
@@ -468,6 +469,15 @@ describe('ManageProjectComponent', () => {
       component.onUpdateEvent();
 
       expect(component.selectedTab).toEqual(0);
+      expect(component.showSpinner).toEqual(false);
+    });
+
+    it('should set showSpinner to false when projectForm is invalid', () => {
+      component.isProjectAddressVisible = false;
+      component.projectForm = <any>{ invalid: true };
+
+      component.onUpdateEvent();
+
       expect(component.showSpinner).toEqual(false);
     });
   });

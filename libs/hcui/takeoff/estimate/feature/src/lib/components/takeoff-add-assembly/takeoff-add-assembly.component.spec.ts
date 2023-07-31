@@ -4,13 +4,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import {
@@ -58,7 +57,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     addAssemblyComponentItem() {},
     deleteAssemblyComponentItem() {},
     updateAssemblyComponentItem() {},
-    initializeStateForSagaTakeoff() {},
+    initializeStateForCreateLineItemsAnnotation() {},
   });
 
   const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
@@ -74,14 +73,12 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   const stateServiceStub = MockService(StateService, {
-    featureServerSideCalculations$: of(undefined),
     currencySymbol$: of(undefined),
     userId$: of(undefined),
     userName$: of(undefined),
-    isDevAddTakeoffSagaEnabled$: of(false),
     currentAnnotation$: of({} as AnnotationGroup),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
-    saveTakeoff() {},
+    createLineItemsAnnotations() {},
     initializeGraphicalTakeoffStateForSaga() {},
   });
 
@@ -103,7 +100,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         MockComponent(WbsExtendedSelectionComponent),
         MockLengthCountComponent,
         MockComponent(AssemblyLengthCountDetailsComponent),
-        MockComponent(PriceAndLaborComponent),
         MockComponent(TakeoffAssemblyItemSearchComponent),
       ],
       providers: [
@@ -308,9 +304,8 @@ describe('TakeoffAddAssemblyComponent', () => {
     expect(updateDescriptionSpy).toHaveBeenCalledWith('description');
   });
 
-  it('should set isServerSideCalculationsEnabled, currencySymbol and userId', () => {
+  it('should set currencySymbol and userId', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.featureServerSideCalculations$ = of(true);
     stateService.currencySymbol$ = of('currencySymbol');
     stateService.userId$ = of('userId');
 
@@ -318,7 +313,6 @@ describe('TakeoffAddAssemblyComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.isServerSideCalculationsEnabled).toEqual(true);
     expect(component.currencySymbol).toEqual('currencySymbol');
     expect(component.userId).toEqual('userId');
   });
@@ -752,57 +746,53 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(createAssemblySpy).not.toHaveBeenCalled();
     });
 
-    ['annotationGroupId', null].forEach((annotationGroupId) => {
-      it(`should call takeoffCommitted with shouldSaveAnnotation on true when isDevAddTakeoffSagaEnabled is false and annotationGroupId is ${annotationGroupId} and call createAssembly`, () => {
-        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.isLineItemCreated$ = of(true);
-        const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+    it(`should call takeoffCommitted with shouldSaveAnnotation on true when annotationGroupId is undefined and call createAssembly`, () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(true);
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
 
-        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-        component.estimateLineItem = <EstimateLineItem>{
-          isAssembly: true,
-          estimateId: '992923',
-          children: [
-            <any>{
-              quantity: 1,
-            },
-          ],
-        };
-        component.annotationGroupId = annotationGroupId;
-        component.isDevAddTakeoffSagaEnabled = false;
+      component.estimateLineItem = <EstimateLineItem>{
+        isAssembly: true,
+        estimateId: '992923',
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
+      };
+      component.annotationGroupId = null;
 
-        const valueSubject = new Subject();
-        const countControl = {
-          value: 2,
-          invalid: false,
-          valueChanges: valueSubject,
-        };
-        const lengthControl = {
-          value: 15,
-          invalid: false,
-          valueChanges: valueSubject,
-        };
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 15,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
 
-        spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
-        spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
-        spyOn(component.takeoffCommitted, 'emit');
-        component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
-        countControl.valueChanges.next(2);
-        lengthControl.valueChanges.next(7);
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
+      spyOn(component.takeoffCommitted, 'emit');
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+      countControl.valueChanges.next(2);
+      lengthControl.valueChanges.next(7);
 
-        component.onCommitButtonClicked();
+      component.onCommitButtonClicked();
 
-        expect(component.isFormSubmitted).toBe(false);
-        expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
-        expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
+      expect(component.isFormSubmitted).toBe(false);
+      expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
+      expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
 
-        expect(createAssemblySpy).toHaveBeenCalledTimes(1);
-        expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
-        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
-      });
+      expect(createAssemblySpy).toHaveBeenCalledOnceWith(component.estimateLineItem);
+      expect(component.takeoffCommitted.emit).toHaveBeenCalledOnceWith({ shouldSaveAnnotation: true });
     });
 
     it(`should set priceLaborUnit with 0 for children `, () => {
@@ -996,7 +986,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, []);
     });
 
-    it('should call saveTakeoff if isDevAddTakeoffSagaEnabled is true and the current line item has annotations', () => {
+    it('should call createLineItemsAnnotations if the current line item has annotations', () => {
       const estimateLineItem: EstimateLineItem = {
         id: null,
         catalog: Catalog.Luckins,
@@ -1035,7 +1025,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       } as AnnotationGroup;
 
       const stateService: StateService = TestBed.inject(StateService);
-      const saveTakeoffSpy = spyOn(stateService, 'saveTakeoff');
+      const saveTakeoffSpy = spyOn(stateService, 'createLineItemsAnnotations');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -1055,7 +1045,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
       spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
 
-      component.isDevAddTakeoffSagaEnabled = true;
       component.annotationGroupId = 'id';
       component.estimateLineItem = estimateLineItem;
       component.currentAnnotation = annotation;
@@ -1066,92 +1055,75 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       component.onCommitButtonClicked();
 
-      expect(saveTakeoffSpy).toHaveBeenCalledTimes(1);
-      expect(saveTakeoffSpy).toHaveBeenCalledWith([estimateLineItem], expectedAnnotation);
+      expect(saveTakeoffSpy).toHaveBeenCalledOnceWith([estimateLineItem], expectedAnnotation);
     });
 
-    [
-      {
-        isDevAddTakeoffSagaEnabled: true,
-        annotationGroupId: null,
-      },
-      {
-        isDevAddTakeoffSagaEnabled: false,
-        annotationGroupId: 'id',
-      },
-      {
-        isDevAddTakeoffSagaEnabled: false,
-        annotationGroupId: null,
-      },
-    ].forEach((testCase) => {
-      it(`should call createAssembly if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled} and annotationGroupId is ${testCase.annotationGroupId}`, () => {
-        const estimateLineItem: EstimateLineItem = {
-          id: null,
-          catalog: Catalog.Luckins,
-          catalogNumber: '12345',
-          discountMultiplier: 1,
-          estimateId: '1',
-          itemId: '1',
-          itemDescription: 'Test description',
-          itemType: 'itemType',
-          labor: 0,
-          laborTotal: 0,
-          manufacturer: 'test manufacturer',
-          material: ' ',
-          netPrice: 0,
-          origin: Origin.Manual,
-          priceTotal: 0,
-          priceQuantity: 1,
-          laborQuantity: 1,
-          sizeString: 'No Size',
-          sizes: [],
-          unitPrice: 123.89,
-          quantity: 0,
-          wbsMetadata: {},
-          isAssembly: true,
-          children: [
-            <any>{
-              quantity: 1,
-            },
-          ],
-        };
+    it(`should call createAssembly if annotationGroupId is undefined`, () => {
+      const annotationGroupId = null;
+      const estimateLineItem: EstimateLineItem = {
+        id: null,
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        labor: 0,
+        laborTotal: 0,
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceQuantity: 1,
+        laborQuantity: 1,
+        sizeString: 'No Size',
+        sizes: [],
+        unitPrice: 123.89,
+        quantity: 0,
+        wbsMetadata: {},
+        isAssembly: true,
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
+      };
 
-        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
 
-        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-        const valueSubject = new Subject();
-        const countControl = {
-          value: 2,
-          invalid: false,
-          valueChanges: valueSubject.asObservable(),
-        } as AbstractControl<any, any>;
-        const lengthControl = {
-          value: 2,
-          invalid: false,
-          valueChanges: valueSubject.asObservable(),
-        } as AbstractControl<any, any>;
-        spyOnProperty(component, 'countControl').and.returnValue(countControl);
-        spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
-        spyOnProperty(component.addAssemblyForm, 'invalid', 'get').and.returnValue(false);
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
+      const lengthControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component.addAssemblyForm, 'invalid', 'get').and.returnValue(false);
 
-        component.isDevAddTakeoffSagaEnabled = testCase.isDevAddTakeoffSagaEnabled;
-        component.annotationGroupId = testCase.annotationGroupId;
-        component.estimateLineItem = estimateLineItem;
+      component.annotationGroupId = annotationGroupId;
+      component.estimateLineItem = estimateLineItem;
 
-        estimateLineItem.origin = Origin.Manual;
-        estimateLineItem.annotationGroupId = testCase.annotationGroupId;
+      estimateLineItem.origin = Origin.Manual;
+      estimateLineItem.annotationGroupId = annotationGroupId;
 
-        component.onCommitButtonClicked();
+      component.onCommitButtonClicked();
 
-        expect(createAssemblySpy).toHaveBeenCalledTimes(1);
-        expect(createAssemblySpy).toHaveBeenCalledWith(estimateLineItem);
-      });
+      expect(createAssemblySpy).toHaveBeenCalledOnceWith(estimateLineItem);
     });
 
-    it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true and the current line item has annotations', () => {
+    it('should set the userId and userName on currentAnnotation if the current line item has annotations', () => {
       const estimateLineItem = {
         id: null,
         isAssembly: true,
@@ -1169,9 +1141,8 @@ describe('TakeoffAddAssemblyComponent', () => {
       } as AnnotationGroup;
 
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
       stateService.currentAnnotation$ = of(annotation);
-      const saveTakeoffSpy = spyOn(stateService, 'saveTakeoff');
+      const saveTakeoffSpy = spyOn(stateService, 'createLineItemsAnnotations');
       const userId = '112221';
       const userName = 'test user';
       stateService.userId$ = of(userId);
@@ -1201,22 +1172,13 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onCommitButtonClicked();
 
       const expectedLineItem = {
-        id: estimateLineItem.id,
+        ...estimateLineItem,
         origin: Origin.Manual,
         annotationGroupId: annotationGroupId,
-        isAssembly: estimateLineItem.isAssembly,
-        itemDescription: estimateLineItem.itemDescription,
-        children: [
-          <any>{
-            quantity: 1,
-          },
-        ],
       } as EstimateLineItem;
 
       const expectedAnnotation = {
-        drawingId: annotation.drawingId,
-        estimateId: annotation.estimateId,
-        annotations: [],
+        ...annotation,
         user: {
           id: userId,
           name: userName,
@@ -1249,11 +1211,10 @@ describe('TakeoffAddAssemblyComponent', () => {
       } as AnnotationGroup;
 
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
       stateService.currentAnnotation$ = of(annotation);
       stateService.userId$ = of('221112');
       stateService.userName$ = of('test user 2');
-      const saveTakeoffSpy = spyOn(stateService, 'saveTakeoff');
+      const saveTakeoffSpy = spyOn(stateService, 'createLineItemsAnnotations');
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
@@ -1575,19 +1536,6 @@ describe('TakeoffAddAssemblyComponent', () => {
     });
   });
 
-  [true, false].forEach((value) =>
-    it('should set isDevAddTakeoffSagaEnabled$ with the featureDevAddTakeoffSaga$ from StateService', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSagaEnabled$ = of(value);
-
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isDevAddTakeoffSagaEnabled).toEqual(value);
-    })
-  );
-
   it('should set currentAnnotation$ with the currentAnnotation$ from StateService', () => {
     const annotation = {
       drawingId: 'drawingId',
@@ -1605,13 +1553,12 @@ describe('TakeoffAddAssemblyComponent', () => {
   });
 
   describe('initialize states for graphicalTakeoff and estimateTakeoff', () => {
-    it('should call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if isDevAddTakeoffSagaEnabled is true and annotationGroupId is defined', () => {
+    it('should call initializeGraphicalTakeoffStateForSaga and initializeStateForCreateLineItemsAnnotation if annotationGroupId is defined', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
       stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy('initializeGraphicalTakeoffStateForSaga');
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
+      estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation = jasmine.createSpy('initializeStateForCreateLineItemsAnnotation');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -1653,75 +1600,59 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onCommitButtonClicked();
 
       expect(stateService.initializeGraphicalTakeoffStateForSaga).toHaveBeenCalledTimes(1);
-      expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
+      expect(estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation).toHaveBeenCalledTimes(1);
     });
 
-    [
-      {
-        isDevAddTakeoffSagaEnabled: false,
-        annotationGroupId: null,
-      },
-      {
-        isDevAddTakeoffSagaEnabled: false,
-        annotationGroupId: 'id',
-      },
-      {
-        isDevAddTakeoffSagaEnabled: true,
-        annotationGroupId: null,
-      },
-    ].forEach((testCase) => {
-      it(`should not call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled} and annotationGroupId is ${testCase.annotationGroupId}`, () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
-        stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy(
-          'initializeGraphicalTakeoffStateForSaga'
-        );
+    it(`should not call initializeGraphicalTakeoffStateForSaga and initializeStateForCreateLineItemsAnnotation if annotationGroupId is undefined`, () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy(
+        'initializeGraphicalTakeoffStateForSaga'
+      );
 
-        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation = jasmine.createSpy('initializeStateForCreateLineItemsAnnotation');
 
-        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-        const valueSubject = new Subject();
-        const countControl = {
-          value: 2,
-          invalid: false,
-          valueChanges: valueSubject.asObservable(),
-        } as AbstractControl<any, any>;
-        const lengthControl = {
-          value: 2,
-          invalid: false,
-          valueChanges: valueSubject.asObservable(),
-        } as AbstractControl<any, any>;
-        spyOnProperty(component, 'countControl').and.returnValue(countControl);
-        spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
-        spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
+      const lengthControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
 
-        component.annotationGroupId = testCase.annotationGroupId;
-        component.estimateLineItem = {
-          id: null,
-          estimateId: '1',
-          itemId: '1',
-          itemDescription: 'Test description',
-          isAssembly: true,
-          children: [
-            <any>{
-              quantity: 1,
-            },
-          ],
-        } as EstimateLineItem;
-        component.currentAnnotation = {
-          drawingId: 'drawingId',
-          estimateId: 'estimateId',
-          annotations: [],
-        } as AnnotationGroup;
+      component.annotationGroupId = null;
+      component.estimateLineItem = {
+        id: null,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        isAssembly: true,
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
+      } as EstimateLineItem;
+      component.currentAnnotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      } as AnnotationGroup;
 
-        component.onCommitButtonClicked();
+      component.onCommitButtonClicked();
 
-        expect(stateService.initializeGraphicalTakeoffStateForSaga).not.toHaveBeenCalled();
-        expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).not.toHaveBeenCalled();
-      });
+      expect(stateService.initializeGraphicalTakeoffStateForSaga).not.toHaveBeenCalled();
+      expect(estimateTakeoffFacade.initializeStateForCreateLineItemsAnnotation).not.toHaveBeenCalled();
     });
   });
 });

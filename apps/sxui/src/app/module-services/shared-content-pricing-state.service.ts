@@ -24,13 +24,13 @@ export class SharedContentPricingStateService extends StateService {
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
     //startingBreadcrumb will be required change in the upcoming stories
-    this.startingBreadcrumb$ = this.projectsFacade.selectedBom$.pipe(
-      map((selectedBom) => {
+    this.startingBreadcrumb$ = this.projectsFacade.bom$.pipe(
+      map((bom) => {
         return [
           {
             id: 'bom',
             name: 'Bom',
-            path: `/bom/${selectedBom.id}`
+            path: `/bom/${bom.id}`
           }
         ]
       })

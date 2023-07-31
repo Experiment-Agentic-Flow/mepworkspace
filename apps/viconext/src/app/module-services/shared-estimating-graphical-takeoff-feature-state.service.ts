@@ -4,7 +4,7 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { combineLatest, of } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { MockService } from '../services/mock.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -38,6 +38,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeLayerId$ = of('');
   activeStyleId$ = of('');
   allDrawings$ = of(this.mockService.loadDrawings());
+  currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = of(true);
@@ -62,6 +63,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableLegend$ = of(true);
   enableMergeSplitAnnotations$ = of(true);
   enableMultiPageRuns$ = of(true);
+  enableOrganizeDrawings$ = of(true);
   featureMeasurementSummary$ = of(true);
   showSegmentLength$ = combineLatest([
     this.canvasSettings$.pipe(pluck('showSegmentLength')),
@@ -121,6 +123,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade,
+    private drawingsService: DrawingsService,
     private layersFacade: LayersFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -154,5 +157,12 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       angleInterval: 5,
     };
     return polarSettings;
+  }
+
+  checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
+    this.drawingsService.drawingNameExists(estimateId, drawingName);
+
+  renameDrawing(drawingId: string, newName: string, oldName: string) {
+    this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 }

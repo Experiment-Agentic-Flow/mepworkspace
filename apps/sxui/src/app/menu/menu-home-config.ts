@@ -34,7 +34,7 @@ export class MenuHomeConfig implements OnDestroy {
 
   private getMenuItems() {
     this.menuTopItems.push(this.menuDefinition.projects());
-    this.menuTopItems.push(this.menuDefinition.myOrders());
+    this.menuTopItems.push(this.menuDefinition.myQuotesAndOrders());
     this.searchStateService.isSearchItemEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((isEnable) => {
       if (isEnable) {
         this.menuTopItems.push(this.menuDefinition.search());

@@ -13,7 +13,7 @@ import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
-import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 
 @Component({
@@ -43,7 +43,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   isOpen = false;
   takeoffPanelForm: FormGroup;
 
-  constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade) {
+  constructor(
+    formBuilder: FormBuilder, 
+    private takeoffPanelFacade: TakeoffPanelFacade,
+    private sharedTakeoffFacade: SharedTakeoffFacade
+  ) {
     this.takeoffPanelForm = formBuilder.group({});
     this.takeoffPanelForm.addControl('workBreakdowns', new FormGroup({}));
     this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
@@ -62,6 +66,12 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
     this.takeoffPanelFacade.activeTakeoff$.pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.takeoffPanelForm.markAsUntouched();
+    });
+
+    this.sharedTakeoffFacade.takeoffError$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
+      Object.values(this.takeoffPanelForm.controls).forEach((control) => {
+        control.updateValueAndValidity({ emitEvent: false });
+      });
     });
   }
 

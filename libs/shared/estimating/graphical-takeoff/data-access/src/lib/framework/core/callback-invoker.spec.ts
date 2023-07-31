@@ -1,4 +1,3 @@
-
 import { CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import CallbackInvoker, { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback-invoker';
 
@@ -12,9 +11,13 @@ describe('CallbackInvoker', () => {
       spyOn(CallbackInvoker, 'invoke');
       const data = { da: 'ta' };
 
-      CallbackInvoker.invokeInput('testName', data);
+      CallbackInvoker.invokeInput('testName' as CANVAS_CALLBACK_NAME, data);
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({ type: 'input', name: 'testName', data });
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
+        type: CANVAS_CALLBACK_TYPE.input,
+        name: 'testName' as CANVAS_CALLBACK_NAME,
+        data,
+      });
     });
   });
 
@@ -23,9 +26,13 @@ describe('CallbackInvoker', () => {
       spyOn(CallbackInvoker, 'invoke');
       const data = { da: 'ta' };
 
-      CallbackInvoker.invokeNotify('testName', data);
+      CallbackInvoker.invokeNotify('testName' as CANVAS_CALLBACK_NAME, data);
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({ type: 'notify', name: 'testName', data });
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
+        type: CANVAS_CALLBACK_TYPE.notify,
+        name: 'testName' as CANVAS_CALLBACK_NAME,
+        data,
+      });
     });
   });
 
@@ -80,8 +87,8 @@ describe('CallbackInvoker', () => {
         CallbackInvoker.invokeToggleForegroundCanvasCallback(value);
 
         const expectedArguments = {
-          type: 'switchCanvas' as const,
-          name: 'foregroundCanvasCallback',
+          type: CANVAS_CALLBACK_TYPE.switchCanvas,
+          name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
           data: { visibleForegroundCanvas: value },
         };
 
@@ -124,7 +131,8 @@ describe('CallbackInvoker', () => {
       expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
         type: CANVAS_CALLBACK_TYPE.legend,
         name: CANVAS_CALLBACK_NAME.toggleLegend,
+        data: {},
       });
-    })
-  })
+    });
+  });
 });

@@ -21,34 +21,58 @@ describe('LibraryTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    it('should set the catalog the content originates from', () => {
-      const contentCatalog = 'catalog';
-      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentSelected({ catalog: contentCatalog, itemId: '' }));
+    [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent].forEach((testCaseAction) => {
+      it('should set the catalog the content originates from', () => {
+        const contentCatalog = 'catalog';
+        const result = libraryTakeoffReducer(state, testCaseAction({ catalog: contentCatalog, itemId: '' }));
 
-      expect(result.contentCatalog).toEqual(contentCatalog);
+        expect(result.contentCatalog).toEqual(contentCatalog);
+      });
     });
   });
 
-  describe('availableSizesLoaded', () => {
-    it('should set the available sizes', () => {
-      const loadedSizes = ['1x1', '2x2'];
-      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.availableSizesLoaded({ sizes: loadedSizes }));
+  describe('contentDetailsLoaded', () => {
+    const itemSizes = [
+      { size: '1x1', unitPrice: 1, laborHours: 2 },
+      { size: '2x2', unitPrice: 3, laborHours: 4 },
+    ];
 
-      expect(result.availableSizes).toEqual(loadedSizes);
-      expect(result.availableSizes).not.toBe(loadedSizes);
+    it('should set the available sizes to match those loaded with the item', () => {
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { availableSizes: itemSizes } } as any)
+      );
+
+      expect(result.availableSizes).toEqual(itemSizes);
+      expect(result.availableSizes).not.toBe(itemSizes);
     });
 
-    it('should clear the current item size when more than one size is loaded', () => {
-      const loadedSizes = ['1x1', '2x2'];
+    it('should set the available sizes to contain a single size when no available sizes exist were loaded with the item', () => {
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { size: '1x1', laborHours: 1, unitPrice: 2 } } as any)
+      );
+
+      expect(result.availableSizes).toEqual([{ size: '1x1', laborHours: 1, unitPrice: 2 }]);
+    });
+
+    it('should clear the current item size when more than one available size exists for the item', () => {
       state.itemSize = '1x1';
-      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.availableSizesLoaded({ sizes: loadedSizes }));
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({ content: { availableSizes: itemSizes } } as any)
+      );
 
       expect(result.itemSize).toBeUndefined();
     });
 
-    it('should automatically set the the current item size when there is a single avalable size', () => {
-      const loadedSizes = ['1x1'];
-      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.availableSizesLoaded({ sizes: loadedSizes }));
+    it('should set the the current item size to be that of the single available size when only one size exists', () => {
+      const result = libraryTakeoffReducer(
+        state,
+        LibraryTakeoffAction.contentDetailsLoaded({
+          content: { availableSizes: [{ size: '1x1', unitPrice: 1, laborHours: 2 }] },
+        } as any)
+      );
 
       expect(result.itemSize).toEqual('1x1');
     });

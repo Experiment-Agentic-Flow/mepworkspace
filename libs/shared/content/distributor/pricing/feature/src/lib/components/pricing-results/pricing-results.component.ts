@@ -33,7 +33,7 @@ import cloneDeep from 'lodash/cloneDeep';
   providers: [
     PricingResultsGridConfig,
     PricingResultsGridColumnDefinition,
-    PricingResultsGridDistributorColumnDefinition,
+    PricingResultsGridDistributorColumnDefinition
   ],
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {

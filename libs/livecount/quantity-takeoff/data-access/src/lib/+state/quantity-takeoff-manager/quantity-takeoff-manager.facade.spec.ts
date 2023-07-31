@@ -5,7 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -24,7 +24,7 @@ describe('QuantityTakeoffManagerFacade', () => {
 
   describe('selectedRowItem$', () => {
     it('should provide the selected row from state', () => {
-      const expectedResult = { id: '1', itemDescription: 'item', itemType: 1 } as QuantityTakeoffItem;
+      const expectedResult = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual } as QuantityTakeoffItem;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
 
@@ -38,7 +38,7 @@ describe('QuantityTakeoffManagerFacade', () => {
 
   describe('getUpdatedItemType$', () => {
     it('should provide the updated Item type from state', () => {
-      const expectedResult = 1;
+      const expectedResult = QuantityTakeoffItemType.manual;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getUpdatedItemType, expectedResult);
 
@@ -54,7 +54,7 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
-      const row = { id: '1', itemDescription: 'item', itemType: 1 } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.rowSelected(row);
@@ -69,9 +69,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.itemTypeUpdated(1);
+      subject.itemTypeUpdated(QuantityTakeoffItemType.manual);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemTypeUpdated({ value: 1 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemTypeUpdated({ value: QuantityTakeoffItemType.manual }));
     });
   });
 
@@ -96,6 +96,17 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.resetIsTakeoffManagerLoaded();
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
+    });
+  });
+  describe('takeoffItemDelete', () => {
+    it('should delete Item', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.deleteQuantityTakeoffItem("ItemId");
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({itemId : "ItemId"}));
     });
   });
 });

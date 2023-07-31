@@ -3,7 +3,7 @@ import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -51,6 +51,12 @@ describe('OrdersComponent', () => {
             uomQuantity: 10,
             quantity: 10
           },
+          responsePricing: {
+            currency: 'USD',
+            unitPrice: 100,
+            uomQuantity: 100,
+            quantity: 10
+          }
         }
       ],
       itemCount: 2,
@@ -1155,7 +1161,7 @@ describe('OrdersComponent', () => {
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-            const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
+            const validOrderLines = <any>[{ requestPricing: { quantity: 10 }, responsePricing: { unitPrice: 1, quantity: 10, uomQuantity: 1 } }];
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Draft } } as any);
             ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
@@ -1829,7 +1835,6 @@ describe('OrdersComponent', () => {
     it(`should return false when the order is digital with changes pending status and there is no order line with resolution changes pending`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
-      mockOrderLineResponse.items[0].supplierQuantity = 10;
       ordersFacade.orderLines$ = of(mockOrderLineResponse);
 
       const fixture = TestBed.createComponent(OrdersComponent);
@@ -1846,6 +1851,13 @@ describe('OrdersComponent', () => {
     it(`should return true when the order is digital with changes pending status and there is at least an order line with resolution changes pending`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
+      mockOrderLineResponse.items[0].responsePricing = {
+          currency: 'USD',
+          unitPrice: 100,
+          uomQuantity: 10,
+          quantity: 10
+      };
+
       ordersFacade.orderLines$ = of(mockOrderLineResponse);
 
       const fixture = TestBed.createComponent(OrdersComponent);
@@ -1859,4 +1871,37 @@ describe('OrdersComponent', () => {
       expect(emits).toEqual([true]);
     });
   });
+
+  describe('getSupplierPrice', () => {
+    [
+      { unitPrice: 1, quantity: 20, uomQuantity: 10, expectedResult: 2 },
+      { unitPrice: 100, quantity: 3, uomQuantity: 10, expectedResult: 30 },
+      { unitPrice: 15, quantity: 2, uomQuantity: 5, expectedResult: 6 },
+    ].forEach((testData) => {
+      it('should calcuated the supplier price', () => {
+        const fixture = TestBed.createComponent(OrdersComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let expected = component.getSupplierPrice(testData.unitPrice, testData.quantity, testData.uomQuantity);
+
+        expect(expected).toEqual(testData.expectedResult);
+      });
+    });
+
+    [
+      { uomQuantity: 0 },
+      { uomQuantity: -1 },
+      ].forEach((testData) => {
+      it('should not calcuated the supplier price when uomQuantity is less then 0', () => {
+        const fixture = TestBed.createComponent(OrdersComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let expected = component.getSupplierPrice(0, 0, testData.uomQuantity);
+
+        expect(expected).toEqual(0);
+      });
+    });
+  })
 });

@@ -1,0 +1,20 @@
+@import 'trimbleThemes/theme.scss';
+
+::ng-deep .drawings-rename-review-content {
+  height: 400px;
+  position: relative;
+
+  .mep-spinner-background {
+    position: absolute;
+  }
+}
+
+::ng-deep .drawings-rename-review-footer {
+  display: flex;
+  justify-content: flex-end;
+
+  & .th-button {
+    padding: 0 16px;
+    margin: 16px 0 0 8px;
+  }
+}

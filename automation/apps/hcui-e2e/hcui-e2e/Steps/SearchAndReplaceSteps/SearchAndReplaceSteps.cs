@@ -58,6 +58,8 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private SearchReplaceHelper _searchReplaceHelper;
     private Spinners _spinner;
     private List<CustomItemsData> customItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
+    private List<CustomItemsData> searchReplaceItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"));
+    private List<CustomItemsData> searchReplaceMultipleInstanceItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplaceMultipleInstance.json"));
     private int itemToReplaceindex = 0;
     private int lineItemRowindex = 0;
     private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
@@ -67,7 +69,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private Content naElecTradeServiceCountBasedItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private Content naElecTradeServiceLengthBasedItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private CommonHelper _commonHelper;
-
+    
     public SearchAndReplaceSteps(AssertHelper assertHelper, CommonHelper commonHelper, ScenarioContext scenarioContext, AuditTrailPage auditTrailPage, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, SearchAndReplacePage searchAndReplacePage, ProjectHelper projectHelper, ContentSearchPage contentSearchPage, SearchReplaceHelper searchReplaceHelper, Spinners spinners)
     {
       _assertHelper = assertHelper;
@@ -84,15 +86,6 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _spinner = spinners;
     }
 
-    [Given(@"the estimator creates two custom items")]
-    public void GivenTheEstimatorCreatesTwoCustomItems()
-    {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
-    }
-
     [Given(@"the estimator creates a count based custom item and length based custom item")]
     public void GivenTheEstimatorCreatesACountBasedCustomItemAndLengthBasedCustomItem()
     {
@@ -100,6 +93,15 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
+    }
+
+    [Given(@"the estimator creates a length based custom item and count based custom item")]
+    public void GivenTheEstimatorCreatesALengthBasedCustomItemAndCountBasedCustomItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
     }
 
     [Given(@"the estimator creates two count based custom items")]
@@ -426,6 +428,68 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _auditTrailHelper.SelectAnItemToReplace(0);
     }
 
+    [When(@"the estimator choose to replace the multiple instance Custom item with another Custom item")]
+    public void WhenTheEstimatorChooseToReplaceTheMultipleInstanceCustomItemWithAnotherCustomItem()
+    {
+      ReplaceItemInTheAuditGrid(2, 0,true);
+    }
+
+    [Then(@"the multiple instance count based Custom item should replace with the count based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[1], customItemsList[13], searchReplaceMultipleInstanceItemsList[0] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+    [Then(@"the multiple instance count based Custom item should replace with the length based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[3], customItemsList[0], searchReplaceMultipleInstanceItemsList[2] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+    [Then(@"the multiple instance length based Custom item should replace with the length based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[5], customItemsList[14], searchReplaceMultipleInstanceItemsList[4] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+    [Then(@"the multiple instance length based Custom item should replace with the count based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[7], customItemsList[1], searchReplaceMultipleInstanceItemsList[6] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+    [Then(@"the multiple instance count based and length based Custom item should replace with the count based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceCountBasedAndLengthBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[9], customItemsList[13], searchReplaceMultipleInstanceItemsList[8] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+    [Then(@"the multiple instance count based and length based Custom item should replace with the length based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceCountBasedAndLengthBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[11], customItemsList[0], searchReplaceMultipleInstanceItemsList[10] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+    [Then(@"the multiple instance length based and count based Custom item should replace with the length based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceLengthBasedAndCountBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[13], customItemsList[14], searchReplaceMultipleInstanceItemsList[12] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
+    [Then(@"the multiple instance length based and count based Custom item should replace with the count based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceLengthBasedAndCountBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[15], customItemsList[1], searchReplaceMultipleInstanceItemsList[14] };
+      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+    }
+
     #region private methods
 
     public void VerifyAfterReplaceInTheAuditGrid(string region, CustomItemsData customItemData, int lineItemRowindex)
@@ -440,11 +504,15 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    private void ReplaceItemInTheAuditGrid(int itemToReplaceindex, int lineItemRowindex)
+    private void ReplaceItemInTheAuditGrid(int itemToReplaceindex, int lineItemRowindex,bool shouldReplaceMultipleInstance=false)
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
+      if (shouldReplaceMultipleInstance)
+      {
+        _searchAndReplacePage.ClickReplaceMultipleInstanceCheckBox();
+      }
       WhenTheEstimatorNavigatesToCustomItemTabInSearchAndReplacePanel();
       _searchAndReplacePage.ClickOnLineItem(lineItemRowindex);
       _searchAndReplacePage.ClickReplaceItemButton();
@@ -458,6 +526,21 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
+    }
+
+    public void VerifyMultipleRowsAfterReplaceInTheAuditGrid(string region, List<CustomItemsData> customItemsDataList)
+    {
+      _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
+      _auditTrailPage.ClickCustomItemsLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      for (int index = 0; index < customItemsDataList.Count; index++)
+      {
+        _assertHelper.AssertHelper_AuditTrailGrid(region, customItemsDataList[index],index);
+      }
+      _projectHelper.DeleteAllProjects();
     }
 
     #endregion private methods

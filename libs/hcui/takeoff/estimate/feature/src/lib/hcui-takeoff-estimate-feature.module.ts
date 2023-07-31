@@ -59,6 +59,8 @@ import { overrideTranslations, scopeLoader } from './transloco.scope';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { scopeName } from '../translocoFeatureScope';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -102,6 +104,19 @@ export const estimateTakeoffRoutes = (menuType) => [
         data: {
           breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
+        },
+      },
+      {
+        path: 'favorite',
+        canActivate: [FeatureFlagGuard],
+        loadChildren: () =>
+          import('@hcworkspace/hcui/takeoff/favorites/feature').then((m) => m.HcuiTakeoffFavoritesFeatureModule),
+        data: {
+          breadcrumb: { skip: true },
+          estimatesGuard: { redirectTo: 'estimates' },
+          featureFlagGuard: { name: 'TruEst_RefactorFavoriteTakeoff' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
@@ -221,6 +236,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     DxSelectBoxModule,
     SharedUserInterfaceToggleButtonModule,
     HcuiTakeoffCustomItemsFeatureModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     EstimateTakeoffComponent,
