@@ -5,13 +5,12 @@ import { ModelsState, initialState, modelsReducer } from './models.reducer';
 describe('Models Reducer', () => {
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
-      const state = { modelsLoaded: true,modelsLoadError: 'error' };
-      const action = ModelsActions.loadModels({ estimateId: 'estimateId' });
+      const state = { modelsLoaded: true, modelsLoadError: 'error' };
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId', projectId: 'projectId' });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
       expect(result.modelsLoadError).toBeUndefined();
-
     });
     it('should return list of models', () => {
       const models: Model3D[] = [
@@ -19,7 +18,7 @@ describe('Models Reducer', () => {
           id: 'id1',
           name: '3DModel1',
           thumbnailPath: 'model.png',
-          status: 1,
+          status: '1',
           createdDate: '21/06/23',
           estimateId: 'estimateId',
         },
@@ -38,6 +37,30 @@ describe('Models Reducer', () => {
       expect(result.modelsLoaded).toBe(false);
       expect(result.modelsList.length).toBe(0);
       expect(result.modelsLoadError).toEqual('load error');
+    });
+    it('should set psetLibraryCreated as true', () => {
+      const state = { psetLibraryCreated: false };
+      const action = ModelsActions.createLibrarySuccess();
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.psetLibraryCreated).toBe(true);
+    });
+    it('should set psetLibraryCreated as false', () => {
+      const state = { psetLibraryCreated: true };
+      const action = ModelsActions.createLibrary({ customerId: 'accountId', projectId: 'projectId' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.psetLibraryCreated).toBe(false);
+    });
+    it('should set psetDefinitionCreated as true', () => {
+      const state = { psetDefinitionCreated: false };
+      const action = ModelsActions.createDefinitionSuccess();
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.psetDefinitionCreated).toBe(true);
+    });
+    it('should set psetDefinitionCreated as false', () => {
+      const state = { psetDefinitionCreated: true };
+      const action = ModelsActions.createDefinition({ estimateId: 'estimateId', projectId: 'projectId' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.psetDefinitionCreated).toBe(false);
     });
   });
 });

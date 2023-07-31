@@ -4,7 +4,7 @@ import { ManageAnnotationLayerComponent } from './manage-annotation-layer.compon
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { of } from 'rxjs';

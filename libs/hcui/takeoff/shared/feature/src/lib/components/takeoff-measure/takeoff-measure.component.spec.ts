@@ -163,7 +163,38 @@ describe('TakeoffMeasureComponent', () => {
           expect(measureTypeSelect.readonly).toBe(testCase.updatedReadOnlyState);
         });
       });
+     
+      it('should set the measure type control to read only if the isMeasureTypeReadOnly input is true and isTakeoffMeasureTypeReadOnly$ is false', () => {
+        const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        mockTakeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$ = of(false);
+
+        const fixture = setupFixture().fixture;
+        fixture.componentInstance.isMeasureTypeReadOnly = true;
+        fixture.detectChanges();
+
+        // Assert
+        const measureTypeSelect = fixture.debugElement
+          .query(By.css(`[data-test-select='measureType']`))
+          .injector.get(NgSelectComponent);
+        expect(measureTypeSelect.readonly).toBe(true);
+      });
+
+      it('should set the measure type control to writable if the isMeasureTypeReadOnly input is false and isTakeoffMeasureTypeReadOnly$ is false', () => {
+        const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+        mockTakeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$ = of(false);
+
+        const fixture = setupFixture().fixture;
+        fixture.detectChanges();
+        fixture.componentInstance.isMeasureTypeReadOnly = false;
+
+        // Assert
+        const measureTypeSelect = fixture.debugElement
+          .query(By.css(`[data-test-select='measureType']`))
+          .injector.get(NgSelectComponent);
+        expect(measureTypeSelect.readonly).toBe(false);
+      });
     });
+  
 
     describe('Measure Type Hidden', () => {
       it('should also clear the length value when the count is cleared', () => {
