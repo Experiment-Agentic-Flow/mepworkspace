@@ -35,7 +35,7 @@ import {
   MainGraphicalTakeoffComponent,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';

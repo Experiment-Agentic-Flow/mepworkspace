@@ -9,7 +9,7 @@ import {
   DrawingCanvasSnackbarService,
   MainGraphicalTakeoffComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { StateService } from '../../..';

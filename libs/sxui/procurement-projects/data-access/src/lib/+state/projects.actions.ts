@@ -1,4 +1,4 @@
-import { BomMetaData, BomModel, CreateBomDefinitionRequest, ErpProjectResponse, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel, CreateBomDefinitionRequest, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -23,7 +23,20 @@ export const loadBomsSuccess = createAction('[Procurement Projects] Load Boms Su
 
 export const loadBomsFailure = createAction('[Procurement Projects] Load Boms Failure', props<{ errorMessage: any }>());
 
-export const loadBomLinesSuccess = createAction('[Procurement Projects] Load Bom Lines Success');
+export const loadBomLines = createAction('[Procurement Projects] Load Bom Lines', props<{ bomId: string, pageNumber: number; pageSize?: number }>());
+
+export const loadBomLinesSuccess = createAction(
+  '[Procurement Projects] Load Bom Lines Success',
+  props<{ bomLines: Paginated<BomLineResponse>}>()
+);
+
+export const loadBomLinesFailure = createAction('[Procurement Projects] Load Bom Lines Failure', props<{ errorMessage: any }>());
+
+export const updateBomLine = createAction('[Procurement Projects] Update Bom Line', props<{ bomLineId: string, operation: string, path: string, value: string }>());
+
+export const updateBomLineSuccess = createAction('[Procurement Projects] Update Bom Line Success');
+
+export const updateBomLineFailure = createAction('[Procurement Projects] Update Bom Line Failure', props<{ errorMessage: any }>());
 
 export const bomSelected = createAction('[Procurement Projects] Bom Selected', (bom: BomModel) => ({ bom }));
 
