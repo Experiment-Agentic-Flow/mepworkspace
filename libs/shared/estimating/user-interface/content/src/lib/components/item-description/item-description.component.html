@@ -19,7 +19,8 @@
       [placeholder]="t('placeholder')"
       [value]="description"
       (focus)="onDescriptionFocused()"
-      (input)="onDescriptionChange($event.target.value)"
+      (input)="onDescriptionChange($event.target.value)" 
+      title="{{ description }}"   
     />
   </div>
 
@@ -35,6 +36,7 @@
       [value]="description"
       (input)="onDescriptionChange($event.target.value)"
       (focus)="onDescriptionFocused()"
+      title="{{ description }}"      
     ></textarea>
   </div>
 

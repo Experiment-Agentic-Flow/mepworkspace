@@ -160,7 +160,7 @@ export class PolygonAnnotationTool extends AnnotationTool {
 
     const notify = polygon.groupType === AnnotationGroupType.areaTakeoff;
 
-    this.dataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify });
+    this.dataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify, runEnded: true });
 
     this.resetToolState();
     this.canvas.requestRenderAll();
