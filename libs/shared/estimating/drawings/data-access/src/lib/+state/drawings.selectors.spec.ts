@@ -591,7 +591,7 @@ describe('Drawings Selectors', () => {
     });
 
     it('should return empty array if files or folders from Trimble Connect do NOT exist and selected project is NOT set', () => {
-      const result  = drawingsQuery.getDrawingsFilesAndFolders(storeState);
+      const result = drawingsQuery.getDrawingsFilesAndFolders(storeState);
 
       expect(result).toEqual([]);
     });
@@ -678,7 +678,7 @@ describe('Drawings Selectors', () => {
   describe('getUnmanagedDrawings', () => {
     it('should return the unmanaged drawings from state', () => {
       storeState.drawings.drawingsList[0].connectFileId = 'file1-id';
-      storeState.drawings.drawingsList[1].connectFileId = 'file2-id';
+      storeState.drawings.drawingsList[1].connectFileId = 'file4-id';
 
       storeState.projects.filesAndFolders = [
         { id: 'folder0-id', pid: 'root1-id', nm: 'folder0', tp: 'FOLDER' },
@@ -687,13 +687,17 @@ describe('Drawings Selectors', () => {
         { id: 'file1-id', pid: 'folder1-id', nm: 'file1', tp: 'FILE' },
         { id: 'file2-id', pid: 'folder1-id', nm: 'file2', tp: 'FILE' },
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
+        { id: 'file4-id', pid: 'root1-id', nm: 'file4', tp: 'FILE' },
       ] as FSObject[];
 
       storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
 
       const result = drawingsQuery.getUnmanagedDrawings(storeState);
 
-      expect(result).toEqual([{ id: 'DRAWING-CCC', name: '', scaleId: '', connectFileId: '' }] as Drawing[]);
+      expect(result).toEqual([
+        { id: 'DRAWING-BBB', name: '', scaleId: '', connectFileId: 'file4-id' },
+        { id: 'DRAWING-CCC', name: '', scaleId: '', connectFileId: '' },
+      ] as Drawing[]);
     });
   });
 });

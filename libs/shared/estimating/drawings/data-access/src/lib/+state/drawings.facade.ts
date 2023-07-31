@@ -3,11 +3,10 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
   DrawingOverlay,
-  ConnectFileOrFolderItem,
+  DrawingsSelection,
   Legend,
   StatusType,
   UploadRequest,
-  DrawingsSelection,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
@@ -48,8 +47,8 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
-  SetDrawingsListFilterText,
   SetCurrentDrawingsSelection,
+  SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
@@ -302,9 +301,7 @@ export class DrawingsFacade {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
   }
 
-  setCurrentDrawingsSelection(
-    currentDrawingsSelection: DrawingsSelection
-  ) {
+  setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
   }
 }
