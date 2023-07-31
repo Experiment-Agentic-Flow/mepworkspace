@@ -636,6 +636,7 @@ describe('CanvasManager', () => {
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoff-id',
         command,
+        canDraw: true
       });
       spyOn(canvasManager, 'setTakeoffTool');
 
@@ -654,6 +655,7 @@ describe('CanvasManager', () => {
         isLinkToEstimatingStep: true,
         takeoffId: 'test-takeoff-id',
         command,
+        canDraw: true
       });
       spyOn(canvasManager, 'setTakeoffTool');
 
@@ -688,6 +690,7 @@ describe('CanvasManager', () => {
           },
         },
         isLinkToEstimatingStep: false,
+        canDraw: true
       } as NextTakeoff);
       expect(canvasManager.changeTool).toHaveBeenCalledWith(command);
     });

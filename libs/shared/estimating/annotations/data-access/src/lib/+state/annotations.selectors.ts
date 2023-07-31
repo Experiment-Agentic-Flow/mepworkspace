@@ -208,11 +208,6 @@ const getIsCloneAndUnlinkAnnotationsError = createSelector(
   (state) => state.isCloneAndUnlinkAnnotationsError
 );
 
-const getShowRenameCurrentDrawingForm = createSelector(
-  getAnnotationsState,
-  (state) => state.showRenameCurrentDrawingForm
-);
-
 const getIsAnnotationDetailsPanelPinned = createSelector(getAnnotationsState, (state) => state.isDetailsPanelPinned);
 
 const getShowAnnotationDetailsPanel = createSelector(getAnnotationsState, (state) => state.showAnnotationDetailsPanel);
@@ -233,6 +228,8 @@ const getcurrentAdderOrElevationValue = createSelector(
 );
 
 const getIsAutoAlignComplete = createSelector(getAnnotationsState, (state) => state.isAutoAlignComplete);
+
+const getIsDrawingAlignError = createSelector(getAnnotationsState, (state) => state.isDrawingAlignError);
 
 function isCountedAnnotationGroup(
   group: AnnotationGroup
@@ -271,11 +268,11 @@ export const annotationsQuery = {
   getSelectedAnnotationSegmentDetails,
   getIsCloneAndUnlinkAnnotationsComplete,
   getIsCloneAndUnlinkAnnotationsError,
-  getShowRenameCurrentDrawingForm,
   getIsAnnotationDetailsPanelPinned,
   getShowAnnotationDetailsPanel,
   getIsEstimatingFilteringEnabled,
   getIsMeasurementReportInProgress,
   getcurrentAdderOrElevationValue,
   getIsAutoAlignComplete,
+  getIsDrawingAlignError,
 };

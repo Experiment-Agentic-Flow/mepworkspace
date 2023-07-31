@@ -1,5 +1,5 @@
-<div *ngIf="nextTakeoff$ | async">
-  <div class="buttons" *transloco="let t; read: 'sharedAnnotations.linkTakeoff'">
+<div *ngIf="nextTakeoff$ | async" >
+  <div class="buttons" *transloco="let t; read: 'livecountGraphical.linkTakeoff'">
     <button class="theme-button-secondary" (click)="cancel()">
       {{ t('cancel') }}
     </button>

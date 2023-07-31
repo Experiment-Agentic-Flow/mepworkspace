@@ -20,6 +20,7 @@ import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/c
 import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HcuiTakeoffGraphicalDataAccessModule } from '@hcworkspace/takeoff/graphical/data-access';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -47,7 +48,8 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffFavoritesFeatureModule,
     HcuiTakeoffCustomItemsFeatureModule,
     HcuiTakeoffGraphicalDataAccessModule,
-    SharedUserInterfaceMepSnackbarModule
+    SharedUserInterfaceMepSnackbarModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],
   exports: [RouterModule],
