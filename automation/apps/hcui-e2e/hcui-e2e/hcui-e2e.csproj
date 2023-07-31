@@ -73,6 +73,9 @@
     <None Update="DevEnv_Hema.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="StgEnv_Hema.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\customAssembly\Assemblies.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -103,7 +106,10 @@
     <None Update="TestData\SearchReplace.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\SearchReplaceMultipleInstance.json">
+    <None Update="TestData\SearchReplaceAssertion\SearchReplaceMultipleInstance.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\SearchReplaceAssertion\SearchReplaceSingleInstance.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Summary\SummaryGridDataEditLabor.json">
