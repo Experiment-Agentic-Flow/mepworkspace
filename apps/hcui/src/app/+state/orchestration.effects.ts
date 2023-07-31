@@ -399,12 +399,12 @@ export class OrchestrationEffects {
     )
   );
 
-  takeoffWithSagaCreated$ = createEffect(() =>
+  takeoffCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.takeoffCreated),
       mergeMap((action) => {
         return [
-          EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+          EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
           AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
@@ -422,12 +422,12 @@ export class OrchestrationEffects {
       withLatestFrom(this.estimateTakeoffFacade.isLineItemCreated$),
       filter(([_, isLineItemCreated]) => isLineItemCreated),
       map(() => {
-        return GraphicalTakeoffActions.saveTakeoffBySagaCompleted();
+        return GraphicalTakeoffActions.saveTakeoffCompleted();
       })
     )
   );
 
-  takeoffWithSagaError$ = createEffect(() =>
+  takeoffError$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.takeoffError),
       mergeMap((action) => {
@@ -439,7 +439,7 @@ export class OrchestrationEffects {
         }
 
         return [
-          EstimateTakeoffActions.saveTakeoffBySagaError(),
+          EstimateTakeoffActions.saveTakeoffError(),
           GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
         ];
       })

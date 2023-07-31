@@ -16,11 +16,22 @@
       <p>{{ d('instructionalText') }}</p>
     </div>
     <div class="drawings-rename-review-content">
-      <mep-drawings-rename-review-grid></mep-drawings-rename-review-grid>
+      <div
+        class="h-100"
+        [mepSpinner]="isRenameDrawingsInProgress$ | async"
+        mepSpinnerSize="medium"
+        mepSpinnerPosition="centre"
+      >
+        <mep-drawings-rename-review-grid></mep-drawings-rename-review-grid>
+      </div>
     </div>
     <div class="drawings-rename-review-footer">
       <button class="th-button theme-button-secondary" (click)="onCancelButtonClicked()">{{ d('cancel') }}</button>
-      <button class="th-button theme-button-primary" [disabled]="!((selectedRenameDrawings$ | async)?.length > 0)">
+      <button
+        class="th-button theme-button-primary"
+        (click)="onContinueClicked()"
+        [disabled]="!((selectedRenameDrawings$ | async)?.length > 0) || (isRenameDrawingsInProgress$ | async)"
+      >
         {{ d('renameDrawings') }}
       </button>
     </div>

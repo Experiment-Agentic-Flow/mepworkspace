@@ -4,13 +4,14 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TakeoffLaborComponent, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { By } from '@angular/platform-browser';
-import { MockComponent, MockDirective, MockService, ngMocks} from 'ng-mocks';
+import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { FormGroup } from '@angular/forms';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 describe('CreateCustomItemPanelComponent', () => {
   let component: CreateCustomItemPanelComponent;
@@ -20,6 +21,8 @@ describe('CreateCustomItemPanelComponent', () => {
   });
 
   beforeEach(async () => {
+    const customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade, { takeoffCommitted() {} });
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -31,8 +34,11 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(CreateCustomItemDetailComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useValue: () => stateServiceStub },],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: () => stateServiceStub },
+        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
+      ],
     }).compileComponents();
   });
 
@@ -52,7 +58,7 @@ describe('CreateCustomItemPanelComponent', () => {
     const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
     expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.customItemTitle');
   });
-  
+
   it('should set currency value from stateService', (done) => {
     initComponent();
     const expectedCurrency = 'USD';
@@ -64,7 +70,6 @@ describe('CreateCustomItemPanelComponent', () => {
       expect(currency).toEqual(expectedCurrency);
       done();
     });
-
   });
 
   describe('TakeoffLaborComponent', () => {
@@ -74,7 +79,6 @@ describe('CreateCustomItemPanelComponent', () => {
 
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective)[1];
       ngMocks.render(mockDirective, mockDirective, expectedForm);
-
 
       const laborComponent = fixture.debugElement
         .query(By.directive(TakeoffLaborComponent))
@@ -89,7 +93,6 @@ describe('CreateCustomItemPanelComponent', () => {
 
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective)[1];
       ngMocks.render(mockDirective, mockDirective, expectedForm);
-
 
       const laborComponent = fixture.debugElement
         .query(By.directive(TakeoffLaborComponent))
@@ -106,7 +109,6 @@ describe('CreateCustomItemPanelComponent', () => {
 
       const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
       ngMocks.render(mockDirective, mockDirective, expectedForm);
-
 
       const createCustomItemDetailComponent = fixture.debugElement
         .query(By.directive(CreateCustomItemDetailComponent))
@@ -142,4 +144,15 @@ describe('CreateCustomItemPanelComponent', () => {
     });
   });
 
+  describe('onTakeoffCommitted()', () => {
+    it('should call takeoffCommitted()', () => {
+      initComponent();
+
+      const facade = TestBed.inject(CustomItemsTakeoffFacade);
+      const takeoffCommittedSpy = spyOn(facade, 'takeoffCommitted');
+      component.onTakeoffCommitted();
+
+      expect(takeoffCommittedSpy).toHaveBeenCalled();
+    });
+  });
 });

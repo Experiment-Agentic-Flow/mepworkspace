@@ -4,10 +4,18 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { ManufacturerEditingToolComponent } from './manufacturer-editing-tool.component';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('ManufacturerEditingToolComponent', () => {
   let component: ManufacturerEditingToolComponent;
   let fixture: ComponentFixture<ManufacturerEditingToolComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -15,10 +23,11 @@ describe('ManufacturerEditingToolComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ ManufacturerEditingToolComponent ],
+      declarations: [ ManufacturerEditingToolComponent, DxTemplateStubDirective ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     })
     .compileComponents();
 

@@ -5,8 +5,8 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
-import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -88,8 +88,10 @@ describe('StylesOverviewComponent', () => {
       companyStyles$: EMPTY,
       jobStyles$: of([]),
       isStylesLoaded$: EMPTY,
-      isPopupVisible$: EMPTY,
+      activePopupType$: EMPTY,
       toggleCreateStyleDialog() {},
+      toggleAddCompanyStylesDialog() {},
+      forceClosePopupDialogs() {},
       isStyleSaving$: EMPTY,
       menuItemDisabled$: EMPTY,
       toggleCreateStyleForLayerDialog: () => {},
@@ -159,11 +161,11 @@ describe('StylesOverviewComponent', () => {
 
     it('should close style dialog which remained opened from past interactions', () => {
       const stylesFacadeStub = TestBed.inject(StylesFacade);
-      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+      spyOn(stylesFacadeStub, 'forceClosePopupDialogs');
 
       createComponent();
 
-      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+      expect(stylesFacadeStub.forceClosePopupDialogs).toHaveBeenCalled();
     });
   });
 
@@ -229,7 +231,7 @@ describe('StylesOverviewComponent', () => {
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[4]).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(args.toolbarOptions.items[5]).toEqual({ location: 'before', name: 'searchPanel' });
     });
 
     it('should call createStyle when create button is clicked', () => {
@@ -305,6 +307,31 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
+  it('should call addCompanyStyles when import styles button is clicked', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const addCompanyStyleSpy = spyOn(component, 'addCompanyStyles');
+
+    const args = <any>{
+      toolbarOptions: {
+        items: [
+          { location: 'before', name: 'searchPanel' },
+          { location: 'after', name: 'secondaryButtonAction' },
+        ],
+      },
+    };
+    component.onToolbarPreparing(args);
+    fixture.detectChanges();
+
+    const item = args.toolbarOptions.items.find((x) => x.template === 'secondaryButtonAction');
+    item.itemClicked();
+    fixture.detectChanges();
+
+    expect(addCompanyStyleSpy).toHaveBeenCalled();
+  });
+
   it('should call toggleCreateStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
@@ -312,6 +339,18 @@ describe('StylesOverviewComponent', () => {
     const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
     component.onCreateStyleCanceled();
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  it('should call toggleAddCompanyStylesDialog() on style facade when onAddCompanyStylesCanceled emits', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    const stylesFacade = TestBed.inject(StylesFacade);
+    const expectedSpy = spyOn(stylesFacade, 'toggleAddCompanyStylesDialog');
+
+    component.onAddCompanyStylesCanceled();
     fixture.detectChanges();
 
     expect(expectedSpy).toHaveBeenCalled();
@@ -578,7 +617,22 @@ describe('StylesOverviewComponent', () => {
       expect(component.style.fillColor).toEqual('fill-color');
       expect(component.isDuplicateStyle).toBeTrue();
       expect(component.styleTitle).toEqual('en.stylesFeature.style.duplicateStyle');
-      expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith(true);
+      expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith();
+    });
+  });
+
+  describe('addCompanyStyle', () => {
+    it('should call toggleAddCompanyStylesDialog on the styles facade', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'toggleAddCompanyStylesDialog');
+
+      component.addCompanyStyles();
+      fixture.detectChanges();
+
+      expect(expectedSpy).toHaveBeenCalled();
+      expect(component.styleTitle).toEqual('en.stylesFeature.style.addCompanyStyles');
     });
   });
 
@@ -638,14 +692,14 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should destroy the component and cancel the "create style" popup',()=>{
+    it('should destroy the component and cancel popup dialogs',()=>{
       const stylesFacadeStub = TestBed.inject(StylesFacade);
-      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+      spyOn(stylesFacadeStub, 'forceClosePopupDialogs');
 
       component.ngOnDestroy();
 
       expect(component.alive).toEqual(false);
-      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+      expect(stylesFacadeStub.forceClosePopupDialogs).toHaveBeenCalled();
     })
   });
 });

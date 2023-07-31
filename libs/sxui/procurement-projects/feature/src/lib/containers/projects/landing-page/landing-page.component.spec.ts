@@ -236,13 +236,13 @@ describe('LandingPageComponent', () => {
       expect(component.bomsCardModel.totalsText).toEqual('1 BOM');
     });
 
-    it('should set totalsText in Order card for more then 1 Order', () => {
+    it('should set totalsText in QuotesAndOrders card for more then 1 Quote/Order', () => {
       const totalItems = 6;
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const service = TestBed.inject(StateService);
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Orders');
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Quotes & Orders');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
 
       mockOrderSummaries.totalItems = totalItems;
@@ -253,16 +253,16 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.ordersCardModel).not.toBeNull();
-      expect(component.ordersCardModel.totalsText).toEqual(`${totalItems} Orders`);
+      expect(component.quotesAndOrdersCardModel).not.toBeNull();
+      expect(component.quotesAndOrdersCardModel.totalsText).toEqual(`${totalItems} Quotes & Orders`);
     });
 
-    it('should set totalsText in Order card for 0 when no one order was found', () => {
+    it('should set totalsText in QuotesAndOrders card for 0 when no one order was found', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const service = TestBed.inject(StateService);
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Order');
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Quotes & Orders');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
 
       mockOrderSummaries.totalItems = undefined;
@@ -273,16 +273,16 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.ordersCardModel).not.toBeNull();
-      expect(component.ordersCardModel.totalsText).toEqual('0 Order');
+      expect(component.quotesAndOrdersCardModel).not.toBeNull();
+      expect(component.quotesAndOrdersCardModel.totalsText).toEqual('0 Quotes & Orders');
     });
 
-    it('should set totalsText in Order card for 1 Order', () => {
+    it('should set totalsText in QuotesAndOrders card for 1 Quote/Order', () => {
       const translocoServiceStub = TestBed.inject(TranslocoService);
       const service = TestBed.inject(StateService);
       const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
 
-      spyOn(translocoServiceStub, 'translate').and.returnValue('Order');
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Quote / Order');
       spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
 
       mockOrderSummaries.totalItems = 1;
@@ -293,8 +293,8 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.ordersCardModel).not.toBeNull();
-      expect(component.ordersCardModel.totalsText).toEqual('1 Order');
+      expect(component.quotesAndOrdersCardModel).not.toBeNull();
+      expect(component.quotesAndOrdersCardModel.totalsText).toEqual('1 Quote / Order');
     });
 
     it('should create bomsCard component', () => {
@@ -311,13 +311,13 @@ describe('LandingPageComponent', () => {
         } as CardModel);
     });
 
-    it('should create ordersCard component', () => {
-      expect(component.ordersCardModel).toBeTruthy();
-      expect(component.ordersCardModel).toEqual(
+    it('should create QuotesAndOrdersCard component', () => {
+      expect(component.quotesAndOrdersCardModel).toBeTruthy();
+      expect(component.quotesAndOrdersCardModel).toEqual(
         {
-          id: "orderCard",
+          id: "quotesAndOrdersCard",
           titleId: "orderCardTitle",
-          title: "procurementProjects.orders",
+          title: "procurementProjects.quotesAndOrders",
           imageId: "orderCardImage",
           image: "orders",
           totalId: "orderTotal",

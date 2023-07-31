@@ -66,7 +66,7 @@ describe('ForecastSelectionComponent', () => {
         component.ngOnInit();
 
         component.addFilter({ term: 'yes' });
-        jasmine.clock().tick(401);
+        jasmine.clock().tick(501);
         expect(component.getCommoditiesForDropdown).toHaveBeenCalled();
     });
 
