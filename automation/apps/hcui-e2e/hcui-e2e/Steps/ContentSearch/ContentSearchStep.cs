@@ -356,6 +356,36 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.SearchContent(_lengthBasedTradeService, _scenarioRegionIndustry);
     }
 
+    [Given(@"the estimator takeoff a count based Trade Service item")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
+    }
+
+    [Given(@"the estimator takeoff a length based Trade Service item")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen();
+    }
+
+    [Given(@"the estimator takeoff a Count only Assembly item")]
+    public void GivenTheEstimatorTakeoffACountOnlyAssemblyItem()
+    {
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInFullscreen();
+    }
+
+    [Given(@"the estimator takeoff a Length only Assembly item")]
+    public void GivenTheEstimatorTakeoffALengthOnlyAssemblyItem()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen();
+    }
+
+    [Given(@"the estimator takeoff a Length and Count Assembly item")]
+    public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItem()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInFullscreen();
+    }
+
     [When(@"the estimator takes off a count based Trade service item")]
     public void WhenTheEstimatorTakesOffACountBasedTradeServiceItem()
     {

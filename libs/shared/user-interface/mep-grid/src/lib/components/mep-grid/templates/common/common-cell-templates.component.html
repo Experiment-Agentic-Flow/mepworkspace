@@ -28,7 +28,6 @@
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 1, maximumFractionDigits: 1 } }}
 </div>
 
-<!-- Currency -->
 <div
   *dxTemplate="let cell of 'precisionTwoCell'"
   [attr.data-test-row]="cell.rowIndex"

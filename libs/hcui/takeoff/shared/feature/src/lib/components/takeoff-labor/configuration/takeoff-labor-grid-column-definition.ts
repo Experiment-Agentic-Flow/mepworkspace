@@ -28,6 +28,7 @@ export class TakeoffLaborGridColumnDefinition {
         message: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborValidationMessage'),
       }),
     ],
+    id:'tbTakeoffLabor'
   });
 
   laborQuantity = createColumnOptions({
@@ -49,6 +50,7 @@ export class TakeoffLaborGridColumnDefinition {
         message: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborUnitValidationMessage'),
       }),
     ],
+    id:'tbTakeoffLaborUnit'
   });
 
   laborTotal = createColumnOptions({

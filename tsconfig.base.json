@@ -154,6 +154,7 @@
       "@hcworkspace/hcui/takeoff/assemblies/data-access": ["libs/hcui/takeoff/assemblies/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/feature": ["libs/hcui/takeoff/assemblies/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/model": ["libs/hcui/takeoff/assemblies/model/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/assemblies/util": ["libs/hcui/takeoff/assemblies/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/automatic-fittings/data-access": [
         "libs/hcui/takeoff/automatic-fittings/data-access/src/index.ts"
       ],
@@ -434,6 +435,7 @@
         "libs/shared/user-interface/mep-slider-panel/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-spinner": ["libs/shared/user-interface/mep-spinner/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-tree": ["libs/shared/user-interface/mep-tree/src/index.ts"],

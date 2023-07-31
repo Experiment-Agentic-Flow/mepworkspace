@@ -1,0 +1,8 @@
+<form autocomplete="off" [formGroup]="takeoffForm">
+  <div class="theme-form-group">
+    <mep-item-description [description]="takeoffDetail.description"></mep-item-description>
+  </div>
+  <div class="theme-form-group">
+    <mep-takeoff-measure [takeoffForm]="takeoffForm" [isMeasureTypeReadOnly]="true"></mep-takeoff-measure>
+  </div>
+</form>

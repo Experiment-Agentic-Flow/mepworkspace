@@ -7,6 +7,8 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { takeUntil } from 'rxjs/operators';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 @Component({
   selector: 'mep-lc-graphical-takeoff',
@@ -24,11 +26,25 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private navigationFacade: NavigationFacade,
     private annotationsFacade: AnnotationsFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private snackbarService: DrawingCanvasSnackbarService,
   ) {}
 
   ngOnInit(): void {
     this.stateService.cancelCurrentTakeoff();
+
+    this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
+      if (nextTakeoff) {
+        if (nextTakeoff.isLinkToEstimatingStep) {
+          this.snackbarService.toggleLinkToEstimating(true);
+        } else {
+          this.snackbarService.toggleLinkExistingTakeoff(true);
+        }
+      } else {
+        this.snackbarService.toggleLinkExistingTakeoff(false);
+        this.snackbarService.toggleLinkToEstimating(false);
+      }
+    });
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {

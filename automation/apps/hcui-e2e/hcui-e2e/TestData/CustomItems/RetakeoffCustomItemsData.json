@@ -83,5 +83,33 @@
     "origin": "Manual",
     "source": "Custom",
     "measure": "L"
+  },
+  //Retakeoff length Based custom item as count based custom item
+  {
+    "itemDescription": "CustomItem1",
+    "catalogueNumber": "Cat123",
+    "itemIs": "Count Based",
+    "quantity": "5.00",
+    "wbsTag": "",
+    "sizeOne": "1",
+    "sizeTwo": "2",
+    "sizeThree": "3",
+    "sizes": "1x2x3",
+    "itemType": "Cable",
+    "manufacturer": "Manufacturer1",
+    "price": "9.99",
+    "priceUnit": "1",
+    "labor": "2.250",
+    "laborUnit": "1",
+    "drawing": "No drawing",
+    "length": "",
+    "count": "5.00",
+    "discountMultiplier": "1.000",
+    "netPrice": "9.99",
+    "totalPrice": "49.95",
+    "totalLabor": "11.250",
+    "origin": "Manual",
+    "source": "Custom",
+    "measure": "C"
   }
 ]

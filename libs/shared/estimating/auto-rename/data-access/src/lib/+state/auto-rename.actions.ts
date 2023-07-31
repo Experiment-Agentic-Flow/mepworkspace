@@ -3,6 +3,7 @@ import { createAction, props } from '@ngrx/store';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   DrawingImage,
+  DrawingRename,
   ExtractedImageText,
   ImageTextExtractionResponse,
 } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -36,9 +37,11 @@ export const drawingNameSnapshotCropFailure = createAction('[AutoRename] Drawing
 
 export const drawingsRenameReviewCancelled = createAction('[AutoRename] Drawings Rename Review Cancelled');
 
-export const drawingsSelectionContinueClicked = createAction('[AutoRename] Drawings Selection Continue Clicked');
+export const drawingsRenameReviewContinueClicked = createAction('[AutoRename] Drawings Rename Review Continue Clicked');
 
 export const drawingsSelectionCancelClicked = createAction('[AutoRename] Drawings Selection Cancel Clicked');
+
+export const drawingsSelectionContinueClicked = createAction('[AutoRename] Drawings Selection Continue Clicked');
 
 export const imageTextExtractionCancelled = createAction('[AutoRename] Image Text Extraction Cancelled');
 
@@ -48,6 +51,17 @@ export const imageTextExtractionSuccess = createAction(
 );
 
 export const imageTextExtractionFailure = createAction('[AutoRename] Image Text Extraction Failure');
+
+export const renameDrawingsCancelled = createAction('[AutoRename] Rename Drawings Cancelled');
+
+export const renameDrawingsSelected = createAction(
+  '[AutoRename] Rename Drawings Selected',
+  props<{ selectedRenameDrawings: Array<DrawingRename> }>()
+);
+
+export const renameDrawingsSuccess = createAction('[AutoRename] Rename Drawings Success');
+
+export const renameDrawingsFailure = createAction('[AutoRename] Rename Drawings Failure');
 
 export const sheetNumberSnapshotAreaSelected = createAction('[AutoRename] Sheet Number Snapshot Area Selected');
 

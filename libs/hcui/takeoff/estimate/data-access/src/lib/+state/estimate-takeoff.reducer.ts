@@ -83,7 +83,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.saveLineItemsBySagaSuccess.type:
+    case EstimateTakeoffActions.saveLineItemsSuccess.type:
     case EstimateTakeoffActions.createAssemblySuccess.type:
     case EstimateTakeoffActions.createLineItemSuccess.type: {
       state = {
@@ -171,7 +171,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.saveTakeoffBySagaError.type: {
+    case EstimateTakeoffActions.saveTakeoffError.type: {
       state = {
         ...state,
         isEstimateItemError: true,

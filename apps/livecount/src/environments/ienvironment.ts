@@ -62,6 +62,7 @@ export interface IEnvironment {
   readonly extendedProjectsURI: string;
   readonly profilesURI: string;
   readonly trimbleConnectEnvironment: string;
+  readonly psetsURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -69,6 +70,7 @@ interface IEnvironmentFeatures {
   settings: boolean;
   drawingLegend: boolean;
   symbolPoints: boolean;
+  layerTemplates: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
   autoCountTool: boolean;
@@ -141,4 +143,5 @@ export class IEnvironmentTest implements IEnvironment {
   myTrimbleURI = null;
   viewsURI = null;
   trimbleConnectEnvironment = null;
+  psetsURI = null;
 }

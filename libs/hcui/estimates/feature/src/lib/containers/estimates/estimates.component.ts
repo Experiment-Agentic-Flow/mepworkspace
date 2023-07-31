@@ -19,6 +19,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   projectId: string;
   queryParamsEstimateId: string;
   autoCreateEstimateMode = false;
+  featureDevBreadcrumbs = false;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -27,25 +28,28 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   ) {
     this.isAuthenticated$ = estimateStateService.isAuthenticated$;
 
-    this.route.url.pipe(take(1)).subscribe(urlSegments => {
+    this.route.url.pipe(take(1)).subscribe((urlSegments) => {
       if (urlSegments && urlSegments.length > 1) {
-        const pathParts = urlSegments.map(segment => segment.path);
-        const createEstimatePartIndex = pathParts.length-1;
+        const pathParts = urlSegments.map((segment) => segment.path);
+        const createEstimatePartIndex = pathParts.length - 1;
         this.autoCreateEstimateMode = pathParts[createEstimatePartIndex] === this.createEstimateUrlFragmentPath;
       }
-    });  
+    });
 
     this.route.paramMap.pipe(take(1)).subscribe((pMap) => {
       this.projectId = pMap.get('projectId');
     });
 
-    this.route.queryParams.pipe(take(1)).subscribe(params => {
-      this.queryParamsEstimateId = params["id"];
-    });    
+    this.route.queryParams.pipe(take(1)).subscribe((params) => {
+      this.queryParamsEstimateId = params['id'];
+    });
+
+    this.estimateStateService.featureDevBreadcrumbs$
+      .pipe(take(1))
+      .subscribe((featureDevBreadcrumbs) => {this.featureDevBreadcrumbs = featureDevBreadcrumbs});
   }
 
   ngOnInit() {
-
     if (!this.projectId) {
       this.estimateStateService.selectedProjectId$.pipe(takeWhile(() => this.alive)).subscribe((projectId) => {
         this.projectId = projectId;
@@ -64,11 +68,12 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       )
       .subscribe(([, allEstimates, ffData]) => {
         const allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
-        const autoCreateEstimateId = allowAutoCreate && this.autoCreateEstimateMode ? this.queryParamsEstimateId : undefined;
-        const openExistingEstimate = autoCreateEstimateId && allEstimates.find(e => e.id === autoCreateEstimateId);
-        
+        const autoCreateEstimateId =
+          allowAutoCreate && this.autoCreateEstimateMode ? this.queryParamsEstimateId : undefined;
+        const openExistingEstimate = autoCreateEstimateId && allEstimates.find((e) => e.id === autoCreateEstimateId);
+
         if (openExistingEstimate) {
-          this.estimatesFacade.selectEstimate(autoCreateEstimateId);          
+          this.estimatesFacade.selectEstimate(autoCreateEstimateId);
         } else {
           const estimateIdList = allEstimates.map((a) => a.id);
           this.estimatesFacade.loadThumbNails(estimateIdList);
