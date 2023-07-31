@@ -30,6 +30,8 @@ import { CellValidationEditTemplateComponent } from './components/takeoff-item-g
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -57,6 +59,8 @@ export const takeoffRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     AngularSplitModule,
+    AngularSvgIconModule.forRoot(),
+    NgbTooltipModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedLegacyUiModule,
     SharedAnnotationsFeatureModule
