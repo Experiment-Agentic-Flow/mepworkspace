@@ -150,12 +150,12 @@ export class AnnotationsFacade {
   selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentDetails);
   isCloneAndUnlinkAnnotationsComplete$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete);
   isCloneAndUnlinkAnnotationsError$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsError);
-  showRenameCurrentDrawingForm$ = this.store.select(annotationsQuery.getShowRenameCurrentDrawingForm);
   isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
   isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
   isAutoAlignComplete$ = this.store.select(annotationsQuery.getIsAutoAlignComplete);
+  isDrawingAlignError$ = this.store.select(annotationsQuery.getIsDrawingAlignError);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -342,10 +342,6 @@ export class AnnotationsFacade {
 
   updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]) {
     this.store.dispatch(AnnotationActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds));
-  }
-
-  toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm: boolean) {
-    this.store.dispatch(AnnotationActions.toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm));
   }
 
   pinAnnotationDetailsPanel(isAnnotationDetailsPanelPinned: boolean) {

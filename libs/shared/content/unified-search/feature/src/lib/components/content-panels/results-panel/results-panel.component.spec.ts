@@ -3,7 +3,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ContentHostDirective } from '../../../directives/content-host.directive';

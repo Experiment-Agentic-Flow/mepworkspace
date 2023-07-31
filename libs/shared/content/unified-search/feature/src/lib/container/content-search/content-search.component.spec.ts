@@ -12,7 +12,7 @@ import {
   SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { BeginYourSearchComponent } from '@hcworkspace/shared/content/unified-search/ui';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';

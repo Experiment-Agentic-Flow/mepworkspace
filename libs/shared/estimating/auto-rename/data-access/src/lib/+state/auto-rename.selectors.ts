@@ -46,6 +46,11 @@ export const getIsImageTextExtractionInProgress = createSelector(
   (state: AutoRenameState) => state.isImageTextExtractionInProgress
 );
 
+export const getIsRenameDrawingsInProgress = createSelector(
+  getAutoRenameState,
+  (state: AutoRenameState) => state.isRenameDrawingsInProgress
+);
+
 export const getIsSheetNumberSnapshotAreaSelected = createSelector(
   getAutoRenameState,
   (state: AutoRenameState) => state.activeSnapshotMode === SnapshotMode.SheetNumber

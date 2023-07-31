@@ -638,6 +638,21 @@ describe('AssemblyItemsGridComponent', () => {
       expect(assemblyItemsFacade.itemsCountChanged).toHaveBeenCalledWith('1', 5);
     });
 
+    it('should call itemsCountChanged if an items quantity is changed to zero', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemsCountChanged');
+
+      TestBed.inject(AssemblyTakeoffFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { changes: [{ data: { quantity: 0 }, key: { itemId: '1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemsCountChanged).toHaveBeenCalledWith('1', 0);
+    });
+
     it('should call itemsFrequencyChange if an items assemblyItemFrequency is changed', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(assemblyItemsFacade, 'itemsFrequencyChanged');
@@ -651,6 +666,21 @@ describe('AssemblyItemsGridComponent', () => {
       component.onSaving(event);
 
       expect(assemblyItemsFacade.itemsFrequencyChanged).toHaveBeenCalledWith('1', 10);
+    });
+
+    it('should call itemsFrequencyChange if an items assemblyItemFrequency is changed to Zero', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemsFrequencyChanged');
+
+      TestBed.inject(AssemblyTakeoffFacade);
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { changes: [{ data: { assemblyItemFrequency: 0 }, key: { itemId: '1' } }] };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemsFrequencyChanged).toHaveBeenCalledWith('1', 0);
     });
 
     it('should call measureTypeChanged if an items measureType is changed', () => {

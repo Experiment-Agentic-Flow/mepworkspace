@@ -18,6 +18,7 @@ import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
 import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
@@ -30,6 +31,7 @@ describe('EstimatesStateService', () => {
       get featureProFixedWBS$() {
         return of(false);
       },
+      featureFlagData$: of(),
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
@@ -223,5 +225,18 @@ describe('EstimatesStateService', () => {
     stateService.selectedProject$.subscribe((selectedProject) => (result = selectedProject));
 
     expect(result).toEqual(projectResponse);
+  });
+
+  [true, false].forEach((testCase) => {
+    it('should set featureDevBreadcrumbs$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testCase } as FeatureToggleData);
+      const subject: EstimatesStateService = TestBed.inject(EstimatesStateService);
+
+      const emit = [];
+      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testCase);
+    });
   });
 });
