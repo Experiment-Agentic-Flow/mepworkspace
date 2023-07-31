@@ -14,6 +14,7 @@ namespace hcui_e2e.Pages.AuditTrail
     #region By elements
 
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byCatalogNumberHeader = By.CssSelector("[data-test-header='catalogNumber']");
     private By _byCount = By.CssSelector("[data-test-field='count']");
     private By _byAuditTrailLink = By.Id("estimateTakeoffAuditTrail");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
@@ -45,6 +46,7 @@ namespace hcui_e2e.Pages.AuditTrail
     #endregion By elements
 
     #region methods
+
     public void ClickAuditTrailLink() => ActionsHelper.Click(_byAuditTrailLink);
 
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
@@ -123,7 +125,7 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public string ReturnTextForWorkBreakdown(int index) => ActionsHelper.ReturnText(_byWorkBreakdown, index: index);
 
-    public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
+    public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
 
     public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);
 
