@@ -29,17 +29,22 @@ namespace sxui_e2e.Pages
     private By _byDeleteIcon = By.Id("deleteOrder");
     private By _byDeleteItemIcon = By.Id("deleteItem");
     private By _byDeliveryDetailsTab = By.CssSelector(".mat-tab-label[aria-posinset='2']");
+    private By _byDeliveryMethodDropDownArrow = By.Id("deliveryMethod");
     private By _byDigitalOrderStatus = By.Id("orderStatus");
     private By _byEmailOrderToSupplierCheckbox = By.Id("emailOrderToSupplierCheckbox");
+    private By _byEmailOrderToSupplierCheckboxReady = By.CssSelector("#emailOrderToSupplierCheckbox[aria-checked='false']");
+    private By _byInternalNote = By.Id("internalNotes");
     private By _byInvalidQuantityMessage = By.CssSelector(".dx-overlay-wrapper.dx-datagrid-invalid-message");
+    private By _byItemDeleteDisabled = By.CssSelector("#deleteItem.btn-disabled");
     private By _byItemInputQuantity = By.Id("inputQuantity");
-    private By _byItemQuantity = By.Id("quantity");
+    private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byItemRowSelector = By.CssSelector(".row-selector.read-only-cell[role='gridcell']");
-    private By _byMyOrdersButton = By.Id("menuMyOrders");
+    private By _byMyOrdersButton = By.Id("menuMyQuotesAndOrders");
     private By _byOrderDetailsTab = By.CssSelector(".mat-tab-label[aria-posinset='1']");
     private By _byOrderNumber = By.Id("purchaseOrderNumber");
     private By _byOrderStatus = By.Id("selectedStatus");
     private By _byRequiredDateInput = By.Id("inputRequiredByDate");
+    private By _byRowSelected = By.CssSelector(".dx-selection");
     private By _bySameAddressAsBilling = By.Id("sameAddressCheckbox");
     private By _bySaveButton = By.Id("saveOrderButton");
     private By _bySendOrderButton = By.Id("sendOrderButton");
@@ -114,7 +119,14 @@ namespace sxui_e2e.Pages
 
     public void EnterContactEmail(string email) => ActionsHelper.SendKeys(_byContactEmail, email + Keys.Enter);
 
-    public void EnterItemQuantity(string quantity) => ActionsHelper.SendKeys(_byItemInputQuantity, quantity + Keys.Enter + Keys.Tab, index: 0);
+    public void EnterDeliveryMethod(string method)
+    {
+      ActionsHelper.Click(_byDeliveryMethodDropDownArrow);
+    }
+
+    public void EnterInternalNote(string note) => ActionsHelper.SendKeys(_byInternalNote, note);
+
+    public void EnterItemQuantity(string quantity) => ActionsHelper.SendKeys(_byItemInputQuantity, quantity + Keys.Enter, index: 0);
 
     public void EnterRequiredDate(string date) => ActionsHelper.SendKeys(_byRequiredDateInput, date);
 
@@ -148,9 +160,15 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilConfirmationPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byConfirmationPopUp);
 
+    public void WaitUntilEmailOrderToSupplierCheckboxReady() => WaitHelper.WaitUntilElementIsVisible(_byEmailOrderToSupplierCheckboxReady);
+
+    public void WaitUntilItemDeleteDisabledVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDeleteDisabled);
+
     public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemQuantity);
 
     public void WaitUntilPurchaseOrderNumberVisible() => WaitHelper.WaitUntilElementIsVisible(_byOrderNumber);
+
+    public void WaitUntilRowSelectedVisible() => WaitHelper.WaitUntilElementIsVisible(_byRowSelected);
 
     public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_byTotalOrderCost);
 
