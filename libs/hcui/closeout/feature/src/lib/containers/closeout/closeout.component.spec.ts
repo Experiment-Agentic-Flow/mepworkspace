@@ -27,7 +27,7 @@ import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { By } from '@angular/platform-browser';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective } from 'ng-mocks';
 
 @Directive({

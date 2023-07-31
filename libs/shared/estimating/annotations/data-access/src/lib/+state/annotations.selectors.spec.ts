@@ -32,13 +32,13 @@ describe('Annotations Selectors', () => {
         },
         isCloneAndUnlinkAnnotationsComplete: true,
         isCloneAndUnlinkAnnotationsError: false,
-        showRenameCurrentDrawingForm: true,
         isDetailsPanelPinned: true,
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
         isMeasurementReportInProgress: false,
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
+        isDrawingAlignError: false,
       } as AnnotationsState,
     };
   });
@@ -143,11 +143,6 @@ describe('Annotations Selectors', () => {
     it('getIsCloneAndUnlinkAnnotationsError() should return isCloneAndUnlinkAnnotationsError value', () => {
       const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsError(storeState);
       expect(result).toBe(false);
-    });
-
-    it('getShowRenameCurrentDrawingForm() should return showRenameCurrentDrawingForm value', () => {
-      const result = annotationsQuery.getShowRenameCurrentDrawingForm(storeState);
-      expect(result).toBe(true);
     });
 
     it('getIsAnnotationDetailsPanelPinned() should return isAnnotationDetailsPanelPinned value', () => {
@@ -1121,6 +1116,11 @@ describe('Annotations Selectors', () => {
 
   it('getIsAutoAlignComplete() should return getIsAutoAlignComplete value', () => {
     const result = annotationsQuery.getIsAutoAlignComplete(storeState);
+    expect(result).toBe(false);
+  });
+
+  it('getIsDrawingAlignError() should return isDrawingAlignError value', () => {
+    const result = annotationsQuery.getIsDrawingAlignError(storeState);
     expect(result).toBe(false);
   });
 });

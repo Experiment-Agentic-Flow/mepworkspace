@@ -51,9 +51,10 @@ describe('HvacTakeoffEffects', () => {
         catalog: 'Hvac',
         catalogNumber: 'cat-no',
         itemDescription: 'elbow',
-        itemId: 'itemId',
+        id: 'itemId',
         measureType: ItemMeasureType.Count,
         manufacturer: 'Trimble',
+        itemType: "hvac"
       };
 
       actions$.next(HvacTakeoffAction.contentSelected(<any>{content: selectedContent}));
@@ -69,6 +70,65 @@ describe('HvacTakeoffEffects', () => {
           itemId: 'itemId',
           measureType: ItemMeasureType.Count,
           manufacturer: 'Trimble',
+          itemType: "hvac"
+        },
+      }));
+    });
+
+    it('should set measuretype to count if count is an uppercase string', () => {
+      const selectedContent = {
+        catalog: 'Hvac',
+        catalogNumber: 'cat-no',
+        itemDescription: 'elbow',
+        id: 'itemId',
+        measureType: "COunT",
+        manufacturer: 'Trimble',
+        itemType: "hvac"
+      };
+
+      actions$.next(HvacTakeoffAction.contentSelected(<any>{content: selectedContent}));
+      const effect = TestBed.inject(HvacTakeoffEffects);
+      const emits = [];
+      effect.loadContent$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffDetailsLoaded({
+        details: {
+          catalog: 'Hvac',
+          catalogNumber: 'cat-no',
+          description: 'elbow',
+          itemId: 'itemId',
+          measureType: ItemMeasureType.Count,
+          manufacturer: 'Trimble',
+          itemType: "hvac"
+        },
+      }));
+    });
+
+    it('should set measuretype to length if length is an uppercase string', () => {
+      const selectedContent = {
+        catalog: 'Hvac',
+        catalogNumber: 'cat-no',
+        itemDescription: 'elbow',
+        id: 'itemId',
+        measureType: "LeNgth",
+        manufacturer: 'Trimble',
+        itemType: "hvac"
+      };
+
+      actions$.next(HvacTakeoffAction.contentSelected(<any>{content: selectedContent}));
+      const effect = TestBed.inject(HvacTakeoffEffects);
+      const emits = [];
+      effect.loadContent$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffDetailsLoaded({
+        details: {
+          catalog: 'Hvac',
+          catalogNumber: 'cat-no',
+          description: 'elbow',
+          itemId: 'itemId',
+          measureType: ItemMeasureType.Length,
+          manufacturer: 'Trimble',
+          itemType: "hvac"
         },
       }));
     });

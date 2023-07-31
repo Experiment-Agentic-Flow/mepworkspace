@@ -135,6 +135,7 @@ describe('ContextProcessor', () => {
                 name: 'test-tool-name',
               },
             },
+            canDraw: true
           } as NextTakeoff);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -162,6 +163,7 @@ describe('ContextProcessor', () => {
                 name: 'test-tool-name',
               },
             },
+            canDraw: true
           } as NextTakeoff);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -178,11 +180,42 @@ describe('ContextProcessor', () => {
                 name: 'test-tool-name',
               },
             },
+            canDraw: true
           } as NextTakeoff);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
 
           expect(contextInfo.isLinkToEstimatingStep).toBe(true);
+        });
+      });
+
+      describe('canDraw', () => {
+        it('should be false if there is no next takeoff', () => {
+          ActiveRun.inProgress = true;
+          spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue(undefined);
+  
+          const contextInfo = contextProcessor.buildContextInfo(null);
+  
+          expect(contextInfo.canDrawNextTakeoff).toBe(false);
+        });
+  
+        [true, false].forEach((canDrawCase) => {
+          it('should have the same value as nextTakeoff.canDraw', () => {
+            ActiveRun.inProgress = true;
+            spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+              isLinkToEstimatingStep: false,
+              command: {
+                tool: {
+                  name: 'test-tool-name',
+                },
+              },
+              canDraw: canDrawCase
+            } as NextTakeoff);
+  
+            const contextInfo = contextProcessor.buildContextInfo(pointer);
+  
+            expect(contextInfo.canDrawNextTakeoff).toBe(canDrawCase);
+          });
         });
       });
     });
@@ -875,12 +908,13 @@ describe('ContextProcessor', () => {
   });
 
   describe('canLinkToEstimating()', () => {
-    it('should return true if selected object can be linked to estimating', () => {
+    it('should return true if selected object can be linked to estimating and can draw next takeoff', () => {
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
       const contextInfo = {
         isLinkToEstimatingStep: true,
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject: { id: 'test-selected-object-id' },
+        canDrawNextTakeoff: true
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -898,6 +932,7 @@ describe('ContextProcessor', () => {
         isLinkToEstimatingStep: true,
         estimatingGroupType: AnnotationGroupType.areaTakeoff,
         selectedObject: { id: 'test-selected-object-id' },
+        canDrawNextTakeoff: true
       } as ContextInfo;
 
       const result = contextProcessor.canLinkToEstimating(contextInfo);
@@ -921,21 +956,43 @@ describe('ContextProcessor', () => {
 
       expect(result).toBe(false);
     });
+
+    it('should return false if canDrawNextTakeoff is false', () => {
+      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.returnValue(true);
+      const contextInfo = {
+        isLinkToEstimatingStep: true,
+        estimatingGroupType: 'test-tool-name',
+        selectedObject: { id: 'test-selected-object-id' },
+        canDrawNextTakeoff: false
+      } as ContextInfo;
+
+      const result = contextProcessor.canLinkToEstimating(contextInfo);
+
+      expect(result).toBe(false);
+      expect(annotationObjectInfo.canBeLinkedWithEstimating).not.toHaveBeenCalled();
+    });
   });
 
   describe('canCancelLinkToEstimating()', () => {
-    it('should return true if linking to estimating', () => {
+    it('should return true if can draw and is linking to estimating', () => {
       const result = contextProcessor.canCancelLinkToEstimating({
         isLinkToEstimatingStep: true,
+        canDrawNextTakeoff: true
       } as ContextInfo);
       expect(result).toBe(true);
     });
 
-    it('should return false if NOT linking to estimating', () => {
-      const result = contextProcessor.canCancelLinkToEstimating({
-        isLinkToEstimatingStep: false,
-      } as ContextInfo);
-      expect(result).toBe(false);
+    [
+      {canDraw: true, isLinkToEstimating: false},
+      {canDraw: false, isLinkToEstimating: true}
+    ].forEach((testCase) => {
+      it(`should return false if canDraw is ${testCase.canDraw} and isLinkToEstimatingStep is ${testCase.isLinkToEstimating} `, () => {
+        const result = contextProcessor.canCancelLinkToEstimating({
+          isLinkToEstimatingStep: testCase.isLinkToEstimating,
+          canDrawNextTakeoff: testCase.canDraw
+        } as ContextInfo);
+        expect(result).toBe(false);
+      });
     });
   });
 

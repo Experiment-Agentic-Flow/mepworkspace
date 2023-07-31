@@ -9,7 +9,7 @@ import { DistributorManagementConfig, DistributorManagementFacade, DistributorMa
 import { DistributorsSelectComponent } from './distributors-select.component';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('DistributorsSelectComponent', () => {
   let component: DistributorsSelectComponent;
