@@ -2,18 +2,25 @@ import { TestBed } from "@angular/core/testing";
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AssemblyTakeoffService } from "./assembly-takeoff.service";
 import { AssemblyTakeoffConfig } from "../config/assembly-takeoff.config";
+import { TakeoffMeasureFacade } from "@hcworkspace/hcui/takeoff/shared/data-access";
+import { AssemblyPriceLabor } from "@hcworkspace/hcui/takeoff/assemblies/model";
 
 
 describe('AssemblyTakeoffService', () => {
   
     beforeEach(() => {
         const configStub = {};
+        const takeoffMeasureFacadeStub = {
+          takeoffCountCleared: () => {},
+          takeoffLengthCleared: () => {},
+        };
 
         TestBed.configureTestingModule({
             imports: [HttpClientTestingModule],
             providers: [
               AssemblyTakeoffService,
-              { provide: AssemblyTakeoffConfig, useFactory: () => configStub }
+              { provide: AssemblyTakeoffConfig, useFactory: () => configStub },
+              { provide: TakeoffMeasureFacade, useFactory: () => takeoffMeasureFacadeStub }
             ],
           });
         });
@@ -38,6 +45,58 @@ describe('AssemblyTakeoffService', () => {
                     priceQuantity: 0,
                     laborQuantity: 0,
                     totalQuantity: 1
+                }])
+                .subscribe((result) => (resultResponse = result));
+        
+              const request = httpTestingController.expectOne(
+                'http://estimatelineitem.service/assemblylineitem/calculate-pricelabor'
+              );
+              const expectedResult = <any>{};
+              request.flush(expectedResult);
+        
+              expect(resultResponse).toBeDefined();
+        
+              expect(request.request.method).toEqual('POST');
+            });
+
+            it('should reset the assembly when the count and length are zeroed', () => {
+              const config = TestBed.inject(AssemblyTakeoffConfig);
+              config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
+        
+              const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+              let resultResponse: AssemblyPriceLabor;
+              subject
+                .calculateLengthCountAssemblyPriceLabor(0,0, [<any>{
+                  unitPrice: 1,
+                  laborHours: 2,
+                  measureType: null,
+                  priceQuantity: 0,
+                  laborQuantity: 0,
+                  totalQuantity: 1
+                }])
+                .subscribe((result) => (resultResponse = result));
+        
+              expect(resultResponse.unitLabor).toEqual(0);
+              expect(resultResponse.unitPrice).toEqual(0);
+              expect(resultResponse.totalLabor).toEqual(0);
+              expect(resultResponse.totalPrice).toEqual(0);
+            });
+
+            it('should default assembly item properties to 0', () => {
+              const config = TestBed.inject(AssemblyTakeoffConfig);
+              config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
+        
+              const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+              const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+              let resultResponse: any;
+              subject
+                .calculateLengthCountAssemblyPriceLabor(1,2, [<any>{
+                  unitPrice: undefined,
+                  laborHours: undefined,
+                  measureType: null,
+                  priceQuantity: undefined,
+                  laborQuantity: undefined,
+                  totalQuantity: undefined
                 }])
                 .subscribe((result) => (resultResponse = result));
         
