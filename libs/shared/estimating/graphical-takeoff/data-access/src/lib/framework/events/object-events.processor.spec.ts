@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  CanvasTool,
+  CANVAS_CALLBACK_NAME,
+  FabricPolygonCircle,
+  MiscFabricGroupType,
+  MiscFabricType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -10,6 +16,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
+import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
@@ -88,6 +95,7 @@ describe('ObjectEventsProcessor', () => {
 
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeLegend');
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
 
@@ -220,9 +228,9 @@ describe('ObjectEventsProcessor', () => {
         });
       });
 
-      it('should not save calibrationLine circle', () => {
+      it('should not save scale calibration circle', () => {
         const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
+          groupType: MiscFabricGroupType.scaleCalibration,
         })[0];
 
         const args = { target: circle };
@@ -231,9 +239,9 @@ describe('ObjectEventsProcessor', () => {
         expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       });
 
-      it('should not save calibrationLine line', () => {
+      it('should not save scale calibration line', () => {
         const line = AnnotationsHelper.generateAnnotationObjects_lines(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.calibrationLine,
+          groupType: MiscFabricGroupType.scaleCalibration,
         })[0];
 
         const args = { target: line };
@@ -248,7 +256,7 @@ describe('ObjectEventsProcessor', () => {
 
       beforeEach(() => {
         legendOnCanvas = {
-          groupType: GROUP_TYPE.legend,
+          groupType: MiscFabricGroupType.legend,
           scaleX: 0,
           scaleY: 0,
           set: (propObject) => {
@@ -333,12 +341,12 @@ describe('ObjectEventsProcessor', () => {
       { groupType: GROUP_TYPE.polygonWorkspaceCircle, type: 'polygonWorkspaceCircle', expected: false },
       { groupType: GROUP_TYPE.polygonCircle, type: 'polygonCircle', expected: false },
 
-      { groupType: GROUP_TYPE.searchBox, type: 'rectangle', expected: true },
+      { groupType: MiscFabricGroupType.patternSearchBox, type: 'rectangle', expected: true },
       { groupType: GROUP_TYPE.arrow, type: 'line', expected: true },
       { groupType: GROUP_TYPE.arrow, type: 'circle', expected: true },
       { groupType: GROUP_TYPE.arrow, type: 'triangle', expected: true },
-      { groupType: GROUP_TYPE.calibrationLine, type: 'circle', expected: true },
-      { groupType: GROUP_TYPE.calibrationLine, type: 'line', expected: true },
+      { groupType: MiscFabricGroupType.scaleCalibration, type: 'circle', expected: true },
+      { groupType: MiscFabricGroupType.scaleCalibration, type: 'line', expected: true },
       { groupType: GROUP_TYPE.connectedPolygon, type: 'polyVertex', expected: true },
       { groupType: GROUP_TYPE.connectedPolygon, type: 'polygon', expected: true },
       { groupType: GROUP_TYPE.circle, type: 'circle', expected: true },
@@ -355,7 +363,7 @@ describe('ObjectEventsProcessor', () => {
       { groupType: GROUP_TYPE.rectangle, type: 'rect', expected: true },
       { groupType: GROUP_TYPE.searchResults, type: 'circle', expected: true },
       { groupType: GROUP_TYPE.pointGroup, type: 'circle', expected: true },
-      { groupType: GROUP_TYPE.legend, type: 'group', expected: true },
+      { groupType: MiscFabricGroupType.legend, type: 'group', expected: true },
     ].forEach((testCase) => {
       it(`should${testCase.expected ? ' ' : ' not'} call selectObjectsByGroup for groupType: ${
         testCase.groupType
@@ -541,34 +549,34 @@ describe('ObjectEventsProcessor', () => {
     });
 
     describe('polygon', () => {
-      let connectedPolygon,
-        connectedPolygonCircle,
-        initialConnectedPolygonPoints,
-        movePoint = { x: 850, y: 750 };
+      let connectedPolygon;
+      let connectedPolygonCircle: FabricPolygonCircle;
+      let initialConnectedPolygonPoints;
+      let movePoint = { x: 850, y: 750 };
 
       beforeEach(() => {
         connectedPolygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
         initialConnectedPolygonPoints = connectedPolygon.points.map((p) => Object.assign({}, p));
 
         connectedPolygonCircle = {
-          type: 'polygonCircle',
+          type: MiscFabricType.polygonCircle,
           getCenterPoint: () => movePoint,
-          name: 3,
+          id: 3,
           polygon: connectedPolygon,
           canvas: {},
-        };
+        } as FabricPolygonCircle;
 
         spyOn(connectedPolygon, 'initialize');
         spyOn(connectedPolygon, '_calcDimensions').and.callFake(() => ({ left: movePoint.x, top: movePoint.y }));
       });
 
-      it('should set coordonates of connectedPolygon when the last point is moved', () => {
+      it('should set coordinates of connectedPolygon when the last point is moved', () => {
         const event = { target: connectedPolygonCircle };
 
         objectEventsProcessor.onObjectsMoving(event);
 
-        expect(connectedPolygon.points[connectedPolygonCircle.name].x).toEqual(movePoint.x);
-        expect(connectedPolygon.points[connectedPolygonCircle.name].y).toEqual(movePoint.y);
+        expect(connectedPolygon.points[connectedPolygonCircle.id].x).toEqual(movePoint.x);
+        expect(connectedPolygon.points[connectedPolygonCircle.id].y).toEqual(movePoint.y);
 
         expect(connectedPolygon.setCoords).toHaveBeenCalled();
         expect(connectedPolygon.initialize).toHaveBeenCalledWith(connectedPolygon.points, {
@@ -579,7 +587,7 @@ describe('ObjectEventsProcessor', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('should set coordonates of connectedPolygon when move it', () => {
+      it('should set coordinates of connectedPolygon when move it', () => {
         const initialLeft = connectedPolygon.left;
         const initialTop = connectedPolygon.top;
 
@@ -655,21 +663,18 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should invoke sortLegend call back', () => {
-      const invocation = {
-        name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
-        type: 'legend' as const,
-        data: { columnHeaderId: 'columnHeaderId' },
-      };
       const subTargets = [{ id: 'columnHeaderId' }];
       objectEventsProcessor.onMouseDown({ target: legend, subTargets: subTargets });
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+      expect(CallbackInvoker.invokeLegend).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.sortLegendCallBack, {
+        columnHeaderId: 'columnHeaderId',
+      });
     });
 
     [null, undefined].forEach((item) => {
       it('should not invoke sortLegend without target', () => {
         objectEventsProcessor.onMouseDown({ target: item });
-        expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+        expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
       });
     });
 
@@ -677,14 +682,14 @@ describe('ObjectEventsProcessor', () => {
       legend.selectable = false;
       objectEventsProcessor.onMouseDown({ target: legend });
 
-      expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
     });
 
     it('should not invoke sortLegend if target is not legend', () => {
       legend.groupType = AnnotationsConstants.GROUP_TYPE.areaAnnotation;
       objectEventsProcessor.onMouseDown({ target: legend });
 
-      expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
     });
   });
 

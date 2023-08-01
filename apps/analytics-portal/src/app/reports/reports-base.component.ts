@@ -68,7 +68,7 @@ export class ReportsBaseComponent implements OnInit {
 
     public embedPowerBIReport(reportId: string, element: HTMLElement): void {
       this.subscriptions.push(this.reportsService
-        .getEmbedReport(this.user.customerCTidv1, reportId)
+        .getEmbedReport(reportId)
         .pipe(take(1))
         .subscribe(
           (embedReport: EmbedReportViewModel) => {
@@ -108,7 +108,7 @@ export class ReportsBaseComponent implements OnInit {
 
     public embedPowerBIReportChild(reportId: string, element: HTMLElement): void {
       this.subscriptions.push(this.reportsService
-        .getChildEmbedReport(this.user.customerCTidv1, this.stateService.effectiveChildCustomer.id.toString(), reportId)
+        .getChildEmbedReport(reportId)
         .pipe(take(1))
         .subscribe(
           (embedReport: EmbedReportViewModel) => {

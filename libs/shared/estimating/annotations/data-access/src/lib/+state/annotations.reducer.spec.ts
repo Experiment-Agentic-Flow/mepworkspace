@@ -2276,6 +2276,7 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
+      expect(result.isDrawingAlignError).toBeFalse();
     });
   });
 
@@ -2287,6 +2288,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.currentDrawingCompareMatrix).toEqual(<any>{ a: 1, b: 4, c: 2, d: 5, tx: 3, ty: 6 });
       expect(result.isAutoAlignComplete).toBeTrue();
+      expect(result.isDrawingAlignError).toBeFalse();
     });
   });
 
@@ -2302,6 +2304,19 @@ describe('Annotations Reducer', () => {
 
       expect(result.currentDrawingCompareMatrix).toBeNull();
       expect(result.isAutoAlignComplete).toBeFalse();
+    });
+
+    it('should reset isDrawingAlignError to false', () => {
+      const state = <any>{
+        ...initialState,
+        currentDrawingCompareMatrix: {},
+        isDrawingAlignError: true,
+      };
+      const action = annotationsActions.resetDrawingCompareMatrix();
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.currentDrawingCompareMatrix).toBeNull();
+      expect(result.isDrawingAlignError).toBeFalse();
     });
   });
 
@@ -2443,6 +2458,7 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.currentDrawingCompareMatrix).toEqual({});
+      expect(result.isDrawingAlignError).toBeTrue();
     });
   });
 
@@ -2453,6 +2469,7 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.currentDrawingCompareMatrix).toEqual({});
+      expect(result.isDrawingAlignError).toBeTrue();
     });
   });
 
@@ -2557,12 +2574,6 @@ describe('Annotations Reducer', () => {
     expect(result.annotationGroups.length).toEqual(2);
     expect(result.annotationGroups[1]).toEqual(newAnnotationGroup);
     expect(result.currentAnnotation).toBeNull();
-  });
-
-  it('toggleRenameCurrentDrawingForm should set showRenameCurrentDrawingForm to true', () => {
-    const action = annotationsActions.toggleRenameCurrentDrawingForm(true);
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.showRenameCurrentDrawingForm).toBe(true);
   });
 
   it('pinAnnotationDetailsPanel should set isDetailsPanelPinned to true', () => {

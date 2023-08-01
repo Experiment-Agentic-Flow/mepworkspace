@@ -48,13 +48,10 @@ export class AnnotationSerializer {
     return {
       id: obj.id,
       userId: obj.userId,
-      jobId: obj.jobId,
-      jobName: obj.jobName,
       userName: obj.userName,
       groupId: obj.groupId,
       groupType: obj.groupType,
       takeoffId: obj.takeoffId,
-      takeoffItem: obj.takeoffItem,
       workspaceId: obj.workspaceId,
       label: obj.label,
       locked: obj.locked,

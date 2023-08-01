@@ -40,6 +40,7 @@ import { ProjectsEffects, SharedPlatformProjectsDataAccessModule } from '@hcwork
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AdditionalProjectFieldsComponent } from './components/projects/additional-project-fields/additional-project-fields.component';
 import { EffectsModule } from '@ngrx/effects';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -71,6 +72,7 @@ import { EffectsModule } from '@ngrx/effects';
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSliderPanelModule,
     EffectsModule.forFeature([ProjectsEffects]),
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     ShellComponent,

@@ -10,7 +10,7 @@ import { DialogService } from '@ngneat/dialog';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
@@ -119,18 +119,6 @@ describe('AddDistributorComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('no-data-available');
-    });
-
-    it('should add id and class for grid toolbar', () => {
-      const fixture = TestBed.createComponent(AddDistributorComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const args = <any>{ toolbarOptions: { elementAttr: {} } };
-      mepGrid.gridOptions.onToolbarPreparing(args);
-
-      expect(args.toolbarOptions.elementAttr.id).toEqual('distributorsGridToolbar');
-      expect(args.toolbarOptions.elementAttr.class).toEqual('mep-toolbar');
     });
   });
 

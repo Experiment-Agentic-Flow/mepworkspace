@@ -173,7 +173,8 @@ export const assemblyTakeoffReducer = createReducer(
     return {
       ...state,
       assemblyItems: items,
-      assemblyType: AssemblyCalc.recalculateAssemblyType(items)
+      assemblyType: AssemblyCalc.recalculateAssemblyType(items),
+      contentCatalog: Catalog.Custom
     };
   }),
   on(AssemblyTakeoffAction.assemblyCustomItemAdded, (state, action) => {
@@ -199,6 +200,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
+      contentCatalog: Catalog.Custom,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyType(items)
     };

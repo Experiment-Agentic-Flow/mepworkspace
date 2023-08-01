@@ -1,0 +1,367 @@
+import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
+import { StyleConstants } from '../config/style-constants';
+import { AnnotationObjectStyler } from './annotation.object.styler';
+
+describe('AnnotationObjectStyler', () => {
+  let annotationObjectStyler: AnnotationObjectStyler;
+  let annotationObjectInfo: AnnotationObjectInfo;
+
+  beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    annotationObjectStyler = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AnnotationObjectInfo,
+          useValue: annotationObjectInfo,
+        },
+      ],
+    }).inject(AnnotationObjectStyler);
+  });
+
+  it('should create an instance', () => {
+    expect(annotationObjectStyler).toBeTruthy();
+  });
+
+  describe('setSpecialStyle', function () {
+    [
+      { case: 'the object.type = "text"', obj: { type: 'text' } },
+      { case: 'the object has not groupType', obj: { groupType: null } },
+    ].forEach((testCase: any) => {
+      it(`should return if ${testCase.case}`, () => {
+        annotationObjectStyler.setSpecialStyle(testCase.obj);
+
+        if (testCase.obj) {
+          expect(testCase.obj.stroke).toEqual(undefined);
+          expect(testCase.obj.fill).toEqual(undefined);
+          expect(testCase.obj.strokeDashArray).toEqual(undefined);
+        }
+      });
+    });
+
+    describe('highlighter', function () {
+      [
+        {
+          groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+          type: 'line',
+          stroke: undefined,
+          baseStroke: 'baseStroke',
+        },
+        {
+          groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+          type: 'circle',
+          stroke: undefined,
+          baseStroke: 'baseStroke',
+        },
+        {
+          groupType: AnnotationsConstants.GROUP_TYPE.highlighter,
+          type: 'path',
+          stroke: undefined,
+          baseStroke: 'baseStroke',
+        },
+        {
+          groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+          type: 'line',
+          stroke: 'other',
+          baseStroke: 'baseStroke',
+        },
+        {
+          groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+          type: 'circle',
+          stroke: 'other',
+          baseStroke: 'baseStroke',
+        },
+        {
+          groupType: AnnotationsConstants.GROUP_TYPE.highlighter,
+          type: 'path',
+          stroke: 'other',
+          baseStroke: 'baseStroke',
+        },
+      ].forEach((testCase) =>
+        it(`should set stroke as baseStroke if the annotation groupType = '${testCase.groupType}' and type = '${testCase.type}'`, function () {
+          const object: any = {
+            groupType: testCase.groupType,
+            type: testCase.type,
+            baseStroke: testCase.baseStroke,
+            stroke: testCase.stroke,
+            setShadow: () => {},
+            set: (obj) => Object.assign(object, obj),
+          };
+
+          annotationObjectStyler.setSpecialStyle(object, {});
+
+          expect(object.stroke).toEqual(testCase.baseStroke);
+          expect(object.strokeDashArray).toEqual(null);
+
+          if (testCase.type === 'circle') {
+            expect(object.fill).toEqual(testCase.baseStroke);
+          } else {
+            expect(object.fill).toEqual(null);
+          }
+        })
+      );
+    });
+
+    it('if rendering shadows, should set unlinked shadow for unlinked takeoff', () => {
+      spyOn(annotationObjectStyler, 'createUnlinkedShadow').and.returnValue('unlinked-shadow' as any);
+      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
+
+      const unlinkedTakeoff = {
+        groupType: 'pointGroup',
+        counted: true,
+        takeoffId: null,
+        set: jasmine.createSpy('set'),
+      };
+      annotationObjectStyler.setSpecialStyle(unlinkedTakeoff, { renderShadows: true });
+
+      expect(unlinkedTakeoff.set).toHaveBeenCalledWith('shadow', 'unlinked-shadow');
+    });
+
+    it('if a circle is uncounted, stroke and fill should be almost transparent', () => {
+      const obj = {
+        counted: false,
+        type: 'circle',
+        groupType: 'pointGroup',
+        stroke: '#A0F1CD',
+        fill: '#FFFF33',
+        set: jasmine.createSpy('set'),
+      };
+      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: 'rgba(160,241,205,0.01)',
+          fill: 'rgba(255,255,51,0.1)',
+        })
+      );
+    });
+
+    it('should retain stroke and fill if takeoff, counted and linked properties are true', () => {
+      const obj = {
+        stroke: '#A0F1CD',
+        fill: '#FFFF33',
+        counted: true,
+        takeoffId: 'testTakeOffId',
+        groupType: 'pointGroup',
+        set: jasmine.createSpy('set'),
+      };
+      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: '#A0F1CD',
+          fill: '#FFFF33',
+        })
+      );
+    });
+
+    [
+      { groupType: AnnotationGroupType.polygonWorkspace, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.polygon, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.rectangle, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.rectangularWorkspace, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.areaTakeoff, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.arrow, type: 'triangle', expected: true },
+      { groupType: 'other', expected: false },
+    ].forEach((testCase) => {
+      it(`should set stroke as vertexStroke when groupType = ${testCase.groupType}`, () => {
+        const obj = {
+          baseVertexStroke: 'baseVertexStroke',
+          groupType: testCase.groupType,
+          set: jasmine.createSpy('set'),
+          stroke: 'stroke',
+          type: testCase.type,
+        };
+
+        annotationObjectStyler.setSpecialStyle(obj);
+
+        expect(obj.set).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            stroke: testCase.expected ? obj.baseVertexStroke : obj.stroke,
+          })
+        );
+      });
+    });
+
+    it(`should set stroke to vertexStroke value when type = '${AnnotationType.amorphousVertex}' or '${AnnotationType.circle}'`, () => {
+      let obj = {
+        type: AnnotationType.amorphousVertex,
+        groupType: 'group-Type',
+        stroke: '#FF5733',
+        baseVertexStroke: '#CEFF33',
+        set: jasmine.createSpy('set'),
+      };
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: '#CEFF33',
+        })
+      );
+
+      obj = {
+        type: AnnotationType.circle,
+        stroke: '#FF5733',
+        groupType: 'group-Type',
+        baseVertexStroke: '#CEFF33',
+        set: jasmine.createSpy('set'),
+      };
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: '#CEFF33',
+        })
+      );
+    });
+
+    it(`set backgroundColor as baseFill for groupType = '${AnnotationGroupType.note}'`, () => {
+      const obj = {
+        baseFill: 'baseFill',
+        groupType: AnnotationGroupType.note,
+        backgroundColor: undefined,
+        set: jasmine.createSpy('set'),
+      };
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          backgroundColor: obj.baseFill,
+        })
+      );
+    });
+
+    describe('set fill depending on type and groupType', () => {
+      [
+        {
+          type: 'circle',
+          groupType: 'circle',
+        },
+        {
+          type: 'rectangleWorkspace',
+          groupType: 'rectangleWorkspace',
+        },
+        {
+          type: 'polygonWorkspace',
+          groupType: 'polygonWorkspace',
+        },
+        {
+          type: 'rect',
+          groupType: 'rectangle',
+        },
+        {
+          type: 'polygon',
+          groupType: 'connectedPolygon',
+        },
+        {
+          type: 'rect',
+          groupType: MiscFabricGroupType.patternSearchBox,
+        },
+      ].forEach((testCase) =>
+        it(`should set fill when type = '${testCase.type}' and groupType='${testCase.groupType}'`, () => {
+          const obj = {
+            type: testCase.type,
+            groupType: testCase.groupType,
+            fill: '#FFFF33',
+            set: jasmine.createSpy('set'),
+          };
+
+          annotationObjectStyler.setSpecialStyle(obj);
+
+          expect(obj.set).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              fill: 'rgba(255,255,51,0.1)',
+            })
+          );
+        })
+      );
+
+      it(`should convert fill from hex to rgba when groupType = ${MiscFabricGroupType.patternSearchBox}`, () => {
+        const obj = {
+          groupType: MiscFabricGroupType.patternSearchBox,
+          fill: '#CEFF33',
+          set: jasmine.createSpy('set'),
+        };
+
+        annotationObjectStyler.setSpecialStyle(obj);
+
+        expect(obj.set).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            fill: 'rgba(206,255,51,0.1)',
+          })
+        );
+      });
+    });
+
+    describe('readObjectStyles', () => {
+      it('circle strokeDashArray should be null when groupType = connectedLine', () => {
+        const obj = {
+          type: 'circle',
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          strokeDashArray: 'anything',
+          set: jasmine.createSpy('set'),
+        };
+
+        annotationObjectStyler.setSpecialStyle(obj);
+
+        expect(obj.set).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            strokeDashArray: null,
+          })
+        );
+      });
+    });
+  });
+
+  describe('convertHexToRGBA', () => {
+    [
+      ['#000000', 0.1, 'rgba(0,0,0,0.1)'],
+      ['#aabbcc', 0.5, 'rgba(170,187,204,0.5)'],
+      ['#ffffff', 1, 'rgba(255,255,255,1)'],
+    ].forEach(([hex, opacity, rgba]) => {
+      it(`should convert ${hex} and ${opacity} to ${rgba}`, () => {
+        const result = annotationObjectStyler.convertHexToRGBA(hex as string, opacity as number);
+        expect(result).toBe(rgba as string);
+      });
+    });
+  });
+
+  describe('createSelectShadow()', () => {
+    it('should return a fabric shadow using select options', () => {
+      spyOn(fabric, 'Shadow').and.callFake(function (options) {
+        this.options = options;
+        return this;
+      });
+
+      const result = annotationObjectStyler.createSelectShadow() as any;
+
+      expect(result.options).toEqual(StyleConstants.SELECT_SHADOW);
+    });
+  });
+
+  describe('createUnlinkedShadow()', () => {
+    it('should return a fabric shadow using unlinked options', () => {
+      spyOn(fabric, 'Shadow').and.callFake(function (options) {
+        this.options = options;
+        return this;
+      });
+
+      const result = annotationObjectStyler.createUnlinkedShadow() as any;
+
+      expect(result.options).toEqual(StyleConstants.UNLINKED_SHADOW);
+    });
+  });
+});

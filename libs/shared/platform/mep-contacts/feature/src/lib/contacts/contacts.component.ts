@@ -105,41 +105,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
     ] as MEPToolbarItem[];
   }
 
-  onToolbarPreparing(event) {
-    event.toolbarOptions.elementAttr = { id: 'contactsGridToolbar' };
-
-    const { items } = event.toolbarOptions;
-
-    items.unshift(
-      {
-        ...defaultDeleteToolbarItem,
-        id: 'deleteContact',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.deleteSelectedContact(this.selectedRows?.value[0]);
-        },
-      },
-      {
-        ...defaultEditToolbarItem,
-        id: 'editContact',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.editContact();
-        },
-      },
-      {
-        ...defaultCreateToolbarItem,
-        hideItem$: this.hideCreateContactButton$,
-        disableItem$: of(false),
-        id: 'sidePanelButton',
-        text: this.translocoService.translate('contacts.sidePanelButton'),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.createContact();
-        },
-      }
-    );
-  }
-
   deleteSelectedContact(contact: Contact) {
     const deleteDialog = this.dialogService.deleteConfirmation();
 
@@ -258,14 +223,40 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
     this.gridOptions.showBorders = true;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'contactsGridToolbar' };
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        id: 'deleteContact',
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedContact(this.selectedRows?.value[0]);
+        },
+      },
+      {
+        ...defaultEditToolbarItem,
+        id: 'editContact',
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editContact();
+        },
+      },
+      {
+        ...defaultCreateToolbarItem,
+        hideItem$: this.hideCreateContactButton$,
+        disableItem$: of(false),
+        id: 'sidePanelButton',
+        text: this.translocoService.translate('contacts.sidePanelButton'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createContact();
+        },
+      },
+    ];
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
   }
 
   private quitDialog() {
-    return this.isEdit
-      ? this.dialogService.quitEditingConfirmation()
-      : this.dialogService.quitCreatingConfirmation();
+    return this.isEdit ? this.dialogService.quitEditingConfirmation() : this.dialogService.quitCreatingConfirmation();
   }
 }

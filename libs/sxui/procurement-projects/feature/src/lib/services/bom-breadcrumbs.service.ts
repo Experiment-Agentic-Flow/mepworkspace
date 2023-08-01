@@ -37,12 +37,12 @@ export class BomBreadcrumbsService {
     })
   );
 
-  myOrdersBreadCrumbs$ = this.projectsFacade.bom$.pipe(map((bom) => {
+  myQuotesAndOrdersBreadCrumbs$ = this.projectsFacade.bom$.pipe(map((bom) => {
     return [
       {
-        id: 'myOrders',
-        name: this.translocoService.translateObject('procurementProjects.myOrders'),
-        path: '/orders/myorders'
+        id: 'myQuotesAndOrders',
+        name: this.translocoService.translateObject('procurementProjects.myQuotesAndOrders'),
+        path: '/orders/myquotesandorders'
       },
       {
         id: 'bomName',
