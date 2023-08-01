@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
       *dxTemplate="let cell of 'headerCustomCellTemplate'"
       [attr.data-test-field]="cell.column.name + 'Header'"
     >
-        {{ cell.column.caption }}
+      {{ cell.column.caption }}
     </div>
   `,
 })
