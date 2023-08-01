@@ -43,19 +43,20 @@ describe('OrdersComponent', () => {
         {
           id: 'id-1',
           supplierQuantity: 5,
-          totalCost: 10,
           supplierPrice: 10,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 10,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 10
           },
           responsePricing: {
             currency: 'USD',
             unitPrice: 100,
             uomQuantity: 100,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 10
           }
         }
       ],
@@ -1855,7 +1856,8 @@ describe('OrdersComponent', () => {
           currency: 'USD',
           unitPrice: 100,
           uomQuantity: 10,
-          quantity: 10
+          quantity: 10,
+          totalPrice: 100
       };
 
       ordersFacade.orderLines$ = of(mockOrderLineResponse);
@@ -1871,37 +1873,4 @@ describe('OrdersComponent', () => {
       expect(emits).toEqual([true]);
     });
   });
-
-  describe('getSupplierPrice', () => {
-    [
-      { unitPrice: 1, quantity: 20, uomQuantity: 10, expectedResult: 2 },
-      { unitPrice: 100, quantity: 3, uomQuantity: 10, expectedResult: 30 },
-      { unitPrice: 15, quantity: 2, uomQuantity: 5, expectedResult: 6 },
-    ].forEach((testData) => {
-      it('should calcuated the supplier price', () => {
-        const fixture = TestBed.createComponent(OrdersComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        let expected = component.getSupplierPrice(testData.unitPrice, testData.quantity, testData.uomQuantity);
-
-        expect(expected).toEqual(testData.expectedResult);
-      });
-    });
-
-    [
-      { uomQuantity: 0 },
-      { uomQuantity: -1 },
-      ].forEach((testData) => {
-      it('should not calcuated the supplier price when uomQuantity is less then 0', () => {
-        const fixture = TestBed.createComponent(OrdersComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        let expected = component.getSupplierPrice(0, 0, testData.uomQuantity);
-
-        expect(expected).toEqual(0);
-      });
-    });
-  })
 });
