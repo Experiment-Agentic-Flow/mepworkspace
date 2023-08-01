@@ -47,7 +47,6 @@ import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphic
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { RenameDrawingMenuDirective } from './directives/rename-drawing-menu-dropdown/rename-drawing-menu-dropdown.directive';
 import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -106,7 +105,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     CompareDrawingsListComponent,
     ExportOverlayPopupComponent,
     OverlaySettingsComponent,
-    RenameDrawingMenuDirective,
     RenameDrawingMenuComponent,
     RenameDrawingComponent
   ],

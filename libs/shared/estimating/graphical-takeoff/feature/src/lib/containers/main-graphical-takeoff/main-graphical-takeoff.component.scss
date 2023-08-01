@@ -33,24 +33,6 @@
   }
 }
 
-.rename-drawing-container {
-  position: absolute;
-  height: inherit;
-  width: inherit;
-  z-index: 1050;
-  margin-left: -120px;
-  padding-top: 5px;
-}
-
-.rename-drawing-menu-container {
-  position: absolute;
-    height: inherit;
-    width: inherit;
-    z-index: 1050;
-    margin-left: -20px;
-    padding-top: 5px;
-}
-
 #annotation-flyout-container {
   position: absolute;
   z-index: 1500;
@@ -88,6 +70,22 @@
     & .th-button {
       padding: 0 16px;
       margin: 16px 0 0 8px;
+    }
+  }
+
+  &.rename-drawing-menu-dropdown {
+    .dx-overlay-content {
+      transform: none !important;
+      box-shadow: none !important;
+      padding: 0;
+      top: 33px !important;
+      left: unset !important;
+      right: 0 !important;
+      border-radius: 0 !important;
+    }
+    .dx-popup-content {
+      padding: 0;
+      border: none;
     }
   }
 }

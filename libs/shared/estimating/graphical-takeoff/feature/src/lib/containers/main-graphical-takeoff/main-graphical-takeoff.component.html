@@ -30,28 +30,39 @@
     [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
     mepSpinnerSize="large"
   >
-  <ng-template renameDrawingMenuDropdown>
-    <div *ngIf="showRenameCurrentDrawingForm" id="renameDrawingContainer">
-      <div *ngIf="showRenameMenu" class="rename-drawing-menu-container">
-        <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
-      </div>
-      <div *ngIf="showManualRename" class="rename-drawing-container">
-        <mep-rename-drawing></mep-rename-drawing>
-      </div>
-    </div>
-  </ng-template>
-    
   </mep-main-graphical-takeoff-toolbar>
-  
+
   <mep-adder-elevation-pane
-  #adderElevationPane
-  [paneOpen]="showAdderElevationPane"
-  [adderElevationMode]="adderElevationMode"
-  [adderOrElevationValue]="adderOrElevationValue"
+    #adderElevationPane
+    [paneOpen]="showAdderElevationPane"
+    [adderElevationMode]="adderElevationMode"
+    [adderOrElevationValue]="adderOrElevationValue"
     (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
   >
   </mep-adder-elevation-pane>
 </div>
+
+<dx-popup id="renameDrawingMenuDropdown"
+  height="auto"
+  width="auto"
+  #renameDrawingMenuDropdown
+  *ngIf="showRenameCurrentDrawingForm"
+  container="#{{toolsProvider.renameCurrentDrawing.id}}"
+  [shading]="false"
+  [showCloseButton]="false"
+  [showTitle]="false"
+  [visible]="true"
+  [wrapperAttr]="{ id: 'renameDrawingMenuDropdown', class: 'graphical-takeoff-dialog rename-drawing-menu-dropdown' }"
+>
+  <div *dxTemplate="let data of 'content'">
+    <div *ngIf="showRenameMenu" class="rename-drawing-menu-container">
+      <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
+    </div>
+    <div *ngIf="showManualRename" class="rename-drawing-container">
+      <mep-rename-drawing></mep-rename-drawing>
+    </div>
+  </div>
+</dx-popup>
 
 <div
   id="calibrationContainer"
@@ -187,7 +198,7 @@
     >
     </mep-canvas-alert>
   </div>
-  
+
   <div>
     <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
   </div>

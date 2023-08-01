@@ -26,7 +26,6 @@ import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
-import { RenameDrawingMenuDirective } from '../../directives/rename-drawing-menu-dropdown/rename-drawing-menu-dropdown.directive';
 
 @Component({
   selector: 'mep-main-graphical-takeoff-toolbar',
@@ -36,33 +35,32 @@ import { RenameDrawingMenuDirective } from '../../directives/rename-drawing-menu
 export class MainGraphicalTakeoffToolbarComponent
   extends GraphicalTakeoffToolbar
   implements OnInit, OnChanges, OnDestroy
-  {
-    @ViewChild('scaleSelector', { static: false }) scaleSelector;
-    @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
-    @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
-    _selectedScaleId: string = '';
-    
-    @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
-    @Input() availableScales: Scale[];
-    @Input() isScaleSelectorDisabled = false;
-    @Input() scaleDropDownPlaceholderText: string;
-    @Input() isMultiPageRunPanelOpen = false;
-    @Input() calibrateDrawingButtonText: string;
-    
-    @Input() disabled = false;
-    
-    @Input() isAutoCountResultsEnabled: boolean;
-    @Input() isAutomateTakeoffPanelOpen: boolean;
-    @Input() isDebugToolsEnabled: boolean;
-    @Input() isRenameDrawingEnabled: boolean;
-    
-    @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
-    @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
-    @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
-    @ContentChild(RenameDrawingMenuDirective) renameDrawingMenuDropdown?: RenameDrawingMenuDirective;
-    
-    workspaceTools: CanvasCommand[];
-    drawingTools: CanvasCommand[];
+{
+  @ViewChild('scaleSelector', { static: false }) scaleSelector;
+  @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
+  @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
+  _selectedScaleId: string = '';
+
+  @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
+  @Input() availableScales: Scale[];
+  @Input() isScaleSelectorDisabled = false;
+  @Input() scaleDropDownPlaceholderText: string;
+  @Input() isMultiPageRunPanelOpen = false;
+  @Input() calibrateDrawingButtonText: string;
+
+  @Input() disabled = false;
+
+  @Input() isAutoCountResultsEnabled: boolean;
+  @Input() isAutomateTakeoffPanelOpen: boolean;
+  @Input() isDebugToolsEnabled: boolean;
+  @Input() isRenameDrawingEnabled: boolean;
+
+  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
+  @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
+
+  workspaceTools: CanvasCommand[];
+  drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
   takeoffEditingDisabled = false;
   shortcutToolsReadOnlyExceptCommands = [COMMAND.nextDrawing, COMMAND.previousDrawing];
