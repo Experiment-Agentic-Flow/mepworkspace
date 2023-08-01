@@ -19,6 +19,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -39,7 +40,8 @@ import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/
     MatTabsModule,
     MatIconModule,
     MatExpansionModule,
-    SharedMepCivicAddressModule
+    SharedMepCivicAddressModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],
   exports: [ProjectsComponent, ManageProjectComponent, SelectProjectComponent],

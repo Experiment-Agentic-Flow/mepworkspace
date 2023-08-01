@@ -5,8 +5,9 @@ import { EMPTY, of } from 'rxjs';
 import { ReactiveFormsModule, FormsModule, FormControl, FormBuilder, Validators } from '@angular/forms';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('EditRelationshipComponent', () => {
   let component: EditRelationshipComponent;
@@ -87,12 +88,18 @@ describe('EditRelationshipComponent', () => {
       editRelationShipData$: EMPTY,
     });
     await TestBed.configureTestingModule({
-      imports:[FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+      imports:[
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
       declarations: [EditRelationshipComponent, DxTemplateStubDirective],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
 

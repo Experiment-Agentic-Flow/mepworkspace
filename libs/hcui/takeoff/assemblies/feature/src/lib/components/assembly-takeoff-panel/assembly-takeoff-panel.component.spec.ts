@@ -5,9 +5,10 @@ import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/au
 import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyTakeoffPanelFacade = MockService(AssemblyTakeoffPanelFacade, { takeoffCommitted: () => {} });
@@ -19,6 +20,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
         AssemblyTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
+        MockDirective(MEPFormTemplateDirective)
       ],
       providers: [
         Store,

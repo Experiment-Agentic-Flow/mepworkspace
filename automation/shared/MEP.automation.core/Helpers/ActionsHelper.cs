@@ -67,7 +67,7 @@ namespace MEP.automation.core.Helpers
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
     //example2: ActionsHelper.Click(_byFolderName, index: index);
-    public void Click(By locator, double maxWaitMs = Times.MINUTE, int? index = null)
+    public void Click(By locator, int? index = null, double maxWaitMs = Times.MINUTE)
     {
       IWebElement element;
 
@@ -509,7 +509,7 @@ namespace MEP.automation.core.Helpers
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
     //example2: ActionsHelper.Click(_byFolderName, index: index);
-    public void SendKeys(By locator, string text, double maxWaitMs = Times.MINUTE, int? index = null)
+    public void SendKeys(By locator, string text, int? index = null, double maxWaitMs = Times.MINUTE)
     {
       IWebElement element;
 

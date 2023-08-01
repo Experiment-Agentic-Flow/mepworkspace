@@ -21,16 +21,19 @@ namespace sxui_e2e.Helper
     {
       _projectDetailPage.ClickBOMCard();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      var projectName = _bOMListPage.ReturnProjectName();
       _bOMListPage.ClickCreateNewBOMButton();
       _bOMListPage.WaitUntilCreateBOMPopUpVisible();
       _bOMListPage.EnterBOMName(orderFields.BOMName);
       _bOMListPage.ClickAssignToProjectDropDown();
-      _bOMListPage.EnterAssignToProjectText("test2");
+      _bOMListPage.EnterAssignToProjectText(projectName);
       _bOMListPage.ClickAssignToProjectValue();
       _bOMListPage.ClickBOMFormatDropDown();
       _bOMListPage.ClickBOMFormatValue();
-      _bOMListPage.ClickCostCodeDropDown();
-      _bOMListPage.ClickCostCodeValue();
+      // ****** cost code commented out until code is added for Accubid Classic files (these use cost code)  ********
+      //_bOMListPage.ClickCostCodeDropDown();
+      //_bOMListPage.ClickCostCodeValue();
       _bOMListPage.EnterBOMDescription(orderFields.BOMDescription);
       _bOMListPage.UploadFile(orderFields.Folder, orderFields.FileName);
     }

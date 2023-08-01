@@ -5,7 +5,7 @@ import { ResultFilterComponent } from './result-filter.component';
 import { ResultFilterItemComponent } from './result-filter-item/result-filter-item.component';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ResultFilterPanelComponent', () => {
   let component: ResultFilterComponent;

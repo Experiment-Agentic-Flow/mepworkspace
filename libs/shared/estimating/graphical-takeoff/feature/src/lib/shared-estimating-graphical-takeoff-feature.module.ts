@@ -49,6 +49,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -81,7 +82,8 @@ import { RenameDrawingComponent } from './components/rename-drawing/rename-drawi
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
-    SharedEstimatingAutoRenameFeatureModule
+    SharedEstimatingAutoRenameFeatureModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     CanvasComponent,
