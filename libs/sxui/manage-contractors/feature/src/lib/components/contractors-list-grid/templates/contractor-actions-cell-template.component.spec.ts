@@ -66,7 +66,7 @@ describe('ContractorActionsWrapperComponent', () => {
   }));
 });
 
-describe('ContractorActionsTemplateComponent', () => {  
+describe('ContractorActionsTemplateComponent', () => {
   const mockData = {
     branch: 'Branch Name',
     address: 'Address',

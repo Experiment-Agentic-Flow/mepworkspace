@@ -1,10 +1,9 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-
 import { CorrespondenceTypeTemplateComponent } from './correspondence-type-template.component';
-import { Component } from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 
 @Component({
@@ -32,6 +31,7 @@ class WrapperComponent {
   dataField = '';
   caption = '';
 };
+
 describe('TypeTemplateComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
@@ -61,7 +61,12 @@ describe('TypeTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule],
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
       declarations: [
         CorrespondenceTypeTemplateComponent, WrapperComponent
       ],
@@ -98,15 +103,21 @@ describe('TypeTemplateComponent', () => {
   });
 });
 
-
 describe('CorrespondenceTypeTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
     localizeNumber() { },
   };
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [CorrespondenceTypeTemplateComponent],
+      declarations: [CorrespondenceTypeTemplateComponent, DxTemplateStubDirective],
       providers: [
         {
           provide: TranslocoLocaleService,
