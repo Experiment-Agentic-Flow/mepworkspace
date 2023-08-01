@@ -1,12 +1,11 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/shared/model';
-import { AssemblyTakeoffService } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/services/assembly-takeoff.service';
 import { of, Subject } from 'rxjs';
-import { filter, map, skip, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
