@@ -9,5 +9,6 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search
 export class HvacTakeoffDimensionsComponent {
   @Input() isRequired = false;
 
-  constructor( ) { }
+  constructor( ) { 
+  }
 }
