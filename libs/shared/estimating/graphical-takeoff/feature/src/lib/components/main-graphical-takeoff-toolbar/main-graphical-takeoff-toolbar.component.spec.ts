@@ -1,4 +1,4 @@
-import { ContentChild, ElementRef, SimpleChange, SimpleChanges, TemplateRef } from '@angular/core';
+import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
