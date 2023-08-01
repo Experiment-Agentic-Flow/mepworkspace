@@ -349,6 +349,79 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.gridOptions.columns[1].visible).toBeTruthy();
     });
 
+    it('should SET UP Takeoff manager columns when group row is expanded', () => {
+      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+        dataField: 'itemType',
+        caption: 'Item Type',
+      });
+
+      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+        dataField: 'itemDescription',
+        caption: 'Item Description',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        width: '30%',
+      });
+
+      createComponent();
+      fixture.detectChanges();
+
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
+      component.gridOptions.columns = [
+        {
+          dataField: 'itemDescription',
+          name: 'itemDescription',
+          caption: 'Item Description',
+          allowEditing: true,
+          allowSorting: false,
+          cssClass: 'item-description-class',
+          minWidth: 200,
+          width: '30%',
+        },
+        {
+          dataField: 'count',
+          name: 'count',
+          caption: 'count',
+          allowEditing: true,
+          allowSorting: false,
+          cssClass: 'item-description-class',
+          minWidth: 200,
+          width: '30%',
+          visible: false
+        },
+      ];
+
+      let row1 = { id: '1', itemDescription: 'item', itemType: 'window', estimateId: '1' };
+      let row = { key: 'window', items: [row1]};
+      dataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [row],
+        }),
+      });
+      dataSource.load();
+      component.takeoffItems = dataSource;
+
+      component.selectedRow = row1;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          columnOption: jasmine.createSpy('columnOption'),
+          beginUpdate: jasmine.createSpy('beginUpdate'),
+          endUpdate: jasmine.createSpy('endUpdate'),
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+      component.isGroupingApplied = true;
+      component.setUpColumnsByRowsItemType();
+
+      expect(spy).toHaveBeenCalled();
+      expect(component.gridOptions.columns.length).toEqual(2);
+      expect(component.gridOptions.columns[1].visible).toBeTruthy();
+    });
+
   describe('itemClicked', () => {
     it('should emit when add takeoff button clicked', () => {
       const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
@@ -516,5 +589,68 @@ describe('TakeoffItemGridComponent', () => {
 
       expect(buttonIsDisabled).toBeFalsy();
     });
+  });
+
+  it('should not edit the cell when grouping applied', () => {
+    createComponent();
+    const editing = { allowUpdating: true };
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        option() {},
+        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+        columnOption: jasmine.createSpy('columnOption'),
+        beginUpdate: jasmine.createSpy('beginUpdate'),
+        endUpdate: jasmine.createSpy('endUpdate'),
+        getVisibleColumns() {},
+      },
+    };
+    spyOn(component.mepGrid.dxGrid.instance, 'option')
+      .withArgs('editing' as any)
+      .and.returnValue(<any>editing);
+    spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
+      { dataField: 'itemType', allowEditing: true },
+    ]);
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+
+    expect(editing.allowUpdating).toBeFalsy();
+    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+      'itemType',
+      'cssClass',
+      'read-only-cell',
+    ]);
+  });
+
+  it('should add readonly styles for editing fields when grouping is applied', () => {
+    createComponent();
+    const editing = { allowUpdating: true };
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        option() {},
+        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+        columnOption: jasmine.createSpy('columnOption'),
+        beginUpdate: jasmine.createSpy('beginUpdate'),
+        endUpdate: jasmine.createSpy('endUpdate'),
+        getVisibleColumns() {},
+      },
+    };
+    spyOn(component.mepGrid.dxGrid.instance, 'option')
+      .withArgs('editing' as any)
+      .and.returnValue(<any>editing);
+    spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
+      { dataField: 'itemType', allowEditing: true },
+    ]);
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+
+    expect(component.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
+    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+      'itemType',
+      'cssClass',
+      'read-only-cell',
+    ]);
+    expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
   });
 });

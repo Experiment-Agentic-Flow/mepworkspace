@@ -26,7 +26,7 @@ export class customItemTypeGroupingTemplateComponent extends BaseCellTemplateCom
 
   getItemTypeName = (rowData) => {
     const cellLookupData = super.loadCellLookupData(rowData);
-    let itemType =  cellLookupData[rowData.value].id;
+    let itemType =  cellLookupData[rowData.value]?.id;
     return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${itemType}`);
   };
 }

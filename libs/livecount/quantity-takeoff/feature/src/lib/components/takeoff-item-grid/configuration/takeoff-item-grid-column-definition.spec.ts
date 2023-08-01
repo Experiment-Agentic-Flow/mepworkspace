@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
+import { customItemTypeGroupingTemplateComponent } from '../templates/custom-group-template/custom-item-type-group-template.component';
 
 describe('TakeoffItemGridColumnDefinition', () => {
   beforeEach(() => {
@@ -46,9 +47,14 @@ describe('TakeoffItemGridColumnDefinition', () => {
           allowFiltering: true,
           allowFixing: true,
           allowEditing: true,
+          allowGrouping: true,
           customEditCellTemplate: {
             templateName: 'itemTypeLookupTemplate',
             component: ItemTypeCellTemplateComponent,
+          },
+          customGroupCellTemplate: {
+            templateName: 'customGroupCellTemplate',
+            component: customItemTypeGroupingTemplateComponent,
           },
         },
       },
