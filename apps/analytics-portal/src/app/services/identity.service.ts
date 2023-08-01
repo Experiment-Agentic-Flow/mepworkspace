@@ -23,6 +23,8 @@ import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { ToastService } from './toast.service';
 import { UserService } from './user.service';
+import { CustomerSelectComponent } from '../reports/contractor/customer-select.component';
+import { CustomerViewModel } from '../models/customer-view-model';
 
 @Injectable({
   providedIn: 'root'
@@ -68,29 +70,40 @@ export class IdentityService {
     ).pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
-  public checkLicenseType(){
-    this.licenseCall().subscribe((res) => {
-      console.log(res);
-    });
-  }
-
-  public licenseCall(): Observable<any>{
-    const url = `${environment.authenticationUrl}/licenses/Customer/${this.stateService.currentUser.customerCTidv1}/products`;
-    return this.http.get<any>(url, {});
-  }
 
   public async setUser(res: AuthExchangeResponseModel) {
     this.userService.getUserProfile(environment.appId, res.uuid).subscribe(
       (user: UserViewModel) => {
-        this.stateService.setCurrentUser(user);
-        if(this.licenseCheck()){
-          this.incrementLoginCountAndDateForUser(user);
-          this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
-          this.stateService.effectiveChildCustomer, true);
-          if(this.stateService.currentUser.customerRole.toLowerCase() ===
-            CustomerRole.contractor.toLowerCase()){
-              this.checkLicenseType();
+        if(user.customerRole.toLowerCase() ===
+        CustomerRole.contractor.toLowerCase()){
+          this.userService.getAllCustomers().subscribe((options) => {
+            if(options.length > 1){
+              // customer select
+              const initial = {
+                companies: res
+              };
+              const bsModalRef = this.modalService.show(CustomerSelectComponent, ModalSize.large, true, initial);
+              bsModalRef.content.saveEvent.subscribe((choice) => {
+                this.stateService.setEffectiveParentCustomer(choice);
+                this.stateService.setEffectiveChildCustomer(choice);
+                this.handleUserFound(user);
+                this.stateService.setContractorLicense(true);
+                this.modalService.hide(bsModalRef);
+              });
             }
+            else if(options.length < 1){
+              this.stateService.setContractorLicense(false);
+              this.handleUserFound(user);
+            }
+            else {
+              this.stateService.setContractorLicense(true);
+              this.handleUserFound(user);
+            }
+          });// TODO error handle
+        }
+        // non-contractor users
+        else{
+          this.handleUserFound(user);
         }
       },
       async (error) => {
@@ -186,6 +199,14 @@ export class IdentityService {
     this.stateService.setTokenTimeout(moment(res.expires));
   }
 
+  public handleUserFound(user: UserViewModel){
+    this.stateService.setCurrentUser(user);
+    if(this.licenseCheck()){
+      this.incrementLoginCountAndDateForUser(user);
+      this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
+      this.stateService.effectiveChildCustomer, true);
+    }
+  }
   public handleUserNotFound(response: AuthExchangeResponseModel): void {
     this.createNewUser(response).subscribe((newUser: UserViewModel) => {
       this.stateService.setCurrentUser(newUser);
@@ -272,10 +293,18 @@ export class IdentityService {
     }
     if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
-      this.logout();
-      return false;
+      if(this.stateService.currentUser.customerRole.toLowerCase() ===
+      CustomerRole.contractor.toLowerCase()){
+        this.stateService.setContractorLicense(false);
+      }
+      else{
+        this.logout();
+        return false;
+      }
     }
-    return true;
+    else {
+      return true;
+    }
   }
 
   public navigateToRedirectUrl() {

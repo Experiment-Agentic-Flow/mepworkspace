@@ -67,6 +67,7 @@ export class StateService {
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
+  private readonly subjectHasContractorLicense = new BehaviorSubject(false);
   private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
 
@@ -122,6 +123,10 @@ export class StateService {
 
   public get isAuthenticated(): boolean {
     return this.subjectIsAuthenticated.getValue();
+  }
+
+  public get contractorLicense(): boolean {
+    return this.subjectHasContractorLicense.getValue();
   }
 
   public get alerts(): AlertViewModel[] {
@@ -303,6 +308,10 @@ private get childCustomerFromStorage(): CustomerModel{
 
   public setIsAuthenticated(isAuthenticated: boolean) {
     this.subjectIsAuthenticated.next(isAuthenticated);
+  }
+
+  public setContractorLicense(licensed: boolean){
+    this.subjectHasContractorLicense.next(licensed);
   }
 /**
  *True if the process of changing the custom claims still needs to be completed.
