@@ -5,7 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import * as AssemblyTakeoffAction from '../assembly-takeoff.actions';
 import { AssemblyTakeoffSearchFacade } from './assembly-takeoff-search.facade';
 
-describe('AssemblyTakeoffFacade', () => {
+describe('AssemblyTakeoffSearchFacade', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {

@@ -7,7 +7,6 @@ import { AssemblyTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/assemblies
   selector: 'mep-assembly-takeoff-panel',
   templateUrl: './assembly-takeoff-panel.component.html',
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
-  providers: [AssemblyTakeoffPanelFacade]
 })
 export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();

@@ -23,10 +23,10 @@ describe('AssemblyTakeoffPanelComponent', () => {
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AssemblyTakeoffPanelFacade, useFactory: () => assemblyTakeoffPanelFacade },
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface) },
       ],
     }).compileComponents();
+    TestBed.overrideProvider(AssemblyTakeoffPanelFacade, { useFactory: () => assemblyTakeoffPanelFacade });
   }));
 
   it('should create', () => {
