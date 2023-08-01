@@ -1,11 +1,9 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import {
-  CustomItemDataSourceBuilderService,
-  CustomItemsTakeoffFacade,
-} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-custom-items-takeoff',
@@ -22,9 +20,7 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   isDisplayCreateCustomItemPanel$: Observable<boolean>;
   isDisplayTakeoffCustomItemPanel$: Observable<boolean>;
 
-  constructor(
-    private customItemsTakeoffFacade: CustomItemsTakeoffFacade
-  ) {}
+  constructor(private customItemsTakeoffFacade: CustomItemsTakeoffFacade) {}
 
   ngOnInit(): void {
     this.isDisplayTakeoffCustomItemPanel$ = this.customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$;
@@ -37,6 +33,15 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
 
   onCreateCustomItem() {
     this.customItemsTakeoffFacade.createCustomItem();
+  }
+
+  onReplaceSelectedItem(item: EstimateLineItem) {
+    const itemToReplace = cloneDeep(item);
+    //reset with the first, the itemId is used on server in case of custom items all items are replaced
+    if (Array.isArray(itemToReplace?.id) && itemToReplace.id.length) {
+      itemToReplace.id = item.id[0];
+    }
+    this.customItemsTakeoffFacade.initiateReplaceItem(itemToReplace);
   }
 
   ngOnDestroy(): void {

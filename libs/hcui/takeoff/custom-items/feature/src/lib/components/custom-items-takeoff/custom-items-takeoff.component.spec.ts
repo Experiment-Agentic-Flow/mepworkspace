@@ -1,10 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import {
-  CustomItemDataSourceBuilderService,
-  CustomItemsTakeoffFacade,
-} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -19,7 +16,36 @@ describe('CustomItemsTakeoffComponent', () => {
   let fixture: ComponentFixture<CustomItemsTakeoffComponent>;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
+  let mockLineItem: EstimateLineItem;
+  
   beforeEach(waitForAsync(() => {
+    mockLineItem = {
+      id: '345667',
+      catalog: Catalog.Luckins,
+      catalogNumber: '12345',
+      discountMultiplier: 1,
+      estimateId: '1',
+      itemId: '1',
+      itemDescription: 'Test description',
+      itemType: 'itemType',
+      manufacturer: 'test manufacturer',
+      material: ' ',
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceTotal: 0,
+      sizeString: 'No Size',
+      isAssembly: false,
+      labor: 1,
+      laborQuantity: 1,
+      laborTotal: 100,
+      priceQuantity: 1,
+      quantity: 10,
+      sizes: [],
+      unitPrice: 1,
+      wbsMetadata: undefined,
+      annotationGroupId: 'id'
+    };
+
     const stateServiceStub = MockService(StateService, {
       selectedEstimateId$: EMPTY,
       currencySymbol$: EMPTY,
@@ -66,6 +92,24 @@ describe('CustomItemsTakeoffComponent', () => {
       component.onCreateCustomItem();
       
       expect(customItemsTakeoffFacade.createCustomItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('onReplaceSelectedItem', () => {
+    it('should call initiateReplaceItem from customItemsTakeoffFacade', () => {
+      const item = mockLineItem;
+
+      component.onReplaceSelectedItem(item);
+      
+      expect(customItemsTakeoffFacade.initiateReplaceItem).toHaveBeenCalledOnceWith(item);
+    });
+
+    it('should reaplce the id array with a single string id and call initiateReplaceItem from customItemsTakeoffFacade', () => {
+      const item = <any>{ ...mockLineItem, id: ['id'] };
+
+      component.onReplaceSelectedItem(item);
+
+      expect(customItemsTakeoffFacade.initiateReplaceItem).toHaveBeenCalledOnceWith({ ...item, id: 'id' });
     });
   });
 
