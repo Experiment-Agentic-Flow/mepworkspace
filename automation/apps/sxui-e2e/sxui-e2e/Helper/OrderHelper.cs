@@ -6,6 +6,7 @@ using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
+using Xunit;
 
 namespace sxui_e2e.Helper
 {
@@ -41,6 +42,12 @@ namespace sxui_e2e.Helper
       _orderFieldsData = _orderFieldsDataAll[0];
       _orderFieldsDataEdits = _orderFieldsDataAll[1];
       _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
+    }
+
+    public void AssertOrderDetails(bool edit = false)
+    {
+      if (edit) PerformAsserts(_orderFieldsDataEdits);
+      else PerformAsserts(_orderFieldsData);
     }
 
     public void CreateBOM()
@@ -79,6 +86,7 @@ namespace sxui_e2e.Helper
           _myOrdersPage.WaitUntilOrderNumberIsVisible();
           _myOrdersPage.ClickOrderNumber();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
+          _orderDetailPage.ClickDeleteOrderIcon();
           DeleteConfirmation();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -89,16 +97,15 @@ namespace sxui_e2e.Helper
 
     public void DeleteAnItem()
     {
-      _waitHelper.PowerNap("large");
+      _orderDetailPage.WaitUntilItemDeleteDisabledVisible();
       _orderDetailPage.ClickItemRow();
-      // powernap usually not needed here but if system is running slow, the extra milliseconds are needed
-      _waitHelper.PowerNap("medium");
+      _orderDetailPage.WaitUntilRowSelectedVisible();
+      _orderDetailPage.ClickDeleteItemIcon();
       DeleteConfirmation();
     }
 
     public void DeleteConfirmation()
     {
-      _orderDetailPage.ClickDeleteItemIcon();
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
     }
@@ -122,6 +129,7 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickDeliveryDetailsTab();
       _orderDetailPage.EnterRequiredDate(orderFieldsData.RequiredDate);
+      _orderDetailPage.EnterDeliveryMethod(orderFieldsData.DeliveryMethod);
       _orderDetailPage.EnterBillingCountry(orderFieldsData.BillingCountry);
       _orderDetailPage.EnterBillingAddress1(orderFieldsData.BillingAddress1);
       _orderDetailPage.EnterBillingAddress2(orderFieldsData.BillingAddress2);
@@ -148,14 +156,18 @@ namespace sxui_e2e.Helper
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
       _orderDetailPage.WaitUntilTotalOrderCostVisible();
       _orderDetailPage.WaitUntilPurchaseOrderNumberVisible();
+      _waitHelper.PowerNap("large");
 
       if (ordertype == "manual")
       {
         _waitHelper.PowerNap("large");
+        _orderDetailPage.WaitUntilEmailOrderToSupplierCheckboxReady();
         _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
         _orderDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
       }
@@ -172,6 +184,29 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickMyOrdersButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void InitiatePricing()
+    {
+      CreateBOM();
+      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.WaitUntilButtonDisabledInvisible();
+      _bOMDetailPage.ClickGetPricesButton();
+    }
+
+    public void PerformAsserts(OrderFieldsData orderFieldsData)
+    {
+      var attributeValue = "value";
+      _orderDetailPage.ClickDeliveryDetailsTab();
+      Assert.Equal(orderFieldsData.RequiredDate, _orderDetailPage.ReturnRequiredByDate(attributeValue));
+      Assert.Equal(orderFieldsData.BillingCountry, _orderDetailPage.ReturnBillingCountry(attributeValue));
+      Assert.Equal(orderFieldsData.BillingAddress1, _orderDetailPage.ReturnBillingAddress1(attributeValue));
+      Assert.Equal(orderFieldsData.BillingAddress2, _orderDetailPage.ReturnBillingAddress2(attributeValue));
+      Assert.Equal(orderFieldsData.BillingCity, _orderDetailPage.ReturnBillingCity(attributeValue));
+      Assert.Equal(orderFieldsData.BillingState, _orderDetailPage.ReturnBillingState(attributeValue));
+      Assert.Equal(orderFieldsData.BillingPostalCode, _orderDetailPage.ReturnBillingPostalCode(attributeValue));
+      Assert.Equal(orderFieldsData.NewTotalCost, _orderDetailPage.ReturnTotalCost());
+      Assert.Equal(orderFieldsData.NewTotalQuantity, _orderDetailPage.ReturnTotalQuantity());
     }
 
     public void SaveAndFindOrder(string expectedOrder)
