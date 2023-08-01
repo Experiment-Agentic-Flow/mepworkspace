@@ -29,6 +29,7 @@ import { ContractorStatusCellTemplateComponent } from './templates/contractor-st
 import { ContractorHeaderCustomCellTemplateComponent } from './templates/contractor-header-custom-cell-template';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { config } from 'rxjs';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
@@ -195,6 +196,7 @@ describe('ContractorsListGridComponent', () => {
         [ContractorService, { provide: ContractorsManagerDataAccessConfig, useFactory: () => config }],
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContractorsListGridComponent);
