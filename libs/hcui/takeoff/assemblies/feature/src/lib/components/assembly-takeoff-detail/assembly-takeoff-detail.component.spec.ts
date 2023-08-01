@@ -243,6 +243,18 @@ describe('AssemblyTakeoffDetailComponent', () => {
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Count);
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
     });
+
+    it('should not call measureTypeChanged if the assembly type changes and the type is undefined', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade,"measureTypeChanged");     
+
+      setupFixture();
+      //will skip first time it emits
+      assemblyTypeSubject.next(AssemblyType.Length)
+      assemblyTypeSubject.next(undefined)
+
+      expect(sharedTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled()
+    });
   });
   
   it('should unsubcribe takeoff data subscription', () => {
