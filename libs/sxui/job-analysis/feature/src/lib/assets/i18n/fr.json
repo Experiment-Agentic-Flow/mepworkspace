@@ -29,7 +29,7 @@
         "manufacturer": "Manufacturer",
         "manufacturerCatalogCode": "Manufacturer Catalog Code",
         "description": "Item Description",
-        "price": "Price",
+        "price": "Price ($)",
         "uom": "UOM",
         "matchStatus": "Match Status",
         "responseStatus": "Response Status",
