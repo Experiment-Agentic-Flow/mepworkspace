@@ -61,7 +61,8 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.Off,
     isProjectAddressVisible: true,
     showDistributorStock: true,
-    showVendorCode: true
-
-  }
+    showVendorCode: true,
+  },
+  consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
+  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
 };

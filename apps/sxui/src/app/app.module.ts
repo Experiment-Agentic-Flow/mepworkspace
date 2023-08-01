@@ -122,6 +122,8 @@ import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-o
 import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { contractorsManagerDataAccessConfig } from './module-configs/contractors-manager-data-access.config';
 import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-search-feature.module';
+import { SxuiSearchDataAccessModule } from '../../../../libs/sxui/search/data-access/src';
+import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 
 @NgModule({
   declarations: [AppComponent],
@@ -256,6 +258,7 @@ import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-s
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SxuiSearchDataAccessModule.forRoot(discoveryDataAccessConfig),
     SxuiManageContractorsFeatureModule,
     SxuiManageContractorsDataAccessModule.forRoot(contractorsManagerDataAccessConfig),
     SxuiJobAnalysisDataAccessModule,
