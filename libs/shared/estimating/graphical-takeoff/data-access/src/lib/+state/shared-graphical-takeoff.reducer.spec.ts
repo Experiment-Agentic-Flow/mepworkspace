@@ -75,4 +75,10 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       expect(result).toBe(initialSharedGraphicalTakeoffState);
     });
   });
+
+  it('toggleRenameCurrentDrawingForm should set showRenameCurrentDrawingForm to true', () => {
+    const action = SharedGraphicalTakeoffActions.toggleRenameCurrentDrawingForm(true);
+    const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+    expect(result.showRenameCurrentDrawingForm).toBe(true);
+  });
 });

@@ -27,6 +27,7 @@ export class TakeoffPricingGridColumnDefinition {
     editorOptions: {
       format: '#,##0.##',
     },
+    id:'tbTakeoffPrice'
   });
 
   priceQuantity = createColumnOptions({
@@ -48,6 +49,7 @@ export class TakeoffPricingGridColumnDefinition {
     editorOptions: {
       format: '#,##0.###',
     },
+    id:'tbTakeoffPriceUnit'
   });
 
   priceTotal = createColumnOptions({

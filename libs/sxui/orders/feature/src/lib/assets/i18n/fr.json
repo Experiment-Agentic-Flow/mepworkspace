@@ -147,6 +147,7 @@
   },
   "projects": "Projets",
   "orders": "Commandes",
+  "quotesAndOrders": "Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Articles ne contenant aucune quantité",
     "message": "Le bon de commande ne peut pas être enregistré avec certains articles ne contenant aucune quantité. Veuillez les supprimer ou les modifier",

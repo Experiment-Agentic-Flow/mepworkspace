@@ -1,10 +1,16 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
-  AnnotationObjectInfo,
-  AnnotationsConstants,
-  ObjectUtils,
-} from '@hcworkspace/shared/estimating/annotations/util';
+  CANVAS_CALLBACK_NAME,
+  FabricObject,
+  FabricPolygonAnnotation,
+  FabricPolygonCircle,
+  FabricPolygonWorkspaceAnnotation,
+  FabricPolygonWorkspaceCircle,
+  MiscFabricGroupType,
+  MiscFabricType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -18,9 +24,9 @@ import DataSerializer from '../core/data-serializer';
 import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
-
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
@@ -33,7 +39,6 @@ export class ObjectEventsProcessor {
 
   constructor(
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
-    private annotationObjectInfo: AnnotationObjectInfo,
     private dataSerializer: DataSerializer,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
@@ -76,7 +81,12 @@ export class ObjectEventsProcessor {
   }
 
   private onObjectModified(object, objectsToSave: Set<any>) {
-    if (!object || object.id === undefined || !object.canvas || object.groupType === GROUP_TYPE.calibrationLine) {
+    if (
+      !object ||
+      object.id === undefined ||
+      !object.canvas ||
+      object.groupType === MiscFabricGroupType.scaleCalibration
+    ) {
       return;
     }
 
@@ -242,7 +252,7 @@ export class ObjectEventsProcessor {
 
   private selObjectNotify(selObject: any, clickPoint, isExternal: boolean) {
     let group = null;
-    if (!(selObject.groupType === GROUP_TYPE.highlighterLine && selObject.type === 'circle')) {
+    if (!(selObject.groupType === AnnotationGroupType.lineHighlighter && selObject.type === AnnotationType.circle)) {
       let groupId = '';
       if (selObject.groupId === undefined) {
         if (selObject._objects && selObject._objects.length > 0) {
@@ -257,18 +267,14 @@ export class ObjectEventsProcessor {
 
     if (group) {
       this.annotationOutlineManager.create([group]);
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-        type: 'notify',
-        data: { group, targetObject: selObject, isExternal: isExternal, clickPoint },
-      });
-    } else {
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-        type: 'notify',
-        data: { group: [selObject], targetObject: selObject, isExternal: isExternal, clickPoint },
-      });
     }
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.objectsSelectedCallBack, {
+      group: group || [selObject],
+      targetObject: selObject,
+      isExternal: isExternal,
+      clickPoint,
+    });
   }
 
   onSelectionCleared() {
@@ -288,7 +294,7 @@ export class ObjectEventsProcessor {
 
     this.annotationOutlineManager.clear();
 
-    CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack, type: 'notify', data: {} });
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.selectionClearedCallBack);
   }
 
   onObjectsMoving(e: any) {
@@ -306,80 +312,52 @@ export class ObjectEventsProcessor {
     objects.forEach((o) => this.onObjectMoving(o));
   }
 
-  private onObjectMoving(p: any) {
+  private onObjectMoving(p: FabricObject) {
     if (!p || !p.canvas) {
       return;
     }
 
-    if (p.line1 && p.line1.decorations) {
-      p.line1.showDecorations(false);
-    }
-
-    if (p.line2 && p.line2.decorations) {
-      p.line2.showDecorations(false);
-    }
-
-    if (p.decorations) {
+    if ('decorations' in p) {
       p.showDecorations(false);
     }
 
-    const abs = this.annotationObjectInfo.getAbsoluteCoords(p);
-
     switch (p.type) {
-      case 'circle': {
-        if (p.decorations) {
+      case AnnotationType.circle: {
+        if ('decorations' in p) {
           p.updateDecorations();
           p.showDecorations(true);
         }
-        if (p.connections) {
+        if ('connections' in p) {
           p.updateConnections(p.groupType === GROUP_TYPE.highlighterLine);
-        }
-        if (p.arrow !== undefined && p.line2 !== undefined) {
-          const angle = Calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
-          p.arrow.angle = angle + 90;
         }
         break;
       }
-      case 'triangle': {
-        if (p.connections) {
+      case AnnotationType.triangle: {
+        if ('connections' in p) {
           p.updateConnections(true);
         }
         break;
       }
-      case 'amorphousVertex': {
-        if (p.connections) {
+      case AnnotationType.amorphousVertex: {
+        if ('connections' in p) {
           p.updateConnections();
         }
         break;
       }
-      case 'polyVertex': {
-        p.setPointCoordinates(p.left, p.top);
-        //search p.polygon and find the coords that match the polyvertex, update them in polygon.points
-        p.polygon.points[p.relatedPolyPoint].x = abs.left;
-        p.polygon.points[p.relatedPolyPoint].y = abs.top;
-        p.polygon.setCoords();
-        p.polygon.initialize(p.polygon.points);
-        p.polygon.top += p.polygon.height / 2;
-        p.polygon.left += p.polygon.width / 2;
-
-        Calculate.setAndRenderPolygonPerimeter(p.polygon);
-        Calculate.setAndRenderPolygonArea(p.polygon);
-        break;
-      }
-      case 'polygonWorkspaceCircle': {
+      case MiscFabricType.polygonWorkspaceCircle: {
         const centerCircle = p.getCenterPoint();
 
-        p.polygon.points[p.name].x = centerCircle.x;
-        p.polygon.points[p.name].y = centerCircle.y;
+        p.polygon.points[p.id].x = centerCircle.x;
+        p.polygon.points[p.id].y = centerCircle.y;
 
         const properties = ['label', 'fontSize', 'fontFamily', 'fontWeight'];
-        p.polygon.initialize(p.polygon.points, this.getObjectProperties(p.polygon, properties));
+        (p.polygon as any).initialize(p.polygon.points, this.getObjectProperties(p.polygon, properties));
         p.polygon.setCoords();
 
         ActiveCanvas.canvas.requestRenderAll();
         break;
       }
-      case 'polygonWorkspace': {
+      case AnnotationType.polygonWorkspace: {
         this.clearObjectsToRemove();
 
         const calcDim = p._calcDimensions();
@@ -395,19 +373,19 @@ export class ObjectEventsProcessor {
         p.setCoords();
 
         const properties = ['label', 'fontSize', 'fontFamily', 'fontWeight'];
-        p.initialize(p.points, this.getObjectProperties(p, properties));
+        (p as any).initialize(p.points, this.getObjectProperties(p, properties));
 
         ActiveCanvas.canvas.requestRenderAll();
         break;
       }
-      case 'polygonCircle': {
+      case MiscFabricType.polygonCircle: {
         const centerCircle = p.getCenterPoint();
 
-        p.polygon.points[p.name].x = centerCircle.x;
-        p.polygon.points[p.name].y = centerCircle.y;
+        p.polygon.points[p.id].x = centerCircle.x;
+        p.polygon.points[p.id].y = centerCircle.y;
 
         const properties = ['detailScaleMultiplier', 'workspaceId'];
-        p.polygon.initialize(p.polygon.points, this.getObjectProperties(p.polygon, properties));
+        (p.polygon as any).initialize(p.polygon.points, this.getObjectProperties(p.polygon, properties));
         p.polygon.setCoords();
 
         Calculate.setAndRenderPolygonPerimeter(p.polygon);
@@ -416,8 +394,8 @@ export class ObjectEventsProcessor {
         ActiveCanvas.canvas.requestRenderAll();
         break;
       }
-      case 'polygon': {
-        if (p.groupType === GROUP_TYPE.areaAnnotation || p.groupType === GROUP_TYPE.connectedPolygon) {
+      case AnnotationType.polygon: {
+        if (p.groupType === AnnotationGroupType.areaTakeoff || p.groupType === AnnotationGroupType.polygon) {
           this.clearObjectsToRemove();
 
           const calcDim = p._calcDimensions();
@@ -433,7 +411,7 @@ export class ObjectEventsProcessor {
           p.setCoords();
 
           const properties = ['detailScaleMultiplier', 'workspaceId'];
-          p.initialize(p.points, this.getObjectProperties(p, properties));
+          (p as any).initialize(p.points, this.getObjectProperties(p, properties));
 
           ActiveCanvas.canvas.requestRenderAll();
         }
@@ -470,8 +448,7 @@ export class ObjectEventsProcessor {
   }
 
   private checkForLegendSort(e) {
-    let isLegendClicked =
-      e.target && e.target.selectable && e.target.groupType === AnnotationsConstants.GROUP_TYPE.legend;
+    let isLegendClicked = e.target && e.target.selectable && e.target.groupType === MiscFabricGroupType.legend;
 
     if (!isLegendClicked) {
       return;
@@ -480,11 +457,7 @@ export class ObjectEventsProcessor {
     if (e.subTargets && e.subTargets.length > 0) {
       const target = e.subTargets[0];
 
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
-        type: 'legend',
-        data: { columnHeaderId: target.id },
-      });
+      CallbackInvoker.invokeLegend(CANVAS_CALLBACK_NAME.sortLegendCallBack, { columnHeaderId: target.id });
     }
   }
 
@@ -514,7 +487,7 @@ export class ObjectEventsProcessor {
     return newObject;
   }
 
-  private buildPolygonCircles(polygon) {
+  private buildPolygonCircles(polygon: FabricPolygonAnnotation | FabricPolygonWorkspaceAnnotation) {
     this.clearObjectsToRemove();
 
     if (polygon.locked || !polygon.selectable) {
@@ -522,11 +495,13 @@ export class ObjectEventsProcessor {
     }
 
     if (polygon.points && polygon.points.length > 0) {
-      const type = polygon.type === 'polygonWorkspace' ? 'polygonWorkspaceCircle' : 'polygonCircle';
+      const type =
+        polygon.type === AnnotationType.polygonWorkspace
+          ? MiscFabricGroupType.polygonWorkspaceCircle
+          : MiscFabricGroupType.polygonCircle;
 
       polygon.points.forEach((point, index) => {
         const circle = new fabric.Circle({
-          id: index,
           radius: 5,
           fill: 'green',
           left: point.x,
@@ -535,12 +510,12 @@ export class ObjectEventsProcessor {
           originY: 'center',
           hasBorders: false,
           hasControls: false,
-          name: index,
           type,
-          groupType: type,
           objectCaching: false,
-          polygon: polygon,
-        } as any);
+        }) as FabricPolygonCircle | FabricPolygonWorkspaceCircle;
+        circle.id = index;
+        circle.groupType = type;
+        circle.polygon = polygon;
 
         ActiveCanvas.canvas.add(circle);
         this.objectsToRemove.push(circle);
@@ -630,7 +605,7 @@ export class ObjectEventsProcessor {
 
     if (
       scaledObject &&
-      scaledObject.groupType === GROUP_TYPE.legend &&
+      scaledObject.groupType === MiscFabricGroupType.legend &&
       (scaledObject.scaleX < this.MIN_LEGEND_SCALE || scaledObject.scaleY < this.MIN_LEGEND_SCALE)
     ) {
       scaledObject

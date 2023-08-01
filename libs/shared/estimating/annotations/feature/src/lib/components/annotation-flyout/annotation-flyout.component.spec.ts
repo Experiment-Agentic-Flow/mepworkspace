@@ -150,7 +150,7 @@ describe('AnnotationFlyoutComponent', () => {
       { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
       { groupType: AnnotationGroupType.lineHighlighter, expected: false },
       { groupType: AnnotationGroupType.linkedView, expected: false },
-      { groupType: AnnotationGroupType.stickyNote, expected: false },
+      { groupType: AnnotationGroupType.note, expected: false },
     ].forEach((testCase) => {
       it(`should return ${testCase.expected} for annotations with groupType='${testCase.groupType}'`, () => {
         annotationsFacade.currentAnnotation$ = of({
