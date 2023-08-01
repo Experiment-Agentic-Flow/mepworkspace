@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { SettingsComponent } from './settings.component';
-import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('SettingsComponent', () => {
   let component: SettingsComponent;
@@ -45,6 +45,10 @@ describe('SettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
