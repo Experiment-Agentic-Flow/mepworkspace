@@ -1,29 +1,34 @@
-.count-length-edit-template {
-    &.read-only-cell {
-        padding-left: 31px;
-        //   padding-right: 8px;
+.takeoff-quantity-edit-template {
+  &.read-only-cell {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .link-icon-container {
+    cursor: pointer;
+    padding-right: 0px;
+
+    .svg-icon-link-filled {
+      display: none;
     }
 
-    .link-icon-container {
-        cursor: pointer;
+    &:hover {
+      .svg-icon-link {
+        display: none;
+      }
 
-        .svg-icon-link-filled {
-            display: none;
-        }
-
-        &:hover {
-            .svg-icon-link {
-                display: none;
-            }
-
-            .svg-icon-link-filled {
-                display: block;
-            }
-        }
+      .svg-icon-link-filled {
+        display: block;
+      }
     }
+  }
+
+  .col.text-truncate {
+    padding-left: 0.3rem;
+  }
 }
 
-:host ::ng-deep .count-length-floating-tooltip {
-    z-index: 1503;
-    top: -50px !important;
+:host ::ng-deep .takeoff-quantity-floating-tooltip {
+  z-index: 1503;
+  top: -50px !important;
 }

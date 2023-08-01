@@ -22,6 +22,10 @@ export const getCalculatedCd = createAction('[Get Calculated Cd]');
 export const getCalculatedCdSuccess = createAction('Get Calculated Cd Success', props<{calculatedCd: number | undefined}>());
 export const getCalculatedCdFailure = createAction('Get Calculated Cd Failure', props<{error: any}>());
 
+export const getCalculatedCs = createAction('[Get Calculated Cs]');
+export const getCalculatedCsSuccess = createAction('Get Calculated Cs Success', props<{calculatedCs: number | undefined}>());
+export const getCalculatedCsFailure = createAction('Get Calculated Cs Failure', props<{error: any}>());
+
 export const setCableType = createAction('[Set Cable Type]', props<{cableType: CableType}>());
 export const setCableEuroClassification = createAction('[Set Cable Euro Classification]', props<{cableEuroClassification: CableEuroClassification}>());
 export const setInstallationMethod = createAction('[Set Installation Method]', props<{installationMethod: InstallationMethod}>());
@@ -29,3 +33,6 @@ export const setCableLength = createAction('[Set Cable Length]', props<{cableLen
 export const setDepthOfLay = createAction('[Set Depth of Lay]', props<{depthOfLay: number}>());
 export const setOverrideCd = createAction('[Set Override Cd]', props<{overrideCd: number}>());
 export const setShouldOverrideCd = createAction('[Set Should Override Cd]', props<{shouldOverrideCd: boolean}>());
+export const setSoilThermalResistivity = createAction('[Set Soil Thermal Resistivity]', props<{soilThermalResistivity: number}>());
+export const setOverrideCs = createAction('[Set Override Cs]', props<{overrideCs: number}>());
+export const setShouldOverrideCs = createAction('[Set Should Override Cs]', props<{shouldOverrideCs: boolean}>());

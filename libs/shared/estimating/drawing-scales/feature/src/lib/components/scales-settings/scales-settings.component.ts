@@ -35,7 +35,6 @@ export class ScalesSettingsComponent implements OnInit {
     private dialogService: MepDialogService,
     private stateService: StateService
   ) {
-    this.configureGridOptions();
     this.scalesFacade.clearSelectedScale();
   }
 
@@ -44,6 +43,7 @@ export class ScalesSettingsComponent implements OnInit {
     this.isScaleSaving$ = this.scalesFacade.isSavingScale$;
     this.isPopupVisible$ = this.scalesFacade.isPopupVisible$;
     this.disableDeleteScale$ = this.scalesFacade.disableDeleteScale$;
+    this.configureGridOptions();
 
     combineLatest([this.stateService.region$, this.scalesFacade.scales$])
       .pipe(
@@ -71,19 +71,8 @@ export class ScalesSettingsComponent implements OnInit {
       width: 240,
       placeholder: this.translocoService.translate('scalesFeature.scalesList.search'),
     };
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
-
-    this.gridOptions.onRowClick = this.onRowClick;
-
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-  }
-
-  onToolbarPreparing(e) {
-    const { items } = e.toolbarOptions;
-    const index = items.findIndex((item) => item.name === 'searchPanel');
-    items[index].location = 'before';
-
-    items.unshift(
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
       {
         location: 'after',
         template: 'deleteAction',
@@ -96,8 +85,12 @@ export class ScalesSettingsComponent implements OnInit {
         template: 'createAction',
         text: this.translocoService.translate('scalesFeature.newScales.createScale'),
         itemClicked: (_) => this.createScale(),
-      }
-    );
+      },
+    ];
+
+    this.gridOptions.onRowClick = this.onRowClick;
+
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
   onScaleCreated(scale) {
