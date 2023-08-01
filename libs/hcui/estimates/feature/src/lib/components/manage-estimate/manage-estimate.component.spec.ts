@@ -7,7 +7,7 @@ import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/es
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -378,20 +378,13 @@ describe('ManageEstimateComponent', () => {
     expect(component.isAlive).toBeTruthy();
   });
 
-  it('should set estimateWbsTreeList when creating the component', () => {
-    const referenceData = [
-      <WbsReferenceData>{
+  it('should set referenceWbsTreeListForRegion when creating the component', () => {
+    const referenceData: WbsReferenceData[] = [
+      <any>{
         color: 'red',
         treeId: 'treeId',
         treeName: 'WorkBreakdown',
-      },
-    ];
-
-    const expectedWbsTreeList = [
-      <WorkBreakdownTree>{
-        color: 'red',
-        id: 'treeId',
-        name: 'WorkBreakdown',
+        industry: DiscriminatorIndustry.Electrical
       },
     ];
     const stateServiceStub = TestBed.inject(StateService);
@@ -401,7 +394,7 @@ describe('ManageEstimateComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.estimateWbsTreeList).toEqual(expectedWbsTreeList);
+    expect(component.referenceWbsTreeListForRegion).toEqual(referenceData);
   });
 
   it('should set createNewProjectOption', () => {
@@ -1836,20 +1829,12 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('setAppSettingsRequiredDataForNewEstimate', () => {
-      it('should set industry, region and workBreakdownTreeList on the estimateViewModel', () => {
+      it('should set industry, region on the estimateViewModel', () => {
         const referenceData = [
           <WbsReferenceData>{
             color: 'red',
             treeId: 'treeId',
             treeName: 'WorkBreakdown',
-          },
-        ];
-
-        const expectedWbsTreeList = [
-          <WorkBreakdownTree>{
-            color: 'red',
-            id: 'treeId',
-            name: 'WorkBreakdown',
           },
         ];
 
@@ -1868,6 +1853,58 @@ describe('ManageEstimateComponent', () => {
 
         expect(component.estimateViewModel.industry).toEqual('Mechanical');
         expect(component.estimateViewModel.region).toEqual('US');
+      });
+
+      it('should set workBreakdownTreeList on the estimateViewModel based on the current industry for the estimate', () => {
+        const expectedEstimateIndustry = DiscriminatorIndustry.Mechanical;
+        const expectedEstimateRegion = 'US';
+        const referenceData: WbsReferenceData[] = [
+          <any>{
+            color: 'red',
+            treeId: 'treeId1',
+            treeName: 'WorkBreakdown',
+            industry: DiscriminatorIndustry.Electrical,
+            region: expectedEstimateRegion
+          },
+          <any>{
+            color: 'red',
+            treeId: 'treeId2',
+            treeName: 'WorkBreakdown',
+            industry: expectedEstimateIndustry,
+            region: expectedEstimateRegion
+
+          },
+          <any>{
+            color: 'red',
+            treeId: 'treeId3',
+            treeName: 'WorkBreakdown',
+            industry: DiscriminatorIndustry.HVAC,
+            region: expectedEstimateRegion
+          },
+        ];
+
+        const expectedWbsTreeList = [
+          <WorkBreakdownTree>{
+            color: 'red',
+            id: 'treeId2',
+            name: 'WorkBreakdown',
+          },
+        ];
+
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
+        stateServiceStub.companySettings$ = of(<any>{ region: expectedEstimateRegion, industry: 'HVAC' });
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
+        component.currentIndustry = { type: expectedEstimateIndustry, name: expectedEstimateIndustry.toString() };
+
+        component.setAppSettingsRequiredDataForNewEstimate();
+
+        expect(component.estimateViewModel.industry).toEqual(expectedEstimateIndustry);
+        expect(component.estimateViewModel.region).toEqual(expectedEstimateRegion);
         expect(component.estimateViewModel.workBreakdownTreeList).toEqual(expectedWbsTreeList);
       });
     });

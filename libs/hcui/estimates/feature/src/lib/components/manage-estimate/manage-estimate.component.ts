@@ -21,7 +21,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -58,7 +58,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   currentMeasuringUnit: string;
   isMechanicalNA: boolean;
   isOnSubmit = false;
-  estimateWbsTreeList: WorkBreakdownTree[] = [];
+  referenceWbsTreeListForRegion: WbsReferenceData[] = [];
   isSpinnerVisible$: Observable<boolean>;
   contentLanguages: { type: string; name: any }[];
   currentContentLanguageName: string;
@@ -82,15 +82,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
     this.estimateStateService.isCHLicense$.pipe(take(1)).subscribe((result) => (this.isCHLicense = result));
 
-    //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier
+    //set the estimate WbsTreeList from estimateWbsReferenceTrees$ that keeps the WbsReferenceData based on Tier and Region
     this.estimateStateService.estimateWbsReferenceTrees$?.pipe(take(1)).subscribe((estimateWbsTrees) => {
-      this.estimateWbsTreeList = estimateWbsTrees.map((wbsTree) => {
-        return <WorkBreakdownTree>{
-          id: wbsTree.treeId,
-          name: wbsTree.treeName,
-          color: wbsTree.color,
-        };
-      });
+      this.referenceWbsTreeListForRegion = estimateWbsTrees;
     });
     this.isSpinnerVisible$ = this.estimateFacade.isSpinnerVisible$;
     this.estimateFacade.isActionResultSuccessfull$
@@ -100,11 +94,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
-    this.estimateStateService.featureFlagData$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((featureFlagData) => {
-        this.featureFlags = featureFlagData;
-      });
+    this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.isAlive)).subscribe((featureFlagData) => {
+      this.featureFlags = featureFlagData;
+    });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(
@@ -194,8 +186,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAvailableIndustries() {
     this.availableIndustries = [];
     Object.values(DiscriminatorIndustry).forEach((industry) => {
-      if (this.selectedIndustries.includes(industry) && 
-        !(industry == DiscriminatorIndustry.HVAC && !this.featureFlags.TruEst_HVAC) ) {
+      if (
+        this.selectedIndustries.includes(industry) &&
+        !(industry == DiscriminatorIndustry.HVAC && !this.featureFlags.TruEst_HVAC)
+      ) {
         const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
         this.availableIndustries.push({ type: industry, name: localisedIndustry });
       }
@@ -282,7 +276,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
       if (this.estimateViewModel.estimateid) {
         this.setControlValue('estimateId', this.estimateViewModel.estimateid);
-      }      
+      }
     } else {
       this.mapViewModelToFormFields();
     }
@@ -344,7 +338,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
     //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-    this.estimateViewModel.workBreakdownTreeList = this.estimateWbsTreeList;
+    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
   }
 
   mapViewModelToFormFields() {
@@ -512,5 +506,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   setIsMechanicalNA(industry) {
     this.isMechanicalNA = industry === DiscriminatorIndustry.Mechanical && !this.isCHLicense && !this.isUkLicense;
+  }
+
+  private getTreeListForCurrentIndustry() {
+    return this.referenceWbsTreeListForRegion
+      .filter((tree) => tree.industry === this.currentIndustry.type)
+      .map((wbsTree) => {
+        return <WorkBreakdownTree>{
+          id: wbsTree.treeId,
+          name: wbsTree.treeName,
+          color: wbsTree.color,
+        };
+      });
   }
 }

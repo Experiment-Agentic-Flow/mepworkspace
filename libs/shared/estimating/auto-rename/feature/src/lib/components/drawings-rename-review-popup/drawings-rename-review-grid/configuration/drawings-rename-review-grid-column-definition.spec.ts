@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { DrawingsRenameReviewGridColumnDefinition } from './drawings-rename-review-grid-column-definition';
-import { featureScopeName } from '../../../../transloco.scope';
 import { NameNotDetectedNotificationCellTemplate } from '../templates/name-not-detected-notification-cell-template.component';
 
 describe('DrawingsRenameReviewGridColumnDefinition', () => {

@@ -1,6 +1,7 @@
 export interface Model3D {
   id: string;
   projectId?: string;
+  customerId?: string;
   estimateId: string;
   name: string;
   thumbnailPath: string;

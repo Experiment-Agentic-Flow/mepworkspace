@@ -13,6 +13,7 @@ namespace MEP.automation.core.Pages
 
     private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byBigOrangerSpinner = By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _bySpinnerBackground = By.CssSelector(".mep-spinner-background[style='display: block;']");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byWhiteBlueSpinner = By.ClassName("dx-loadpanel-content-wrapper");
 
@@ -20,11 +21,26 @@ namespace MEP.automation.core.Pages
 
     #region Methods
 
+    public void WaitForBackgroundSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinnerBackground);
+
     public void WaitForBigBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
 
-    public void WaitForBigBlueSpinnerToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byBigBlueSpinner);
+    public void WaitForBigBlueSpinnerToBeVisible()
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byBigBlueSpinner, Times.ONE_SECOND);
+      }
+      catch (System.Exception)
+      {
+        // do nothing because it does not matter it cannot find the tiny blue spinner
+        // only that it waits just in case it does appear
+      }
+    }
 
     public void WaitForBigOrangerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
+
+    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
 
     public void WaitForTinyBlueSpinnerToBeVisible()
     {
@@ -38,8 +54,6 @@ namespace MEP.automation.core.Pages
         // only that it waits just in case it does appear
       }
     }
-
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
 
     public void WaitForWhiteBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byWhiteBlueSpinner);
 

@@ -79,7 +79,8 @@ import {
   TOOL_CATEGORY,
   RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -361,6 +362,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     autoRenameFacade = MockService(AutoRenameFacade, {
       autoRenameCancelled$: EMPTY,
+      autoRenameCompleted$: EMPTY,
       snapshotAreaSelected$: EMPTY,
       snapshotSelectionCancelled$: EMPTY,
     });
@@ -5278,6 +5280,39 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
     });
+
+    describe('autoRenameCompleted$', () => {
+      it('should toggle the rename drawing form when auto rename completed', () => {
+        const sharedGraphicalTakeoffFacade = TestBed.inject(SharedGraphicalTakeoffFacade);
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+  
+        autoRenameCompletedSubject.next({});
+  
+        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it('should load renamed drawings when auto rename completed', () => {
+        stateService.selectedEstimateId$ = of('estimate-id-1');
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        spyOn(drawingsFacade, 'loadAll');
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        autoRenameCompletedSubject.next({});
+  
+        expect(drawingsFacade.loadAll).toHaveBeenCalledWith('estimate-id-1');
+      });
+    })
 
     describe('Auto Rename snapshot', () => {
       it('should place the canvas into pattern search mode', () => {

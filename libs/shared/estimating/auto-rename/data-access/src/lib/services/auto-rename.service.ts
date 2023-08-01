@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AutoRenameConfig } from '../config/auto-rename.config';
-import { DrawingImage, ImageTextExtractionResponse } from '@hcworkspace/shared/estimating/auto-rename/model';
+import {
+  DrawingImage,
+  DrawingRename,
+  ImageTextExtractionResponse,
+} from '@hcworkspace/shared/estimating/auto-rename/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { map } from 'rxjs/operators';
 
@@ -36,18 +40,22 @@ export class AutoRenameService {
     };
 
     return this.httpClient
-      .post<{ data: ImageTextExtractionResponse }>(
-        this.autoRenameConfig.patternURI + '/ImageTextExtraction',
-        body
-      )
+      .post<{ data: ImageTextExtractionResponse }>(this.autoRenameConfig.patternURI + '/ImageTextExtraction', body)
       .pipe(map((response) => response.data));
+  }
+
+  renameDrawings(renameDrawings: Array<DrawingRename>): Observable<boolean> {
+    return this.httpClient.post<boolean>(`${this.autoRenameConfig.drawingsURI}/drawing/rename`, {
+      drawings: renameDrawings.map((renameDrawing) => ({
+        id: renameDrawing.id,
+        name: renameDrawing.extractedDrawingName,
+      })),
+    });
   }
 
   verifyImageTextExtractionStatus(id: string): Observable<ImageTextExtractionResponse> {
     return this.httpClient
-      .get<{ data: ImageTextExtractionResponse }>(
-        `${this.autoRenameConfig.patternURI}/ImageTextExtraction/${id}`
-      )
+      .get<{ data: ImageTextExtractionResponse }>(`${this.autoRenameConfig.patternURI}/ImageTextExtraction/${id}`)
       .pipe(map((response) => response.data));
   }
 }

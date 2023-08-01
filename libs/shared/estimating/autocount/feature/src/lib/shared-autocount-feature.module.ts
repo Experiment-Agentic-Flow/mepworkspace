@@ -24,6 +24,7 @@ import { AutoCountSearchPopupComponent } from './components/autocount-search-pop
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -45,6 +46,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedLayersFeatureModule,
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceAutoSelectModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     AutoCountSidePanelComponent,

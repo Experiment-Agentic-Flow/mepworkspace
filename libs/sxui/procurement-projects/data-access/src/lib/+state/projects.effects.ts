@@ -13,7 +13,6 @@ import { ContractorIntegrationService } from '../services/contractor-integration
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
 import { ProfilesService } from 'libs/shared/platform/projects/data-access/src/lib/services/profiles.service';
 import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
-import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -133,6 +132,43 @@ export class SxuiProjectsEffects extends ProjectsEffects {
         })
       )
     })
+    )
+  );
+
+
+  loadBomLines$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.loadBomLines),
+      switchMap((action) => {
+        return this.bomService.getBomLinesByBomId(action.bomId, action.pageNumber, action.pageSize).pipe(
+          map((bomLines) => {
+            return SxuiProjectsActions.loadBomLinesSuccess({ bomLines });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.loadBomLinesFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateBomLine$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.updateBomLine),
+      switchMap((action) => {
+        return this.bomService.updateBomLine(action.bomLineId, action.operation, action.path, action.value).pipe(
+          map((response) => {
+            if(response.status === 204) {
+              return SxuiProjectsActions.updateBomLineSuccess();
+            }
+
+            return SxuiProjectsActions.updateBomLineFailure({ errorMessage: response.body });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.updateBomLineFailure({ errorMessage: error }));
+          })
+        )
+      })
     )
   );
 }
