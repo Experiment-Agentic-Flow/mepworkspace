@@ -43,6 +43,7 @@ export class TakeoffItemGridColumnDefinition {
     allowEditing: true,
     allowFiltering: true,
     allowGrouping: true,
+    fixed: true,
     cssClass: 'item-type-class',
     allowFixing: true,
     setCellValue: this.itemTypeDisplayValue.bind(this),
