@@ -23,8 +23,10 @@ export class AssemblyTakeoffService {
     assemblyItems: AssemblyContentItem[]
   ): Observable<AssemblyPriceLabor> {
     if (!assemblyLength && !assemblyCount) {
+      // this fixes the readonly state
       this.takeoffMeasureFacade.takeoffCountCleared();
       this.takeoffMeasureFacade.takeoffLengthCleared();
+
       // TODO: Can remove this when the service call below handles zeros
       return of(<AssemblyPriceLabor>{unitLabor: 0, unitPrice: 0, totalLabor: 0, totalPrice: 0});
     }
