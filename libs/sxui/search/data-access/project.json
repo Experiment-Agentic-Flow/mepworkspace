@@ -1,0 +1,32 @@
+{
+  "name": "sxui-manage-contractors-data-access",
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/search/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/sxui/search/data-access/**/*.ts",
+          "libs/sxui/search/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/search/data-access/src/test.ts",
+        "tsConfig": "libs/sxui/search/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/search/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/sxui-search-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:data-access"]
+}

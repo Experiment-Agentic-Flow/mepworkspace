@@ -1,0 +1,42 @@
+{
+  "columns": {
+    "source": "Source",
+    "catalogNumber": "Référence catalogue",
+    "itemDescription": "Description de l'article",
+    "material": "Matériel",
+    "itemIs": "L'article est basé sur",
+    "itemType": "Type d'article",
+    "manufacturerName": "Fabricant",
+    "quantityIs": "La quantité est",
+    "size": "Dimension",
+    "quantity": "Quantité",
+    "price": "Prix",
+    "discountMultiplier": "Facteur de réduction",
+    "labor": "Main d'oeuvre",
+    "hrs": "hrs",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "priceUnit": "Unité de prix",
+    "laborUnit": "Unité de travail",
+    "netPrice": "Prix net",
+    "pricePer": "Prix par",
+    "totalPrice": "Prix total",
+    "totalLabor": "Total de la main d'oeuvre",
+    "priceQuantity": "Unité de prix",
+    "laborQuantity": "Unité de travail",
+    "noData": "Pas de données",
+    "noDataText": "Il n'y a pas d'articles à afficher.",
+    "count": "Compte",
+    "length": "Longueur",
+    "workBreakdown": "Subdivision",
+    "drawing": "Dessin",
+    "noDrawing": "Aucun dessin",
+    "attachments": "Pièces jointes",
+    "origin": "Origine"
+  },
+  "resultFilters": {
+    "componentName": "Dimension",
+    "manufacturerName": "Fabricant",
+    "productType": "Type d'article"
+  },
+  "providerName": "Bibliothèque d'articles"
+}

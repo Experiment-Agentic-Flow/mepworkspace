@@ -49,6 +49,8 @@ export interface IEnvironment {
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
   readonly features: IEnvironmentFeatures;
+  readonly consumerURI: string;
+  readonly topazDiscoveryURI: string,
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -100,6 +102,8 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierToAddress = null;
   requestSupplierToName = null;
   features = null;
+  consumerURI = null;
+  topazDiscoveryURI: null
 }
 
 interface IEnvironmentFeatures {
