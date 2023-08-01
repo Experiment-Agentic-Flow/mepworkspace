@@ -177,6 +177,8 @@ import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworks
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { models3DConfig } from './module-configs/models-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -247,8 +249,9 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
-    LivecountModelsDataAccessModule,
+    LivecountModelsDataAccessModule.forRoot(models3DConfig),
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
+    SharedUserInterfaceMepSpinnerModule,
   ],
   providers: [
     JobsGuard,

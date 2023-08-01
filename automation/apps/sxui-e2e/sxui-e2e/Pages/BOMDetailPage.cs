@@ -12,7 +12,7 @@ namespace sxui_e2e.Pages
     #region By Locators
 
     private By _byBOMComponentIdGouping = By.Id("bomComponentIdGrouping");
-    private By _byButtonDisabled = By.CssSelector(".btn-disabled");
+    private By _byButtonDisabled = By.CssSelector("#bom-get-supplier-prices.btn-disabled");
     private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byColumnGrouping = By.Id("columnGrouping");
     private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");

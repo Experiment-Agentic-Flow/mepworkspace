@@ -4,6 +4,7 @@ import { StateService } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import { Observable, of } from 'rxjs';
 import { MockService } from '../services/mock.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
@@ -20,5 +21,13 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   constructor(private annotationsFacade: AnnotationsFacade, private mockService: MockService, private mepAuthenticateFacade: MepAuthenticateFacade,) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
+  }
+
+  saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.annotationsFacade.saveAnnotationGroups(annotationGroups);
+  }
+
+  deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string) {
+    this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(quantityTakeoffId);
   }
 }

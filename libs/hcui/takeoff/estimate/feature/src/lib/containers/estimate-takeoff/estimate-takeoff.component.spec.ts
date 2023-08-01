@@ -12,10 +12,13 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
 describe('EstimateTakeoffComponent', () => {
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
   let component: EstimateTakeoffComponent;
+  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   let router;
   const routerEvent$ = new BehaviorSubject<RouterEvent>(null);
@@ -31,12 +34,15 @@ describe('EstimateTakeoffComponent', () => {
       featureRefactorFavoriteTakeoff$: of(false),
     });
 
+    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
+
     TestBed.configureTestingModule({
       imports: [UiCommonTestDoublesModule, RouterTestingModule, HttpClientTestingModule, TranslocoModule],
-      declarations: [EstimateTakeoffComponent, MockComponent(TakeoffToolbarComponent)],
+      declarations: [EstimateTakeoffComponent, MockComponent(TakeoffToolbarComponent), MockComponent(TakeoffReplaceItemComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateService },
+        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
 
@@ -298,5 +304,16 @@ describe('EstimateTakeoffComponent', () => {
       expect(emits.length).toEqual(1);
       expect(emits[0]).toBeTruthy();
     });
+  });
+  
+  it('should call loadCustomItems when the replacement is successful', () => {
+    fixture = TestBed.createComponent(EstimateTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const spy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+
+    component.onReplacementSuccess();
+
+    expect(spy).toHaveBeenCalledOnceWith();
   });
 });

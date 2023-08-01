@@ -1,5 +1,10 @@
-import { Undefined } from '@hcworkspace/ecui/utils-common';
-import { BatchResponse, ContactResponse, ContactResponseItem, Contractor, ContractorResponse, DistributorResponse, Relationship, RelationshipResponse } from '@hcworkspace/sxui/manage-contractors/model';
+import {
+  BatchResponse,
+  ContactResponseItem,
+  Contractor,
+  DistributorResponse,
+  Relationship
+} from '@hcworkspace/sxui/manage-contractors/model';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
