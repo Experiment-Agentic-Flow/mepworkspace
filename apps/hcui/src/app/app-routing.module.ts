@@ -17,11 +17,6 @@ import {
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
-import {
-  PicklistSetupEstimateResolver,
-  SystemSetupEstimateResolver,
-  picklistRoutes,
-} from '@hcworkspace/hcui/legacy/picklist/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import {
@@ -69,7 +64,6 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
-import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 @Component({
@@ -340,36 +334,6 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'takeoff',
-    component: DummyComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
-    data: {
-      breadcrumb: { skip: true },
-      estimateV1Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
-        routeGraphicalTakeoff: 'graphical-takeoff',
-      },
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuTakeoff'],
-    },
-  },
-  {
-    path: 'ticksheet',
-    component: DummyComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
-    data: {
-      breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
-      estimateV1Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
-        routeGraphicalTakeoff: 'graphical-takeoff',
-      },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuTicksheet'],
-    },
-  },
-  {
     path: 'estimate-takeoff',
     children: estimateTakeoffRoutes(menuType),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
@@ -383,8 +347,6 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeOldTicksheet: 'ticksheet',
-        routeOldTakeoff: 'takeoff',
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
@@ -407,8 +369,6 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeOldTicksheet: 'ticksheet',
-        routeOldTakeoff: 'takeoff',
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
@@ -456,24 +416,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
-    },
-  },
-  { path: 'picklist', redirectTo: '/systems' },
-  {
-    path: 'systems',
-    children: [...picklistRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard, HideSystemsGuard],
-    resolve: {
-      systemsetupestimate: SystemSetupEstimateResolver,
-      systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver,
-    },
-    data: {
-      breadcrumb: { skip: true },
-      context: 'TENANT',
-      featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuSystems'],
     },
   },
   {

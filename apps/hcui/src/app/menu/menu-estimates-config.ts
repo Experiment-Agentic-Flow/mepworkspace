@@ -6,7 +6,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { HideSystemsService } from '../services/hide-systems.service';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 
@@ -14,18 +13,15 @@ import { MenuDefinition } from './menu-definition';
   providedIn: 'root',
 })
 export class MenuEstimatesConfig {
-  hideSystems$: Observable<boolean>;
   menuOptions$: Observable<MenuOptions>;
 
   constructor(
     private menuDefinition: MenuDefinition,
     private estimateFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
-    private hideSystemsService: HideSystemsService,
     private projectsFacade: ProjectsFacade,
     private myDistributorsMenuService: MyDistributorsMenuService
   ) {
-    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.getMenuItems();
   }
 
@@ -40,12 +36,6 @@ export class MenuEstimatesConfig {
           entry.push(this.menuDefinition.drawings());
         }
         return entry;
-      })
-    );
-
-    const systemsLink$ = this.hideSystems$.pipe(
-      map((hideSystems) => {
-        return hideSystems ? [] : [this.menuDefinition.systems()];
       })
     );
 
@@ -92,20 +82,18 @@ export class MenuEstimatesConfig {
     this.menuOptions$ = combineLatest([
       estimatesLink$,
       drawingsLink$,
-      systemsLink$,
       takeOffLink$,
       closeoutLink$,
       attachmentsLink$,
       this.myDistributorsMenuService.distributorManagement$,
     ]).pipe(
-      map(([estimates, drawings, systems, takeoff, closeout, attachments, distributorManagement]) => {
+      map(([estimates, drawings, takeoff, closeout, attachments, distributorManagement]) => {
         const menuTopItems: Menu[] = [].concat(
           projects,
           estimates,
           attachments,
           this.menuDefinition.separator(),
           drawings,
-          systems,
           takeoff,
           this.menuDefinition.summary(),
           closeout

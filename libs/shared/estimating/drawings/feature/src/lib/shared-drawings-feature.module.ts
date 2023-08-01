@@ -37,20 +37,12 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
-import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
-import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
-import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
-import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
-import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
-import { FileUploadServerlessComponent } from './components/file-upload-serverless/file-upload-serverless.component';
 import { FoldersTreeViewComponent } from './components/folders-tree-view/folders-tree-view.component';
-import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
@@ -94,19 +86,11 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedUserInterfaceMepInfographicModule,
   ],
   declarations: [
-    DrawingScaleComponent,
     DrawingRotationComponent,
-    DrawingListActionsComponent,
-    UniqueDrawingNameValidatorDirective,
-    DrawingListComponent,
-    DrawingListItemComponent,
     DrawingTabComponent,
-    FileUploadServerlessComponent,
     DrawingGridComponent,
-    DrawingSelectComponent,
     DrawingSelectionComponent,
     DrawingComponent,
-    ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
     FoldersTreeViewComponent,
@@ -114,18 +98,11 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingFolderOptionsComponent,
   ],
   exports: [
-    DrawingScaleComponent,
     DrawingRotationComponent,
-    DrawingListActionsComponent,
-    UniqueDrawingNameValidatorDirective,
-    DrawingListComponent,
     DrawingTabComponent,
-    FileUploadServerlessComponent,
     DrawingGridComponent,
-    DrawingSelectComponent,
     DrawingSelectionComponent,
     DrawingComponent,
-    ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
     FoldersTreeViewComponent,
