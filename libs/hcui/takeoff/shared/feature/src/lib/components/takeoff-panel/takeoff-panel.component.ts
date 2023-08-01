@@ -7,11 +7,11 @@ import {
   OnInit,
   Output,
   QueryList,
-  ViewChild,
+  ViewChild
 } from '@angular/core';
-import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
+import { FormBuilder, FormControlStatus, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, startWith, takeUntil, tap } from 'rxjs/operators';
 
 import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
@@ -39,21 +39,27 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'priceLaborDetails');
   }
 
-  isPanelBusy$: Observable<boolean>
+  isPanelBusy$: Observable<boolean>;
   isOpen = false;
   takeoffPanelForm: FormGroup;
+  isCommitButtonDisabled$: Observable<boolean>;
 
   constructor(
-    formBuilder: FormBuilder, 
+    private formBuilder: FormBuilder,
     private takeoffPanelFacade: TakeoffPanelFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade
   ) {
-    this.takeoffPanelForm = formBuilder.group({});
-    this.takeoffPanelForm.addControl('workBreakdowns', new FormGroup({}));
     this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
+    this.setupTakeoffForm();
   }
 
   ngOnInit(): void {
+    this.isCommitButtonDisabled$ = this.takeoffPanelForm.statusChanges.pipe(
+      startWith('INVALID' as FormControlStatus),
+      filter((status) => status !== 'PENDING'),
+      map((status) => status === 'INVALID')
+    );
+
     this.toggleVisibilityOnOpenChange();
 
     this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -64,14 +70,15 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       this.handlePanelCancelled();
     });
 
-    this.takeoffPanelFacade.activeTakeoff$.pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.takeoffPanelForm.markAsUntouched();
-    });
+    this.takeoffPanelFacade.activeTakeoff$
+      .pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id))
+      .subscribe(() => {
+        this.takeoffPanelForm.markAsPristine();
+        this.takeoffPanelForm.markAsUntouched();
+      });
 
     this.sharedTakeoffFacade.takeoffError$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
-      Object.values(this.takeoffPanelForm.controls).forEach((control) => {
-        control.updateValueAndValidity({ emitEvent: false });
-      });
+      this.validateAllFormFields(this.takeoffPanelForm);
     });
   }
 
@@ -82,6 +89,20 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   onCancelButtonClicked() {
     this.handlePanelCancelled();
+  }
+
+  onFormSubmit() {
+    if (this.takeoffPanelForm.valid) {
+      this.takeoffPanelFacade.takeoffPanelCommitted();
+      this.committed.emit();
+    } else {
+      this.validateAllFormFields(this.takeoffPanelForm);
+    }
+  }
+
+  ngOnDestroy() {
+    this.takeoffPanelFacade.takeoffPanelDestroyed();
+    this.unsubscribe$.next();
   }
 
   private handlePanelCancelled() {
@@ -97,18 +118,20 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       });
   }
 
-  onFormSubmit() {
-    this.takeoffPanelForm.markAllAsTouched();
-
-    if (this.takeoffPanelForm.valid) {
-      this.takeoffPanelFacade.takeoffPanelCommitted();
-      this.committed.emit();
-
-    }
+  private validateAllFormFields(formGroup: FormGroup): void {
+    Object.values(formGroup.controls).forEach((control) => {
+      if (control instanceof FormGroup) {
+        this.validateAllFormFields(control);
+      } else {
+        control.markAsDirty();
+        control.markAsTouched();
+        control.updateValueAndValidity();
+      }
+    });
   }
 
-  ngOnDestroy() {
-    this.takeoffPanelFacade.takeoffPanelDestroyed();
-    this.unsubscribe$.next();
+  private setupTakeoffForm() {
+    this.takeoffPanelForm = this.formBuilder.group({});
+    this.takeoffPanelForm.addControl('workBreakdowns', new FormGroup({}));
   }
 }
