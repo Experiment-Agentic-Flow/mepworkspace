@@ -281,12 +281,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stylesFacade: StylesFacade,
     private toastService: MepToastService,
-    private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     private autoRenameFacade: AutoRenameFacade,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService
+    public stateService: StateService,
+    public toolsProvider: ToolsProvider,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
