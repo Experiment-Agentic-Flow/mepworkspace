@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   QuantityTakeoffDataAccessModule,
   StateService as QuantityTakeoffDataAccessStateServiceInterface,
@@ -221,12 +221,7 @@ import { AutoRenameFeatureStateService } from './module-services/auto-rename-fea
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
-
     ApplicationSettingsFacade,
-    {
-      provide: HcuiEstimatesConfig,
-      useValue: estimatesConfig as HcuiEstimatesConfig,
-    },
     { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },

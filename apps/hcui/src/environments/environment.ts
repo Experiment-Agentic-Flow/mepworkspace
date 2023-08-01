@@ -196,10 +196,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2';
     //return "https://localhost:50649/estimatelineitem/v2";
   },
-  get estimateURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
-    //return 'http://localhost:50012/estimates/estimate';
-  },
   get extendedProjectsURI() {
     return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
     //return "http://localhost:35663/extendedprojects/project";
@@ -270,10 +266,6 @@ export const environment: IEnvironment = {
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
-  get picklistURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimates/picklist';
-    //return  "http://localhost:50012/estimates/picklist";
-  },
   get pricingUpdateURI() {
     return 'https://dev-services.trimbleplatform.ninja/priceupdates';
     //return "http://localhost:49769/priceupdates";
@@ -293,10 +285,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary';
     //return 'http://localhost:49792/takeoffs/v2/summary';
   },
-  get systemURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimates/system';
-    //return 'http://localhost:50012/estimates/system';
-  },
   get takeoffOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
     //return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
@@ -307,10 +295,6 @@ export const environment: IEnvironment = {
       url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
     };
     //return { hubName: 'TakeoffHub', url: 'http://localhost:57947/takeofforchestrators/takeoffhub' };
-  },
-  get takeoffV2_URI() {
-    return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
-    //return 'http://localhost:49792/takeoffs/v2';
   },
   get termsURI() {
     return 'https://dev-services.trimbleplatform.ninja/termsofservices';

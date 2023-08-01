@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -13,7 +12,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { TakeoffDataModel, TakeoffView } from 'libs/hcui/legacy/takeoff/data-access/src/lib/models/takeoff-model';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
