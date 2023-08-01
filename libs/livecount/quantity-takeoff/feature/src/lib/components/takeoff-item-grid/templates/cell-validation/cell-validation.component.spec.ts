@@ -58,7 +58,6 @@ describe('CellValidationComponent', () => {
   });
 
   it('should display the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
-    debugger;
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
     const dataSourceRow = {};
