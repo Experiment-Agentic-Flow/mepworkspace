@@ -46,7 +46,6 @@ export class TakeoffItemGridColumnDefinition {
     cssClass: 'item-type-class',
     allowFixing: true,
     setCellValue: this.itemTypeDisplayValue.bind(this),
-    calculateDisplayValue: this.itemTypeDisplayValue.bind(this),
     customEditCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
