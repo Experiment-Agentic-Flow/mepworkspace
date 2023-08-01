@@ -17,4 +17,7 @@
   <div class="col-12 takeoff-container">
     <router-outlet></router-outlet>
   </div>
+  <div>
+    <mep-takeoff-replace-item (replacementSuccess)="onReplacementSuccess()"></mep-takeoff-replace-item>
+  </div>
 </div>
