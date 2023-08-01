@@ -36,7 +36,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private isColumnFilterActive = false;
   filter: FilterOptions;
   takeoffItems: DataSource;
-  requestOptions: RequestOptions;
+  isGroupingApplied = false;
 
   @Output() addTakeoff = new EventEmitter();
   constructor(
@@ -61,11 +61,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.filter = {
           estimateId: selectedEstimateId,
         };
-        this.requestOptions = {
+        let requestOptions: RequestOptions = {
           filterOptions: this.filter,
         };
         //takeoff manager items fetch call
-        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, this.requestOptions);
+        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(requestOptions);
         //grid options set up
         this.setUpGridOptions();
       });
@@ -190,7 +190,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   setUpColumnsByRowsItemType() {
     //set up the grid's visible columns based on the data
     //after grid initialization, update directly on grid on item type change or on new item addition
-    let columnsToShow = this.loadColumnsByRowsItemType(this.takeoffItems?.items());
+    let gridItems = this.takeoffItems?.items();
+    if(this.isGroupingApplied){
+      let expandedRows = gridItems.filter(groupRow => groupRow.items?.length > 0).map(row => row.items);
+      if(expandedRows){
+        gridItems = [];
+        expandedRows.forEach(item => {
+          gridItems = [gridItems, ...item];
+        });
+      }
+    }
+    let columnsToShow = this.loadColumnsByRowsItemType(gridItems);
     if (this.mepGrid?.dxGrid) {
       const allColumns = this.gridOptions.columns.map((col) => col.name) as string[];
       allColumns.forEach((columnName) => {
@@ -277,17 +287,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
-    this.filter.groupKeys = [...groupKeys];
-    // this.requestOptions = {
-    //   filterOptions: this.filter,
-    // };
-    
-    const isGroupingApplied = groupKeys.length > 0;
+    this.isGroupingApplied = groupKeys.length > 0;
     const editingOptions = this.mepGrid.dxGrid.instance.option('editing');
     const columns = this.mepGrid.dxGrid.instance.getVisibleColumns();
 
-    if (editingOptions.allowUpdating !== !isGroupingApplied) {
-      editingOptions.allowUpdating = !isGroupingApplied;
+    if (editingOptions.allowUpdating !== !this.isGroupingApplied) {
+      editingOptions.allowUpdating = !this.isGroupingApplied;
       this.mepGrid.dxGrid.instance.beginUpdate();
       columns
         .filter((column) => column.allowEditing)

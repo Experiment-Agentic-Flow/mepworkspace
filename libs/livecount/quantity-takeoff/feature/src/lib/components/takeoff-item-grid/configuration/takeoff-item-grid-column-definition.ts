@@ -5,6 +5,7 @@ import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-templ
 import mockTakeoffItems from '../../../assets/mock-data/takeoff-items.json';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
+import { customItemTypeGroupingTemplateComponent } from '../templates/custom-group-template/custom-item-type-group-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -39,15 +40,22 @@ export class TakeoffItemGridColumnDefinition {
     name: 'itemType',
     dataType: "string",
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.itemType'),
+    allowEditing: true,
+    allowFiltering: true,
+    allowGrouping: true,
     cssClass: 'item-type-class',
     allowFixing: true,
-    allowFiltering: true,
+    setCellValue: this.itemTypeDisplayValue.bind(this),
     allowEditing: true,
     allowGrouping: true,
     calculateDisplayValue: this.itemTypeDisplayValue.bind(this),
     customEditCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
+    },
+    customGroupCellTemplate: {
+      templateName: 'customGroupCellTemplate',
+      component: customItemTypeGroupingTemplateComponent,
     },
   });
 
