@@ -15,8 +15,7 @@ import { environment } from '../../environments/environment';
 @Component({
   selector: 'app-contractor-reports',
   templateUrl: './contractor-reports.component.html',
-  styleUrls: [ './contractor-reports.component.scss'] //will need its own scss - i doubt the report sizing
-  //will work the same, and we don't need all the tab stuff
+  styleUrls: [ './contractor-reports.component.scss']
 })
 
 export class ContractorReportsComponent extends ReportsBaseComponent {
@@ -47,7 +46,10 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
       this.router.navigateByUrl('/home');
       return;
     }
-    //constractor reports dont have any header or footer navigational controls, including logout
+    if(this.stateService.contractorLicense === false){
+      this.displayError('license marketing message');
+    }
+    //contractor reports don't have any header or footer navigational controls, including logout
     this.stateService.setHideHeaderFooterAndNav(true);
 
     this.reportName = this.route.snapshot.params['name'];

@@ -1,0 +1,25 @@
+<div class="modal-header">
+  <h5 class="modal-title" id="profile-title">
+    <p>Choose a company to view report.</p>
+  </h5>
+</div>
+<ul class="list-group">
+  <li class="list-group-item"
+  *ngFor="let item of datasets"
+  (click)="pick(item)"
+  >
+    {{item.name}}
+  </li>
+  <li
+  class="list-group-item"
+  *ngIf="datasets === undefined">
+    loading...
+  </li>
+</ul>
+<div class="modal-footer">
+  <button type="button"
+  class="btn btn-outline-dark" (click)="select()"
+  [disabled]="selection === null">
+    Cancel
+  </button>
+</div>

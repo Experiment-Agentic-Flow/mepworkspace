@@ -26,6 +26,7 @@ import { AuthorizationSession } from '../models/responses/authorization-session'
 import { UserInformationWrapper } from '../models/user-information-wrapper';
 import { UserViewModel } from '../models/user-view-model';
 import { ErrorService } from './error.service';
+import { CustomerViewModel } from '../models/customer-view-model';
 
 @Injectable({
   providedIn: 'root'
@@ -45,21 +46,9 @@ export class UserService {
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
-  public getUserBookmark(appId: string, userId: string): Observable<string> {
-    const url = `${this.baseUrl}/Bookmark/AppId/${appId}/UserId/${userId}`;
-    return this.http.get<string>(url)
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
-  }
-
   public getUserProfile(appId: string, userId: string): Observable<UserViewModel> {
-    const url = `${this.baseUrl}/Applications/${appId}/${userId}`;
+    const url = `${this.baseUrl}/Applications`;
     return this.http.get<UserViewModel>(url)
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
-  }
-
-  public putUserBookmark(appId: string, userId: string, bookmarkId: string): Observable<number> {
-    const url = `${this.baseUrl}/AppId/${appId}/Bookmark/${bookmarkId}/UserId/${userId}`;
-    return this.http.put<number>(url, {})
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
@@ -70,7 +59,7 @@ export class UserService {
   }
 
   public postUpdateLoginCount(appId: string){
-    const url = `${this.baseUrl}/UpdateLoginCount/${appId}`;
+    const url = `${this.baseUrl}/UpdateLoginCount`;
     return this.http.post<string>(url, {})
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
@@ -79,6 +68,13 @@ export class UserService {
     return this.http.post<string>(url, {})
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
+
+  public getAllCustomers(){
+    const url = `${this.baseUrl}/AllCustomers`;
+    return this.http.get<CustomerViewModel[]>(url)
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
+  }
+
   /**
    *Custom claim for bearer token.
    *
