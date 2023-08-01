@@ -5,6 +5,7 @@ export const rowSelected = createAction('[Quantity Takeoff Manager] Selected Row
 export const itemTypeUpdated = createAction('[Quantity Takeoff Manager] Item Type Updated', props<{ value: string }>());
 export const clearItemType = createAction('[Quantity Takeoff Manager] Clear ItemType');
 
+export const loadTakeoffManager = createAction('[Quantity Takeoff Manager] Load Takeoff Manager');
 export const takeoffManagerLoadedSuccess = createAction('[Quantity Takeoff Manager] Takeoff Manager Loaded Success');
 export const resetIsTakeoffManagerLoaded = createAction('[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded');
 export const itemDelete = createAction('[Quantity Takeoff Manager] Delete Takeoff Item', props<{ itemId: string }>());
