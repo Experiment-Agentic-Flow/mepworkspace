@@ -3,12 +3,9 @@ import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-mode
 import {
   EstimateLineItemService,
   EstimateTakeoffFacade,
-  FilterOptions,
-  RequestOptions,
 } from '@hcworkspace/takeoff/estimate/data-access';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
 import { map, switchMap, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -17,6 +14,7 @@ import { filter } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -57,6 +55,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     private changeDetectorRef: ChangeDetectorRef,
     private contentService: TakeoffContentService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
     private toastService: MepToastService,
     private translocoService: TranslocoService
   ) {
@@ -99,6 +98,12 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.stateService.featureTopazDiscoveryUK$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));
+    
+    this.customItemsTakeoffFacade.replaceItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((lineItem) => {
+      this.itemToReplace = lineItem;
+      this.isReplaceOnCustomItem = true;
+      this.isOpen = true;
+    });
   }
 
   get toolbarOptions() {

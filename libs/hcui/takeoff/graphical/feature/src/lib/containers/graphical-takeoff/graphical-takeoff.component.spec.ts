@@ -54,10 +54,13 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/src/lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -204,6 +207,8 @@ describe('GraphicalTakeoffComponent', () => {
       },
     };
 
+    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -216,6 +221,7 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
         MockComponent(SnackbarComponent),
+        MockComponent(TakeoffReplaceItemComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -231,6 +237,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfoStub },
         { provide: ActiveCanvasService, useValue: activeCanvasServiceStub },
         { provide: ToolsProvider, useValue: toolsProviderStub },
+        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -2958,5 +2965,16 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isAnnotationDetailsPanelOpen).toBe(true);
       expect(results[0]).toBe(false);
     });
+  });
+  
+  it('should call loadCustomItems when the replacement is successful', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const spy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+
+    component.onReplacementSuccess();
+
+    expect(spy).toHaveBeenCalledOnceWith();
   });
 });
