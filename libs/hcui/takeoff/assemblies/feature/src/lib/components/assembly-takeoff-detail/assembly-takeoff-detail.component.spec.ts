@@ -75,19 +75,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
     expect(formDirective.form).toBe(fixture.componentInstance.takeoffForm);
   });
 
-  describe('ngOnInit', () => {
-    it('should skip first emit of assemblyType after initialise', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade, 'measureTypeChanged');
-
-      const fixture = setupFixture();
-      fixture.detectChanges();
-      assemblyTypeSubject.next(AssemblyType.Length);
-
-      expect(sharedTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled();
-    });
-  });
-
   describe('Description', () => {
     it('should only populate description when takeoff is started', () => {
       const startedSubject = new Subject<ActiveTakeoff>();
@@ -323,11 +310,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should call measureTypeChanged with a measure type of length on the sharedTakeoffFacade if the assembly type changes and the type is length', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       spyOn(sharedTakeoffFacade, 'measureTypeChanged');
-
       setupFixture();
 
-      //will skip first time it emits
-      assemblyTypeSubject.next(AssemblyType.Count);
       assemblyTypeSubject.next(AssemblyType.Length);
 
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
@@ -337,11 +321,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should call measureTypeChanged with a measure type of length on the sharedTakeoffFacade if the assembly type changes and the type is Length and count', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       spyOn(sharedTakeoffFacade, 'measureTypeChanged');
-
       setupFixture();
 
-      //will skip first time it emits
-      assemblyTypeSubject.next(AssemblyType.Count);
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
 
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
@@ -351,10 +332,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should call measureTypeChanged with a measure type of count on the sharedTakeoffFacade if the assembly type changes and the type is count', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       spyOn(sharedTakeoffFacade, 'measureTypeChanged');
-
       setupFixture();
-      //will skip first time it emits
-      assemblyTypeSubject.next(AssemblyType.Length);
+  
       assemblyTypeSubject.next(AssemblyType.Count);
 
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Count);
@@ -364,10 +343,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should not call measureTypeChanged if the assembly type changes and the type is undefined', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       spyOn(sharedTakeoffFacade,"measureTypeChanged");     
-
       setupFixture();
-      //will skip first time it emits
-      assemblyTypeSubject.next(AssemblyType.Length)
+  
       assemblyTypeSubject.next(undefined)
 
       expect(sharedTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled()
