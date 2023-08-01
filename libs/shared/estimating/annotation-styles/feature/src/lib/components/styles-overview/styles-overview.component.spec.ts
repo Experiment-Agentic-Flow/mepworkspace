@@ -6,7 +6,7 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

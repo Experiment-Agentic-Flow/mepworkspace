@@ -10,14 +10,18 @@ import { StateService } from '../../../application-services/state.service';
   providedIn: 'root',
 })
 export class CustomItemGridNaMechanicalConfig {
-  options: MEPGridOptions;
+  get options(): MEPGridOptions {
+    return createGridOptions({
+      columns: this.getGridColumns(),
+      currencySymbol: this.currencySymbol,
+    });
+  }
+
+  private currencySymbol: string;
 
   constructor(private columnDefinitions: CustomItemGridColumnDefinition, private stateService: StateService) {
-    this.options = createGridOptions({
-      columns: this.getGridColumns(),
-    });
     this.stateService.currencySymbol$.subscribe((symbol) => {
-      this.options.currencySymbol = symbol;
+      this.currencySymbol = symbol;
     });
   }
 

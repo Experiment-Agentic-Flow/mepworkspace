@@ -8,11 +8,15 @@ export interface ModelsState {
   modelsList: Model3D[];
   modelsLoaded: boolean;
   modelsLoadError?: any;
+  psetLibraryCreated: boolean;
+  psetDefinitionCreated: boolean;
 }
 export const initialState: ModelsState = {
   modelsList: [],
   modelsLoaded: false,
   modelsLoadError: undefined,
+  psetLibraryCreated: false,
+  psetDefinitionCreated: false,
 };
 
 export const modelsReducer = createReducer<ModelsState>(
@@ -33,5 +37,21 @@ export const modelsReducer = createReducer<ModelsState>(
     modelsList: [],
     modelsLoaded: false,
     modelsLoadError: action.error,
+  })),
+  on(ModelsActions.createLibrary, (state, action) => ({
+    ...state,
+    psetLibraryCreated: false,
+  })),
+  on(ModelsActions.createLibrarySuccess, (state, action) => ({
+    ...state,
+    psetLibraryCreated: true,
+  })),
+  on(ModelsActions.createDefinition, (state, action) => ({
+    ...state,
+    psetDefinitionCreated: false,
+  })),
+  on(ModelsActions.createDefinitionSuccess, (state, action) => ({
+    ...state,
+    psetDefinitionCreated: true,
   }))
 );

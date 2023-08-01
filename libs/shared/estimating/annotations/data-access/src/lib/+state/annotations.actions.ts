@@ -351,11 +351,6 @@ export const updateAnnotationProperties = createAction(
   (payload: AnnotationPropertiesToUpdate) => ({ payload })
 );
 
-export const toggleRenameCurrentDrawingForm = createAction(
-  '[Annotations] Toggle rename current drawing window',
-  (showRenameCurrentDrawingForm: boolean) => ({ showRenameCurrentDrawingForm })
-);
-
 export const pinAnnotationDetailsPanel = createAction(
   '[Annotations] Change annotation details panel pinned state',
   (isAnnotationDetailsPanelPinned: boolean) => ({ isAnnotationDetailsPanelPinned })
@@ -493,7 +488,6 @@ const allAnnotationActions = union({
   updateAnnotationStylesSuccess,
   updateAnnotationStylesFailure,
   saveAnnotationGroupBySagaSuccess,
-  toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
   updateLinkedViewAnnotationSuccess,

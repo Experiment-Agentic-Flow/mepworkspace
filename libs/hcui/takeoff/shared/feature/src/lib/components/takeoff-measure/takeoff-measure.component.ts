@@ -19,6 +19,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() isLengthDisabled = false;
   @Input() minCountValue = 0;
   @Input() minLengthValue = 0;
+  @Input() isMeasureTypeReadOnly = false;
   @Output() lengthChanged = new EventEmitter();
   @Output() countChanged = new EventEmitter();
 
@@ -47,7 +48,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.takeoffForm.addControl(this.formControlName, this.measureForm, this.withoutEmit);
+    this.takeoffForm.addControl(this.formControlName, this.measureForm);
+
     this.disableCountLengthOnMeasureTypeChange();
     this.updateFormValuesOnStateChange();
     this.updateStateOnFormEdits();

@@ -9,6 +9,7 @@ import { ProjectsComponent } from './containers/projects/projects.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -18,7 +19,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     HcuiEstimatesFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
-    BrowserAnimationsModule
+    BrowserAnimationsModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [ProjectsComponent],
   providers: [
@@ -26,7 +28,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
       provide: TRANSLOCO_SCOPE,
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
-    }
+    },
   ],
 })
-export class HcuiProjectsFeatureModule { }
+export class HcuiProjectsFeatureModule {}
