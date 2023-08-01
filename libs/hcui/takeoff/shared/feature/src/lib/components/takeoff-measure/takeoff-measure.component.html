@@ -7,7 +7,7 @@
         formControlName="measureType"
         data-test-select="measureType"
         [clearable]="false"
-        [readonly]="isMeasureReadOnly$ | async"
+        [readonly]="isMeasureTypeReadOnly || (isMeasureReadOnly$ | async)"
         [searchable]="false"
         (change)="onMeasureTypeChange()"
       >

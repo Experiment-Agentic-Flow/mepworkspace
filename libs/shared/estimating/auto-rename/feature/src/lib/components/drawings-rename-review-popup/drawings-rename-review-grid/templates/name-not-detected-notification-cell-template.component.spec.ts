@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 import { NameNotDetectedNotificationCellTemplate } from './name-not-detected-notification-cell-template.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -38,6 +38,7 @@ describe('NameNotDetectedNotificationCellTemplate', () => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule],
       declarations: [WrapperComponent, NameNotDetectedNotificationCellTemplate],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 

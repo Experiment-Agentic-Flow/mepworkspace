@@ -9,7 +9,7 @@
     <div 
       class="theme-input-error-message" 
       data-test-error="notUniqueDescription"
-      *ngIf="validationErrorState?.notUniqueDescription"
+      *ngIf="takeoffForm.controls.description.errors?.notUniqueDescription"
     >
       {{ t('assemblyDescriptionNotUnique') }}
     </div>
