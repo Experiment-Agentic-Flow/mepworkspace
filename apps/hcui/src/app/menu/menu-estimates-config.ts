@@ -39,17 +39,10 @@ export class MenuEstimatesConfig {
       })
     );
 
-    const takeOffLink$ = combineLatest([this.estimateFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
-      map(([selectedEstimate, drawings]) => {
-        const showTicksheet =
-          (selectedEstimate && selectedEstimate.physicalDrawings && selectedEstimate.physicalDrawings.length > 0) ||
-          drawings.filter((x) => x.isDigitalDrawing).length === 0;
-        if (selectedEstimate?.version !== 2) {
-          return showTicksheet ? [this.menuDefinition.ticksheet()] : [this.menuDefinition.takeoff()];
-        } else {
-          const hasDigitalDrawing = drawings?.some((d) => d.isDigitalDrawing);
-          return hasDigitalDrawing ? [this.menuDefinition.graphicalTakeoff()] : [this.menuDefinition.estimateTakeoff()];
-        }
+    const takeOffLink$ = this.drawingsFacade.allDrawings$.pipe(
+      map((drawings) => {
+        const hasDigitalDrawing = drawings?.some((d) => d.isDigitalDrawing);
+        return hasDigitalDrawing ? [this.menuDefinition.graphicalTakeoff()] : [this.menuDefinition.estimateTakeoff()];
       })
     );
 

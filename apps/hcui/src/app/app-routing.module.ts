@@ -1,4 +1,4 @@
-import { Component, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {
   EquipmentResolverService,
@@ -9,7 +9,6 @@ import {
   estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
-  EstimateV1Guard,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -65,14 +64,6 @@ import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
 import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
-
-@Component({
-  selector: 'mep-dummy-component',
-  template: `<div>dummy component</div>`,
-})
-export class DummyComponent {
-
-}
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
