@@ -136,10 +136,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private prepareToolbar() {
     if (this.gridOptions.toolbarOptions?.visible) {
-      const toolbarOptions = [...this.gridOptions.toolbarOptions.items] as any[];
+      const toolbarItems = [...this.gridOptions.toolbarOptions.items] as any[];
 
       if (this.gridOptions.searchPanel?.visible) {
-        toolbarOptions.unshift({
+        toolbarItems.unshift({
           name: 'searchPanel',
           location: 'before',
           locateInMenu: 'never',
@@ -147,18 +147,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         });
       }
 
-      this.setupConsumerToolbarItems(toolbarOptions);
+      this.setupConsumerToolbarItems(toolbarItems);
 
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
-        this.setupGridGroupSelectionPicker(toolbarOptions);
+        this.setupGridGroupSelectionPicker(toolbarItems);
       }
 
       if (this.gridOptions.toolbarOptions.showColumnPicker) {
-        this.setupGridColumnPicker(toolbarOptions);
+        this.setupGridColumnPicker(toolbarItems);
       }
 
       this.dxGrid.instance.option('toolbar', {
-        items: [...toolbarOptions],
+        items: [...toolbarItems],
       });
       this.dxGrid.instance.repaint();
       this.addCustomClassToToolbar();
@@ -175,11 +175,14 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private addCustomClassToToolbar() {
-    const toolbarElement = this.dxGrid?.instance.element().querySelector('.dx-toolbar');
-    if (toolbarElement && this.gridOptions.toolbarOptions?.elementAttr?.class) {
+    const toolbarElement = this.dxGrid.instance.element().querySelector('.dx-toolbar');
+    if (!toolbarElement) {
+      return;
+    }
+    if (this.gridOptions.toolbarOptions.elementAttr?.class) {
       toolbarElement.classList.add(this.gridOptions.toolbarOptions.elementAttr.class);
     }
-    if (toolbarElement && this.gridOptions.toolbarOptions?.elementAttr?.id) {
+    if (this.gridOptions.toolbarOptions.elementAttr?.id) {
       toolbarElement.id = this.gridOptions.toolbarOptions.elementAttr.id;
     }
   }
