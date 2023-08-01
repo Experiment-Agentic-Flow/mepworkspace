@@ -262,6 +262,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isAutoCountSearchPopupShown: boolean;
   isRenameDrawingActive = false;
+  renameCurrentDrawingToolId: string;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -283,12 +284,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private autoRenameFacade: AutoRenameFacade,
+    private toolsProvider: ToolsProvider,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
-    public toolsProvider: ToolsProvider,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+    this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
   }
 
   private handleAddersAndElevations() {
