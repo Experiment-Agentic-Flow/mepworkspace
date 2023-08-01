@@ -99,7 +99,7 @@ describe('TakeoffItemGridComponent', () => {
       },
     };
 
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.takeoffItems, expectedRequestOptions);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
 
 
     let row = { id: '1', itemDescription: 'item 1', itemType: 1 };
