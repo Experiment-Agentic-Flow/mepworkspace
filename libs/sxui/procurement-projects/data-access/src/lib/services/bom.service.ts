@@ -1,16 +1,12 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BomMetaData, BomModel, BomRequestOptions, CreateBomDefinitionRequest, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import CustomStore from 'devextreme/data/custom_store';
-import DataSource from 'devextreme/data/data_source';
-import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
-import { loadBomLinesSuccess } from '../+state/projects.actions';
+import { HttpClient } from '@angular/common/http';
+import { BomLineResponse, BomMetaData, BomModel, CreateBomDefinitionRequest, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/platform/projects/data-access';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { Observable } from 'rxjs';
+import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Injectable({
   providedIn: 'root',
@@ -20,8 +16,7 @@ export class BomService {
     private httpClient: HttpClient,
     private config: BomConfig,
     private jobContentsConfig: JobContentsConfig,
-    private store: Store<ProjectsPartialState>,
-    private logsFacade: LogsFacade
+    private store: Store<ProjectsPartialState>
   ) {}
 
   getBom(bomId: string) {
@@ -71,7 +66,7 @@ export class BomService {
     }
 
     return this.httpClient.put(url, file, {
-      headers: { 
+      headers: {
         'x-ms-blob-type': 'BlockBlob',
         'x-ms-meta-filedata': JSON.stringify(metadata),
         'content-type': contentType
@@ -79,38 +74,18 @@ export class BomService {
     });
   }
 
-  getDataSourceConfiguration(requestOptions: BomRequestOptions): { store: CustomStore; dataSource: DataSource } {
-    if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
-    if (!requestOptions.bomId) throw new Error('invalid options: bom id not provided');
+  getBomLinesByBomId(bomId: string, pageNumber: number, pageSize: number): Observable<Paginated<BomLineResponse>> {
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
+    const searchParams = new URLSearchParams(paramsObj);
 
-    const options: Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.config.contentProcurementManagerURI}/bomlines/${requestOptions.bomId}`,
-      updateUrl: `${this.config.contentProcurementManagerURI}/bomlines`,
-      errorHandler: (error) => this.onErrorHandler(error),
-    };
-
-    const store = createStore(options);
-    const dataSource = new DataSource({
-      store: store,
-      reshapeOnPush: true,
-      onChanged: () => this.store.dispatch(loadBomLinesSuccess()),
-      filter: ['bomId', '=', requestOptions.bomId],
-    });
-    return { store, dataSource };
+    const url = `${this.config.contentProcurementManagerURI}/v2/bomLines/${bomId}?${searchParams.toString()}`;
+    return this.httpClient.get<Paginated<BomLineResponse>>(url);
   }
 
-  private onBeforeSend(method: any, options: any, requestOptions: BomRequestOptions): any {
-    options.headers = {
-      Authorization: `Bearer ${requestOptions.authorizationToken}`,
-    };
-
-    return options;
+  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
+    return this.httpClient.patch(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
+      [ { op: operation, path: path, value: value } ],
+      { observe: 'response' }
+    );
   }
-
-  private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
-  }
-
 }

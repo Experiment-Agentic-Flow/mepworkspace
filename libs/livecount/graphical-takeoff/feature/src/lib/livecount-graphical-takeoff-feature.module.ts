@@ -9,6 +9,7 @@ import { LinkTakeoffComponent } from './containers/link-takeoff/link-takeoff.com
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -26,10 +27,11 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedEstimatingGraphicalTakeoffFeatureModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [LiveCountGraphicalTakeoffComponent, LinkTakeoffComponent],
   exports: [RouterModule],
-  providers:[
+  providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
@@ -37,7 +39,7 @@ export const graphicalTakeoffRoutes: Route[] = [
         loader: featureScopeLoader,
       },
       multi: true,
-    }
-  ]
+    },
+  ],
 })
 export class LivecountGraphicalTakeoffFeatureModule {}

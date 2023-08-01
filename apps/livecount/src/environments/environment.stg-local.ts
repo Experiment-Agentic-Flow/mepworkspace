@@ -81,5 +81,6 @@ export const environment: IEnvironment = {
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
-  trimbleConnectEnvironment: 'stage'
+  trimbleConnectEnvironment: 'stage',
+  psetsURI:'https://pset-api.us-east-1.stage.connect.trimble.com/v1/'
 };

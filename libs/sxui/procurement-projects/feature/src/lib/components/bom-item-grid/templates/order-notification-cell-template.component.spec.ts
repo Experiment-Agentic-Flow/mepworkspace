@@ -24,6 +24,7 @@ class WrapperComponent {
       orders: [{ orderId: '1' }, { orderId: '2' }],
     },
   ];
+
   extensionMethods: MEPExtensionMethods;
   isGroupingApplied: boolean = false;
 }
