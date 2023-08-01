@@ -71,7 +71,7 @@ describe('HeaderCustomTemplateComponent', () => {
     },
     {
       dataField: 'totalCost',
-      caption: 'Total Cost',
+      caption: 'Total Cost ($)',
       expectField: 'totalCostHeader',
     },
     {
