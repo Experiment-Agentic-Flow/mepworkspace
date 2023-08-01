@@ -11,7 +11,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffSearchComponent } from './assembly-takeoff-search.component';
 
-describe('AssemblyTakeoffComponent', () => {
+describe('AssemblyTakeoffSearchComponent', () => {
   beforeEach(waitForAsync(() => {
     // const translocoServiceStub = {
     //   translateObject() {},
@@ -45,7 +45,6 @@ describe('AssemblyTakeoffComponent', () => {
       providers: [
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
-        { provide: AssemblyTakeoffSearchFacade, useFactory: () => assemblyTakeoffSearchFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         //{ provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
@@ -57,6 +56,7 @@ describe('AssemblyTakeoffComponent', () => {
         },
       ],
     }).compileComponents();
+    TestBed.overrideProvider(AssemblyTakeoffSearchFacade, { useFactory: () => assemblyTakeoffSearchFacade });
   }));
 
   it('should create', () => {
@@ -106,7 +106,7 @@ describe('AssemblyTakeoffComponent', () => {
   });
 
   describe('onContentSearchReady', () => {
-    it('should call takeoffContentSelected when a search item is added', () => {
+    it('should call contentSelected when a search item is added', () => {
       const assemblyTakeoffSearchFacade = TestBed.inject(AssemblyTakeoffSearchFacade);
       spyOn(assemblyTakeoffSearchFacade, 'contentSelected');
       const options = {

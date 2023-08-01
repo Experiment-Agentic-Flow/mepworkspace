@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AssemblyItemsFacade, AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -38,7 +38,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
-    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,

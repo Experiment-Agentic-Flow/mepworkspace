@@ -12,7 +12,6 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
   selector: 'mep-assembly-takeoff-detail',
   templateUrl: './assembly-takeoff-detail.component.html',
   styleUrls: ['./assembly-takeoff-detail.component.scss'],
-  providers: [AssemblyTakeoffDetailFacade]
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
