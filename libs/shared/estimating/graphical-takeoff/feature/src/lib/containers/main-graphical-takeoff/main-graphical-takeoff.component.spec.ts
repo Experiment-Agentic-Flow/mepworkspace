@@ -5395,7 +5395,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
 
         it('should set container which menu reside in', () => {
-          expect(renameMenu.container).toEqual(`#${component.toolsProvider.renameCurrentDrawing.id}`);
+          expect(renameMenu.container).toEqual(`#${toolsProvider.renameCurrentDrawing.id}`);
         });
 
         it('should not shadow beside the menu', () => {
