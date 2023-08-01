@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
   selector: 'mep-quotes-and-orders-header-custom-cell-template',
   template: `
     <div *dxTemplate="let cell of 'headerCustomCellTemplate'" [attr.data-test-field]="cell.column.name + 'Header'">
-        {{ cell.column.caption }}
+      {{ cell.column.caption }}
     </div>
   `,
 })
