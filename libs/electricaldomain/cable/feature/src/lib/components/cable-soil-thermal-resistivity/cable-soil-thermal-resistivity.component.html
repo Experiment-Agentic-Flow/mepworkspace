@@ -2,14 +2,14 @@
     <span *ngIf="inGroundPropertiesOptions.soilThermalResistivity !== undefined && inGroundPropertiesOptions.soilThermalResistivity.available">
         <label>Soil Thermal Resistivity</label>
         &nbsp;
-        <input type="number" step="0.1" [(ngModel)]="inGroundProperties!.soilThermalResistivity" name="SoilThermalResistivity" (change)="onUpdateSoilThermalResistivity()" 
+        <input type="number" step="0.1" [(ngModel)]="inGroundProperties!.soilThermalResistivity" name="SoilThermalResistivity" (change)="onUpdateSoilThermalResistivity(false)" 
         [ngStyle]="{'background-color': isValidSoilThermalResistivity ? 'white' : 'pink'}" />
         <label class="measurementUnit">K.m/W</label>
     </span>
     <span *ngIf="inGroundPropertiesOptions.soilThermalResistivitySelOptions !== undefined && inGroundPropertiesOptions.soilThermalResistivitySelOptions.available">
         <label>Soil Thermal Resistivity</label>
        &nbsp;
-       <select [(ngModel)]="inGroundProperties!.soilThermalResistivity" name="OverrideCsSelection" (change)="onUpdateSoilThermalResistivity()">
+       <select [(ngModel)]="inGroundProperties!.soilThermalResistivity" name="OverrideCsSelection" (change)="onUpdateSoilThermalResistivity(true)">
            <option *ngFor="let item of inGroundPropertiesOptions.soilThermalResistivitySelOptions.availableOptions" [ngValue]="item.value">
                {{item.displayValue}}
            </option>    
