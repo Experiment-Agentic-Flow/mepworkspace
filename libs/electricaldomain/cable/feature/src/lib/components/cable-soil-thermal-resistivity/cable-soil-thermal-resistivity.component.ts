@@ -34,10 +34,17 @@ export class CableSoilThermalResistivityComponent implements OnInit {
            this.inGroundProperties!.shouldOverrideCs;
   }
 
-  onUpdateSoilThermalResistivity(): void {
+  onUpdateSoilThermalResistivity(isDropDown:boolean): void {
     console.log("Entered the \"onUpdateSoilThermalResistivity\" function");
 
-    this.isValidSoilThermalResistivity = isNumberValid(this.inGroundProperties!.soilThermalResistivity, this.inGroundPropertiesOptions!.soilThermalResistivity);
+    if(isDropDown){
+      console.log("onUpdateSoilThermalResistivity: Input field is a dropdown. So STR is always valid.");
+      this.isValidSoilThermalResistivity = true;
+    } else{
+      console.log("onUpdateSoilThermalResistivity: Input field is a free text. Validating STR.");
+      this.isValidSoilThermalResistivity = isNumberValid(this.inGroundProperties!.soilThermalResistivity, this.inGroundPropertiesOptions!.soilThermalResistivity);
+    }
+    
 
     if(this.isValidSoilThermalResistivity) {
       console.log("Called the \"setSoilThermalResistivity\" action");
