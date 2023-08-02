@@ -24,6 +24,8 @@
     "cancel": "Cancel",
     "instructionalText": "Review the following findings for your drawing rename search.",
     "renameDrawings": "Rename Drawings",
+    "renameDrawingsFailure": "Un problème est survenu lors de la tentative de renommer les dessins",
+    "renameDrawingsSuccess": "Noms de dessin mis à jour avec succès",
     "title": "Drawing Rename Review",
     "grid": {
       "originalName": "Original Name",

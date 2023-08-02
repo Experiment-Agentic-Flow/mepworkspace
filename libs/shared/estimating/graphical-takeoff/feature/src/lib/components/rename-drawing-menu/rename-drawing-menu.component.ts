@@ -10,11 +10,18 @@ export class RenameDrawingMenuComponent {
 
   @Output() selectedOption = new EventEmitter<RenameMenuOptions>();
 
-  onSelectManualRename() {
+  onSelectManualRename(event: Event) {
     this.selectedOption.emit(RenameMenuOptions.ManualRename);
+    this.stopEventPropagation(event);
   }
 
-  onSelectAutoRename() {
+  onSelectAutoRename(event: Event) {
     this.selectedOption.emit(RenameMenuOptions.AutoRename);
+    this.stopEventPropagation(event);
+  }
+
+  private stopEventPropagation(event: Event) {
+    event.stopPropagation();
+    event.preventDefault();
   }
 }

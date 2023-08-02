@@ -15,7 +15,6 @@ import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
-import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -23,6 +22,7 @@ import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({ template: '', selector: 'mep-content-search' })
@@ -33,6 +33,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
   let component: TakeoffReplaceItemComponent;
   let fixture: ComponentFixture<TakeoffReplaceItemComponent>;
+  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
@@ -66,6 +67,9 @@ describe('TakeoffReplaceItemComponent', () => {
       featureTopazDiscoveryUK$: of(false),
     });
 
+    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
+    customItemsTakeoffFacade.replaceItem$ = new Subject();
+    
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
       getDataSourceConfiguration() {},
       addAssemblyItem() {},
@@ -111,6 +115,7 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
         { provide: MepToastService, useFactory: () => mepToastServiceStub },
+        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     });
   });
@@ -133,6 +138,9 @@ describe('TakeoffReplaceItemComponent', () => {
     let sliderPanelComponent: SliderPanelComponent;
 
     beforeEach(() => {
+      component.isOpen = true;
+      fixture.detectChanges();
+
       sliderPanelComponent = fixture.debugElement
         .query(By.directive(SliderPanelComponent))
         .injector.get(SliderPanelComponent);
@@ -170,6 +178,8 @@ describe('TakeoffReplaceItemComponent', () => {
   describe('clickOnOutsideOfSliderPanel', () => {
     it('should close the slider panel if user click outside of slider panel', () => {
       spyOn(component.closeReplaceItemSlider, 'emit');
+      component.isOpen = true;
+      fixture.detectChanges();
 
       const assemblyItemSearchContainer = fixture.debugElement.query(By.css('.replace-item-container'))
         .nativeElement as HTMLDivElement;
@@ -180,6 +190,8 @@ describe('TakeoffReplaceItemComponent', () => {
 
     it('should not close the slider panel if user click inside of slider panel', () => {
       spyOn(component.closeReplaceItemSlider, 'emit');
+      component.isOpen = true;
+      fixture.detectChanges();
 
       const sliderPanelComponent = fixture.debugElement.query(By.directive(SliderPanelComponent)).nativeElement;
       sliderPanelComponent.click();
@@ -199,6 +211,7 @@ describe('TakeoffReplaceItemComponent', () => {
         id: 'test',
         itemId: 'test',
       };
+      component.isOpen = true;
       fixture.detectChanges();
       takeoffToolbarComponent = fixture.debugElement
         .query(By.directive(TakeoffToolbarComponent))
@@ -267,6 +280,7 @@ describe('TakeoffReplaceItemComponent', () => {
     estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    fixture.componentInstance.isOpen = true;
     fixture.detectChanges();
 
     const takeoffToolbarComponent = fixture.debugElement
@@ -295,6 +309,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
+    component.isOpen = true;
     fixture.detectChanges();
 
     const toolbarItem: any = { id: 1 };
@@ -346,6 +361,7 @@ describe('TakeoffReplaceItemComponent', () => {
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.componentInstance.isOpen = true;
       const selectedItemSubject = new Subject();
       const searchOptions = <any>{
         api: {
@@ -563,12 +579,42 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(component.selectedReplacementItem).toEqual(selectedLineItem);
     });
 
+    it('should set the itemToReplace, isOpen and isReplaceOnCustomItem when the customItemFacades repalceItem emits', () => {
+      const selectedLineItem = <any>{
+        id: '345667',
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        sizeString: 'No Size',
+      };
+
+      const estimateTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+      estimateTakeoffFacade.replaceItem$ = of(selectedLineItem);
+      component.ngOnInit();
+
+      expect(component.itemToReplace).toEqual(selectedLineItem);
+      expect(component.isReplaceOnCustomItem).toEqual(true);
+      expect(component.isOpen).toEqual(true);
+    });
+
     [{ sizeString: '' }, { sizeString: null }, { sizeString: undefined }].forEach((sizeString) => {
       it('should enable replace item button when selectedLineItem$ is defined and it does not have sizes', () => {
         const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: sizeString, sizes: [] });
 
         const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        fixture.componentInstance.isOpen = true;
         fixture.detectChanges();
 
         const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
@@ -582,6 +628,7 @@ describe('TakeoffReplaceItemComponent', () => {
       estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '2' });
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.componentInstance.isOpen = true;
       fixture.detectChanges();
 
       const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
@@ -613,6 +660,7 @@ describe('TakeoffReplaceItemComponent', () => {
         estimateTakeoffFacade.selectedLineItem$ = of(<any>selectedLineItem);
 
         const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+        fixture.componentInstance.isOpen = true;
         fixture.detectChanges();
 
         const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
@@ -824,6 +872,7 @@ describe('TakeoffReplaceItemComponent', () => {
     it('should display the checkbox when the count of line item is greater than 0', () => {
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
+      component.isOpen = true;
 
       component.itemToReplace = <any>{
         id: '1234',
@@ -842,6 +891,7 @@ describe('TakeoffReplaceItemComponent', () => {
     it('should display text without the checkbox when the count of line item is greater than 0 and is replace on custom item', () => {
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
+      component.isOpen = true;
 
       component.itemToReplace = <any>{
         id: '1234',
@@ -937,6 +987,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
+    component.isOpen = true;
     component.isTooltipVisible = true;
 
     fixture.detectChanges();

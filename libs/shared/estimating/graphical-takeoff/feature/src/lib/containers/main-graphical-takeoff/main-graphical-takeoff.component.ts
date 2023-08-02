@@ -262,6 +262,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isAutoCountSearchPopupShown: boolean;
   isRenameDrawingActive = false;
+  renameCurrentDrawingToolId: string;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -281,14 +282,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stylesFacade: StylesFacade,
     private toastService: MepToastService,
-    private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     private autoRenameFacade: AutoRenameFacade,
+    private toolsProvider: ToolsProvider,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService
+    public stateService: StateService,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+    this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
   }
 
   private handleAddersAndElevations() {
@@ -336,6 +338,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.defaultUserSettings = this.getDefaultUserSettings();
     this.prepareAutoRenameCancelled();
+    this.prepareAutoRenameCompleted();
     this.prepareAutoRenameSnapshotAreaSelected();
     this.prepareAutoRenameSnapshotSelectionCancelled();
     this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
@@ -1438,6 +1441,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autoRenameFacade.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.resetActiveTool();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+    });
+  }
+
+  private prepareAutoRenameCompleted(): void {
+    this.autoRenameFacade.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+      this.drawingsFacade.loadAll(this.selectedEstimateId);
     });
   }
 
