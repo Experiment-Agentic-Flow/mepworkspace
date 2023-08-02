@@ -79,7 +79,6 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterPrice(customItemData.price);
       _createAndTakeoffItemSliderPage.EnterLabor(customItemData.labor);
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
-      _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
       _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(customItemData.itemDescription);
     }
 
