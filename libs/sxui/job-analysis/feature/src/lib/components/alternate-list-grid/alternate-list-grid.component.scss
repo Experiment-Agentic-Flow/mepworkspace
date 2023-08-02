@@ -120,6 +120,11 @@
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
     color: $col_gray_14 !important;
+    background-color: $col_gray_18;
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_18;
   }
 
   .dx-datagrid-column-chooser-button {
