@@ -26,6 +26,7 @@ import {
   getIsImageTextExtractionInProgress,
   getRenameDrawings,
   getSelectedRenameDrawings,
+  getIsRenameDrawingsInProgress,
 } from './auto-rename.selectors';
 
 describe('Auto Rename Selectors', () => {
@@ -111,6 +112,15 @@ describe('Auto Rename Selectors', () => {
     it('should return the image text extraction in progress', () => {
       featureState.isImageTextExtractionInProgress = true;
       const result = getIsImageTextExtractionInProgress(storeState);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('getIsRenameDrawingsInProgress', () => {
+    it('should return the rename drawings in progress', () => {
+      featureState.isRenameDrawingsInProgress = true;
+      const result = getIsRenameDrawingsInProgress(storeState);
 
       expect(result).toBeTruthy();
     });
