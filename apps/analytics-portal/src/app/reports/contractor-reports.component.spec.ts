@@ -25,6 +25,8 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
 import { ContractorReportsComponent } from './contractor-reports.component';
+import { IdentityService } from '../services/identity.service';
+import { MockIdentityService } from '../../testing/mocks/mock-identity-service';
 
 
 describe('ContractorReportsComponent', () => {
@@ -43,6 +45,7 @@ describe('ContractorReportsComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: StorageService, useClass: MockStorageService },
         { provide: ModalService, useClass: MockModalService},
+        { provide: IdentityService, useClass: MockIdentityService},
         { provide: InternalNotificationService, useClass: MockInternalNotificationService},
   ],
 
