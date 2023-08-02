@@ -387,10 +387,16 @@ public setSettingClaims(settingClaims: boolean) {
   * @memberof StateService
   */
   private clearBadStorage(){
+    //if user isn't internal and the stored parent is not their own
     if((this.currentUser.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase()
     && this.currentUser.customerId !== +this.storageService.getParentCustomerId()) ||
+    // or they are internal but there's no role
     (this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase() &&
-      this.storageService.getReportRoleChoice() === null)){
+      this.storageService.getReportRoleChoice() === null) ||
+    //or they're a contractor
+    (this.currentUser.customerRole.toLowerCase() === CustomerRole.manufacturer.toLowerCase())
+      ){
+
       this.storageService.clearReportRoleChoice();
       this.storageService.clearParentCustomer();
       this.storageService.clearChildCustomer();
