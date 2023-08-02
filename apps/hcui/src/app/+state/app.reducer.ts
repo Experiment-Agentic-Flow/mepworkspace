@@ -24,7 +24,6 @@ import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scale
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -55,7 +54,6 @@ const keys = [
   APPLICATION_SETTINGS_FEATURE_KEY,
   ESTIMATES_FEATURE_KEY,
   DRAWINGS_FEATURE_KEY,
-  TAKEOFF_FEATURE_KEY,
   CUSTOMER_FEATURE_KEY,
   LICENSE_FEATURE_KEY,
   IPADDRESS_FEATURE_KEY,

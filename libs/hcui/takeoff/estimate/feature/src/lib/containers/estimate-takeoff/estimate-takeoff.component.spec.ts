@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -12,10 +12,13 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
 describe('EstimateTakeoffComponent', () => {
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
   let component: EstimateTakeoffComponent;
+  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   let router;
   const routerEvent$ = new BehaviorSubject<RouterEvent>(null);
@@ -27,15 +30,19 @@ describe('EstimateTakeoffComponent', () => {
       isAssembliesTakeoffEnabled$: of(false),
       featureDevRefactorTakeoff$: of(false),
       featureDevRefactorAssemblyTakeoff$: of(false),
-      featureDevRefactorCustomTakeoff$: of(false)
+      featureDevRefactorCustomTakeoff$: of(false),
+      featureRefactorFavoriteTakeoff$: of(false),
     });
+
+    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
     TestBed.configureTestingModule({
       imports: [UiCommonTestDoublesModule, RouterTestingModule, HttpClientTestingModule, TranslocoModule],
-      declarations: [EstimateTakeoffComponent, MockComponent(TakeoffToolbarComponent)],
+      declarations: [EstimateTakeoffComponent, MockComponent(TakeoffToolbarComponent), MockComponent(TakeoffReplaceItemComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateService },
+        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
 
@@ -92,7 +99,7 @@ describe('EstimateTakeoffComponent', () => {
       stateService.featureDevRefactorTakeoff$ = of(true);
       component.onTakeoffToolbarSearch();
 
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/library/takeoff');
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/library/library-takeoff');
     });
 
     it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
@@ -112,13 +119,24 @@ describe('EstimateTakeoffComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
     });
 
-    it('should navigate to /estimate-takeoff/favorites on onTakeOffToolbarFavoritesTakeoff call', () => {
+    it('should navigate to /estimate-takeoff/favorites on onTakeOffToolbarFavoritesTakeoff call with refactor flag OFF', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
       component.onTakeOffToolbarFavoritesTakeoff();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
+    });
+
+    it('should navigate to /estimate-takeoff/favorite/takeoff on onTakeOffToolbarFavoritesTakeoff call with refactor flag ON', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+      const stateService = TestBed.inject(StateService);
+      stateService.featureRefactorFavoriteTakeoff$ = of(true);
+
+      component.onTakeOffToolbarFavoritesTakeoff();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorite/favorite-takeoff');
     });
 
     it('should navigate to /estimate-takeoff/hvac/takeoff on onTakeoffToolbarHvac call', () => {
@@ -165,7 +183,7 @@ describe('EstimateTakeoffComponent', () => {
       { page: 'New Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
       { page: 'New Custom Items', path: './custom-items/takeoff', toolbarOption: ToolbarOptions.CustomItem },
     ].forEach(({ page, path, toolbarOption }) => {
-      it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, () => {
+      it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, fakeAsync (() => {
         routerEvent$.next(new NavigationEnd(1, path, '/'));
 
         const fixture = TestBed.createComponent(EstimateTakeoffComponent);
@@ -175,7 +193,8 @@ describe('EstimateTakeoffComponent', () => {
           .query(By.directive(TakeoffToolbarComponent))
           .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
-      });
+        flush();
+      }));
     });
   });
 
@@ -285,5 +304,16 @@ describe('EstimateTakeoffComponent', () => {
       expect(emits.length).toEqual(1);
       expect(emits[0]).toBeTruthy();
     });
+  });
+  
+  it('should call loadCustomItems when the replacement is successful', () => {
+    fixture = TestBed.createComponent(EstimateTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const spy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+
+    component.onReplacementSuccess();
+
+    expect(spy).toHaveBeenCalledOnceWith();
   });
 });

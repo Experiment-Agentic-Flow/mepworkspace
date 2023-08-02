@@ -12,6 +12,7 @@ import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { AutoRenameDrawingsContainerComponent } from './auto-rename-drawings-containter.component';
 import { AutoRenameDrawingsSelectionComponent } from '../components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
 import { AutoRenameSnapshotSelectionPanelComponent } from '../components/auto-rename-snapshot-selection-panel/auto-rename-snapshot-selection-panel.component';
+import { DrawingsRenameReviewPopupComponent } from '../components/drawings-rename-review-popup/drawings-rename-review-popup.component';
 
 describe('AutoRenameDrawingsContainerComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -26,6 +27,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
         AutoRenameDrawingsContainerComponent,
         MockComponent(AutoRenameSnapshotSelectionPanelComponent),
         MockComponent(AutoRenameDrawingsSelectionComponent),
+        MockComponent(DrawingsRenameReviewPopupComponent),
         MockComponent(SnackbarComponent),
       ],
       providers: [

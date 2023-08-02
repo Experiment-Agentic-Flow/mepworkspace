@@ -35,20 +35,42 @@ export class CustomItemsTakeoffCalculationEffects {
     )
   );
 
-  recalculateLabor$ = createEffect(() =>
+  recalculateTotalPriceOnPricingChange$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
+      ofType(broadcastEvents.takeoffPriceChanged, broadcastEvents.takeoffPriceQuantityChanged, broadcastEvents.takeoffPriceCleared, broadcastEvents.takeoffPriceQuantityCleared),
       withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
+          contentCatalog === activeTakeoff.catalog
+      ),
+      switchMap(([action, takeoff]) => {
+        return of(
+          takeoffPriceCalculated({
+            priceTotal: PriceAndLaborTotals.calculateTotalPrice(
+              takeoff.pricing.price,
+              takeoff.count || takeoff.length,
+              takeoff.pricing.priceQuantity
+            ),
+          })
+        );
+      })
+    )
+  );
+
+  recalculateLabor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged, broadcastEvents.takeoffLaborChanged,broadcastEvents.takeoffLaborUnitChanged, broadcastEvents.takeoffLaborCleared, broadcastEvents.takeoffLaborUnitCleared),
+      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      filter(
+        ([action, activeTakeoff, contentCatalog]) =>
+          contentCatalog === activeTakeoff.catalog
       ),
       switchMap(([action, takeoff]) => {
         return of(
           takeoffLaborCalculated({
             laborTotal: PriceAndLaborTotals.calculateTotalLabor(
               takeoff.labor.labor,
-              action.updatedValue,
+              takeoff.count || takeoff.length,
               takeoff.labor.laborQuantity
             ),
           })

@@ -1,13 +1,13 @@
 
-<div class="modal-header">
-  <h5 class="modal-title" id="profile-title">
+<div class="modal-header" id="profileModal">
+  <h5 class="modal-title" id="profileTitle">
     <em class="modus-icon material-icons">person</em>
     <span *ngIf="isSelectingCustomer">
       <a target="_blank" (click)="hideChooseCompany(false, true)">
         My Profile
       </a>
       &gt;
-      <em class="modus-icon material-icons">business</em>
+      <em class="modus-icon material-icons" id="profileChooseCompanyModal">business</em>
       Choose a Company
   </span>
     <span *ngIf="!isSelectingCustomer">
@@ -20,7 +20,7 @@
 </div>
 <div class="busy" *ngIf="busyMessage">
   <div class="modal-progress">
-    <div class="progress-container">
+    <div class="progress-container" id="dataLoadingModal">
       <div>
         <img
           src="../../../assets/images/loader2.gif"
@@ -39,16 +39,16 @@
     Choose Customer...
   </button>
     <h4>{{ user.firstName + " " + user.lastName }}</h4>
-    <div class="body-text">{{ user.email }}</div>
-    <div class="body-text">{{ user.customerRole }}</div>
-    <div class="body-text">{{ user.customerCName }}</div>
+    <div class="body-text" id="profileEmail">{{ user.email }}</div>
+    <div class="body-text" id="profileRole">{{ user.customerRole }}</div>
+    <div class="body-text" id="profileCompanyName">{{ user.customerCName }}</div>
     <form [formGroup]="profileForm">
       <div class="form-group">
         <label for="JobTitle">Job Title</label>
         <input
           formControlName="jobTitle"
           class="form-control"
-          id="JobTitle"
+          id="jobTitleModal"
           placeholder="Job Title"
         />
       </div>
@@ -57,7 +57,7 @@
         <input
           formControlName="phoneNumber"
           class="form-control"
-          id="Phone"
+          id="phoneNumberModal"
           placeholder="Phone"
         />
       </div>
@@ -65,12 +65,13 @@
 </div>
 <div *ngIf="!isSelectingCustomer">
   <div class="modal-footer" *ngIf="!busyMessage">
-    <button type="button" class="btn btn-outline-dark" (click)="close()">
+    <button type="button" id="profileCloseButton" class="btn btn-outline-dark" (click)="close()">
       Cancel
     </button>
     <button
       type="button"
       class="btn btn-primary"
+      id="profileSaveButton"
       (click)="profileSave()"
       [disabled]="(profileForm.invalid || !isDirty()) &&
       (profileForm.invalid && !customerChanged)"

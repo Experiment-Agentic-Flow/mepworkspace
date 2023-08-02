@@ -17,6 +17,7 @@ export abstract class StateService {
   abstract activeLayerId$: Observable<string>;
   abstract activeStyleId$: Observable<string>;
   abstract allDrawings$: Observable<Drawing[]>;
+  abstract currentDrawings$: Observable<Drawing[]>;
   abstract allLayers$: Observable<LayerNode[]>;
   abstract allScales$: Observable<Scale[]>;
   abstract autoRenameDrawingEnabled$: Observable<boolean>;
@@ -35,6 +36,7 @@ export abstract class StateService {
   abstract enableManualCountTool$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
+  abstract enableOrganizeDrawings$: Observable<boolean>;
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
@@ -76,4 +78,6 @@ export abstract class StateService {
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
+  abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
+  abstract renameDrawing(drawingId: string, newName: string, oldName: string);
 }

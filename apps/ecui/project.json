@@ -5,7 +5,7 @@
   "prefix": "mep",
   "generators": {
     "@schematics/angular:component": {
-      "styleext": "scss"
+      "style": "scss"
     }
   },
   "targets": {

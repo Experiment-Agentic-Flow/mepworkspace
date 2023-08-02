@@ -37,4 +37,12 @@ export class AssemblyTakeoffService {
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
+  assemblyItemExists(estimateId: string, itemDescription: string) {
+    const encodedDescription = encodeURIComponent(itemDescription);
+    return this.httpClient.get(
+      `${this.assemblyTakeoffConfig.estimateLineItemURI}/assemblylineitem/records/exists` +
+        `?estimateId=${estimateId}` +
+        `&itemDescription=${encodedDescription}`
+    );
+  }
 }

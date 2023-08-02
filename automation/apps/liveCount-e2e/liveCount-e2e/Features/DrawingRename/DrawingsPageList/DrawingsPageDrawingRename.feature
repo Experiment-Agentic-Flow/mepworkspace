@@ -1,8 +1,7 @@
 @DrawingsPageDrawingRename
 Feature: Rename Drawing on Drawings Page
 
-@ignore @RenameActiveDrawingOnDrawingsPage
-# set to ignore until HON-20624 is resolved - tested and working in STG
+@RenameActiveDrawingOnDrawingsPage
 Scenario: Rename Drawing on Drawings Page
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

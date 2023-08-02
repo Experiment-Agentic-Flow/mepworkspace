@@ -14,6 +14,7 @@ export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphical
   /** @deprecated generated code //TODO: replace or remove */
   error?: string | null; // last known error (if any)
   isMigratingCompanyStylesInProgress: boolean;
+  showRenameCurrentDrawingForm: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -28,6 +29,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     // set initial required properties
     loaded: false,
     isMigratingCompanyStylesInProgress: false,
+    showRenameCurrentDrawingForm: false,
   });
 
 const reducer = createReducer(
@@ -45,6 +47,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.migrateCompanyStylesFailure, (state) => {
     return { ...state, isMigratingCompanyStylesInProgress: false };
+  }),
+  on(SharedGraphicalTakeoffActions.toggleRenameCurrentDrawingForm, (state, action) => {
+    return { ...state, showRenameCurrentDrawingForm: action.showRenameCurrentDrawingForm };
   })
 );
 

@@ -18,5 +18,10 @@ export class CableFacade {
   fetchedCable$ = this.store.pipe(select(CableSelectors.fetchedCable));
   fetchedCableTypeOptions$ = this.store.pipe(select(CableSelectors.fetchedCableTypeOptions));
   fetchedEuroClassificationOptions$ = this.store.pipe(select(CableSelectors.fetchedEuroClassificationOptions));
+  fetchedLengthOptions$ = this.store.pipe(select(CableSelectors.fetchedLengthOptions));
   fetchedInstallationMethodOptions$ = this.store.pipe(select(CableSelectors.fetchedInstallationMethodOptions));
+  fetchedInGroundPropertiesOptions$ = this.store.pipe(select(CableSelectors.fetchedInGroundPropertiesOptions));
+  fetchedCalculatedCd$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCd));
+  fetchedCalculatedCs$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCs));
+  fetchedConfigurationOptions$ = this.store.pipe(select(CableSelectors.fetchedConfigurationOptions));
 }

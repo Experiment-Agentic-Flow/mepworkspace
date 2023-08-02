@@ -16,9 +16,11 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
+  featureRefactorFavoriteTakeoff$: Observable<boolean>;
   alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
@@ -32,7 +34,6 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedEstimate$: Observable<Estimate>;
   featureAutomaticFittings$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
-  isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
   selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   userId$: Observable<string>;
@@ -49,6 +50,7 @@ export class GraphicalTakeoffStateService extends StateService {
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
+  isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -68,7 +70,8 @@ export class GraphicalTakeoffStateService extends StateService {
     private assembliesHelper: AssembliesHelper,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    private autoRenameFacade: AutoRenameFacade
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -98,7 +101,6 @@ export class GraphicalTakeoffStateService extends StateService {
       })
     );
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
-    this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
@@ -106,6 +108,8 @@ export class GraphicalTakeoffStateService extends StateService {
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
+
+    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map((data) => data.TruEst_RefactorFavoriteTakeoff));
 
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
@@ -117,6 +121,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
+    this.isAutoRenameSnapshotPanelOpen$ = this.autoRenameFacade.isAutoRenameSnapshotPanelOpen$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {

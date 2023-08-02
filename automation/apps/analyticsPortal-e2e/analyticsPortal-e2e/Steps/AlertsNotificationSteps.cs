@@ -2,14 +2,12 @@ using analyticsPortal_e2e.Helper;
 using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using System.Collections.Generic;
 using TechTalk.SpecFlow;
-using Xunit;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Steps
 {
-  struct SummaryData
+  struct SummaryData                // data structure for passing values used throughout all Alerts processing
   {
     public string monitor;
     public string trigger;
@@ -21,7 +19,7 @@ namespace analyticsPortal_e2e.Steps
     public string emailAddresses;
     public string ads;
     public string triggerCount;
-    public string triggerDates;
+    public string dateRange;
   }
 
   [Binding]
@@ -31,9 +29,11 @@ namespace analyticsPortal_e2e.Steps
     private WebDriverManager _webDriverManager;
     private readonly CANavHelper _modusNavHelper;
     private readonly AlertsHelper _alertsHelper;
+    private readonly CALoginHelper _caLoginHelper;
     private AlertsPage _alertsPage;
     private WaitHelper _waitHelper;
-    private SummaryData _summaryPage;
+    private SummaryData _inputData;
+    private SummaryData _newAlert;
     private SummaryData _results;
     private string _testName;
 
@@ -45,6 +45,8 @@ namespace analyticsPortal_e2e.Steps
       _alertsHelper = new AlertsHelper(_webDriverManager, output);
       _output = output;
       _waitHelper = new WaitHelper(_webDriverManager);
+      _caLoginHelper = new CALoginHelper(_webDriverManager, _output);
+      _caLoginHelper.WaitForPageToRefresh();
     }
 
     [When(@"User starts a new ItemSearch (.*) Alert with (.*) catalog items")]
@@ -52,9 +54,9 @@ namespace analyticsPortal_e2e.Steps
     {
       if (!_webDriverManager.WebDriver.Url.Contains("alerts")) _modusNavHelper.NavigateToPage("AlertsMFG");
       _alertsPage.ClickAddNewButton();
-      _testName = SelectTestnameSearch("All", "All", catalogItems, freq, "ItemSearchCount");
+      _testName = _alertsHelper.SelectTestname("All", "All", catalogItems, freq, "ItemSearch");
 
-      _summaryPage = new SummaryData
+      _inputData = new SummaryData
       {
         monitor= "ItemSearch",
         trigger= freq,
@@ -66,65 +68,140 @@ namespace analyticsPortal_e2e.Steps
         emailAddresses = "default"
       };
 
-      _results = _alertsHelper.AddNewAlertSearch(_testName, _summaryPage);
+      _results = _alertsHelper.AddNewAlertSearch(_testName, _inputData);
     }
  
-    [When(@"User starts a new (.*) (.*) Alert with (.*) ad selection")]
-    public void WhenUserStartsANewAdAlert(string adType, string freq, string adQuantity)
+    [When(@"User starts a new (.*) (.*) Alert with (.*) (.*) selected")]
+    public void WhenUserStartsANewAdAlert(string adType, string freq, string adQuantity, string ad)
     {
-      _output.WriteLine(" --- Ad type= {0}, trigger= {1}, adQuantity{2}", adType, freq, adQuantity);
-
       if (!_webDriverManager.WebDriver.Url.Contains("alerts")) _modusNavHelper.NavigateToPage("AlertsMFG");
-      _alertsPage.ClickAddNewButton();
-      _testName = SelectTestnameSearch("", "", "", freq, adType, adQuantity);       
-      _summaryPage = new SummaryData                                        //  populate SummaryData struct with settings to use when creating the Alert
-      {
-        monitor = adType,
-        trigger = freq,
-        ads = adQuantity,
-        alertName = _testName,
-        notificationEndDate = "default",
-        emailAddresses = "default"
-      };
-      _results = _alertsHelper.AddNewAlertAds(_testName, _summaryPage);     // run AddNewAlertAds() to fill in all fields for creating  Alert.
+      _alertsPage.ClickAddNewButton();                    
+      _inputData = AssembleAlert(freq, adType, adQuantity);                        // populate SummaryData struct with values for creating new Alert
+      _results = _alertsHelper.AddNewAlertAds(_testName, _inputData);
     }
 
-    [Then(@"Assert the summary details for the new Alert")]
-    public void ThenAssertTheSummaryDetailsForTheNewAlert()
+    [Then(@"A new alert has been created")]
+    public void ThenANewAlertHasBeenCreated()
     {
+      _alertsHelper.ValidateAlertSummaryPage(_results, _testName);
+      _alertsHelper.SubmitAlert("create");
+      _output.WriteLine(" --  a new Alert created. Alert name= " + _results.alertName);
       _waitHelper.PowerNap("small");
-    
-      IDictionary<string, bool> dataValidations;
-      dataValidations = _alertsHelper.SummaryPageValidations(_results, _testName);
+      _alertsHelper.SelectAlert(_results.alertName);
+      _alertsHelper.SubmitAlert("delete");
+      _output.WriteLine("-- Alert now deleted. Alert name= " + _results.alertName);
+    }
 
-      foreach (var (key, value) in dataValidations)
+    [When(@"User makes changes to existing Alert - (.*), (.*)")]
+    public void WhenUserMakesChangesToExistingAlert(string alertType, string frequency)
+    {
+      if (!_webDriverManager.WebDriver.Url.Contains("alerts")) _modusNavHelper.NavigateToPage("AlertsMFG");
+      _alertsPage.ClickAddNewButton();                                              // Create a new Alert
+      if (alertType.Contains("Search"))
       {
-        _output.WriteLine($" --- {key}: {value}");      // verify UI matches to expected values from JSON data file
-        Assert.True(value);
+        _inputData = AssembleAlert("Daily", alertType, catalogItems: "All");
+        _results = _alertsHelper.AddNewAlertSearch(_testName, _inputData);
+      }
+      else
+      {
+        _inputData = AssembleAlert("Daily", alertType, adQuantity: "one");
+        _results = _alertsHelper.AddNewAlertAds(_testName, _inputData);
       }
 
-      _alertsHelper.SubmitAlert();
-      _output.WriteLine(" --- new Alert created.");
+      _alertsHelper.ValidateAlertSummaryPage(_results, _testName);
+      _alertsHelper.SubmitAlert("create");
+      _output.WriteLine("-- new Alert created. Alert name= " + _results.alertName);
+      _waitHelper.PowerNap("small");
+      _alertsHelper.SelectAlert(_results.alertName);  
+      _alertsPage.ClickAlertEditButton();                                           // start editing the Alert
+      if (alertType.Contains("Search"))
+      {
+        _inputData = AssembleAlert("Weekly", alertType, catalogItems: "one");
+        _results = _alertsHelper.AddNewAlertSearch("Edit " + _testName, _inputData);
+      }
+      else
+      {
+        _inputData = AssembleAlert("Weekly", "AdClick", adQuantity: "two");
+        _results = _alertsHelper.AddNewAlertAds("Edit " + _testName, _inputData);
+      }
     }
 
-    private string SelectTestnameSearch(string states="", string counties="", string catalogItems="", string trigger="", string alertType="", string ads="")
+    [Then(@"The changes for existing Alert are saved")]
+    public void ThenTheChangesForExistingAlertAreSaved()
     {
-      string testName = "";
+      _alertsHelper.ValidateAlertSummaryPage(_results, _testName);
+      _alertsHelper.SubmitAlert("edit");
+      _output.WriteLine("-- existing Alert changes saved. Alert name= " + _results.alertName);
+      _waitHelper.PowerNap("small");
+      _alertsHelper.SelectAlert(_results.alertName);
+      _alertsHelper.SubmitAlert("delete");
+      _output.WriteLine("-- Alert now deleted. Alert name= " + _results.alertName);
+    }
 
-      if (alertType == "ItemSearchCount" && states == "All" && counties == "All" && catalogItems == "All" && trigger == "Daily") { testName = "DailyDefaultAll"; }
-      if (alertType == "ItemSearchCount" && states == "All" && counties == "All" && catalogItems == "All" && trigger == "Weekly") { testName = "WeeklyDefaultAll"; }
-      if (alertType == "ItemSearchCount" && states == "All" && counties == "All" && catalogItems == "one" && trigger == "Daily") { testName = "DailyDefaultOneCatalog"; }
-      if (alertType == "ItemSearchCount" && states == "All" && counties == "All" && catalogItems == "multiple" && trigger == "Daily") { testName = "DailyDefaultMultiCatalog"; }
-      if (alertType == "ItemSearchCount" && states == "All" && counties == "All" && catalogItems == "one" && trigger == "Weekly") { testName = "WeeklyOneCatalogItem"; }
+    [When(@"User selects an existing Alert - (.*)")]
+    public void WhenUserSelectsAnExistingAlert(string alertType)
+    {
+      if (!_webDriverManager.WebDriver.Url.Contains("alerts")) _modusNavHelper.NavigateToPage("AlertsMFG");
+      _alertsPage.ClickAddNewButton();                                              // Create a new Alert
+      if (alertType.Contains("Search"))
+      {
+        _inputData = AssembleAlert("Weekly", alertType, catalogItems: "one");
+        _results = _alertsHelper.AddNewAlertSearch(_testName, _inputData);
+      }
+      else
+      {
+        _inputData = AssembleAlert("Daily", "AdClick", adQuantity: "one");
+        _results = _alertsHelper.AddNewAlertAds(_testName, _inputData);
+      }
+      _alertsHelper.ValidateAlertSummaryPage(_results, _testName);
+      _alertsHelper.SubmitAlert("create");
+      _output.WriteLine("-- new Alert created. Alert name= " + _results.alertName);
+      _waitHelper.PowerNap("small");
+      _alertsHelper.SelectAlert(_results.alertName);                              // Select the new Alert
+      _newAlert = _alertsHelper.CaptureAlertSettings(alertType, _results.alertName);
+      _alertsPage.ClickAlertCloseButton();
+    }
 
-      if (alertType == "AdImpression" && ads == "one" && trigger == "Daily") { testName = "AIDailyDefaultAdsOne"; }                           //
-      if (alertType == "AdImpression" && ads == "multiple" && trigger == "Daily") { testName = "AIDailyDefaultAdsMulti"; }
-      if (alertType == "AdImpression" && ads == "All" && trigger == "Weekly") { testName = "AIWeeklyDefaultAdsAll"; }
-      if (alertType == "AdClick" && ads == "All" && trigger == "Daily") { testName = "ACDailyDefaultAdsOne"; }
-      if (alertType == "AdClick" && ads == "multiple" && trigger == "Daily") { testName = "ACDailyDefaultAdsMulti"; }
-      if (alertType == "AdClick" && ads == "All" && trigger == "Weekly") { testName = "ACWeeklyDefaultAdsAll"; }                             //
+    [Then(@"The Alert details are matched to the inputs when Alert was created")]
+    public void ThenTheAlertDetailsAreDisplayed()
+    {
+      _output.WriteLine("Verify Alert details");
+      _alertsHelper.ValidateDisplayedAlert(_results, _newAlert);
+      _alertsHelper.SelectAlert(_results.alertName);
+      _alertsHelper.SubmitAlert("delete");
+      _output.WriteLine("-- Alert now deleted. Alert name= " + _results.alertName);
+    }
 
-      return testName;
+    private SummaryData AssembleAlert(string frequency, string alertType, string adQuantity="", string catalogItems="")
+    {
+      if (alertType.Contains("Search"))
+      {
+        _testName = _alertsHelper.SelectTestname("All", "All", catalogItems, frequency, "ItemSearch");
+        _inputData = new SummaryData            //  populate SummaryData struct for an ItemSearch Alert
+        {
+          monitor = "ItemSearch",
+          trigger = frequency,
+          filterStates = "All",
+          filterCounties = "All",
+          filterCatalogs = catalogItems,
+          alertName = _testName,
+          notificationEndDate = "default",
+          emailAddresses = "default"
+        };
+      } else
+      {
+        _testName = _alertsHelper.SelectTestname("", "", "", frequency, alertType, adQuantity);
+        _inputData = new SummaryData             //  populate SummaryData struct for an Ad Alert
+        {
+          monitor = alertType,
+          trigger = frequency,
+          ads = adQuantity,
+          alertName = _testName,
+          notificationEndDate = "default",
+          emailAddresses = "default"
+        };
+      }
+      return _inputData;
     }
   }
 }

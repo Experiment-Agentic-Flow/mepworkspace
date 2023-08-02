@@ -15,7 +15,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { Directive, Input } from '@angular/core';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('TakeoffAuditTrailGridComponent', () => {
@@ -38,7 +38,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       onContentReady: undefined,
       onEditorPreparing: undefined,
-      onToolbarPreparing: undefined,
       onOptionChanged: undefined,
       onSelectionChanged: undefined,
       columns: [
@@ -403,7 +402,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.onContentReady).toBeDefined();
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
       expect(mepGrid.gridOptions.onOptionChanged).toBeDefined();
-      expect(mepGrid.gridOptions.onToolbarPreparing).toBeDefined();
       expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
       expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
@@ -481,34 +479,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
       expect(grid.innerHTML).toEqual('');
-    });
-  });
-
-  describe('onToolbarPreparing', () => {
-    it('should add id for grid toolbar', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-
-      const args = <any>{ toolbarOptions: {}, filterRow: {} };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onToolbarPreparing(args);
-      fixture.detectChanges();
-
-      expect(args.toolbarOptions.elementAttr.id).toEqual('auditTrailGridToolbar');
     });
   });
 

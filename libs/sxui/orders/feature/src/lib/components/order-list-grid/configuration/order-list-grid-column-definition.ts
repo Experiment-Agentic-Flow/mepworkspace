@@ -13,6 +13,16 @@ export class OrderListGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService) {}
 
+  get type() {
+    return createColumnOptions({
+      allowResizing:true,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.type`),
+      dataField: 'phaseType',
+      name: 'type',
+      allowSearch: true
+    })
+  }
+
   get po() {
     return createColumnOptions({
       allowResizing: true,

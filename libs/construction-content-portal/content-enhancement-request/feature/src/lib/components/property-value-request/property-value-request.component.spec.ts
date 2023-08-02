@@ -3,11 +3,19 @@ import { PropertyValueRequestComponent } from './property-value-request.componen
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('PropertyValueRequestComponent', () => {
   let component: PropertyValueRequestComponent;
   let fixture: ComponentFixture<PropertyValueRequestComponent>;
   let confirmDialog = custom;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -15,10 +23,11 @@ describe('PropertyValueRequestComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ PropertyValueRequestComponent ],
+      declarations: [ PropertyValueRequestComponent, DxTemplateStubDirective ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     })
     .compileComponents();
 
@@ -175,13 +184,13 @@ describe('PropertyValueRequestComponent', () => {
         }));
         fixture.detectChanges();
         component.canDeactivate();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);

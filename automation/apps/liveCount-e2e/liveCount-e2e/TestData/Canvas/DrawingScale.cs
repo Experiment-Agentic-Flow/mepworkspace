@@ -1,6 +1,6 @@
 namespace liveCount_e2e.TestData.Canvas
 {
-  public class DrawingScale
+ public class DrawingScale
   {
     // Imperial Drawing Scales
     public string oneEighthToOne { get; set; } // 1/8" = 1'

@@ -5,10 +5,11 @@ import {
   COMMAND,
   TOOL_CATEGORY,
   TOOL_TYPE,
+  ManualAlignStep,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -102,6 +103,7 @@ describe('CompareDrawingsComponent', () => {
 
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();
+    annotationsFacade.isDrawingAlignError$ = of(false);
     fixture = TestBed.createComponent(CompareDrawingsComponent);
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
@@ -369,6 +371,29 @@ describe('CompareDrawingsComponent', () => {
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
       });
+    });
+
+    it('should NOT display a snackbar if isDrawingAlignError is true', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(canvasManager, 'loadDrawingsForCompare');
+
+      const returnedMatrix = {};
+
+      const drawingCompareConfig = <any>{
+        originalDrawing: { id: '123456' },
+        revisedDrawing: { id: '5779877' },
+      };
+
+      annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
+      annotationsFacade.isDrawingAlignError$ = of(true);
+      component.drawingCompareConfig = drawingCompareConfig;
+      component.drawingCompareMode = DrawingCompareMode.auto;
+
+      component.ngOnInit();
+
+      expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
+      expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
     });
 
     it('should call automaticallyAlignDrawing on annotationsFacade', () => {

@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ThumbnailCellTemplateComponent } from './thumbnail-cell-template.component';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxDataGridModule } from 'devextreme-angular';
 import { Component, Input, Pipe, PipeTransform } from '@angular/core';

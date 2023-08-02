@@ -2,6 +2,7 @@ import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { CircleStyle } from '../enums/circle-style';
 import {
   CommonCircleAnnotationProps,
+  CommonConnectedAnnotationProps,
   CommonContinuationPointProps,
   CommonCountableAnnotationProps,
   CommonLineAnnotationProps,
@@ -17,6 +18,7 @@ type CommonLengthTakeoffAnnotationProps = CommonTakeoffAnnotationProps &
 
 export type LengthTakeoffCircleAnnotation = CommonLengthTakeoffAnnotationProps &
   CommonContinuationPointProps &
+  CommonConnectedAnnotationProps &
   CommonCircleAnnotationProps & {
     adder?: number;
     /** NOT USED for length takeoff circles, but it is defined because every circle defines this as the circumference. */
@@ -36,6 +38,7 @@ export type LengthTakeoffLineAnnotation = CommonLengthTakeoffAnnotationProps &
       name: string;
       strokeDashArray: number[];
     };
+    rawLength: number;
   };
 
 export type LengthTakeoffAnnotation = LengthTakeoffCircleAnnotation | LengthTakeoffLineAnnotation;

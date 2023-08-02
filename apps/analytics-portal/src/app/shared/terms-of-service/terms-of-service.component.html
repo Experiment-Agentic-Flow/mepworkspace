@@ -1,14 +1,14 @@
-<div class="tos" *ngIf="!busy">
+<div class="tos" id="termsOfServiceModal" *ngIf="!busy">
   <div class="modal-header">
     <em class="modus-icon material-icons">privacy_tip</em>
-    <h5 class="modal-title" id="terms-title">Terms of Service</h5>
-    <button type="button" class="close" aria-label="Close" (click)="close()">
+    <h5 class="modal-title" id="termsOfServiceTitle">Terms of Service</h5>
+    <button type="button" class="close" id="releaseNotesButton" aria-label="Close" (click)="close()">
       <span aria-hidden="true">×</span>
     </button>
   </div>
   <div class="modal-body">
     <p>You must agree to the Terms of Service to use this product.</p>
-    <div class="tos-content"
+    <div class="tos-content" id="termsOfServiceScrollModal"
       appCustomScroll
       #appScrollElement="appCustomScroll"
       #scroll
@@ -1774,7 +1774,7 @@
     </div>
     <div class="tos-buttons">
       <button
-        id="disagree-button"
+        id="disagreeButton"
         class="btn btn-outline-dark"
         [disabled]="appScrollElement.disableBtn"
         (click)="decline()"
@@ -1783,7 +1783,7 @@
         Disagree</button
       >&nbsp;
       <button
-        id="agree-button"
+        id="agreeButton"
         class="btn btn-primary"
         [disabled]="appScrollElement.disableBtn"
         (click)="accept()"

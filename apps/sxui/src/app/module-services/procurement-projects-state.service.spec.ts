@@ -271,7 +271,8 @@ describe('Service: ProjectsSharedStateService', () => {
               currency: 'USD',
               unitPrice: 10,
               uomQuantity: 1,
-              quantity: 10
+              quantity: 10,
+              totalPrice: 10
             }
           },
         ],

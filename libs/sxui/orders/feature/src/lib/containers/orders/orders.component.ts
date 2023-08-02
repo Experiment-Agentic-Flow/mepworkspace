@@ -613,8 +613,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.supplierPrice !== orderLine.totalCost || orderLine.supplierQuantity !== orderLine.requestPricing.quantity) &&
-      orderLine.supplierQuantity > 0
+      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
+      orderLine.responsePricing?.quantity > 0
     );
   }
 

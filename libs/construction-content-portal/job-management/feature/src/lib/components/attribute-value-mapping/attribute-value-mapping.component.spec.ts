@@ -6,6 +6,10 @@ import { AttributeValueMappingComponent } from './attribute-value-mapping.compon
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { custom } from 'devextreme/ui/dialog';
+import { DxButtonModule, DxDropDownButtonModule } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { PropertyValueMappingComponent } from '../property-value-mapping/property-value-mapping.component';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 describe('AttributeValueMappingComponent', () => {
   let component: AttributeValueMappingComponent;
@@ -15,9 +19,22 @@ describe('AttributeValueMappingComponent', () => {
   beforeEach(waitForAsync(() => {
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule,TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),],
-      declarations: [ AttributeValueMappingComponent ],
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+        DxButtonModule,
+        DxDropDownButtonModule
+      ],
+      declarations: [
+        AttributeValueMappingComponent,
+        MockComponent(PropertyValueMappingComponent),
+        MockComponent(MepBreadcrumbComponent)
+      ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     })

@@ -53,5 +53,26 @@ describe('AssemblyTakeoffService', () => {
             });
           });
 
+          describe('assemblyItemExists', () => {
+            it('should check for duplicate assembly item description', () => {
+              const config = TestBed.inject(AssemblyTakeoffConfig);
+              config.estimateLineItemURI = 'http://estimatelineitem.service';
+        
+              const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+              const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+        
+              let emittedResult = null;
+              subject.assemblyItemExists('estimate-id', 'item-description').subscribe((result) => (emittedResult = result));
+        
+              const expectedUrl =
+                config.estimateLineItemURI +
+                '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
+        
+              const request = httpTestingController.expectOne(expectedUrl);
+              expect(request.request.method).toEqual('GET');
+              request.flush('true');
+              expect(emittedResult).toBeTruthy();
+            });
+          });
 });
 

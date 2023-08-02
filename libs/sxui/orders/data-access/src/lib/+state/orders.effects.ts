@@ -79,8 +79,8 @@ export class OrdersEffects {
       ofType(OrdersActions.deleteOrder),
       switchMap((action) => {
         return this.orderService.deleteOrder(action.id).pipe(
-          map((isDeleted) => {
-            if (isDeleted) {
+          map((response) => {
+            if (response.status === 204) {
               return OrdersActions.deleteOrderSuccess({ id: action.id });
             } else {
               return OrdersActions.deleteOrderFailure();

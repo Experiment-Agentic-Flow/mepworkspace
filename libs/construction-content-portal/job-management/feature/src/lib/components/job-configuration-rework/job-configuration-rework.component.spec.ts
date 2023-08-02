@@ -3,14 +3,21 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { DxPopupModule } from 'devextreme-angular';
-import { MockService } from 'ng-mocks';
+import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { JobConfigurationReworkComponent } from './job-configuration-rework.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 import { custom } from 'devextreme/ui/dialog';
+import { Component, Input } from '@angular/core';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+
+@Component({ selector: 'modus-tabs', template: '' })
+  export class ModusTabsComponentStub {
+  @Input() tabs: any[];
+}
 
 describe('JobConfigurationReworkComponent', () => {
   let component: JobConfigurationReworkComponent;
@@ -25,16 +32,17 @@ describe('JobConfigurationReworkComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
+        DxButtonModule,
         RouterTestingModule,
         FormsModule,
         RouterTestingModule,
         ReactiveFormsModule,
         HttpClientTestingModule,
         DxPopupModule,
-        TranslocoTestingModule, 
+        TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [JobConfigurationReworkComponent],
+      declarations: [JobConfigurationReworkComponent, ModusTabsComponentStub, MockComponent(MepBreadcrumbComponent)],
       providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
@@ -101,13 +109,13 @@ describe('JobConfigurationReworkComponent', () => {
         }));
         fixture.detectChanges();
         component.canDeactivate();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);

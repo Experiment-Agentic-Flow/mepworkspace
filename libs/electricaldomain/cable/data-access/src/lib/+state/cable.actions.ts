@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod } from './cable.models';
+import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
+    CableConfig } from './cable.models';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
@@ -18,6 +19,22 @@ export const getCableEuroClassificationOptions = createAction('[Get Cable Euro C
 export const getCableEuroClassificationOptionsSuccess = createAction('[Get Cable Euro Classification Options] Success', props<{cableEuroClassificationOptions: CableEuroClassificationOptions}>());
 export const getCableEuroClassificationOptionsFailure = createAction('[Get Cable Euro Classification Options] Failure', props<{error: any}>());
 
+export const getCalculatedCd = createAction('[Get Calculated Cd]');
+export const getCalculatedCdSuccess = createAction('Get Calculated Cd Success', props<{calculatedCd: number | undefined}>());
+export const getCalculatedCdFailure = createAction('Get Calculated Cd Failure', props<{error: any}>());
+
+export const getCalculatedCs = createAction('[Get Calculated Cs]');
+export const getCalculatedCsSuccess = createAction('Get Calculated Cs Success', props<{calculatedCs: number | undefined}>());
+export const getCalculatedCsFailure = createAction('Get Calculated Cs Failure', props<{error: any}>());
+
 export const setCableType = createAction('[Set Cable Type]', props<{cableType: CableType}>());
 export const setCableEuroClassification = createAction('[Set Cable Euro Classification]', props<{cableEuroClassification: CableEuroClassification}>());
 export const setInstallationMethod = createAction('[Set Installation Method]', props<{installationMethod: InstallationMethod}>());
+export const setCableLength = createAction('[Set Cable Length]', props<{cableLength: CableLength}>());
+export const setDepthOfLay = createAction('[Set Depth of Lay]', props<{depthOfLay: number}>());
+export const setOverrideCd = createAction('[Set Override Cd]', props<{overrideCd: number}>());
+export const setShouldOverrideCd = createAction('[Set Should Override Cd]', props<{shouldOverrideCd: boolean}>());
+export const setSoilThermalResistivity = createAction('[Set Soil Thermal Resistivity]', props<{soilThermalResistivity: number}>());
+export const setOverrideCs = createAction('[Set Override Cs]', props<{overrideCs: number}>());
+export const setShouldOverrideCs = createAction('[Set Should Override Cs]', props<{ shouldOverrideCs: boolean }>());
+export const setConfiguration = createAction('[Set Configuration]', props<{ configuration: CableConfig }>());

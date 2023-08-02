@@ -15,7 +15,7 @@ export class SavedOverlaysComponent implements OnChanges {
   
   selectedItem: DrawingOverlay;
   selectedKeys: DrawingOverlay[] = [];
-  toggleInProgress = false;
+  userToggleInProgress = false;
   currentOverlayToggleComponent: { component?: {id: string}, option?: (key: string, value?: boolean) => boolean};
   lastItemClicked : string;
   currentToggledOnId : string;  
@@ -76,10 +76,12 @@ export class SavedOverlaysComponent implements OnChanges {
   onToggleValueChanged(e, itemId) {
     const valueWasChangedByUser = (itemId && itemId === this.lastItemClicked);
     
-    this.toggleInProgress = false;
     if (valueWasChangedByUser) {
+      this.userToggleInProgress = false;
+
       if (this.currentOverlayToggleComponent && this.currentOverlayToggleComponent !== e.component) {
         this.setCurrentOverlayToggleState(false);
+        this.showOverlayClicked.emit({ show: false, overlayId: this.currentToggledOnId });
       }
 
       this.currentOverlayToggleComponent = e.component;
@@ -88,13 +90,12 @@ export class SavedOverlaysComponent implements OnChanges {
       } else {
         this.currentToggledOnId = undefined;
       }
-      
       this.showOverlayClicked.emit({ show: e.value, overlayId: itemId });
     }
   }
 
   onSelectionChanged(e: { addedItems: DrawingOverlay[], removedItems: DrawingOverlay[]}) {
-    if (this.toggleInProgress) {
+    if (this.userToggleInProgress) {
       this.selectedKeys = this.selectedItem ? [this.selectedItem] : [];
     } else {
       if (this.selectedKeys.length < 1) {
@@ -125,7 +126,7 @@ export class SavedOverlaysComponent implements OnChanges {
   }
 
   onToggleClick(e, itemId: string) {
-    this.toggleInProgress = true;
+    this.userToggleInProgress = true;
     this.lastItemClicked = itemId;
   }
 

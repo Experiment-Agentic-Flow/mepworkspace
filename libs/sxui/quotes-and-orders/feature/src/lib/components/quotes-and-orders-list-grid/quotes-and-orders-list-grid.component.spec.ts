@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuotesAndOrdersListGridComponent } from './quotes-and-orders-list-grid.component';
 import { Router } from '@angular/router';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('QuotesAndOrdersListGridComponent', () => {
   let component: QuotesAndOrdersListGridComponent;
@@ -11,7 +12,8 @@ describe('QuotesAndOrdersListGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ QuotesAndOrdersListGridComponent ],
-      imports: [TranslocoTestingModule], 
+      imports: [TranslocoTestingModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
@@ -50,7 +52,7 @@ describe('QuotesAndOrdersListGridComponent', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
     component.onRowDoubleClick(event);
-  
+
     const breadCrumbs = [
       {
         id:'quotesAndOrdersLink',

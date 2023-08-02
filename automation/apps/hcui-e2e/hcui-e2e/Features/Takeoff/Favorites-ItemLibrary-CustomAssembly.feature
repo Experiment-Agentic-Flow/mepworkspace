@@ -5,7 +5,7 @@ Scenario: Estimator creates a Count only assembly to Custom Count only assembly 
   When the estimator creates an item in an item list
   And the estimator adds the item to the favourites list from a count based item
   And the estimator choose to take off a count only Assembly and count based Favorites item
-	Then the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail
+	Then the Custom Count only assembly is displayed in the audit trail
 
   Examples:
   | regionIndustry |
@@ -16,7 +16,7 @@ Scenario: Estimator creates a Count only assembly to Custom Count only assembly 
   When the estimator creates a Length Based item in an item list
   And the estimator adds the item to the favourites list from a count based item
   And the estimator choose to take off a count only Assembly and length based Favorites item
-	Then the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail
+	Then the Custom Count only assembly is displayed in the audit trail
 
   Examples:
   | regionIndustry |
@@ -38,7 +38,7 @@ Scenario: Estimator creates a Count only assembly to Custom Count only assembly 
   When the estimator creates an item in an item list
   And the estimator adds the item to the favourites list from a count based item
   And the estimator choose to take off a Custom LnC assembly and count based Favorites item
-	Then the Custom LnC assembly by adding a Count based Favorites item is displayed in the audit trail
+  Then the Audit Trail Grid contains the length and count Assembly
 
    Examples:
   | regionIndustry |
@@ -49,7 +49,7 @@ Scenario: Estimator creates a Count only assembly to Custom Count only assembly 
   When the estimator creates an item in an item list
   And the estimator adds the item to the favourites list from a count based item
   And the estimator choose to take off a Custom LnC assembly with a count based Favorites item
-	Then the Custom LnC assembly with a count based Favorites item is displayed in the audit trail
+  Then the Audit Trail Grid contains the custom length and count Assembly
 
    Examples:
   | regionIndustry |
@@ -60,7 +60,7 @@ Scenario: Estimator creates a Count only assembly to Custom Count only assembly 
   When the estimator creates a Length Based item in an item list
   And the estimator adds the item to the favourites list from a count based item
   And the estimator choose to take off a Custom LnC assembly with a length based Favorites item
-	Then the audit trail is displayed with the Custom LnC assembly
+	Then the Audit Trail Grid contains the custom length and count Assembly
 
    Examples:
   | regionIndustry |

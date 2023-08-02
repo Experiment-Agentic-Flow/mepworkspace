@@ -87,13 +87,13 @@ describe('OrdersFacade', () => {
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
       size: 'size-1',
-      totalCost: 100,
       isDeleted: false,
       requestPricing: {
         currency: 'USD',
         unitPrice: 10,
         uomQuantity: 1,
-        quantity: 10
+        quantity: 10,
+        totalPrice: 100
       }
     } as OrderLineResponse;
 
@@ -608,6 +608,23 @@ describe('OrdersFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         OrdersActions.setOrderLinesResolution({
           linesIds: ['id-1', 'id-2'],
+          resolution: ResolutionEnum.Accepted,
+        })
+      );
+    });
+  });
+
+  describe('setOrderLineResolution', () => {
+    it('should dispatch an action to set the resolution of order line', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.setOrderLineResolution('id-1', ResolutionEnum.Accepted);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.setOrderLineResolution({
+          lineId: 'id-1',
           resolution: ResolutionEnum.Accepted,
         })
       );

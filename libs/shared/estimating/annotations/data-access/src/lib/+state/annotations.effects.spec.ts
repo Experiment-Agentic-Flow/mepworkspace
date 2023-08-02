@@ -1775,6 +1775,7 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.updateAnnotationScaleSuccess(mockDrawingId, mockMultiplier) })
       );
       expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
+      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
     it('should call updateAnnotationsOnScaleChange() and dispatch updateAnnotationScaleFailure when the service errors', () => {
@@ -1794,6 +1795,7 @@ describe('AnnotationEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledWith(mockDrawingId, mockMultiplier);
       expect(toastService.error).toHaveBeenCalled();
+      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
   });
 

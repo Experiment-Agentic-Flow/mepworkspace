@@ -231,21 +231,13 @@ export class EstimateLineItemService {
     );
   }
 
-  createMultipleEstimateLineItems(estimateLineItems: EstimateLineItem[]) {
-    return this.httpClient.post<EstimateLineItem[]>(
-      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
-      estimateLineItems
-    );
-  }
-
   getContentItemDetails(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
     return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
       map((contentItem) => {
         const estimateLineItem = this.mapToEstimateLine(
           estimateLineItemCreationConfig.estimateId,
           { ...contentItem, quantity: 1 },
-          estimateLineItemCreationConfig.drawingId,
-          estimateLineItemCreationConfig.drawingName
+          estimateLineItemCreationConfig.drawingId
         );
         return estimateLineItem;
       })
@@ -272,7 +264,7 @@ export class EstimateLineItemService {
     );
   }
 
-  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null, drawingName = null) {
+  private mapToEstimateLine(estimateId, contentItem: ContentItem, drawingId = null) {
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
@@ -280,7 +272,6 @@ export class EstimateLineItemService {
       catalog: contentItem.catalog as Catalog,
       discountMultiplier: 1,
       drawingId: drawingId,
-      drawingName: drawingName,
       estimateId: estimateId,
       itemType: contentItem.itemType,
       labor: contentItem.laborHours,

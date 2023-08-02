@@ -2,7 +2,7 @@
  * Interface for the 'Cable' data
  */
 
-import { SelectionOptions, Phase } from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, NumberOptions, SelectionOptions, Phase, RegulatoryAuthority } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface CableEntity {
   currentState?: ViewCable | null;
@@ -27,12 +27,17 @@ export interface ViewCable {
   deratingOverrides?: DeratingOverrides;
   cableThermalSettings?: CableThermalProperties;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
+  inGroundProperties?: InGroundProperties;
+  size?: CableSize;
 }
 
 export interface CableOptions {
   cableType?: CableTypeOptions;
+  cableLength?: CableLengthOptions;
   euroClassification?: CableEuroClassificationOptions;
   installationMethod?: InstallationMethodOptions;
+  inGroundProperties?: InGroundPropertiesOptions;
+  configuration?: SelectionOptions<CableConfig>;
 }
 
 export interface CableType {
@@ -44,7 +49,7 @@ export interface InstallationMethod {
 }
 
 export enum CableConfig {
-  Normal,
+  FlatTouching,
   HorizontalFlatSpaced,
   VerticalFlatSpaced,
   Trefoil
@@ -206,6 +211,26 @@ export enum MaxDisconnectionTimeMode {
   Fixed
 }
 
+export interface InGroundProperties {
+  depthOfLay: number;
+  shouldOverrideCd: boolean;
+  overrideCd: number;
+
+  soilThermalResistivity: number;
+  shouldOverrideCs: boolean;
+  overrideCs: number;
+}
+
+export interface CalculatedValues {
+  calculatedCd?: number | undefined;
+  calculatedCs?: number | undefined;
+}
+
+export interface CableSize {
+  id: number;
+  isAuto: boolean;
+}
+
 export interface CableTypeOptions {
   id: CableTypeSelectionOptions;
 }
@@ -240,4 +265,53 @@ export interface InstallationMethodSelectionOptions {
 export interface InstallationMethodSelectionOption {
   value: number;
   description: string;
+}
+
+export interface CableLengthOptions {
+  length: NumberOptions;
+  // distance: number;
+  overrideDesignAllowance: NumberOptions;
+  overrideDesignAllowanceType: SelectionOptions<AllowanceType>;
+  shouldOverrideDesignAllowance: BooleanOptions;
+}
+
+export interface InGroundPropertiesOptions {
+  depthOfLay: NumberOptions;
+  shouldOverrideCd: BooleanOptions;
+  overrideCd: NumberOptions;
+  calculatedCd: number; 
+
+  soilThermalResistivity: NumberOptions;
+  shouldOverrideCs: BooleanOptions;
+  overrideCs: NumberOptions;
+  soilThermalResistivitySelOptions: SelectionOptions<number>;
+  calculatedCs: number; 
+  shouldShowDropDown: boolean;
+}
+
+// Class used for the [FromBody] request of the GetCalculatedCd service.
+export interface CdCalculationRequest extends DeratingFactorsCalcRequest {
+  // The depth of lay.
+  depthOfLay: number;
+}
+
+// Class used for the [FromBody] request of the GetCalculatedCs service.
+export interface CsCalculationRequest extends DeratingFactorsCalcRequest {
+  // Thermal resistivity.
+  thermalResistivity: number;
+}
+
+export interface DeratingFactorsCalcRequest {
+  // The regulatory authority.
+  regulatoryAuthority: RegulatoryAuthority;
+  // The cable type id.
+  cableTypeId: number;
+  // The installation method id.
+  installationMethodId: number;
+  // The phase of the cable.
+  cablePhase: Phase;
+  // The cable size id.
+  cableSizeId: number;
+  // True if the cable size is automatic.
+  isCableSizeAuto: boolean;
 }

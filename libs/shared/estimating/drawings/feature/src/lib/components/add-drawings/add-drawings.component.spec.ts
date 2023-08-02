@@ -3,6 +3,7 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -10,7 +11,6 @@ import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../../application-services/state.service';
-import { FoldersTreeViewService } from '../../services/folders-tree-view.service';
 import { FoldersTreeViewComponent } from '../folders-tree-view/folders-tree-view.component';
 import { AddDrawingsComponent } from './add-drawings.component';
 
@@ -20,7 +20,6 @@ describe('AddDrawingsComponent', () => {
   let stateService: StateService;
   let drawingsFacade: DrawingsFacade;
   let drawingsService: DrawingsService;
-  let foldersTreeViewService: FoldersTreeViewService;
 
   const project_root_Id = 'project_root_Id';
 
@@ -46,15 +45,13 @@ describe('AddDrawingsComponent', () => {
 
     spyOn(console, 'log');
 
-    foldersTreeViewService = MockService(FoldersTreeViewService);
-    spyOnAllFunctions(foldersTreeViewService);
-
     await TestBed.configureTestingModule({
       declarations: [
         AddDrawingsComponent,
         MockComponent(FoldersTreeViewComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
+        MockComponent(MepInfographicCompactComponent),
       ],
       imports: [TranslocoTestingModule],
       providers: [
@@ -62,7 +59,6 @@ describe('AddDrawingsComponent', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: StateService, useValue: stateService },
-        { provide: FoldersTreeViewService, useValue: foldersTreeViewService },
       ],
     }).compileComponents();
   });
@@ -80,62 +76,272 @@ describe('AddDrawingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should take the estimate name', () => {
+  it('selectedEstimateName should be set', () => {
     stateService.selectedEstimate$ = of({ name: 'AddDrawingEstimate' } as Estimate);
-
     createComponent();
-
     expect(component.selectedEstimateName).toEqual('AddDrawingEstimate');
+  });
+
+  it('documentManagerRouteLink should be set', () => {
+    stateService.documentManagerRouteLink = '/document-manager';
+    createComponent();
+    expect(component.documentManagerRouteLink).toEqual('/document-manager');
+  });
+
+  describe('drawingsFilesOrFolders$', () => {
+    it('should not include folders which do not contain files', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'File_2_Id',
+            name: 'File_2.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: project_root_Id,
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: project_root_Id,
+            name: 'selected_project_name',
+            parentId: undefined, //root folder has no parent
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-project.svg',
+            expanded: true,
+          },
+        ] as ConnectFileOrFolderItem[]);
+        done();
+      });
+    });
+
+    it('should not include files with unsupported extension', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.jpg', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.tiff', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_4_Id', nm: 'File_4.tif', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_5_Id', nm: 'File_5.png', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_6_Id', nm: 'File_6.jpg', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+        { id: 'File_7_Id', nm: 'File_7.svg', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'File_3_Id',
+            name: 'File_3.tiff',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'File_4_Id',
+            name: 'File_4.tif',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'File_5_Id',
+            name: 'File_5.png',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: project_root_Id,
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: project_root_Id,
+            name: 'selected_project_name',
+            parentId: undefined, //root folder has no parent
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-project.svg',
+            expanded: true,
+          },
+        ] as ConnectFileOrFolderItem[]);
+        done();
+      });
+    });
+
+    it('should have folders and files sorted ascending by name', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_11_Id', nm: 'File_11.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'File_2_Id',
+            name: 'File_2.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'File_3_Id',
+            name: 'File_3.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'File_11_Id',
+            name: 'File_11.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: project_root_Id,
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: project_root_Id,
+            name: 'selected_project_name',
+            parentId: undefined, //root folder has no parent
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-project.svg',
+            expanded: true,
+          },
+        ] as ConnectFileOrFolderItem[]);
+        done();
+      });
+    });
+  });
+
+  describe('projectIsEmpty$', () => {
+    it('should emit true if there are no files or folders', (done) => {
+      stateService.filesAndFolders$ = of([]);
+
+      createComponent();
+
+      component.projectIsEmpty$.pipe(take(1)).subscribe((isEmpty) => {
+        expect(isEmpty).toBeTrue();
+        done();
+      });
+    });
+
+    it('should emit true if there are no files or folders with supported extension', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.mp3', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ]);
+
+      createComponent();
+
+      component.projectIsEmpty$.pipe(take(1)).subscribe((isEmpty) => {
+        expect(isEmpty).toBeTrue();
+        done();
+      });
+    });
+
+    it('should emit false if there are files with supported extension', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ]);
+
+      createComponent();
+
+      component.projectIsEmpty$.pipe(take(1)).subscribe((isEmpty) => {
+        expect(isEmpty).toBeFalse();
+        done();
+      });
+    });
   });
 
   describe('activeFiles$', () => {
     it('should show only the files from the active folder', (done) => {
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
-        {
-          id: 'File_1_Id',
-          name: 'File_1.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_2_Id',
-          name: 'File_2.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_1_Id',
-          name: 'Folder_1',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_2_Id',
-          name: 'Folder_2',
-          parentId: 'Folder_1_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_3_Id',
-          name: 'File_3.pdf',
-          parentId: 'Folder_2_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-        },
-      ]);
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
       createComponent();
       component.activateFolder('Folder_1_Id');
       // selecting file to later assert selected value
@@ -146,7 +352,6 @@ describe('AddDrawingsComponent', () => {
         type: FILE_TYPE,
         selected: false,
         icon: './assets/shared/images/folder-closed.svg',
-        expanded: false,
       } as ConnectFileOrFolderItem);
 
       component.activeFiles$.pipe(take(1)).subscribe((activeFiles) => {
@@ -177,52 +382,13 @@ describe('AddDrawingsComponent', () => {
 
   describe('allActiveFilesSelected$', () => {
     it('should emit true if all the files from the active folder are selected', (done) => {
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
-        {
-          id: 'File_1_Id',
-          name: 'File_1.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_2_Id',
-          name: 'File_2.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_1_Id',
-          name: 'Folder_1',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_2_Id',
-          name: 'Folder_2',
-          parentId: 'Folder_1_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_3_Id',
-          name: 'File_3.pdf',
-          parentId: 'Folder_2_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-        },
-      ]);
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
 
       createComponent();
       component.activateFolder('Folder_1_Id');
@@ -248,52 +414,13 @@ describe('AddDrawingsComponent', () => {
     });
 
     it('should emit false if only some of the files from the active folder are selected', (done) => {
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
-        {
-          id: 'File_1_Id',
-          name: 'File_1.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_2_Id',
-          name: 'File_2.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_1_Id',
-          name: 'Folder_1',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_2_Id',
-          name: 'Folder_2',
-          parentId: 'Folder_1_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_3_Id',
-          name: 'File_3.pdf',
-          parentId: 'Folder_2_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-        },
-      ]);
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
 
       createComponent();
       component.activateFolder('Folder_1_Id');
@@ -374,69 +501,15 @@ describe('AddDrawingsComponent', () => {
 
   describe('onFolderSelectionChanged', () => {
     it(`should select all the files from the folder and from the subfolders if folder was not selected before`, (done) => {
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
-        {
-          id: 'File_1_Id',
-          name: 'File_1.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_2_Id',
-          name: 'File_2.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_1_Id',
-          name: 'Folder_1',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_2_Id',
-          name: 'Folder_2',
-          parentId: 'Folder_1_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_3_Id',
-          name: 'File_3.pdf',
-          parentId: 'Folder_2_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-        },
-        {
-          id: 'Folder_3_Id',
-          name: 'Folder_3',
-          parentId: undefined,
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_4_Id',
-          name: 'File_4.pdf',
-          parentId: 'Folder_3_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-        },
-      ]);
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+        { id: 'Folder_3_Id', nm: 'Folder_3', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_4_Id', nm: 'File_4.pdf', pid: 'Folder_3_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
 
       createComponent();
 
@@ -475,69 +548,15 @@ describe('AddDrawingsComponent', () => {
     });
 
     it(`should deselect all the files from the folder and from the subfolders if folder was selected before`, (done) => {
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
-        {
-          id: 'Folder_1_Id',
-          name: 'Folder_1',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_1_Id',
-          name: 'File_1.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_2_Id',
-          name: 'File_2.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_2_Id',
-          name: 'Folder_2',
-          parentId: 'Folder_1_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_3_Id',
-          name: 'File_3.pdf',
-          parentId: 'Folder_2_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-        },
-        {
-          id: 'Folder_3_Id',
-          name: 'Folder_3',
-          parentId: undefined,
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_4_Id',
-          name: 'File_4.pdf',
-          parentId: 'Folder_3_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-        },
-      ]);
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+        { id: 'Folder_3_Id', nm: 'Folder_3', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_4_Id', nm: 'File_4.pdf', pid: 'Folder_3_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
 
       createComponent();
       component.onFolderSelectionChanged({
@@ -576,36 +595,6 @@ describe('AddDrawingsComponent', () => {
         { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
       ] as FSObject[]);
 
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
-        {
-          id: 'File_1_Id',
-          name: 'File_1.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_2_Id',
-          name: 'File_2.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_1_Id',
-          name: 'Folder_1',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-      ]);
-
       createComponent();
       component.activateFolder('Folder_1_Id');
       component.toggleActiveFilesSelection();
@@ -624,36 +613,6 @@ describe('AddDrawingsComponent', () => {
         { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
         { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
       ] as FSObject[]);
-
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
-        {
-          id: 'File_1_Id',
-          name: 'File_1.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'File_2_Id',
-          name: 'File_2.pdf',
-          parentId: 'Folder_1_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'Folder_1_Id',
-          name: 'Folder_1',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-      ]);
 
       createComponent();
       component.activateFolder('Folder_1_Id');
@@ -692,62 +651,46 @@ describe('AddDrawingsComponent', () => {
 
   describe('addDrawings()', () => {
     it('should download file from Trimble Connect and upload it to S3', fakeAsync(() => {
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
+      const filesAndFolders: FSObject[] = [
         {
           id: 'folder_root_Id',
-          name: 'folder_root_name',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'folder_root_name',
+          pid: project_root_Id,
+          tp: FOLDER_TYPE,
         },
         {
           id: 'folder_Id',
-          name: 'folder_name',
-          parentId: 'folder_root_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'folder_name',
+          pid: 'folder_root_Id',
+          tp: FOLDER_TYPE,
         },
         {
           id: 'sub_folder_Id',
-          name: 'sub_folder_name',
-          parentId: 'folder_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'sub_folder_name',
+          pid: 'folder_Id',
+          tp: FOLDER_TYPE,
         },
         {
           id: 'file_Id_1',
-          name: 'file_name_1.pdf',
-          parentId: 'sub_folder_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'file_name_1.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
         },
         {
           id: 'file_Id_2',
-          name: 'file_name_2.pdf',
-          parentId: 'sub_folder_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'file_name_2.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
         },
         {
           id: 'file_Id_3',
-          name: 'file_name_3.pdf',
-          parentId: 'sub_folder_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'file_name_3.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
         },
-      ]);
+      ];
+
+      stateService.filesAndFolders$ = of(filesAndFolders);
 
       createComponent();
 
@@ -783,62 +726,47 @@ describe('AddDrawingsComponent', () => {
 
     it('should not upload files to S3 if fails download of files from Trimble Connect', fakeAsync(() => {
       (drawingsService.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.reject('error'));
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
+
+      const filesAndFolders: FSObject[] = [
         {
           id: 'folder_root_Id',
-          name: 'folder_root_name',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'folder_root_name',
+          pid: project_root_Id,
+          tp: FOLDER_TYPE,
         },
         {
           id: 'folder_Id',
-          name: 'folder_name',
-          parentId: 'folder_root_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'folder_name',
+          pid: 'folder_root_Id',
+          tp: FOLDER_TYPE,
         },
         {
           id: 'sub_folder_Id',
-          name: 'sub_folder_name',
-          parentId: 'folder_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'sub_folder_name',
+          pid: 'folder_Id',
+          tp: FOLDER_TYPE,
         },
         {
           id: 'file_Id_1',
-          name: 'file_name_1.pdf',
-          parentId: 'sub_folder_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'file_name_1.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
         },
         {
           id: 'file_Id_2',
-          name: 'file_name_2.pdf',
-          parentId: 'sub_folder_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'file_name_2.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
         },
         {
           id: 'file_Id_3',
-          name: 'file_name_3.pdf',
-          parentId: 'sub_folder_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
+          nm: 'file_name_3.pdf',
+          pid: 'sub_folder_Id',
+          tp: FILE_TYPE,
         },
-      ]);
+      ];
+
+      stateService.filesAndFolders$ = of(filesAndFolders);
 
       createComponent();
 
@@ -873,65 +801,9 @@ describe('AddDrawingsComponent', () => {
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
       const mockFile = new File([fileContent], fileName, { type: fileType });
-
-      (drawingsService.uploadFileToConnect as jasmine.Spy).and.returnValue(Promise.resolve());
-
-      foldersTreeViewService.drawingsFilesOrFolders$ = of(<ConnectFileOrFolderItem[]>[
-        {
-          id: 'folder_root_Id',
-          name: 'folder_root_name',
-          parentId: undefined, // should discard root project id
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'folder_Id',
-          name: 'folder_name',
-          parentId: 'folder_root_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'sub_folder_Id',
-          name: 'sub_folder_name',
-          parentId: 'folder_Id',
-          type: FOLDER_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'file_Id_1',
-          name: 'file_name_1.pdf',
-          parentId: 'sub_folder_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'file_Id_2',
-          name: 'file_name_2.pdf',
-          parentId: 'sub_folder_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-        {
-          id: 'file_Id_3',
-          name: 'file_name_3.pdf',
-          parentId: 'sub_folder_Id',
-          type: FILE_TYPE,
-          selected: false,
-          icon: './assets/shared/images/folder-closed.svg',
-          expanded: false,
-        },
-      ]);
+      (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
+        Promise.resolve({ connectFileIdPromise: 'connectFileId' })
+      );
 
       createComponent();
 
@@ -941,18 +813,34 @@ describe('AddDrawingsComponent', () => {
 
       expect(component.isDropZoneActive).toBeFalse();
       expect(component.uploadInProgress).toBeTrue();
-      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: true }]);
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: true, uploadSuccessIcon: true }]);
 
       flush();
 
-      expect(drawingsService.uploadFileToConnect).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
-        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: null }],
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: 'connectFileId' }],
         'selected_estimate_Id'
       );
-      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false }]);
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
     }));
+
+    it('should display failed upload icon when upload to Trimble Connect failed', async function () {
+      // Create a mock File object
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+      (drawingsFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(Promise.reject('upload to Connect failed'));
+      spyOn(console, 'error');
+
+      createComponent();
+      await component.uploadDrawings(mockFile);
+
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: false }]);
+      expect(console.error).toHaveBeenCalledWith('upload to Connect failed');
+    });
 
     it('should reset upload options on AddMoreDrawings()', () => {
       createComponent();

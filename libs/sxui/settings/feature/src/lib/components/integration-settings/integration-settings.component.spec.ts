@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { IntegrationSettingsComponent } from './integration-settings.component';
 import { FormBuilder } from '@angular/forms';
-import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MockService } from 'ng-mocks';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('IntegrationSettingsComponent', () => {
   let component: IntegrationSettingsComponent;
@@ -168,6 +169,10 @@ describe('IntegrationSettingsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [IntegrationSettingsComponent],
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
@@ -378,7 +383,7 @@ describe('IntegrationSettingsComponent', () => {
           expect(xRefMatchControl.hasError('required')).toBeTruthy();
         }
       });
-   }) 
+   })
   });
 
   it('should get checkParentForSxItemMatchControl', () => {

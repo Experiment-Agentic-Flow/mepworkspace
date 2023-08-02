@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { FabricExtensionsLengthDecoration } from './fabric.extension.length-decoration';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
-import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
+import { FabricExtensionsMepCanvas } from './fabric.extensions.mep-canvas';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
 import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
@@ -19,11 +19,11 @@ import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 export class FabricExtensionsService {
   constructor(
     private fabricExtensionsActiveSelection: FabricExtensionsActiveSelection,
-    private fabricExtensionsAnnotationCanvas: FabricExtensionsAnnotationCanvas,
     private fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline,
     private fabricExtensionsCircleStyled: FabricExtensionsCircleStyled,
-    private fabricExtensionsLinkedView: FabricExtensionsLinkedView,
     private fabricExtensionsLengthDecoration: FabricExtensionsLengthDecoration,
+    private fabricExtensionsLinkedView: FabricExtensionsLinkedView,
+    private fabricExtensionsMepCanvas: FabricExtensionsMepCanvas,
     private fabricExtensionsRect: FabricExtensionsRect
   ) {}
 
@@ -36,17 +36,23 @@ export class FabricExtensionsService {
     FabricExtensionsStickyNote.initialize();
 
     this.fabricExtensionsActiveSelection.initializeExtension();
-    this.fabricExtensionsAnnotationCanvas.initialize();
     this.fabricExtensionsAnnotationOutline.initializeExtension();
     this.fabricExtensionsCircleStyled.initializeExtension();
-    this.fabricExtensionsLinkedView.initialize();
-    this.fabricExtensionsRect.initializeExtension();
     this.fabricExtensionsLengthDecoration.initializeExtension();
+    this.fabricExtensionsLinkedView.initialize();
+    this.fabricExtensionsMepCanvas.initialize();
+    this.fabricExtensionsRect.initializeExtension();
   }
 }
 
 declare global {
   namespace fabric {
+    /**
+     * Indicate whether this filtering backend is supported by the user's browser.
+     * @param tileSize check if the tileSize is supported
+     * @returns Whether the user's browser supports WebGL.
+     */
+    export function isWebglSupported(tileSize: number): boolean;
     interface Object {
       callSuper<T extends keyof this>(methodName: T, ...params: any[]);
       calcACoords(): {

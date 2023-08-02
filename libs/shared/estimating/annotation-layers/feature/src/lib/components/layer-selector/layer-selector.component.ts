@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Component({
@@ -19,6 +19,7 @@ export class LayerSelectorComponent implements OnInit {
     this._selectedLayerId = layerId || '';
     this.selectedLayerId$.next(this._selectedLayerId);
   }
+  @Input() dropdownPosition: string = 'auto';
 
   @Output() layerSelectionChanged = new EventEmitter<LayerNode>();
 

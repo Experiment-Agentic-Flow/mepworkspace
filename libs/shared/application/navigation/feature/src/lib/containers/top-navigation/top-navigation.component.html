@@ -1,28 +1,30 @@
 <header *transloco="let t; read: 'settingsMenu'">
-  <div id="topNavigation" class="row nav fixed-top p-2">
-    <div id="leftSideTopNavigation" class="col-2">
-      <img
-        *ngIf="!currentTopBarElements.isToggleAndTitleHidden"
-        id="topNavigationHamburger"
-        src="./assets/images/hamburger.svg"
-        (click)="toggleSidebar()"
-      />
-
+  <div id="topNavigation" class="fixed-top">
+    <div class="left-side-navigation">
+      <div class="navigation-hamburger-wrapper" *ngIf="!currentTopBarElements.isToggleAndTitleHidden">
+        <button
+          type="button"
+          id="topNavigationHamburger"
+          class="t-input-icon ticons ticons-menu"
+          (click)="toggleSidebar()"
+        ></button>
+        <dx-tooltip target="#topNavigationHamburger" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('tooltip.mainMenu') }}</p>
+          </div>
+        </dx-tooltip>
+      </div>
       <img
         *ngIf="!currentTopBarElements.isApplicationIconInteractive"
         id="logoImg"
         class="appIcon"
         [src]="headerIcon"
       />
-      <a id="goToHomeLink" *ngIf="currentTopBarElements.isApplicationIconInteractive" (click)="goToHome($event)"
-        ><img id="logo" class="appIcon" [src]="headerIcon"
-      /></a>
-
-      <dx-tooltip target="#topNavigationHamburger" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-        <div *dxTemplate="let data of 'content'">
-          <p>{{ t('tooltip.mainMenu') }}</p>
-        </div>
-      </dx-tooltip>
+      <div class="app-logo">
+        <a id="goToHomeLink" *ngIf="currentTopBarElements.isApplicationIconInteractive" (click)="goToHome($event)"
+          ><img id="logo" class="appIcon" [src]="headerIcon"
+        /></a>
+      </div>
 
       <dx-tooltip target="#logo" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
         <div *dxTemplate="let data of 'content'">
@@ -37,10 +39,10 @@
         <div class="col-1 text-right">
           <mep-logs></mep-logs>
         </div> -->
-    <div class="col-9 text-center">
+    <div class="center-side-navigation">
       {{ headerText$ | async }}
     </div>
-    <div class="col-1 text-right">
+    <div class="right-side-navigation">
       <mep-user-settings-menu></mep-user-settings-menu>
     </div>
   </div>

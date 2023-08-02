@@ -431,6 +431,8 @@ export class AnnotationsEffects {
           .updateAnnotationsOnScaleChange(action.drawingId, action.scaleMultiplierRatio)
           .pipe(
             map((_) => {
+              this.stateService.notifyActiveAnnotationsUpdated();
+
               return AnnotationActions.updateAnnotationScaleSuccess(action.drawingId, action.scaleMultiplierRatio);
             }),
             catchError((_) => {

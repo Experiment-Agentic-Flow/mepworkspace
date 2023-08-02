@@ -7,7 +7,7 @@
         formControlName="measureType"
         data-test-select="measureType"
         [clearable]="false"
-        [readonly]="isMeasureReadOnly$ | async"
+        [readonly]="isMeasureTypeReadOnly || (isMeasureReadOnly$ | async)"
         [searchable]="false"
         (change)="onMeasureTypeChange()"
       >
@@ -30,6 +30,7 @@
           (clearButtonClicked)="onLengthCleared()"
           valueChangeEvent="keyup"
           formControlName="length"
+          data-test-field="quantity"
           data-test-input="length"
           format="#,##0.##"
           mepClearButton
@@ -51,6 +52,7 @@
           (clearButtonClicked)="onCountCleared()"
           valueChangeEvent="keyup"
           formControlName="count"
+          data-test-field="quantity"
           data-test-input="count"
           format="#,##0.##"
           mepClearButton

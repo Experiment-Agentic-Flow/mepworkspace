@@ -17,8 +17,10 @@ import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/t
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HcuiTakeoffGraphicalDataAccessModule } from '@hcworkspace/takeoff/graphical/data-access';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -43,9 +45,11 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffHvacFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
     HcuiTakeoffAssembliesFeatureModule,
+    HcuiTakeoffFavoritesFeatureModule,
     HcuiTakeoffCustomItemsFeatureModule,
     HcuiTakeoffGraphicalDataAccessModule,
-    SharedUserInterfaceMepSnackbarModule
+    SharedUserInterfaceMepSnackbarModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],
   exports: [RouterModule],

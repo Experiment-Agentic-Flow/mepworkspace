@@ -86,6 +86,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
     public void ThenTheEstimatorClosesTheDetachedDrawingWindow()
     {
       _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
+      Thread.Sleep(3000);
     }
 
     [When(@"the estimator draws an unlinked count annotation on seconadry window using default layer and style")]

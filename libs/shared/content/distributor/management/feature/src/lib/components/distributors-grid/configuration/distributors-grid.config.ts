@@ -9,7 +9,7 @@ import { DistributorsGridColumnDefinition } from './distributors-grid-column-def
 export class DistributorsGridConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: DistributorsGridColumnDefinition) {
+  constructor(public columnDefinitions: DistributorsGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
@@ -24,6 +24,7 @@ export class DistributorsGridConfig {
     return [
       this.columnDefinitions.name,
       this.columnDefinitions.distributorAddress,
+      this.columnDefinitions.vendorCode,
       this.columnDefinitions.statusUtc,
       this.columnDefinitions.status,
     ];
