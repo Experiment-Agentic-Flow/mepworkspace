@@ -49,6 +49,10 @@
                 [calculatedCs]="calculatedCs"
                 (isValid)="isValidSoilThermalResistivity=$event">     
             </mep-cable-soil-thermal-resistivity>
+            <mep-cable-configuration
+                [configuration]="cable.configuration"
+                [configurationOptions]="configurationOptions">       
+            </mep-cable-configuration>
         </section>
         <br><br><br>
         <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>
