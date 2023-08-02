@@ -32,7 +32,7 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       ...state,
       count: action.count,
     };
-    if (!action.count && !state.length) {
+    if (!newState.count && !newState.length) {
       newState.isTakeoffMeasureTypeReadOnly = false;
     }
     return newState;
@@ -42,7 +42,7 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       ...state,
       length: action.length,
     };
-    if (!action.length && !state.count) {
+    if (!newState.length && !newState.count) {
       newState.isTakeoffMeasureTypeReadOnly = false;
     }
     return newState;
