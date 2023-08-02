@@ -41,7 +41,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
         MockComponent(TakeoffMeasureComponent),
       ],
       providers: [
-        { provide: AssemblyTakeoffDetailFacade, useFactory: () => assemblyTakeoffDetailFacade },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useValue: stateServiceSpy },
@@ -49,6 +48,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
+    TestBed.overrideProvider(AssemblyTakeoffDetailFacade, { useFactory: () => assemblyTakeoffDetailFacade });
   }));
 
   const setupFixture = () => {
