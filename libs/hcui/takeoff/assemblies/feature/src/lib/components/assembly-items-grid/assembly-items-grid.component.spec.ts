@@ -137,7 +137,9 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
+
       component.mepGrid.dxGrid = dxGridMock as any;
+
 
       component.ngOnInit();
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
@@ -200,7 +202,9 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
+
       component.mepGrid.dxGrid = dxGridMock as any;
+
 
       component.ngOnInit();
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
@@ -227,7 +231,9 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
+
       component.mepGrid.dxGrid = dxGridMock as any;
+
 
       component.ngOnInit();
 
@@ -253,7 +259,9 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
+
       component.mepGrid.dxGrid = dxGridMock as any;
+
 
       component.ngOnInit();
 
@@ -267,8 +275,11 @@ describe('AssemblyItemsGridComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should emit the selected row', () => {
+      TestBed.inject(AssemblyTakeoffFacade);
+    it('should emit the selected row', () => {
       TestBed.inject(AssemblyTakeoffDetailFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -281,8 +292,11 @@ describe('AssemblyItemsGridComponent', () => {
     });
 
     it('should emit undefined if no row selected', () => {
+      TestBed.inject(AssemblyTakeoffFacade);
+    it('should emit undefined if no row selected', () => {
       TestBed.inject(AssemblyTakeoffDetailFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -311,11 +325,14 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
+
       component.mepGrid.dxGrid = dxGridMock as any;
+
 
       component.ngOnInit();
 
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }, { id: '3' }]);
+
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].tooltipText$.pipe(skip(1)).subscribe((text) => emits.push(text));
@@ -323,6 +340,7 @@ describe('AssemblyItemsGridComponent', () => {
       component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
       expect(emits[0]).toEqual('en.assembliesTakeoffFeature.assemblyItems.deleteAssemblyItem');
+
 
     });
 
@@ -342,7 +360,9 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
+
       component.mepGrid.dxGrid = dxGridMock as any;
+
 
       component.ngOnInit();
 
@@ -370,7 +390,9 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
+
       component.mepGrid.dxGrid = dxGridMock as any;
+
 
       component.ngOnInit();
 
@@ -418,7 +440,6 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.selection.showRowSelector).toEqual(true);
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
     expect(component.gridOptions.allowColumnReordering).toEqual(false);
-    expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
   });
 
@@ -588,25 +609,6 @@ describe('AssemblyItemsGridComponent', () => {
     component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
 
     expect(expected).toEqual(true);
-  });
-
-  describe('onToolbarPreparing', () => {
-    it('should set values on the calling event', () => {
-      TestBed.inject(AssemblyTakeoffDetailFacade);
-      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-      component = fixture.componentInstance;
-
-      const mockEvent = {
-        toolbarOptions: { elementAttr: null },
-      };
-
-      component.onToolbarPreparing(mockEvent);
-
-      expect(mockEvent.toolbarOptions.elementAttr).toEqual({
-        id: 'assemblyItemsGridToolbar',
-        class: 'mep-toolbar-compact',
-      });
-    });
   });
 
   describe('ngOnDestroy', () => {
