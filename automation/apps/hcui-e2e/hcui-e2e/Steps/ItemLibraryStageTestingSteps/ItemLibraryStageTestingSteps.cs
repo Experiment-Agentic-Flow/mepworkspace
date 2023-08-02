@@ -12,14 +12,17 @@ namespace hcui_e2e.Steps.ItemLibraryStageTestingSteps
   public sealed class ItemLibraryStageTestingSteps
   {
     private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
+    private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private ItemLibraryHelper _itemLibraryHelper;
+    private ItemHelper _itemHelper;
     private ItemLibraryPage _itemLibraryPage;
     private string _noItemFound = "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.";
 
-    public ItemLibraryStageTestingSteps(ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
+    public ItemLibraryStageTestingSteps(ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage, ItemHelper itemHelper)
     {
       _itemLibraryHelper = itemLibraryHelper;
       _itemLibraryPage = itemLibraryPage;
+      _itemHelper = itemHelper;
     }
 
     [When(@"there are no existing folders or item lists")]
@@ -79,6 +82,14 @@ namespace hcui_e2e.Steps.ItemLibraryStageTestingSteps
     public void ThenTheFolderIsDisplayedInTheList()
     {
       Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.FolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [Then(@"the item is displayed in the item list")]
+    public void ThenTheItemIsDisplayedInTheItemList()
+    {
+      _itemHelper.CheckItemExists(naElecItem);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
