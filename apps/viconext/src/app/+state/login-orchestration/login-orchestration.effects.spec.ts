@@ -51,7 +51,7 @@ describe('LoginOrchestrationEffects', () => {
     it('should dispatch loadLicense', () => {
       actions$ = hot('-a-|', { a: new SetToken({} as SessionToken) });
       const expected = hot('-a-|', {
-        a: LicenseActions.loadLicense({ customerId: '300000321148167', licenseType: 1 }),
+        a: LicenseActions.loadLicense({ customerId: '', licenseType: 1 }),
       });
       expect(effects.setToken$).toBeObservable(expected);
     });
