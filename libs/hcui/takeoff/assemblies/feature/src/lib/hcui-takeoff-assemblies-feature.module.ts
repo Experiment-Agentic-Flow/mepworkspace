@@ -60,6 +60,6 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
       multi: true,
     },
   ],
-  exports: [AssemblyTakeoffSearchComponent, AssemblyTakeoffDetailComponent],
+  exports: [AssemblyTakeoffSearchComponent, AssemblyTakeoffDetailComponent, AssemblyTakeoffPanelComponent],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}

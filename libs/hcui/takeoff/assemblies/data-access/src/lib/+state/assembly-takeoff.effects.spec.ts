@@ -16,11 +16,9 @@ import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import { AssemblyTakeoffPartialState, AssemblyTakeoffState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { AssemblyTakeoffDetailFacade } from './takeoff-detail/assembly-takeoff-detail.facade';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Observable<Action>;
-  let assemblyTakeoffDetailFacade: AssemblyTakeoffDetailFacade;
   let assemblyTakeoffService: AssemblyTakeoffService;
 
   beforeEach(() => {
@@ -30,12 +28,6 @@ describe('AssemblyTakeoffEffects', () => {
       assembliesContentProviders$: [],
       libraryContentProviders$: [],
     };
-
-    assemblyTakeoffDetailFacade = MockService(AssemblyTakeoffDetailFacade, {
-      assemblyCount$: of(0),
-      assemblyLength$: of(0),
-      assemblyItems$: of([<any>{}]),
-    });
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: (length, count, items) => {
@@ -55,7 +47,6 @@ describe('AssemblyTakeoffEffects', () => {
       providers: [
         AssemblyTakeoffEffects,
         { provide: AssemblyTakeoffDataAccessStateServiceInterface, useFactory: () => mockStateService },
-        { provide: AssemblyTakeoffDetailFacade, useFactory: () => assemblyTakeoffDetailFacade },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
@@ -323,6 +314,13 @@ describe('AssemblyTakeoffEffects', () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
 
+      const takeoffState = {
+        assemblyItems: [],
+        assemblyCount: 0,
+        assemblyLength: 0,
+      } as AssemblyTakeoffState;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, takeoffState);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const scheduler = getTestScheduler();
@@ -364,10 +362,14 @@ describe('AssemblyTakeoffEffects', () => {
     and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item is deleted`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
-      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
-      assemblyTakeoffDetailFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
-      assemblyTakeoffDetailFacade.assemblyCount$ = of(5);
-      assemblyTakeoffDetailFacade.assemblyLength$ = of(10.56);
+
+      const takeoffState = {
+        assemblyItems: <any>[{ itemId: 5678 }],
+        assemblyCount: 5,
+        assemblyLength: 10.56,
+      } as AssemblyTakeoffState;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, takeoffState);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const scheduler = getTestScheduler();
@@ -412,10 +414,14 @@ describe('AssemblyTakeoffEffects', () => {
     and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item from favorites or library details are loaded`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
-      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
-      assemblyTakeoffDetailFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
-      assemblyTakeoffDetailFacade.assemblyCount$ = of(5);
-      assemblyTakeoffDetailFacade.assemblyLength$ = of(10.56);
+
+      const takeoffState = {
+        assemblyItems: <any>[{ itemId: 5678 }],
+        assemblyCount: 5,
+        assemblyLength: 10.56,
+      } as AssemblyTakeoffState;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, takeoffState);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const scheduler = getTestScheduler();
@@ -460,10 +466,14 @@ describe('AssemblyTakeoffEffects', () => {
     and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item from custom items is added`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
-      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
-      assemblyTakeoffDetailFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
-      assemblyTakeoffDetailFacade.assemblyCount$ = of(5);
-      assemblyTakeoffDetailFacade.assemblyLength$ = of(10.56);
+
+      const takeoffState = {
+        assemblyItems: <any>[{ itemId: 5678 }],
+        assemblyCount: 5,
+        assemblyLength: 10.56,
+      } as AssemblyTakeoffState;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, takeoffState);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const scheduler = getTestScheduler();
@@ -508,10 +518,14 @@ describe('AssemblyTakeoffEffects', () => {
     and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculatedFailure on failure`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.returnValue(throwError(''));
-      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
-      assemblyTakeoffDetailFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
-      assemblyTakeoffDetailFacade.assemblyCount$ = of(5);
-      assemblyTakeoffDetailFacade.assemblyLength$ = of(10.56);
+
+      const takeoffState = {
+        assemblyItems: <any>[{ itemId: 5678 }],
+        assemblyCount: 5,
+        assemblyLength: 10.56,
+      } as AssemblyTakeoffState;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, takeoffState);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const scheduler = getTestScheduler();
@@ -541,10 +555,14 @@ describe('AssemblyTakeoffEffects', () => {
     it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's count is updated`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
-      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
-      assemblyTakeoffDetailFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
-      assemblyTakeoffDetailFacade.assemblyCount$ = of(5);
-      assemblyTakeoffDetailFacade.assemblyLength$ = of(10.56);
+
+      const takeoffState = {
+        assemblyItems: <any>[{ itemId: 5678 }],
+        assemblyCount: 5,
+        assemblyLength: 10.56,
+      } as AssemblyTakeoffState;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, takeoffState);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const scheduler = getTestScheduler();
@@ -588,10 +606,14 @@ describe('AssemblyTakeoffEffects', () => {
     it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's frequency is updated`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
-      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
-      assemblyTakeoffDetailFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
-      assemblyTakeoffDetailFacade.assemblyCount$ = of(5);
-      assemblyTakeoffDetailFacade.assemblyLength$ = of(10.56);
+
+      const takeoffState = {
+        assemblyItems: <any>[{ itemId: 5678 }],
+        assemblyCount: 5,
+        assemblyLength: 10.56,
+      } as AssemblyTakeoffState;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, takeoffState);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const scheduler = getTestScheduler();
@@ -635,10 +657,14 @@ describe('AssemblyTakeoffEffects', () => {
     it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's measureType is updated`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
-      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
-      assemblyTakeoffDetailFacade.assemblyItems$ = of(<any>[{ itemId: 5678 }]);
-      assemblyTakeoffDetailFacade.assemblyCount$ = of(5);
-      assemblyTakeoffDetailFacade.assemblyLength$ = of(10.56);
+
+      const takeoffState = {
+        assemblyItems: <any>[{ itemId: 5678 }],
+        assemblyCount: 5,
+        assemblyLength: 10.56,
+      } as AssemblyTakeoffState;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, takeoffState);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const scheduler = getTestScheduler();

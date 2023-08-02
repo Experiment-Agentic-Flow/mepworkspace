@@ -13,17 +13,6 @@ import { AssemblyTakeoffSearchComponent } from './assembly-takeoff-search.compon
 
 describe('AssemblyTakeoffSearchComponent', () => {
   beforeEach(waitForAsync(() => {
-    // const translocoServiceStub = {
-    //   translateObject() {},
-    //   config: {
-    //     reRenderOnLangChange: false,
-    //   },
-    //   langChanges$: of(),
-    //   selectTranslate(key) {
-    //     return of('test');
-    //   },
-    // };
-
     const stateServiceStub = MockService(TakeoffAssembliesFeatureStateServiceInterface, {
       searchProviderConfigs$: EMPTY,
     });
@@ -46,7 +35,6 @@ describe('AssemblyTakeoffSearchComponent', () => {
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        //{ provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {

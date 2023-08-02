@@ -11,14 +11,12 @@ import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
-import { AssemblyTakeoffDetailFacade } from './takeoff-detail/assembly-takeoff-detail.facade';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
   constructor(
     private actions$: Actions,
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
-    private assemblyTakeoffDetailFacade: AssemblyTakeoffDetailFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private store: Store,
   ) {}
@@ -128,9 +126,9 @@ export class AssemblyTakeoffEffects {
         AssemblyTakeoffAction.assemblyCustomItemAdded
       ),
       withLatestFrom(
-        this.assemblyTakeoffDetailFacade.assemblyCount$,
-        this.assemblyTakeoffDetailFacade.assemblyLength$,
-        this.assemblyTakeoffDetailFacade.assemblyItems$
+        this.store.select(AssemblyTakeoffQuery.getAssemblyCount),
+        this.store.select(AssemblyTakeoffQuery.getAssemblyLength),
+        this.store.select(AssemblyTakeoffQuery.getAssemblyItems)
       ),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
       switchMap(([action, count, length, items]) => {
