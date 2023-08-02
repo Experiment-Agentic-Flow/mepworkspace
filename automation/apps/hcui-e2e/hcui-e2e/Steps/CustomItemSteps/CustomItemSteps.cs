@@ -64,6 +64,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Given(@"the estimator selects to Create and Takeoff Custom Item slider")]
     public void GivenTheEstimatorSelectsToCreateAndTakeoffCustomItemSlider()
     {
+      _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.OpenCreateAndTakeoffCustomItemSlider();
     }
 

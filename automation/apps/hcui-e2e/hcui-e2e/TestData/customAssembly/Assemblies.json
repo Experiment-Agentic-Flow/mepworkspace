@@ -5,7 +5,8 @@
     "Measure": "",
     "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
     "Source": "Trimble Assemblies",
-    "WorkBreakdown": "WBS"
+    "WorkBreakdown": "WBS",
+    "catalogueNumber": "Cat123"
   },
   // Length  Assembly
   {
