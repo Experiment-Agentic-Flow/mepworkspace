@@ -7,8 +7,9 @@ import {
   clearPanelRelatedFeatureState,
 } from './+state/quantity-takeoff.reducer';
 import { QuantityTakeoffConfig } from './config/quantity-takeoff.config';
-import { QuantityTakeoffEffects } from './+state/quantity-takeoff.effects';
 import { EffectsModule } from '@ngrx/effects';
+import { QuantityTakeoffManagerEffects } from './+state/quantity-takeoff-manager/quantity-takeoff-manager.effects';
+import { QuantityTakeoffEffects } from './+state/quantity-takeoff.effects';
 
 @NgModule({
   imports: [
@@ -16,7 +17,7 @@ import { EffectsModule } from '@ngrx/effects';
     StoreModule.forFeature(QUANTITY_TAKEOFF_FEATURE_KEY, quantityTakeoffReducer, {
       metaReducers: [clearPanelRelatedFeatureState],
     }),
-    EffectsModule.forFeature([QuantityTakeoffEffects]),
+    EffectsModule.forFeature([QuantityTakeoffEffects, QuantityTakeoffManagerEffects]),
   ],
 })
 export class QuantityTakeoffDataAccessModule {

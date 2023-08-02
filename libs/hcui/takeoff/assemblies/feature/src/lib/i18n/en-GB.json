@@ -2,7 +2,8 @@
   "takeoffPanel": {
     "takeoffAssembly": "Takeoff Assembly",
     "priceColumnCaption": "Price per Unit",
-    "laborColumnCaption": "Labour per Unit"
+    "laborColumnCaption": "Labour per Unit",
+    "assemblyDescriptionNotUnique": "Assembly Description must be unique"
   },
   "assemblyItems": {
     "header": "Details",
@@ -19,13 +20,14 @@
     "quantity": "Quantity",
     "count": "Count",
     "length": "Length",
-    "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than or equal to 0",
+    "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than 0",
     "assemblyItemCountValidationRangeMessage": "This value must be a number greater than or equal to 0",
     "toDeleteAnItemSelectARowFirst": "To delete an item, select a row first",
     "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"
   },
   "assemblyItemSearch": {
     "title": "Add Item to Assembly",
-    "add": "Add"
+    "add": "Add",
+    "assemblyAddItemSuccess": "Successfully added item to the assembly"
   }
 }

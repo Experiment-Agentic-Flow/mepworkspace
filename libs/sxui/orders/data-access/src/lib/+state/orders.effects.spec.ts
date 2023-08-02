@@ -113,12 +113,12 @@ describe('OrdersEffects', () => {
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
       size: 'size-1',
-      totalCost: 100,
       requestPricing: {
         currency: 'USD',
         unitPrice: 10,
         uomQuantity: 1,
-        quantity: 10
+        quantity: 10,
+        totalPrice: 100
       }
     } as OrderLineResponse;
 
@@ -362,7 +362,14 @@ describe('OrdersEffects', () => {
   describe('deleteOrder$', () => {
     it('should return an action when delete order got success', () => {
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(true));
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(response));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.deleteOrder$.subscribe((result) => emits.push(result));
@@ -378,7 +385,14 @@ describe('OrdersEffects', () => {
 
     it('should return an action when delete order got failed', () => {
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(false));
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(response));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.deleteOrder$.subscribe((result) => emits.push(result));
@@ -934,12 +948,12 @@ describe('OrdersEffects', () => {
           manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
           size: 'size-1',
-          totalCost: 100,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 1,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 100
           }
         },
         {
@@ -951,12 +965,12 @@ describe('OrdersEffects', () => {
           manufacturerName: 'manufacturer-2',
           orderId: 'order-id-1',
           size: 'size-1',
-          totalCost: 100,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 1,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 100
           }
         },
       ] as OrderLineResponse[];
@@ -1008,15 +1022,13 @@ describe('OrdersEffects', () => {
           id: 'item-id-2',
           manufacturerName: 'manufacturerName-1',
           orderId: 'order-id-1',
-          quantity: 10,
           size: 'size-1',
-          totalCost: 100,
-          uomQuantity: 1,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 1,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 100
           }
         },
       ] as OrderLineResponse[];

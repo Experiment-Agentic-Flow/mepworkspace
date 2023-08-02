@@ -1,14 +1,15 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
 import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 import { AutoRenameDrawingsSelectionComponent } from './auto-rename-drawings-selection.component';
-import { DrawingsSelectionGridComponent } from '../drawings-selection-grid/drawings-selection-grid.component';
-import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { DrawingsSelectionGridComponent } from './drawings-selection-grid/drawings-selection-grid.component';
 import { StateService } from '../../application-services/state.service';
 
 describe('AutoRenameDrawingsSelectionComponent', () => {
@@ -24,7 +25,11 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [AutoRenameDrawingsSelectionComponent, MockComponent(DrawingsSelectionGridComponent)],
+      declarations: [
+        AutoRenameDrawingsSelectionComponent,
+        MockComponent(DrawingsSelectionGridComponent),
+        MockDirective(SpinnerDirective),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
@@ -56,6 +61,16 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  it('should show busy spinner when image text extraction in progress', () => {
+    const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+    autoRenameDrawingsSelectionFacade.isImageTextExtractionInProgress$ = of(true);
+    const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+    fixture.detectChanges();
+
+    const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(busySpinner.mepSpinner).toBeTruthy();
   });
 
   describe('Drawings selection grid', () => {
@@ -191,6 +206,32 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
       const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
         .nativeElement as HTMLButtonElement;
       expect(continueButton.disabled).toBeTruthy();
+    });
+
+    it('should disable the continue button when image text extraction is inprogress', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([{} as DrawingImage]);
+      autoRenameDrawingsSelectionFacade.isImageTextExtractionInProgress$ = of(true);
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      expect(continueButton.disabled).toBeTruthy();
+    });
+
+    it('should dispatch an action when continue button is clicked', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([{} as DrawingImage]);
+      spyOn(autoRenameDrawingsSelectionFacade, 'continueClicked');
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      continueButton.click();
+
+      expect(autoRenameDrawingsSelectionFacade.continueClicked).toHaveBeenCalled();
     });
   });
 

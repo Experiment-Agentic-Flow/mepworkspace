@@ -343,21 +343,6 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('featureAddTakeoffSaga$ should return whether the current user has the TruEst_Dev_AddTakeoff_Saga feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_Dev_AddTakeoff_Saga: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureDevAddTakeoffSaga$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
   it('featureCraftTableAssembly$ should return whether the current user has the TruEst_CraftTableAssemblyTakeoff feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {

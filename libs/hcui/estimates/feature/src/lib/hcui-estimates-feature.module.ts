@@ -34,6 +34,7 @@ import { EstimatesResolverService } from './services/estimates-resolver.service'
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -43,6 +44,7 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
     RouterModule,
     HttpClientModule,
     SharedLegacyUiCommonModule,
+    SharedUserInterfaceMepSpinnerModule,
     DxButtonModule,
     DxPopupModule,
     DxMenuModule,

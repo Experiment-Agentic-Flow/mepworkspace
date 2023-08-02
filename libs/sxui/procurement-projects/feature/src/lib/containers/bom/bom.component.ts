@@ -59,9 +59,9 @@ export class BomComponent implements OnInit, OnDestroy {
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
     switch(previousRoute.route) {
-      case '/orders/myorders':
+      case '/orders/myquotesandorders':
         this.projectsFacade.selectedBom$ = this.projectsFacade.bom$;
-        this.breadCrumbs$ = this.bomBreadcrumbsService.myOrdersBreadCrumbs$;
+        this.breadCrumbs$ = this.bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$;
         break;
 
       case '/orders/orderlist':

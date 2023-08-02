@@ -3,7 +3,12 @@
   width="auto"
   [disabled]="!((drawingsFilesOrFolders$ | async)?.length > 0)"
   [acceptCustomValue]="true"
-  [value]="activeDrawingsConnectFolder ? activeDrawingsConnectFolder.name : t('newDrawingList.allDrawings')"
+  [value]="
+    (currentDrawingsSelection$ | async).name ??
+    ((currentDrawingsSelection$ | async).type === 'all'
+      ? t('newDrawingList.allDrawings')
+      : t('newDrawingList.unmanagedDrawings'))
+  "
   fieldTemplate="field"
   [dropDownOptions]="{ wrapperAttr: { id: 'dropdown-pop-up' } }"
 >
@@ -11,17 +16,6 @@
     <dx-text-box class="input-textbox" [value]="data" [readOnly]="true" [disabled]="true"></dx-text-box>
   </div>
   <div *dxTemplate="let data of 'content'">
-    <div class="all-drawings-button" (click)="onFolderSelectionChanged(null)">
-      <span>{{ t('newDrawingList.allDrawings') }}</span>
-      <i *ngIf="!activeDrawingsConnectFolder" class="ticons ticons-check check-icon"></i>
-    </div>
-    <div class="tree-view-container">
-      <mep-tree-view-folders
-        [drawingsFilesOrFolders]="drawingsFilesOrFolders$ | async"
-        [showCheckboxes]="false"
-        [selectedFolderId]="activeDrawingsConnectFolder"
-        (onFolderSelected)="onFolderSelectionChanged($event)"
-      ></mep-tree-view-folders>
-    </div>
+    <mep-drawings-folder-options (closeDropdown)="closeDropdown()"></mep-drawings-folder-options>
   </div>
 </dx-drop-down-box>

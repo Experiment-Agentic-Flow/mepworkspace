@@ -308,7 +308,6 @@ describe('AutomaticFittingsSolverService', () => {
     {
       lineItem: <any>{
         drawingId: 'drawingId',
-        drawingName: 'drawingName',
         estimateId: 'estimateId',
         sizeString: 'sizeString',
         wbsMetadata: {},
@@ -323,7 +322,6 @@ describe('AutomaticFittingsSolverService', () => {
     {
       lineItem: <any>{
         drawingId: 'drawingId',
-        drawingName: 'drawingName',
         estimateId: 'estimateId',
         wbsMetadata: {},
         workBreakdown1: {},
@@ -337,7 +335,6 @@ describe('AutomaticFittingsSolverService', () => {
     {
       lineItem: <any>{
         drawingId: 'drawingId',
-        drawingName: 'drawingName',
         estimateId: 'estimateId',
         wbsMetadata: {},
         workBreakdown1: {},
@@ -365,8 +362,7 @@ describe('AutomaticFittingsSolverService', () => {
         annotationId: 'annotationId',
         catalog: Catalog.Custom,
         discountMultiplier: 1,
-        drawingId: lineItem.drawingId,
-        drawingName: lineItem.drawingName,
+        drawingId: lineItem.drawingId,       
         estimateId: lineItem.estimateId,
         isAutomaticFitting: true,
         isAssembly: false,

@@ -28,6 +28,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private ContentSearchHelper _contentSearchHelper;
     private CustomAssemblyHelper _customAssemblyHelper;
     private CustomItemsData _customCountOnlyAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[7];
+    private CustomItemsData _countOnlyAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[12];
+    private CustomItemsData _customCountOnlyAssembly02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[4];
+    private CustomItemsData _lengthOnlyAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[13];
     private CustomItemsData customLengthOnlyAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[1];
     private CustomItemsData customLnCAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[0];
     private CustomItemsData customLnCAssembly_2 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[2];
@@ -69,7 +72,19 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLengthOnlyAssembly, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthOnlyAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [Then(@"the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail")]
+    public void ThenTheCustomCountOnlyAssemblyByAddingACountBasedFavoritesItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customCountOnlyAssembly02, 0);
 
       _projectHelper.DeleteAllProjects();
 

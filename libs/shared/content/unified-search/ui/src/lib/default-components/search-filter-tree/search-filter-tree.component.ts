@@ -22,15 +22,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   @Input() set selectedFilterIds(value: string[]) {
     this.expandedNodeKeys = value;
     this.removeLeafNode(value);
-
-    if (!!this.lastSelectedKey) {
-      setTimeout(() => {
-        this.treeList.instance?.navigateToRow(this.lastSelectedKey);
-      });
-    }
   }
-
-  private lastSelectedKey: string;
 
   @Output() selectionChanged = new EventEmitter<string[]>();
   @Output() itemExpanded = new EventEmitter<string>();
@@ -49,19 +41,21 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
 
   onRowExpanded(e: Node) {
     this.updateExpandedNodeKeys(e);
-    this.expandedNodeKeys.push(e.key);
-    let currentNode = this.treeList.instance.getNodeByKey(e.key);
+    const lastSelectedKey = e.key;
+    this.expandedNodeKeys.push(lastSelectedKey);
+    let currentNode = this.treeList.instance.getNodeByKey(lastSelectedKey);
     while (currentNode.hasChildren && currentNode.children?.length === 1) {
       currentNode = currentNode.children[0];
       this.expandedNodeKeys.push(currentNode.key);
     }
     this.selectionChanged.emit([...this.expandedNodeKeys]);
 
-    this.lastSelectedKey = e.key;
+    setTimeout(() => {
+      this.treeList?.instance?.navigateToRow(lastSelectedKey);
+    });
   }
 
   onCellClick(e: Node) {
-    this.lastSelectedKey = undefined;
     const currentNode = this.treeList.instance.getNodeByKey(e.key);
     this.expandedNodeKeys.includes(currentNode.key)
       ? this.treeList.instance.collapseRow(currentNode.key)

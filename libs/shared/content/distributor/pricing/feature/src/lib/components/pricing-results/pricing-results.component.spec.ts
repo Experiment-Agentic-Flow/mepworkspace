@@ -82,7 +82,7 @@ describe('PriceResultsComponent', () => {
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DistributorPricingService, useFactory: () => distributorPricingService },
-        { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub }
       ],
     }).compileComponents();
   });

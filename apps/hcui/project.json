@@ -1,11 +1,12 @@
 {
   "name": "hcui",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/hcui/src",
   "projectType": "application",
   "prefix": "mep",
   "generators": {
     "@schematics/angular:component": {
-      "styleext": "scss"
+      "style": "scss"
     }
   },
   "targets": {

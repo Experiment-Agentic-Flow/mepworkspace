@@ -1,0 +1,50 @@
+
+.caHeader {
+  padding: 0 0.25rem;
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  height: 56px;
+  z-index: 999;
+  background-color: #fff;
+  border-bottom: 1px solid #ddd;
+  box-shadow: 0 2px 2px 0 rgb(0 0 0 / 10%);
+  user-select: none;
+
+    h1 {
+      white-space: nowrap;
+      margin: 0px;
+      padding: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      width: fit-content;
+      @media only screen and (max-width: 890px){
+        display:none;
+      }
+    }
+
+    div.headerLogo {
+      flex-grow:1;
+      padding-left: 8px;
+      white-space: nowrap;
+      min-width: 0;
+      img {
+        max-height: 26px;
+        max-width: calc(100% - 12px);
+        height: 26px;
+      }
+    }
+  }
+
+.reportView {
+  height: calc(100vh - 62px - 18px);
+  margin: 0 auto;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.errorContainer {
+  padding: 24px 24px;
+}

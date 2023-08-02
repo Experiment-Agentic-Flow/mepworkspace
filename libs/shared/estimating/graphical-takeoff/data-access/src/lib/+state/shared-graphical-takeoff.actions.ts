@@ -20,3 +20,8 @@ export const loadSharedGraphicalTakeoffFailure = createAction(
   '[SharedGraphicalTakeoff/API] Load SharedGraphicalTakeoff Failure',
   props<{ error: any }>()
 );
+
+export const toggleRenameCurrentDrawingForm = createAction(
+  '[SharedGraphicalTakeoff Page] Toggle rename current drawing window',
+  (showRenameCurrentDrawingForm: boolean) => ({ showRenameCurrentDrawingForm })
+);

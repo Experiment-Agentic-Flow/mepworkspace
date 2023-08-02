@@ -42,6 +42,10 @@
         <mep-styles-overview [isJobStyleLevelVisible]="isJobStyleLevelVisible"></mep-styles-overview>
       </div>
 
+      <div id="layer-templates-settings" *ngIf="selectedSettingLink === 'canvasSettings.layerTemplatesSettings'">
+        <mep-layer-templates></mep-layer-templates>
+      </div>
+
       <div
         class="p-2"
         id="symbol-points-settings"

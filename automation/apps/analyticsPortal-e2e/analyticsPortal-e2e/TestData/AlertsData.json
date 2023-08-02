@@ -41,6 +41,16 @@
       "AlertName": "default",
       "NotifEndDate": "default",
       "NotifEmail": "default"
+    },
+    "ACWeeklyDefaultAdsTwo": {
+      "Monitor": "AdClick",
+      "Trigger": "Weekly",
+      "Ads": "Two",
+      "TriggerCount": "",
+      "TriggerDates": "",
+      "AlertName": "default",
+      "NotifEndDate": "default",
+      "NotifEmail": "default"
     }
   },
   "AdImpression": {

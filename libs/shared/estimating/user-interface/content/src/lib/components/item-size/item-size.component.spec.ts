@@ -722,7 +722,7 @@ describe('ItemSizeComponent', () => {
       expect(onChangeSpy).toHaveBeenCalledWith(mockSelection);
     });
 
-    it('should trigger on change when isRequired values are different', () => {
+    it('should NOT trigger on change when isRequired values are different', () => {
       //Setup initial component configuration
       const onChangeSpy = jasmine.createSpy('onChange');
       const fixture = setupFixture();

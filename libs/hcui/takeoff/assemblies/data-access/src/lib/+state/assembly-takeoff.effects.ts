@@ -29,11 +29,32 @@ export class AssemblyTakeoffEffects {
       map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
+  
+
+  loadAssemblyItemDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        AssemblyTakeoffAction.assemblyLibraryItemAdded,
+        AssemblyTakeoffAction.assemblyFavoriteItemAdded
+      ),
+      withLatestFrom(this.stateService.libraryContentProviders$),
+      switchMap(([action, providers]) =>
+        providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
+          map((content) => {
+            return AssemblyTakeoffAction.assemblyItemDetailsLoaded({ item: content })
+          }),
+          catchError((error) => {
+            return of(SharedTakeoffActions.takeoffContentLoadingFailure({ error }));
+          })
+        )
+      ),
+    )
+  );
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.contentSelected),
-      withLatestFrom(this.stateService.contentProviders$),
+      withLatestFrom(this.stateService.assembliesContentProviders$),
       switchMap(([action, providers]) =>
         providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
           map((content) => {
@@ -103,7 +124,9 @@ export class AssemblyTakeoffEffects {
         AssemblyTakeoffAction.assemblyItemHowManyChanged,
         AssemblyTakeoffAction.assemblyItemHowOftenChanged,
         AssemblyTakeoffAction.assemblyItemMeasureTypeChanged,
-        AssemblyTakeoffAction.assemblyItemDeleted
+        AssemblyTakeoffAction.assemblyItemDeleted,
+        AssemblyTakeoffAction.assemblyItemDetailsLoaded,
+        AssemblyTakeoffAction.assemblyCustomItemAdded
       ),
       withLatestFrom(
         this.assemblyTakeoffFacade.assemblyCount$,
@@ -124,7 +147,10 @@ export class AssemblyTakeoffEffects {
                 laborQuantity: 1,
                 laborTotal: response.totalLabor,
               })
-            )
+            ),
+            catchError(() => {
+              return of(SharedTakeoffActions.takeoffPriceAndLaborCalculatedFailure());
+            })
           );
       })
     )

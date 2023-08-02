@@ -90,6 +90,7 @@ export const environment = {
     settings: true,
     drawingLegend: true,
     symbolPoints: false,
+    layerTemplates: false,
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,

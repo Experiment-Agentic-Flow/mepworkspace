@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
+import { DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { FabricExtensionsLengthDecoration } from './fabric.extension.length-decoration';
 
 describe('FabricExtensionLengthDecoration', () => {

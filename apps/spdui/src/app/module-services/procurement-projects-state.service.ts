@@ -13,7 +13,7 @@ export class ProcurementProjectsStateService extends StateService {
   license$: undefined; // Not used, needed only by the shared Project Resolver (which is not in use)
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
-  isPojectAddressVisible$: Observable<boolean>;
+  isProjectAddressVisible$: Observable<boolean>;
 
   constructor(
     private readonly mepAuthenticateFacade: MepAuthenticateFacade,
@@ -21,6 +21,6 @@ export class ProcurementProjectsStateService extends StateService {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
-    this.isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
+    this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
   }
 }

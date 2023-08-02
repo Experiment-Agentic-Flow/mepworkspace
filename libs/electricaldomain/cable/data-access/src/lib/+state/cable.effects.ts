@@ -6,8 +6,8 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
-import { CableEntity, CableEuroClassificationOptions } from './cable.models';
-import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
+import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest } from './cable.models';
+import { ApplyResponse, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
 import { CableFacade } from './cable.facade';
 
 @Injectable()
@@ -23,7 +23,11 @@ this.actions$.pipe(
     action => {
       return this.cableService$.getCableOptions(action.projectId, action.cableId).pipe(
         map(
-          (response: CableEntity) => CableActions.getCableOptionsSuccess({projectId: action.projectId, cableId: action.cableId, cable: response})
+          (response: CableEntity) => {
+            return CableActions.getCableOptionsSuccess({
+              projectId: action.projectId, cableId: action.cableId, cable: response
+            });
+          }
         ),
         catchError((error) => of(CableActions.getCableOptionsFailure({error})))
       )
@@ -72,7 +76,7 @@ this.actions$.pipe(
 
 callCableActionsGetCableOptions$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setCableType, CableActions.setInstallationMethod),
+  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
@@ -92,6 +96,118 @@ this.actions$.pipe(
           (response: CableEuroClassificationOptions) => CableActions.getCableEuroClassificationOptionsSuccess({cableEuroClassificationOptions: response})
         ),
         catchError((error) => of(CableActions.getCableEuroClassificationOptionsFailure({error})))
+      )
+    }
+  )
+)
+);
+
+callCableActionsGetCalculatedCd$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.setDepthOfLay),
+  switchMap(
+    (action) => [CableActions.getCalculatedCd()]
+  )
+)
+);
+
+getCalculatedCd$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.getCalculatedCd),
+  withLatestFrom(this.cableFacade$.fetchedCable$),
+  switchMap(
+    ([action, cable]) => {
+      let cdCalculationRequest = {} as CdCalculationRequest;
+
+      // console.log("depthOfLay: " +  cable?.inGroundProperties?.depthOfLay!);
+      // //TODO add real RegulatoryAuthority
+      // console.log("regulatoryAuthority: " + RegulatoryAuthority.UKAMD2);
+      // console.log("cableTypeId: " +  cable?.cableType?.id!);
+      // console.log("installationMethodId: " +  cable?.installationMethod?.id!);
+      // console.log("cablePhase: " +  cable?.phase!);
+      // console.log("cableSizeId: " +  cable?.size?.id!);
+      // console.log("isCableSizeAuto: " +  cable?.size?.isAuto!);
+
+      cdCalculationRequest = {
+        depthOfLay: cable?.inGroundProperties?.depthOfLay!,
+        //TODO add real RegulatoryAuthority
+        regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+        cableTypeId: cable?.cableType?.id!,
+        installationMethodId: cable?.installationMethod?.id!,
+        cablePhase: cable?.phase!,
+        cableSizeId: cable?.size?.id!,
+        isCableSizeAuto: cable?.size?.isAuto!,
+      };
+
+      return this.cableService$.getCalculatedCd(cdCalculationRequest!).pipe(
+        map(
+          (response: number | undefined) => {
+            // console.log("response: " + response);
+            return CableActions.getCalculatedCdSuccess({calculatedCd: response})
+          }
+        ),
+        catchError((error) => {
+          console.log(error.error.errors);
+          alert(error.message);
+          return of(CableActions.getCalculatedCdFailure({error}));
+        }
+        )
+      )
+    }
+  )
+)
+);
+
+callCableActionsGetCalculatedCs$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.setSoilThermalResistivity),
+  switchMap(
+    (action) => [CableActions.getCalculatedCs()]
+  )
+)
+);
+
+getCalculatedCs$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.getCalculatedCs),
+  withLatestFrom(this.cableFacade$.fetchedCable$),
+  switchMap(
+    ([action, cable]) => {
+      let csCalculationRequest = {} as CsCalculationRequest;
+
+      // console.log("soilThermalResistivity: " +  cable?.inGroundProperties?.soilThermalResistivity!);
+      // //TODO add real RegulatoryAuthority
+      // console.log("regulatoryAuthority: " + RegulatoryAuthority.UKAMD2);
+      // console.log("cableTypeId: " +  cable?.cableType?.id!);
+      // console.log("installationMethodId: " +  cable?.installationMethod?.id!);
+      // console.log("cablePhase: " +  cable?.phase!);
+      // console.log("cableSizeId: " +  cable?.size?.id!);
+      // console.log("isCableSizeAuto: " +  cable?.size?.isAuto!);
+
+      csCalculationRequest = {
+        thermalResistivity: cable?.inGroundProperties?.soilThermalResistivity!,
+        //TODO add real RegulatoryAuthority
+        regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+        cableTypeId: cable?.cableType?.id!,
+        installationMethodId: cable?.installationMethod?.id!,
+        cablePhase: cable?.phase!,
+        cableSizeId: cable?.size?.id!,
+        isCableSizeAuto: cable?.size?.isAuto!,
+      };
+
+      return this.cableService$.getCalculatedCs(csCalculationRequest!).pipe(
+        map(
+          (response: number | undefined) => {
+            // console.log("response: " + response);
+            return CableActions.getCalculatedCsSuccess({calculatedCs: response})
+          }
+        ),
+        catchError((error) => {
+          console.log(error.error.errors);
+          alert(error.message);
+          return of(CableActions.getCalculatedCsFailure({error}));
+        }
+        )
       )
     }
   )

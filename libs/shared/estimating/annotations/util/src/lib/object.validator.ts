@@ -2,7 +2,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { AnnotationsConstants } from './config/annotation-constants';
 const { OBJECT_CONSTANTS } = AnnotationsConstants;
 
-export default class ObjectValidator {
+export class ObjectValidator {
   static isValidUoM(uom: any) {
     if (uom && uom.id && uom.name && uom.abbreviation) {
       return true;

@@ -1,37 +1,116 @@
 using liveCount_e2e.Pages.Header;
+using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using MEP.automation.core;
+using liveCount_e2e.TestData.Canvas;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
+using MEP.automation.drawingUpload.Helper;
+using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.settings.Helper;
+using Newtonsoft.Json;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Helper
 {
   public class CanvasSetupHelper
   {
-    private WebDriverManager _webDriverManager;
+    #region Data
+
+    private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
+    private DrawingScale _imperialScales = scales[0];
+    private DrawingScale _metricScales = scales[1];
+
+    #endregion
+
+    #region Private Variables
+
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasScaleDropdownPage _canvasScaleDropdownPage;
+    private DrawingsHelper _drawingsHelper;
     private HeaderPage _headerPage;
+    private JobsPage _jobsPage; 
+    private JobsHelper _jobsHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private ScenarioContext _scenarioContext;
+    private string _scenarioRegionIndustry;
     private SettingsStyleHelper _settingsStyleHelper;
+    private Spinners _spinner;
     private WaitHelper _waitHelper;
-  
 
-    public CanvasSetupHelper(WebDriverManager webDriverManager)
-  
+    #endregion
+
+    #region Constructor
+    public CanvasSetupHelper
+      (
+      CanvasLayerHelper canvasLayerHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasScaleDropdownPage canvasScaleDropdownPage,
+      DrawingsHelper drawingsHelper,
+      HeaderPage headerPage,
+      JobsPage jobsPage,
+      JobsHelper jobsHelper,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      ScenarioContext scenarioContext,
+      SettingsStyleHelper settingsStyleHelper,
+      Spinners spinner,
+      WaitHelper waitHelper
+      )
     {
-      _webDriverManager = webDriverManager;
-      _canvasLayerHelper = new CanvasLayerHelper(webDriverManager);
-      _canvasLeftHandNavigationToolbarPage = new CanvasLeftHandNavigationToolbarPage(webDriverManager);
-      _headerPage = new HeaderPage(webDriverManager); 
-      _leftHandNavigationPanelPage = new LeftHandNavigationPanelPage(webDriverManager);
-      _settingsStyleHelper = new SettingsStyleHelper(webDriverManager);
-      _waitHelper = new WaitHelper(webDriverManager);
+      _canvasLayerHelper = canvasLayerHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasScaleDropdownPage = canvasScaleDropdownPage;
+      _drawingsHelper = drawingsHelper;
+      _headerPage = headerPage;
+      _jobsPage = jobsPage;
+      _jobsHelper = jobsHelper;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _scenarioContext = scenarioContext;
+      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _settingsStyleHelper = settingsStyleHelper;
+      _spinner = spinner;
+      _waitHelper = waitHelper;
     }
 
+    public void CreateJobUploadDrawing(string drawingName)
+    {
+      var scale = _imperialScales.oneEighthToOne;
+      var unitOfMeasure = "Imperial (feet, inches)";
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      {
+        scale = _metricScales.oneTo500;
+        unitOfMeasure = "Metric (centimeters, meters)";
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        _jobsHelper.DeleteAllJobs();
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _jobsHelper.CreateJob(unitOfMeasure);
+      _jobsPage.IsFirstJobDisplayed();
+      _jobsPage.ClickFirstJobDisplayed();
+      _jobsPage.DoubleClickFirstJobDisplayed();
+      _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
+      _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
+      SetScale(scale, "drawingsPage");
+      LaunchCanvasSetActualSize();
+    }
+
+    #endregion
     public void LaunchCanvasSetActualSize()
     {
       _leftHandNavigationPanelPage.ClickTakeoffLink();
@@ -41,7 +120,6 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     }
 
-
     public void LaunchCanvasSetFitToWindow()
     {
       _leftHandNavigationPanelPage.ClickTakeoffLink();
@@ -50,7 +128,6 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
     }
-
 
     public void CreateCustomLayerWithStyleSetActiveOnCanvas()
     {
@@ -64,6 +141,20 @@ namespace liveCount_e2e.Helper
       _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
       _canvasLayerHelper.SelectLayerByNameFromDropdown();
       _waitHelper.PowerNap();
+    }
+
+    public void SetScale(string scale, string scaleLocation)
+    { 
+      if (scaleLocation == "drawingsPage")
+      {
+        _drawingsHelper.ClickScaleDropdownSelectScale(0, scale);
+      }
+      else if (scaleLocation == "canvas")
+      {
+        _canvasScaleDropdownPage.ClickCanvasScaleDropdown();
+        _canvasScaleDropdownPage.ClickSpecificScaleInCanvasDropdown(scale);
+        _waitHelper.PowerNap("medium");
+      }
     }
   }
 }

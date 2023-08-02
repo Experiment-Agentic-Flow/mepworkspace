@@ -1,10 +1,10 @@
-<div class="modal-header">
-  <h5 class="modal-title" id="contactinformation-title">Contact Information</h5>
+<div class="modal-header" id="contactInformationModal">
+  <h5 class="modal-title" id="contactInformationTitle">Contact Information</h5>
   <button type="button" class="close" aria-label="Close" (click)="close()">
     <span aria-hidden="true">×</span>
   </button>
 </div>
-<div class="modal-body">
+<div class="modal-body" id="contactInformationLinks">
   <ul class="list-group">
     <li class="list-group-item">
       <a
@@ -82,5 +82,5 @@
   </ul>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-primary" (click)="close()">Close</button>
+  <button type="button" class="btn btn-primary" id="contactInformationClose" (click)="close()">Close</button>
 </div>

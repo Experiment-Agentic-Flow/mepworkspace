@@ -3,10 +3,12 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@ngneat/transloco';
 import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { StateService } from '../../../application-services/state.service';
 
 @Injectable()
 export class DistributorsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+
+  constructor(private translocoService: TranslocoService, private stateService: StateService) {}
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
@@ -28,12 +30,20 @@ export class DistributorsGridColumnDefinition {
     });
   }
 
+  get vendorCode(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'vendorCode',
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.vendorCode'),
+      allowEditing: true
+    });
+  }
+
   get statusUtc(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'statusUtc',
       dataType: 'datetime',
       format: this.translocoService.translate('dateTimeFormat'),
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate')    
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate'),
     });
   }
 

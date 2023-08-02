@@ -53,5 +53,9 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   on(SharedTakeoffAction.takeoffDetailsLoaded, (state, action) => ({
     ...state,
     measureType: action.details.measureType,
+  })),
+  on(SharedTakeoffAction.measureTypeChanged, (state, action) => ({
+    ...state,
+    measureType: action.measureType,
   }))
 );

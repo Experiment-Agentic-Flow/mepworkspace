@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Annotation, LegacyAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   Drawing,
   Legend,
@@ -9,6 +8,13 @@ import {
   SortItem,
   SORT_DIRECTION,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  FabricLegend,
+  FABRIC_LEGEND_GROUP_ID,
+  FABRIC_LEGEND_ID,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
@@ -18,8 +24,6 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 export enum LEGEND_CONSTANTS {
   STYLE = 'styleItem',
@@ -31,8 +35,6 @@ export enum LEGEND_CONSTANTS {
   SORT_DESCRIPTION = 'sortLegendDescription',
   SORT_TYPE = 'sortLegendType',
   SORT_ESTIMATOR = 'sortLegendEstimator',
-  ID = 'legendId',
-  GROUP_ID = 'legendGroupId',
   ESTIMATOR_PROPERTY = 'estimator',
   QUANTITY_PROPERTY = 'quantity',
   DESCRIPTION_PROPERTY = 'description',
@@ -78,13 +80,13 @@ export class LegendProcessor {
     }
 
     this.readLegendOptions(drawing);
-    return await this.generateLegend(drawing, annotations, canvas);
+    return await this.generateLegend(drawing, annotations, canvas as fabric.MepCanvas);
   }
 
   /**
    * Generates canvas legend from provided annotations
    */
-  private async generateLegend(drawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.Canvas) {
+  private async generateLegend(drawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.MepCanvas) {
     if (!annotations || annotations.length <= 0) {
       return;
     }
@@ -111,14 +113,14 @@ export class LegendProcessor {
    * Loads the legend svg at the mentioned position on canvas if requested.
    * @returns The generated legend as a canvas element.
    */
-  private svgLegendToCanvasLegend(legendSvg: string, canvas: fabric.Canvas) {
+  private svgLegendToCanvasLegend(legendSvg: string, canvas: fabric.MepCanvas) {
     //replace dedicated characters for when converting svg to fabric elements
     legendSvg = legendSvg.replace(/&/g, '&amp;');
 
-    return new Promise<fabric.Object & LegacyAnnotation>((resolve) => {
+    return new Promise<FabricLegend>((resolve) => {
       fabric.loadSVGFromString(legendSvg, (results, renderOptions) => {
         this.shiftColumnsByMaxDescription(results);
-        const obj = fabric.util.groupSVGElements(results, renderOptions) as fabric.Group & LegacyAnnotation;
+        const obj = fabric.util.groupSVGElements(results, renderOptions) as FabricLegend;
 
         this.setLegendProperties(obj);
         if (canvas) {
@@ -304,7 +306,7 @@ export class LegendProcessor {
           }
           case LEGEND_CONSTANTS.QUANTITY: {
             let quantityText = `${legendItem.quantity}`;
-            if (legendItem.type.key !== GROUP_TYPE.pointGroup) {
+            if (legendItem.type.key !== AnnotationGroupType.manualCountTakeoff) {
               quantityText += this.options.quantityAbbreviation;
             }
             content = `<text id="${LEGEND_CONSTANTS.QUANTITY + '_' + order}" x="${
@@ -406,8 +408,10 @@ export class LegendProcessor {
   /**
    * Removes any existing legend items from current canvas,
    */
-  private removeCanvasLegend(canvas: fabric.Canvas) {
-    const legends = canvas.getObjects().filter((x: any) => x.groupType === GROUP_TYPE.legend);
+  private removeCanvasLegend(canvas: fabric.MepCanvas) {
+    const legends = canvas.getObjects().filter((x): x is FabricLegend => {
+      return 'groupType' in x && x.groupType === MiscFabricGroupType.legend;
+    });
     legends.forEach((legend) => {
       canvas.remove(legend);
       canvas.requestRenderAll();
@@ -476,11 +480,11 @@ export class LegendProcessor {
   /**
    * Sets legend position and canvas relative properties.
    */
-  private setLegendProperties(legendObj: fabric.Group & LegacyAnnotation) {
-    legendObj.id = LEGEND_CONSTANTS.ID;
-    legendObj.groupId = LEGEND_CONSTANTS.GROUP_ID;
+  private setLegendProperties(legendObj: FabricLegend) {
+    legendObj.id = FABRIC_LEGEND_ID;
+    legendObj.groupId = FABRIC_LEGEND_GROUP_ID;
     legendObj.subTargetCheck = true;
-    legendObj.groupType = GROUP_TYPE.legend;
+    legendObj.groupType = MiscFabricGroupType.legend;
     legendObj.selectable = true;
     legendObj.hidden = false;
     legendObj.counted = true;

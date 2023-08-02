@@ -6,6 +6,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { JobConfigurationGridComponent } from './job-configuration-grid.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('JobConfigurationGridComponent', () => {
   let component: JobConfigurationGridComponent;
@@ -23,6 +24,7 @@ describe('JobConfigurationGridComponent', () => {
       ],
       declarations: [JobConfigurationGridComponent, MockComponent(MEPGridComponent)],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobConfigurationGridComponent);

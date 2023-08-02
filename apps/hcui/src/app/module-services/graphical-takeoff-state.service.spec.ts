@@ -19,6 +19,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
+import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -78,7 +79,6 @@ describe('GraphicalTakeoffStateService', () => {
       featureFlagData$: of(),
       isNALicenseFlag: of(false),
       featureAutomaticFittings$: of(),
-      featureDevAddTakeoffSaga$: of(),
       license$: of(),
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
@@ -124,8 +124,10 @@ describe('GraphicalTakeoffStateService', () => {
       },
       get deleteErrorInformation$() {
         return EMPTY;
-      }
+      },
     };
+
+    const autoRenameFacadeStub = <any>{ isAutoRenameSnapshotPanelOpen$: EMPTY };
 
     const notifyDetachedWindowService = <any>{
       notifyActiveAnnotationsUpdated() {},
@@ -151,6 +153,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsStub },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
         { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
+        { provide: AutoRenameFacade, useFactory: () => autoRenameFacadeStub },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
@@ -440,21 +443,22 @@ describe('GraphicalTakeoffStateService', () => {
         expected: false,
       },
     ].forEach((testCase) => {
-      it(`should emit ${testCase.expected} based on 
-        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag}, 
-        load rooted folders is ${testCase.isRootFoldersLoaded}, 
-        region ${testCase.region}, 
-        estimate industry ${testCase.estimateIndustry} 
+      it(`should emit ${testCase.expected} based on
+        TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag},
+        load rooted folders is ${testCase.isRootFoldersLoaded},
+        region ${testCase.region},
+        estimate industry ${testCase.estimateIndustry}
         and isNaLicenseFlag ${testCase.isNaLicenseFlag}`, () => {
-
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
         const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
 
-        assembliesFacade.isRootFoldersLoaded$ = of (testCase.isRootFoldersLoaded);
+        assembliesFacade.isRootFoldersLoaded$ = of(testCase.isRootFoldersLoaded);
         estimatesFacade.selectedEstimateIndustry$ = of(testCase.estimateIndustry);
-        licenseFacade.featureFlagData$ = of({ TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag } as FeatureToggleData);
+        licenseFacade.featureFlagData$ = of({
+          TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag,
+        } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         licenseFacade.isNALicenseFlag$ = of(testCase.isNaLicenseFlag);
         spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
@@ -504,19 +508,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result[0]).toEqual(expectedAnnotationGroups);
   });
-
-  [true, false].forEach((value) =>
-    it('should set isDevAddTakeoffSaga$ with the featureDevAddTakeoffSaga$ from LicenseFacade', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevAddTakeoffSaga$ = of(value);
-
-      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-      const result = [];
-      service.isDevAddTakeoffSagaEnabled$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(value);
-    })
-  );
 
   [true, false].forEach((value) =>
     it('should set isAutoFittingsToggled$ with the isAutoFittingsToggled$ from estimateTakeoffFacade', () => {
@@ -732,7 +723,6 @@ describe('GraphicalTakeoffStateService', () => {
     });
   });
 
-
   it('should set deleteErrorInformation$', () => {
     const deleteErrorInformation = { errorMessage: 'error on delete' };
     const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
@@ -743,5 +733,33 @@ describe('GraphicalTakeoffStateService', () => {
     subject.deleteErrorInformation$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(deleteErrorInformation);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureRefactorFavoriteTakeoff$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_RefactorFavoriteTakeoff: testcase } as FeatureToggleData);
+
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureRefactorFavoriteTakeoff$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isAutoRenameSnapshotPanelOpen$', () => {
+      const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+      autoRenameFacade.isAutoRenameSnapshotPanelOpen$ = of(testcase);
+
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isAutoRenameSnapshotPanelOpen$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
   });
 });

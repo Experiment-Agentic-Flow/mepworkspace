@@ -95,6 +95,7 @@ export const environment = {
     settings: true,
     drawingLegend: true,
     symbolPoints: false,
+    layerTemplates: false,
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,
@@ -107,7 +108,7 @@ export const environment = {
     craftTableAssemblyTakeoff: false,
     measurementSummary: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off,
+    useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
   },
 };

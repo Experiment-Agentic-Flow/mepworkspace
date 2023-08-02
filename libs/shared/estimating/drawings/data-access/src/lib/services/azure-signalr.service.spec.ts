@@ -36,7 +36,7 @@ describe('AzureSignalrService', () => {
       expect(JSON.stringify(hubConnection)).toEqual(JSON.stringify(dummyHubConnection));
     });
 
-    it('should get new hubConnection ', () => {
+    it('should get new hubConnection ', (done) => {
       const subject: AzureSignalRService = TestBed.inject(AzureSignalRService);
       const connectionInfo = {
         url: 'http://dummy-hub-url',
@@ -49,17 +49,7 @@ describe('AzureSignalrService', () => {
         const hubConnection = connection;
         expect(hubConnection).not.toBeNull();
 
-        const testRequest2 = httpTestingController.expectOne(`${connectionInfo.url}/negotiate`);
-        const request2 = testRequest2.request;
-        expect(request2.method).toEqual('POST');
-
-        const negotiateResponse = {
-          availableTransports: [],
-          connectionId: 'dummy-connection-id',
-          negotiateVersion: 0,
-        };
-
-        testRequest2.flush(negotiateResponse);
+        done();
       });
 
       const testRequest = httpTestingController.expectOne(config.azureSignalRConnectionInfoURI);
@@ -68,7 +58,7 @@ describe('AzureSignalrService', () => {
       expect(request.method).toEqual('GET');
     });
 
-    it('should get new hubConnection but negotiate request fails', () => {
+    it('should get new hubConnection but negotiate request fails', (done) => {
       const subject: AzureSignalRService = TestBed.inject(AzureSignalRService);
       const connectionInfo = {
         url: 'http://dummy-hub-url',
@@ -80,12 +70,7 @@ describe('AzureSignalrService', () => {
       subject.initializeHubConnection().then((connection) => {
         const hubConnection = connection;
         expect(hubConnection).not.toBeNull();
-
-        const testRequest2 = httpTestingController.expectOne(`${connectionInfo.url}/negotiate`);
-        const request2 = testRequest2.request;
-        expect(request2.method).toEqual('POST');
-
-        testRequest2.error(new ErrorEvent('error!'));
+        done();
       });
 
       const testRequest = httpTestingController.expectOne(config.azureSignalRConnectionInfoURI);

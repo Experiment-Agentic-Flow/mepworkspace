@@ -1,6 +1,7 @@
 using hcui_e2e.Pages.ItemLibrary;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using Xunit;
 
 namespace hcui_e2e.Helpers.ItemLibrary
 {
@@ -17,6 +18,12 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemsPage = itemsPage;
       _spinner = spinners;
       _waitHelper = waitHelper;
+    }
+
+    public void CheckItemExists(ItemLibrary item)
+    {
+      _itemsPage.DoubleClickItemListDisplayed();
+      CommonStepsToValidateItem(item);
     }
 
     public void CreateItem(ItemLibrary item, bool quantityIs = false)
@@ -83,6 +90,20 @@ namespace hcui_e2e.Helpers.ItemLibrary
       }
       _itemsPage.ClickAddNewCustomItemButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    private void CommonStepsToValidateItem(ItemLibrary item)
+    {
+      Assert.Equal(item.CatalogNumber, _itemsPage.CatalogNumberDisplayed(0));
+      Assert.Equal(item.ItemDescription, _itemsPage.ItemDescriptionDisplayed(0));
+      Assert.Equal(item.Size, _itemsPage.ItemSizeDisplayed(0));
+      Assert.Equal(item.Material, _itemsPage.ItemMaterialDisplayed(0));
+      Assert.Equal(item.ItemType, _itemsPage.ItemItemTypeDisplayed(0));
+      Assert.Equal(item.Price, _itemsPage.ItemPriceDisplayed(0));
+      Assert.Equal(item.Labor, _itemsPage.ItemLaborDisplayed(0));
+      Assert.Equal(item.PriceUnit, _itemsPage.ItemPriceUnitDisplayed(0));
+      Assert.Equal(item.LaborUnit, _itemsPage.ItemLaborUnitDisplayed(0));
+      Assert.Equal(item.QuantityIs, _itemsPage.ItemQuantityIsDisplayed(0));
     }
   }
 }

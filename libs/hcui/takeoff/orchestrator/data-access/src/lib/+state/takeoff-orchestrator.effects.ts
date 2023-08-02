@@ -168,11 +168,11 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
-  //the response from saveTakeoff is done using SignalR, so no action is dispatched as part of this effect
-  //the SignalR flow for saveTakeoff response is implemented in takeoff-orchestrator data-access library
-  saveTakeoff$ = createEffect(() =>
+  //the response from createLineItemsAnnotations is done using SignalR, so no action is dispatched as part of this effect
+  //the SignalR flow for createLineItemsAnnotations response is implemented in takeoff-orchestrator data-access library
+  createLineItemsAnnotations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.saveTakeoff),
+      ofType(TakeoffOrchestratorActions.createLineItemsAnnotations),
       switchMap((action) =>
         this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup).pipe(
           switchMap(() => {

@@ -37,12 +37,12 @@ export class OrderItemsGridColumnDefinitions {
     });
   }
 
-  get totalCost() {
+  get totalPrice() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
-      dataField: 'totalCost',
+      dataField: 'requestPricing.totalPrice',
       alignment: 'right',
-      name: 'totalCost',
+      name: 'totalPrice',
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'totalCostCellTemplate',
@@ -69,7 +69,7 @@ export class OrderItemsGridColumnDefinitions {
   get supplierPrice() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierPrice`),
-      dataField: 'supplierPrice',
+      dataField: 'responsePricing.totalPrice',
       alignment: 'right',
       name: 'supplierPrice',
       visible: false,
@@ -118,7 +118,7 @@ export class OrderItemsGridColumnDefinitions {
         templateName: 'orderItemsNotificationCellTemplate',
         component: OrderItemsCellTemplateComponent
       },
-      dataField: 'supplierQuantity',
+      dataField: 'responsePricing.quantity',
       alignment: 'right',
       name: 'supplierQuantity',
       visible: false,
