@@ -36,7 +36,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private Content naElecFavTradeItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
     private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
-    private string quantity = "10";
     
 
     public ItemLibrary_Take_off_Steps(
