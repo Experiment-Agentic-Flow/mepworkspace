@@ -130,7 +130,6 @@ export class OrderService {
       let orderLine: UpdateOrderLineView = {
         orderLineId: item.id,
         quantity: item.requestPricing.quantity,
-        totalCost: item.totalCost,
         costCode: item.costCode
       }
 
