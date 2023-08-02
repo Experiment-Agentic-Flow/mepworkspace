@@ -47,6 +47,14 @@ namespace sxui_e2e.Steps
       _waitHelper = waitHelper;
     }
 
+    public void CreateOrder(string type = "manual")
+    {
+      _orderHelper.InitiatePricing();
+      _pricingHelper.GetPrices(type);
+      _bomdetailPage.WaitUntilCheckBoxVisible();
+      _orderHelper.FillOutOrder(type);
+    }
+
     [Then(@"BOM greater quantities are accurate")]
     public void ThenBOMGreaterQuantitiesAreAccurate()
     {
@@ -102,10 +110,7 @@ namespace sxui_e2e.Steps
     [Then(@"the order is created")]
     public void ThenTheOrderIsCreated()
     {
-      _orderHelper.EnterQuantity("15");
-      expectedOrder = _orderDetailPage.ReturnOrderNumber();
-      _orderHelper.SaveAndFindOrder(expectedOrder);
-      Assert.Equal(expectedOrder, _myOrdersPage.ReturnOrderNumber());
+      _orderHelper.AssertOrderDetails();
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -118,17 +123,7 @@ namespace sxui_e2e.Steps
     [Then(@"the order is edited")]
     public void ThenTheOrderIsEdited()
     {
-      var attributeValue = "value";
-      _orderDetailPage.ClickDeliveryDetailsTab();
-      Assert.Equal(_orderFieldsData.RequiredDate, _orderDetailPage.ReturnRequiredByDate(attributeValue));
-      Assert.Equal(_orderFieldsData.BillingCountry, _orderDetailPage.ReturnBillingCountry(attributeValue));
-      Assert.Equal(_orderFieldsData.BillingAddress1, _orderDetailPage.ReturnBillingAddress1(attributeValue));
-      Assert.Equal(_orderFieldsData.BillingAddress2, _orderDetailPage.ReturnBillingAddress2(attributeValue));
-      Assert.Equal(_orderFieldsData.BillingCity, _orderDetailPage.ReturnBillingCity(attributeValue));
-      Assert.Equal(_orderFieldsData.BillingState, _orderDetailPage.ReturnBillingState(attributeValue));
-      Assert.Equal(_orderFieldsData.BillingPostalCode, _orderDetailPage.ReturnBillingPostalCode(attributeValue));
-      Assert.Equal(_orderFieldsData.NewTotalCost, _orderDetailPage.ReturnTotalCost());
-      Assert.Equal(_orderFieldsData.NewTotalQuantity, _orderDetailPage.ReturnTotalQuantity());
+      _orderHelper.AssertOrderDetails(true);
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -172,14 +167,14 @@ namespace sxui_e2e.Steps
     [When(@"BOM pricing is initiated")]
     public void WhenBOMPricingIsInitiated()
     {
-      InitiatePricing();
+      _orderHelper.InitiatePricing();
       _pricingHelper.PickSuppliers();
     }
 
     [When(@"lowest price is selected")]
     public void WhenLowestPriceIsSelected()
     {
-      InitiatePricing();
+      _orderHelper.InitiatePricing();
       _pricingHelper.PickSuppliers();
       _pricingHelper.SelectLowestPrice();
     }
@@ -187,7 +182,7 @@ namespace sxui_e2e.Steps
     [When(@"price selections are applied")]
     public void WhenPriceSelectionsAreApplied()
     {
-      InitiatePricing();
+      _orderHelper.InitiatePricing();
       _pricingHelper.PickSuppliers();
       _pricingHelper.SelectLowestPrice();
       _pricingHelper.ApplyPriceSelections();
@@ -220,16 +215,14 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
-      InitiatePricing();
-      _pricingHelper.GetPrices();
-      _bomdetailPage.WaitUntilCheckBoxVisible();
-      _orderHelper.FillOutOrder("manual");
+      CreateOrder();
+      expectedOrder = _orderDetailPage.ReturnOrderNumber();
+      _orderHelper.SaveAndReopenOrder(expectedOrder);
     }
 
     [When(@"the user deletes all items from the order")]
     public void WhenTheUserDeletesAlltemsFromTheOrder()
     {
-      _orderHelper.EnterQuantity("15");
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.DeleteAllItems();
       _orderHelper.GoToOrders();
@@ -239,8 +232,6 @@ namespace sxui_e2e.Steps
     [When(@"the user deletes an item from the order")]
     public void WhenTheUserDeletesAnItemFromAnOrder()
     {
-      _orderHelper.EnterQuantity("15");
-      _orderDetailPage.ClickSaveButton();
       previousItemCount = _orderDetailPage.ReturnItemCount();
       _orderHelper.DeleteAnItem();
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
@@ -250,11 +241,7 @@ namespace sxui_e2e.Steps
     [When(@"the user deletes an order")]
     public void WhenTheUserDeletesAnOrder()
     {
-      InitiatePricing();
-      _pricingHelper.GetPrices();
-      _bomdetailPage.WaitUntilCheckBoxVisible();
-      _orderHelper.FillOutOrder("manual");
-      _orderHelper.EnterQuantity("15");
+      CreateOrder();
       _orderHelper.SaveAndGoToOrders();
       _orderHelper.DeleteAllOrders();
     }
@@ -262,11 +249,7 @@ namespace sxui_e2e.Steps
     [When(@"the user edits an order")]
     public void WhenTheUserEditsAnOrder()
     {
-      InitiatePricing();
-      _pricingHelper.GetPrices();
-      _bomdetailPage.WaitUntilCheckBoxVisible();
-      _orderHelper.FillOutOrder("manual");
-      _orderHelper.EnterQuantity("15");
+      CreateOrder();
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
       _orderHelper.SaveAndReopenOrder(expectedOrder);
       _orderHelper.EditOrder();
@@ -276,31 +259,19 @@ namespace sxui_e2e.Steps
     [When(@"the user submits a digital order")]
     public void WhenTheUserSubmitsADigitalOrder()
     {
-      InitiatePricing();
-      _pricingHelper.GetPrices("digital");
-      _bomdetailPage.WaitUntilCheckBoxVisible();
-      _orderHelper.FillOutOrder("digital");
+      CreateOrder("digital");
       _orderHelper.EnterQuantity("15");
+      _orderDetailPage.EnterInternalNote("Quantity changed to 15");
       _orderHelper.SendOrder();
     }
 
     [When(@"the user submits an order")]
     public void WhenTheUserSubmitsAnOrder()
     {
-      InitiatePricing();
-      _pricingHelper.GetPrices();
-      _bomdetailPage.WaitUntilCheckBoxVisible();
-      _orderHelper.FillOutOrder("manual");
+      CreateOrder();
       _orderHelper.EnterQuantity("15");
+      _orderDetailPage.EnterInternalNote("Quantity changed to 15");
       _orderHelper.SendOrder();
-    }
-
-    private void InitiatePricing()
-    {
-      _orderHelper.CreateBOM();
-      _bomdetailPage.ClickCheckbox();
-      _bomdetailPage.WaitUntilButtonDisabledInvisible();
-      _bomdetailPage.ClickGetPricesButton();
     }
   }
 }
