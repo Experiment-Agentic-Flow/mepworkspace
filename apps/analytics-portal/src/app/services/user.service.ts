@@ -64,7 +64,7 @@ export class UserService {
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
   public postUpdateTerms(appId: string, tosAccepted: boolean, tosVersion: string): Observable<string>{
-    const url = `${this.baseUrl}/UpdateTerms/${appId}/${tosAccepted}/${tosVersion}`;
+    const url = `${this.baseUrl}/UpdateTerms/${tosAccepted}/${tosVersion}`;
     return this.http.post<string>(url, {})
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }

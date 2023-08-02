@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewEncapsulation } from '@angular/core';
 import { CustomerViewModel } from '../../models/customer-view-model';
 
 @Component({
@@ -17,6 +17,7 @@ export class CustomerSelectComponent implements OnInit {
 
   }
   public ngOnInit(){
+    console.log(this.companies);
   }
 
   public pick(item: CustomerViewModel){

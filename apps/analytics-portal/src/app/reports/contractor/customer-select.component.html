@@ -5,21 +5,22 @@
 </div>
 <ul class="list-group">
   <li class="list-group-item"
-  *ngFor="let item of datasets"
+  *ngFor="let item of companies"
   (click)="pick(item)"
+  [class.active]="item === selection"
   >
     {{item.name}}
   </li>
   <li
   class="list-group-item"
-  *ngIf="datasets === undefined">
+  *ngIf="companies === undefined">
     loading...
   </li>
 </ul>
 <div class="modal-footer">
   <button type="button"
-  class="btn btn-outline-dark" (click)="select()"
+  class="btn btn-primary" (click)="select()"
   [disabled]="selection === null">
-    Cancel
+    Select
   </button>
 </div>

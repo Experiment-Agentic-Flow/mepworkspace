@@ -74,37 +74,14 @@ export class IdentityService {
   public async setUser(res: AuthExchangeResponseModel) {
     this.userService.getUserProfile(environment.appId, res.uuid).subscribe(
       (user: UserViewModel) => {
-        if(user.customerRole.toLowerCase() ===
-        CustomerRole.contractor.toLowerCase()){
-          this.userService.getAllCustomers().subscribe((options) => {
-            if(options.length > 1){
-              // customer select
-              const initial = {
-                companies: res
-              };
-              const bsModalRef = this.modalService.show(CustomerSelectComponent, ModalSize.large, true, initial);
-              bsModalRef.content.saveEvent.subscribe((choice) => {
-                this.stateService.setEffectiveParentCustomer(choice);
-                this.stateService.setEffectiveChildCustomer(choice);
-                this.handleUserFound(user);
-                this.stateService.setContractorLicense(true);
-                this.modalService.hide(bsModalRef);
-              });
-            }
-            else if(options.length < 1){
-              this.stateService.setContractorLicense(false);
-              this.handleUserFound(user);
-            }
-            else {
-              this.stateService.setContractorLicense(true);
-              this.handleUserFound(user);
-            }
-          });// TODO error handle
+
+        this.stateService.setCurrentUser(user);
+        if(this.licenseCheck()){
+          this.incrementLoginCountAndDateForUser(user);
+          this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
+          this.stateService.effectiveChildCustomer, true);
         }
-        // non-contractor users
-        else{
-          this.handleUserFound(user);
-        }
+
       },
       async (error) => {
         switch (error.status) {
@@ -149,8 +126,8 @@ export class IdentityService {
           this.stateService.setEffectiveChildCustomer(childCustomer);
 
           // Internal users
-           if (this.stateService.currentUser.customerRole.toLowerCase()
-            === CustomerRole.internal.toLowerCase()) {
+          if (this.stateService.currentUser.customerRole.toLowerCase()
+             === CustomerRole.internal.toLowerCase()) {
              // save external customer choices
              this.stateService.setEffectiveParentCustomer(parentCustomer);
              // Save role
@@ -199,14 +176,7 @@ export class IdentityService {
     this.stateService.setTokenTimeout(moment(res.expires));
   }
 
-  public handleUserFound(user: UserViewModel){
-    this.stateService.setCurrentUser(user);
-    if(this.licenseCheck()){
-      this.incrementLoginCountAndDateForUser(user);
-      this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
-      this.stateService.effectiveChildCustomer, true);
-    }
-  }
+
   public handleUserNotFound(response: AuthExchangeResponseModel): void {
     this.createNewUser(response).subscribe((newUser: UserViewModel) => {
       this.stateService.setCurrentUser(newUser);

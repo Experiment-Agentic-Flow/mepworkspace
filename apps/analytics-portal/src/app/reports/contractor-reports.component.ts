@@ -4,12 +4,17 @@ import { ReportsService } from '../services/reports.service';
 import { CustomerService } from '../services/customer.service';
 import { LogService } from '../services/log.service';
 import { StateService } from '../services/state.service';
-import { ModalService } from '../services/modal.service';
+import { ModalService, ModalSize } from '../services/modal.service';
 import { ErrorService } from '../services/error.service';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CustomerRole } from '../models/customer-role';
 import { environment } from '../../environments/environment';
+import { UserService } from '../services/user.service';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { IdentityService } from '../services/identity.service';
+import { CustomerModel } from '../models/customer-model';
+import { CustomerSelectComponent } from './contractor/customer-select.component';
 
 
 @Component({
@@ -23,6 +28,8 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
   public reportName: string = null;
   public expirationTimer: any;
   public errorMessage = 'There was an error.';
+  public modalRef: BsModalRef;
+  public selectingCompany = true;
 
   constructor(
     public reportsService: ReportsService,
@@ -32,6 +39,8 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     public modalService: ModalService,
     public errorService: ErrorService,
     public internalNotificationService: InternalNotificationService,
+    public userService: UserService,
+    public identityService: IdentityService,
     private router: Router,
     private route: ActivatedRoute
   ) {
@@ -45,9 +54,6 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     !== CustomerRole.contractor){
       this.router.navigateByUrl('/home');
       return;
-    }
-    if(this.stateService.contractorLicense === false){
-      this.displayError('license marketing message');
     }
     //contractor reports don't have any header or footer navigational controls, including logout
     this.stateService.setHideHeaderFooterAndNav(true);
@@ -92,11 +98,61 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
 
   async ngOnInit(): Promise<void> {
     super.ngOnInit();
+
+      this.userService.getAllCustomers().subscribe((options) => {
+        if(options.length > 1){
+          // customer select
+          const initial = {
+            companies: options
+          };
+          this.modalRef = this.modalService.show(CustomerSelectComponent, ModalSize.large, true, initial);
+          this.modalRef.content.selectEvent.subscribe((choice) => {
+            if(choice.id < 0){
+              this.displayError('not in snowflake error');
+            }
+            else if(choice.id === 0){
+              this.displayError('license marketing message');
+            }
+            else {
+              this.stateService.setEffectiveParentCustomer(choice);
+              this.stateService.setEffectiveChildCustomer(choice);
+              const sendChoice = {
+                id: choice.id,
+                name: choice.name,
+                role: CustomerRole.contractor
+              } as CustomerModel;
+              this.identityService.addCustomerIdClaims(sendChoice, sendChoice);
+              this.selectingCompany = false;
+            }
+            this.modalService.hide(this.modalRef);
+          });
+        }
+        else if(options.length < 1 || this.stateService.currentUser.customerId < 0){
+          this.displayError('license marketing message');
+        }
+        else{
+          this.selectingCompany = false;
+          if(!this.showError){
+            this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+          }
+        }
+      });// TODO error handle
+
   }
 
   ngAfterViewInit() {
     if(!this.showError){
-      this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+      this.subscriptions.push(this.stateService.settingClaims.subscribe(
+        setting => {
+          console.log(setting);
+          if(setting || this.selectingCompany){
+            return;
+          }
+
+          this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+        }
+      ));
+
 
       this.subscriptions.push(this.reportLoaded.subscribe(
         (loaded) => {
