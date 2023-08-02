@@ -3,6 +3,9 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DerivedUomGridComponent } from './derived-uom-grid.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('DerivedUomGridComponent', () => {
   let component: DerivedUomGridComponent;
@@ -11,13 +14,13 @@ describe('DerivedUomGridComponent', () => {
     {
       id: 1,
       derivedUomName: 'Attribute Name 1',
-      derivedUomValue: 'ANSI Code,Amperage Rating'     
+      derivedUomValue: 'ANSI Code,Amperage Rating'
     },
     {
       id: 2,
       derivedUomName: 'Attribute Name 2',
       derivedUomValue: 'ANSI Code,Amperage Rating'
-      
+
     }
   ];
   const derivedValueData = [
@@ -34,9 +37,17 @@ describe('DerivedUomGridComponent', () => {
   ];
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
       declarations: [DerivedUomGridComponent],
-      providers: [],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DerivedUomGridComponent);

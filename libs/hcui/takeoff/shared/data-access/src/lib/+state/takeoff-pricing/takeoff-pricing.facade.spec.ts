@@ -4,6 +4,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import { TakeoffPricingFacade } from './takeoff-pricing.facade';
 import * as TakeoffPricingQuery from './takeoff-pricing.selectors';
+import * as TakeoffPricingActions from './takeoff-pricing.actions';
 
 describe('TakeoffPricingFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -40,6 +41,58 @@ describe('TakeoffPricingFacade', () => {
       subject.takeoffPricing$.subscribe((pricing) => emits.push(pricing));
 
       expect(emits[0]).toEqual(pricing);
+    });
+  });
+  
+  describe('updatePrice', () => {
+    it('should dispatch takeoffCountUpdated action', () => {
+      const subject = TestBed.inject(TakeoffPricingFacade);
+      const storeMock = TestBed.inject(MockStore);
+
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      subject.updatePrice(1);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceUpdated({ price: 1 }));
+    });
+  });
+  
+  describe('clearPrice', () => {
+    it('should dispatch takeoffPriceCleared action', () => {
+      const subject = TestBed.inject(TakeoffPricingFacade);
+      const storeMock = TestBed.inject(MockStore);
+
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      subject.clearPrice();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceCleared());
+    });
+  });
+
+  describe('updatePriceQuantity', () => {
+    it('should dispatch takeoffPriceQuantityUpdated action', () => {
+      const subject = TestBed.inject(TakeoffPricingFacade);
+      const storeMock = TestBed.inject(MockStore);
+
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      subject.updatePriceQuantity(1);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceQuantityUpdated({ priceQuantity: 1 }));
+    });
+  });
+  
+  describe('clearPriceQuantity', () => {
+    it('should dispatch takeoffPriceQuantityCleared action', () => {
+      const subject = TestBed.inject(TakeoffPricingFacade);
+      const storeMock = TestBed.inject(MockStore);
+
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      subject.clearPriceQuantity();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceQuantityCleared());
     });
   });
 });

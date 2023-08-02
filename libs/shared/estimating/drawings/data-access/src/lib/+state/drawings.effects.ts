@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Page } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsSelectionOptions, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import {
   catchError,
   concatMap,
+  filter,
   map,
   mapTo,
   mergeMap,
@@ -101,7 +102,7 @@ import {
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
-  SetConnectFolderDropdownSelectedValue,
+  SetCurrentDrawingsSelection,
   SwapDrawings,
   SwapDrawingsError,
   SwapDrawingsSuccess,
@@ -566,7 +567,8 @@ export class DrawingsEffects implements OnInitEffects {
   nextDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
-      withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
         const nextDrawingId = drawingIndex == drawings.length - 1 ? drawings[0].id : drawings[drawingIndex + 1].id;
@@ -578,9 +580,15 @@ export class DrawingsEffects implements OnInitEffects {
   previousDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
-      withLatestFrom(this.drawingFacade.allDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
+        if (drawingIndex == -1) {
+          const firstDrawingId = drawings[0].id;
+          return of(new PreviousDrawingSuccess(firstDrawingId));
+        }
+
         const previousDrawingId = drawingIndex == 0 ? drawings[drawings.length - 1].id : drawings[drawingIndex - 1].id;
         return of(new PreviousDrawingSuccess(previousDrawingId));
       })
@@ -720,6 +728,32 @@ export class DrawingsEffects implements OnInitEffects {
             return of(new DeleteDrawingOverlayError(err));
           })
         );
+      })
+    )
+  );
+
+  changeSelectedFolderWhenSelectedDrawingIsChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsActionTypes.SelectDrawing),
+      withLatestFrom(
+        this.drawingFacade.selectedDrawing$,
+        this.drawingFacade.currentDrawingsSelection$,
+        this.drawingFacade.drawingsFilesAndFolders$
+      ),
+      switchMap(([, selectedDrawing, currentDrawingsSelection, drawingsFilesAndFolders]) => {
+        if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) return of(undefined);
+
+        if (!selectedDrawing?.connectFileId) {
+          return of(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }));
+        }
+
+        const drawingFile = drawingsFilesAndFolders.find((x) => x.id === selectedDrawing.connectFileId);
+        const drawingParentFolder = drawingsFilesAndFolders.find((x) => x.id === drawingFile.parentId);
+        const newCurrentDrawingsSelectionValue = drawingParentFolder
+          ? { type: DrawingsSelectionOptions.folder, id: drawingParentFolder.id, name: drawingParentFolder.name }
+          : { type: DrawingsSelectionOptions.unmanaged as const };
+
+        return of(new SetCurrentDrawingsSelection(newCurrentDrawingsSelectionValue));
       })
     )
   );

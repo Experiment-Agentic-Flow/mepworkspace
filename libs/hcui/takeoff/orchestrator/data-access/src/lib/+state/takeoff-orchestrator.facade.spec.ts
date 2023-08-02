@@ -86,7 +86,7 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffError');
   });
 
-  it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
+  it('createLineItemsAnnotations() should dispatch an createLineItemsAnnotations() action with the line items and annotation group', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
@@ -97,10 +97,10 @@ describe('Service: TakeoffOrchestrator', () => {
       annotations: [],
     } as AnnotationGroup;
 
-    subject.saveTakeoff(lineItems, annotation);
+    subject.createLineItemsAnnotations(lineItems, annotation);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotation })
+      TakeoffOrchestratorActions.createLineItemsAnnotations({ lineItems: lineItems, annotationGroup: annotation })
     );
   });
 

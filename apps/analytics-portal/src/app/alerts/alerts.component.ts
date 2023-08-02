@@ -54,6 +54,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole) !== CustomerRole.manufacturer){
       this.router.navigateByUrl('/home');
+      return;
     }
     this.isPremium = this.stateService.currentUser.customerIsPremium;
     if(this.isPremium){

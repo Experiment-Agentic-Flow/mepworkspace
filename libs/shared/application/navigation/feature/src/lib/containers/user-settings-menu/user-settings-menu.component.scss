@@ -2,14 +2,15 @@
 
 .nav-settings {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  height: 48px;
 }
 
 .settings-popover {
   display: block;
   position: absolute;
-  right: 10px;
-  top: 33px;
+  right: 0px;
+  top: 56px;
   text-align: left;
   z-index: 2000;
   background-color: $col_white;
@@ -18,24 +19,26 @@
   box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.4);
 }
 
-.settings-icon-holder {
-  height: 40px;
-  width: 40px;
-  margin-top: -7px;
-  margin-right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-left: 1px;
-  font-size: 24px;
+.user-settings-wrapper {
+  position: relative;
+  height: 48px;
+  width: 48px;
 
-  &:hover {
-    cursor: pointer;
-    background-color: $col_blue_dark;
+  &:hover{
+    background: $col_neutral_gray_1;
   }
 
-  &.menu-active {
-    background-color: $col_trimble_blue_dark;
+  #userSettings {
+    height: 32px;
+    width: inherit;
+    font-size: 32px;
+    border: none;
+    background: transparent;
+    margin-top: 6.5px;
+
+    &:focus{
+      outline: none;
+    }
   }
 }
 

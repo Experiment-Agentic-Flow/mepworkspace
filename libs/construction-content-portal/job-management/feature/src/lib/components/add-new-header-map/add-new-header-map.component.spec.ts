@@ -6,7 +6,7 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddNewHeaderMapComponent } from './add-new-header-map.component';
-import { TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('AddNewPropertyMapComponent', () => {
@@ -53,12 +53,20 @@ describe('AddNewPropertyMapComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [
+        TranslocoTestingModule,
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule
+      ],
       declarations: [AddNewHeaderMapComponent],
       providers: [
         { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
 

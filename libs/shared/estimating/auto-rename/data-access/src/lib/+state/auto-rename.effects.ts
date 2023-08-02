@@ -1,21 +1,25 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { from, of } from 'rxjs';
-import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { from, of, race } from 'rxjs';
+import { catchError, delay, filter, map, mapTo, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
-import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { ImageTextExtractionStatus, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
 import * as AutoRenameSelectors from './auto-rename.selectors';
 import { AutoRenameDrawingImageService } from '../services/auto-rename-drawing-image.service';
+import { AutoRenameService } from '../services/auto-rename.service';
 
 @Injectable()
 export class AutoRenameEffects {
+  private readonly DELAY_VERIFY_IMAGE_TEXT_EXTRACTION_EXECUTION_STATUS = 5000;
+
   constructor(
-    private store: Store,
     private actions$: Actions,
-    private autoRenameDrawingImageService: AutoRenameDrawingImageService
+    private autoRenameDrawingImageService: AutoRenameDrawingImageService,
+    private autoRenameService: AutoRenameService,
+    private store: Store
   ) {}
 
   drawingNameSnapshotCrop$ = createEffect(() =>
@@ -23,25 +27,88 @@ export class AutoRenameEffects {
       ofType(AutoRenameActions.snapshotTaken),
       withLatestFrom(
         this.store.select(AutoRenameSelectors.getActiveSnapshotMode),
-        this.store.select(AutoRenameSelectors.getActiveDrawingImage)
+        this.store.select(AutoRenameSelectors.getActiveDrawingImage),
+        this.store.select(AutoRenameSelectors.getSheetNumberSnapshotImageUrl)
       ),
-      filter(([_, activeSnapshotMode, __]) => activeSnapshotMode === SnapshotMode.DrawingName),
-      switchMap(([action, _, activeDrawingImage]) =>
+      filter(([_, activeSnapshotMode, __, ___]) => activeSnapshotMode === SnapshotMode.DrawingName),
+      switchMap(([action, _, activeDrawingImage, sheetNumberSnapshotImageUrl]) =>
         from(
           this.autoRenameDrawingImageService.getCroppedImageDataURLs([action.coordinates], activeDrawingImage.imageUrl)
         ).pipe(
-          map((imageUrls) => {
-            return AutoRenameActions.drawingNameSnapshotCropSuccess({
-              imageUrl: imageUrls[0],
-              coordinates: action.coordinates,
-            });
+          mergeMap((imageUrls) => {
+            const emits: any[] = [
+              AutoRenameActions.drawingNameSnapshotCropSuccess({
+                imageUrl: imageUrls[0],
+                coordinates: action.coordinates,
+              }),
+            ];
+
+            if (!sheetNumberSnapshotImageUrl) {
+              emits.push(AutoRenameActions.sheetNumberSnapshotAreaSelected());
+            }
+
+            return emits;
+          }),
+          catchError(() => {
+            return of(AutoRenameActions.drawingNameSnapshotCropFailure());
           })
         )
+      )
+    )
+  );
+
+  imageTextExtraction$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutoRenameActions.drawingsSelectionContinueClicked),
+      withLatestFrom(
+        this.store.select(AutoRenameSelectors.getSelectedDrawingImages),
+        this.store.select(AutoRenameSelectors.getDrawingNameSnapshotCoordinates),
+        this.store.select(AutoRenameSelectors.getSheetNumberSnapshotCoordinates)
       ),
-      catchError(() => {
-        return of(AutoRenameActions.drawingNameSnapshotCropFailure());
+      switchMap(([_, selectedDrawingImages, drawingNameSnapshotCoordinates, sheetNumberSnapshotCoordinates]) =>
+        race(
+          this.imageTextExtractionCancel$,
+          this.autoRenameService
+            .imageTextExtraction(selectedDrawingImages, drawingNameSnapshotCoordinates, sheetNumberSnapshotCoordinates)
+            .pipe(
+              map((response) => AutoRenameActions.verifyImageTextExtractionStatus({ response })),
+              catchError(() => {
+                return of(AutoRenameActions.imageTextExtractionFailure());
+              })
+            )
+        )
+      )
+    )
+  );
+
+  imageTextExtractionCancel$ = this.actions$.pipe(
+    ofType(AutoRenameActions.drawingsSelectionCancelClicked, AutoRenameActions.autoRenameContainerDestroyed),
+    mapTo(AutoRenameActions.imageTextExtractionCancelled())
+  );
+
+  renameDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutoRenameActions.drawingsRenameReviewContinueClicked),
+      withLatestFrom(this.store.select(AutoRenameSelectors.getSelectedRenameDrawings)),
+      switchMap(([_, renameDrawings]) => {
+        return race(
+          this.renameDrawingsCancel$,
+          this.autoRenameService.renameDrawings(renameDrawings).pipe(
+            map((result) => {
+              return result ? AutoRenameActions.renameDrawingsSuccess() : AutoRenameActions.renameDrawingsFailure();
+            }),
+            catchError(() => {
+              return of(AutoRenameActions.renameDrawingsFailure());
+            })
+          )
+        );
       })
     )
+  );
+
+  renameDrawingsCancel$ = this.actions$.pipe(
+    ofType(AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.drawingsRenameReviewCancelled),
+    mapTo(AutoRenameActions.renameDrawingsCancelled())
   );
 
   sheetNumberSnapshotCrop$ = createEffect(() =>
@@ -61,11 +128,40 @@ export class AutoRenameEffects {
               imageUrl: imageUrls[0],
               coordinates: action.coordinates,
             });
+          }),
+          catchError(() => {
+            return of(AutoRenameActions.sheetNumberSnapshotCropFailure());
           })
         )
-      ),
-      catchError(() => {
-        return of(AutoRenameActions.sheetNumberSnapshotCropFailure());
+      )
+    )
+  );
+
+  verifyImageTextExtractionStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutoRenameActions.verifyImageTextExtractionStatus),
+      switchMap((action) => {
+        switch (action.response.status) {
+          case ImageTextExtractionStatus.FAILED:
+            return of(AutoRenameActions.imageTextExtractionFailure());
+          case ImageTextExtractionStatus.FINISHED:
+            return of(AutoRenameActions.imageTextExtractionSuccess({ extractedImageTexts: action.response.data }));
+          case ImageTextExtractionStatus.PROCESSING:
+            return race(
+              this.imageTextExtractionCancel$,
+              of(action.response).pipe(
+                delay(this.DELAY_VERIFY_IMAGE_TEXT_EXTRACTION_EXECUTION_STATUS),
+                switchMap(() =>
+                  this.autoRenameService.verifyImageTextExtractionStatus(action.response.id).pipe(
+                    map((response) => AutoRenameActions.verifyImageTextExtractionStatus({ response })),
+                    catchError(() => {
+                      return of(AutoRenameActions.imageTextExtractionFailure());
+                    })
+                  )
+                )
+              )
+            );
+        }
       })
     )
   );

@@ -80,6 +80,10 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.setOrderLinesResolution({ linesIds, resolution }));
   }
 
+  setOrderLineResolution(lineId: string, resolution: ResolutionEnum) {
+    this.store.dispatch(OrdersActions.setOrderLineResolution({ lineId, resolution }));
+  }
+
   setOrdersBreadcrumbs(ordersBreadcrumbs: Breadcrumb[]) {
     this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
   }

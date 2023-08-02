@@ -1,6 +1,7 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from '../shared-takeoff.actions';
 import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.actions';
+import * as TakeoffLaborAction from '../takeoff-labor/takeoff-labor.actions';
 import { TakeoffLaborState, initialLaborState, takeoffLaborReducer } from './takeoff-labor.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -83,6 +84,38 @@ describe('TakeoffLaborReducer', () => {
       const result2 = takeoffLaborReducer(state, SharedTakeoffAction.takeoffPriceAndLaborCalculated({ labor: 1, laborQuantity: null, laborTotal: 10, price: 0, priceQuantity: 1, priceTotal: 100 }));
 
       expect(result2).toEqual({ labor: 1, laborQuantity: 1, laborTotal: 10 });
+    });
+  });
+
+  describe('updateLabor', () => {
+    it('should update labor', () => {
+      const result = takeoffLaborReducer(state, TakeoffLaborAction.updateLabor({labor: 5}));
+
+      expect(result.labor).toEqual(5);
+    });
+  });
+
+  describe('updateLaborUnit', () => {
+    it('should update labor unit', () => {
+      const result = takeoffLaborReducer(state, TakeoffLaborAction.updateLaborUnit({laborUnit: 5}));
+
+      expect(result.laborQuantity).toEqual(5);
+    });
+  });
+
+  describe('laborCleared', () => {
+    it('should zero the labor', () => {
+      const result = takeoffLaborReducer(state, TakeoffLaborAction.laborCleared());
+
+      expect(result.labor).toEqual(0);
+    });
+  });
+
+  describe('laborUnitCleared', () => {
+    it('should make the labor unit 1', () => {
+      const result = takeoffLaborReducer(state, TakeoffLaborAction.laborUnitCleared());
+
+      expect(result.laborQuantity).toEqual(1);
     });
   });
 });

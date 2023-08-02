@@ -34,6 +34,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private CustomItemsData cusLnCAssembly_05 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[9];
     private CustomItemsData cusLengthOnlyAssembly_02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[10];
     private CustomItemsData cusLnCAssembly_06 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[11];
+    private CustomItemsData _lengthAndCountAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[14];
+    private CustomItemsData _lengthAndCountAssembly02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[15];
     private Content length_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
     private Content length_Assembly_02 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
     private Content lncAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
@@ -53,7 +55,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
-    [Then(@"the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom count only Assembly by adding a Count based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomCountOnlyAssemblyByAddingACountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
@@ -132,6 +133,26 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_03, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the length and count Assembly")]
+    public void ThenTheAuditTrailGridContainsTheLengthAndCountAssembly()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the custom length and count Assembly")]
+    public void ThenTheAuditTrailGridContainsTheCustomLengthAndCountAssembly()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountAssembly02, 0);
 
       _projectHelper.DeleteAllProjects();
     }

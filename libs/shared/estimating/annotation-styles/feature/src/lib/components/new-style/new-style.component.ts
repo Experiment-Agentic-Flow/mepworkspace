@@ -220,7 +220,7 @@ export class NewStyleComponent implements OnInit {
 
   onClose() {
     this.submitted = false;
-    this.stylesFacade.toggleCreateStyleDialog(false);
+    this.stylesFacade.toggleCreateStyleDialog();
   }
 
   onCreateStyle() {

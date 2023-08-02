@@ -1,0 +1,14 @@
+<nav class="caHeader">  
+  <div class="headerLogo">
+    <a routerLink="/home">
+      <img
+        src="..\assets\images\vp-construction-logo.svg"
+        alt="logo"
+      />
+    </a>
+  </div>
+  <h1 *ngIf="!showError">{{reportFriendlyName}} Analytics</h1>
+</nav>
+<div *ngIf="!showError" #reportElement class="reportView" id="embedReport"></div>
+<h1 *ngIf="showError" class="errorContainer reportView">{{errorMessage}}</h1>
+<app-authenticated-footer></app-authenticated-footer>

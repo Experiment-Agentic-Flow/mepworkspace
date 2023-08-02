@@ -4,17 +4,23 @@
     <p>{{ d('instructionalTextNote') }}</p>
   </div>
   <div class="select-drawings-content">
-    <mep-drawings-selection-grid
-      [drawingImages]="drawingImages$ | async"
-      [selectedDrawingImageKeys]="selectedDrawingImageKeys$ | async"
-      (drawingImagesSelected)="onDrawingImagesSelected($event)"
-    ></mep-drawings-selection-grid>
+    <div class="h-100" [mepSpinner]="isImageTextExtractionInProgress$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre">
+      <mep-drawings-selection-grid
+        [drawingImages]="drawingImages$ | async"
+        [selectedDrawingImageKeys]="selectedDrawingImageKeys$ | async"
+        (drawingImagesSelected)="onDrawingImagesSelected($event)"
+      ></mep-drawings-selection-grid>
+    </div>
   </div>
   <div class="select-drawings-buttons">
     <button class="th-button theme-button-secondary" (click)="onCancelButtonClicked()">
       {{ d('cancel') }}
     </button>
-    <button [disabled]="!((selectedDrawingImageKeys$ | async).length > 0)" class="th-button theme-button-primary">
+    <button
+      [disabled]="!((selectedDrawingImageKeys$ | async).length > 0) || (isImageTextExtractionInProgress$ | async)"
+      class="th-button theme-button-primary"
+      (click)="onContinueButtonClicked()"
+    >
       {{ d('continue') }}
     </button>
   </div>

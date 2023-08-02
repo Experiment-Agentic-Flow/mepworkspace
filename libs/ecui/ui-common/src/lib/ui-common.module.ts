@@ -96,7 +96,7 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authentic
 export const uiCommonRoutes: Route[] = [
   { path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] },
 ];
-import { AutosizeModule } from 'ngx-autosize';
+//import { AutosizeModule } from 'ngx-autosize'; // Angular 16 compatible issue
 import { TablePopupComponent } from './components/spreadsheet/table-popup/table-popup.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
@@ -115,7 +115,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     ScrollingModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
-    AutosizeModule,
+   // AutosizeModule,
   ],
   declarations: [
     TrimbleButtonComponent,

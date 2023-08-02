@@ -1,13 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DistributorAddressCellTemplateComponent } from './distributor-address-cell-template.component';
+import { Directive, Input } from '@angular/core';
 
 describe('DistributorAddressCellTemplateComponent', () => {
   let component: DistributorAddressCellTemplateComponent;
   let fixture: ComponentFixture<DistributorAddressCellTemplateComponent>;
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DistributorAddressCellTemplateComponent],
+      declarations: [DistributorAddressCellTemplateComponent, DxTemplateStubDirective],
     }).compileComponents();
   });
 

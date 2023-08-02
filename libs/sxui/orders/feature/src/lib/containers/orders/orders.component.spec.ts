@@ -3,7 +3,7 @@ import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -43,14 +43,21 @@ describe('OrdersComponent', () => {
         {
           id: 'id-1',
           supplierQuantity: 5,
-          totalCost: 10,
           supplierPrice: 10,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 10,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 10
           },
+          responsePricing: {
+            currency: 'USD',
+            unitPrice: 100,
+            uomQuantity: 100,
+            quantity: 10,
+            totalPrice: 10
+          }
         }
       ],
       itemCount: 2,
@@ -1155,7 +1162,7 @@ describe('OrdersComponent', () => {
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-            const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
+            const validOrderLines = <any>[{ requestPricing: { quantity: 10 }, responsePricing: { unitPrice: 1, quantity: 10, uomQuantity: 1 } }];
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Draft } } as any);
             ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
@@ -1829,7 +1836,6 @@ describe('OrdersComponent', () => {
     it(`should return false when the order is digital with changes pending status and there is no order line with resolution changes pending`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
-      mockOrderLineResponse.items[0].supplierQuantity = 10;
       ordersFacade.orderLines$ = of(mockOrderLineResponse);
 
       const fixture = TestBed.createComponent(OrdersComponent);
@@ -1846,6 +1852,14 @@ describe('OrdersComponent', () => {
     it(`should return true when the order is digital with changes pending status and there is at least an order line with resolution changes pending`, () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
+      mockOrderLineResponse.items[0].responsePricing = {
+          currency: 'USD',
+          unitPrice: 100,
+          uomQuantity: 10,
+          quantity: 10,
+          totalPrice: 100
+      };
+
       ordersFacade.orderLines$ = of(mockOrderLineResponse);
 
       const fixture = TestBed.createComponent(OrdersComponent);

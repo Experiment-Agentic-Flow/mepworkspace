@@ -22,11 +22,7 @@ export class DiscoverySearchRectangularAdapter implements ContentSearchAdapter {
     filters: [
       {
         property: 'ContinentCode',
-        values: ['EU'], // Switch to NA once that starts returning results
-      },
-      {
-        property: 'TradeDisciplines',
-        values: ['Sheet Metal'],
+        values: ['NS'], // Switch to NA once that starts returning results
       },
       {
         property: 'Shape',

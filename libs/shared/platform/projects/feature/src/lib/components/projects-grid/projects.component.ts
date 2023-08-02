@@ -58,7 +58,7 @@ export class ProjectsComponent implements OnInit {
       this.currentUserId = userId;
     });
 
-    this.stateService.isPojectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+    this.stateService.isProjectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
       this.isProjectAddressVisible = data;
     });
   }
@@ -106,7 +106,7 @@ export class ProjectsComponent implements OnInit {
 
   private configureGridOptions() {
     this.gridOptions = this.projectsGridConfig.getGridOptions();
-    if(this.customGridOptions) {
+    if (this.customGridOptions) {
       this.gridOptions.pager = this.customGridOptions.pager;
       this.gridOptions.paging = this.customGridOptions.paging;
     } else {
@@ -123,6 +123,7 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onContentReady = this.setLoadingDone;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'projectsListsGrid' };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -150,7 +151,11 @@ export class ProjectsComponent implements OnInit {
         },
       },
     ];
-
+    this.gridOptions.searchPanel = {
+      visible: true,
+      width: 240,
+      placeholder: this.translocoService.translate('projects.searchProject'),
+    };
     this.setToolbarOrder();
   }
 
@@ -203,7 +208,7 @@ export class ProjectsComponent implements OnInit {
         this.projectIdDeleting = project.id;
         this.projectsFacade.deleteProject(project.id);
 
-        if(this.isProjectAddressVisible) {
+        if (this.isProjectAddressVisible) {
           this.projectsFacade.deleteAddress(this.addressUuid);
         }
 
@@ -219,9 +224,9 @@ export class ProjectsComponent implements OnInit {
 
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
         this.addressUuid = project.address?.text;
-      })
+      });
 
-      if(this.isProjectAddressVisible) {
+      if (this.isProjectAddressVisible) {
         this.projectsFacade.loadAddress(this.addressUuid);
       }
 

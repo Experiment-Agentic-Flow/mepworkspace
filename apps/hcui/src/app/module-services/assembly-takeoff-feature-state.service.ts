@@ -12,6 +12,7 @@ import { map } from 'rxjs/operators';
 export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatureStateServiceInterface {
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   currency$: Observable<string>;
+  selectedEstimateId$: Observable<string>;
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
@@ -24,6 +25,7 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
     super();
     this.searchProviderConfigs$ = this.assembliesTakeoffSearchConfigFactory.getSearchConfigs();
     this.currency$ = this.estimateFacade.currency$;
+    this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
     this.librarySearchProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
     this.favoritesSearchProviderConfigs$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$.pipe(
       map((providers) => providers.map((provider) => provider.contentSearchConfig))

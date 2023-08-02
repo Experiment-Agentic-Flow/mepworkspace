@@ -31,18 +31,23 @@ namespace analyticsPortal_e2e.Pages
     private By _byProfileButton = By.CssSelector("#headerButtonProfile > a");
     private By _byProfileEmailAddress = By.CssSelector("div.modal-body > div.body-text:nth-child(2)");
     private By _byProfileCancelButton = By.CssSelector("button.btn.btn-outline-dark");
-    private By _byLogoutButton = By.CssSelector("#headerButtonLogout > a");       
+    private By _byLogoutButton = By.CssSelector("#headerButtonLogout > a");
+    private By _byAlertsIcon = By.Id("navIconAlerts");
+    private By _byHomeIcon = By.Id("navIconHome");
+    private By _byReportsIcon = By.Id("navIconReports");
+    private By _byForecastIcon = By.Id("navIconForecast");
+    private By _byHelpIcon = By.Id("navIconHelp");
 
     #endregion
 
     #region Methods
 
-    public void ClickHomeButton() => ActionsHelper.Click(_byHomeButton);
-    public void ClickReportsButton() => ActionsHelper.Click(_byReportsButton);
+    public void ClickHomeButton() => ActionsHelper.Click(_byHomeIcon);
+    public void ClickReportsButton() => ActionsHelper.Click(_byReportsIcon);
     public void ClickContactsButton() => ActionsHelper.Click(_byContactsButton);
-    public void ClickAlertsButton() => ActionsHelper.Click(_byAlertsButton);
-    public void ClickForecastButton() => ActionsHelper.Click(_byForecastButton);
-    public void ClickHelpButton() => ActionsHelper.Click(_byHelpButton);
+    public void ClickAlertsButton() => ActionsHelper.Click(_byAlertsIcon);
+    public void ClickForecastButton() => ActionsHelper.Click(_byForecastIcon);
+    public void ClickHelpButton() => ActionsHelper.Click(_byHelpIcon);
     public void ClickLogoutButton() => ActionsHelper.Click(_byLogoutButton);
     public void ClickMyProfile() => ActionsHelper.Click(_byProfileButton);
     public string GetMyProfileEmailAddress() => ActionsHelper.ReturnText(_byProfileEmailAddress);

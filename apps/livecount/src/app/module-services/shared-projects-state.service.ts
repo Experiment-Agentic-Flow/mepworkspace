@@ -11,7 +11,7 @@ import { of } from 'rxjs';
 export class ProjectsSharedFeatureStateService extends StateService {
   license$ = this.licenseFacade.license$;
   userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
-  isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
+  isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
 
   constructor(private licenseFacade: LicenseFacade) {
     super();

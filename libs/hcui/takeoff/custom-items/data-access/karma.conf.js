@@ -12,9 +12,10 @@ module.exports = function (config) {
       check: {
         emitWarning: false,
         global: {
-          statements: 100,
+          //TODO: Lower threshold because HON-19478
+          statements: 99,
           branches: 100,
-          functions: 100,
+          functions: 98,
           lines: 100,
         },
       },

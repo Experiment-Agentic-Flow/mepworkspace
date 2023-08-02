@@ -54,7 +54,6 @@ import {
   splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
   toggleEstimatingFilters,
-  toggleRenameCurrentDrawingForm,
   unlinkAnnotationSuccess,
   unlinkTakeoffsSuccess,
   updateAnnotationGroup,
@@ -100,13 +99,13 @@ export interface AnnotationsState {
   currentDrawingCompareMatrix: TransformMatrix | {};
   isCloneAndUnlinkAnnotationsComplete: boolean;
   isCloneAndUnlinkAnnotationsError: boolean;
-  showRenameCurrentDrawingForm: boolean;
   isDetailsPanelPinned: boolean;
   showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
   isMeasurementReportInProgress: boolean;
   currentAdderOrElevationValue?: number;
   isAutoAlignComplete: boolean;
+  isDrawingAlignError: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -132,13 +131,13 @@ export const initialState: AnnotationsState = {
   currentDrawingCompareMatrix: null,
   isCloneAndUnlinkAnnotationsComplete: false,
   isCloneAndUnlinkAnnotationsError: false,
-  showRenameCurrentDrawingForm: false,
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
   isMeasurementReportInProgress: false,
   currentAdderOrElevationValue: null,
   isAutoAlignComplete: false,
+  isDrawingAlignError: false,
 };
 
 export interface AnnotationsPartialState {
@@ -625,6 +624,7 @@ export function annotationsReducer(
       state = {
         ...state,
         currentDrawingCompareMatrix: matrix,
+        isDrawingAlignError: false,
       };
       break;
     }
@@ -642,6 +642,7 @@ export function annotationsReducer(
         ...state,
         currentDrawingCompareMatrix: matrix,
         isAutoAlignComplete: true,
+        isDrawingAlignError: false,
       };
       break;
     }
@@ -649,6 +650,7 @@ export function annotationsReducer(
       state = {
         ...state,
         currentDrawingCompareMatrix: {},
+        isDrawingAlignError: true,
       };
       break;
     }
@@ -656,6 +658,7 @@ export function annotationsReducer(
       state = {
         ...state,
         currentDrawingCompareMatrix: {},
+        isDrawingAlignError: true,
       };
       break;
     }
@@ -664,6 +667,7 @@ export function annotationsReducer(
         ...state,
         currentDrawingCompareMatrix: null,
         isAutoAlignComplete: false,
+        isDrawingAlignError: false,
       };
       break;
     }
@@ -778,13 +782,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: annotationsGroups,
-      };
-      break;
-    }
-    case toggleRenameCurrentDrawingForm.type: {
-      state = {
-        ...state,
-        showRenameCurrentDrawingForm: action.showRenameCurrentDrawingForm,
       };
       break;
     }

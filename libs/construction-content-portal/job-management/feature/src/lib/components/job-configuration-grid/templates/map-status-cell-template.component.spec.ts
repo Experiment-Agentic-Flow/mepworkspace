@@ -19,11 +19,9 @@ class WrapperComponent {
 }
 
 describe('MappedToCellTemplateComponent', () => {
-
   beforeEach(waitForAsync(() => {
-
     TestBed.configureTestingModule({
-      imports: [ 
+      imports: [
         DxDataGridModule,
         DxTemplateModule,
         DevExtremeModule

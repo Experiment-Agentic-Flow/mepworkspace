@@ -1,8 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import {
-  CANVAS_OBJECT_GROUP_TYPE,
-  CanvasCommand
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
@@ -22,10 +20,7 @@ export class ToolsService implements OnDestroy {
   private isMeasurementSummary = false;
   alive = true;
 
-  constructor(
-    private toolsProvider: ToolsProvider,
-    stateService: StateService
-  ) {
+  constructor(private toolsProvider: ToolsProvider, stateService: StateService) {
     stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
       this.enableManualCountTool = enableManualCountTool;
     });
@@ -78,17 +73,17 @@ export class ToolsService implements OnDestroy {
   getNonTakeoffTools(detached = false) {
     const tools: CanvasCommand[] = [];
 
-    tools.push(this.toolsProvider.polygon);
-    tools.push(this.toolsProvider.rectangle);
-    tools.push(this.toolsProvider.circle);
-    tools.push(this.toolsProvider.stickyNote);
-    tools.push(this.toolsProvider.arrow);
-    tools.push(this.toolsProvider.highlighterLine);
-    tools.push(this.toolsProvider.highlighter);
+    tools.push(this.toolsProvider.polygonAnnotation);
+    tools.push(this.toolsProvider.rectangleAnnotation);
+    tools.push(this.toolsProvider.circleAnnotation);
+    tools.push(this.toolsProvider.noteAnnotation);
+    tools.push(this.toolsProvider.arrowAnnotation);
+    tools.push(this.toolsProvider.lineHighlighterAnnotation);
+    tools.push(this.toolsProvider.freehandHighlighterAnnotation);
 
-    !detached && tools.push(this.toolsProvider.dimensionLine);
+    !detached && tools.push(this.toolsProvider.dimensionAnnotation);
 
-    !detached && tools.push(this.toolsProvider.linkedView);
+    !detached && tools.push(this.toolsProvider.linkedViewAnnotation);
 
     return tools;
   }
@@ -96,8 +91,8 @@ export class ToolsService implements OnDestroy {
   getWorkspaceTools() {
     const tools: CanvasCommand[] = [];
 
-    tools.push(this.toolsProvider.rectangleWorkspace);
-    tools.push(this.toolsProvider.polygonWorkspace);
+    tools.push(this.toolsProvider.rectangularWorkspaceAnnotation);
+    tools.push(this.toolsProvider.polygonWorkspaceAnnotation);
 
     return tools;
   }
@@ -109,13 +104,13 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
 
     if (this.enableAreaTool) {
-      tools.push(this.toolsProvider.area);
+      tools.push(this.toolsProvider.areaTakeoffAnnotation);
     }
     if (this.enableManualCountTool) {
-      tools.push(this.toolsProvider.pointGroup);
+      tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
     }
     if (this.enableLengthTool) {
-      tools.push(this.toolsProvider.connectedLine);
+      tools.push(this.toolsProvider.lengthTakeoffAnnotation);
     }
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
@@ -131,16 +126,16 @@ export class ToolsService implements OnDestroy {
     let tool: CanvasCommand;
 
     switch (obj.groupType) {
-      case CANVAS_OBJECT_GROUP_TYPE.connectedLine: {
-        tool = this.toolsProvider.connectedLine;
+      case AnnotationGroupType.lengthTakeoff: {
+        tool = this.toolsProvider.lengthTakeoffAnnotation;
         break;
       }
-      case CANVAS_OBJECT_GROUP_TYPE.pointGroup: {
-        tool = this.toolsProvider.pointGroup;
+      case AnnotationGroupType.manualCountTakeoff: {
+        tool = this.toolsProvider.manualCountTakeoffAnnotation;
         break;
       }
-      case CANVAS_OBJECT_GROUP_TYPE.searchResults: {
-        tool = this.toolsProvider.searchResults;
+      case AnnotationGroupType.autoCountTakeoff: {
+        tool = this.toolsProvider.autoCountTakeoffAnnotation;
         break;
       }
     }
@@ -203,7 +198,7 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     tools.push(this.toolsProvider.drawingCompare);
     tools.push(this.toolsProvider.renameCurrentDrawing);
-    
+
     if (this.isMeasurementSummary) {
       tools.push(this.toolsProvider.measurementSummary);
     }
@@ -221,5 +216,4 @@ export class ToolsService implements OnDestroy {
 
     return tools;
   }
- 
 }

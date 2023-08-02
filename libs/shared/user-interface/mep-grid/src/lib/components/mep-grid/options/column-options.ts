@@ -23,6 +23,7 @@ export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerC
   customGroupCellTemplate?: { templateName: string; component: Type<any> };
   customEditCellTemplate?: { templateName: string; component: Type<any> };
   customHeaderCellTemplate?: { templateName: string; component: Type<any> };
+  id?: string;
 }
 
 export const defaultColumnOptions: MEPColumnOptions = {

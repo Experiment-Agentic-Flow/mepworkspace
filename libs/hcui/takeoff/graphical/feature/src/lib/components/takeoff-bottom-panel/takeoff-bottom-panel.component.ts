@@ -20,7 +20,10 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   styleUrls: ['./takeoff-bottom-panel.component.scss'],
 })
 export class TakeoffBottomPanelComponent {
+  featureRefactorFavoriteTakeoff$: Observable<boolean>
+
   constructor(stateService: StateService, sharedTakeoffFacade: SharedTakeoffFacade) {
+    this.featureRefactorFavoriteTakeoff$ = stateService.featureRefactorFavoriteTakeoff$;
     stateService.featureDevRefactorTakeoff$
       .pipe(take(1))
       .subscribe((featureDevRefactorTakeoff) => (this.featureDevRefactorTakeoff = featureDevRefactorTakeoff));

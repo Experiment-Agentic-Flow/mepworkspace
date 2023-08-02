@@ -21,7 +21,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
 

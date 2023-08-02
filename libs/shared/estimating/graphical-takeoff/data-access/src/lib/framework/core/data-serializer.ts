@@ -1,20 +1,23 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  AnnotationObjectStyler,
   AnnotationQuantityProcessor,
-  AnnotationsConstants,
-  AnnotationSerializer,
-  ObjectUtils,
+  AnnotationSerializer,  
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import groupBy from 'lodash/groupBy';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
+import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
 import Selector from './selector';
 import Utilities from './utilities';
+import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
 
 /**
@@ -93,11 +96,9 @@ export default class DataSerializer {
       });
     });
 
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-      type: 'data',
-      action: 'saveGroups',
-      data: { objects: commandObjects, options: { actionType: options.actionType } },
+    CallbackInvoker.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', {
+      objects: commandObjects,
+      options: { actionType: options.actionType },
     });
   }
 
@@ -106,7 +107,7 @@ export default class DataSerializer {
    * @param objectToSave the object to serialize.
    */
   saveObjects(objectsToSave: any[], options: SaveOptions, takeoffIdsToDelete?: any[]) {
-    if (objectsToSave.length === 1 && objectsToSave[0].groupType === AnnotationsConstants.GROUP_TYPE.legend) {
+    if (objectsToSave.length === 1 && objectsToSave[0].groupType === MiscFabricGroupType.legend) {
       this.saveLegendPosition(objectsToSave[0]);
       return;
     }
@@ -133,12 +134,7 @@ export default class DataSerializer {
 
       // prevent null saves
       if (commandData?.objects.length > 0) {
-        CallbackInvoker.invoke({
-          name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-          type: 'data',
-          action: 'save',
-          data: commandData,
-        });
+        CallbackInvoker.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'save', commandData);
       }
     });
   }
@@ -151,13 +147,7 @@ export default class DataSerializer {
       scaleX: legendObj.scaleX,
       scaleY: legendObj.scaleY,
     };
-
-    // save legend position
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
-      type: 'notify',
-      data: legendPosition,
-    });
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack, legendPosition);
   }
 
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options, takeoffIdsToDelete?) {
@@ -246,17 +236,10 @@ export default class DataSerializer {
    * Delete a group of temporary (not persisted) objects by groupId.
    */
   static deleteTemporaryObjects(groupId: any) {
-    var objectsToDelete = Selector.getObjectGroup(groupId);
-    for (var obj in objectsToDelete) {
-      if (objectsToDelete.hasOwnProperty(obj)) {
-        if (objectsToDelete[obj].crossPoints !== undefined) {
-          ObjectUtils.destroy(objectsToDelete[obj].crossPoints.line1);
-          ObjectUtils.destroy(objectsToDelete[obj].crossPoints.line2);
-        }
-
-        ObjectUtils.destroy(objectsToDelete[obj]);
-      }
-    }
+    const objectsToDelete = Selector.getObjectGroup(groupId);
+    objectsToDelete.forEach((obj) => {
+      ObjectUtils.destroy(obj);
+    });
   }
 
   updateAndSaveCollidingObjects(workspace) {

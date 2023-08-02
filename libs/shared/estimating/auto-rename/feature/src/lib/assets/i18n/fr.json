@@ -3,20 +3,11 @@
     "title": "Renommer automatiquement",
     "drawingNameTitle": "Nom du dessin",
     "drawingNameDescription": "Surligner le nom de votre document",
-    "drawingNameTooltip": "",
     "sheetNumberTitle": "Numéro de feuille",
     "sheetNumberDescription": "Surligner le numéro de feuille de votre document",
-    "sheetNumberTooltip": "",
     "edit": "Modifier la sélection",
     "continue": "Continuer",
     "cancel": "Annuler"
-  },
-  "selectSnapshot": {
-    "toast": {
-      "cancelButton": "Annuler",
-      "drawingNameContent": "Surligner le nom du dessin que vous souhaitez renommer automatiquement",
-      "sheetNumberContent": "Surligner le numéro de feuille que vous souhaitez renommer automatiquement"
-    }
   },
   "autoRenameSelectDrawings": {
     "title": "Sélectionner les dessins à renommer automatiquement",
@@ -27,6 +18,26 @@
     "grid": {
       "drawingName": "Nom du dessin",
       "currentDrawing": "Dessin actuel"
+    }
+  },
+  "drawingsRenameReview": {
+    "cancel": "Annuler",
+    "grid": {
+      "originalName": "Nom d'origine",
+      "nameBasedOnSearch": "Nom basé sur la recherche",
+      "nameNotDetected": "Nom non détecté"
+    },
+    "instructionalText": "Examinez les résultats suivants pour votre recherche.",
+    "renameDrawings": "Renommer les dessins",
+    "renameDrawingsFailure": "Un problème est survenu lors de la tentative de renommer les dessins",
+    "renameDrawingsSuccess": "Noms de dessin mis à jour avec succès",
+    "title": "Révision du changement de nom de dessin"
+  },
+  "selectSnapshot": {
+    "toast": {
+      "cancelButton": "Annuler",
+      "drawingNameContent": "Surligner le nom du dessin que vous souhaitez renommer automatiquement",
+      "sheetNumberContent": "Surligner le numéro de feuille que vous souhaitez renommer automatiquement"
     }
   }
 }

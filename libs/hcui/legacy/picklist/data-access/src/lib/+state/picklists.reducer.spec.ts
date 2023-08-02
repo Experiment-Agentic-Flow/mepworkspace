@@ -279,25 +279,6 @@ describe('Picklists Reducer', () => {
     });
   });
 
-  describe('CustomSizeAdded', () => {
-    it('should update the sizes for the selected takeoff item', () => {
-      const state: PicklistsState = {
-        ...initialPicklistState,
-        selectedItemSizes: ['1/2', '1/4'],
-        listTakeoffParts: [
-          <any>{ fittingEntryId: '1', sizes: ['1/2', '1/4'] },
-          <any>{ fittingEntryId: '2', sizes: ['1/3', '1/5'] },
-        ],
-        selectedTakeoffItemId: '1',
-      };
-      const action = new PicklistsActions.CustomSizeAdded(['2/3', '2/5'], '1', '1');
-      const result: PicklistsState = picklistsReducer(state, action);
-
-      expect(result.selectedItemSizes).toEqual(['2/3', '2/5']);
-      expect(result.listTakeoffParts[1]).toEqual(<any>{ fittingEntryId: '1', sizes: ['2/3', '2/5'] });
-    });
-  });
-
   describe('StartGettingPricing', () => {
     it('should set getting pricing status as true', () => {
       const state: PicklistsState = {

@@ -19,7 +19,7 @@ export class ReleaseNotesComponent implements OnInit {
 
   constructor(
     private releaseNotesService: ReleaseNotesService,
-    public stateService: StateService
+    public stateService: StateService,
   ) { }
 
   ngOnInit(): void {

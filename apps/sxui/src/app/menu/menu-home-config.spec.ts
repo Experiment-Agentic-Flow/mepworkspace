@@ -11,8 +11,8 @@ describe('MenuHomeConfig', () => {
     projects() {
       return <any>{ id: 'menuProjects' };
     },
-    myOrders() {
-      return <any>{ id: 'menuMyOrders' };
+    myQuotesAndOrders() {
+      return <any>{ id: 'menuMyQuotesAndOrders' };
     },
     search() {
       return <any>{ id: "menuSearch" };
@@ -118,7 +118,7 @@ describe('MenuHomeConfig', () => {
     });
 
     expect(emissions[0].menuTop.length).toEqual(7);
-    expect(emissions[0].menuTop[1].id).toEqual('menuMyOrders');
+    expect(emissions[0].menuTop[1].id).toEqual('menuMyQuotesAndOrders');
   });
 
   it('should get the home menu with MyDistributors', () => {

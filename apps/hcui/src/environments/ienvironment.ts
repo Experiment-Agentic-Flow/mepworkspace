@@ -111,6 +111,7 @@ interface IEnvironmentFeatures {
   settings: boolean;
   drawingLegend: boolean;
   symbolPoints: boolean;
+  layerTemplates: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
   autoCountTool: boolean;
@@ -124,8 +125,9 @@ interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
-  isPojectAddressVisible: boolean;
+  isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
+  showVendorCode: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

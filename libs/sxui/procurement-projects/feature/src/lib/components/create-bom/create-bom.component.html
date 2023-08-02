@@ -1,5 +1,7 @@
-<div id="createBomContainer" [formGroup]="createBomForm" *transloco="let t">
-  <b>{{t('procurementProjects.projectDetails.bomListGrid.createNewBom')}}</b>
+<div id="createBomContainer" class="bom-container" [formGroup]="createBomForm" *transloco="let t; read: translationBaseSelector">
+  <div [mepSpinner]="showSpinner" mepSpinnerSize="medium" mepSpinnerPosition="centre">
+
+  <b class="title" >{{t('projectDetails.bomListGrid.createNewBom')}}</b>
   <hr>
   <div class="theme-column fx-layout-column">
     <div class="fx-layout-row fx-layout-align-space-between-center">
@@ -9,7 +11,7 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('bomName').value"
         >
-        {{t('procurementProjects.projectDetails.bomListGrid.bomName')}}
+        {{t('projectDetails.bomListGrid.bomName')}}
         </label>
         <input
           id="bomName"
@@ -25,12 +27,12 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('assignToProject').value"
         >
-        {{t('procurementProjects.createBomDialog.assignToPoject')}}
+        {{t('createBomDialog.assignToPoject')}}
         </label>
         <dx-select-box
           [inputAttr]="{id: 'inputAssignToProject'}"
           [elementAttr]="{id: 'dropDownAssignToProject'}"
-          placeholder="{{ t('procurementProjects.createBomDialog.typeToFilterPlaceholder')}}"
+          placeholder="{{ t('createBomDialog.typeToFilterPlaceholder')}}"
           [items]="projectDisplayList"
           formControlName="assignToProject"
           [(ngModel)]="assignToProject"
@@ -51,7 +53,7 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('bomFormat').value"
         >
-        {{ t('procurementProjects.createBomDialog.bomFormat')}}
+        {{ t('createBomDialog.bomFormat')}}
         </label>
         <dx-select-box
           [inputAttr]="{id: 'inputBomFormat'}"
@@ -72,7 +74,7 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('costCode').value && costCodeRequired"
         >
-        {{ t('procurementProjects.createBomDialog.costCode')}}
+        {{ t('createBomDialog.costCode')}}
         </label>
         <dx-select-box
           [inputAttr]="{id: 'inputCostCode'}"
@@ -96,7 +98,7 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('bomDescription').value"
         >
-        {{ t('procurementProjects.projectDetails.bomListGrid.bomDescription')}}
+        {{ t('projectDetails.bomListGrid.bomDescription')}}
         </label>
         <textarea
           name=""
@@ -113,9 +115,9 @@
       <div id="dropzone"  class="fx-flex-auto">
         <div *ngIf="textVisible; else elseBlock">
           <img id="uploadFile" src="assets/icons/uploadFile.svg"/>
-          <h2>{{ t('procurementProjects.createBomDialog.dragFileText')}}</h2>
+          <h2>{{ t('createBomDialog.dragFileText')}}</h2>
           <br>
-          <h6>{{ t('procurementProjects.createBomDialog.supportedFilesText')}}</h6>
+          <h6>{{ t('createBomDialog.supportedFilesText')}}</h6>
         </div>
         <ng-template #elseBlock>
           <h2>{{fileName}}</h2>
@@ -143,7 +145,7 @@
           class="theme-button-outline"
           (click)="onCancelClick()"
         >
-        {{t('procurementProjects.createBomDialog.cancel')}}
+        {{t('createBomDialog.cancel')}}
         </button>
       </div>
       <div>
@@ -153,9 +155,10 @@
           [disabled]="createBomForm.invalid"
           (click)="submit()"
         >
-        {{ t("procurementProjects.createBomDialog.createBom")}}
+        {{ t("createBomDialog.createBom")}}
         </button>
       </div>
     </div>
   </div>
+</div>
 </div>

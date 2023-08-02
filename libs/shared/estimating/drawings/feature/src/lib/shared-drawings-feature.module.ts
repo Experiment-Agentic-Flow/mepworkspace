@@ -1,3 +1,4 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -34,7 +35,6 @@ import {
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
-import { FoldersTreeViewComponent } from './components/folders-tree-view/folders-tree-view.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
@@ -46,11 +46,16 @@ import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
+import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
+import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
 import { FileUploadServerlessComponent } from './components/file-upload-serverless/file-upload-serverless.component';
+import { FoldersTreeViewComponent } from './components/folders-tree-view/folders-tree-view.component';
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -61,6 +66,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     CommonModule,
     TranslocoModule,
     FormsModule,
+    ScrollingModule,
     DxButtonModule,
     DxCheckBoxModule,
     DxContextMenuModule,
@@ -86,6 +92,8 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepInfographicModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     DrawingScaleComponent,
@@ -105,6 +113,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     AddDrawingsComponent,
     FoldersTreeViewComponent,
     ConnectDrawingsDropdownFoldersComponent,
+    DrawingFolderOptionsComponent,
   ],
   exports: [
     DrawingScaleComponent,
@@ -122,6 +131,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     TakeoffOptionsComponent,
     AddDrawingsComponent,
     FoldersTreeViewComponent,
+    ConnectDrawingsDropdownFoldersComponent,
   ],
   providers: [
     {
@@ -132,6 +142,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
       },
       multi: true,
     },
+    DropdownUtilitiesService,
   ],
 })
 export class SharedDrawingsFeatureModule {

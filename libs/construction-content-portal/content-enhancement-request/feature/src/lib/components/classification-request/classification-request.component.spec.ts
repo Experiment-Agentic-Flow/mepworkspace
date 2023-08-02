@@ -3,6 +3,13 @@ import { ClassificationRequestComponent } from './classification-request.compone
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
+import { Component, Input } from '@angular/core';
+import { DxButtonModule } from 'devextreme-angular';
+
+@Component({ selector: 'modus-tabs', template: '' })
+  export class ModusTabsComponentStub {
+  @Input() tabs: any[];
+}
 
 describe('ClassificationRequestComponent', () => {
   let component: ClassificationRequestComponent;
@@ -12,10 +19,11 @@ describe('ClassificationRequestComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
+        DxButtonModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ ClassificationRequestComponent ],
+      declarations: [ ClassificationRequestComponent, ModusTabsComponentStub ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
@@ -69,13 +77,13 @@ describe('ClassificationRequestComponent', () => {
         }));
         fixture.detectChanges();
         component.canDeactivate();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);
@@ -214,7 +222,7 @@ describe('ClassificationRequestComponent', () => {
       },
       {
         detail: "Product Class",
-      }, 
+      },
       {
         detail: "Product Type",
       }

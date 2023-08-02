@@ -3,6 +3,11 @@ import { AssemblyTakeoffState, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './assembly-t
 
 export const getAssemblyTakeoffState = createFeatureSelector<AssemblyTakeoffState>(ASSEMBLY_TAKEOFF_FEATURE_KEY);
 
+export const getAssemblyCatalog = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.contentCatalog
+);
+
 export const getAssemblyType = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyType

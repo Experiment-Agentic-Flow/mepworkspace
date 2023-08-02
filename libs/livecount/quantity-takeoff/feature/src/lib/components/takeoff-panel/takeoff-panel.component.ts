@@ -54,8 +54,8 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     });
   }
 
-  onItemTypeChange(itemType: QuantityTakeoffItemType){
-      if(itemType === QuantityTakeoffItemType.window || itemType === QuantityTakeoffItemType.pipeFitting){
+  onItemTypeChange(itemType: string){
+      if(QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window || QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.pipeFitting){
         this.showTakeoffQuantitiesSection = true;
         return;
     }

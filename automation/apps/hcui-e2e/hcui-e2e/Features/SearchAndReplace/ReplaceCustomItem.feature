@@ -98,7 +98,7 @@ Examples:
 
 Scenario: Replace Length based Custom item with Count based Custom item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates two custom items
+  And the estimator creates a length based custom item and count based custom item
   When the estimator choose to replace the Custom item with another Custom item
   Then the length based Custom item should replace with the count based Custom item in the audit trail
 

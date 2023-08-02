@@ -33,7 +33,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-row='0'][title='None']");
-    private By _byScaleDropdown = By.CssSelector("[aria-label=\"Select\"]");
+    private By _byScaleDropdown = By.CssSelector(".dx-texteditor-container [aria-label=\"Select\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
@@ -49,6 +49,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     //IList<IWebElement> elements
     private IReadOnlyCollection<IWebElement> ScalesFlyout => WebDriver.FindElements(_byScalesFlyout);
+
     // IWebElement elements
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
 
