@@ -50,8 +50,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
     }
     #endregion
 
-    [When(@"the estimator draws an unlinked area annotation on seconadry window using default layer and style")]
-    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnSeconadryWindowUsingDefaultLayerAndStyle()
+    [When(@"the estimator draws an unlinked area annotation on secondary window using default layer and style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
       int[] xyCoords = {
         //xy coordonates
