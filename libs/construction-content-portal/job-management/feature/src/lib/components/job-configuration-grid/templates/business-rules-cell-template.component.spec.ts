@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DevExtremeModule, DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { BusinessRulesCellTemplateComponent } from './business-rules-cell-template.component';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="businessRule" caption="Business Rule" cellTemplate="businessRulesTemplate"></dxi-column>
@@ -18,11 +20,17 @@ class WrapperComponent {
 
 describe('BusinessRulesCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
-
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, DevExtremeModule],
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        DevExtremeModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
       declarations: [BusinessRulesCellTemplateComponent, WrapperComponent],
-      providers: [],
+      providers: [ { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
   }));
 

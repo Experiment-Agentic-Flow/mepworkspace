@@ -4,7 +4,6 @@ namespace vnui_e2e.Models
   {
     public string Description { get; set; }
     public string ItemType { get; set; }
-
-    //public Dictionary<string, double> Quantities { get; set; }
+    public Dictionary<string, decimal> Quantities { get; set; }
   }
 }

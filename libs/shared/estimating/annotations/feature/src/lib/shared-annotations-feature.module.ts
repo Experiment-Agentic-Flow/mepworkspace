@@ -44,12 +44,9 @@ import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pa
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
-import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
 
 @NgModule({
   imports: [
@@ -92,7 +89,6 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
     AnnotationFiltersPanelComponent,
     AnnotationStyleComponent,
     AdderElevationPaneComponent,
-    LinkTakeoffComponent,
     AnnotationDetailsComponent,
     AnnotationPointTextComponent,
     QuantityPopupComponent,
@@ -101,8 +97,6 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
     ScaleChangeNotificationPopUpComponent,
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
-    RenameDrawingComponent,
-    RenameDrawingMenuComponent,
     AnnotationFlyoutComponent,
   ],
   exports: [
@@ -114,15 +108,12 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
     CreateWorkspacePopupComponent,
-    LinkTakeoffComponent,
     DebugToolsPanelComponent,
     AnnotationFlyoutComponent,
     QuantityPopupComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
-    AnnotationFiltersPanelComponent,
-    RenameDrawingComponent,
-    RenameDrawingMenuComponent
+    AnnotationFiltersPanelComponent
   ],
   providers: [
     {

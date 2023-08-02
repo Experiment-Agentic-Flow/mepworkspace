@@ -41,7 +41,8 @@ export class PricingResultsGridColumnDefinition {
   get acceptedPrice(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'acceptedPrice',
-      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice'),
+      caption: `${this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice')} 
+      (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`,
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
       allowFiltering: true,
@@ -51,7 +52,8 @@ export class PricingResultsGridColumnDefinition {
   get budget(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'budget',
-      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.budget'),
+      caption: `${this.translocoService.translate('distributorPricing.priceResultsGrid.budget')} 
+      (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`,
       alignment: 'right',
       cellTemplate: 'precisionTwoCell',
       allowFiltering: true,

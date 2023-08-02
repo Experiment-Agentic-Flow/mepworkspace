@@ -68,7 +68,7 @@ export class TakeoffItemGridConfig {
   }
 
 
-  getValues(itemType: QuantityTakeoffItemType) {
+  getValues(itemType: string) {
     switch (itemType) {
       case QuantityTakeoffItemType.manual:
         return this.manual;
@@ -102,7 +102,7 @@ export class TakeoffItemGridConfig {
         return this.equipment
       case QuantityTakeoffItemType.lightFixture:
         return this.lightFixture
-      case QuantityTakeoffItemType.object:
+      case QuantityTakeoffItemType.objectType:
         return this.object
       case QuantityTakeoffItemType.opening:
         return this.opening

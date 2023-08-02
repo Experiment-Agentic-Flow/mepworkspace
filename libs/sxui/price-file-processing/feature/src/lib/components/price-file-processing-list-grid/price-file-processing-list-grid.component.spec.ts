@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { PriceFileProcessingListGridComponent } from './price-file-processing-list-grid.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { MockService } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('PriceFileProcessingListGridComponent', () => {
   let component: PriceFileProcessingListGridComponent;
@@ -17,6 +17,7 @@ describe('PriceFileProcessingListGridComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ PriceFileProcessingListGridComponent ],
       imports: [TranslocoTestingModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } }},
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub }

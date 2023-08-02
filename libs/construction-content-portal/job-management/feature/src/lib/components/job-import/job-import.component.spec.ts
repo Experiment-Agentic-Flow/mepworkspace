@@ -8,6 +8,7 @@ import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { custom } from 'devextreme/ui/dialog';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 describe('JobImportComponent', () => {
   let component: JobImportComponent;
@@ -30,6 +31,7 @@ describe('JobImportComponent', () => {
         HttpClientTestingModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot(),
+        NgSelectModule
       ],
       declarations: [JobImportComponent],
       providers: [

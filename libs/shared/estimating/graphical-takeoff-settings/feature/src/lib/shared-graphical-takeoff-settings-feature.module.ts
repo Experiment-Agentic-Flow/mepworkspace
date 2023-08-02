@@ -5,6 +5,7 @@ import { Route, RouterModule } from '@angular/router';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedScalesFeatureModule } from '@hcworkspace/shared/estimating/drawing-scales/feature';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
@@ -62,6 +63,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     RouterModule.forChild(graphicalTakeoffSettingsRoute),
     SharedScalesFeatureModule,
     SharedStylesFeatureModule,
+    SharedLayersFeatureModule,
     SharedLegacyUiModule,
     ColorPickerModule,
     SharedCanvasFrameworkFeatureModule,

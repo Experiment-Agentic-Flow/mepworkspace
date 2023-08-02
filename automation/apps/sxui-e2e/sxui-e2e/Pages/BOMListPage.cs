@@ -14,11 +14,11 @@ namespace sxui_e2e.Pages
 
     private By _byAssignToProjectDropDownIcon = By.Id("dropDownAssignToProject");
     private By _byAssignToProjectInput = By.Id("inputAssignToProject");
-    private By _byAssignToProjectValue = By.CssSelector("[data-test-assign-project-select-item='test2']");
+    private By _byAssignToProjectValue = By.CssSelector("[data-test-assign-project-select-item='CreateProject']");
     private By _byBOM = By.CssSelector("[data-test-field='name']");
     private By _byBOMDescription = By.Id("bomDescription");
     private By _byBOMFormatDropDownIcon = By.Id("dropDownBomFormat");
-    private By _byBOMFormatValue = By.CssSelector("[data-test-bom-format-select-item='test2']");
+    private By _byBOMFormatValue = By.CssSelector("[data-test-bom-format-select-item='Accubid Anywhere']");
     private By _byBOMName = By.Id("bomName");
     private By _byCancelButton = By.Id("cancelButton");
     private By _byCostCodeDropDownIcon = By.Id("dropDownCostCode");
@@ -26,6 +26,7 @@ namespace sxui_e2e.Pages
     private By _byCreateBOMPopUp = By.Id("createBomContainer");
     private By _byCreateNewBOMButton = By.Id("createNewBom");
     private By _byDropZone = By.CssSelector(".dx-fileuploader-input");
+    private By _byProjectName = By.Id("projectName");
 
     #endregion By Locators
 
@@ -54,6 +55,8 @@ namespace sxui_e2e.Pages
     public void EnterBOMDescription(string description) => ActionsHelper.SendKeys(_byBOMDescription, description);
 
     public void EnterBOMName(string BOM) => ActionsHelper.SendKeys(_byBOMName, BOM);
+
+    public string ReturnProjectName() => ActionsHelper.ReturnText(_byProjectName);
 
     public void UploadFile(string folder, string fileName) => ActionsHelper.UploadFile(_byDropZone, folder, fileName);
 

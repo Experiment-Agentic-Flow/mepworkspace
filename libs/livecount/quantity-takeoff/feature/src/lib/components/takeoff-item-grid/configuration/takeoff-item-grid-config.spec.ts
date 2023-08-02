@@ -80,13 +80,11 @@ describe('TakeoffItemGridConfig', () => {
 
   it('should get quantity values for the item types', () => {
     const config = TestBed.inject(TakeoffItemGridConfig);
-    let itemtypes = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
+    let itemtypes = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     itemtypes.forEach((itemType) => {
-      if (isNumber(itemType)) {
         let columns = [];
-        columns = config.getValues(itemType);
+        columns = config.getValues(QuantityTakeoffItemType[itemType]);
         expect(columns.length).toBeGreaterThan(0);
-      }
     });
   });
 });

@@ -8,6 +8,8 @@ using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
 using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Pages.AuditTrail;
+using Xunit;
 
 namespace hcui_e2e.Steps.TakeOffSteps
 {
@@ -16,6 +18,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
   {
     private AssertHelper _assertHelper;
     private AuditTrailHelper _auditTrailHelper;
+    private AuditTrailPage _auditTrailPage;
     private CustomItemsData _editCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[0];
     private CustomItemsData _editCountItem_2 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[2];
     private CustomItemsData _editCountItem_3 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[4];
@@ -30,10 +33,11 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private string lengthQuantity = "12.55";
     private string countQuantity_2 = "  100.00  ";
 
-    public EditAuditTrail_Steps(AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    public EditAuditTrail_Steps(AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _assertHelper = assertHelper;
       _auditTrailHelper = auditTrailHelper;
+      _auditTrailPage = auditTrailPage;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -112,6 +116,19 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorEditsTheQuantityOfTheCountAndLengthBasedAssemblyItem()
     {
       _auditTrailHelper.EditCountAndLengthQuantityFromAuditTrail(countQuantity_2, lengthQuantity, 0);
+    }
+
+    [When(@"the estimator selects the item in audit trail and click on delete icon")]
+    public void WhenTheEstimatorSelectsTheItemInAuditTrailAndClickOnDeleteIcon()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _auditTrailHelper.DeleteItemFromAuditTrail(0);
+    }
+
+    [Then(@"the item is deleted from audit trail")]
+    public void ThenTheItemIsDeletedFromAuditTrail()
+    {
+      Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
     }
   }
 }

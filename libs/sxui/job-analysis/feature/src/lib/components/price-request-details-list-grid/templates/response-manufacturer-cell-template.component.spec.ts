@@ -1,13 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResponseManufacturerCellTemplateComponent } from './response-manufacturer-cell-template.component';
+import { Directive, Input } from '@angular/core';
 
 describe('ResponseManufacturerCellTemplateComponent', () => {
   let component: ResponseManufacturerCellTemplateComponent;
   let fixture: ComponentFixture<ResponseManufacturerCellTemplateComponent>;
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ResponseManufacturerCellTemplateComponent],
+      declarations: [ResponseManufacturerCellTemplateComponent, DxTemplateStubDirective],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ResponseManufacturerCellTemplateComponent);

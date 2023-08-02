@@ -35,3 +35,8 @@ export const getMigratingCompanyStylesProgress = createSelector(
   (state: SharedGraphicalTakeoffState) => state.isMigratingCompanyStylesInProgress
 );
 
+export const getShowRenameCurrentDrawingForm = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state) => state.showRenameCurrentDrawingForm
+);
+

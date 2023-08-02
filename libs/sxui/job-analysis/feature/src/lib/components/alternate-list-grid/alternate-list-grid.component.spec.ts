@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { MEPDialogOptions, MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Subject, of } from 'rxjs';
+import { DxButtonModule } from 'devextreme-angular';
 
 describe('AlternateListGridComponent', () => {
   let component: AlternateListGridComponent;
@@ -166,7 +167,7 @@ describe('AlternateListGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxButtonModule],
       declarations: [AlternateListGridComponent],
       providers: [
         { provide: Router, useFactory: () => routerStub },

@@ -480,4 +480,51 @@ describe('StylesEffects', () => {
       );
     });
   });
+
+  describe('addCompanyStylesToJob$', () => {
+    it('should call addCompanyStylesToJob and dispatch the action addCompanyStylesToJobSuccess()', () => {
+      const stylesService = TestBed.inject(StylesService);
+      const addCompanyStylesToJobSpy = spyOn(stylesService, 'addCompanyStylesToJob').and.returnValues(<any>of(STYLES_MOCK));
+      const JOB_ID = 'job-id';
+      const STYLE_IDS = ['style-id'];
+
+      actions$ = hot('a', {
+        a: StylesActions.addCompanyStylesToJob({ styleIds: STYLE_IDS, jobId: JOB_ID }),
+      });
+
+      effects = TestBed.inject(StylesEffects);
+      expect(effects.addCompanyStylesToJob$).toBeObservable(
+        hot('a', {
+          a: StylesActions.addCompanyStylesToJobSuccess({
+            styles: STYLES_MOCK,
+          }),
+        })
+      );
+      expect(addCompanyStylesToJobSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch addCompanyStylesToJobError action when service return result invalid', fakeAsync(() => {
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
+
+      const JOB_ID = 'job-id';
+      const STYLE_IDS = ['style-id'];
+      const error = new Error('Failed to add styles to job');
+      const stylesService = TestBed.inject(StylesService);
+      spyOn(stylesService, 'addCompanyStylesToJob').and.callFake(() => {
+        return throwError(error);
+      });
+
+      const styleEffects = TestBed.inject(StylesEffects);
+      let emittedAction;
+      styleEffects.addCompanyStylesToJob$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(StylesActions.addCompanyStylesToJob({ styleIds: STYLE_IDS, jobId: JOB_ID }));
+      tick(2000);
+
+      expect(emittedAction).toEqual(StylesActions.addCompanyStylesToJobError());
+    }));
+  });
 });

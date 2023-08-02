@@ -26,7 +26,7 @@ export class SharedLayerStateService extends StateService {
       of([this.mockService.loadStyle()]),
     ]).pipe(
       map(([isIndustrySelectionEnabled, companyStyles, jobStyles]) => {
-        return isIndustrySelectionEnabled ? jobStyles : companyStyles;
+        return companyStyles;
       })
     );
   }

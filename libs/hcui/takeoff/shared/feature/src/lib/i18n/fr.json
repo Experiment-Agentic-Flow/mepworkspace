@@ -23,13 +23,17 @@
   "takeoffPricing": {
     "price": "Prix",
     "priceUnit": "Unité de prix",
-    "totalPrice": "Prix total"
+    "totalPrice": "Prix total",
+    "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+    "priceLaborValidationRangeMessage": "L'Unité Prix doit être un nombre supérieur à 0"
   },
   "takeoffLabor": {
     "labor": "Main d'œuvre",
     "laborQuantity": "Unité de travail",
     "totalLabor": "Total de la main d'œuvre",
-    "hrs": "hrs"
+    "hrs": "hrs",
+    "laborValidationMessage": "La main d'œuvre doit un nombre supérieur ou égal à 0.00",
+    "laborUnitValidationMessage": "L'Unité Main d'œuvre doit être un nombre supérieur à 0"
   },
   "auditTrailAttachments": {
     "title": "Pièces jointes"

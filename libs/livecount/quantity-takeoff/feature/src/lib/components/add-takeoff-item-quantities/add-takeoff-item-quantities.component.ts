@@ -22,8 +22,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   @Input() takeoffItemForm: FormGroup;
   @Input() isOpen: boolean;
   @Input() isFormSubmitted: boolean;
-  @Input() selectedItemType: QuantityTakeoffItemType;
-
+  
   isWindowItemType: boolean;
   takeoffQuantitiesExpanded = true;
   readonly takeoffQuantitiesForm = this.formBuilder.group({
@@ -83,10 +82,10 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       this.takeoffQuantitiesForm.controls.height.setValue(height);
     });
 
-    this.itemQuantitiesFacade.updateQuantityTakeoffPerimeter$
+    this.itemQuantitiesFacade.takeoffItemQuantitiesPerimeter$
     .pipe(
-      filter(() => this.takeoffQuantitiesForm.controls.perimeter.enabled),
-      map((perimeter) => (perimeter.quantity.value >= this.minCountValue ? perimeter.quantity.value : undefined)),
+      filter(perimeter => perimeter && this.takeoffQuantitiesForm.controls.perimeter.enabled),
+      map((perimeter) => (perimeter.value >= this.minCountValue ? perimeter.value : undefined)),
       takeUntil(this.unsubscribe$)
     )
     .subscribe((perimeter) => {
@@ -94,10 +93,10 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       this.takeoffQuantitiesForm.controls.perimeter.setValue(perimeter);
     });
 
-    this.itemQuantitiesFacade.updateQuantityTakeoffElementSurfaceArea$
+    this.itemQuantitiesFacade.takeoffItemQuantitiesElementSurfaceArea$
     .pipe(
-      filter(() => this.takeoffQuantitiesForm.controls.elementSurfaceArea.enabled),
-      map((elementSurfaceArea) => (elementSurfaceArea.quantity.value >= this.minCountValue ? elementSurfaceArea.quantity.value : undefined)),
+      filter(elementSurfaceArea => elementSurfaceArea && this.takeoffQuantitiesForm.controls.elementSurfaceArea.enabled),
+      map((elementSurfaceArea) => (elementSurfaceArea.value >= this.minCountValue ? elementSurfaceArea.value : undefined)),
       takeUntil(this.unsubscribe$)
     )
     .subscribe((elementSurfaceArea) => {
@@ -109,7 +108,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((itemType) => {
         if (itemType) {
-          this.isWindowItemType = itemType === QuantityTakeoffItemType.window;
+          this.isWindowItemType = QuantityTakeoffItemType[itemType] === QuantityTakeoffItemType.window;
           this.itemQuantitiesFacade.clearState();
           this.stateService.resetCurrentTakeoff();
         }
@@ -189,7 +188,10 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   }
 
   onPerimeterChange(perimeter: any) {
-    this.itemQuantitiesFacade.perimeterUpdated({ value: perimeter.value, annotationId: this.hasAnnotation && perimeter.value ? this.currentAnnotationId : null });
+    if (!this.hasAnnotation) {
+      this.itemQuantitiesFacade.perimeterUpdated({ value: perimeter.value });
+      this.hasAnnotation = false;
+    }
 
     if (this.hasAnnotation && perimeter.value !== null) {
       this.setQuantityFieldAsReadOnly(ColumnNames.perimeter, true);
@@ -197,7 +199,10 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   }
 
   onElementSurfaceAreaChange(elementSurfaceArea: any) {
-    this.itemQuantitiesFacade.elementSurfaceAreaUpdated({ value: elementSurfaceArea.value, annotationId: this.hasAnnotation && elementSurfaceArea.value ? this.currentAnnotationId : null });
+    if (!this.hasAnnotation) {
+      this.itemQuantitiesFacade.elementSurfaceAreaUpdated({ value: elementSurfaceArea.value });
+      this.hasAnnotation = false;
+    }
 
     if (this.hasAnnotation && elementSurfaceArea.value !== null) {
       this.setQuantityFieldAsReadOnly(ColumnNames.elementSurfaceArea, true);

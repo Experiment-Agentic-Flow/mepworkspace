@@ -1,4 +1,4 @@
-<div id="favoritesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Favorites">
+<div id="favoritesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Favorites && !(featureRefactorFavoriteTakeoff$ | async)">
   <mep-favorites-takeoff
     [alwaysShowClearButtonOnQuantity]="true"
     [annotationGroupId]="annotationGroupId"
@@ -11,6 +11,11 @@
     (takeoffCancelled)="onTakeoffCancelled()"
   ></mep-favorites-takeoff>
 </div>
+
+<div id="favoritesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Favorites && (featureRefactorFavoriteTakeoff$ | async)">
+  <mep-favorite-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"></mep-favorite-takeoff>
+</div>
+
 
 <div id="hvacTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.HVAC">
   <mep-hvac-takeoff></mep-hvac-takeoff>

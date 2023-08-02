@@ -8,6 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { of } from 'rxjs';
 import { MockService } from 'ng-mocks';
+import { DxButtonModule } from 'devextreme-angular';
 
 describe('specificationValueMappingComponent', () => {
   let component: SpecificationValueMappingComponent;
@@ -99,6 +100,7 @@ describe('specificationValueMappingComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
+        DxButtonModule,
         RouterTestingModule,
         FormsModule,
         RouterTestingModule,

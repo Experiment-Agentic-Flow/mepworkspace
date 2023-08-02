@@ -71,17 +71,17 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     expect(detailComponent.takeoffForm).toBe(expectedForm);
   });
 
-  it('should set currency value from stateService', () => {
+  it('should set currency value from stateService', (done) => {
     const expectedCurrency = 'USD';
     let stateService = TestBed.inject(StateService);
     stateService.currencySymbol$ = of(expectedCurrency);
     initComponent();
 
     component.ngOnInit();
-    let result;
-    component.currency$.subscribe((currency) => (result = currency));
-
-    expect(result).toEqual(expectedCurrency);
+    component.currency$.subscribe((currency) => {
+      expect(currency).toEqual(expectedCurrency);
+      done();
+    });
   });
 
   describe('Automatic Fittings', () => {

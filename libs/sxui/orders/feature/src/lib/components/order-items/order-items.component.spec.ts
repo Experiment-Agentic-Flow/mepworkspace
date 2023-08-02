@@ -101,13 +101,13 @@ describe('OrderItemsComponent', () => {
           manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
           size: 'size-1',
-          totalCost: 100,
           isDeleted: false,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 1,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 100
           }
         },
         {
@@ -119,13 +119,13 @@ describe('OrderItemsComponent', () => {
           manufacturerName: 'manufacturer-name-2',
           orderId: 'order-id-2',
           size: 'size-2',
-          totalCost: 100,
           isDeleted: true,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 1,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 100
           }
         },
       ],
@@ -145,14 +145,14 @@ describe('OrderItemsComponent', () => {
           manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
           size: 'size-1',
-          totalCost: 100,
           costCode: 'cost-code-test',
           isDeleted: false,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 1,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 100
           }
         },
       ],
@@ -183,8 +183,8 @@ describe('OrderItemsComponent', () => {
       componentName: {
         dataField: 'componentName',
       },
-      totalCost: {
-        dataField: 'totalCost',
+      totalPrice: {
+        dataField: 'totalPrice',
       },
       costCode: {
         dataField: 'costCode',
@@ -193,7 +193,7 @@ describe('OrderItemsComponent', () => {
         dataField: 'requestPricing.quantity'
       },
       supplierQuantity: {
-        dataField: 'supplierQuantity',
+        dataField: 'responsePricing.quantity',
       },
       supplierPrice: {
         dataField: 'supplierPrice',
@@ -418,24 +418,37 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierQuantity: 0 },
-        column: { dataField: 'supplierQuantity' },
+        data: { responsePricing: { quantity: 0 }, requestPricing: { quantity: 1 } },
+        column: { dataField: 'responsePricing.quantity' },
       });
 
       expect(result.visible).toEqual(true);
     });
 
-    it('should show warning notification if order item supplier quantity is different than submitted quantity', () => {
+    it('should show warning notification if order item supplier quantity is smaller than submitted quantity', () => {
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierQuantity: 10, quantity: 20 },
-        column: { dataField: 'supplierQuantity' },
+        data: { responsePricing: { quantity: 10 }, requestPricing: { quantity: 20 } },
+        column: { dataField: 'responsePricing.quantity' },
       });
 
       expect(result.visible).toEqual(true);
+    });
+
+    it('should not show warning notification if order item supplier quantity is bigger than submitted quantity', () => {
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { responsePricing: { quantity: 100 }, requestPricing: { quantity: 20 } },
+        column: { dataField: 'responsePricing.quantity' },
+      });
+
+      expect(result.visible).toEqual(false);
     });
 
     it('should hide warning notification if order item supplier quantity is positive and same as submitted quantity', () => {
@@ -444,8 +457,8 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierQuantity: 10, quantity: 10 },
-        column: { dataField: 'supplierQuantity' },
+        data: { responsePricing: { quantity: 10 }, requestPricing: { quantity: 10 } },
+        column: { dataField: 'responsePricing.quantity' },
       });
 
       expect(result.visible).toEqual(false);
@@ -457,8 +470,8 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierPrice: 10, totalPrice: 20, supplierQuantity: 5 },
-        column: { dataField: 'supplierPrice' },
+        data: { responsePricing: { totalPrice: 1, quantity: 10 }, requestPricing: { totalPrice: 20 } },
+        column: { dataField: 'responsePricing.totalPrice' },
       });
 
       expect(result.visible).toEqual(true);
@@ -470,8 +483,8 @@ describe('OrderItemsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        data: { supplierPrice: 10, totalPrice: 10 },
-        column: { dataField: 'supplierPrice' },
+        data: { responsePricing: { totalPrice: 10 }, requestPricing: { totalPrice: 10 } },
+        column: { dataField: 'responsePricing.totalPrice' },
       });
 
       expect(result.visible).toEqual(false);
@@ -1046,7 +1059,7 @@ describe('OrderItemsComponent', () => {
         .withArgs('orders.orderItems.priceOfItemWarning')
         .and.returnValue('The price of item is 0. Please remove this item.');
 
-      mockOrderLine.items[0].totalCost = 0;
+      mockOrderLine.items[0].requestPricing.totalPrice = 0;
       component.orderLines = mockOrderLine.items;
 
       component.syncOrder();
@@ -1060,17 +1073,17 @@ describe('OrderItemsComponent', () => {
     [
       {
         orderLines: {
-          items: [{ id: 'id-1',  requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 }],
+          items: [{ id: 'id-1',  requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 5, totalPrice: 10 } }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 100 }],
+          items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 1 } }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 5, totalCost: 10, supplierPrice: 100 }],
+          items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: {  quantity: 5, totalPrice: 100 } }],
         } as Paginated<OrderLineResponse>,
       },
     ].forEach((testData) => {
@@ -1094,17 +1107,17 @@ describe('OrderItemsComponent', () => {
     [
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 0, totalCost: 10, supplierPrice: 10 }],
+          items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { unitPrice: 10, totalPrice: 10 } }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 0, totalCost: 10, supplierPrice: 100 }],
+          items: [{ id: 'id-2', requestPricing: { quantity: 10, totalPrice: 20 } as Pricing, responsePricing: { quantity: 0, totalPrice: 20 } }],
         } as Paginated<OrderLineResponse>,
       },
       {
         orderLines: {
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
+          items: [{ id: 'id-3', requestPricing: { quantity: 10, totalPrice: 25 } as Pricing, responsePricing: { quantity: 0, totalPrice: 25 } }],
         } as Paginated<OrderLineResponse>,
       },
     ].forEach((testData) => {
@@ -1142,7 +1155,7 @@ describe('OrderItemsComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order);
         ordersFacade.orderLines$ = of({
-          items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
+          items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }],
         } as Paginated<OrderLineResponse>);
 
         const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1184,7 +1197,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
+        items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1200,7 +1213,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 10, totalCost: 10, supplierPrice: 10 }],
+        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 10 } as Pricing }],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1216,7 +1229,7 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [{ id: 'id-1', requestPricing: { quantity: 10 } as Pricing, supplierQuantity: 5, totalCost: 10, supplierPrice: 10 }],
+        items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 0.5 } as Pricing }],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1397,7 +1410,6 @@ describe('OrderItemsComponent', () => {
           manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
           size: 'size-1',
-          totalCost: 100,
           costCode: '1',
           resolution: ResolutionEnum.Accepted,
           supplierPrice: 0,
@@ -1406,7 +1418,8 @@ describe('OrderItemsComponent', () => {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 1,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 100
           }
         },
         {
@@ -1419,7 +1432,6 @@ describe('OrderItemsComponent', () => {
           manufacturerName: 'manufacturer-2',
           orderId: 'order-id-2',
           size: 'size-2',
-          totalCost: 400,
           costCode: '1',
           resolution: ResolutionEnum.Accepted,
           supplierPrice: 0,
@@ -1428,7 +1440,8 @@ describe('OrderItemsComponent', () => {
             currency: 'USD',
             unitPrice: 20,
             uomQuantity: 1,
-            quantity: 20
+            quantity: 20,
+            totalPrice: 400
           }
         },
       ] as OrderLineResponse[]);
@@ -1591,6 +1604,11 @@ describe('OrderItemsComponent', () => {
                 textDecoration: '',
               },
             },
+            {
+              style: {
+                textDecoration: 'line-through',
+              },
+            },
           ],
         },
       };
@@ -1613,7 +1631,11 @@ describe('OrderItemsComponent', () => {
       it(`should not set text decoration of all columns of the order item that has supplier quantity greater than zero and the order is ${
         order.isDigital ? 'digital' : 'non digital'
       } with status ${order.status}`, () => {
-        event.data.supplierQuantity = 10;
+        event.data = {
+          responsePricing: {
+            quantity: 10
+          }
+        }
         component.order = order;
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
@@ -2069,7 +2091,7 @@ describe('OrderItemsComponent', () => {
     ['costCode', 'quantity'].forEach((columnName) => {
       it(`should set the id of input for column = ${columnName}`, () => {
         const fakeElement = <any>{
-          column: { dataField: columnName },
+          column: { name: columnName },
           cellElement: {
             querySelector: () => {},
             querySelectorAll: () => {},
@@ -2148,4 +2170,61 @@ describe('OrderItemsComponent', () => {
       });
     });
   });
+
+  describe('SetupGridHeight', () => {
+    let orderSubject: Subject<OrderResponse>;
+    let mepGrid: MEPGridComponent;
+
+    beforeEach(() => {
+      orderSubject = new Subject<OrderResponse>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+
+      mepGrid = {
+        dxGrid: {
+          height: undefined
+        },
+      } as MEPGridComponent;
+    });
+
+    it('should set the height of grid to 500px when order is not digital', () => {
+      component.setGridInitialization = mepGrid;
+      mockOrder.isDigital = false;
+      orderSubject.next(mockOrder);
+
+      component['setGridHeight'](mockOrder);
+
+      expect(mepGrid.dxGrid.height).toEqual('500px');
+    });
+
+    [
+      { status: OrderStatusEnum.Draft },
+      { status: OrderStatusEnum.Declined },
+      { status: OrderStatusEnum.Ordered },
+      { status: OrderStatusEnum.Resubmitted },
+      { status: OrderStatusEnum.Submitted },
+    ].forEach((testData) => {
+      it('should set the height of grid to 450px when order is digital and status Draft', () => {
+        component.setGridInitialization = mepGrid;
+        mockOrder.isDigital = true;
+        mockOrder.status.value = testData.status;
+        orderSubject.next(mockOrder);
+
+        component['setGridHeight'](mockOrder);
+
+        expect(mepGrid.dxGrid.height).toEqual('450px');
+      });
+   })
+
+    it('should set the height of grid to 385px when order is digital and status ChangesPending', () => {
+      component.setGridInitialization = mepGrid;
+      mockOrder.isDigital = true;
+      mockOrder.status.value = OrderStatusEnum.ChangesPending;
+      orderSubject.next(mockOrder);
+
+      component['setGridHeight'](mockOrder);
+
+      expect(mepGrid.dxGrid.height).toEqual('385px');
+    });
+  })
 });

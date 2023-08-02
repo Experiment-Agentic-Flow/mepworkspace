@@ -127,8 +127,8 @@ describe('ItemManagerFacade', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
     const subject = TestBed.inject(GraphicalTakeoffFacade);
 
-    subject.initializeStateForSagaTakeoff();
+    subject.initializeStateForCreateLineItemsAnnotation();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForSagaTakeoff());
+    expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   });
 });

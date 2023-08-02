@@ -39,4 +39,13 @@ export class StylesService {
     const url = `${this.env.annotationsStylesURI}/styles/${styleId}`;
     return this.http.delete<boolean>(url);
   }
+
+  addCompanyStylesToJob(styleIds: string[], jobId: string): Observable<any> {
+    const body = {
+      companyStyleIds: styleIds,
+      jobId: jobId,
+    };
+
+    return this.http.post(`${this.env.annotationsStylesURI}/styles/addCompanyStylesToJob`, body);
+  }
 }

@@ -1,5 +1,6 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { estimateCloseoutRoutes, HcuiCloseoutFeatureModule } from './hcui-closeout-feature.module';
+import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 
 describe('HcuiCloseoutFeatureModule', () => {
   beforeEach(waitForAsync(() => {
@@ -15,85 +16,96 @@ describe('HcuiCloseoutFeatureModule', () => {
   [
     {
       fragment: 'directLabor',
-      expectedLabel: [
+      expectedBreadcrumb: [
         {
-          routeTranslationKey: 'labor',
+          name: 'Labor',
           path: '/estimate-closeout/labor',
-          parentUrl: '/estimate-closeout',
         },
         {
-          routeTranslationKey: 'directLabor',
+          name: 'Direct Labor',
         },
       ],
     },
     {
       fragment: 'indirectLabor',
-      expectedLabel: [
+      expectedBreadcrumb: [
         {
-          routeTranslationKey: 'labor',
+          name: 'Labor',
           path: '/estimate-closeout/labor',
-          parentUrl: '/estimate-closeout',
         },
         {
-          routeTranslationKey: 'indirectLabor',
+          name: 'Indirect Labor',
         },
       ],
     },
     {
       fragment: 'breakdownFactoring',
-      expectedLabel: [
+      expectedBreadcrumb: [
         {
-          routeTranslationKey: 'labor',
+          name: 'Labor',
           path: '/estimate-closeout/labor',
-          parentUrl: '/estimate-closeout',
         },
         {
-          routeTranslationKey: 'breakdownFactoring',
+          name: 'Breakdown Factoring',
         },
       ],
     },
     {
       fragment: null,
-      expectedLabel: [
+      expectedBreadcrumb: [
         {
-          routeTranslationKey: 'labor',
+          name: 'Labor',
+          path: 'labor',
         },
       ],
     },
   ].forEach((testcase) => {
     it(`labor path should have a breadcrumb`, () => {
       const activatedRouteSnapshot = {
-        fragment: testcase.fragment,
-      };
+        data: {
+          breadcrumbData: [testcase.expectedBreadcrumb],
+        },
+        fragment: testcase.fragment
+      }
       const menuType = {
         estimates: 'Estimates',
       };
-      const path = 'labor';
       const routes = estimateCloseoutRoutes(menuType)[0].children;
-      const route = routes.find((route) => route.path === path);
+      const route = routes.find((route) => route.path === 'labor');
       const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
-      expect(label).toEqual(testcase.expectedLabel);
+      expect(label).toEqual(
+        [testcase.expectedBreadcrumb]
+      );
     });
   });
+});
 
-  [
-    { path: 'rental-equipment', routeTranslationKey: 'rentalEquipment' },
-    { path: 'general-expenses', routeTranslationKey: 'generalExpenses' },
-    { path: 'sub-contractors', routeTranslationKey: 'subContractors' },
-    { path: 'final-pricing', routeTranslationKey: 'finalPricing' },
-  ].forEach((testcase) => {
-    it(`${testcase.path} path should have a breadcrumb`, () => {
-      const menuType = {
-        estimates: 'Estimates',
-      };
-      const routes = estimateCloseoutRoutes(menuType)[0].children;
-      const route = routes.find((route) => route.path === testcase.path);
-      const label = route.data.breadcrumb.label({}, {});
-      expect(label).toEqual([
-        {
-          routeTranslationKey: testcase.routeTranslationKey,
-        },
-      ]);
-    });
+[
+  { path: 'rental-equipment', routeTranslationKey: 'rentalEquipment' },
+  { path: 'general-expenses', routeTranslationKey: 'generalExpenses' },
+  { path: 'sub-contractors', routeTranslationKey: 'subContractors' },
+  { path: 'final-pricing', routeTranslationKey: 'finalPricing' },
+].forEach((testcase) => {
+  it(`${testcase.path} path should have a breadcrumb`, () => {
+    const closeoutBreadCrumb: BreadcrumbData = {
+      name: testcase.routeTranslationKey,
+      path: testcase.path,
+    };
+
+    const activatedRouteSnapshot = {
+      data: {
+        breadcrumbData: [closeoutBreadCrumb],
+      }
+    }
+
+    const menuType = {
+      estimates: 'Estimates',
+    };
+    const routes = estimateCloseoutRoutes(menuType)[0].children;
+    const route = routes.find((route) => route.path === testcase.path);
+    const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
+    expect(label).toEqual(
+      [closeoutBreadCrumb]
+    );
   });
 });

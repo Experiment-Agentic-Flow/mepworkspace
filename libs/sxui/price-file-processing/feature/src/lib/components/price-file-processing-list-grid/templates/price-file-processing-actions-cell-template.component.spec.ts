@@ -4,10 +4,18 @@ import { of } from 'rxjs';
 import { PriceFileProcessingActionsCellTemplateComponent } from './price-file-processing-actions-cell-template.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
+import { Directive, Input } from '@angular/core';
 
 describe('PriceFileProcessingActionsCellTemplateComponent', () => {
   let component: PriceFileProcessingActionsCellTemplateComponent;
   let fixture: ComponentFixture<PriceFileProcessingActionsCellTemplateComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   const translocoServiceStub: TranslocoService = <any>{
     translate(value: any) {
@@ -31,7 +39,7 @@ describe('PriceFileProcessingActionsCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PriceFileProcessingActionsCellTemplateComponent],
+      declarations: [PriceFileProcessingActionsCellTemplateComponent, DxTemplateStubDirective],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },

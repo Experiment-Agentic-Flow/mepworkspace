@@ -71,6 +71,7 @@ describe('AlertsComponent', () => {
   });
 
   it('should call getAlerts and init alerts on init', fakeAsync(() => {
+    component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
     const response = new ResponseModel<GetAlertViewModel[]>();
     const alert = new GetAlertViewModel();
     alert.searchFilters = new AlertSearchFiltersViewModel();

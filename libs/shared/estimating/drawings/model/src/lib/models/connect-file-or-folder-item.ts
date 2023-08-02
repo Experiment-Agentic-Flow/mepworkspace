@@ -2,7 +2,7 @@ export type ConnectFileOrFolderItem = {
   id: string;
   name: string;
   parentId: string;
-  type: string;
+  type: typeof FILE_TYPE | typeof FOLDER_TYPE;
   selected: boolean;
   icon: string;
   expanded: boolean;

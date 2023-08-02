@@ -20,5 +20,9 @@ module.exports = function (config) {
         },
       },
     },
+    proxies: {
+      "/assets/images/download.svg": "download.svg",
+      "/assets/images/Vector.svg": "Vector.svg"
+   }
   });
 };

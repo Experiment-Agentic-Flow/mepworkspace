@@ -12,6 +12,7 @@ describe('HcuiTakeoffAssembliesDataAccessModule', () => {
     expect(HcuiTakeoffAssembliesDataAccessModule).toBeDefined();
     expect(
       HcuiTakeoffAssembliesDataAccessModule.forRoot({
+        estimateLineItemURI: 'http://localhost:49792/estimateLineItemURI',
         estimateLineItemURIV2: 'http://localhost:49792/estimateLineItemURIV2',
       })
     ).toBeDefined();

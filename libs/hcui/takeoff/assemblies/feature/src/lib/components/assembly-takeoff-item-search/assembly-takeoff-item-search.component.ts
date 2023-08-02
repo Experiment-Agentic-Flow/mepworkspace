@@ -6,6 +6,9 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblySearchItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-assembly-takeoff-item-search',
@@ -20,7 +23,6 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
 
   @Output() closeAssemblyItemSearch = new EventEmitter();
-  @Output() addAssemblyItem = new EventEmitter<EstimateLineItem>();
 
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
@@ -33,8 +35,10 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   }
 
   constructor(
+    private assemblySearchItemsFacade: AssemblySearchItemsFacade,
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toastService: ToastService
   ) {}
 
   ngOnInit() {
@@ -49,11 +53,6 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
     this.stateService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
-  }
-
-  //To be completed in later story
-  addCustomItemToAssembly() {
-    console.log('Not implemented yet!');
   }
 
   onCloseAssemblyItemSearch() {
@@ -73,16 +72,55 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
 
   onLibraryContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
-      console.log('Not implemented yet!');
+      this.isSpinnerVisible = true; 
+      const content = e.data[0] as any;
+      const catalog = e.providerKey;
+      this.assemblySearchItemsFacade.assemblyLibraryItemAdded(content.id, catalog);
+      this.toastService.success(
+        this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+      );
+
+      options.api.clearSelectedResults();
+      this.isSpinnerVisible = false;
     });
   }
 
   onFavoritesContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
-      console.log('Not implemented yet!');
+    options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {   
+      this.isSpinnerVisible = true; 
+      const content = e.data[0] as any;
+      const itemId = content?.sourceId; // Not source.id, source.sourceId is the id of the item the favorite references
+      const catalog = content?.source;  // The catalog of the favorite item
+      this.assemblySearchItemsFacade.assemblyFavoriteItemAdded(itemId, catalog);
+      this.toastService.success(
+        this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+      );
+      
+      options.api.clearSelectedResults();
+      this.isSpinnerVisible = false;
     });
   }
 
+  addCustomItemToAssembly() { 
+    if (this.selectedCustomItems.length) {
+      const customItem = this.selectedCustomItems[0]
+      const assemblyCustomItem = {
+        ...customItem,
+        manufacturerName: customItem.manufacturer,
+        size: customItem.sizeString,
+        quantity: 1,
+        materialName: customItem.material,
+        laborHours: customItem.labor,
+        assemblyItemFrequency: 1,
+        totalQuantity: 0
+      }
+      this.assemblySearchItemsFacade.assemblyCustomItemAdded(<any>assemblyCustomItem as AssemblyContentItem);
+    }
+    this.toastService.success(
+      this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+    );
+    this.shouldDeselectRow.next(true);
+  }
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
     this.selectedCustomItems = selectedItems;
   }

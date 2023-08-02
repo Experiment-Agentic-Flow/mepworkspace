@@ -666,18 +666,6 @@ describe('PicklistsFacade', () => {
       });
     });
 
-    describe('addCustomSize', () => {
-      it('should dispatch an action to add custom size', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        const subject = TestBed.inject(PicklistsFacade) as PicklistsFacade;
-
-        subject.addCustomSize(<any>createObject('1'));
-
-        expect(mockStore.dispatch).toHaveBeenCalledWith(new PicklistsActions.ItemCustomSize(<any>createObject('1')));
-      });
-    });
-
     describe('selectedItemSizeLoaded', () => {
       it('should dispatch an action to select price detail from list by id and size', () => {
         const mockStore = TestBed.inject(Store);

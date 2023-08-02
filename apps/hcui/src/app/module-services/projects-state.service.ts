@@ -13,7 +13,7 @@ export class ProjectsFeatureStateService extends HcuiStateService {
   estimatesForProjectStatus$: Observable<HcuiProjectStatus>;
   hasEstimatesWithoutAProject$: Observable<boolean>;
   userId$: Observable<string>;
-  isPojectAddressVisible$: Observable<boolean>;
+  isProjectAddressVisible$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade, private hcuiEstimatesFacade: HcuiEstimatesFacade) {
     super();
@@ -22,7 +22,7 @@ export class ProjectsFeatureStateService extends HcuiStateService {
     this.hasEstimatesWithoutAProject$ = this.hcuiEstimatesFacade.hasEstimatesWithoutAProject$;
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
-    this.isPojectAddressVisible$ = of(environment.features.isPojectAddressVisible);
+    this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
   }
 
   clearSelectedEstimate() {

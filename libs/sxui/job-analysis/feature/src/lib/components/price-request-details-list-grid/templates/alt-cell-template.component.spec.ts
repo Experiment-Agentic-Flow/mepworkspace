@@ -1,15 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AltCellTemplateComponent } from './alt-cell-template.component';
 import { DxTreeListComponent } from 'devextreme-angular';
-import { of } from 'rxjs';
+import { Directive, Input } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
   let component: AltCellTemplateComponent;
   let fixture: ComponentFixture<AltCellTemplateComponent>;
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AltCellTemplateComponent],
+      declarations: [AltCellTemplateComponent, DxTemplateStubDirective],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AltCellTemplateComponent);

@@ -1,22 +1,22 @@
 @import 'trimbleThemes/theme.scss';
 
-.settings-icon-holder {
-  height: 40px;
-  width: 40px;
-  margin-top: -7px;
-  margin-right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-left: 1px;
-  font-size: 24px;
+.gainsight-wrapper {
+  position: relative;
+  width: 48px;
 
-  &:hover {
-    cursor: pointer;
-    background-color: $col_blue_dark;
-  }
+  #gainsight-menu-bot {
+    height: 48px;
+    width: inherit;
+    font-size: 32px;
+    border: none;
+    background: transparent;
 
-  &.menu-active {
-    background-color: $col_trimble_blue_dark;
+    &:hover{
+      background: $col_neutral_gray_1;
+    }
+
+    &:focus{
+      outline: none;
+    }
   }
 }
