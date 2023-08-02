@@ -14,6 +14,7 @@ export interface CanvasCommand {
   executed?: boolean;
   cssIcon?: string;
   svgIcon?: string;
+  offSvgIcon?: string;
   enabled?: boolean;
   callback?: () => void;
   default?: boolean;
@@ -23,10 +24,8 @@ export interface CanvasCommand {
   hotkeysCombo?: KEY_BINDING_ACTION[];
   order?: number;
   offName?: string;
-  offCssIcon?: string;
   offEnableTools?: boolean;
   onName?: string;
-  onCssIcon?: string;
   onEnableTools?: boolean;
   state?: boolean;
   instructions?: string;
