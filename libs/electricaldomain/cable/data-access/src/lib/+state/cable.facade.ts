@@ -23,4 +23,5 @@ export class CableFacade {
   fetchedInGroundPropertiesOptions$ = this.store.pipe(select(CableSelectors.fetchedInGroundPropertiesOptions));
   fetchedCalculatedCd$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCd));
   fetchedCalculatedCs$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCs));
+  fetchedConfigurationOptions$ = this.store.pipe(select(CableSelectors.fetchedConfigurationOptions));
 }
