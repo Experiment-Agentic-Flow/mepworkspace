@@ -413,7 +413,75 @@
     "Source": "Custom Assembly",
     "TotalPrice": "385.62",
     "WorkBreakdown": ""
+  },
+  //NA Electrical Count based trade service item - Sample Data2
+  {
+    "SearchString": "262 Deep Square Box FKO",
+    "CatalogNumber": "262",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "262 Deep Square Box FKO",
+    "LaborHrs": "8.000",
+    "Measure": "",
+    "NetPrice": "9,102.16",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "9,102.16",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "Quantity": "10.00",
+    "Length": "0.00",
+    "Count": "10.00",
+    "TotalLaborHrs": "0.800",
+    "Size": "2-1/8\" D",
+    "Source": "Trade Service",
+    "TotalPrice": "910.22",
+    "WorkBreakdown": ""
+  },
+  //NA Electrical Length based trade service item - Sample Data2
+  {
+    "SearchString": "Wire THHN - Aluminum Compact",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "LaborHrs": "11.200",
+    "Measure": "",
+    "NetPrice": "1,252.90",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "1,252.90",
+    "PriceUnit": "1000",
+    "LaborUnit": "1000",
+    "Quantity": "10.00",
+    "Length": "3.33",
+    "Count": "0.00",
+    "TotalLaborHrs": "0.037",
+    "Size": "#2 Red",
+    "Source": "Trade Service",
+    "TotalPrice": "4.17",
+    "WorkBreakdown": ""
+  },
+  // NA Electrical Count based trade service item - Sample Data3
+  {
+    "SearchString": "TP7102",
+    "CatalogNumber": "TP7102",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "LaborHrs": "0.500",
+    "Measure": "C",
+    "NetPrice": "2,547.01",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "2,547.01",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Quantity": "100.00",
+    "Size": "2\" D x 1/2\"",
+    "Source": "Trade Service",
+    "TotalLaborHrs": "50.000",
+    "TotalPrice": "2,547.01",
+    "WorkBreakdown": ""
   }
-  //count based Trade Service item
-
 ]
