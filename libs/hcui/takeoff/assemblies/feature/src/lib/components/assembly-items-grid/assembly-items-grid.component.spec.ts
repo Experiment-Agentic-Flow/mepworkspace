@@ -259,9 +259,7 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
-
       component.mepGrid.dxGrid = dxGridMock as any;
-
 
       component.ngOnInit();
 
@@ -275,14 +273,10 @@ describe('AssemblyItemsGridComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should emit the selected row', () => {
-      TestBed.inject(AssemblyTakeoffFacade);
-    it('should emit the selected row', () => {
       TestBed.inject(AssemblyTakeoffDetailFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
-      const component = fixture.componentInstance;
       fixture.detectChanges();
-
 
       const emits = [];
       component.selectedRow$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
@@ -292,14 +286,10 @@ describe('AssemblyItemsGridComponent', () => {
     });
 
     it('should emit undefined if no row selected', () => {
-      TestBed.inject(AssemblyTakeoffFacade);
-    it('should emit undefined if no row selected', () => {
       TestBed.inject(AssemblyTakeoffDetailFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
-      const component = fixture.componentInstance;
       fixture.detectChanges();
-
 
       const emits = [];
       component.selectedRow$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
@@ -325,14 +315,11 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
-
       component.mepGrid.dxGrid = dxGridMock as any;
-
 
       component.ngOnInit();
 
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }, { id: '3' }]);
-
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].tooltipText$.pipe(skip(1)).subscribe((text) => emits.push(text));
@@ -340,8 +327,6 @@ describe('AssemblyItemsGridComponent', () => {
       component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
       expect(emits[0]).toEqual('en.assembliesTakeoffFeature.assemblyItems.deleteAssemblyItem');
-
-
     });
 
     it('should provide a translated tooltip of selectRowToDelete while list has more than one item and no row is selected', () => {
@@ -360,9 +345,7 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
-
       component.mepGrid.dxGrid = dxGridMock as any;
-
 
       component.ngOnInit();
 
@@ -390,12 +373,9 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
-
       component.mepGrid.dxGrid = dxGridMock as any;
 
-
       component.ngOnInit();
-
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].tooltipText$.pipe(skip(1)).subscribe((text) => emits.push(text));
