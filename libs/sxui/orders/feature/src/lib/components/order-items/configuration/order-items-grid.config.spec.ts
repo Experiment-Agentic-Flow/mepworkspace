@@ -12,8 +12,8 @@ describe('OrderItemsGridConfig', () => {
       componentName: {
         dataField: 'componentName',
       },
-      totalCost: {
-        dataField: 'totalCost',
+      totalPrice: {
+        dataField: 'totalPrice',
       },
       supplierPrice: {
         dataField: 'supplierPrice',
@@ -49,7 +49,7 @@ describe('OrderItemsGridConfig', () => {
       'componentName',
       'size',
       'costCode',
-      'totalCost',
+      'totalPrice',
       'supplierPrice',
       'quantity',
       'supplierQuantity',

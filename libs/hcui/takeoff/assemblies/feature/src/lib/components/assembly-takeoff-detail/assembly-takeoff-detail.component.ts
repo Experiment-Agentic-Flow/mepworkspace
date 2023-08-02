@@ -5,7 +5,7 @@ import { AssemblyTakeoffDetailFacade, AssemblyTakeoffService } from '@hcworkspac
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/shared/model';
 import { of, Subject } from 'rxjs';
-import { filter, map, skip, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
@@ -53,13 +53,17 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         this.takeoffForm.controls.description.updateValueAndValidity();
       });
 
-    this.assemblyTakeoffDetailFacade.assemblyType$.pipe(takeUntil(this.isDestroyed$), skip(1)).subscribe((assemblyType) => {
-      if (assemblyType === AssemblyType.Count) {
-        this.sharedTakeoffFacade.measureTypeChanged(ItemMeasureType.Count);
-      } else {
-        this.sharedTakeoffFacade.measureTypeChanged(ItemMeasureType.Length);
-      }
-    });
+      this.assemblyTakeoffDetailFacade.assemblyType$.pipe(
+        takeUntil(this.isDestroyed$),
+        filter(assemblyType => !!assemblyType))
+        .subscribe((assemblyType) => {
+          if (assemblyType === AssemblyType.Count){
+            this.sharedTakeoffFacade.measureTypeChanged(ItemMeasureType.Count);
+          }
+          else{
+            this.sharedTakeoffFacade.measureTypeChanged(ItemMeasureType.Length);
+          }
+        });
 
     this.sharedTakeoffFacade.takeoffStarted$
       .pipe(

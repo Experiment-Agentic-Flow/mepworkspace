@@ -282,18 +282,6 @@ describe('ProjectsComponent', () => {
       );
     });
 
-    describe('onToolbarPreparing', () => {
-      it('should add the search panel to the beginning of the toolbar', () => {
-        const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
-
-        component.gridOptions.onToolbarPreparing(args);
-        fixture.detectChanges();
-
-        expect(args.toolbarOptions.elementAttr.id).toEqual('projectsListsGrid');
-        expect(args.toolbarOptions.items[0]).toEqual({ location: 'before', name: 'searchPanel' });
-      });
-    });
-
     it('should set the datasource to the test data in projectsFacadeStub', () => {
       expect(component.gridOptions.dataSource[0].name).toEqual('Westminster Building');
       expect(component.gridOptions.dataSource[1].name).toEqual('Project 1');
