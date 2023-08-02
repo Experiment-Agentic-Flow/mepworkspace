@@ -137,9 +137,7 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
-
       component.mepGrid.dxGrid = dxGridMock as any;
-
 
       component.ngOnInit();
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
@@ -202,9 +200,7 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
-
       component.mepGrid.dxGrid = dxGridMock as any;
-
 
       component.ngOnInit();
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
@@ -231,9 +227,7 @@ describe('AssemblyItemsGridComponent', () => {
         dataSource: [],
       };
 
-
       component.mepGrid.dxGrid = dxGridMock as any;
-
 
       component.ngOnInit();
 
