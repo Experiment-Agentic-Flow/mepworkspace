@@ -53,7 +53,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
             component: ItemTypeCellTemplateComponent,
           },
           customGroupCellTemplate: {
-            templateName: 'customGroupCellTemplate',
+            templateName: 'customItemTypeGroupCellTemplate',
             component: customItemTypeGroupingTemplateComponent,
           },
         },
