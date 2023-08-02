@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-item-type-cell-grouping-template',
   template: `
     <div
-      *dxTemplate="let cell of 'customGroupCellTemplate'"
+      *dxTemplate="let cell of 'customItemTypeGroupCellTemplate'"
       [attr.data-test-group-header]="cell.column.dataField"
       [attr.data-test-group-value]="cell.key"
       style="margin-left:8px"

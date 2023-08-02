@@ -21,7 +21,7 @@ describe('customItemTypeGroupingTemplateComponent', () => {
   });
 
   describe('getItemTypeName', () => {
-    it('getItemTypeName() should return translated name of th Item Type', () => {
+    it('getItemTypeName() should return translated name of the Item Type', () => {
       const fixture = TestBed.createComponent(customItemTypeGroupingTemplateComponent);
       const component = fixture.componentInstance;
       const rowData = { column: { dataField: 'itemType' }, data: { key: '1' }, value: 0 };
