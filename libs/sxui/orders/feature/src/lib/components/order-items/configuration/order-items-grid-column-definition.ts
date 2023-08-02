@@ -5,7 +5,6 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
 import { OrderItemsResolutionCellTemplateComponent } from '../templates/order-items-resolution-cell-template.component';
 import { TotalCostCellTemplateComponent } from '../templates/total-cost-cell-template.component';
-import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
 
 @Injectable()
 export class OrderItemsGridColumnDefinitions {
@@ -38,12 +37,12 @@ export class OrderItemsGridColumnDefinitions {
     });
   }
 
-  get totalCost() {
+  get totalPrice() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
-      dataField: 'totalCost',
+      dataField: 'requestPricing.totalPrice',
       alignment: 'right',
-      name: 'totalCost',
+      name: 'totalPrice',
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'totalCostCellTemplate',
@@ -70,14 +69,14 @@ export class OrderItemsGridColumnDefinitions {
   get supplierPrice() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplierPrice`),
-      dataField: 'supplierPrice',
+      dataField: 'responsePricing.totalPrice',
       alignment: 'right',
       name: 'supplierPrice',
       visible: false,
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
-        templateName: 'supplierPriceCellTemplate',
-        component: SupplierPriceCellTemplateComponent
+        templateName: 'orderItemsNotificationCellTemplate',
+        component: OrderItemsCellTemplateComponent
       }
     });
   }

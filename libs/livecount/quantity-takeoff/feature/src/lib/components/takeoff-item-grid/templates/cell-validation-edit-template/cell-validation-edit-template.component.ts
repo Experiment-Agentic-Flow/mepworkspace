@@ -8,17 +8,19 @@ import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantit
   styleUrls: ['./cell-validation-edit-template.component.scss'],
 })
 export class CellValidationEditTemplateComponent extends BaseCellTemplateComponent {
-
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
   constructor() {
     super();
-
   }
 
   onDataChange($event, cellInfo) {
     cellInfo.setValue($event.value);
   }
 
+  showAnnotation(cellData) {
+    const { showAnnotationIcon } = this.extensionMethods.takeoffQuantityCellLookupData(cellData);
+    return showAnnotationIcon;
+  }
 }

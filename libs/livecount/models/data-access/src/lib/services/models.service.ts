@@ -101,6 +101,9 @@ export class ModelsService {
           projectId: {
             type: 'string',
           },
+          customerId: {
+            type: 'string',
+          },
         },
       },
     };
@@ -117,6 +120,7 @@ export class ModelsService {
       createdDate: model3D.createdDate,
       estimateId: model3D.estimateId,
       projectId: model3D.projectId,
+      customerId: model3D.customerId
     };
     return modelToAdd;
   }

@@ -38,6 +38,7 @@ import {
 } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -108,7 +109,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private canvasManager: CanvasManager,
     private activeCanvasService: ActiveCanvasService,
     private toolsProvider: ToolsProvider,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private customItemTakeoffFacade: CustomItemsTakeoffFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -643,7 +645,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.isTakeoffPanelOpen$.next(isOpen);
   }
-
+  
+  onReplacementSuccess() {
+    this.customItemTakeoffFacade.loadCustomItems();
+  }
+  
   onTakeoffCommitted(eventArgs: TakeoffCommittedEventArgs) {
     if (eventArgs.shouldSaveAnnotation) {
       this.graphicalTakeoffFacade.saveAnnotations();

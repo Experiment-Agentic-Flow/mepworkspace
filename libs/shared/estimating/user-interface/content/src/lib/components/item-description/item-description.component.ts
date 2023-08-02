@@ -27,11 +27,12 @@ export class ItemDescriptionComponent implements ControlValueAccessor, Validator
   validationErrorState;
   onTouched: any;
   onChange: any;
+  control: AbstractControl;
 
   constructor() {}
 
   onDescriptionChange(description: string) {
-    this.description = description?.trim(); 
+    this.description = description?.trim();
     this.onChange?.(this.description);
   }
 
@@ -48,7 +49,9 @@ export class ItemDescriptionComponent implements ControlValueAccessor, Validator
   }
 
   validate(control: AbstractControl<any, any>): ValidationErrors {
-    this.validationErrorState = control.dirty && !control.value ? { required: true } : null;
+    // We may want to rethink holding the control ref and instead possibly remove validation messages from the component all together
+    this.control = control;
+    this.validationErrorState = this.isRequired && !control.value ? { required: true } : null;
     return this.validationErrorState;
   }
 

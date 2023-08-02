@@ -3,9 +3,9 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ModelsDataAccessStateService } from './models-data-access-state.service';
+import { ModelsFeatureStateService } from './models-feature-state.service';
 
-describe('ModelsDataAccessStateService', () => {
+describe('ModelsFeatureStateService', () => {
   const customerFacadeStub = <any>{
     customer$: of({ id: 'accountId' }),
   };
@@ -20,7 +20,7 @@ describe('ModelsDataAccessStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        ModelsDataAccessStateService,
+        ModelsFeatureStateService,
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
@@ -28,7 +28,7 @@ describe('ModelsDataAccessStateService', () => {
     });
   });
   it('should be created', () => {
-    const subject = TestBed.inject(ModelsDataAccessStateService);
+    const subject = TestBed.inject(ModelsFeatureStateService);
     expect(subject).toBeTruthy();
   });
   describe('customerId$', () => {
@@ -36,7 +36,7 @@ describe('ModelsDataAccessStateService', () => {
       it(`should provide value (${value}) in accessToken$`, () => {
         const customerFacadeStub = TestBed.inject(CustomerFacade) as CustomerFacade;
         customerFacadeStub.customer$ = of(<any>{ accountId: value });
-        const subject = TestBed.inject(ModelsDataAccessStateService);
+        const subject = TestBed.inject(ModelsFeatureStateService);
         subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(value));
       })
     );
@@ -44,7 +44,7 @@ describe('ModelsDataAccessStateService', () => {
     it('should not provide value if customer is undefined', () => {
       const customerFacadeStub = TestBed.inject(CustomerFacade) as CustomerFacade;
       customerFacadeStub.customer$ = of(undefined);
-      const subject = TestBed.inject(ModelsDataAccessStateService);
+      const subject = TestBed.inject(ModelsFeatureStateService);
       subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(undefined));
     });
   });
