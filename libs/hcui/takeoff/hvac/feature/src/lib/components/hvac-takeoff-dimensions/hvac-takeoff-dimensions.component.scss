@@ -23,7 +23,6 @@
 
 .row {
   display: flex;
-  gap: 10px;
   margin-bottom: 10px;
 }
 
@@ -32,13 +31,9 @@
 }
 
 .col-label{
-  width: 10px;
+  width: 21px;
   padding-top: 4px;
   text-align: center;
-}
-
-.col-input {
-  // flex: 2
 }
 
 .dimension-input {
