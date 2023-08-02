@@ -1,6 +1,6 @@
 Feature: ReplaceMultipleInstanceCustomItems
 
-To Replace multiple instance of Custom item with a ItemLibrary item and Trade Service item and then verify in the Audit Trail
+To Replace multiple instance of Custom item with a Custom item,Trade Service item and ItemLibrary item and then verify in the Audit Trail
 
 Scenario: Replace Multiple Instance Count based Custom item with another Count based Custom item
   Given the estimator for <regionIndustry> has logged in

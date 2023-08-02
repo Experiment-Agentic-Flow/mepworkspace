@@ -1,6 +1,6 @@
 Feature: ReplaceCustomItem
 
-To Replace a Custom item with a ItemLibrary item and Trade Service item and then verify in the Audit Trail
+To Replace a Custom item with a Custom item,ItemLibrary item and Trade Service item and then verify in the Audit Trail
 
 Scenario: Replace Count based Custom item with Count based Custom item
   Given the estimator for <regionIndustry> has logged in
