@@ -55,14 +55,10 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       length: null,
     };
   }),
-  on(SharedTakeoffAction.updateTakeoffCount, (state) => ({
+  on(SharedTakeoffAction.updateTakeoffCount, SharedTakeoffAction.updateTakeoffLength, (state) => ({
       ...state,
       isTakeoffMeasureTypeReadOnly: true,
   })),
-  on(SharedTakeoffAction.updateTakeoffLength, (state) => ({
-    ...state,
-    isTakeoffMeasureTypeReadOnly: true,
-})),
   on(SharedTakeoffAction.takeoffContentLoading, (state) => ({
     ...initialMeasureState,
   })),
