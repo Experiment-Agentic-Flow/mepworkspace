@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Gherkin.Ast;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
@@ -66,6 +67,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       _newTakeoffItemSidePanelHelper.LinkQuantitiesToAnnotationsOnTheDrawing(_takeoffItemConfig.ItemTypeQuantitiesMapping["Window"]);
     }
 
+    [When(@"the new Takeoff Item should be added to the Takeoff Manager Table")]
     [Then(@"the new Takeoff Item should be added to the Takeoff Manager Table")]
     public void ThenTheNewTakeoffItemShouldBeAddedToTheTakeoffManagerTable()
     {
