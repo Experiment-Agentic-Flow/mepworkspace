@@ -35,6 +35,7 @@
   <ItemGroup>
     <Folder Include="Features\TakeoffManager\EditTakeoffItem\" />
     <Folder Include="Features\TakeoffManager\AddTakeoffItem\" />
+    <Folder Include="Features\TakeoffManager\DeleteTakeoffItem\" />
   </ItemGroup>
 
   <ItemGroup>

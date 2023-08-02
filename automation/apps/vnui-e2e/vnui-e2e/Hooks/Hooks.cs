@@ -27,7 +27,8 @@ namespace vnui_e2e.Hooks
     public enum TestAccount
     {
       VnQAPoovin,
-      VnQAVenkat
+      VnQAVenkat,
+      VnQATest1
     }
 
     [BeforeScenario()]
