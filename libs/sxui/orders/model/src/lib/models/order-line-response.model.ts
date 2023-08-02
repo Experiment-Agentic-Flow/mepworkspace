@@ -10,7 +10,6 @@ export class OrderLineResponse {
   manufacturerName: string;
   orderId: string;
   size: string;
-  totalCost: number;
   costCode: string;
   supplierPrice = 0; //base on discussion with Patrick we decided to hard coded this property
   supplierQuantity = 0; //base on discussion with Patrick we decided to hard coded this property
