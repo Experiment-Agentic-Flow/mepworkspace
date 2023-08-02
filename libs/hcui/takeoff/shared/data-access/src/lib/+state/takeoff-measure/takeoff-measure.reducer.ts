@@ -27,14 +27,26 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     length: null,
     isTakeoffMeasureTypeReadOnly: false,
   })),
-  on(TakeoffMeasureAction.takeoffCountUpdated, (state, action) => ({
-    ...state,
-    count: action.count,
-  })),
-  on(TakeoffMeasureAction.takeoffLengthUpdated, (state, action) => ({
-    ...state,
-    length: action.length,
-  })),
+  on(TakeoffMeasureAction.takeoffCountUpdated, (state, action) => {
+    const newState = {
+      ...state,
+      count: action.count,
+    };
+    if (!action.count && !state.length) {
+      newState.isTakeoffMeasureTypeReadOnly = false;
+    }
+    return newState;
+  }),
+  on(TakeoffMeasureAction.takeoffLengthUpdated, (state, action) => {
+    const newState = {
+      ...state,
+      length: action.length,
+    };
+    if (!action.length && !state.count) {
+      newState.isTakeoffMeasureTypeReadOnly = false;
+    }
+    return newState;
+  }),
   on(TakeoffMeasureAction.measureTypeSelected, (state, action) => {
     return {
       ...state,
@@ -43,14 +55,14 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       length: null,
     };
   }),
-  on(SharedTakeoffAction.updateTakeoffCount, (state, action) => ({
-    ...state,
-    isTakeoffMeasureTypeReadOnly: action.quantity > 0 || state.length > 0,
+  on(SharedTakeoffAction.updateTakeoffCount, (state) => ({
+      ...state,
+      isTakeoffMeasureTypeReadOnly: true,
   })),
-  on(SharedTakeoffAction.updateTakeoffLength, (state, action) => ({
+  on(SharedTakeoffAction.updateTakeoffLength, (state) => ({
     ...state,
-    isTakeoffMeasureTypeReadOnly: action.quantity > 0 || state.count > 0,
-  })),
+    isTakeoffMeasureTypeReadOnly: true,
+})),
   on(SharedTakeoffAction.takeoffContentLoading, (state) => ({
     ...initialMeasureState,
   })),
