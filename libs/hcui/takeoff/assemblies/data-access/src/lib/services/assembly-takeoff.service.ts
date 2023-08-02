@@ -1,10 +1,8 @@
-import { Observable, of } from 'rxjs';
-import { Inject, Injectable } from '@angular/core';
-import { AssemblyTakeoffConfig } from '../config/assembly-takeoff.config';
 import { HttpClient } from '@angular/common/http';
+import { Inject, Injectable } from '@angular/core';
 import { AssemblyContentItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { AssemblyTakeoffFacade } from '../+state/assembly-takeoff.facade';
-import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { Observable, of } from 'rxjs';
+import { AssemblyTakeoffConfig } from '../config/assembly-takeoff.config';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +12,6 @@ export class AssemblyTakeoffService {
   constructor(
     @Inject(AssemblyTakeoffConfig) private assemblyTakeoffConfig: AssemblyTakeoffConfig,
     private httpClient: HttpClient,
-    private takeoffMeasureFacade: TakeoffMeasureFacade
   ) { }
 
   calculateLengthCountAssemblyPriceLabor(
@@ -23,10 +20,6 @@ export class AssemblyTakeoffService {
     assemblyItems: AssemblyContentItem[]
   ): Observable<AssemblyPriceLabor> {
     if (!assemblyLength && !assemblyCount) {
-      // this fixes the readonly state
-      this.takeoffMeasureFacade.takeoffCountCleared();
-      this.takeoffMeasureFacade.takeoffLengthCleared();
-
       // TODO: Can remove this when the service call below handles zeros
       return of(<AssemblyPriceLabor>{unitLabor: 0, unitPrice: 0, totalLabor: 0, totalPrice: 0});
     }
