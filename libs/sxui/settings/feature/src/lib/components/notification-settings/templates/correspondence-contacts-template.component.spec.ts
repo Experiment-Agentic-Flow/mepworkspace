@@ -1,11 +1,10 @@
-import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-
+import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { CorrespondenceContactsTemplateComponent } from './correspondence-contacts-template.component';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTagBoxModule, DxTemplateModule, DevExtremeModule } from 'devextreme-angular';
 import { of } from 'rxjs';
-import { Component } from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -45,7 +44,14 @@ describe('CorrespondenceContactsWrapperTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, DxTagBoxModule, DevExtremeModule],
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        DxTagBoxModule,
+        DevExtremeModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
       declarations: [CorrespondenceContactsTemplateComponent, WrapperComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -74,16 +80,21 @@ describe('CorrespondenceContactsWrapperTemplateComponent', () => {
 
 
 describe('CorrespondenceContactsTemplateComponent', () => {
-
   const translocoLocaleServiceStub = <any>{
     localizeNumber() { },
   };
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(
     waitForAsync(() => {
-
       TestBed.configureTestingModule({
-        declarations: [CorrespondenceContactsTemplateComponent],
+        declarations: [CorrespondenceContactsTemplateComponent, DxTemplateStubDirective],
         providers: [
           {
             provide: TranslocoLocaleService,
@@ -180,6 +191,3 @@ describe('CorrespondenceContactsTemplateComponent', () => {
   });
 
 });
-
-
-

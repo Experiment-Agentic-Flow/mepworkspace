@@ -32,7 +32,7 @@ namespace hcui_e2e.Helpers.Common
     private EstimateHelper _estimateHelper;
     private EstimateHelper _estimateSetUp;
     private EstimatesPage _estimatesPage;
-    private string _favoritesListName = "TestFirstListName";
+    private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private FavoritesListsHelper _favoritesListsHelper;
     private ItemHelper _itemHelper;
     private ItemLibrary.ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];

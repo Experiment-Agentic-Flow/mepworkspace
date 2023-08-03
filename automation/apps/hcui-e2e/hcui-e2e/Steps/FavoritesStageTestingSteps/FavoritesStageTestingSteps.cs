@@ -1,5 +1,6 @@
 using hcui_e2e.Helpers.FavoritesLists;
 using hcui_e2e.Pages.FavoritesLists;
+using System;
 using System.Collections;
 using System.Linq;
 using TechTalk.SpecFlow;
@@ -14,8 +15,7 @@ namespace hcui_e2e.Steps.FavoritesStageTestingSteps
     private FavoritesListsPage _favoritesListsPage;
     private string _scenarioRegionIndustry;
 
-    public string favoritesListName = "TestFirstListName";
-    public string favoritesListNameEdited = "TestFirstListNameEdited";
+    public string favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public FavoritesStageTestingSteps(FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage, ScenarioContext scenarioContext)
     {

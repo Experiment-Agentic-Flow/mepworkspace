@@ -320,13 +320,11 @@ namespace hcui_e2e.Helpers.FavoritesLists
       var count = _favoritesListsPage.CountNameDisplayed();
       for (int i = 0; i < count; i++)
       {
-        WaitForAllThreeSpinnersToBeInvisible();
         _favoritesListsPage.WaitForNameToExist();
         _favoritesListsPage.ClickNameDisplayed(i);
         WaitForAllThreeSpinnersToBeInvisible();
         try
         {
-          WaitForAllThreeSpinnersToBeInvisible();
           _favoritesListsPage.ClickDeleteFavouriteListButton();
           WaitForAllThreeSpinnersToBeInvisible();
           _favoritesListsPage.WaitForCancelButtonToBeVisible();
