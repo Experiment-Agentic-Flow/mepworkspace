@@ -3,4 +3,5 @@ export class Pricing {
   unitPrice: number;
   uomQuantity: number;
   quantity: number;
+  totalPrice: number;
 }

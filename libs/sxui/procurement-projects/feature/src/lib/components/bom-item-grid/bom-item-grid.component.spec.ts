@@ -31,6 +31,7 @@ import {
   Supplier,
   WorkBreakDown,
  } from '@hcworkspace/sxui/procurement-projects/model';
+import { Pricing as OrderPricing } from '@hcworkspace/sxui/orders/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('BomGridComponent', () => {
@@ -1195,7 +1196,7 @@ describe('BomGridComponent', () => {
               unitPrice: 10,
               uomQuantity: 1,
               quantity: 5
-            }
+            } as OrderPricing
           }
         ],
       });
@@ -1280,7 +1281,7 @@ describe('BomGridComponent', () => {
               unitPrice: 10,
               uomQuantity: 1,
               quantity: 10
-            }
+            } as OrderPricing
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -1298,7 +1299,7 @@ describe('BomGridComponent', () => {
               unitPrice: 10,
               uomQuantity: 1,
               quantity: 10
-            }
+            } as OrderPricing
           },
         ],
       });
