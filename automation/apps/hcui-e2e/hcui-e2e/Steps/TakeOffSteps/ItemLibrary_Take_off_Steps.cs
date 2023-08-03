@@ -4,7 +4,6 @@ using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.Steps.EstimatesSteps;
-
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;

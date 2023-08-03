@@ -57,7 +57,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
           _itemsPage.EnterDataInLengthTextbox(quantity);
           break;
       }
-
       if (item.WorkBreakdown != "") {
         _wbsHelper.SetWBSTag(item.WorkBreakdown);
       }
