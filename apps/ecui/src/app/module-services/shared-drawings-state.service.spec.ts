@@ -69,7 +69,6 @@ describe('SharedDrawingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
-        { provide: TakeoffService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
