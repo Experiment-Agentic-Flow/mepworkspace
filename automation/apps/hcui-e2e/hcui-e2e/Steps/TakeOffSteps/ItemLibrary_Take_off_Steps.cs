@@ -43,6 +43,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       EstimateFeatureSteps estimateFeatureSteps, ItemHelper ItemHelper,
       ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper
       )
+
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
@@ -199,6 +200,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(item.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
       Assert.Equal(item.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(item.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(item.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
 
       if (item.CountQuantity.Equals(""))
       {
@@ -230,6 +232,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(content.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
       Assert.Equal(content.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(content.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(content.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
     }
 
     #endregion private method #2
