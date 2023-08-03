@@ -321,7 +321,7 @@ export const environment: IEnvironment = {
   },
   get wbsReferenceDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
-    //return "http://localhost:50291/wbsreferencedata";
+    //return "https://localhost:50291/wbsreferencedata";
   },
   get contentProcurementManagerURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';

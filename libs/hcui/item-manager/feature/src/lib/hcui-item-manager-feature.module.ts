@@ -51,6 +51,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
 import { ItemManagerFeatureConfig } from './config/item-manager-feature.config';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const itemManagerRoutes: Route[] = [
   {
@@ -146,6 +147,7 @@ export const itemManagerRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     AngularSvgIconModule.forRoot(),
     SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   providers: [
     DecimalPipe,

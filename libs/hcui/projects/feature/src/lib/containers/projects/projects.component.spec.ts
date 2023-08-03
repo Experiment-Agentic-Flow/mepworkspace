@@ -7,7 +7,6 @@ import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -19,6 +18,7 @@ import { BehaviorSubject, of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as ProjectsHcuiComponent } from './projects.component';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsHcuiComponent;

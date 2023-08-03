@@ -64,6 +64,7 @@ import { EstimateCloseoutComponent } from './containers/estimate-closeout/estima
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const closeoutRoutes: Route[] = [
   { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] },
@@ -219,6 +220,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     TranslocoLocaleModule.forRoot(),
     HcuiSharedLegacyUiModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceAutoSelectModule,
   ],
   declarations: [

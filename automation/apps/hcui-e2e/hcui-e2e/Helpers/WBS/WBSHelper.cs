@@ -7,7 +7,7 @@ namespace hcui_e2e.Helpers.WBS
   {
     private Spinners _spinner;
     private WBSComboAndSliderPage _wbsComboAndSliderPage;
-   
+
     public WBSHelper(Spinners spinner, WBSComboAndSliderPage wbsComboAndSliderPage)
     {
       _spinner = spinner;
@@ -27,6 +27,7 @@ namespace hcui_e2e.Helpers.WBS
       }
       _wbsComboAndSliderPage.ClickAddWBSIcon();
       _wbsComboAndSliderPage.EnterWBSTagName(wbsTagName);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _wbsComboAndSliderPage.CloseManageWbsPanel();
     }
 
@@ -35,8 +36,7 @@ namespace hcui_e2e.Helpers.WBS
       _wbsComboAndSliderPage.ClickWbsDropDownList();
       _wbsComboAndSliderPage.ClickManageWbsButton();
       var count = _wbsComboAndSliderPage.ReturnCountOfWbsName();
-      for (int i = 0; i < count; i++)
-      {
+      for (int i = count - 1; i >= 0; i--) {
         _wbsComboAndSliderPage.ClickWbsName(i);
         _wbsComboAndSliderPage.ClickDeleteWbsIcon();
         _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -57,6 +57,7 @@ namespace hcui_e2e.Helpers.WBS
       }
       _wbsComboAndSliderPage.SelectWBSTagRowInManageWbsSlider(wbsTagName);
       _wbsComboAndSliderPage.ClickDeleteWbsIcon();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _wbsComboAndSliderPage.CloseManageWbsPanel();
     }
 
@@ -68,11 +69,12 @@ namespace hcui_e2e.Helpers.WBS
 
     public void SetWBSTag(string wbsTagName)
     {
-     if (_wbsComboAndSliderPage.IsEmptyAddWbsTagDisplayed() == true)
+      if (_wbsComboAndSliderPage.IsEmptyAddWbsTagDisplayed() == true)
       {
         _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
         _wbsComboAndSliderPage.ClickAddWBSIcon();
         _wbsComboAndSliderPage.EnterWBSTagName(wbsTagName);
+        _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
         _wbsComboAndSliderPage.CloseManageWbsPanel();
         _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
         SelectWbsTag(wbsTagName);
@@ -91,10 +93,9 @@ namespace hcui_e2e.Helpers.WBS
         }
         else
         {
-          _wbsComboAndSliderPage.ClickWbsDropDownList();
-          SelectWbsTag(wbsTagName);
+          _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTagName);
         }
       }
-    }    
+    }
   }
 }
