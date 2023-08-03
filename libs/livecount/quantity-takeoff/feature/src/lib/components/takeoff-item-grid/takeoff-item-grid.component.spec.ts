@@ -204,8 +204,8 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  describe('readOnlyCellLookupData() ', () => {
-    it('should set the cell as read only or not bassed on the item type ', () => {
+  describe('takeoffQuantityCellLookupData() ', () => {
+    it('should set the cell as read only or not based on the item type ', () => {
       let cellData = {
         column: {
           dataField: 'count',
@@ -213,6 +213,9 @@ describe('TakeoffItemGridComponent', () => {
         },
         row: {
           data: { itemType: 'window' },
+        },
+        data: {
+          count: { value: 12, annotationId: '12-34'}
         },
       };
 
@@ -226,10 +229,10 @@ describe('TakeoffItemGridComponent', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
       let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
 
-      let result = component.readOnlyCellLookupData(cellData);
+      let result = component.takeoffQuantityCellLookupData(cellData);
 
       expect(spy).toHaveBeenCalled();
-      expect(result).toEqual({ isReadOnly: false });
+      expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });
 
       cellData = {
         column: {
@@ -239,10 +242,13 @@ describe('TakeoffItemGridComponent', () => {
         row: {
           data: { itemType: 'window' },
         },
+        data: {
+          count: { value: 12, annotationId: '12-34'}
+        }
       };
-      result = component.readOnlyCellLookupData(cellData);
+      result = component.takeoffQuantityCellLookupData(cellData);
       expect(spy).toHaveBeenCalledTimes(1);
-      expect(result).toEqual({ isReadOnly: false });
+      expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
 
     });
   });
