@@ -19,6 +19,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ContentDataConfig } from './config/content-data.config';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const searchItemRoutes: Route[] = [
   { path: '', component: SearchItemComponent, canActivate: [MepAuthenticateGuard] },
@@ -39,7 +40,8 @@ export const searchItemRoutes: Route[] = [
     EffectsModule.forFeature([ContentDataEffects]),
     HcuiLegacyLuckinsModule,
     SharedLegacyUtilsCommonModule,
-    SharedLegacyUiModule
+    SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent, ItemDetailsComponent],
   exports: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent],

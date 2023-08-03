@@ -5,6 +5,7 @@ import { AutoRenameService } from './auto-rename.service';
 
 describe('AutoRenameService', () => {
   const config: AutoRenameConfig = {
+    drawingsURI: '',
     patternURI: '',
   };
 
@@ -64,6 +65,49 @@ describe('AutoRenameService', () => {
     });
   });
 
+  describe('renameDrawings', () => {
+    it('should call the specified URI with selected drawing image and drawing name, sheet number coordinates ', () => {
+      const config = TestBed.inject(AutoRenameConfig);
+      const uri = 'https://drawings-config';
+      config.drawingsURI = uri;
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(AutoRenameService);
+      const emits = [];
+      subject
+        .renameDrawings([
+          {
+            id: 'id-1',
+            originalDrawingName: 'original-drawing-name-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            originalDrawingName: 'original-drawing-name-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+          },
+        ])
+        .subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(`${config.drawingsURI}/drawing/rename`);
+      testRequest.flush(true);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual({
+        drawings: [
+          {
+            id: 'id-1',
+            name: 'extracted-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            name: 'extracted-drawing-name-2',
+          },
+        ],
+      });
+      expect(emits[0]).toBeTruthy();
+    });
+  });
+
   describe('verifyImageTextExtractionStatus', () => {
     it('should call the specified URI to verify image text extraction status with id', () => {
       const config = TestBed.inject(AutoRenameConfig);
@@ -74,9 +118,7 @@ describe('AutoRenameService', () => {
       const subject = TestBed.inject(AutoRenameService);
       const emits = [];
       subject.verifyImageTextExtractionStatus('id-1').subscribe((response) => emits.push(response));
-      const testRequest = httpTestingController.expectOne(
-        `${config.patternURI}/ImageTextExtraction/id-1`
-      );
+      const testRequest = httpTestingController.expectOne(`${config.patternURI}/ImageTextExtraction/id-1`);
       testRequest.flush({ data: {} });
 
       expect(testRequest.request.method).toEqual('GET');

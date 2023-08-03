@@ -1,12 +1,78 @@
-import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { projectsQuery } from './projects.selectors';
+import {
+  BomLineResponse,
+  BomModel,
+  CrossReference,
+  ErpProjectResponse,
+  OrderLineModel,
+  Pricing,
+  Product,
+  Supplier,
+  WorkBreakDown,
+ } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('SxuiProjects Selectors', () => {
   let storeState: any = null;
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
+  let mockBomLine: BomLineResponse;
+  let mockBomLines: Paginated<BomLineResponse>;
 
   beforeEach(() => {
+    mockBomLine = {
+      id: 'id',
+      catalog: 'catalog-1',
+      bomId: 'bomId',
+      lastUpdatedDate: new Date(),
+      orderLines: [
+        {
+          id: 'orderLine-id',
+          isDeleted: false,
+          orderId: 'order-id',
+          quantity: 1
+        } as OrderLineModel
+      ] as OrderLineModel[],
+      pricing: {
+        uomQuantity: 1,
+        sourcePrice: 10,
+        supplierPrice: 1000,
+        unitPrice: 1000
+      } as Pricing,
+      product: {
+        description: 'description',
+        manufacturerName: 'manufacturer-name',
+        type: 'type',
+        size: 'size'
+      } as Product,
+      quantity: 20,
+      references: [
+        {
+          source: 'source',
+          identifier: 'identifier'
+        } as CrossReference
+      ] as CrossReference[],
+      supplier: {
+        id: 'supplier-id',
+        name: 'supplier-name',
+        accountNumber: 'account-number'
+      } as Supplier,
+      workBreakdown: {
+        phase: 'phase',
+        costCode: 'costCode'
+      } as WorkBreakDown
+    } as BomLineResponse
+
+    mockBomLines = {
+      itemCount: 2,
+      items: [
+        mockBomLine
+    ] as BomLineResponse[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 1,
+      totalPages: 1
+    } as Paginated<BomLineResponse>;
+
     mockErpProjectsResponse = {
       itemCount: 2,
       items: [
@@ -116,5 +182,13 @@ describe('SxuiProjects Selectors', () => {
 
     expect(result).toEqual(mockErpProjectsResponse);
     expect(result.items).toEqual(mockErpProjectsResponse.items);
+  });
+
+  it('getBomLines() should return the BomLines', () => {
+    storeState.projects.bomLines = mockBomLines;
+    const result = projectsQuery.getBomLines(storeState);
+
+    expect(result).toEqual(mockBomLines);
+    expect(result.items).toEqual(mockBomLines.items);
   });
 });

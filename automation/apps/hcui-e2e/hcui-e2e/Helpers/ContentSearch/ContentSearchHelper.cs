@@ -1,5 +1,7 @@
+using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
+
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -20,14 +22,17 @@ namespace hcui_e2e.Helpers.Content
     private WaitHelper _waitHelper;
 
     private WebDriverManager _webDriverManager;
+    private WBSHelper _wbsHelper;
 
-    public ContentSearchHelper(AddAssemblyPage addAssemblyPage, ContentSearchPage contentSearchPage, Spinners spinner, WebDriverManager webDriverManager, WaitHelper waitHelper)
+    public ContentSearchHelper(AddAssemblyPage addAssemblyPage, ContentSearchPage contentSearchPage, Spinners spinner,
+      WebDriverManager webDriverManager, WaitHelper waitHelper, WBSHelper wbsHelper)
     {
       _addAssemblyPage = addAssemblyPage;
       _contentSearchPage = contentSearchPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
+      _wbsHelper = wbsHelper;
     }
 
     public void SearchForContent(string contentSource, string catalogNumber)
@@ -243,8 +248,6 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
       _waitHelper.WaitUntilUrlContains("audit-trail");
-      _contentSearchPage.ClickColumnPicker();
-      _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
@@ -322,6 +325,10 @@ namespace hcui_e2e.Helpers.Content
             break;
         }
       }
+      if (naElecAssembliesContent.WorkBreakdown != "")
+      {
+        _wbsHelper.SetWBSTag(naElecAssembliesContent.WorkBreakdown);
+      }
     }
 
     public void CommonStepsForTakeoffContent(Content content, string quantity, bool takeoffAssembly = false)
@@ -359,6 +366,10 @@ namespace hcui_e2e.Helpers.Content
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             break;
         }
+      }
+      if (content.WorkBreakdown != "")
+      {
+        _wbsHelper.SetWBSTag(content.WorkBreakdown);
       }
     }
 
@@ -398,8 +409,6 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
       _waitHelper.WaitUntilUrlContains("audit-trail");
-      _contentSearchPage.ClickColumnPicker();
-      _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
@@ -437,6 +446,10 @@ namespace hcui_e2e.Helpers.Content
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             break;
         }
+      }
+      if (content.WorkBreakdown != "")
+      {
+        _wbsHelper.SetWBSTag(content.WorkBreakdown);
       }
     }
   }
