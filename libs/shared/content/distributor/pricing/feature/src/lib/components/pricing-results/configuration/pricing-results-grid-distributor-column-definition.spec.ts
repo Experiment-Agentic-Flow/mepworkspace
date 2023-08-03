@@ -2,13 +2,21 @@ import { TestBed } from '@angular/core/testing';
 import { DistributorPriceCellTemplateComponent } from '../../../templates/distributor-price-cell-template.component';
 import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
 import { DistributorStockCellTemplateComponent } from '../../../templates/distributor-stock-cell-template.component';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('PricingResultsGridDistributorColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [PricingResultsGridDistributorColumnDefinition],
+      providers: [PricingResultsGridDistributorColumnDefinition,
+      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+    ],
     });
   });
+
+  const transloco = TestBed.inject(TranslocoService);
+  transloco.translate = () => {
+    return <any>'caption';
+  };
 
   const distributor = {distributorId: '1', name: 'distributor1'} as any;
 

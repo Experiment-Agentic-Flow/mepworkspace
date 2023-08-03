@@ -91,7 +91,7 @@ describe('SupplierPriceCellTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     const supplierPriceElement = cellTemplate.querySelector('a') as HTMLAnchorElement;
 
-    expect(supplierPriceElement.innerText.trim()).toEqual('$2,000.00');
+    expect(supplierPriceElement.innerText.trim()).toEqual('2,000.00');
     expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
     expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('supplierPrice');
   }));
@@ -108,7 +108,7 @@ describe('SupplierPriceCellTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     const supplierPriceElement = cellTemplate.querySelector('a') as HTMLAnchorElement;
 
-    expect(supplierPriceElement.innerText.trim()).toEqual('$0.00');
+    expect(supplierPriceElement.innerText.trim()).toEqual('0.00');
     expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
     expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('supplierPrice');
   }));
