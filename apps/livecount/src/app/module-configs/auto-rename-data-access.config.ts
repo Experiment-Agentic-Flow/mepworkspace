@@ -3,4 +3,5 @@ import { AutoRenameConfig } from '@hcworkspace/shared/estimating/auto-rename/dat
 
 export const autoRenameConfig: AutoRenameConfig = {
   patternURI: environment.patternURI,
+  drawingsURI: environment.drawingsURI
 };

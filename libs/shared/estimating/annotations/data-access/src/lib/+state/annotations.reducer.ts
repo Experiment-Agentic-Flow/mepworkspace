@@ -54,7 +54,6 @@ import {
   splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
   toggleEstimatingFilters,
-  toggleRenameCurrentDrawingForm,
   unlinkAnnotationSuccess,
   unlinkTakeoffsSuccess,
   updateAnnotationGroup,
@@ -100,7 +99,6 @@ export interface AnnotationsState {
   currentDrawingCompareMatrix: TransformMatrix | {};
   isCloneAndUnlinkAnnotationsComplete: boolean;
   isCloneAndUnlinkAnnotationsError: boolean;
-  showRenameCurrentDrawingForm: boolean;
   isDetailsPanelPinned: boolean;
   showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
@@ -133,7 +131,6 @@ export const initialState: AnnotationsState = {
   currentDrawingCompareMatrix: null,
   isCloneAndUnlinkAnnotationsComplete: false,
   isCloneAndUnlinkAnnotationsError: false,
-  showRenameCurrentDrawingForm: false,
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
@@ -785,13 +782,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: annotationsGroups,
-      };
-      break;
-    }
-    case toggleRenameCurrentDrawingForm.type: {
-      state = {
-        ...state,
-        showRenameCurrentDrawingForm: action.showRenameCurrentDrawingForm,
       };
       break;
     }
