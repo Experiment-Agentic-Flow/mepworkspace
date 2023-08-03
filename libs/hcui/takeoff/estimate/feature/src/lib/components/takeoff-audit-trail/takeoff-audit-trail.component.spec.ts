@@ -8,10 +8,10 @@ import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { By } from '@angular/platform-browser';
 import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff-duplicate-item.component';
-import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffAuditTrailAttachmentsComponent } from 'libs/hcui/takeoff/estimate/ui/src/lib/components/takeoff-audit-trail-attachments/takeoff-audit-trail-attachments.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;

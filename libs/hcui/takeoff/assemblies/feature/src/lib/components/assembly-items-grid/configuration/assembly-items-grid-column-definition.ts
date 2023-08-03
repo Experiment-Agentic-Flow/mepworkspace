@@ -1,12 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-  AssemblyItemFrequencyCellTemplateComponent,
-  AssemblyQuantityCellTemplateComponent,
-} from '@hcworkspace/takeoff/shared/ui';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { AssemblyItemFrequencyCellTemplateComponent } from 'libs/hcui/takeoff/estimate/ui/src/lib/components/assembly-details/templates/assembly-item-frequency-template.component';
+import { AssemblyQuantityCellTemplateComponent } from 'libs/hcui/takeoff/estimate/ui/src/lib/components/assembly-details/templates/assembly-quantity-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
