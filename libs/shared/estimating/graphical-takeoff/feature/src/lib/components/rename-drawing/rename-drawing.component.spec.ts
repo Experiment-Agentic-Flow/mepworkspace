@@ -128,7 +128,8 @@ describe('RenameDrawingComponent', () => {
 
   describe('onClose', () => {
     it('Get selected drawing and set value on input', () => {
-      component.onClose();
+      const cancelButton = fixture.debugElement.query(By.css('.theme-button-secondary')).nativeElement as HTMLButtonElement;
+      cancelButton.click();
 
       expect(component.submitted).toBeFalsy();
       expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
@@ -141,7 +142,8 @@ describe('RenameDrawingComponent', () => {
       stateService.checkDrawingNameExistance = (estimateId, newName) => of(false);
       component.renameDrawingForm.patchValue({ drawingName: 'Value' });
 
-      component.onCommit();
+      const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
+      commitButton.click();
 
       expect(component.duplicateName).toBeFalsy();
       expect(component.submitted).toBeTruthy();
@@ -159,7 +161,8 @@ describe('RenameDrawingComponent', () => {
       stateService.checkDrawingNameExistance = (estimateId, newName) => of(true);
       component.renameDrawingForm.patchValue({ drawingName: 'Value' });
 
-      component.onCommit();
+      const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
+      commitButton.click();
 
       expect(component.duplicateName).toBeTruthy();
       expect(component.submitted).toBeTruthy();

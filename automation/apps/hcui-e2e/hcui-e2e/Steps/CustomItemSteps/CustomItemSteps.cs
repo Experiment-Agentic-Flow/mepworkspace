@@ -72,6 +72,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Given(@"the estimator selects to Create and Takeoff Custom Item slider")]
     public void GivenTheEstimatorSelectsToCreateAndTakeoffCustomItemSlider()
     {
+      _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.OpenCreateAndTakeoffCustomItemSlider();
     }
 
@@ -278,6 +279,18 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAsCountBasedCustomItem()
     {
       _customItemHelper.RetakeoffCustomItem(2, _reTakeoffLengthBasedCustomItemAsCountBased.itemDescription, _reTakeoffLengthBasedCustomItemAsCountBased.itemIs, _reTakeoffLengthBasedCustomItemAsCountBased.quantity);
+    }
+
+    [Given(@"the estimator retakeoff count based custom item at index (.*) as count based custom item")]
+    public void GivenTheEstimatorRetakeoffCountBasedCustomItemAtIndexAsCountBasedCustomItem(int index)
+    {
+      _customItemHelper.RetakeoffCustomItem(index, _reTakeoffCountBasedCustomItemAsCountBased.itemDescription, _reTakeoffCountBasedCustomItemAsCountBased.itemIs, _reTakeoffCountBasedCustomItemAsCountBased.quantity);
+    }
+
+    [Given(@"the estimator retakeoff length based custom item at index (.*) as length based custom item")]
+    public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAtIndexAsLengthBasedCustomItem(int index)
+    {
+      _customItemHelper.RetakeoffCustomItem(index, _reTakeoffLengthBasedCustomItemAsLengthBased.itemDescription, _reTakeoffLengthBasedCustomItemAsLengthBased.itemIs, _reTakeoffLengthBasedCustomItemAsLengthBased.quantity);
     }
   }
 }
