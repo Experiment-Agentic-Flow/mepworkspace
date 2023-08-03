@@ -103,7 +103,8 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   onStyleClosed() {
-    // When the keyboard shortcut for set active style is used and select a style from dropdown, the input is still on dropdown event if it closed.
+    // When set active style using keyboard shortcuts, the displayed style input is still focused when the dropdown is
+    // closed. If the input is still focused (instead of body) then the keyboard shortcuts doesn't work properly.
     this.styleComponent.blur();
   }
 
