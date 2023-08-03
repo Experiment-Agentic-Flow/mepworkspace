@@ -2,7 +2,7 @@ import { TestBed, fakeAsync, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, ItemMeasureType, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
@@ -11,7 +11,6 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
-import { AssemblyTakeoffService } from 'libs/hcui/takeoff/assemblies/data-access/src/lib/services/assembly-takeoff.service';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ActiveTakeoff, ContentCatalog } from '@hcworkspace/hcui/takeoff/shared/model';
@@ -73,19 +72,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
     const formDirective = fixture.debugElement.query(By.directive(FormGroupDirective)).injector.get(FormGroupDirective);
 
     expect(formDirective.form).toBe(fixture.componentInstance.takeoffForm);
-  });
-
-  describe('ngOnInit', () => {
-    it('should skip first emit of assemblyType after initialise', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade, 'measureTypeChanged');
-
-      const fixture = setupFixture();
-      fixture.detectChanges();
-      assemblyTypeSubject.next(AssemblyType.Length);
-
-      expect(sharedTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled();
-    });
   });
 
   describe('Description', () => {
@@ -323,11 +309,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should call measureTypeChanged with a measure type of length on the sharedTakeoffFacade if the assembly type changes and the type is length', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       spyOn(sharedTakeoffFacade, 'measureTypeChanged');
-
       setupFixture();
 
-      //will skip first time it emits
-      assemblyTypeSubject.next(AssemblyType.Count);
       assemblyTypeSubject.next(AssemblyType.Length);
 
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
@@ -337,11 +320,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should call measureTypeChanged with a measure type of length on the sharedTakeoffFacade if the assembly type changes and the type is Length and count', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       spyOn(sharedTakeoffFacade, 'measureTypeChanged');
-
       setupFixture();
 
-      //will skip first time it emits
-      assemblyTypeSubject.next(AssemblyType.Count);
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
 
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
@@ -351,14 +331,22 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should call measureTypeChanged with a measure type of count on the sharedTakeoffFacade if the assembly type changes and the type is count', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       spyOn(sharedTakeoffFacade, 'measureTypeChanged');
-
       setupFixture();
-      //will skip first time it emits
-      assemblyTypeSubject.next(AssemblyType.Length);
+  
       assemblyTypeSubject.next(AssemblyType.Count);
 
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Count);
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call measureTypeChanged if the assembly type changes and the type is undefined', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade,"measureTypeChanged");     
+      setupFixture();
+  
+      assemblyTypeSubject.next(undefined)
+
+      expect(sharedTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled()
     });
   });
 
