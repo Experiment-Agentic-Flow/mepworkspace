@@ -3,110 +3,11 @@
     {{ t('dimensions') }}
   </label>
 
-  
+
   <div class="container">
-    <div class="row">
-      <span class="column col-label dimension-font">
-        <label>W1</label> 
-      </span>
-      <span class="column col-input">
-        <input
-              id="txtPrice"
-              class="theme-input dimension-input"            
-              (keypress)="numericOnly($event)"
-              (change)="formatPrice()"
-            />
-        <label class="x-label dimension-font">X</label>    
-      </span>
-      <span class="column col-label dimension-font">
-        <label>H1</label> 
-      </span>
-      <span class="column col-input ">
-        <input
-        id="txtPrice"
-        class="theme-input dimension-input"         
-        (keypress)="numericOnly($event)"
-        (change)="formatPrice()"
-      />       
-      </span>
-    </div>
-
-    <div class="row">
-      <span class="column col-label dimension-font">
-        <label>W2</label> 
-      </span>
-      <span class="column col-input">
-        <input
-              id="txtPrice"
-              class="theme-input dimension-input"              
-              (keypress)="numericOnly($event)"
-              (change)="formatPrice()"
-            />    
-        <label class="x-label dimension-font">X</label>    
-      </span>
-      <span class="column col-label dimension-font">
-        <label>H2</label> 
-      </span>
-      <span class="column col-input">
-        <input
-        id="txtPrice"
-        class="theme-input dimension-input"        
-        (keypress)="numericOnly($event)"
-        (change)="formatPrice()"
-      />       
-      </span>
-    </div>
-
-    <div class="row">
-      <span class="column col-label dimension-font">
-        <label>L1</label> 
-      </span>
-      <span class="column col-input">
-        <input
-        id="txtPrice"
-        class="theme-input dimension-input"       
-        (keypress)="numericOnly($event)"
-        (change)="formatPrice()"
-      />
-        <label class="x-label dimension-font">X</label>    
-      </span>
-      <span class="column col-label dimension-font">
-        <label>L2</label> 
-      </span>
-      <span class="column col-input">
-        <input
-        id="txtPrice"
-        class="theme-input dimension-input"       
-        (keypress)="numericOnly($event)"
-        (change)="formatPrice()"
-      />   
-      </span>
-    </div>
-
-    <div class="row">
-      <span class="column col-label dimension-font">
-        <label>A2</label> 
-      </span>
-      <span class="column col-input">
-        <input
-        id="txtPrice"
-        class="theme-input dimension-input"      
-        (keypress)="numericOnly($event)"
-        (change)="formatPrice()"
-      />
-        <label class="x-label">X</label>    
-      </span>
-      <span class="column col-label">
-        <label>R</label> 
-      </span>
-      <span class="column col-input">
-        <input
-        id="txtPrice"
-        class="theme-input dimension-input"       
-        (keypress)="numericOnly($event)"
-        (change)="formatPrice()"
-      />       
-      </span>
-    </div>
-
+    <mep-hvac-dimensions-row label1="W1" label2="H1"></mep-hvac-dimensions-row>
+    <mep-hvac-dimensions-row label1="W2" label2="H2"></mep-hvac-dimensions-row>
+    <mep-hvac-dimensions-row label1="L1" label2="L2"></mep-hvac-dimensions-row>
+    <mep-hvac-dimensions-row label1="A2" label2="R"></mep-hvac-dimensions-row>
+  </div>
 </div>
