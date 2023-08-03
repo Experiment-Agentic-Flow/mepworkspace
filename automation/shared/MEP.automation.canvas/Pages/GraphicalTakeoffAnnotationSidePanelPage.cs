@@ -17,7 +17,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _annotationPropertiesSidePanel = By.Id("style-title");
     private By _byAdderValueField = By.Id("editAdderElevation");
-    private By _byAnnotationDetailsTitle = By.CssSelector("#annotationPropertiesSlider > #sidePanel > .header > .side-panel-title");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
@@ -112,8 +111,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.Clear(_byAdderValueField);
       ActionsHelper.SendKeys(_byAdderValueField, verticalValue);
     }
-    public void WaitAnnotationDetailsTitleToBeVisible() => ActionsHelper.IsElementVisible(_byAnnotationDetailsTitle);
     public void WaitForIncludeInCheckBoxToBeVisible() => ActionsHelper.IsElementVisible(_byIncludeInCheckBox);
-    #endregion
+
+    #endregion Methods
   }
 }
