@@ -17,7 +17,6 @@ import { MockService } from 'ng-mocks';
 import { LicenseActions, LicenseService } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-//import * as MepAuthenticateActionTypes from './mep-authenticate.actions';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;

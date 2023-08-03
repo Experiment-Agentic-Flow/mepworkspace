@@ -38,7 +38,6 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
       switchMap((action) => {
-        const type = LicenseType[action.licenseType as unknown as keyof LicenseType];
         const license: any = this.mockService.license();
         return this.licenseService.checkoutLicense(license, true).pipe(
           map((license) => {
