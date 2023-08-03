@@ -50,7 +50,8 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
       modalService,
       errorService);
     //redirect all users who are not Contractors to /home. If they got this far then the user at the least has a valid TID
-    if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
+    if(this.stateService.currentUser.customerRole !== '' &&//allow empty role bc if a user's company isn't in db they. won't have a role
+       this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
     !== CustomerRole.contractor){
       this.router.navigateByUrl('/home');
       return;
