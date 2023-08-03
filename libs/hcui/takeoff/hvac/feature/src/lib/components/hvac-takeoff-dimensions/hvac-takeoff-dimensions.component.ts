@@ -7,6 +7,7 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search
   styleUrls: ['./hvac-takeoff-dimensions.component.scss'],
 })
 export class HvacTakeoffDimensionsComponent {
+  @Input() isRequired = false;
 
   constructor( ) { 
   }
