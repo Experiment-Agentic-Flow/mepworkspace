@@ -161,7 +161,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.note'),
       tool: { name: AnnotationGroupType.note },
-      svgIcon: this.assetPath('stickyNote.svg'),
+      svgIcon: this.assetPath('sticky-note.svg'),
       enabled: true,
       active: false,
       hotkey: null,
@@ -239,7 +239,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.highlighter'),
       tool: { name: AnnotationGroupType.lineHighlighter },
-      svgIcon: this.assetPath('highlighterLine.svg'),
+      svgIcon: this.assetPath('highlighter-line.svg'),
       enabled: true,
       active: false,
     };
@@ -271,7 +271,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.freeHandHighlighter'),
       tool: { name: AnnotationGroupType.freehandHighlighter },
-      svgIcon: this.assetPath('highlighterFreehand.svg'),
+      svgIcon: this.assetPath('highlighter-freehand.svg'),
       enabled: true,
       active: false,
     };
@@ -310,7 +310,7 @@ export class ToolsProvider {
           label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
         },
       },
-      svgIcon: this.assetPath('rec-work.svg'),
+      svgIcon: this.assetPath('rectangular-workspace.svg'),
       enabled: true,
       active: false,
     };
@@ -362,7 +362,7 @@ export class ToolsProvider {
           label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
         },
       },
-      svgIcon: this.assetPath('polygonWorkspace.svg'),
+      svgIcon: this.assetPath('polygon-workspace.svg'),
       enabled: true,
       active: false,
     };
