@@ -12,7 +12,6 @@ export interface CanvasCommand {
   tool?: CanvasTool;
   takeoff?: boolean;
   executed?: boolean;
-  cssIcon?: string;
   svgIcon?: string;
   offSvgIcon?: string;
   enabled?: boolean;
