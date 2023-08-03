@@ -14,8 +14,9 @@
     "BillingPostalCode": "80021",
     "Folder": "TestData",
     "FileName": "EasternOrder_SX2264.xlsx",
-    "NewTotalCost": "$1,418.18",
-    "NewTotalQuantity": "100"
+    "NewTotalCost": "$33,256.32",
+    "NewTotalQuantity": "2345",
+    "DeliveryMethod": "Delivery"
   },
   {
     "BOMName": "Edit BOM",
@@ -32,7 +33,8 @@
     "BillingPostalCode": "80305",
     "Folder": "TestData",
     "FileName": "EasternOrder_SX2264.xlsx",
-    "NewTotalCost": "$1,418.18",
-    "NewTotalQuantity": "100"
+    "NewTotalCost": "$33,256.32",
+    "NewTotalQuantity": "100",
+    "DeliveryMethod": "Pickup"
   }
 ]
