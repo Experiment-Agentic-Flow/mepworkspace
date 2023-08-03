@@ -19,7 +19,7 @@ export const environment = {
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   takeoffURI: 'https://services.trimbleplatform.com/takeoffs/v2/takeoff',
   batchTakeoffURI: 'https://services.trimbleplatform.com/takeoffs/v2/batchtakeoff',
-  estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
+  estimateURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   projectURI: 'https://services.trimbleplatform.com/projects',
   costLibraryURI: 'https://services.trimbleplatform.com/costlibraries',

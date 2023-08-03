@@ -33,7 +33,7 @@ export class EstimateService {
 
   // EstimateProcessor uses add for update!
   update(value: MEPEstimateDto): Observable<MEPEstimateDto> {
-    return this.client.post<MEPEstimateDto>(this.apiUri, value, { headers: this.getHeaders });
+    return this.client.put<MEPEstimateDto>(this.apiUri, value, { headers: this.getHeaders });
   }
 
   private get getHeaders(): HttpHeaders {

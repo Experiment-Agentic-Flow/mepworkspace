@@ -196,7 +196,7 @@ describe(EstimateService.name, () => {
     expect(results[0].name).toBe('code');
     expect(results[0].estimatorName).toBe('ABC');
     expect(results[0].customPayload).toBe('customPayload');
-    expect(testRequest.request.method).toEqual('POST');
+    expect(testRequest.request.method).toEqual('PUT');
     expect(testRequest.request.url).toEqual(`${config.estimateURI}`);
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
