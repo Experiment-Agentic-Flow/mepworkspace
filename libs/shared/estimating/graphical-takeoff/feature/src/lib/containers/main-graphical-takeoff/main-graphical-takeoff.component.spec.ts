@@ -21,7 +21,6 @@ import {
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
   QuantityPopupComponent,
-  RenameDrawingComponent,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -34,7 +33,6 @@ import {
   defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
-  RenameMenuOptions,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -79,8 +77,10 @@ import {
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
+  RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -94,7 +94,6 @@ import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
-import { AutoRenameDrawingsSelectionComponent } from 'libs/shared/estimating/auto-rename/feature/src/lib/components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
@@ -120,6 +119,8 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
+import { RenameDrawingMenuComponent } from '../../components/rename-drawing-menu/rename-drawing-menu.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -305,7 +306,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isMigratingCompanyStylesInProgress$: of(false),
+      showRenameCurrentDrawingForm$: EMPTY,
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -336,7 +339,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade.currentAnnotation$ = EMPTY;
     annotationsFacade.activeCanvasCommand$ = EMPTY;
     annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
-    annotationsFacade.showRenameCurrentDrawingForm$ = EMPTY;
     annotationsFacade.selectedAnnotationGroup$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
@@ -360,6 +362,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     autoRenameFacade = MockService(AutoRenameFacade, {
       autoRenameCancelled$: EMPTY,
+      autoRenameCompleted$: EMPTY,
       snapshotAreaSelected$: EMPTY,
       snapshotSelectionCancelled$: EMPTY,
     });
@@ -419,6 +422,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(AutoRenameDrawingsContainerComponent),
         MockComponent(SnackbarComponent),
+        MockComponent(RenameDrawingMenuComponent),
+        MockComponent(RenameDrawingComponent)
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
@@ -2044,10 +2049,10 @@ describe('MainGraphicalTakeoffComponent', () => {
           command: COMMAND.renameCurrentDrawing,
         };
 
-        (annotationsFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
         component.onToolSelected(renameCanvasCommand);
 
-        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
 
       it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
@@ -5214,7 +5219,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('showRenameCurrentDrawingForm', () => {
     [true, false].forEach((value) => {
       it(`should set the showRenameCurrentDrawingForm to ${value} when state is ${value}`, () => {
-        annotationsFacade.showRenameCurrentDrawingForm$ = of(value);
+        sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$ = of(value);
         component.startSubscriptions();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
@@ -5264,7 +5269,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should toggle the rename drawing form on panel cancelled', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const autoRenameCancelledSubject = new Subject<any>();
       const autoRenameFacade = TestBed.inject(AutoRenameFacade);
       autoRenameFacade.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
@@ -5272,11 +5276,44 @@ describe('MainGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      (annotationsFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+      (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
 
       autoRenameCancelledSubject.next({});
 
-      expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+    });
+
+    describe('autoRenameCompleted$', () => {
+      it('should toggle the rename drawing form when auto rename completed', () => {
+        const sharedGraphicalTakeoffFacade = TestBed.inject(SharedGraphicalTakeoffFacade);
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+
+        autoRenameCompletedSubject.next({});
+
+        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+
+      it('should load renamed drawings when auto rename completed', () => {
+        stateService.selectedEstimateId$ = of('estimate-id-1');
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        spyOn(drawingsFacade, 'loadAll');
+        const autoRenameCompletedSubject = new Subject<any>();
+        const autoRenameFacade = TestBed.inject(AutoRenameFacade);
+        autoRenameFacade.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        autoRenameCompletedSubject.next({});
+
+        expect(drawingsFacade.loadAll).toHaveBeenCalledWith('estimate-id-1');
+      });
     });
 
     describe('Auto Rename snapshot', () => {
@@ -5334,6 +5371,64 @@ describe('MainGraphicalTakeoffComponent', () => {
             ...patternArgs,
           })
         );
+      });
+    });
+
+    describe('Rename Menu >', () => {
+      beforeEach(() => {
+        component.showRenameCurrentDrawingForm = true;
+        fixture.detectChanges();
+      });
+
+      describe('Configuration', () => {
+        let renameMenu: DxPopupTestDoubleComponent;
+        beforeEach(() => {
+          renameMenu = fixture.debugElement.query(By.css('#renameDrawingMenuDropdown')).injector.get(DxPopupTestDoubleComponent);
+        });
+
+        it('should set auto height', () => {
+          expect(renameMenu.height).toEqual('auto');
+        });
+
+        it('should set auto width', () => {
+          expect(renameMenu.width).toEqual('auto');
+        });
+
+        it('should set container which menu reside in', () => {
+          expect(renameMenu.container).toEqual(`#${toolsProvider.renameCurrentDrawing.id}`);
+        });
+
+        it('should not shadow beside the menu', () => {
+          expect(renameMenu.shading).toBeFalsy();
+        });
+
+        it('should not show the close button', () => {
+          expect(renameMenu.showCloseButton).toBeFalsy();
+        });
+
+        it('should not show the title', () => {
+          expect(renameMenu.showTitle).toBeFalsy();
+        });
+      });
+
+      it('should show the menu items when rename icon is click', () => {
+        component.isRenameDrawingActive = true;
+        component.isAutoRenameDrawingEnabled = true;
+        component.showManualRenameDrawing = false;
+        component.showAutoRenameDrawingPanel = false;
+        fixture.detectChanges();
+
+        const renameDrawingMenu = fixture.debugElement.query(By.directive(RenameDrawingMenuComponent)).injector.get(RenameDrawingMenuComponent);
+        expect(renameDrawingMenu).not.toBeNull();
+      });
+
+      it('should show the menu items when rename icon is click', () => {
+        component.isRenameDrawingActive = true;
+        component.showManualRenameDrawing = true;
+        fixture.detectChanges();
+
+        const manualDrawingRename = fixture.debugElement.query(By.directive(RenameDrawingComponent)).injector.get(RenameDrawingComponent);
+        expect(manualDrawingRename).not.toBeNull();
       });
     });
   });

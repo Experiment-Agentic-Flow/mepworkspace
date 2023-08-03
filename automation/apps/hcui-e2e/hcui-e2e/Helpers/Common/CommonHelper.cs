@@ -52,6 +52,7 @@ namespace hcui_e2e.Helpers.Common
     private EstimateHelper _estimateHelper;
     private EstimateHelper _estimateSetUp;
     private EstimatesPage _estimatesPage;
+    private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private FavoritesListsHelper _favoritesListsHelper;
     private GraphicalTakeOffHelper.GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private int[] xyCoords = { 100, 100, 300, 300 };

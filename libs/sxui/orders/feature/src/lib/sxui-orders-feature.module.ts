@@ -25,7 +25,7 @@ import { DxCheckBoxModule, DxDateBoxModule, DxSelectBoxModule, DxTooltipModule }
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { OrderListComponent } from './containers/order-list/order-list.component';
+import { QuoteAndOrderListComponent } from './containers/quote-and-order-list/quote-and-order-list.component';
 import { MyQuotesAndOrdersComponent } from './containers/my-orders/my-quotes-and-orders.component';
 import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
@@ -35,7 +35,7 @@ import {MatExpansionModule} from '@angular/material/expansion';
 import { OrderErpSyncStatusCellTemplateComponent } from './components/order-list-grid/templates/order-erp-sync-status-cell-template.component';
 import { TotalCostCellTemplateComponent } from './components/order-items/templates/total-cost-cell-template.component';
 import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';
-import { SupplierPriceCellTemplateComponent } from './components/order-items/templates/supplier-price-cell-template.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -52,8 +52,8 @@ export const ordersFeatureRoutes: Route[] = [
     }
   },
   {
-    path: 'orderlist',
-    component: OrderListComponent,
+    path: 'quoteandorderlist',
+    component: QuoteAndOrderListComponent,
     data:{
       menuType: "Home",
       menuItemIds: ['menuProjects'],
@@ -85,7 +85,8 @@ export const ordersFeatureRoutes: Route[] = [
     SharedMepCivicAddressModule,
     MatTabsModule,
     MatIconModule,
-    MatExpansionModule
+    MatExpansionModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     OrdersComponent,
@@ -94,7 +95,7 @@ export const ordersFeatureRoutes: Route[] = [
     OrderItemsCellTemplateComponent,
     OrderItemsResolutionCellTemplateComponent,
     OrderSelectionComponent,
-    OrderListComponent,
+    QuoteAndOrderListComponent,
     MyQuotesAndOrdersComponent,
     OrderListGridComponent,
     OrderStatusCellTemplateComponent,
@@ -102,8 +103,7 @@ export const ordersFeatureRoutes: Route[] = [
     OrderProjectNameCellTemplateComponent,
     BomCellTemplateComponent,
     TotalCostCellTemplateComponent,
-    OrderErpSyncStatusCellTemplateComponent,
-    SupplierPriceCellTemplateComponent
+    OrderErpSyncStatusCellTemplateComponent
   ],
   providers: [
     {

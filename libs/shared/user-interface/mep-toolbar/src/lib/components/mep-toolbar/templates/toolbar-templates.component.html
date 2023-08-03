@@ -86,6 +86,7 @@
   <button
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id }}"
+    attr.data-product-button="{{ action.dataProductAttribute }}"
     class="btn btn-secondary action-button"
     type="button"
     data-dismiss="selected"

@@ -22,6 +22,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   imageSrc?: string;
   iconOnly?: boolean;
   itemClicked?: (e: any) => void;
+  dataProductAttribute?: string;
 }
 
 const defaultToolbarItem: MEPToolbarItem = {

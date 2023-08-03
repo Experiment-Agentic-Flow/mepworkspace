@@ -1,4 +1,4 @@
-import { HttpEventType } from '@angular/common/http';
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ProfilesService, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -11,7 +11,19 @@ import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsEffects } from './projects.effects';
 import { SxuiProjectsFacade } from './projects.facade';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
-import { BomMetaData, BomModel, ErpProjectResponse, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import {
+  BomLineResponse,
+  BomMetaData,
+  BomModel,
+  CrossReference,
+  ErpProjectResponse,
+  OrderLineModel,
+  Pricing,
+  Product,
+  Supplier,
+  UploadBomFileResponse,
+  WorkBreakDown,
+ } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
@@ -39,7 +51,9 @@ describe('ProjectsEffects', () => {
     configureLogging: (logLevel: LogLevel) => <HubConnectionBuilder>{},
   };
   let mockBom1, mockBom2: BomModel;
+  let mockBomLine: BomLineResponse;
   let mockErpProjectsResponse: Paginated<ErpProjectResponse>;
+  let mockBomLines: Paginated<BomLineResponse>;
 
   beforeEach(() => {
     mockBom1 = {
@@ -63,6 +77,60 @@ describe('ProjectsEffects', () => {
       lastUpdatedDate: new Date(),
       projectId: 'id',
     } as BomModel;
+
+    mockBomLine = {
+      id: 'id',
+      catalog: 'catalog-1',
+      bomId: 'bomId',
+      lastUpdatedDate: new Date(),
+      orderLines: [
+        {
+          id: 'orderLine-id',
+          isDeleted: false,
+          orderId: 'order-id',
+          quantity: 1
+        } as OrderLineModel
+      ] as OrderLineModel[],
+      pricing: {
+        uomQuantity: 1,
+        sourcePrice: 10,
+        supplierPrice: 1000,
+        unitPrice: 1000
+      } as Pricing,
+      product: {
+        description: 'description',
+        manufacturerName: 'manufacturer-name',
+        type: 'type',
+        size: 'size'
+      } as Product,
+      quantity: 20,
+      references: [
+        {
+          source: 'source',
+          identifier: 'identifier'
+        } as CrossReference
+      ] as CrossReference[],
+      supplier: {
+        id: 'supplier-id',
+        name: 'supplier-name',
+        accountNumber: 'account-number'
+      } as Supplier,
+      workBreakdown: {
+        phase: 'phase',
+        costCode: 'costCode'
+      } as WorkBreakDown
+    } as BomLineResponse
+
+    mockBomLines = {
+      itemCount: 2,
+      items: [
+        mockBomLine
+    ] as BomLineResponse[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 1,
+      totalPages: 1
+    } as Paginated<BomLineResponse>;
 
     mockErpProjectsResponse = {
       itemCount: 2,
@@ -337,6 +405,92 @@ describe('ProjectsEffects', () => {
       expect(bomService.createBomDefinition).toHaveBeenCalledTimes(0);
       expect(bomService.uploadBomFile).toHaveBeenCalledTimes(0);
       expect(result).toEqual(SxuiProjectsActions.createBomDefinitionFailed({ errorMessage: 'error' }));
+    });
+
+    describe('loadBomLines', () => {
+      it('should fetch all bomLines and dispatch loadBonLinesSuccess', () => {
+        const service = TestBed.inject(BomService);
+
+        const expectedResult = mockBomLines;
+        service.getBomLinesByBomId = jasmine.createSpy('getBomLinesByBomId').and.returnValue(of(mockBomLines));
+        let result;
+        effects.loadBomLines$.subscribe((action) => (result = action));
+
+        actions$.next(SxuiProjectsActions.loadBomLines({ bomId: 'id', pageNumber: 1, pageSize: 100 }));
+
+        expect(service.getBomLinesByBomId).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.loadBomLinesSuccess({ bomLines: expectedResult }));
+      });
+
+      it('should dispatch loadBomLinesFailure action when error is thrown from getBomLinesByBomId() on the service ', () => {
+        const service = TestBed.inject(BomService);
+        service.getBomLinesByBomId = jasmine.createSpy('getBomLinesByBomId').and.returnValue(throwError('error'));
+        spyOn<any>(console, 'error');
+        let result;
+        effects.loadBomLines$.subscribe((action) => (result = action));
+
+        actions$.next(SxuiProjectsActions.loadBomLines({ bomId: 'id', pageNumber: 1, pageSize: 100 }));
+
+        expect(service.getBomLinesByBomId).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.loadBomLinesFailure({ errorMessage: 'error' }));
+      });
+    });
+
+    describe('updateBomLine', () => {
+      it('should return an action when update bomLine got success', () => {
+        const service = TestBed.inject(BomService);
+        const response = {
+          status: 204,
+          statusText: 'No Content',
+          ok: true,
+          type: HttpEventType.Response
+        } as HttpResponse<Object>;
+
+        service.updateBomLine = jasmine.createSpy('updateBomLine').and.returnValue(of(response));
+
+        let result;
+        effects.updateBomLine$.subscribe((action) => (result = action));
+
+        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
+
+        expect(service.updateBomLine).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.updateBomLineSuccess());
+      });
+
+      it('should return an action when update bomLine got failed', () => {
+        const service = TestBed.inject(BomService);
+        const response = {
+          status: 401,
+          statusText: 'Unauthorized',
+          ok: false,
+          type: HttpEventType.Response,
+          body: 'Error' as any
+        } as HttpResponse<Object>;
+
+        service.updateBomLine = jasmine.createSpy('updateBomLine').and.returnValue(of(response));
+
+        let result;
+        effects.updateBomLine$.subscribe((action) => (result = action));
+
+        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
+
+        expect(service.updateBomLine).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'Error' }));
+      });
+
+      it('should dispatch updateBomLineFailure action when error is thrown from updateBomLine() on the service ', () => {
+        const service = TestBed.inject(BomService);
+
+        service.updateBomLine = jasmine.createSpy('updateBomLine').and.returnValue(throwError('error'));
+        spyOn<any>(console, 'error');
+
+        let result;
+        effects.updateBomLine$.subscribe((action) => (result = action));
+        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
+
+        expect(service.updateBomLine).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
+      });
     });
   });
 });

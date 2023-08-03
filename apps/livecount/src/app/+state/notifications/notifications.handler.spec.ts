@@ -877,6 +877,52 @@ describe('NotificationsHandler', () => {
           }
         );
       });
+
+      it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if takeoffIds are invalid', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams: [
+            {
+              drawingId: 'test-drawingId',
+              takeoffIds: ['', undefined, null],
+            },
+          ],
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });
+
+      it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade and filter invalid takeoff ids', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams: [
+            {
+              drawingId: 'test-drawingId-1',
+              takeoffIds: ['', undefined, null],
+            },
+            {
+              drawingId: 'test-drawingId-2',
+              takeoffIds: ['', undefined, null, 'takeoffId1', 'takeoffId2'],
+            },
+            {
+              drawingId: 'test-drawingId-3',
+              takeoffIds: ['takeoffId1', 'takeoffId2', 'takeoffId3'],
+            },
+          ],
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
+          [
+            {
+              drawingId: 'test-drawingId-2',
+              takeoffIds: ['takeoffId1', 'takeoffId2'],
+            },
+            {
+              drawingId: 'test-drawingId-3',
+              takeoffIds: ['takeoffId1', 'takeoffId2', 'takeoffId3'],
+            },
+          ],
+          false
+        );
+      });
     });
 
     describe('deleteMeasurement/restoreMeasurement', () => {
