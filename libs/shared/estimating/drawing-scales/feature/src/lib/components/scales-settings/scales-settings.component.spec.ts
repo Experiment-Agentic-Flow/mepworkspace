@@ -48,6 +48,7 @@ describe('ScalesSettingsComponent', () => {
         hoverStateEnabled: false,
         onSelectionChanged: undefined,
         onRowClick: undefined,
+        toolbarOptions: { items: [], showColumnGrouping: false, showColumnPicker: false },
       };
     },
   };
@@ -164,39 +165,6 @@ describe('ScalesSettingsComponent', () => {
     });
   }));
 
-  describe('onToolbarPreparing', () => {
-    it('should add the search panel to the beginning of the toolbar', () => {
-      const fixture = TestBed.createComponent(ScalesSettingsComponent);
-      const component = fixture.componentInstance;
-
-      component.gridOptions.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            {
-              id: 132557,
-              name: '1/39 = 1',
-              screenLength: 1,
-              screenLengthUoM: 'Inches',
-              drawingLength: 5,
-              drawingUoM: 'Meters',
-              category: 'Metric',
-            },
-          ],
-        },
-      });
-      fixture.detectChanges();
-
-      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onToolbarPreparing(args);
-      fixture.detectChanges();
-      expect(args.toolbarOptions.items[2]).toEqual({ location: 'before', name: 'searchPanel' });
-    });
-  });
-
   it('should call createScale() on scales facade when onScaleCreated emits', () => {
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
@@ -207,7 +175,7 @@ describe('ScalesSettingsComponent', () => {
       screenLengthUoM: { name: 'cm' },
       drawingLength: 1,
       drawingLengthUoM: { name: 'feet' },
-      scaleType: 'custom',
+      scaleType: 'custom'
     };
     const scalesFacade = TestBed.inject(ScalesFacade);
     const expectedSpy = spyOn(scalesFacade, 'createScale');

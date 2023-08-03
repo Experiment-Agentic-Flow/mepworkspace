@@ -18,6 +18,12 @@ export class SharedGraphicalTakeoffFacade {
   /** @deprecated generated code //TODO: replace or remove */
   allSharedGraphicalTakeoff$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getAllSharedGraphicalTakeoff));
 
+  showRenameCurrentDrawingForm$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowRenameCurrentDrawingForm);
+
+  toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm));
+  }
+
   constructor(private readonly store: Store) {}
 
   /**

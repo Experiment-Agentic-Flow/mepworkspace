@@ -57,6 +57,7 @@ import { SummarySupplierGroupingTemplateComponent } from './components/summary-g
 import { SendToProcurementComponent } from './components/send-to-procurement/send-to-procurement.component';
 import { featureScopeLoader, scopeName } from './transloco.scope';
 import { SummaryBreadcrumbResolver } from './services/summary-breadcrumb.resolver';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const summaryRoutes: Route[] = [
   {
@@ -69,12 +70,13 @@ export const summaryRoutes: Route[] = [
         label: (breadcrumb, activatedRouteSnapshot) => {
           return activatedRouteSnapshot.data.breadcrumbData;
         },
-        showBreadcrumb: true
+        showBreadcrumb: true,
       },
-      breadcrumbInformation: [{ key: 'summary', path: 'summary' }]
+      breadcrumbInformation: [{ key: 'summary', path: 'summary' }],
     },
     resolve: {
-      SummaryResolverService, breadcrumbData: SummaryBreadcrumbResolver
+      SummaryResolverService,
+      breadcrumbData: SummaryBreadcrumbResolver,
     },
   },
   {
@@ -94,10 +96,13 @@ export const summaryRoutes: Route[] = [
           return null;
         },
       },
-      breadcrumbInformation: [{ key: 'summary', path: 'summary' }, { key: 'pickSuppliers', path: 'summary/pricing' }]
+      breadcrumbInformation: [
+        { key: 'summary', path: 'summary' },
+        { key: 'pickSuppliers', path: 'summary/pricing' },
+      ],
     },
     resolve: {
-      breadcrumbData: SummaryBreadcrumbResolver
+      breadcrumbData: SummaryBreadcrumbResolver,
     },
   },
 ];
@@ -133,6 +138,7 @@ export const summaryRoutes: Route[] = [
     SharedContentDistributorPricingStatusModule,
     SharedPlatformProjectsFeatureModule,
     SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     SummaryComponent,
@@ -153,7 +159,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
-    SummarySupplierGroupingTemplateComponent
+    SummarySupplierGroupingTemplateComponent,
   ],
   exports: [
     SummaryComponent,
@@ -165,7 +171,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
-    SummarySupplierGroupingTemplateComponent
+    SummarySupplierGroupingTemplateComponent,
   ],
   providers: [
     SummaryResolverService,
@@ -181,4 +187,4 @@ export const summaryRoutes: Route[] = [
     },
   ],
 })
-export class HcuiSummaryFeatureModule { }
+export class HcuiSummaryFeatureModule {}

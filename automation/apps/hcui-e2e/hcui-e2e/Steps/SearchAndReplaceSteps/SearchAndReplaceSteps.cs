@@ -490,6 +490,51 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
     }
 
+    // When steps to replace multiple instance custom items with trade service item
+    [When(@"the estimator choose to replace multiple instance Custom item with count based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceCustomItemWithCountBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(1, naElecTradeServiceCountBasedItem, true);
+    }
+
+    [When(@"the estimator choose to replace multiple instance Custom item with length based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceCustomItemWithLengthBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(1, naElecTradeServiceLengthBasedItem, true);
+    }
+
+    // Then steps to verify multiple instance of custom item replaced with trade service item
+    [Then(@"the multiple instance count based Custom item should replace with the count based Trade Service item in the audit trail")]
+    public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      var _cbCustomItemsReplacedAsCBTradeServiceItemList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[17], searchReplaceMultipleInstanceItemsList[16] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbCustomItemsReplacedAsCBTradeServiceItemList);
+    }
+
+    [Then(@"the multiple instance count based Custom item should replace with the length based Trade Service item in the audit trail")]
+    public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      var _cbCustomItemsReplacedAsLBTradeServiceItemList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[19], searchReplaceMultipleInstanceItemsList[18] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbCustomItemsReplacedAsLBTradeServiceItemList);
+    }
+
+    [Then(@"the multiple instance length based Custom item should replace with the count based Trade Service item in the audit trail")]
+    public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      var _lbCustomItemsReplacedAsCBTradeServiceItemList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[21], searchReplaceMultipleInstanceItemsList[20] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbCustomItemsReplacedAsCBTradeServiceItemList);
+    }
+
+    [Then(@"the multiple instance length based Custom item should replace with the length based Trade Service item in the audit trail")]
+    public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      var _lbCustomItemsReplacedAsLBTradeServiceItemList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[23], searchReplaceMultipleInstanceItemsList[22] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbCustomItemsReplacedAsLBTradeServiceItemList);
+    }
+    /* *************************************************************************************************************************
+    The below methods will be refactored/removed as part of this task https://jira.trimble.tools/browse/HON-22969 in next sprint
+    Please don't make any changes to this file
+    **************************************************************************************************************************** */
     #region private methods
 
     public void VerifyAfterReplaceInTheAuditGrid(string region, CustomItemsData customItemData, int lineItemRowindex)

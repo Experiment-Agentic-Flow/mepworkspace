@@ -81,7 +81,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableState) => {
       this.enableTrimbleConnectProjects = enableState;
     });
+  }
 
+  dialogFns: DialogFnsType = { alert, custom };
+
+  ngOnInit(): void {
     this.configureGridOptions();
 
     this.stateService.userId$
@@ -126,11 +130,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         };
         this.configureGridOptions();
       });
-  }
 
-  dialogFns: DialogFnsType = { alert, custom };
-
-  ngOnInit(): void {
     this.drawings$ = combineLatest([
       this.drawingsFacade.currentDrawings$,
       this.drawingsFacade.convertingDrawings$,
@@ -253,9 +253,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         ...defaultCustomHtmlToolbarItem,
         location: 'before',
         id: this.connectDropdownToolbarItemId,
+        htmlTemplateRef: this.connectFoldersDropdown,
       });
     }
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
@@ -277,18 +278,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       if (col.sortIndex === 0) {
         this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
       }
-    }
-  }
-
-  onToolbarPreparing(e) {
-    const { items } = e.toolbarOptions;
-    const searchPanelIndex = items.findIndex((item) => item.name === 'searchPanel');
-    items[searchPanelIndex].location = 'before';
-    items.unshift(items.splice(searchPanelIndex, 1)[0]);
-
-    const connectDropdownIndex = items.findIndex((item) => item.id === this.connectDropdownToolbarItemId);
-    if (connectDropdownIndex != -1) {
-      items[connectDropdownIndex].htmlTemplateRef = this.connectFoldersDropdown;
     }
   }
 

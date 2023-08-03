@@ -7,7 +7,7 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-t
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -90,10 +90,10 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       getUnits: () => {
         return of([]);
       },
-      getBaseLengthUnit: () => { 
+      getBaseLengthUnit: () => {
         return "ft";
       },
-      getBaseAreaUnit: () => { 
+      getBaseAreaUnit: () => {
         return "sqft";
       },
     };
