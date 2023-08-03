@@ -88,18 +88,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _commonHelper.CommonStepsToTakeoffALengthBasedCustomItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a count based Custom item in Graphical Takeoff")]
-    public void GivenTheEstimatorTakeoffACountBasedCustomItemInGraphicalTakeoff()
-    {
-      _commonHelper.CommonStepsToTakeoffACountBasedCustomItemInGraphical();
-    }
-
-    [Given(@"the estimator takeoff a length based Custom item in Graphical Takeoff")]
-    public void GivenTheEstimatorTakeoffALengthBasedCustomItemInGraphicalTakeoff()
-    {
-      _commonHelper.CommonStepsToTakeoffALengthBasedCustomItemInGraphical();
-    }
-
     [Given(@"the estimator has selected to continue without drawing")]
     public void GivenTheEstimatorHasSelectedToContinueWithoutDrawing()
     {

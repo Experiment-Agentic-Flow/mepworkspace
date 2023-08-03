@@ -31,16 +31,13 @@ namespace hcui_e2e.Helpers.Common
   {
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private CanvasSetupHelper _canvasSetupHelper;
     private Content.Content _countBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    private Content.Content _countBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private Content.Content _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private Content.Content _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private Content.Content _lengthAndCountBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
     private Content.Content _lengthBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
-    private Content.Content _lengthBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
     private Content.Content _lengthBasedTradeService = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private ContentSearchHelper _contentSearchHelper;
     private CustomItemHelper.CustomItemHelper _customItemHelper;
@@ -55,7 +52,7 @@ namespace hcui_e2e.Helpers.Common
     private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private FavoritesListsHelper _favoritesListsHelper;
     private GraphicalTakeOffHelper.GraphicalTakeOffHelper _graphicalTakeOffHelper;
-    private int[] xyCoords = { 100, 100, 300, 300 };
+    private int[] xyCoords = { 200, 200, 400, 400 };
     private ItemHelper _itemHelper;
     private ItemLibrary.ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
     private ItemLibrary.ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
@@ -65,7 +62,6 @@ namespace hcui_e2e.Helpers.Common
     private SearchItem _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
     private SearchItem _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
     private Spinners _spinner;
-    private string _favoritesListName = "TestFirstListName";
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
     private TakeoffOptionsPage _takeoffOptionsPage;
@@ -232,6 +228,11 @@ namespace hcui_e2e.Helpers.Common
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
+      CommonStepsToContextMenuCommit();
+    }
+
+    public void CommonStepsToContextMenuCommit()
+    {
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -294,7 +295,7 @@ namespace hcui_e2e.Helpers.Common
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_countBasedCustomItem, xyCoords);
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
+      CommonStepsToContextMenuCommit();
     }
 
     public void CommonStepsToTakeoffALengthBasedCustomItemInGraphical()
@@ -304,7 +305,7 @@ namespace hcui_e2e.Helpers.Common
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_lengthBasedCustomItem, xyCoords);
-      CommonStepsToDrawInCanvasAndContextMenuCommit();
+      CommonStepsToContextMenuCommit();
     }
 
     public void CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical()
