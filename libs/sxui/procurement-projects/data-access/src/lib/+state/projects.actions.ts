@@ -1,4 +1,4 @@
-import { BomLineResponse, BomModel, CreateBomDefinitionRequest, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel, CreateBomDefinitionRequest, ErpProjectResponse, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 

@@ -1,10 +1,13 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BomMetaData, BomModel, BomRequestOptions, CreateBomDefinitionRequest, JobContentsSource, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import CustomStore from 'devextreme/data/custom_store';
-import DataSource from 'devextreme/data/data_source';
-import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
-import { loadBomLinesSuccess } from '../+state/projects.actions';
+import { HttpClient } from '@angular/common/http';
+import {
+  BomLineResponse,
+  BomMetaData,
+  BomModel,
+  CreateBomDefinitionRequest,
+  JobContentsSource,
+  UploadBomFileResponse
+} from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/platform/projects/data-access';
 import { BomConfig } from '../config/bomConfig';
@@ -40,8 +43,8 @@ export class BomService {
   }
 
   getBomFileUploadUri(applicationName: string, source: JobContentsSource): Observable<UploadBomFileResponse> {
-    const uri = source === JobContentsSource.Estimation 
-      ? this.jobContentsConfig.jobContentURI 
+    const uri = source === JobContentsSource.Estimation
+      ? this.jobContentsConfig.jobContentURI
       : this.jobContentsConfig.modelItemURI;
     var request = this.httpClient.get<UploadBomFileResponse>(`${uri.trim()}/UploadRequest?application-name=${applicationName}`);
     return request;
