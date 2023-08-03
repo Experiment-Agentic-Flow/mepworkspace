@@ -1,7 +1,7 @@
 import { DialogRef } from '@ngneat/dialog';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { take, takeUntil } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomConstants } from '../../assets/constants/create-bom-constants';
@@ -48,7 +48,8 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     private dialogRef: DialogRef,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private router: Router
+    private router: Router,
+    private signalRService: CreateBomSignalRReceiverService,
     ) {
    }
 
@@ -100,17 +101,25 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       costCode: this.createBomForm.get('costCode').value,
     }, this.file, format.source)
 
-    this.projectsFacade.isCreatedBomDefinitionSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((result) => {
-      this.showSpinner = false;
-      this.dialogRef.close();
-      this.navigateToBOM(result.bomDefinitionId);
+    this.projectsFacade.isCreatedBomDefinitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      const bomId = result.bomDefinitionId;
+
+      if(bomId) {
+        this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+          this.showSpinner = false;
+          this.dialogRef.close();
+          this.navigateToBOM(bomId);
+        });
+      }
     });
 
-    this.projectsFacade.isCreatedBomDefinitionFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      const bomName = this.createBomForm.get('bomName').value;
+    this.projectsFacade.isCreatedBomDefinitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.signalRService.createBomFailed$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        const bomName = this.createBomForm.get('bomName').value;
 
-      this.showSpinner = false;
-      this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomFailure`, { bomName }), null, 4000);
+        this.showSpinner = false;
+        this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomFailure`, { bomName }), null, 4000);
+      });
     });
   }
 

@@ -1,20 +1,17 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import * as $ from 'jquery';
-import { Subject, Subscription, BehaviorSubject, Observable } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { DialogRef, DialogService } from '@ngneat/dialog';
+import { DialogService } from '@ngneat/dialog';
 import { StateService } from '../../application-services/state.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Component({
   selector: 'mep-sxui-bom-list-grid',
@@ -23,66 +20,31 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
   providers: [BomListGridConfig, BomListGridColumnDefinition],
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Output() bomDblClick = new EventEmitter<BomModel>();
-  
+
   private readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
-  private unsubscribe$ : Subject<void>;
-  gridOptions: MEPGridOptions;
-  public dialogRef: DialogRef;
+  private readonly unsubscribe$ = new Subject<void>();
   private isCreateBomEnabled: boolean;
-  isBusy$ = new BehaviorSubject<boolean>(false);
+  gridOptions: MEPGridOptions;
 
   constructor(
     private gridConfig: BomListGridConfig,
     private translocoService: TranslocoService,
     private sxuiProjectsFacade: SxuiProjectsFacade,
     private dialog: DialogService,
-    private stateService: StateService,
-    private signalRService: CreateBomSignalRReceiverService,
-    public projectsFacade: SxuiProjectsFacade,
-    public projetsEffects: SxuiProjectsEffects,
-    private toastService: ToastService
+    private stateService: StateService
   ) {
- }
-
-  ngOnInit(): void {
-    this.unsubscribe$ = new Subject<void>()
-    this.setupGridOptions();
-    this.setupDatasource();
     this.stateService.isCreateBomEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
       this.isCreateBomEnabled = enabled;
     });
-    if(this.isCreateBomEnabled){
+  }
+
+  ngOnInit(): void {
+    this.setupGridOptions();
+    this.setupDatasource();
+
+    if(this.isCreateBomEnabled) {
       this.setupToolbarOptions();
-      this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
-        if (val) {
-          this.projectsFacade.loadBoms(this.projetsEffects.currentProjectId);
-          this.isBusy$.next(false);
-          this.closeDialog();
-          this.toastService.success(`${this.translocoService.translate(
-            'procurementProjects.createBomDialog.uploadComplete'
-          )}`);
-          }
-      });
-      this.projectsFacade.isBomDefinitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((result => {
-        this.isBusy$.next(false);
-        console.log(result.errorMessage)
-        this.toastService.error(`${this.translocoService.translate(
-          'procurementProjects.createBomDialog.uploadError'
-        )}`);
-      }));
-      this.signalRService.createBomFailed$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-        if (value !== undefined) {
-          console.log(value);
-          this.isBusy$.next(false);
-          this.closeDialog();
-          this.toastService.error(`${this.translocoService.translate(
-            'procurementProjects.createBomDialog.processError'
-          )}`);  
-        }
-      });        
-      this.isBusy$ = this.signalRService.bomResultReceivingSubject;
     }
   }
 
@@ -116,7 +78,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
           this.onCreateNewBomClicked();
         }
       }
-
     ]
   }
 
@@ -128,13 +89,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.bomDblClick.emit(e.data);
   }
 
-  public closeDialog() {
-    this.dialogRef?.close();
-  }
-
   ngOnDestroy(): void {
-    this.closeDialog();
-    this.isBusy$.next(false);
     this.unsubscribe$.next();
   }
 }

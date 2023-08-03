@@ -30,7 +30,6 @@ describe('BomListGridComponent', () => {
     });
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
       selectedProject$: of(<ProjectResponse>{}),
-      isBomDefinitionFailure$: of(false),
       boms$: EMPTY,
       loadBoms() {},
     };
@@ -46,7 +45,7 @@ describe('BomListGridComponent', () => {
       createBomFailed$: new BehaviorSubject<string>('aaaa'),
       bomResultReceivingSubject: new BehaviorSubject<boolean>(false)
     });
-  
+
     const stateServiceStub = MockService(StateService, {
       applicationName: 'app-name',
       isCreateOrdersFailure$: EMPTY,

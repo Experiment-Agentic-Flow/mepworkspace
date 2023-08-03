@@ -25,8 +25,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   bomLines$ = this.store.select(projectsQuery.getBomLines);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
-  isBomDefinitionSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionSuccess));
-  isBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
 
   isCreatedBomDefinitionSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionSuccess));
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
