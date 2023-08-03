@@ -31,7 +31,6 @@ export class EstimateService {
     return this.client.delete<boolean>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
   }
 
-  // EstimateProcessor uses add for update!
   update(value: MEPEstimateDto): Observable<MEPEstimateDto> {
     return this.client.put<MEPEstimateDto>(this.apiUri, value, { headers: this.getHeaders });
   }
