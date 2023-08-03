@@ -180,7 +180,7 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.type).toEqual(TOOL_TYPE.toggle);
       expect(canvasCommand.category).toEqual(TOOL_CATEGORY.modes);
       expect(canvasCommand.svgIcon).toEqual('/assets/estimation/images/show-annotations.svg');
-      expect(canvasCommand.offSvgIcon).toEqual('/assets/estimation/images/show-annotations.svg');
+      expect(canvasCommand.offSvgIcon).toEqual('/assets/estimation/images/hide-annotations.svg');
     });
   });
 
