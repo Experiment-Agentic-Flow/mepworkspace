@@ -100,22 +100,12 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       costCode: this.createBomForm.get('costCode').value,
     }, this.file, format.source)
 
-    this.projectsFacade.isCreatedBomDefinitionSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((result) => {
-      this.showSpinner = false;
-      this.dialogRef.close();
-      this.navigateToBOM(result.bomDefinitionId);
-    });
-
     this.projectsFacade.isCreatedBomDefinitionFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       const bomName = this.createBomForm.get('bomName').value;
 
       this.showSpinner = false;
       this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomFailure`, { bomName }), null, 4000);
     });
-  }
-
-  navigateToBOM(id: string) {
-    this.router.navigate([`/bom/${id}`]);
   }
 
   uploadFile(e): void {
