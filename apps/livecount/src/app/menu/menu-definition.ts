@@ -36,22 +36,21 @@ export class MenuDefinition {
       items: [],
     };
   }
+  graphicalTakeoff(): Menu {
+    return {
+      id: 'menuGraphicalTakeoff',
+      text: this.translocoService.translate('leftNavigation.takeoff'),
+      link: '/graphical-takeoff',
+      icon: 'icon-takeoff.svg',
+      items: [],
+    };
+  }
 
   quantityTakeoff(): Menu {
     return {
       id: 'menuQuantityTakeoff',
       text: this.translocoService.translate('leftNavigation.quantityTakeoff'),
       link: '/quantity-takeoff',
-      icon: 'icon-takeoff.svg',
-      items: [],
-    };
-  }
-  
-  graphicalTakeoff(): Menu {
-    return {
-      id: 'menuGraphicalTakeoff',
-      text: this.translocoService.translate('leftNavigation.takeoff'),
-      link: '/graphical-takeoff',
       icon: 'icon-takeoff.svg',
       items: [],
     };
