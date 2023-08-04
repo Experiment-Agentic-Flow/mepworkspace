@@ -627,7 +627,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 }
 
 // this caches the columsn that get build by costtype so we don't have to do it every time
-class ItemFormCostRowColumns {
+export class ItemFormCostRowColumns {
     // order appropriate for CL material
     static genericColInfosCostLibMat = [
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },

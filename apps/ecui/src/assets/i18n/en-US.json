@@ -1317,6 +1317,7 @@
       "takeoffQuantityMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
       "numberOfPasses": "Number of Passes",
+      "isLinkedToCanvas": "Is Linked To 2DTO",
       "keyQuantityType": "Key Quantity Type",
       "isTaxable": "Taxable",
       "partNumber": "Part Number",
