@@ -39,6 +39,12 @@ namespace MEP.automation.drawingUpload.Helper
     public void WaitForDrawingToBeUploaded(string drawingName)
     {
       _drawingsPage.WaitForDrawingNameToBeVisible(drawingName);
+
+      /* As we are facing an issue (HON-23007) with selecting the scale after uploading the drawing, 
+       * we will use a temporary workaround of refreshing the page and waiting for a few seconds until the issue is resolved. */
+
+      _webDriverManager.WebDriver.Navigate().Refresh();
+      Thread.Sleep(4000);
     }
 
     public void UploadDrawingsAndWaitToBeUploaded(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
