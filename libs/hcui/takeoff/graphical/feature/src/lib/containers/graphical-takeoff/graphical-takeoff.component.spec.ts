@@ -54,15 +54,19 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { NavigationStart, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+  let router: Router;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffQtyClearedSubject = new Subject<void>();
+  const routerEventsSubject = new Subject<any>();
 
   beforeEach(async () => {
     const navigationFacadeStub = MockService(NavigationFacade);
@@ -205,7 +209,7 @@ describe('GraphicalTakeoffComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [
         GraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
@@ -2957,6 +2961,25 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isCanvasToolbarDisabled).toBe(false);
       expect(component.isAnnotationDetailsPanelOpen).toBe(true);
       expect(results[0]).toBe(false);
+    });
+  });
+
+  describe('breadcrumbs', () => {
+    it('should set activeBottomPanel with AuditTrail when the estimate name in the breadcrumb is clicked', () => {
+      router = TestBed.inject(Router);
+      (router as any).events = routerEventsSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onToggleSpinnerSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+
+      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
+      routerEventsSubject.next(navigationStartEvent);
+
+      expect(component.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+      expect(onToggleSpinnerSpy).toHaveBeenCalled();
     });
   });
 });

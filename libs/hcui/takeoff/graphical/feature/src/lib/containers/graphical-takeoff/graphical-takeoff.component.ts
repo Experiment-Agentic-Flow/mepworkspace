@@ -38,6 +38,7 @@ import {
 } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { Router, NavigationStart } from '@angular/router';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -108,13 +109,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private canvasManager: CanvasManager,
     private activeCanvasService: ActiveCanvasService,
     private toolsProvider: ToolsProvider,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private router: Router
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
 
     this.setDetailWhenIsLinkToEstimateStep(activeCanvasService);
+
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationStart && event.url == '/estimate-takeoff/audit-trail'),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.onTakeOffToolbarAuditTrail();
+        this.activeToolbarItem = ToolbarOptions.AuditTrail;
+      });
   }
   ngOnInit() {
     combineLatest([
@@ -608,7 +620,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
 
     } else {
-       this.activeCanvasService.clearNextTakeoff();
+      this.activeCanvasService.clearNextTakeoff();
     }
   }
 
