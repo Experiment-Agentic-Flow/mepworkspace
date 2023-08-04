@@ -19,6 +19,8 @@ export interface IEnvironment {
   readonly quantityTakeoffURI: string;
   readonly annotationsStylesURI: string;
   readonly annotationsURI: string;
+  readonly licenseURIv3: string;
+  readonly licenseURIv4: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -41,4 +43,6 @@ export class IEnvironmentTest implements IEnvironment {
   quantityTakeoffURI = null;
   annotationsStylesURI = null;
   annotationsURI = null;
+  licenseURIv3 = null;
+  licenseURIv4 = null;
 }

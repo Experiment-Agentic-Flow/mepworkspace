@@ -39,6 +39,7 @@ import {
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { Router, NavigationStart } from '@angular/router';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -110,6 +111,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private toolsProvider: ToolsProvider,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private customItemTakeoffFacade: CustomItemsTakeoffFacade,
     private router: Router
   ) {
     stateService.selectedDrawing$
@@ -654,6 +656,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     this.isTakeoffPanelOpen$.next(isOpen);
+  }
+
+  onReplacementSuccess() {
+    this.customItemTakeoffFacade.loadCustomItems();
   }
 
   onTakeoffCommitted(eventArgs: TakeoffCommittedEventArgs) {

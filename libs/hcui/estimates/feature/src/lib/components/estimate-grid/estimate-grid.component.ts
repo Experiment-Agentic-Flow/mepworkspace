@@ -239,6 +239,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -288,7 +289,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
   }
 
   createEstimate() {
@@ -302,7 +302,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       if (this.autoCreateEstimateQueryParams.estimateNumber) {
         this.estimateViewModel.estimateid = this.autoCreateEstimateQueryParams.estimateNumber;
       }
-      
+
       if (this.autoCreateEstimateQueryParams.estimateId) {
         this.estimateViewModel.id = this.autoCreateEstimateQueryParams.estimateId;
       }
@@ -322,14 +322,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
-  }
-
-  onToolbarPreparing(event) {
-    event.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
-
-    const { items } = event.toolbarOptions;
-    const searchPanel = items.find((item) => item.name === 'searchPanel');
-    searchPanel.location = 'before';
   }
 
   deleteSelectedEstimate(estimate: HcuiEstimateViewModel) {
