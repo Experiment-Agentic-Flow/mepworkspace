@@ -18,7 +18,20 @@
       min-width: 100px;
       margin-left: 6px;
     }
+    .alternates-toggle-container {
+      display: flex;
+    }
   }
+}
+
+:host ::ng-deep .toggle-wrapper {
+  .toggle-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 40px;
+  }
+
 }
 
 .btn-disabled {

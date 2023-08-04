@@ -19,6 +19,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   selectedDistributors: Distributor[] = [];
   private unsubscribe = new Subject();
   private rootRoutes: Breadcrumb[] = [];
+  isAlternatesEnable = false;
 
   constructor(
     private router: Router,
@@ -33,6 +34,10 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   onDistributorsSelectionChanged = (event) => {
     this.selectedDistributors = event;
   };
+
+  onSwitchValueClick(event) {
+    this.isAlternatesEnable = event.value;
+  }
 
   onGetPrices() {
     this.isBusy = true;
