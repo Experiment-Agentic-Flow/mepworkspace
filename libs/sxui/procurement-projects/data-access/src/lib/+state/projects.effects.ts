@@ -123,10 +123,9 @@ export class SxuiProjectsEffects extends ProjectsEffects {
               metadata.costCode = action.createBomDefinitionRequest.costCode;
             }
 
-            return this.bomService.uploadBomFile(uploadResponse.sharedUploadUrl, metadata, action.file).pipe(
-              // Required to trigger a potential HttpErrorResponse
-              map(_ => { return of(bomDefinitionId); })
-            );
+            return this.bomService.uploadBomFile(uploadResponse.sharedUploadUrl, metadata, action.file).pipe(() => {
+              return of(bomDefinitionId);
+            });
           }))
         }),
         catchError((error: string) => of(error)),
