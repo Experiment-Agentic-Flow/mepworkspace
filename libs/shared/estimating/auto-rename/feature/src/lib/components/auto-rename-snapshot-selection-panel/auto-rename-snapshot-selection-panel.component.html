@@ -24,7 +24,6 @@
         <mep-auto-rename-selection-preview
           [title]="t('drawingNameTitle')"
           [description]="t('drawingNameDescription')"
-          [tooltip]="t('drawingNameTooltip')"
           [snapshotImageURL]="drawingNameSnapshotImageUrl$ | async"
           [isSnapshotAreaSelected]="isDrawingNameSnapshotAreaSelected$ | async"
           (snapshotAreaSelected)="onSelectDrawingNameSnapshotArea()"
@@ -37,7 +36,6 @@
         <mep-auto-rename-selection-preview
           [title]="t('sheetNumberTitle')"
           [description]="t('sheetNumberDescription')"
-          [tooltip]="t('sheetNumberTooltip')"
           [snapshotImageURL]="sheetNumberSnapshotImageUrl$ | async"
           [isSnapshotAreaSelected]="isSheetNumberSnapshotAreaSelected$ | async"
           (snapshotAreaSelected)="onSelectSheetNumberSnapshotArea()"

@@ -2,8 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService as SharedGraphicalTakeoffFeatureStateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -12,7 +10,15 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  NextTakeoff,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  StateService as SharedGraphicalTakeoffFeatureStateService,
+  ToolsProvider,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -166,7 +172,7 @@ describe('NotificationsHandler', () => {
         });
 
         const toolsProvider = TestBed.inject(ToolsProvider);
-        const expectedTool = toolsProvider.connectedLine;
+        const expectedTool = toolsProvider.lengthTakeoffAnnotation;
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
       });
 
@@ -183,7 +189,7 @@ describe('NotificationsHandler', () => {
         });
 
         const toolsProvider = TestBed.inject(ToolsProvider);
-        const expectedTool = toolsProvider.pointGroup;
+        const expectedTool = toolsProvider.manualCountTakeoffAnnotation;
         expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTool, 'test-takeoffId');
       });
 
@@ -869,6 +875,52 @@ describe('NotificationsHandler', () => {
               expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
             });
           }
+        );
+      });
+
+      it('should not call setAnnotationsVisibilityByTakeoffId from annotationsFacade if takeoffIds are invalid', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams: [
+            {
+              drawingId: 'test-drawingId',
+              takeoffIds: ['', undefined, null],
+            },
+          ],
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).not.toHaveBeenCalled();
+      });
+
+      it('should call setAnnotationsVisibilityByTakeoffId from annotationsFacade and filter invalid takeoff ids', () => {
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.softDeleteTakeoffsOnDrawings,
+          actionParams: [
+            {
+              drawingId: 'test-drawingId-1',
+              takeoffIds: ['', undefined, null],
+            },
+            {
+              drawingId: 'test-drawingId-2',
+              takeoffIds: ['', undefined, null, 'takeoffId1', 'takeoffId2'],
+            },
+            {
+              drawingId: 'test-drawingId-3',
+              takeoffIds: ['takeoffId1', 'takeoffId2', 'takeoffId3'],
+            },
+          ],
+        });
+        expect(annotationsFacade.setAnnotationsVisibilityByTakeoffId).toHaveBeenCalledWith(
+          [
+            {
+              drawingId: 'test-drawingId-2',
+              takeoffIds: ['takeoffId1', 'takeoffId2'],
+            },
+            {
+              drawingId: 'test-drawingId-3',
+              takeoffIds: ['takeoffId1', 'takeoffId2', 'takeoffId3'],
+            },
+          ],
+          false
         );
       });
     });

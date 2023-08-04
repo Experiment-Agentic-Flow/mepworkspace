@@ -1,11 +1,6 @@
-import { EMPTY, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ModelsResolver } from './models.resolver';
-import {
-  ModelsFacade,
-  modelsLoadError,
-  modelsLoaded,
-  ModelsActionTypes,
-} from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
 import { TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StateService } from '../application-services/state.service';
@@ -47,6 +42,8 @@ describe('ModelsResolver', () => {
     });
     stateService = MockService(StateService, {
       selectedEstimateId$: of('estimateId'),
+      selectedProjectId$: of('projectId'),
+      customerId$: of('customerId'),
     });
     spyOnAllFunctions(stateService);
     TestBed.configureTestingModule({

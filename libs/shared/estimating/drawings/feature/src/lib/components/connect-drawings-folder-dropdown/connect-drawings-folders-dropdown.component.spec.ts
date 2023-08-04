@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectFileOrFolderItem, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConnectFileOrFolderItem, DrawingsSelectionOptions, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
@@ -28,7 +28,7 @@ describe('ConnectDrawingsDropdownComponent', () => {
 
     spyOn(console, 'log');
 
-    drawingsFacade.currentDrawingsSelection$ = of({ type: 'folder', id: 'folder-id-1', name: 'folder1' });
+    drawingsFacade.currentDrawingsSelection$ = of({ type: DrawingsSelectionOptions.folder, id: 'folder-id-1', name: 'folder1' });
 
     await TestBed.configureTestingModule({
       declarations: [

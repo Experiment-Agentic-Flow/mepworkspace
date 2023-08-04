@@ -839,6 +839,7 @@ describe('AssemblyTakeoffReducer', () => {
         <any>{ measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId: '131415' },
       ]);
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+      expect(result.contentCatalog).toEqual(Catalog.Custom);
     });
 
     it('should add custom item and update the assemblyType if added item changes the assembly list type and update the totalQuantity if a length item', () => {
@@ -945,6 +946,7 @@ describe('AssemblyTakeoffReducer', () => {
         <any>{ measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId: '131415' },
       ]);
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+      expect(result.contentCatalog).toEqual(Catalog.Custom);
     });
 
     it('should add an assembly item and update the assemblyType if added item changes the assembly list type and update the totalQuantity if a length item', () => {

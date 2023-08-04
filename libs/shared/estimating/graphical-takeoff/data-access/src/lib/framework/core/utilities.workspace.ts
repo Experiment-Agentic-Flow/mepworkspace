@@ -1,11 +1,13 @@
-import sortBy from 'lodash/sortBy';
-import groupBy from 'lodash/groupBy';
+import { Injectable } from '@angular/core';
+import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import Selector from './selector';
+import { FabricWorkspaceAnnotation, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { fabric } from 'fabric';
+import groupBy from 'lodash/groupBy';
+import sortBy from 'lodash/sortBy';
 import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
-import { Injectable } from '@angular/core';
-import { fabric } from 'fabric';
+import Selector from './selector';
 
 @Injectable({
   providedIn: 'root',
@@ -107,8 +109,8 @@ export default class WorkspaceUtil {
 
   getCollidingObjects(workspace) {
     let objects = ActiveCanvas.canvas.getObjects() as Array<any>;
-    // do not identify objects with specialType and groupType !== 'calibrationLine'
-    objects = objects.filter((a) => !a.specialType && a.groupType !== 'calibrationLine');
+    // do not identify objects with specialType (decorations) and calibration line
+    objects = objects.filter((a) => !a.specialType && a.groupType !== MiscFabricGroupType.scaleCalibration);
 
     objects.forEach((o) => o.setCoords());
 
@@ -186,11 +188,9 @@ export default class WorkspaceUtil {
     return annotations;
   }
 
-  private getWorkspaces(): any[] {
-    // for workspaces the groupType is the same with type
-    let workspaces = ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.rectangleWorkspace) as any;
-    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationsConstants.GROUP_TYPE.polygonWorkspace));
-
+  private getWorkspaces() {
+    let workspaces: FabricWorkspaceAnnotation[] = ActiveCanvas.canvas.getObjects(AnnotationType.rectangularWorkspace);
+    workspaces = workspaces.concat(ActiveCanvas.canvas.getObjects(AnnotationType.polygonWorkspace));
     return workspaces;
   }
 

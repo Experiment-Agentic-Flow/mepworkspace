@@ -19,14 +19,14 @@ export class LibraryTakeoffEffects {
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LibraryTakeoffAction.contentSelected),
+      ofType(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent),
       map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LibraryTakeoffAction.contentSelected),
+      ofType(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent),
       withLatestFrom(this.stateService.contentProviders$),
       switchMap(([action, providers]) => {
         return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);

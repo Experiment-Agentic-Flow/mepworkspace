@@ -3,10 +3,8 @@
     "title": "Renommer automatiquement",
     "drawingNameTitle": "Nom du dessin",
     "drawingNameDescription": "Surligner le nom de votre document",
-    "drawingNameTooltip": "",
     "sheetNumberTitle": "Numéro de feuille",
     "sheetNumberDescription": "Surligner le numéro de feuille de votre document",
-    "sheetNumberTooltip": "",
     "edit": "Modifier la sélection",
     "continue": "Continuer",
     "cancel": "Annuler"
@@ -29,8 +27,10 @@
       "nameBasedOnSearch": "Nom basé sur la recherche",
       "nameNotDetected": "Nom non détecté"
     },
-    "instructionalText": "Examinez les résultats suivants pour votre recherche. Vous pouvez modifier manuellement le nom de chaque dessin.",
+    "instructionalText": "Examinez les résultats suivants pour votre recherche.",
     "renameDrawings": "Renommer les dessins",
+    "renameDrawingsFailure": "Un problème est survenu lors de la tentative de renommer les dessins",
+    "renameDrawingsSuccess": "Noms de dessin mis à jour avec succès",
     "title": "Révision du changement de nom de dessin"
   },
   "selectSnapshot": {

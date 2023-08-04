@@ -16,17 +16,17 @@ namespace vnui_e2e.Helper.TakeoffManager
     private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
     private RandomValueHelper _randomValueHelper;
     private ActionsHelper _actionsHelper;
-    private QuantityBasedXYCoordinatesData _quantityBasedXYCoordinatesData;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private Spinners _spinners;
+
+    private QuantityBasedXYCoordinatesData quantityBasedXYCoordinatesData = JsonConvert.DeserializeObject<QuantityBasedXYCoordinatesData>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantityBasedXYCoordinatesData.json"));
 
     public NewTakeoffItemSidePanelHelper(
       NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage,
       RandomValueHelper randomValueHelper,
       TakeoffItemConfig takeoffItemConfig,
       ActionsHelper actionsHelper,
-      QuantityBasedXYCoordinatesData quantityBasedXYCoordinatesData,
       CanvasAnnotationHelper canvasAnnotationHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       Spinners spinners)
@@ -35,7 +35,6 @@ namespace vnui_e2e.Helper.TakeoffManager
       _randomValueHelper = randomValueHelper;
       _takeoffItemConfig = takeoffItemConfig;
       _actionsHelper = actionsHelper;
-      _quantityBasedXYCoordinatesData = quantityBasedXYCoordinatesData;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _spinners = spinners;
@@ -76,9 +75,9 @@ namespace vnui_e2e.Helper.TakeoffManager
         var quantityField = By.CssSelector("dx-number-box[id='" + quantity + "']");
         _actionsHelper.Click(quantityField);
 
-        if (_quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData.ContainsKey(quantity))
+        if (quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData.ContainsKey(quantity))
         {
-          int[] xyCoordinates = _quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData[quantity].ToArray();
+          int[] xyCoordinates = quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData[quantity].ToArray();
           _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordinates);
           _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
         }

@@ -9,7 +9,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';

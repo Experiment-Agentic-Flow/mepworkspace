@@ -56,6 +56,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   filesLoadCompleted$ = new BehaviorSubject<FavoriteViewModel[]>([]);
   menuItemDisabled$ = new BehaviorSubject(true);
   activeArea: ActiveArea;
+  private selectedIndustries = [];
 
   constructor(
     private translocoService: TranslocoService,
@@ -174,19 +175,18 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       },
     ];
 
-    this.stateService.companySettings$
-      .pipe(take(1))
-      .subscribe((companySettings) => {
-        this.companyRegion = companySettings.region;
-        this.companyIndustry = companySettings.industry;
+    this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      this.companyRegion = companySettings.region;
+      this.companyIndustry = companySettings.industry;
 
-        for (const industry in DiscriminatorIndustry) {
-          if (companySettings.selectedIndustries.findIndex((si) => si === industry) >= 0) {
-            const localised = this.translocoService.translate(`itemManagerFeature.region.${industry.toLowerCase()}`);
-            this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
-          }
-        }
-      });
+      if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
+        this.selectedIndustries = [companySettings.industry];
+      } else {
+        this.selectedIndustries = companySettings.selectedIndustries;
+      }
+
+      this.setAvailableIndustries();
+    });
 
     this.favouriteLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
       this.hasFavourites = list?.length > 0;
@@ -200,12 +200,26 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
           return true;
         })
         .map((item) => {
-          const i18nIndustry = this.translocoService.translate(`itemManagerFeature.region.${item?.industry?.toLowerCase()}`);
+          const i18nIndustry = this.translocoService.translate(
+            `itemManagerFeature.region.${item?.industry?.toLowerCase()}`
+          );
           return { ...item, industry: i18nIndustry };
         });
 
       this.gridOptions.dataSource = i18nList;
       this.isDataLoaded = true;
+    });
+  }
+
+  private setAvailableIndustries() {
+    this.stateService.hvacFeatureEnabled$.pipe(take(1)).subscribe((hvacFeatureEnabled) => {
+      this.industryList = [];
+      Object.values(DiscriminatorIndustry).forEach((industry) => {
+        if (this.selectedIndustries.includes(industry) && !(industry == DiscriminatorIndustry.HVAC && !hvacFeatureEnabled)) {
+          const localised = this.translocoService.translate(`itemManagerFeature.region.${industry.toLowerCase()}`);
+          this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
+        }
+      });
     });
   }
 
@@ -253,7 +267,9 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
         label: this.translocoService.translate('itemManagerFeature.itemManager.industry'),
         value: {
           industry: this.companyIndustry,
-          localisedIndustry: this.translocoService.translate('itemManagerFeature.region.' + this.companyIndustry.toLowerCase()),
+          localisedIndustry: this.translocoService.translate(
+            'itemManagerFeature.region.' + this.companyIndustry.toLowerCase()
+          ),
         },
       },
       language: this.setupContentLanguageSelection(null),

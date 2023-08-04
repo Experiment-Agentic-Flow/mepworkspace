@@ -13,7 +13,7 @@
 </div>
 
 <div id="favoritesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Favorites && (featureRefactorFavoriteTakeoff$ | async)">
-  <mep-favorite-takeoff></mep-favorite-takeoff>
+  <mep-favorite-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"></mep-favorite-takeoff>
 </div>
 
 

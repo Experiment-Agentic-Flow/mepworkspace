@@ -9,7 +9,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -38,6 +38,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let stylesFacade: StylesFacade;
   let licenseFacade: LicenseFacade;
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
+  let drawingsService: DrawingsService;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
@@ -72,6 +73,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       userSettings$: EMPTY,
     });
 
+    drawingsService = MockService(DrawingsService);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -87,6 +90,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
+        {provide: DrawingsService, useValue: drawingsService },
       ],
     });
   });
@@ -730,5 +734,24 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(() => {
       subject.linkAnnotationGroup();
     }).toThrow();
+  });
+
+  it('Should call editDrawingName and rename drawing through drawings service', () => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
+
+    expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
+  });
+
+  it('Should get drawingNameExists observable from drawings service', () => {
+    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
+
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    subject.checkDrawingNameExistance('drawingId', 'drawing1');
+
+    expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
 });

@@ -14,3 +14,5 @@ export const fetchedLengthOptions = createSelector(getCableState, (state: CableS
 export const fetchedInstallationMethodOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.installationMethod);
 export const fetchedInGroundPropertiesOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.inGroundProperties);
 export const fetchedCalculatedCd = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCd);
+export const fetchedCalculatedCs = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCs);
+export const fetchedConfigurationOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.configuration);

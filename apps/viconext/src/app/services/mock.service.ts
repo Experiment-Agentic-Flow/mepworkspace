@@ -343,4 +343,14 @@ export class MockService {
       opacity: 1,
     };
   }
+
+  public license(): any{
+    const robcoLicense: any = {
+      licenseType: 1,
+      deviceId: '0',
+      accountId: "300000321148167",
+      coreFeature: 'FEA-LC-CORE-NAME',
+    };
+    return robcoLicense;
+  }
 }

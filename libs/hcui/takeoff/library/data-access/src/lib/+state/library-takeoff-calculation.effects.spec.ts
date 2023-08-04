@@ -14,7 +14,6 @@ import { MockService } from 'ng-mocks';
 import { of, ReplaySubject } from 'rxjs';
 import { LibraryTakeoffCalculationEffects } from './library-takeoff-calculation.effects';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
-import { LibraryTakeoffFacade } from './library-takeoff.facade';
 import { initialState } from './library-takeoff.reducer';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 
@@ -25,13 +24,11 @@ describe('LibraryTakeoffCalculationEffects', () => {
     actions$ = new ReplaySubject(1);
 
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
-    const libraryTakeoffFacade = MockService(LibraryTakeoffFacade, { contentCatalog$: of('') });
 
     TestBed.configureTestingModule({
       providers: [
         LibraryTakeoffCalculationEffects,
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
-        { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         provideMockActions(() => actions$),
         provideMockStore({ initialState: cloneDeep(initialState) }),
       ],
@@ -48,40 +45,45 @@ describe('LibraryTakeoffCalculationEffects', () => {
   });
 
   describe('recalculatePricing$', () => {
+    const getRecalculatePricingTakeoffState = () => {
+      return {
+        catalog: 'catalog',
+        pricing: {
+          price: 10.32,
+          priceQuantity: 5,
+        },
+      } as any;
+    };
     describe('On takeoffCountChanged action', () => {
       it('should take the updated quantity, calulate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          pricing: {
-            price: 10.32,
-            priceQuantity: 5,
-          },
-        });
+        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 72.24 })]);
       });
 
       it('should ignore count changes made for non library takeoff content', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: 'other-content-catalog',
-          pricing: {
-            price: 10.32,
-            priceQuantity: 5,
-          },
-        });
+        sharedTakeoffFacade.activeTakeoff$ = of({ ...getRecalculatePricingTakeoffState(), catalog: 'other-content-catalog' });
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
-
         expect(emits.length).toEqual(0);
       });
     });
@@ -89,37 +91,37 @@ describe('LibraryTakeoffCalculationEffects', () => {
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calulate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          pricing: {
-            price: 10.32,
-            priceQuantity: 5,
-          },
-        });
+        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 72.24 })]);
       });
 
       it('should ignore length changes made for non library takeoff content', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        sharedTakeoffFacade.activeTakeoff$ = of({
+          ...getRecalculatePricingTakeoffState(),
           catalog: 'other-content-catalog',
-          pricing: {
-            price: 10.32,
-            priceQuantity: 5,
-          },
         });
+
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
-
         expect(emits.length).toEqual(0);
       });
     });
@@ -127,112 +129,123 @@ describe('LibraryTakeoffCalculationEffects', () => {
     describe('calculateTotalPrice', () => {
       it('should return the calulated price to two decimal places if price, quantity AND priceQuantity are greater than 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          pricing: {
-            price: 10.325786,
-            priceQuantity: 5,
-          },
-        });
+        const takeoffState = getRecalculatePricingTakeoffState();
+        takeoffState.pricing.price = 10.325786;
+        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 72.28 })]);
       });
 
       it('should return 0 if price is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          pricing: {
-            price: 0,
-            priceQuantity: 5,
-          },
-        });
+        const takeoffState = getRecalculatePricingTakeoffState();
+        takeoffState.pricing.price = 0;
+        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 0 })]);
       });
 
       it('should return 0 if priceQuantity is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          pricing: {
-            price: 10.325786,
-            priceQuantity: 0,
-          },
-        });
+        const takeoffState = getRecalculatePricingTakeoffState();
+        takeoffState.pricing.priceQuantity = 0;
+        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 0 })]);
       });
 
       it('should return 0 if quantity is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          pricing: {
-            price: 10.325786,
-            priceQuantity: 5,
-          },
-        });
+        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 0 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 0 })]);
       });
     });
   });
 
   describe('recalculateLabor$', () => {
+    const getRecalculateLaborTakeoffState = () => {
+      return {
+        catalog: 'catalog',
+        labor: {
+          labor: 10.32,
+          laborQuantity: 5,
+        },
+      } as any;
+    };
+
     describe('On takeoffCountChanged action', () => {
       it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          labor: {
-            labor: 10.32,
-            laborQuantity: 5,
-          },
-        });
+        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
       });
 
       it('should ignore count changes made for non library takeoff content', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        sharedTakeoffFacade.activeTakeoff$ = of({
+          ...getRecalculateLaborTakeoffState(),
           catalog: 'other-content-catalog',
-          labor: {
-            labor: 10.32,
-            laborQuantity: 5,
-          },
         });
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        // Assert
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
         expect(emits.length).toEqual(0);
       });
     });
@@ -240,36 +253,36 @@ describe('LibraryTakeoffCalculationEffects', () => {
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          labor: {
-            labor: 10.32,
-            laborQuantity: 5,
-          },
-        });
+        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
       });
 
       it('should ignore length changes made for non library takeoff content', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        sharedTakeoffFacade.activeTakeoff$ = of({
+          ...getRecalculateLaborTakeoffState(),
           catalog: 'other-content-catalog',
-          labor: {
-            labor: 10.32,
-            laborQuantity: 5,
-          },
         });
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        // Assert
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
         expect(emits.length).toEqual(0);
       });
     });
@@ -277,73 +290,71 @@ describe('LibraryTakeoffCalculationEffects', () => {
     describe('calculateTotalLabor', () => {
       it('should return the calulated labor to three decimal places if labor, quantity and laborQuantity are greater than 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          labor: {
-            labor: 10.325786,
-            laborQuantity: 5,
-          },
-        });
+        const takeoffState = getRecalculateLaborTakeoffState();
+        takeoffState.labor.labor = 10.325786;
+        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.281 })]);
       });
 
       it('should return 0 if labor is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          labor: {
-            labor: 0,
-            laborQuantity: 5,
-          },
-        });
+        const takeoffState = getRecalculateLaborTakeoffState();
+        takeoffState.labor.labor = 0;
+        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
       });
 
       it('should return 0 if laborQuantity is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          labor: {
-            labor: 10.325786,
-            laborQuantity: 0,
-          },
-        });
+        const takeoffState = getRecalculateLaborTakeoffState();
+        takeoffState.labor.laborQuantity = 0;
+        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
       });
 
       it('should return 0 if quantity is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-          catalog: '',
-          labor: {
-            labor: 10.325786,
-            laborQuantity: 5,
-          },
-        });
+        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
+
+        // Act
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 0 }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
       });
     });
@@ -373,12 +384,14 @@ describe('LibraryTakeoffCalculationEffects', () => {
             priceQuantity: 100,
           },
         });
+
+        // Act
         actions$.next(LibraryTakeoffAction.sizeSelected({ size: '1x1' }));
         const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
 
+        // Assert
         const emits = [];
         effect.calculateSelectedSizePriceLabor$.subscribe((action) => emits.push(action));
-
         expect(emits).toEqual([
           takeoffPriceAndLaborCalculated({
             price: 123,

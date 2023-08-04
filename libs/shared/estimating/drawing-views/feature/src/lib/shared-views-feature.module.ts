@@ -7,6 +7,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -17,6 +18,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     FormsModule,
     ReactiveFormsModule,
     NgxTrimDirectiveModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [ViewsPanelComponent],
   exports: [ViewsPanelComponent],

@@ -4,8 +4,10 @@ import { CorrespondenceTypeHeaderTemplateComponent } from './correspondence-type
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { Component } from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
 import { of } from 'rxjs';
+import { MockComponent } from 'ng-mocks';
+import { CorrespondenceTypeTemplateComponent } from './correspondence-type-template.component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -25,7 +27,6 @@ class WrapperComponent {
   caption = '';
   name = '';
 };
-
 
 describe('correspondenceTypeHeaderTemplate', () => {
   let component: WrapperComponent;
@@ -49,7 +50,9 @@ describe('correspondenceTypeHeaderTemplate', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [
-        CorrespondenceTypeHeaderTemplateComponent, WrapperComponent
+        CorrespondenceTypeHeaderTemplateComponent,
+        WrapperComponent,
+        MockComponent(CorrespondenceTypeTemplateComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -68,15 +71,21 @@ describe('correspondenceTypeHeaderTemplate', () => {
   });
 });
 
-
 describe('CorrespondenceTypeHeaderTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
     localizeNumber() { },
   };
 
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [CorrespondenceTypeHeaderTemplateComponent],
+      declarations: [CorrespondenceTypeHeaderTemplateComponent, DxTemplateStubDirective],
       providers: [
         {
           provide: TranslocoLocaleService,
