@@ -89,3 +89,47 @@ Scenario: Replace Multiple Instance Length based and Count based Custom item wit
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario: Replace Multiple Instance Count based Custom item with Count based Trade Service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a count based Custom item
+  And the estimator retakeoff count based custom item at index 1 as count based custom item
+  When the estimator choose to replace multiple instance Custom item with count based Trade Service item
+  Then the multiple instance count based Custom item should replace with the count based Trade Service item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Count based Custom item with Length based Trade Service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a count based Custom item
+  And the estimator retakeoff count based custom item at index 1 as count based custom item
+  When the estimator choose to replace multiple instance Custom item with length based Trade Service item
+  Then the multiple instance count based Custom item should replace with the length based Trade Service item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Length based Custom item with Count based Trade Service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a length based Custom item
+  And the estimator retakeoff length based custom item at index 1 as length based custom item
+  When the estimator choose to replace multiple instance Custom item with count based Trade Service item
+  Then the multiple instance length based Custom item should replace with the count based Trade Service item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Length based Custom item with Length based Trade Service item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a length based Custom item
+  And the estimator retakeoff length based custom item at index 1 as length based custom item
+  When the estimator choose to replace multiple instance Custom item with length based Trade Service item
+  Then the multiple instance length based Custom item should replace with the length based Trade Service item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
