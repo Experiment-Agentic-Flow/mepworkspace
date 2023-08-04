@@ -15,6 +15,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Helper
@@ -27,7 +28,7 @@ namespace liveCount_e2e.Helper
     private DrawingScale _imperialScales = scales[0];
     private DrawingScale _metricScales = scales[1];
 
-    #endregion
+    #endregion Data
 
     #region Private Variables
 
@@ -36,7 +37,7 @@ namespace liveCount_e2e.Helper
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private DrawingsHelper _drawingsHelper;
     private HeaderPage _headerPage;
-    private JobsPage _jobsPage; 
+    private JobsPage _jobsPage;
     private JobsHelper _jobsHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ScenarioContext _scenarioContext;
@@ -45,9 +46,10 @@ namespace liveCount_e2e.Helper
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    #endregion
+    #endregion Private Variables
 
     #region Constructor
+
     public CanvasSetupHelper
       (
       CanvasLayerHelper canvasLayerHelper,
@@ -110,13 +112,16 @@ namespace liveCount_e2e.Helper
       LaunchCanvasSetActualSize();
     }
 
-    #endregion
+    #endregion Constructor
+
     public void LaunchCanvasSetActualSize()
     {
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     }
 
@@ -144,7 +149,7 @@ namespace liveCount_e2e.Helper
     }
 
     public void SetScale(string scale, string scaleLocation)
-    { 
+    {
       if (scaleLocation == "drawingsPage")
       {
         _drawingsHelper.ClickScaleDropdownSelectScale(0, scale);
