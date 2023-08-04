@@ -19,7 +19,6 @@ import { QuotesAndOrdersDetailsCustomCellTemplateComponent } from './components/
 import { QuotesAndOrdersDetailsHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-header-custom-cell-template';
 import { QuotesAndOrdersDetailsDateCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-date-cell-template.component';
 import { QuotesAndOrdersDetailsGroupHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-group-header-cell-template.component';
-import { QuotesAndOrdersCurrencyCustomCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-currency-custom-cell-template.component';
 
 export const QuoteAndOrdersFeatureRoute: Route[] = [
   {
@@ -56,7 +55,6 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     QuotesAndOrdersStatusCellTemplateComponent,
     QuotesAndOrdersActionsCellTemplateComponent,
     QuotesAndOrdersCustomCellTemplateComponent,
-    QuotesAndOrdersCurrencyCustomCellTemplateComponent,
     QuotesAndOrdersHeaderCustomCellTemplateComponent,
     QuotesAndOrdersDateCellTemplateComponent,
     QuotesAndOrdersDetailsComponent,
