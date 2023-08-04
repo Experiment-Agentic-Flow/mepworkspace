@@ -36,6 +36,17 @@ export class MenuDefinition {
       items: [],
     };
   }
+
+  quantityTakeoff(): Menu {
+    return {
+      id: 'menuQuantityTakeoff',
+      text: this.translocoService.translate('leftNavigation.quantityTakeoff'),
+      link: '/quantity-takeoff',
+      icon: 'icon-takeoff.svg',
+      items: [],
+    };
+  }
+  
   graphicalTakeoff(): Menu {
     return {
       id: 'menuGraphicalTakeoff',
