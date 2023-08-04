@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
@@ -45,9 +45,12 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
           selectedEstimate,
           isWorkbenchDrilldownEnabled,
         ]) => {
-          const configs: Observable<ContentSearchProviderConfig>[] = [
-            this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)),
-          ];
+          const configs: Observable<ContentSearchProviderConfig>[] = [];
+          
+          if (customerRegion === Discriminator.US || customerRegion === Discriminator.CA){
+            configs.push(this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)));
+          }
+         
           configs.push(
             ...this.getAssembliesContentSearchProviderConfigs(
               customerRegion,

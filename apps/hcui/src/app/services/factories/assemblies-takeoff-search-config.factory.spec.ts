@@ -237,7 +237,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
           () => {}
         );
 
-        expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
+        expect(assembliesProviderConfigs).toEqual([ workbenchAssembliesSearchConfig]);
       });
     });
 
@@ -279,12 +279,9 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
         const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
         let assembliesProviderConfigs;
-        subject.getSearchConfigs().subscribe(
-          (providerConfigs) => (assembliesProviderConfigs = providerConfigs),
-          () => {}
-        );
+        subject.getSearchConfigs().subscribe(providerConfigs => assembliesProviderConfigs = providerConfigs);
 
-        expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig]);
+        expect(assembliesProviderConfigs).toEqual(undefined);
       });
     });
   });
