@@ -31,12 +31,15 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     super(actions$, toastService, translocoService, projectsService, profilesService, projectsFacade);
   }
 
+  public currentProjectId : string;
+
   loadBoms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBoms),
       switchMap((action) => {
         return this.bomService.getBoms(action.projectId).pipe(
           map((bomList) => {
+            this.currentProjectId = action.projectId;
             return SxuiProjectsActions.loadBomsSuccess({ boms: bomList });
           }),
           catchError((error) => {
@@ -120,9 +123,10 @@ export class SxuiProjectsEffects extends ProjectsEffects {
               metadata.costCode = action.createBomDefinitionRequest.costCode;
             }
 
-            return this.bomService.uploadBomFile(uploadResponse.sharedUploadUrl, metadata, action.file).pipe(() => {
-              return of(bomDefinitionId);
-            });
+            return this.bomService.uploadBomFile(uploadResponse.sharedUploadUrl, metadata, action.file).pipe(
+              // Required to trigger a potential HttpErrorResponse
+              map(_ => { return of(bomDefinitionId); })
+            );
           }))
         }),
         catchError((error: string) => of(error)),
