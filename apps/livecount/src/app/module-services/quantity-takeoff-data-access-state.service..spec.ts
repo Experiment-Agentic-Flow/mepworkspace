@@ -3,10 +3,15 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { QuantityTakeoffDataAccessStateService } from './quantity-takeoff-data-access-state.service';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('QuantityTakeoffDataAccessStateService', () => {
   const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
     token$: EMPTY,
+  });
+
+  const estimatesFacadeStub = MockService(EstimatesFacade, {
+    selectedEstimateId$: EMPTY,
   });
 
   beforeEach(() =>
@@ -16,6 +21,10 @@ describe('QuantityTakeoffDataAccessStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () => mepAuthenticateFacadeStub,
+        },
+        {
+          provide: EstimatesFacade,
+          useFactory: () => estimatesFacadeStub,
         },
       ],
     })
@@ -31,12 +40,15 @@ describe('QuantityTakeoffDataAccessStateService', () => {
 
     expect(result).toEqual('token');
   });
-  
-  it('should return selectedEstimateId$ with mock value', () => {
+
+  it('should set selectedEstimateId$ with the selectedEstimateId$ from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimateId$ = of('e-1');
+
     const service: QuantityTakeoffDataAccessStateService = TestBed.inject(QuantityTakeoffDataAccessStateService);
     let result = '';
     service.selectedEstimateId$.subscribe((id) => (result = id));
 
-    expect(result).toEqual('094c1af3-93f6-4f3b-9b00-e88e7e0f111a');
+    expect(result).toEqual('e-1');
   });
 });
