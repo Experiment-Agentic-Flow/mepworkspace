@@ -1022,9 +1022,9 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('saveLineItemsBySagaSuccess', () => {
+  describe('saveLineItemsSuccess', () => {
     it('should clear the currently selected estimate line item and the line item to create', () => {
-      const action = EstimateTakeoffActions.saveLineItemsBySagaSuccess(<any>{});
+      const action = EstimateTakeoffActions.saveLineItemsSuccess(<any>{});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         selectedEstimateLineItem: <any>{},
@@ -1049,7 +1049,7 @@ describe('EstimateTakeoff Reducer', () => {
         isLineItemDescriptionUniqueError: true,
       };
 
-      const action = EstimateTakeoffActions.saveLineItemsBySagaSuccess({ lineItems: [item] });
+      const action = EstimateTakeoffActions.saveLineItemsSuccess({ lineItems: [item] });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(result).toBeDefined();
@@ -1058,7 +1058,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should clear the selected line item available sizes', () => {
-      const action = EstimateTakeoffActions.saveLineItemsBySagaSuccess(<any>{});
+      const action = EstimateTakeoffActions.saveLineItemsSuccess(<any>{});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
@@ -1104,9 +1104,9 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('saveTakeoffBySagaError', () => {
-    it('should set the isEstimateItemCreated on false and isEstimateItemError on true when saveTakeoffBySagaError()', () => {
-      const action = EstimateTakeoffActions.saveTakeoffBySagaError();
+  describe('saveTakeoffError', () => {
+    it('should set the isEstimateItemCreated on false and isEstimateItemError on true when saveTakeoffError()', () => {
+      const action = EstimateTakeoffActions.saveTakeoffError();
       const currentState: EstimateTakeoffState = {
         ...initialState,
         isEstimateItemCreated: true,
@@ -1121,7 +1121,7 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should clear the line item to create', () => {
-      const action = EstimateTakeoffActions.saveTakeoffBySagaError();
+      const action = EstimateTakeoffActions.saveTakeoffError();
       const currentState: EstimateTakeoffState = {
         ...initialState,
         lineItemToCreate: <any>{},

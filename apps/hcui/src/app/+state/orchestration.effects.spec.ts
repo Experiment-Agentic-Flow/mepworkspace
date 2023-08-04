@@ -954,9 +954,9 @@ describe('Orchestration effects', () => {
 
       const effect = TestBed.inject(OrchestrationEffects);
 
-      expect(effect.takeoffWithSagaCreated$).toBeObservable(
+      expect(effect.takeoffCreated$).toBeObservable(
         cold('(abc)', {
-          a: EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+          a: EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: [estimateLineItem],
           }),
           b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
@@ -967,7 +967,7 @@ describe('Orchestration effects', () => {
       );
     });
 
-    it('should return saveTakeoffBySagaCompleted on saveAnnotationGroupBySagaSuccess', () => {
+    it('should return saveTakeoffCompleted on saveAnnotationGroupBySagaSuccess', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(true);
       const annotationGroup = {
@@ -984,7 +984,7 @@ describe('Orchestration effects', () => {
 
       expect(effect.saveAnnotationGroupBySagaSuccess$).toBeObservable(
         cold('b', {
-          b: GraphicalTakeoffActions.saveTakeoffBySagaCompleted(),
+          b: GraphicalTakeoffActions.saveTakeoffCompleted(),
         })
       );
     });
@@ -998,7 +998,7 @@ describe('Orchestration effects', () => {
 
       const effect = TestBed.inject(OrchestrationEffects);
 
-      expect(effect.takeoffWithSagaError$).toBeObservable(
+      expect(effect.takeoffError$).toBeObservable(
         cold('(ab)', {
           a: EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }),
           b: GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
@@ -1013,7 +1013,7 @@ describe('Orchestration effects', () => {
       null,
       undefined,
     ].forEach((takeoffErrorInformation) => {
-      it('should return saveTakeoffBySagaError and saveAnnotationsFailure on takeoffError when descriptionNotUniqueError is false/undefined', () => {
+      it('should return saveTakeoffError and saveAnnotationsFailure on takeoffError when descriptionNotUniqueError is false/undefined', () => {
         actions$ = hot('a', {
           a: TakeoffOrchestratorActions.takeoffError({
             takeoffErrorInformation: takeoffErrorInformation,
@@ -1022,9 +1022,9 @@ describe('Orchestration effects', () => {
 
         const effect = TestBed.inject(OrchestrationEffects);
 
-        expect(effect.takeoffWithSagaError$).toBeObservable(
+        expect(effect.takeoffError$).toBeObservable(
           cold('(ab)', {
-            a: EstimateTakeoffActions.saveTakeoffBySagaError(),
+            a: EstimateTakeoffActions.saveTakeoffError(),
             b: GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
           })
         );

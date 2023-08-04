@@ -9,7 +9,7 @@ import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcwo
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import {

@@ -3,6 +3,7 @@ using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.FavoritesLists;
 using Newtonsoft.Json;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -16,23 +17,16 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
   public class FavoritesListsSteps
   {
     private SearchItem _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
-    private string _favoritesListName = "TestFirstListName";
-    private string _favoritesListNameEdited = "TestFirstListNameEdited";
+    private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private string _favoritesListNameEdited = "TestFirstListNameEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private FavoritesListsHelper _favoritesListsHelper;
     private FavoritesListsPage _favoritesListsPage;
-    private ItemHelper _itemHelper;
-    private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
-    private ItemLibraryHelper _itemLibraryHelper;
     private string _scenarioRegionIndustry;
-    private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
 
-    public FavoritesListsSteps(FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage, ItemHelper itemHelper, ItemLibrary itemLibrary, ItemLibraryHelper itemLibraryHelper, ScenarioContext scenarioContext)
+    public FavoritesListsSteps(FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage , ScenarioContext scenarioContext)
     {
       _favoritesListsHelper = favoritesListsHelper;
       _favoritesListsPage = favoritesListsPage;
-      _itemHelper = itemHelper;
-      _itemLibrary = itemLibrary;
-      _itemLibraryHelper = itemLibraryHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 

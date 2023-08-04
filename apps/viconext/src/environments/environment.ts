@@ -5,7 +5,8 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   production: false,
   productId: 'a21ccc1d-215a-4453-afa8-69a0ddbc3b1b',
-  tpaasUrl:  'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-viconext-localhost&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-viconext-localhost&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: '0233b8e3-1271-4d10-ac23-e0e4fd748d25',
@@ -24,6 +25,14 @@ export const environment: IEnvironment = {
   },
   get annotationsStylesURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotationsstyles';
-    //return 'http://localhost:49791/annotationsstyles';
+    //return 'http://localhost:36713/annotationsstyles';
+  },
+  get licenseURIv3() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
+    // return "http://localhost:5000/licenses/v3";
+  },
+  get licenseURIv4() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v4';
+    // return "http://localhost:5000/licenses/v4";
   },
 };

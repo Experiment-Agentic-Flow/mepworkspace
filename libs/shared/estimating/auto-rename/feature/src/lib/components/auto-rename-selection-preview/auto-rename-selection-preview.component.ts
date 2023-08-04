@@ -8,7 +8,6 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 export class AutoRenameSelectionPreviewComponent {
   @Input() title: string;
   @Input() description: string;
-  @Input() tooltip: string;
   @Input() isSnapshotAreaSelected: boolean;
   @Input() snapshotImageURL: string;
 

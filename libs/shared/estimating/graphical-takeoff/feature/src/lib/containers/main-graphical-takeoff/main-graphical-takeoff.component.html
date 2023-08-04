@@ -42,6 +42,28 @@
   </mep-adder-elevation-pane>
 </div>
 
+<dx-popup id="renameDrawingMenuDropdown"
+  height="auto"
+  width="auto"
+  #renameDrawingMenuDropdown
+  *ngIf="showRenameCurrentDrawingForm"
+  container="#{{renameCurrentDrawingToolId}}"
+  [shading]="false"
+  [showCloseButton]="false"
+  [showTitle]="false"
+  [visible]="true"
+  [wrapperAttr]="{ id: 'renameDrawingMenuDropdown', class: 'graphical-takeoff-dialog rename-drawing-menu-dropdown' }"
+>
+  <div *dxTemplate="let data of 'content'">
+    <div *ngIf="showRenameMenu" class="rename-drawing-menu-container">
+      <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
+    </div>
+    <div *ngIf="showManualRename" class="rename-drawing-container">
+      <mep-rename-drawing></mep-rename-drawing>
+    </div>
+  </div>
+</dx-popup>
+
 <div
   id="calibrationContainer"
   *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'"
@@ -63,14 +85,6 @@
     (inputChanged)="onCalibrateInputChanged($event)"
   >
   </mep-calibrate-drawing-pane>
-</div>
-<div *ngIf="showRenameCurrentDrawingForm" id="renameDrawingContainer">
-  <div *ngIf="showRenameMenu" class="rename-drawing-menu-container">
-    <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
-  </div>
-  <div *ngIf="showManualRename" class="rename-drawing-container">
-    <mep-rename-drawing></mep-rename-drawing>
-  </div>
 </div>
 <div
   id="takeoffMasterContainer"
@@ -185,7 +199,9 @@
     </mep-canvas-alert>
   </div>
 
-  <mep-link-takeoff class="action-bar"></mep-link-takeoff>
+  <div>
+    <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
+  </div>
 
   <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
 
@@ -245,7 +261,6 @@
     [activeDrawing]="activeDrawing$ | async"
     [userSettings]="this.defaultUserSettings"
     [canvasCommand]="activeCommand"
-    [runValid]="true"
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
     (dataChangedEvent)="onDataChanged($event)"

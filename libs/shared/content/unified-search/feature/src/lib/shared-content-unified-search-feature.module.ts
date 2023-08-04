@@ -16,6 +16,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NgModule } from '@angular/core';
 import { ResultFilterPanelComponent } from './components/content-panels/result-filter-panel/result-filter-panel.component';
 import { AppliedResultFilterPanelComponent } from './components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -27,6 +28,7 @@ import { AppliedResultFilterPanelComponent } from './components/content-panels/a
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiModule,
     DxTooltipModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [

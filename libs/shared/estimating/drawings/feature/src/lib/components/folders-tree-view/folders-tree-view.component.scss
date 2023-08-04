@@ -7,6 +7,9 @@
     display: flex;
     gap: 8px;
     align-items: center;
+    .root-folder {
+      font-weight: 700;
+    }
   }
   .check-icon {
     font-size: 20px;

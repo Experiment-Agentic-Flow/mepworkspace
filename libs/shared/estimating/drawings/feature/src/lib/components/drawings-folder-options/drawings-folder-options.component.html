@@ -16,7 +16,11 @@
       (onFolderSelected)="onFolderSelectionChanged($event)"
     ></mep-tree-view-folders>
   </div>
-  <div class="unmanaged-drawings-button" (click)="onUnmanagedDrawingSelection()">
+  <div
+    class="unmanaged-drawings-button"
+    *ngIf="(unmanagedDrawings$ | async)?.length > 0"
+    (click)="onUnmanagedDrawingSelection()"
+  >
     <span>{{ t('newDrawingList.unmanagedDrawings') }}</span>
     <i
       *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'unmanaged'"

@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectModel, ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -130,7 +130,7 @@ describe('ProjectsComponent', () => {
       deleteAllEstimatesForProject(projectId) {},
       clearSelectedEstimate() {},
       hasEstimatesWithoutAProject$: of(true),
-      isProjectAddressVisible$: of(false)
+      isProjectAddressVisible$: of(false),
     };
 
     const projectsFacadeStub = <any>{
@@ -202,6 +202,11 @@ describe('ProjectsComponent', () => {
           },
           wordWrapEnabled: true,
           hoverStateEnabled: true,
+          searchPanel: {
+            visible: true,
+            width: 240,
+            placeholder: 'projects.searchProject',
+          },
         })
       );
     });
@@ -442,7 +447,7 @@ describe('ProjectsComponent', () => {
       expect(addressFacadeSpy).toHaveBeenCalledWith('1');
       expect(component.isDataLoaded).toEqual(false);
       expect(component.projectIdDeleting).toEqual('123456');
-    })
+    });
   });
 
   describe('onProjectSelected', () => {
@@ -476,11 +481,11 @@ describe('ProjectsComponent', () => {
     it('should set the addressUuid with the value of selectedProject', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       const projectResponse = {
-          id: 'testId',
-          address: {
-            text: 'addressId'
-          }
-        } as ProjectResponse;
+        id: 'testId',
+        address: {
+          text: 'addressId',
+        },
+      } as ProjectResponse;
 
       const projectArray = [
         {
@@ -509,7 +514,7 @@ describe('ProjectsComponent', () => {
       ] as ProjectModel[];
       component.onProjectSelected(testProjectArray);
 
-      expect(addressFacadeSpy).toHaveBeenCalledWith('123')
+      expect(addressFacadeSpy).toHaveBeenCalledWith('123');
     });
   });
 

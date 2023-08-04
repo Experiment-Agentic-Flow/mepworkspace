@@ -1,0 +1,9 @@
+{
+  "QuantityBasedCanvasCoordinatesData": {
+    "count": [ 85, 85, 100, 85, 150, 85, 200, 85, 250, 85 ],
+    "width": [ 25, 100, 50, 200 ],
+    "height": [ 10, 150, 25, 250 ],
+    "perimeter": [ 85, 300, 300, 85, 200, 250, 85, 250 ],
+    "elementSurfaceArea": [ 75, 150, 150, 75, 100, 150, 85, 175 ]
+  }
+}

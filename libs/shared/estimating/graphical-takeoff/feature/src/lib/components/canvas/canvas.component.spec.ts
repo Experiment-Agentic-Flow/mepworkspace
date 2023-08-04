@@ -1,5 +1,18 @@
 import { Component, Input, SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  CanvasSettings,
+  PointTexts,
+  PolarSettings,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import {
+  ActiveCanvasService,
+  AnnotationReverter,
+  CanvasManager,
+  NextTakeoff,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasCallback,
   CanvasCommand,
@@ -9,26 +22,12 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  CanvasSettings,
-  PointTexts,
-  PolarSettings,
-  VerticalLengths,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import {
-  ActiveCanvasService,
-  CanvasManager,
-  NextTakeoff,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasComponent } from './canvas.component';
@@ -123,46 +122,10 @@ describe('CanvasComponent', () => {
 
     component.foregroundCanvasVisible = false;
 
-    component.appSettings = {
-      drawingId: 'drawingId',
-      drawingName: 'drawingName',
-      jobId: 'jobId',
-      jobName: 'jobName',
-      activeUser: 'activeUser',
-      detached: false,
-      activeIndustry: 'Mechanical',
-      activeLayer: 'Hot Water',
-      drawingPosition: {
-        rotate: 0,
-        scale: 0.7113610798650168,
-        url: 'https://dev-content.liberator.ninja/mep-trimble.com-81aae64171c9434eaf12eb03af172160.png',
-        x: 274.0578512396694,
-        y: 25.38166791885808,
-        xr: 385.2584278179413,
-        yr: 35.680428178154386,
-        viewWidth: 1680,
-        viewHeight: 744,
-        width: 1024,
-        height: 889,
-        loaded: true,
-      },
-    };
-
     component.userSettings = {
-      userId: 'id',
-      activeIndustry: 0,
-      activeJobId: '',
-      activeDrawingId: '',
-      activeLayerId: '',
-      activeStyleId: '',
-      drawingPosition: '',
-      shadowsEnabled: false,
-      adderValue: 0,
-      showOnDrawing: true,
-      keybindings: {},
-      subJobId: '',
+      userId: 'test-user-id',
+      subJobId: 'test-sub-job-id',
     };
-    component.runValid = true;
     component.detachedMode = false;
     component.activeAnnotations = {};
     component.masterContainerElement = {};
@@ -173,7 +136,6 @@ describe('CanvasComponent', () => {
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
     spyOn(component.canvasResized, 'emit');
-    spyOn(component, 'processStateChange').and.callThrough();
     spyOn(component, 'processCommand').and.callThrough();
     spyOn(window.console, 'log');
 
@@ -192,15 +154,6 @@ describe('CanvasComponent', () => {
     const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0];
 
     expect(options.polarCountEnabled).toEqual(false);
-  }));
-
-  it('should initialize the canvas with  default runValid', fakeAsync(() => {
-    tick();
-    expect(canvasManager.init).toHaveBeenCalled();
-
-    const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0];
-
-    expect(options.runValid).toEqual(true);
   }));
 
   describe('ngOnChanges()', () => {
@@ -223,16 +176,6 @@ describe('CanvasComponent', () => {
       fixture.detectChanges();
       expect(component.processCommand).toHaveBeenCalled();
     }));
-
-    it('should handle appSettings changes', () => {
-      component.appSettings = {};
-
-      component.ngOnChanges({
-        appSettings: new SimpleChange(null, component.appSettings, true),
-      });
-      fixture.detectChanges();
-      expect(component.processStateChange).toHaveBeenCalled();
-    });
 
     it('should handle activeDrawing changes and load drawing', () => {
       (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
@@ -362,8 +305,6 @@ describe('CanvasComponent', () => {
     }));
 
     it('should handle adderValue changes', () => {
-      component.appSettings = {};
-
       component.ngOnChanges({
         adderValue: new SimpleChange(null, 35.25, true),
       });
@@ -372,8 +313,6 @@ describe('CanvasComponent', () => {
     });
 
     it('should handle isInAdderMode changes', () => {
-      component.appSettings = {};
-
       component.ngOnChanges({
         isInAdderMode: new SimpleChange(null, true, true),
       });
@@ -382,45 +321,60 @@ describe('CanvasComponent', () => {
     });
   });
 
-  it('should handle runValid changes', () => {
-    component.runValid = true;
-
-    component.ngOnChanges({
-      runValid: new SimpleChange(null, component.runValid, true),
-    });
-    fixture.detectChanges();
-    expect(component.canvasManager.setRunValid).toHaveBeenCalled();
-  });
-
   describe('ngOnInit', () => {
-    it('should set adderValue on the options object to the value of the input value', () => {
+    it('should initialize canvas manager from set inputs', fakeAsync(() => {
       component.adderValue = 20.25;
 
       component.ngOnInit();
+      tick();
 
-      expect(component.options.adderValue).toEqual(20.25);
-    });
+      expect(canvasManager.init).toHaveBeenCalled();
 
-    it(' should set options using empty strings as default values', () => {
-      component.appSettings = null;
+      const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0] as Parameters<
+        CanvasManager['init']
+      >[0];
+      expect(options.canvasId).toBe('annotationCanvas');
+      expect(options.activeUserId).toBe('test-user-id');
+      expect(options.detached).toBe(false);
+      expect(options.polarCountEnabled).toBe(false);
+      expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
+      expect(options.adderValue).toBe(20.25);
+      expect(options.showAdderAndElevation).toBe(undefined);
+      expect(options.canvasLock).toBe(false);
+      expect(options.callback).toBe(component.callbackDelegate);
+      expect(options.perimeterText).toBe('en.canvas.perimeter');
+      expect(options.areaText).toBe('en.canvas.area');
+      expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
+      expect(options.subJobId).toBe('test-sub-job-id');
+      expect(options.maxZoomLevel).toBe(5);
+    }));
+
+    it('should initialize canvas manager with defaults if inputs are not set', fakeAsync(() => {
       component.userSettings = null;
 
       component.ngOnInit();
+      tick();
 
-      const options = [
-        'drawingId',
-        'drawingName',
-        'jobId',
-        'jobName',
-        'activeUser',
-        'activeIndustry',
-        'activeLayer',
-        'subJobId',
-      ];
-      options.forEach((opt) => {
-        expect(component.options[opt]).toEqual('');
-      });
-    });
+      expect(canvasManager.init).toHaveBeenCalled();
+
+      const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0] as Parameters<
+        CanvasManager['init']
+      >[0];
+      expect(options.canvasId).toBe('annotationCanvas');
+      expect(options.activeUserId).toBe('');
+      expect(options.detached).toBe(false);
+      expect(options.polarCountEnabled).toBe(false);
+      expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
+      expect(options.adderValue).toBe(undefined);
+      expect(options.showAdderAndElevation).toBe(undefined);
+      expect(options.canvasLock).toBe(false);
+      expect(options.callback).toBe(component.callbackDelegate);
+      expect(options.perimeterText).toBe('en.canvas.perimeter');
+      expect(options.areaText).toBe('en.canvas.area');
+      expect(options.stickyNoteText).toBe('en.canvas.stickyNoteText');
+      expect(options.subJobId).toBe('');
+      expect(options.maxZoomLevel).toBe(5);
+    }));
 
     it('should clear selection and bind objects when annotations are reverted', fakeAsync(() => {
       const annotationsRevertedSubject = new Subject<void>();
@@ -442,15 +396,6 @@ describe('CanvasComponent', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     }));
 
-    it('should generate snap angles', () => {
-      component.polarSettings.angleInterval = 45;
-      component.ngOnInit();
-
-      expect(component.options.snapAngles.length).toBe(9);
-      expect(component.options.snapAngles[0]).toBe(0);
-      expect(component.options.snapAngles[8]).toBe(360);
-    });
-
     it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', fakeAsync(() => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedOrDefaultStyle$ = of({ id: 'test' } as any);
@@ -460,15 +405,6 @@ describe('CanvasComponent', () => {
       fixture.detectChanges();
       expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
     }));
-
-    it('should get showVerticalLength from stateService and set value to options object', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.showVerticalLength$ = of(VerticalLengths.showAlways);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-      expect(component.options.showAdderAndElevation).toBeTruthy();
-    });
 
     it('should get showPointText from stateService and set value to options object', () => {
       const stateService = TestBed.inject(StateService);
@@ -480,8 +416,7 @@ describe('CanvasComponent', () => {
     });
 
     describe('next takeoff', () => {
-      describe('if takeoff editing is enabled', () => {
-        it('should do nothing when nexttakeoff is emitted and detached window is used', fakeAsync(() => {
+        it('should do nothing when detached window is used', fakeAsync(() => {
           const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
           activeCanvasService.nextTakeoff$ = of(nextTakeOff);
           activeCanvasService.takeoffEditingDisabled$ = of(false);
@@ -490,11 +425,10 @@ describe('CanvasComponent', () => {
           component.ngOnInit();
           tick();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
-          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
+          expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).not.toHaveBeenCalled();
         }));
 
-        it('should enable takeoff linked annotations if is in link to estimating step', fakeAsync(() => {
+        it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
           const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
           activeCanvasService.nextTakeoff$ = of(nextTakeOff);
           activeCanvasService.takeoffEditingDisabled$ = of(false);
@@ -503,63 +437,9 @@ describe('CanvasComponent', () => {
           component.ngOnInit();
           tick();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
-          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
+          expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalled();
         }));
 
-        it('should enable takeoff linked annotations if is in link to estimating step', fakeAsync(() => {
-          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
-          activeCanvasService.takeoffEditingDisabled$ = of(false);
-          component.detachedMode = false;
-
-          component.ngOnInit();
-          tick();
-          fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
-          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
-        }));
-
-        [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
-          it(`should enable takeoff linked annotations if NOT in link to estimating step: ${
-            nextTakeOff ? true : false
-          }`, fakeAsync(() => {
-            activeCanvasService.nextTakeoff$ = of(nextTakeOff as NextTakeoff);
-            activeCanvasService.takeoffEditingDisabled$ = of(false);
-            component.detachedMode = false;
-
-            component.ngOnInit();
-            tick();
-            fixture.detectChanges();
-            expect(component.canvasManager.resetTakeoffSelectionBehavior).toHaveBeenCalled();
-            expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
-          }))
-        );
-      });
-
-      describe('if nextTakeoff is not set', () => {
-        [true, false].forEach((value) => {
-          it(`should ${value ? 'disable' : 'enable'} all takeoffs if takeoff editing is ${
-            value ? 'disabled' : 'enabled'
-          }`, fakeAsync(() => {
-            activeCanvasService.nextTakeoff$ = of(null);
-            activeCanvasService.takeoffEditingDisabled$ = of(value);
-            component.detachedMode = false;
-
-            component.ngOnInit();
-            tick();
-            fixture.detectChanges();
-
-            if (value) {
-              expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
-              expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
-            } else {
-              expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
-              expect(component.canvasManager.resetTakeoffSelectionBehavior).toHaveBeenCalled();
-            }
-          }));
-        });
-      });
     });
   });
 
@@ -1099,12 +979,6 @@ describe('CanvasComponent', () => {
     component.processCommand(mockModeCommand);
 
     expect(component.canvasManager.changeTool).toHaveBeenCalled();
-  });
-
-  //DEV Note: app setting changes are not fully implemented but will be coming soon, placeholder test
-  it('should clear annotations in the canvas library', () => {
-    component.processStateChange({});
-    expect(1).toBe(1);
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
