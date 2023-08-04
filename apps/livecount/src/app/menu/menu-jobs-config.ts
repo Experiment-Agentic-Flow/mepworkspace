@@ -51,10 +51,10 @@ export class MenuJobsConfig {
           if(isModelsEnabled){
             menuTopItems.push(this.menuDefinition.models());
           }
+          menuTopItems.push(this.menuDefinition.graphicalTakeoff());
           if(isTakeoffManagerEnabled) {
             menuTopItems.push(this.menuDefinition.quantityTakeoff());
           }
-          menuTopItems.push(this.menuDefinition.graphicalTakeoff());
         }
 
         const menuBottomItems: Menu[] = [];
