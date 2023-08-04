@@ -123,7 +123,7 @@ namespace hcui_e2e.Pages.WBS
 
     public void SelectWBSTagFromCombo(string wbsTagName)
     {
-      By element = By.CssSelector("div[title=" + wbsTagName + "]");
+      By element = By.CssSelector("div[title=\"" + wbsTagName + "\"]");
       ActionsHelper.Click(element);
     }
 
