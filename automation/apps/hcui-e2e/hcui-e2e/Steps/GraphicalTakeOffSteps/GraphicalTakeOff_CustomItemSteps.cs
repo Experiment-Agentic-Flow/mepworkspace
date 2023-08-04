@@ -20,7 +20,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
+using Xunit.Sdk;
 
 namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 {
@@ -40,8 +42,9 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
     private string _scenarioRegionIndustry;
+    private WaitHelper _waitHelper;
 
-    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private CustomItemsData _countBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[0];
     private CustomItemsData _countBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[2];
@@ -50,7 +53,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CustomItemsData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[1];
     private CustomItemsData _lengthBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[3];
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
-    private int[] xyCoords = { 85, 100, 200, 250, 105, 105, 300, 300, 50, 50, 30, 30 };
+    private int[] xyCoords = { 200, 200, 400, 400 };
+    private int[] xyCoordsForUndo = { 200, 200, 400, 400, 600, 600, 800, 800, 1000, 1000 };
 
     public GraphicalTakeOff_CustomItemSteps(
         AssertHelper assertHelper, ContentSearchPage contentSearchPage,
@@ -76,6 +80,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
+      _waitHelper = waitHelper;
     }
 
     [Given(@"the estimator creates a project, estimate and uploads a multipage drawing")]
@@ -141,13 +146,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       CancelInTheCanvas();
     }
 
-    [When(@"the estimator selects the count for a count based custom item, undo twice then takeoff")]
-    public void WhenTheEstimatorSelectsTheCountForACountBasedCustomItemUndoTwiceThenTakeoff()
+    [When(@"the estimator selects the count for a count based custom item, undo once and then takeoff")]
+    public void WhenTheEstimatorSelectsTheCountForACountBasedCustomItemUndoOnceAndThenTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
-      UndoTwiceAndThenCommitInTheCanvas();
+      UndoAndThenCommitInTheCanvas();
     }
 
     [Then(@"the Audit Trail Grid contains the updated values for the count based Custom item")]
@@ -159,13 +164,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"the estimator selects the count for a length based custom item, undo twice then takeoff")]
-    public void WhenTheEstimatorSelectsTheCountForALengthBasedCustomItemUndoTwiceThenTakeoff()
+    [When(@"the estimator selects the length for a length based custom item, undo once and then takeoff")]
+    public void WhenTheEstimatorSelectsTheLengthForALengthBasedCustomItemUndoOnceAndThenTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
-      UndoTwiceAndThenCommitInTheCanvas();
+      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoordsForUndo);
+      UndoAndThenCommitInTheCanvas();
     }
 
     [Then(@"the Audit Trail Grid contains the updated values for the length based Custom item")]
@@ -182,25 +187,26 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private void CommitInTheCanvas()
     {
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible(); ;
     }
 
     private void CancelInTheCanvas()
     {
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "cancel");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentsearchPage.ClickAuditTrailLink();
     }
 
-    private void UndoTwiceAndThenCommitInTheCanvas()
+    private void UndoAndThenCommitInTheCanvas()
     {
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     #endregion Private methods

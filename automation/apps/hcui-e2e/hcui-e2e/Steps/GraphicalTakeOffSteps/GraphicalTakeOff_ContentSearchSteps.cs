@@ -181,6 +181,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
 
       SelectMeasureTypeAndCancelInCanvas();
+
       _contentsearchPage.ClickAuditTrailLink();
     }
 
@@ -193,6 +194,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
 
       SelectMeasureTypeAndCancelInCanvas();
+
       _contentsearchPage.ClickAuditTrailLink();
     }
 
@@ -205,6 +207,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
 
       SelectMeasureTypeAndCancelInCanvas();
+
       _contentsearchPage.ClickAuditTrailLink();
     }
 
@@ -217,6 +220,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
 
       SelectMeasureTypeAndCancelInCanvas();
+
       _contentsearchPage.ClickAuditTrailLink();
     }
 
@@ -350,8 +354,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "cancel");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     private void SelectMeasureTypeAndCommitInCanvas()
@@ -360,8 +364,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     private void SelectCountAndUndoThenCommitInCanvas()
@@ -371,8 +375,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _waitHelper.PowerNap("large");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     private void SelectLengthOrLnCAndUndoThenCommitInCanvas()
@@ -388,8 +392,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _waitHelper.PowerNap("large");
 
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     #endregion private methods
