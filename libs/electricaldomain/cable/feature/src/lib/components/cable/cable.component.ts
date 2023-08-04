@@ -3,8 +3,9 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
+import { SelectionOptions } from "../../../../../../common/data-access/src/lib/common.models";
 import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions,
-  InGroundPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+  InGroundPropertiesOptions, CableConfig } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableLengthComponent } from '../cable-length/cable-length.component';
@@ -27,10 +28,13 @@ export class CableComponent implements OnInit {
     this.cableLengthOptions = {} as CableLengthOptions;
     this.inGroundPropertiesOptions = {} as InGroundPropertiesOptions;
     this.calculatedCd = {} as number | undefined;
+    this.calculatedCs = {} as number | undefined;
+    this.configurationOptions = {} as SelectionOptions<CableConfig>;
 
     // Proprieties used for Validation
     this.isValidCableType = true;
     this.isValidDepthOfLay = true;
+    this.isValidSoilThermalResistivity = true;
   }
 
   isLoaded$: Observable<boolean>;
@@ -44,12 +48,15 @@ export class CableComponent implements OnInit {
   cableLengthOptions: CableLengthOptions | undefined;
   inGroundPropertiesOptions: InGroundPropertiesOptions | undefined;
   calculatedCd: number | undefined;
+  calculatedCs: number | undefined;
+  configurationOptions: SelectionOptions<CableConfig> | undefined;
 
   @ViewChild(CableLengthComponent) cableLengthComponent!: CableLengthComponent;
   
   // Proprieties used for Validation
   isValidCableType: boolean;
   isValidDepthOfLay: boolean;
+  isValidSoilThermalResistivity: boolean;
 
   ngOnInit(): void {
     // Do an async call to isFormValid() to ensure that Change Detection doesn't find any inconsistencies:
@@ -79,38 +86,51 @@ export class CableComponent implements OnInit {
     this.cableFacade.fetchedCableTypeOptions$.pipe().subscribe(cableTypeOpts => {
       //console.log('%cIn fetchedCableTypeOptions$.pipe()', 'background: black; color: LightGreen');
 
-      this.cableTypeOptions = cableTypeOpts
+      this.cableTypeOptions = cableTypeOpts;
     });
 
     this.cableFacade.fetchedEuroClassificationOptions$.pipe().subscribe(cableEuroClassificationOpts => {
       //console.log('%cIn fetchedEuroClassificationOptions$.pipe()', 'background: black; color: LightGreen');
 
-      this.cableEuroClassificationOptions = cableEuroClassificationOpts
+      this.cableEuroClassificationOptions = cableEuroClassificationOpts;
     });
 
     this.cableFacade.fetchedInstallationMethodOptions$.pipe().subscribe(installationMethodOpts => {
       //console.log('%cIn fetchedInstallationMethodOptions$.pipe()', 'background: black; color: LightGreen');
       
-      this.installationMethodOptions = installationMethodOpts
+      this.installationMethodOptions = installationMethodOpts;
     });
 
     this.cableFacade.fetchedLengthOptions$.pipe().subscribe(options => {
       //console.log('%cIn fetchedLengthOptions$.pipe()', 'background: black; color: LightBlue');
 
-      this.cableLengthOptions = options
+      this.cableLengthOptions = options;
     });
 
     this.cableFacade.fetchedInGroundPropertiesOptions$.pipe().subscribe(inGroundPropertiesOpts => {
       //console.log('%cIn fetchedInGroundPropertiesOptions$.pipe()', 'background: black; color: LightGreen');
       
-      this.inGroundPropertiesOptions = inGroundPropertiesOpts
+      this.inGroundPropertiesOptions = inGroundPropertiesOpts;
     });
 
     this.cableFacade.fetchedCalculatedCd$.pipe().subscribe(calculatedCd => {
       //console.log('%cIn fetchedCalculatedCd$.pipe()', 'background: black; color: LightGreen');
       //console.log("calculatedCd: ", calculatedCd);
 
-      this.calculatedCd = calculatedCd
+      this.calculatedCd = calculatedCd;
+    });
+
+    this.cableFacade.fetchedCalculatedCs$.pipe().subscribe(calculatedCs => {
+      //console.log('%cIn fetchedCalculatedCs$.pipe()', 'background: black; color: LightGreen');
+      //console.log("calculatedCs: ", calculatedCs);
+
+      this.calculatedCs = calculatedCs;
+    });
+
+    this.cableFacade.fetchedConfigurationOptions$.pipe().subscribe(configurationOpts => {
+      //console.log('%cIn fetchedConfigurationOptions$.pipe()', 'background: black; color: LightGreen');
+      
+      this.configurationOptions = configurationOpts;
     });
   }
 
@@ -120,7 +140,8 @@ export class CableComponent implements OnInit {
   }
 
   isFormValid(): boolean {
-    var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false) && this.isValidDepthOfLay;
+    var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false) &&
+      this.isValidDepthOfLay && this.isValidSoilThermalResistivity;
     return isFormValid;
   }
 }

@@ -176,10 +176,6 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
     }
   };
 
-  onToolbarPreparing = (event) => {
-    event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
-  };
-
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
@@ -231,8 +227,8 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
-    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,

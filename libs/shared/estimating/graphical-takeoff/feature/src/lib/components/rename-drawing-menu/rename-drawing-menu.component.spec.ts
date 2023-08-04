@@ -1,5 +1,9 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+
+import { RenameMenuOptions } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+
 import { RenameDrawingMenuComponent } from './rename-drawing-menu.component';
 
 describe('RenameDrawingComponent', () => {
@@ -22,12 +26,12 @@ describe('RenameDrawingComponent', () => {
       const fixture = TestBed.createComponent(RenameDrawingMenuComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-
       const emitSpy = spyOn(component.selectedOption, 'emit');
 
-      component.onSelectManualRename();
+      const autoRenameMenuItem = fixture.debugElement.query(By.css('#autoRenameMenuItem')).nativeElement as HTMLButtonElement;
+      autoRenameMenuItem.click();
 
-      expect(emitSpy).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith(RenameMenuOptions.AutoRename);
     });
   });
 
@@ -36,12 +40,13 @@ describe('RenameDrawingComponent', () => {
       const fixture = TestBed.createComponent(RenameDrawingMenuComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-
       const emitSpy = spyOn(component.selectedOption, 'emit');
 
-      component.onSelectAutoRename();
+      const manualRenameMenuItem = fixture.debugElement.query(By.css('#manualRenameMenuItem')).nativeElement as HTMLButtonElement;
+      manualRenameMenuItem.click();
 
-      expect(emitSpy).toHaveBeenCalled();
+
+      expect(emitSpy).toHaveBeenCalledWith(RenameMenuOptions.ManualRename);
     });
   });
 });

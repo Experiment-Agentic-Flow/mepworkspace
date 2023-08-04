@@ -81,7 +81,7 @@ const ordersReducer = createReducer(
     const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
     const orderLine = orderLines.items.find((orderLine) => orderLine.id === lineId);
     orderLine.requestPricing.quantity = newQuantity;
-    orderLine.totalCost = newTotalCost;
+    orderLine.requestPricing.totalPrice = newTotalCost;
 
     return {
       ...state,
@@ -195,23 +195,23 @@ function setupMockSupplierValues(orderLines: OrderLineResponse[]) {
   orderLines.forEach((order: OrderLineResponse, index) => {
     switch (index) {
       case 1:
-        order.supplierPrice = order.totalCost;
+        order.supplierPrice = order.requestPricing.totalPrice;
         order.supplierQuantity = 0;
         break;
       case 2:
-        order.supplierPrice = order.totalCost - mockValue;
+        order.supplierPrice = order.requestPricing.totalPrice - mockValue;
         order.supplierQuantity = order.requestPricing.quantity;
         break;
       case 3:
-        order.supplierPrice = order.totalCost;
+        order.supplierPrice = order.requestPricing.totalPrice;
         order.supplierQuantity = order.requestPricing.quantity - mockValue;
         break;
       case 4:
-        order.supplierPrice = order.totalCost - mockValue;
+        order.supplierPrice = order.requestPricing.totalPrice - mockValue;
         order.supplierQuantity = order.requestPricing.quantity - mockValue;
         break;
       default:
-        order.supplierPrice = order.totalCost;
+        order.supplierPrice = order.requestPricing.totalPrice;
         order.supplierQuantity = order.requestPricing.quantity;
         break;
     }
