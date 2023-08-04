@@ -1320,6 +1320,7 @@
       "takeoffQuantityAdjusted": "nl - Takeoff Qty - Adjusted",
       "takeoffUnit": "nl - Takeoff Unit",
       "numberOfPasses": "nl - Number of Passes",
+      "isLinkedToCanvas": "nl - Is Linked To 2DTO",
       "keyQuantityType": "nl - Key Quantity Type",
       "isTaxable": "nl - Taxable",
       "partNumber": "nl - Part Number",
