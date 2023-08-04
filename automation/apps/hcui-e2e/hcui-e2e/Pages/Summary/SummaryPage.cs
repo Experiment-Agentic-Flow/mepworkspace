@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.Summary
@@ -14,13 +15,27 @@ namespace hcui_e2e.Pages.Summary
 
     #region By locators
 
+    private By _byItemType = By.CssSelector("[data-test-field='itemType']");
+    private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _bySizeString = By.CssSelector("[data-test-field='sizeString']");
+    private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
+    private By _bySupplier = By.CssSelector("[data-test-field='supplier']");
+    private By _byQuotes = By.CssSelector("[data-test-field='quotes']");
+    private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
+    private By _byUnitPrice = By.CssSelector("[data-test-field='unitPrice']");
     private By _byDiscountMuliplier = By.CssSelector("[data-test-field='discountMultiplier']");
+    private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
+    private By _byLabor = By.CssSelector("[data-test-field='labor']");
+    private By _byPriceQuantity = By.CssSelector("[data-test-field='priceQuantity']");
+    private By _byLaborQuantity = By.CssSelector("[data-test-field='laborQuantity']");
+    private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
+    private By _byLaborTotal = By.CssSelector("[data-test-field='laborTotal']");
+
     private By _byFooterData = By.CssSelector("[class='dx-datagrid-summary-item dx-datagrid-text-content overall-total']");
     private By _byGenericInputGridCell = By.CssSelector("[class='dx-texteditor-input']");
-    private By _byLabor = By.CssSelector("[data-test-field='labor']");
-    private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
-    private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
+    
 
     #endregion
 
@@ -40,13 +55,41 @@ namespace hcui_e2e.Pages.Summary
 
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
-    public string ReturnDiscountMultiplier(int index) => ActionsHelper.ReturnText(_byDiscountMuliplier, index: index);    
+    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
 
-    public string ReturnNetPrice(int index) => ActionsHelper.ReturnText(_byNetPrice, index: index);
+    public string ReturnTextForItemType(int index) => ActionsHelper.ReturnText(_byItemType, index: index);
+
+    public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
+
+    public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
+
+    public string ReturnTextForSizeString(int index) => ActionsHelper.ReturnText(_bySizeString, index: index);
+
+    public string ReturnTextForManufacturer(int index) => ActionsHelper.ReturnText(_byManufacturer, index: index);
+
+    public string ReturnTextForSupplier(int index) => ActionsHelper.ReturnText(_bySupplier, index: index);
+
+    public string ReturnTextForQuotes(int index) => ActionsHelper.ReturnText(_byQuotes, index: index);
+
+    public string ReturnTextForQuantity(int index) => ActionsHelper.ReturnText(_byQuantity, index: index);
+
+    public string ReturnTextForUnitPrice(int index) => ActionsHelper.ReturnText(_byUnitPrice, index: index);
+
+    public string ReturnTextForDiscountMultiplier(int index) => ActionsHelper.ReturnText(_byDiscountMuliplier, index: index);
+
+    public string ReturnTextForNetPrice(int index) => ActionsHelper.ReturnText(_byNetPrice, index: index);
+
+    public string ReturnTextForLabor(int index) => ActionsHelper.ReturnText(_byLabor, index: index);
+
+    public string ReturnTextForPriceQuantity(int index) => ActionsHelper.ReturnText(_byPriceQuantity, index: index);
+
+    public string ReturnTextForLaborQuantity(int index) => ActionsHelper.ReturnText(_byLaborQuantity, index: index);
+
+    public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
+
+    public string ReturnTextForTotalLabor(int index) => ActionsHelper.ReturnText(_byLaborTotal, index: index);
 
     public string ReturnTotalLaborInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 1);
-
-    public string ReturnTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
 
     public string ReturnTotalPriceInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 0);
 
