@@ -40,7 +40,7 @@ export class CreateBomSignalRReceiverService {
       .start()
       .then(() => {
         this.hubConnection.on('BomDefinitionCompleted', bomId => {
-          this.createBomSuccessSubject.next(bomId);
+          this.createBomSuccessSubject.next(true);
           this.bomResultReceivingSubject.next(false);
         });
         this.hubConnection.on('BomDefinitionFailed', reason => {
