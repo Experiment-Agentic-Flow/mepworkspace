@@ -45,23 +45,14 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
           selectedEstimate,
           isWorkbenchDrilldownEnabled,
         ]) => {
-          const configs: Observable<ContentSearchProviderConfig>[] = [];
-          
-          if (customerRegion === Discriminator.US || customerRegion === Discriminator.CA){
-            configs.push(this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)));
-          }
-         
-          configs.push(
-            ...this.getAssembliesContentSearchProviderConfigs(
-              customerRegion,
-              isCraftTableAssembliesEnabled,
-              isRootFoldersLoaded,
-              selectedEstimate.industry,
-              isWorkbenchDrilldownEnabled
-            )
-          );
 
-          return forkJoin(configs);
+          return forkJoin(this.getAssembliesContentSearchProviderConfigs(
+            customerRegion,
+            isCraftTableAssembliesEnabled,
+            isRootFoldersLoaded,
+            selectedEstimate.industry,
+            isWorkbenchDrilldownEnabled
+          ));
         }
       )
     );
@@ -77,6 +68,12 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
     const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
+
+    if (
+      (customerRegion === Discriminator.US || customerRegion === Discriminator.CA) 
+      && estimateIndustry === DiscriminatorIndustry.Electrical){
+        contentSearchProviderConfigs.push(this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)));
+    }
 
     if (
       isCraftTableAssembliesEnabled &&
