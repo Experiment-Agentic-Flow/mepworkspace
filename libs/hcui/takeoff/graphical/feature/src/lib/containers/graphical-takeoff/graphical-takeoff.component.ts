@@ -120,6 +120,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.setDetailWhenIsLinkToEstimateStep(activeCanvasService);
 
+   //We need this code for the breadcrumb component. When you click on the name of an estimate in the breadcrumb, a navigation starts with the following path: /estimate-takeoff/audit-trail.
+   //And when the navigation starts we have to set activeBottomPanel with AuditTrail.
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationStart && event.url == '/estimate-takeoff/audit-trail'),

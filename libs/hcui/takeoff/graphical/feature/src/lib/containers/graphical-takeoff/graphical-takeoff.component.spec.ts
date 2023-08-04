@@ -225,7 +225,7 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
         MockComponent(SnackbarComponent),
-        MockComponent(TakeoffReplaceItemComponent)
+        MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -2983,7 +2983,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('breadcrumbs', () => {
-    it('should set activeBottomPanel with AuditTrail when the estimate name in the breadcrumb is clicked', () => {
+    it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff/audit-trail ', () => {
       router = TestBed.inject(Router);
       (router as any).events = routerEventsSubject.asObservable();
 
@@ -2991,13 +2991,12 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const onToggleSpinnerSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
 
       const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
       routerEventsSubject.next(navigationStartEvent);
-
       expect(component.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
-      expect(onToggleSpinnerSpy).toHaveBeenCalled();
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
