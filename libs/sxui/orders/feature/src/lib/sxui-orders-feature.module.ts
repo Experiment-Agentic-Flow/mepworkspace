@@ -105,7 +105,6 @@ export const ordersFeatureRoutes: Route[] = [
     BomCellTemplateComponent,
     TotalCostCellTemplateComponent,
     OrderErpSyncStatusCellTemplateComponent,
-    SupplierPriceCellTemplateComponent,
     OrderTotalCostCellTemplateComponent
   ],
   providers: [
