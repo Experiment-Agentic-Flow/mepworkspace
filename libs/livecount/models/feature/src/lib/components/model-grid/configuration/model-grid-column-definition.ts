@@ -1,6 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import {
+  createAsyncRule,
   createColumnOptions,
+  createRequiredRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -48,6 +50,12 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       allowSearch: true,
       width: '20%',
+      validationRules: [
+        createRequiredRule({
+          type: 'required',
+          message: this.translocoService.translate('modelsFeature.validations.modelNameRequiredMessage'),
+        }),
+      ],
     });
   }
 
