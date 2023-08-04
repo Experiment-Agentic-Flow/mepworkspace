@@ -7,40 +7,42 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 describe('PricingResultsGridDistributorColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [PricingResultsGridDistributorColumnDefinition,
-      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-    ],
+      imports: [TranslocoTestingModule],
+      providers: [
+        PricingResultsGridDistributorColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
   });
 
-  const transloco = TestBed.inject(TranslocoService);
-  transloco.translate = () => {
-    return <any>'caption';
-  };
-
-  const distributor = {distributorId: '1', name: 'distributor1'} as any;
+  const distributor = { distributorId: '1', name: 'distributor1' } as any;
 
 
   describe('Distributor', () => {
 
     it('should return a column with distributor name as header', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'$';
+      };
+
       const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
       const distributorColumn = columnDefenition.distributor(distributor);
-      expect(distributorColumn.caption).toEqual('distributor1');
+      expect(distributorColumn.caption).toEqual('distributor1 ($)');
     });
-  
+
     it('should return a column with distributor id as dataField', () => {
       const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
       const distributorColumn = columnDefenition.distributor(distributor);
       expect(distributorColumn.dataField).toEqual('1');
     });
-  
+
     it('should add distributorColumn class when created', () => {
       const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
       const distributorColumn = columnDefenition.distributor(distributor);
       expect(distributorColumn.cssClass).toContain('distributorColumn');
     });
-  
+
     it('should configure with distributor price template', () => {
       const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
       const distributorColumn = columnDefenition.distributor(distributor);
@@ -58,19 +60,19 @@ describe('PricingResultsGridDistributorColumnDefinition', () => {
       const distributorColumn = columnDefenition.distributorStock(distributor);
       expect(distributorColumn.caption).toEqual('distributor1 Stock');
     });
-  
+
     it('should return a column with distributor id as dataField', () => {
       const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
       const distributorColumn = columnDefenition.distributorStock(distributor);
       expect(distributorColumn.dataField).toEqual('1 stock');
     });
-  
+
     it('should add distributorColumn class when created', () => {
       const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
       const distributorColumn = columnDefenition.distributorStock(distributor);
       expect(distributorColumn.cssClass).toContain('distributorColumn');
     });
-  
+
     it('should configure with distributor stock template', () => {
       const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
       const distributorColumn = columnDefenition.distributorStock(distributor);
@@ -81,5 +83,5 @@ describe('PricingResultsGridDistributorColumnDefinition', () => {
     });
   })
 
-  
+
 });

@@ -13,7 +13,7 @@ export class PricingResultsGridDistributorColumnDefinition {
     return createColumnOptions({
       alignment: 'right',
       dataField: distributor.distributorId,
-      caption: distributor.name + ` (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`,
+      caption: distributor.name +` (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`,
       cssClass: 'distributorColumn',
       customCellTemplate: {
         templateName: 'distributorPriceTemplate',
