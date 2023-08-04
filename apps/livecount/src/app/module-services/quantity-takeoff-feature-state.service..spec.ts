@@ -4,11 +4,15 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { MockService } from 'ng-mocks';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EMPTY, of } from 'rxjs';
-import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 describe('QuantityTakeoffFeatureStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
   let mepAuthenticateFacadeStub: MepAuthenticateFacade;
+  let estimatesFacadeStub: EstimatesFacade;
+  let drawingsFacadeStub: DrawingsFacade;
 
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
@@ -18,6 +22,14 @@ describe('QuantityTakeoffFeatureStateService', () => {
       userId$: EMPTY,
     });
 
+    estimatesFacadeStub = MockService(EstimatesFacade, {
+      selectedEstimateId$: EMPTY,
+    });
+
+    drawingsFacadeStub = MockService(DrawingsFacade, {
+      selectedId$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         QuantityTakeoffFeatureStateService,
@@ -25,6 +37,14 @@ describe('QuantityTakeoffFeatureStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () => mepAuthenticateFacadeStub,
+        },
+        {
+          provide: EstimatesFacade,
+          useFactory: () => estimatesFacadeStub,
+        },
+        {
+          provide: DrawingsFacade,
+          useFactory: () => drawingsFacadeStub,
         },
       ],
     });
@@ -120,5 +140,27 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId);
 
     expect(annotationsFacadeStub.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith(quantityTakeoffId);
+  });
+
+  it('should set selectedEstimateId$ with the selectedEstimateId$ from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimateId$ = of('e-1');
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    let result = '';
+    service.selectedEstimateId$.subscribe((id) => (result = id));
+
+    expect(result).toEqual('e-1');
+  });
+
+  it('should set activeDrawingId$ with the selectedId$ from DrawingsFacade', () => {
+    const estimatesFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    estimatesFacade.selectedId$ = of('d-1');
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    let result = '';
+    service.activeDrawingId$.subscribe((id) => (result = id));
+
+    expect(result).toEqual('d-1');
   });
 });

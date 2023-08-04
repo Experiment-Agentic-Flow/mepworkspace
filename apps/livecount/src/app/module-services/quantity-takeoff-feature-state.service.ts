@@ -19,7 +19,12 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
-  constructor(private annotationsFacade: AnnotationsFacade, private mepAuthenticateFacade: MepAuthenticateFacade, private estimatesFacade: EstimatesFacade, private drawingsFacade: DrawingsFacade) {
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private estimatesFacade: EstimatesFacade,
+    private drawingsFacade: DrawingsFacade
+  ) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
   }

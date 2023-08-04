@@ -89,5 +89,6 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   trimbleConnectEnvironment: 'prod',
-  psetsURI:'https://pset-api.us-east-1.connect.trimble.com/v1/'
+  psetsURI:'https://pset-api.us-east-1.connect.trimble.com/v1/',
+  quantityTakeoffURI: 'https://services.trimbleplatform.com/quantitytakeoff',
 };
