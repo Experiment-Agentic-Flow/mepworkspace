@@ -29,6 +29,7 @@ export class MenuJobsConfig {
     ]).pipe(
       map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId, isProjectsFeatureEnabled]) => {
         const isModelsEnabled = featureFlagData?.LiveCount_Models;
+        const isTakeoffManagerEnabled = featureFlagData?.LiveCount_TakeoffManager;
         const menuTopItems: Menu[] = [];
         if (isStandaloneBrowserApp) {
           if (isProjectsFeatureEnabled) {
@@ -49,6 +50,9 @@ export class MenuJobsConfig {
           menuTopItems.push(this.menuDefinition.drawings());
           if(isModelsEnabled){
             menuTopItems.push(this.menuDefinition.models());
+          }
+          if(isTakeoffManagerEnabled) {
+            menuTopItems.push(this.menuDefinition.quantityTakeoff());
           }
           menuTopItems.push(this.menuDefinition.graphicalTakeoff());
         }

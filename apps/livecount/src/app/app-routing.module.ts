@@ -134,6 +134,18 @@ const routes: Routes = [
     },
   },
   {
+    path: ROUTE_PATHS.QUANTITY_TAKEOFF,
+    loadChildren: () =>
+    import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    data: {
+      jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      menuType: menuType.jobs,
+      menuItemIds: ['menuQuantityTakeoff'],
+      featureFlagGuard: { name: 'LiveCount_TakeoffManager', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
+    },
+  },
+  {
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),

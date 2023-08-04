@@ -71,6 +71,7 @@ export interface IFeatureToggle {
   TruEst_DEV_Alternates: boolean;
   TruEst_RefactorFavoriteTakeoff: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
+  LiveCount_TakeoffManager: boolean; 
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -156,6 +157,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_Alternates: boolean;
   TruEst_RefactorFavoriteTakeoff: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
+  LiveCount_TakeoffManager: boolean; 
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -240,5 +242,6 @@ export const initialFeatureData: FeatureToggleData = {
   LiveCount_Models: false,
   TruEst_DEV_Alternates: false,
   TruEst_RefactorFavoriteTakeoff: false,
-  TruEst_DEV_FavouritesNewUX: false
+  TruEst_DEV_FavouritesNewUX: false,
+  LiveCount_TakeoffManager: false,
 };
