@@ -17,7 +17,7 @@ export class CableConfigurationComponent implements OnInit {
 
   ngOnInit(): void {
     Promise.resolve().then(() => {
-      if (this.configurationOptions !== undefined && this.configurationOptions.availableOptions !== undefined &&
+      if (this.configurationOptions !== undefined && this.configurationOptions.available && this.configurationOptions.availableOptions !== undefined &&
         !this.isConfigurationPresentInConfigurationOptions()) {
         this.setConfigurationToTheFirstOptionInConfigurationOptions();
       }

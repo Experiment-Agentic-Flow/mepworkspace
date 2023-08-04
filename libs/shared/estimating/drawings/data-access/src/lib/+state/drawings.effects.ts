@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
-import { of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import {
   catchError,
   concatMap,
@@ -741,7 +741,7 @@ export class DrawingsEffects implements OnInitEffects {
         this.drawingFacade.drawingsFilesAndFolders$
       ),
       switchMap(([, selectedDrawing, currentDrawingsSelection, drawingsFilesAndFolders]) => {
-        if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) return of(undefined);
+        if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) return NEVER;
 
         if (!selectedDrawing?.connectFileId) {
           return of(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }));
