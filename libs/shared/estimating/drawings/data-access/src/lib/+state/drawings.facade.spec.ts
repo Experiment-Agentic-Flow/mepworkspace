@@ -5,7 +5,7 @@ import {
   Drawing,
   DrawingOverlay,
   DrawingsSelectionOptions,
-  Legend
+  Legend,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -246,13 +246,45 @@ describe('DrawingsFacade', () => {
 
   describe('LoadAll', () => {
     it('should dispatch a load drawings action for the specified estimate id', () => {
-      const mockStore = TestBed.inject(Store);
+      const mockStore = TestBed.inject(MockStore);
+      const estimateId = 'estimate-id-1';
+      mockStore.overrideSelector(drawingsQuery.getAllDrawings, [
+        {
+          estimateId,
+        } as Drawing,
+      ]);
       mockStore.dispatch = jasmine.createSpy('dispatch');
+
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.loadAll('estimate-id-1');
+      subject.loadAll(estimateId);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings('estimate-id-1'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings(estimateId));
+      expect(mockStore.dispatch).not.toHaveBeenCalledWith(
+        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all })
+      );
+    });
+
+    it('should dispatch the SetCurrentDrawingsSelection action when the specified estimate id is different from the previous one', () => {
+      const mockStore = TestBed.inject(MockStore);
+      const previousEstimateId = 'previous-estimate-id';
+      const estimateId = 'estimate-id';
+      mockStore.overrideSelector(drawingsQuery.getAllDrawings, [
+        {
+          estimateId: previousEstimateId,
+        } as Drawing,
+      ]);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.loadAll(estimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(2);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings(estimateId));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all })
+      );
     });
   });
 
@@ -835,7 +867,9 @@ describe('DrawingsFacade', () => {
 
       subject.setCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged })
+      );
     });
   });
 });
