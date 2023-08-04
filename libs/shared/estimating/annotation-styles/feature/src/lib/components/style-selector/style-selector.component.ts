@@ -1,20 +1,21 @@
 import {
   Component,
-  Input,
-  Output,
+  ElementRef,
   EventEmitter,
-  ViewChild,
-  SimpleChanges,
+  Input,
   OnChanges,
   OnDestroy,
   OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-style-selector',
@@ -23,6 +24,7 @@ import { Subject } from 'rxjs';
 })
 export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   @ViewChild('styleComponent') styleComponent: NgSelectComponent;
+  @ViewChild('searchField') searchField: ElementRef;
   selectedStyleId: string = null;
   filteredStyles: Style[] = [];
   searchValue = '';
@@ -59,8 +61,18 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
     this.setupStyles();
   }
 
-  public onStyleSelectionChanged(style: Style) {
+  onStyleSelectionChanged(style: Style) {
+    if (!style?.id) {
+      return;
+    }
+
     this.styleSelectionChanged.emit(style.id);
+
+    // In order to trigger the change event and call "changeFilter" function it is needed to lose focus from the
+    // input search.
+    // https://ultimatecourses.com/blog/difference-change-ngmodelchange-angular#:~:text=the%20user%20has-,blurred,
+    // -the%20input
+    this.searchField?.nativeElement.blur();
   }
 
   filterStyles(searchValue: string) {
@@ -91,6 +103,8 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   onStyleClosed() {
+    // When set active style using keyboard shortcuts, the displayed style input is still focused when the dropdown is
+    // closed. If the input is still focused (instead of body) then the keyboard shortcuts doesn't work properly.
     this.styleComponent.blur();
   }
 
