@@ -6,7 +6,7 @@ import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
 
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 import { DrawingsRenameReviewPopupComponent } from './drawings-rename-review-popup.component';
