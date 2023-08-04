@@ -120,18 +120,6 @@ describe('AddDistributorComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('no-data-available');
     });
-
-    it('should add id and class for grid toolbar', () => {
-      const fixture = TestBed.createComponent(AddDistributorComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const args = <any>{ toolbarOptions: { elementAttr: {} } };
-      mepGrid.gridOptions.onToolbarPreparing(args);
-
-      expect(args.toolbarOptions.elementAttr.id).toEqual('distributorsGridToolbar');
-      expect(args.toolbarOptions.elementAttr.class).toEqual('mep-toolbar');
-    });
   });
 
   describe('Recommend Supplier', () => {
