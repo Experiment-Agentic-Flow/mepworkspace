@@ -1,13 +1,13 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
 import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Observable, Subject, Subscription } from "rxjs";
-import { DataType, DataTypeUtils, FlagField } from "@hcworkspace/ecui/utils-common";
+import { DataType, DataTypeUtils, FlagField, ValueToText } from "@hcworkspace/ecui/utils-common";
 import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@ngneat/transloco';
-import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
+import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags, CostItemValueToTextMaps, AdjustmentMethod } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
 import { DataEntryLogic, DataEntryInfo } from "libs/ecui/ui-common/src/lib/components/data-entry/data-entry-logic";
 import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
@@ -23,7 +23,6 @@ import { LabEqRateTable } from "@hcworkspace/ecui/shared/estimates/feature";
 import { LoggerService } from "@hcworkspace/shared/legacy/logger";
 import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { LabEqService } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/utils/labeq-service";
-import { filter, takeUntil } from "rxjs/operators";
 
 @Component({
     // tslint:disable-next-line: component-selector
@@ -72,7 +71,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     }
 
     languageChanged() {
-        ItemFormCostRowColumns.languageChanged();
+        ItemFormCostRowColumns.languageChanged(this.translation);
         if (this.itemRow)  {
             this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.translation, this.costType, this.itemRow);
 
@@ -203,7 +202,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             //const formatExtras = ":S+:Z+"; // show seps, show 0
             const formatExtras = ":S+:Z-"; // show seps, no 0
             this.columnInfos.forEach(columnInfo => {
-                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format + formatExtras, columnInfo.rules, columnInfo.isReadOnly);
+                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format + formatExtras, columnInfo.rules, columnInfo.isReadOnly, columnInfo.valueToTextMap);
                 entries.push(entry);
             });
 
@@ -261,6 +260,8 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                         //}
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("conversionUnit")) {
                       this.setUpProdUnits(logic);
+                    } else if (entry.fieldName === FieldPath.nameof<EstimateCostItem>("costAdjustmentMethod")) {
+                      this.setUpAdjustmentMethods(logic);
                     } else if (isCode) {
                       this.setUpLabEqRateTableAutoCompletes(logic);
                     } else if (isLabEqDatabaseName) {
@@ -354,6 +355,10 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
             if (match)
                  newValue = match.id;
+        } else if (fieldName === FieldPath.nameof<EstimateCostItem>("costAdjustmentMethod")) {
+          if (typeof newValue === "string") {
+               newValue = parseInt(newValue);
+          }
         } else {
           // TODO: fix this 
           const isLabEqDatabaseName = fieldName === FieldPath.nameof<EstimateCostItem>("labEqDatabaseName");
@@ -552,6 +557,14 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         }
     }
 
+    setUpAdjustmentMethods(logic: DataEntryLogic) {
+      const costItem: EstimateCostItem = this.costItem as unknown as EstimateCostItem;
+      if (logic && logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
+        logic.comboBoxSource = logic.dataEntryInfo.valueToTextMap.map(vtt => { return { id: vtt.value.toString(), name: vtt.text}});
+        logic.comboBoxSelectedId = costItem?.costAdjustmentMethod ? costItem.costAdjustmentMethod.toString() : AdjustmentMethod.Multiply.toString();
+      }
+  }
+
     getProdUnitId(costItem: CLCostItem | EstimateCostItem): string {
       const inverted = costItem.conversionByUnitIsInverted;
       return inverted ? this.prodUnits[1].id : this.prodUnits[0].id;
@@ -628,6 +641,8 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
 // this caches the columsn that get build by costtype so we don't have to do it every time
 export class ItemFormCostRowColumns {
+    static adjustmentMethodValueToTextMaps = CostItemValueToTextMaps.adjustmentMethod.map(vtt => new ValueToText(vtt.value, vtt.text, vtt.translationKey));
+
     // order appropriate for CL material
     static genericColInfosCostLibMat = [
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -673,6 +688,7 @@ export class ItemFormCostRowColumns {
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCost"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("total"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
 
+        { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustmentMethod"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.ComboBox, valueToTextMap: ItemFormCostRowColumns.adjustmentMethodValueToTextMaps },
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustment"), "dataType": DataType.Number, "format": "V8", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCostAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -702,6 +718,7 @@ export class ItemFormCostRowColumns {
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCost"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("total"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
 
+      { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustmentMethod"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.ComboBox, valueToTextMap: ItemFormCostRowColumns.adjustmentMethodValueToTextMaps },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("costAdjustment"), "dataType": DataType.Number, "format": "V4", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rateAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
       { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("unitCostAdjusted"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -712,7 +729,7 @@ export class ItemFormCostRowColumns {
 
   static mapCostTypesToColumnsCache = new Map<string, any[]>();
 
-  static languageChanged() {
+  static languageChanged(translation: TranslocoService) {
         ItemFormCostRowColumns.mapCostTypesToColumnsCache = new Map<string, any[]>();
 
         ItemFormCostRowColumns.genericColInfosCostLibMat.forEach(ci => ci.fieldDisplayName = "");
@@ -720,6 +737,7 @@ export class ItemFormCostRowColumns {
         ItemFormCostRowColumns.genericColInfosEstMat.forEach(ci => ci.fieldDisplayName = "");
         ItemFormCostRowColumns.genericColInfosEst.forEach(ci => ci.fieldDisplayName = "");
 
+        ItemFormCostRowColumns.adjustmentMethodValueToTextMaps.forEach(vtt => vtt.text = translation.translate(vtt.translationKey));
     }
 
     // this is an idea for how to build the field list based on what is defined in the CostType "DisplayNameXXX fields.
@@ -755,6 +773,15 @@ export class ItemFormCostRowColumns {
               fieldName = FieldPath.nameof<EstimateCostItem>("conversion")
             else if (fieldName == FieldPath.nameof<EstimateCostItem>("conversionAdjustedByUnit"))
               fieldName = FieldPath.nameof<EstimateCostItem>("conversionAdjusted")
+
+            if (genericColInfo.valueToTextMap) {
+              const valueToTextMap = genericColInfo.valueToTextMap as ValueToText[];
+              valueToTextMap.forEach(vtt => {
+                if (vtt.translationKey)
+                  vtt.text = translation.translate(vtt.translationKey);
+              });
+              
+            }
 
             let fieldDisplayName: string = genericColInfo.fieldDisplayName;
 

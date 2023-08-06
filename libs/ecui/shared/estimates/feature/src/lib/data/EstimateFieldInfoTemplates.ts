@@ -6,7 +6,7 @@ import { EstimateItem } from './EstimateItem';
 import { WbsItem } from './WbsItem';
 import { WbsType } from './WbsType';
 import { CostType } from './CostType';
-import { ConversionUnitKey, CostItem } from './CostItem';
+import { ConversionUnitKey, CostItem, CostItemValueToTextMaps } from './CostItem';
 import { CostCenter } from './CostCenter';
 import { ItemDto as EstimateItemDto, CostCenterDto, CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsDto as WbsItemDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -171,6 +171,7 @@ export class EstimateFieldInfoTemplates {
 
         // adjustment cost fields
         { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameQuantityAdjustment}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("quantityAdjustment"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: "displayNameQuantityAdjustment" },
+        { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameCostAdjustmentMethod}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("costAdjustmentMethod"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.number, align: "left", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.ComboBox, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: CostItemValueToTextMaps.adjustmentMethod }, templateTableTypeId: TypeId.CostType, templateTestProperty: CostType.nameof("displayNameCostAdjustmentMethod") },
         { fieldInfo: { fieldDisplayName: "{{name}} {{displayNameCostAdjustment}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("costAdjustment"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.CostType, templateTestProperty: "displayNameCostAdjustment" },
         
         // material
