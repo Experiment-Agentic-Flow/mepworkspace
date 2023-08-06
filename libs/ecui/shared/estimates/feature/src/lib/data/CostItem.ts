@@ -1950,12 +1950,12 @@ export class CostItem extends CostItemBase {
 
     static initializeFromCostType(costItem: CostItemBase, costType: CostType, isGroupRow: boolean, takeoffQuantityAdjusted?: number): void {
       let costTypeFlags = 0;
-      let costAdjustmentMethod = AdjustmentMethod.Multiply;
+      let costAdjustmentMethod = costItem.costAdjustmentMethod ?? AdjustmentMethod.Multiply;
       let quantityAdjustmentMethod = AdjustmentMethod.Multiply;
 
       if (costType) {
           costTypeFlags = costType.costTypeFlags;
-          costAdjustmentMethod = costType.costAdjustmentMethod ?? AdjustmentMethod.Multiply;
+          //costAdjustmentMethod = costType.costAdjustmentMethod ?? AdjustmentMethod.Multiply;
           quantityAdjustmentMethod = costType.quantityAdjustmentMethod ?? AdjustmentMethod.Multiply;
       } else {
           // TODO: should not get here!
