@@ -5,7 +5,7 @@ import { WbsItem } from './WbsItem';
 import { CostType } from './CostType';
 import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
-import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKey, RepositoryByKeys, TwineException, Undefined } from "@hcworkspace/ecui/utils-common";;
+import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined, ValueToText } from "@hcworkspace/ecui/utils-common";;
 import { Guid } from 'guid-typescript';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
@@ -31,6 +31,17 @@ export enum CostItemFlags {
 export enum ConversionUnitKey {
   TimePerQty = "T/Q",
   QtyPerTime = "Q/T",
+}
+
+export class CostItemValueToTextMaps {
+  static readonly adjustmentMethod: ValueToText[] =  [
+      { value: AdjustmentMethod.Multiply, text: "", translationKey: "adjustmentMethod.multiply"}, 
+      { value: AdjustmentMethod.MarkupPercent, text: "", translationKey: "adjustmentMethod.markupPercent"},
+      { value: AdjustmentMethod.MarkupAmount, text: "", translationKey: "adjustmentMethod.markupAmount"},
+      { value: AdjustmentMethod.DiscountPercent, text: "", translationKey: "adjustmentMethod.discountPercent"},
+      { value: AdjustmentMethod.DiscountAmount, text: "", translationKey: "adjustmentMethod.discountAmount"},
+      { value: AdjustmentMethod.MarginPercent, text: "", translationKey: "adjustmentMethod.marginPercent"},
+    ];
 }
 
 export class CostItemBase extends EstimatingEntity {
