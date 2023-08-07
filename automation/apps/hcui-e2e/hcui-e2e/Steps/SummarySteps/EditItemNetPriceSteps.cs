@@ -147,8 +147,8 @@ namespace hcui_e2e.Steps.SummarySteps
       {
         _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       }      
-      Assert.Equal(discountMultiplier, _summaryPage.ReturnDiscountMultiplier(0));
-      Assert.Equal(totalPrice, _summaryPage.ReturnTotalPrice(0));
+      Assert.Equal(discountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(0));
+      Assert.Equal(totalPrice, _summaryPage.ReturnTextForTotalPrice(0));
       Assert.Equal(totalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
       _projectHelper.DeleteAllProjects();
     }

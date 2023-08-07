@@ -1,6 +1,7 @@
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData.CustomItems;
+using hcui_e2e.TestData.Summary;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -56,24 +57,24 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(customItemData.source, _auditTrailPage.ReturnTextForSource(lineItemRowindex));
     }
 
-    public void AssertHelper_SummaryGrid(string regionIndustry, CustomItemsData customItemData, int lineItemRowindex)
+    public void AssertHelper_SummaryGrid(string regionIndustry, SummaryGridData summaryGridData, int lineItemRowindex)
     {
-      Assert.Equal(customItemData.catalogueNumber, _summaryPage.ReturnTextForItemType(lineItemRowindex));
-      Assert.Equal(customItemData.itemDescription, _summaryPage.ReturnTextForCatalogNumber(lineItemRowindex));
-      Assert.Equal(customItemData.itemDescription, _summaryPage.ReturnTextForItemDescription(lineItemRowindex));
-      Assert.Equal(customItemData.sizes, _summaryPage.ReturnTextForSizeString(lineItemRowindex));
-      Assert.Equal(customItemData.manufacturer, _summaryPage.ReturnTextForManufacturer(lineItemRowindex));
-      Assert.Equal(customItemData.drawing, _summaryPage.ReturnTextForSupplier(lineItemRowindex));
-      Assert.Equal(customItemData.price, _summaryPage.ReturnTextForQuotes(lineItemRowindex));
-      Assert.Equal(customItemData.discountMultiplier, _summaryPage.ReturnTextForQuantity(lineItemRowindex));
-      Assert.Equal(customItemData.netPrice, _summaryPage.ReturnTextForUnitPrice(lineItemRowindex));
-      Assert.Equal(customItemData.labor, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
-      Assert.Equal(customItemData.priceUnit, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
-      Assert.Equal(customItemData.laborUnit, _summaryPage.ReturnTextForLabor(lineItemRowindex));
-      Assert.Equal(customItemData.totalPrice, _summaryPage.ReturnTextForPriceQuantity(lineItemRowindex));
-      Assert.Equal(customItemData.totalLabor, _summaryPage.ReturnTextForLaborQuantity(lineItemRowindex));
-      Assert.Equal(customItemData.origin, _summaryPage.ReturnTextForTotalPrice(lineItemRowindex));
-      Assert.Equal(customItemData.source, _summaryPage.ReturnTextForTotalLabor(lineItemRowindex));
+      Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemType(lineItemRowindex));
+      Assert.Equal(summaryGridData.CatalogNumber, _summaryPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      Assert.Equal(summaryGridData.ItemDescription, _summaryPage.ReturnTextForItemDescription(lineItemRowindex));
+      Assert.Equal(summaryGridData.Size, _summaryPage.ReturnTextForSizeString(lineItemRowindex));
+      Assert.Equal(summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturer(lineItemRowindex));
+      Assert.Equal(summaryGridData.Supplier, _summaryPage.ReturnTextForSupplier(lineItemRowindex));
+      Assert.Equal(summaryGridData.QuoteRequest, _summaryPage.ReturnTextForQuotes(lineItemRowindex));
+      Assert.Equal(summaryGridData.Quantity, _summaryPage.ReturnTextForQuantity(lineItemRowindex));
+      Assert.Equal(summaryGridData.Price, _summaryPage.ReturnTextForUnitPrice(lineItemRowindex));
+      Assert.Equal(summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
+      Assert.Equal(summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
+      Assert.Equal(summaryGridData.LaborHrs, _summaryPage.ReturnTextForLabor(lineItemRowindex));
+      Assert.Equal(summaryGridData.PriceUnit, _summaryPage.ReturnTextForPriceQuantity(lineItemRowindex));
+      Assert.Equal(summaryGridData.LaborUnit, _summaryPage.ReturnTextForLaborQuantity(lineItemRowindex));
+      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPrice(lineItemRowindex));
+      Assert.Equal(summaryGridData.TotalLaborHrs, _summaryPage.ReturnTextForTotalLabor(lineItemRowindex));
     }
   }
 }
