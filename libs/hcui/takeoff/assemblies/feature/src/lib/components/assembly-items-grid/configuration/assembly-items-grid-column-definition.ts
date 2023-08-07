@@ -3,8 +3,8 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { AssemblyItemFrequencyCellTemplateComponent } from 'libs/hcui/takeoff/estimate/ui/src/lib/components/assembly-details/templates/assembly-item-frequency-template.component';
-import { AssemblyQuantityCellTemplateComponent } from 'libs/hcui/takeoff/estimate/ui/src/lib/components/assembly-details/templates/assembly-quantity-cell-template.component';
+import { AssemblyQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
+import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
 @Injectable({
   providedIn: 'root',

@@ -11,7 +11,7 @@ import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffAuditTrailAttachmentsComponent } from 'libs/hcui/takeoff/estimate/ui/src/lib/components/takeoff-audit-trail-attachments/takeoff-audit-trail-attachments.component';
+import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/estimate/ui';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
