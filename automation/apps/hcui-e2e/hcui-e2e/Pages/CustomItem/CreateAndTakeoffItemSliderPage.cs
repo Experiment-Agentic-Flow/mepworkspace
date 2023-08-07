@@ -24,7 +24,7 @@ namespace hcui_e2e.Pages.CustomItem
     private By _byItemTypeTxtBox = By.Id("itemTypeInput");
 
     private By _byPriceInputBox = By.Id("tbTakeoffPrice");
-    private By _byLabor = By.CssSelector("div[data-test-field=\"labor\"]");
+    private By _byLabor = By.CssSelector("#takeoffLaborGrid div[data-test-field=\"labor\"]");
 
     private By _byManufacturerTxtBox = By.Id("itemManufacturerInput");
     private By _byPrice = By.CssSelector("div[data-test-field=\"price\"]");
@@ -78,7 +78,7 @@ namespace hcui_e2e.Pages.CustomItem
       ActionsHelper.ClickOnEqualText(_byItemIsComboBox, itemIs);
     }
 
-    public void WaitForItemDescriptionToBeVisible(string itemDescription) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div > textarea[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
+    public void WaitForItemDescriptionToBeVisible(string itemDescription) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
 
     #endregion methods
   }

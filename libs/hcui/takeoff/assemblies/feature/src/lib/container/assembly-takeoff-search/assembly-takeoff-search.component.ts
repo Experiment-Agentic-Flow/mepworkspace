@@ -1,5 +1,5 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { featureScopeName as sharedFeatureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -9,10 +9,11 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 
 @Component({
   selector: 'mep-assembly-takeoff',
-  templateUrl: './assembly-takeoff.component.html',
-  styleUrls: ['./assembly-takeoff.component.scss'],
+  templateUrl: './assembly-takeoff-search.component.html',
+  styleUrls: ['./assembly-takeoff-search.component.scss'],
+  providers: [AssemblyTakeoffSearchFacade]
 })
-export class AssemblyTakeoffComponent implements OnInit, OnDestroy {
+export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
 
   unsubscribe$ = new Subject();
@@ -20,7 +21,7 @@ export class AssemblyTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
     private translocoService: TranslocoService,
-    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private assemblyTakeoffSearchFacade: AssemblyTakeoffSearchFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     const featureScope = scopes.find((x) => x.scope === sharedFeatureScopeName);
@@ -38,7 +39,7 @@ export class AssemblyTakeoffComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.subscribe((e) => {
-      this.assemblyTakeoffFacade.takeoffContentSelected(e.providerKey, e.data[0].id);
+      this.assemblyTakeoffSearchFacade.contentSelected(e.providerKey, e.data[0].id);
     });
   }
 
