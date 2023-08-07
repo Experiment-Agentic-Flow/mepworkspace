@@ -13,6 +13,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -29,33 +30,36 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
   {
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private CommonHelper _commonHelper;
     private ContentSearchPage _contentsearchPage;
-    private CustomItemHelper _customItemHelper;
-    private DrawingHelper _hcuiDrawingHelper;
-    private DrawingsHelper _lcuiDrawingHelper;
-    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
-    private ProjectHelper _projectHelper;
-    private ScenarioContext _scenarioContext;
-    private Spinners _spinner;
-    private string _scenarioRegionIndustry;
-
-    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private CustomItemsData _countBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[0];
     private CustomItemsData _countBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[2];
     private CustomItemsData _createCountBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private CustomItemsData _createLengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private CustomItemHelper _customItemHelper;
+    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
+    private DrawingHelper _hcuiDrawingHelper;
+    private DrawingsHelper _lcuiDrawingHelper;
     private CustomItemsData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[1];
     private CustomItemsData _lengthBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[3];
+    private ProjectHelper _projectHelper;
+    private ScenarioContext _scenarioContext;
+    private string _scenarioRegionIndustry;
+    private Spinners _spinner;
+    private WaitHelper _waitHelper;
+
+    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
+    private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
-    private int[] xyCoords = { 85, 100, 200, 250, 105, 105, 300, 300, 50, 50, 30, 30 };
+    private int[] xyCoords = { 200, 200, 400, 400 };
 
     public GraphicalTakeOff_CustomItemSteps(
         AssertHelper assertHelper, ContentSearchPage contentSearchPage,
-        CustomItemHelper customItemHelper,
         AuditTrailPage auditTrailPage, CommonHelper commonHelper, DrawingHelper hcuiDrawingHelper,
+        CanvasAnnotationHelper canvasAnnotationHelper,
+        CustomItemHelper customItemHelper,
         DrawingsHelper lcuiDrawingsHelper, CanvasSetupHelper canvasSetupHelper,
         GraphicalTakeOffHelper graphicalTakeOffHelper,
         ProjectHelper projectHelper, ScenarioContext scenarioContext,
@@ -65,6 +69,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _commonHelper = commonHelper;
       _contentsearchPage = contentSearchPage;
@@ -76,6 +81,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
+      _waitHelper = waitHelper;
     }
 
     [Given(@"the estimator creates a project, estimate and uploads a multipage drawing")]
@@ -87,15 +93,6 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.threeSixteenthToOne);
     }
 
-    [When(@"the estimator takeoff a count based custom item")]
-    public void WhenTheEstimatorTakeoffACountBasedCustomItem()
-    {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
-      CommitInTheCanvas();
-    }
-
     [Then(@"the Audit Trail contains the count based custom item")]
     public void ThenTheAuditTrailContainsTheCountBasedCustomItem()
     {
@@ -105,21 +102,30 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"the estimator takeoff a length based custom item")]
-    public void WhenTheEstimatorTakeoffALengthBasedCustomItem()
-    {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
-      CommitInTheCanvas();
-    }
-
     [Then(@"the Audit Trail contains the length based custom item")]
     public void ThenTheAuditTrailContainsTheLengthBasedCustomItem()
     {
       _contentsearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the updated values for the count based Custom item")]
+    public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheCountBasedCustomItem()
+    {
+      _contentsearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedCustomItemAfterUndo, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the updated values for the length based Custom item")]
+    public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheLengthBasedCustomItem()
+    {
+      _contentsearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItemAfterUndo, 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -141,66 +147,70 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       CancelInTheCanvas();
     }
 
-    [When(@"the estimator selects the count for a count based custom item, undo twice then takeoff")]
-    public void WhenTheEstimatorSelectsTheCountForACountBasedCustomItemUndoTwiceThenTakeoff()
+    [When(@"the estimator selects the count for a count based custom item, undo once and then takeoff")]
+    public void WhenTheEstimatorSelectsTheCountForACountBasedCustomItemUndoOnceAndThenTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
-      UndoTwiceAndThenCommitInTheCanvas();
+      UndoAndThenCommitInTheCanvas();
     }
 
-    [Then(@"the Audit Trail Grid contains the updated values for the count based Custom item")]
-    public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheCountBasedCustomItem()
-    {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedCustomItemAfterUndo, 0);
-      _projectHelper.DeleteAllProjects();
-    }
-
-    [When(@"the estimator selects the count for a length based custom item, undo twice then takeoff")]
-    public void WhenTheEstimatorSelectsTheCountForALengthBasedCustomItemUndoTwiceThenTakeoff()
+    [When(@"the estimator selects the length for a length based custom item, undo once and then takeoff")]
+    public void WhenTheEstimatorSelectsTheLengthForALengthBasedCustomItemUndoOnceAndThenTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
-      UndoTwiceAndThenCommitInTheCanvas();
+      UndoAndThenCommitInTheCanvas();
     }
 
-    [Then(@"the Audit Trail Grid contains the updated values for the length based Custom item")]
-    public void ThenTheAuditTrailGridContainsTheUpdatedValuesForTheLengthBasedCustomItem()
+    [When(@"the estimator takeoff a count based custom item")]
+    public void WhenTheEstimatorTakeoffACountBasedCustomItem()
     {
-      _contentsearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForItemDescriptionToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItemAfterUndo, 0);
-      _projectHelper.DeleteAllProjects();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
+      CommitInTheCanvas();
+    }
+
+    [When(@"the estimator takeoff a length based custom item")]
+    public void WhenTheEstimatorTakeoffALengthBasedCustomItem()
+    {
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateCustomItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
+      CommitInTheCanvas();
     }
 
     #region Private methods
 
-    private void CommitInTheCanvas()
-    {
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
     private void CancelInTheCanvas()
     {
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "cancel");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentsearchPage.ClickAuditTrailLink();
     }
 
-    private void UndoTwiceAndThenCommitInTheCanvas()
+    private void CommitInTheCanvas()
+    {
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible(); ;
+    }
+
+    private void UndoAndThenCommitInTheCanvas()
     {
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     #endregion Private methods
