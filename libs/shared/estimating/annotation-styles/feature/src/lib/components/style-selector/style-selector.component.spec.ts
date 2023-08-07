@@ -89,11 +89,33 @@ describe('StyleSelectorComponent', () => {
     expect(component.filteredStyles).toEqual(JOB_STYLES_MOCK);
   });
 
-  it('onStyleSelectionChanged should emit styleSelectionChanged event', () => {
-    createComponent();
-    spyOn(component.styleSelectionChanged, 'emit');
-    component.onStyleSelectionChanged(<any>{ id: 'style1' });
-    expect(component.styleSelectionChanged.emit).toHaveBeenCalledWith('style1');
+  describe('onStyleSelectionChanged', () => {
+    it('should emit styleSelectionChanged event', () => {
+      createComponent();
+      spyOn(component.styleSelectionChanged, 'emit');
+      component.onStyleSelectionChanged(<any>{ id: 'style1' });
+      expect(component.styleSelectionChanged.emit).toHaveBeenCalledWith('style1');
+    });
+
+    it('should lose focus from the input when style selected', () => {
+      createComponent();
+
+      component.searchField = { nativeElement: { blur: jasmine.createSpy() } };
+      component.onStyleSelectionChanged({ id: 'style-id' } as Style);
+
+      expect(component.searchField.nativeElement.blur).toHaveBeenCalled();
+    });
+
+    it('should NOT emit styleSelectionChanged event and NOT lose focus from input when event is not instance of style', () => {
+      createComponent();
+
+      spyOn(component.styleSelectionChanged, 'emit');
+      component.searchField = { nativeElement: { blur: jasmine.createSpy() } };
+      component.onStyleSelectionChanged({} as any);
+
+      expect(component.styleSelectionChanged.emit).not.toHaveBeenCalled();
+      expect(component.searchField.nativeElement.blur).not.toHaveBeenCalled();
+    });
   });
 
   it('should call onManageStyleClicked', () => {
@@ -131,7 +153,6 @@ describe('StyleSelectorComponent', () => {
 
   describe('style filtering', () => {
     it('should filter styles based on filter text and return filtered list', () => {
-
       stylesFacade.jobStyles$ = of([
         { id: 'styleId1', name: 'style1' },
         { id: 'styleId2', name: 'style2' },

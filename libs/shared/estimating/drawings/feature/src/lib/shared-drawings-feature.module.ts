@@ -55,6 +55,7 @@ import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-op
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
@@ -93,6 +94,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepInfographicModule,
+    AngularSvgIconModule.forRoot(),
     SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
