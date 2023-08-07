@@ -22,6 +22,10 @@
       display: flex;
     }
   }
+  .alternates-container {
+    display: flex;
+    align-items: flex-start;
+  }
 }
 
 :host ::ng-deep .toggle-wrapper {
