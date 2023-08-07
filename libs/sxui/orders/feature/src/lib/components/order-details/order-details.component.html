@@ -264,6 +264,10 @@
                   [inputAttr]="{id: 'inputDeliveryMethod'}"
                   name="deliveryMethod"
                   [dataSource] = "deliveryMethods">
+
+                  <div *dxTemplate="let data of 'item'">
+                    <div class="delivery-method-item" [attr.data-test-assign-delivery-select-item]="data">{{data}}</div>
+                  </div>
                 </dx-select-box>
                 </div>
               </div>

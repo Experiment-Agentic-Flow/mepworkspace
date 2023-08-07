@@ -9,7 +9,7 @@ import { Component } from '@angular/core';
       [attr.data-test-field]="cell.column.dataField"
     >
       <ng-container *ngIf="getDisplayStatus(cell.column.dataField); else elseBlock">
-        {{ cell.data[cell.column.dataField] | currency: 'USD' }}
+        {{ cell.data[cell.column.dataField] }}
       </ng-container>
       <ng-template #elseBlock>{{ cell.data[cell.column.dataField] }}</ng-template>
     </div>

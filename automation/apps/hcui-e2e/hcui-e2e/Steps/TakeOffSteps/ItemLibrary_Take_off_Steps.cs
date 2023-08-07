@@ -43,6 +43,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       EstimateFeatureSteps estimateFeatureSteps, ItemHelper ItemHelper,
       ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper
       )
+
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
@@ -61,26 +62,26 @@ namespace hcui_e2e.Steps.TakeOffSteps
       CommonStepsTillTakeOffWithoutDrawings();
     }
 
-    [Given(@"the estimator takeoff a count based Item Library item")]
-    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItem()
+    [Given(@"the estimator takeoff a count based Item Library item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a count based Trade Service item from Favorites")]
-    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavorites()
+    [Given(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a length based Item Library item")]
-    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItem()
+    [Given(@"the estimator takeoff a length based Item Library item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a length based Trade Service item from Favorites")]
-    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavorites()
+    [Given(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
     }
@@ -199,6 +200,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(item.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
       Assert.Equal(item.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(item.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(item.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
 
       if (item.CountQuantity.Equals(""))
       {
@@ -230,6 +232,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(content.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
       Assert.Equal(content.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(content.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(content.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
     }
 
     #endregion private method #2
