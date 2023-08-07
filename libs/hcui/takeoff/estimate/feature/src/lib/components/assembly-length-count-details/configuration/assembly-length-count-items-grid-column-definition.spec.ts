@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyQuantityCellTemplateComponent } from 'libs/hcui/takeoff/estimate/ui/src/lib/components/assembly-details/templates/assembly-quantity-cell-template.component';
-import { AssemblyItemFrequencyCellTemplateComponent } from 'libs/hcui/takeoff/estimate/ui/src/lib/components/assembly-details/templates/assembly-item-frequency-template.component';
+import { AssemblyQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
+import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
 describe('AssemblyLengthCountItemsGridDefinition', () => {
   beforeEach(() => {
