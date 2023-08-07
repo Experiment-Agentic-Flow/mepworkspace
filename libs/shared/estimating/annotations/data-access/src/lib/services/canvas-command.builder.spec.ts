@@ -138,7 +138,6 @@ describe('CanvasCommandBuilder', () => {
     expect(result.commandArgs).toEqual({ ...commandArgs });
     expect(result.category).toEqual(TOOL_CATEGORY.singleUseCommand);
     expect(result.name).toEqual(COMMAND.startRun);
-    expect(result.cssIcon).toEqual('far fa-meh');
     expect(result.enabled).toEqual(true);
   });
 });

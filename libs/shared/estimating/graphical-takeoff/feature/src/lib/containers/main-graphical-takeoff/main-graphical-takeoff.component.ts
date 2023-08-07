@@ -1032,7 +1032,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.knownLength.value = knownLengthValue;
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.setCalibrateKnownLength, this.knownLength, {
       displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });
@@ -1088,7 +1087,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private enableCalibrateScaleMode() {
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.calibrateScaleMode, null, {
       displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });
@@ -1102,7 +1100,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
       displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });
