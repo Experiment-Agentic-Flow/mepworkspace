@@ -7,5 +7,6 @@
     (searchReady)="onContentSearchReady($event)"
   ></mep-content-search>
 
-  <mep-libary-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled" *ngIf="isLibraryItemSelected"></mep-libary-takeoff-panel>
+  <mep-library-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled" *ngIf="isLibraryItemSelected"></mep-library-takeoff-panel>
+  <mep-assembly-takeoff-panel *ngIf="isAssemblySelected"> </mep-assembly-takeoff-panel>
 </div>

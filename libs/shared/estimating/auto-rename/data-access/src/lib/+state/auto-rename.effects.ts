@@ -10,6 +10,8 @@ import * as AutoRenameActions from './auto-rename.actions';
 import * as AutoRenameSelectors from './auto-rename.selectors';
 import { AutoRenameDrawingImageService } from '../services/auto-rename-drawing-image.service';
 import { AutoRenameService } from '../services/auto-rename.service';
+import { NameFormatterService } from '../services/name-formatter.service';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 @Injectable()
 export class AutoRenameEffects {
@@ -19,6 +21,8 @@ export class AutoRenameEffects {
     private actions$: Actions,
     private autoRenameDrawingImageService: AutoRenameDrawingImageService,
     private autoRenameService: AutoRenameService,
+    private drawingsFacade: DrawingsFacade,
+    private nameFormatterService: NameFormatterService,
     private store: Store
   ) {}
 
@@ -140,12 +144,17 @@ export class AutoRenameEffects {
   verifyImageTextExtractionStatus$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutoRenameActions.verifyImageTextExtractionStatus),
-      switchMap((action) => {
+      withLatestFrom(this.drawingsFacade.allDrawings$),
+      switchMap(([action, drawings]) => {
         switch (action.response.status) {
           case ImageTextExtractionStatus.FAILED:
             return of(AutoRenameActions.imageTextExtractionFailure());
           case ImageTextExtractionStatus.FINISHED:
-            return of(AutoRenameActions.imageTextExtractionSuccess({ extractedImageTexts: action.response.data }));
+            return of(
+              AutoRenameActions.imageTextExtractionSuccess({
+                autoRenameResult: this.nameFormatterService.formatOCRDrawingsResults(action.response.data, drawings),
+              })
+            );
           case ImageTextExtractionStatus.PROCESSING:
             return race(
               this.imageTextExtractionCancel$,
