@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PageResponse, Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable()
 export class HvacStandardsEffects {
@@ -17,16 +17,16 @@ export class HvacStandardsEffects {
     protected translocoService: TranslocoService,
     protected router: Router,
     protected hvacShopDataService: HvacShopDataService,
-    protected toastService: MepToastService,
+    protected toastService: MepToastService
   ) { }
 
   createShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.createShop),
       switchMap((action) =>
-        this.hvacShopDataService.createShop({ name: action.shopName }).pipe(
+        this.hvacShopDataService.createShop({ name: action.createShopRequest.name, currency: action.createShopRequest.currency }).pipe(
           map((createShopResult) => {
-            return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: createShopResult });
+            return hvacStandardsActions.shopSelectedSuccess({payload:{ selectedShopId: createShopResult, currency: action.createShopRequest.currency }});
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.shops.createShopError', error);
@@ -101,13 +101,17 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.initializeShop),
       switchMap((action) =>
         this.hvacShopDataService.getShops().pipe(
-          map((allShopsResult) => {
-            let selectedShop = allShopsResult.find((shop) => shop.name === action.shopName);
-            if (selectedShop) {
-              return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.shopId });
-            } else {
-              return hvacStandardsActions.createShop({ shopName: action.shopName });
+          map((allShopsResult: PageResponse<Shop>) => {
+            if (allShopsResult.totalItems <= 0) {
+              return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopName, currency: action.currency } });
             }
+
+            let selectedShop = allShopsResult.items.find((shop) => shop.name === action.shopName);
+            if (selectedShop) {
+              return hvacStandardsActions.shopSelectedSuccess({ payload: { selectedShopId: selectedShop.id, currency: selectedShop.currency } });
+            }
+
+            return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopName, currency: action.currency } })
           }),
           catchError((error) => {
             let innerError = this.createErrorMessage('hvacStandards.shops.getShopsError', error);

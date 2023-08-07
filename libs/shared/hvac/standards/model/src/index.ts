@@ -1,6 +1,7 @@
 export * from './lib/shared-hvac-standards-model.module';
 export * from './lib/models/gauge.model';
 export * from './lib/models/material.model';
+export * from './lib/models/page-response.model';
 export * from './lib/models/pressure-class.model';
 export * from './lib/models/shop.model';
 export * from './lib/models/standard.model';
