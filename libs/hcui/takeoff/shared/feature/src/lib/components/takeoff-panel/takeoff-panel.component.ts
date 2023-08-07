@@ -39,6 +39,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'priceLaborDetails');
   }
 
+  get autoFittingsTemplate() {
+    return this.mepTemplateDirectives?.find((x) => x.templateName === 'autoFittings');
+  }
+
   isPanelBusy$: Observable<boolean>;
   isOpen = false;
   takeoffPanelForm: FormGroup;
