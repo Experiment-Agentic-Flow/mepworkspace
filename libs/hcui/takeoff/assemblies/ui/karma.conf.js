@@ -1,10 +1,7 @@
-// Karma configuration file, see link for more information
-// https://karma-runner.github.io/1.0/config/configuration-file.html
-
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('hcui/takeoff/shared/ui');
+  const baseConfig = getBaseKarmaConfig('hcui/takeoff/assemblies/ui');
   config.set({
     ...baseConfig,
     coverageReporter: {
@@ -12,10 +9,10 @@ module.exports = function (config) {
       check: {
         emitWarning: false,
         global: {
-          statements: 80,
-          branches: 38,
-          functions: 75,
-          lines: 80,
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
         },
       },
     },
