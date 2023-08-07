@@ -5,10 +5,10 @@ import { DistributorStockCellTemplateComponent } from '../../../templates/distri
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 const stateServiceStub = MockService(StateService, {
-  isCurrencySymbolVisible$: of(false),
+  isCurrencySymbolVisible$: EMPTY,
 });
 
 describe('PricingResultsGridDistributorColumnDefinition', () => {
@@ -26,15 +26,26 @@ describe('PricingResultsGridDistributorColumnDefinition', () => {
   const distributor = { distributorId: '1', name: 'distributor1' } as any;
 
   describe('Distributor', () => {
-    it('should return a column with distributor name as header', () => {
+    it('should return a column with distributor name and currency symbol as header if flag is true', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = () => {
         return <any>'$';
       };
+      const stateService = TestBed.inject(StateService);
+      stateService.isCurrencySymbolVisible$ = of(true);
 
       const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
       const distributorColumn = columnDefenition.distributor(distributor);
       expect(distributorColumn.caption).toEqual('distributor1 ($)');
+    });
+
+    it('should return a column with distributor name and no currency symbol as header if flag is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isCurrencySymbolVisible$ = of(false);
+
+      const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
+      const distributorColumn = columnDefenition.distributor(distributor);
+      expect(distributorColumn.caption).toEqual('distributor1');
     });
 
     it('should return a column with distributor id as dataField', () => {

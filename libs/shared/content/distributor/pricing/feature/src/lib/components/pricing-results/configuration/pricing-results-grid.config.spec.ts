@@ -5,7 +5,7 @@ import { PricingResultsGridColumnDefinition } from './pricing-results-grid-colum
 import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 function toCamelCase(str: string) {
   const words = str.split(/[\s\-]+/);
@@ -16,7 +16,7 @@ function toCamelCase(str: string) {
 }
 
 const stateServiceStub = MockService(StateService, {
-  isCurrencySymbolVisible$: of(false),
+  isCurrencySymbolVisible$: EMPTY,
 });
 
 describe('PricingResultsGridConfig', () => {
@@ -86,7 +86,9 @@ describe('PricingResultsGridConfig', () => {
   });
 
   [{ isDistributorStockVisible: false }, { isDistributorStockVisible: true }].forEach((testCase) => {
-    it('should start adding distributor column as fifth column', () => {
+    it('should start adding distributor column with currency symbol as fifth column if the flag is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isCurrencySymbolVisible$ = of(true);
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = () => {
         return <any>'$';
@@ -99,7 +101,22 @@ describe('PricingResultsGridConfig', () => {
       expect(config.options.columns[4].dataField).toEqual('1');
     });
   });
+  [{ isDistributorStockVisible: false }, { isDistributorStockVisible: true }].forEach((testCase) => {
+    it('should start adding distributor column without currency symbol as fifth column if the flag is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isCurrencySymbolVisible$ = of(false);
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'$';
+      };
+      const config = TestBed.inject(PricingResultsGridConfig);
 
+      config.getGridOptions([{ distributorId: '1', name: 'distributor1' }] as any, testCase.isDistributorStockVisible);
+
+      expect(config.options.columns[4].caption).toEqual('distributor1');
+      expect(config.options.columns[4].dataField).toEqual('1');
+    });
+  });
   it('should add distributor column in alphabatical order', () => {
     const dataFields = ['itemDescription', 'size', 'uom', 'quantity', '4', '1', '3', '2', 'acceptedPrice', 'budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
@@ -123,6 +140,68 @@ describe('PricingResultsGridConfig', () => {
   });
 
   it('should add distributor stock columns after each distributor when isDistributorStockVisible flag is on true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isCurrencySymbolVisible$ = of(false);
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = () => {
+      return <any>'$';
+    };
+    const config = TestBed.inject(PricingResultsGridConfig);
+    const expectedNoOfColumns = 10;
+
+    config.getGridOptions(
+      [
+        { distributorId: '1', name: 'distributor1' },
+        { distributorId: '2', name: 'distributor2' },
+      ] as any,
+      true
+    );
+
+    expect(config.options.columns[4].caption).toEqual('distributor1');
+    expect(config.options.columns[4].dataField).toEqual('1');
+
+    expect(config.options.columns[5].caption).toEqual('distributor1 Stock');
+    expect(config.options.columns[5].dataField).toEqual('1 stock');
+
+    expect(config.options.columns[6].caption).toEqual('distributor2');
+    expect(config.options.columns[6].dataField).toEqual('2');
+
+    expect(config.options.columns[7].caption).toEqual('distributor2 Stock');
+    expect(config.options.columns[7].dataField).toEqual('2 stock');
+
+    expect(config.options.columns.length).toEqual(expectedNoOfColumns);
+  });
+
+  it('should NOT add distributor stock columns after each distributor when isDistributorStockVisible flag is on false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isCurrencySymbolVisible$ = of(false);
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = () => {
+      return <any>'$';
+    };
+    const config = TestBed.inject(PricingResultsGridConfig);
+    const expectedNoOfColumns = 8;
+
+    config.getGridOptions(
+      [
+        { distributorId: '1', name: 'distributor1' },
+        { distributorId: '2', name: 'distributor2' },
+      ] as any,
+      false
+    );
+
+    expect(config.options.columns[4].caption).toEqual('distributor1');
+    expect(config.options.columns[4].dataField).toEqual('1');
+
+    expect(config.options.columns[5].caption).toEqual('distributor2');
+    expect(config.options.columns[5].dataField).toEqual('2');
+
+    expect(config.options.columns.length).toEqual(expectedNoOfColumns);
+  });
+
+  it('should add currency symbol when isCurrencySymbolVisible flag is on true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isCurrencySymbolVisible$ = of(true);
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = () => {
       return <any>'$';
@@ -153,7 +232,9 @@ describe('PricingResultsGridConfig', () => {
     expect(config.options.columns.length).toEqual(expectedNoOfColumns);
   });
 
-  it('should NOT add distributor stock columns after each distributor when isDistributorStockVisible flag is on false', () => {
+  it('should NOT add currency symbol when isCurrencySymbolVisible flag is on false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isCurrencySymbolVisible$ = of(false);
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = () => {
       return <any>'$';
@@ -169,10 +250,10 @@ describe('PricingResultsGridConfig', () => {
       false
     );
 
-    expect(config.options.columns[4].caption).toEqual('distributor1 ($)');
+    expect(config.options.columns[4].caption).toEqual('distributor1');
     expect(config.options.columns[4].dataField).toEqual('1');
 
-    expect(config.options.columns[5].caption).toEqual('distributor2 ($)');
+    expect(config.options.columns[5].caption).toEqual('distributor2');
     expect(config.options.columns[5].dataField).toEqual('2');
 
     expect(config.options.columns.length).toEqual(expectedNoOfColumns);
