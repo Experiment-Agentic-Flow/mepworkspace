@@ -1,4 +1,7 @@
 {
+  "search": {
+    "addButton": "Add"
+  },
   "columns": {
     "source": "Quelle",
     "catalogNumber": "Katalognummer",

@@ -63,6 +63,5 @@ export const environment: IEnvironment = {
     showDistributorStock: true,
     showVendorCode: true,
   },
-  consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
   topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
 };
