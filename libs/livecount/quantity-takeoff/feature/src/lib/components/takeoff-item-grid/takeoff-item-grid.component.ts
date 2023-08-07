@@ -210,16 +210,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     //set up the grid's visible columns based on the data
     //after grid initialization, update directly on grid on item type change or on new item addition
     let gridItems = this.takeoffItems?.items();
-    if(this.isGroupingApplied){
-      let expandedRows = gridItems.filter(groupRow => groupRow.items?.length > 0).map(row => row.items);
-      if(expandedRows){
-        gridItems = [];
-        expandedRows.forEach(item => {
-          gridItems = [gridItems, ...item];
-        });
-      }
-    }
-    let columnsToShow = this.loadColumnsByRowsItemType(gridItems);
+    let uniqueItemTypes = this.getUniqueItemTypes(gridItems);
+    let columnsToShow = this.loadColumnsByRowsItemType(uniqueItemTypes);
     if (this.mepGrid?.dxGrid) {
       const allColumns = this.gridOptions.columns.map((col) => col.name) as string[];
       allColumns.forEach((columnName) => {
@@ -231,7 +223,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     //before grid initialization, update the grid option
     this.gridOptions.columns?.map((column) => {
       let columnName = column?.name;
-      if (
+      if ( columnName &&
         columnName !== 'itemDescription' &&
         columnName !== 'itemType' &&
         columnName !== 'rowSelector' &&
@@ -242,27 +234,39 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
+  private getUniqueItemTypes(gridItems: any[]) {
+    let uniqueItemTypes = [];
+    if (gridItems) {
+      if (this.isGroupingApplied) {
+        //get ItemType based on the Key and filter for desired ItemType and map ID value
+        let itemTypes = [...new Set(gridItems.map((row) => this.itemTypes[row.key]))];
+        itemTypes = itemTypes?.filter(itemType => itemType?.name === QuantityTakeoffItemType.pipeFitting || itemType?.name === QuantityTakeoffItemType.window);
+        uniqueItemTypes = itemTypes?.map(itemType => itemType.id);
+      }
+      else {
+        gridItems = gridItems?.filter(
+          (row) =>
+            QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.pipeFitting ||
+            QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
+        );
+        uniqueItemTypes = [...new Set(gridItems?.map((row) => row.itemType))];
+      }
+    }
+    return uniqueItemTypes;
+  }
   /**
    * load columns based on the rows item type
    * @param rows
    * @returns
    */
-  private loadColumnsByRowsItemType(rows: QuantityTakeoffItem[]) {
+  private loadColumnsByRowsItemType(uniqueItemTypes: string[]) {
     //Remove the below filter line once all the item types implementations are done.
-    if (rows) {
-      rows = rows.filter(
-        (row) =>
-          QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.pipeFitting ||
-          QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
-      );
-
-      const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))];
+    if (uniqueItemTypes) {
       let tempCol = [];
       uniqueItemTypes.forEach((itemType) => {
         let columnNames = this.gridConfig.getValues(QuantityTakeoffItemType[itemType]);
         tempCol.push(...columnNames);
       });
-
       let result = this.removeDuplicateColumns(tempCol);
       return result;
     }
@@ -307,23 +311,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
     this.isGroupingApplied = groupKeys.length > 0;
-    const editingOptions = this.mepGrid.dxGrid.instance.option('editing');
-    const columns = this.mepGrid.dxGrid.instance.getVisibleColumns();
-
-    if (editingOptions.allowUpdating !== !this.isGroupingApplied) {
-      editingOptions.allowUpdating = !this.isGroupingApplied;
-      this.mepGrid.dxGrid.instance.beginUpdate();
-      columns
-        .filter((column) => column.allowEditing)
-        .forEach((column) => {
-          this.mepGrid.dxGrid.instance.columnOption(
-            column.dataField,
-            'cssClass',
-            addOrRemoveReadOnlyCSS(<boolean>editingOptions.allowUpdating, column.cssClass)
-          );
-        });
-      this.mepGrid.dxGrid.instance.endUpdate();
-    }
   }
 
   deleteSelectedRow() {
