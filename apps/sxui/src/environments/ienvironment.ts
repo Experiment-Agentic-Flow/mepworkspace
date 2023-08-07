@@ -49,7 +49,6 @@ export interface IEnvironment {
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
   readonly features: IEnvironmentFeatures;
-  readonly consumerURI: string;
   readonly topazDiscoveryURI: string,
 }
 
@@ -102,7 +101,6 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierToAddress = null;
   requestSupplierToName = null;
   features = null;
-  consumerURI = null;
   topazDiscoveryURI: null
 }
 

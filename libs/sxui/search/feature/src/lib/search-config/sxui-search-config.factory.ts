@@ -9,10 +9,8 @@ import { featureScopeName } from '../transloco.scope';
 import {
   DiscoverySearchAdapterFactory
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import {
-  SourceFilterFactory
-} from '../../../../../../shared/estimating/content-provider/topaz-component/feature/src/lib/search-config/source-filters/source-filter.factory';
 import { SxuiResultFilterFactory } from './result-filters/results-filter.factory';
+import { SxuiSourceFilterFactory } from "./source-filters/source-filter.factory";
 
 @Injectable({
   providedIn: 'root',
@@ -26,25 +24,17 @@ export class SxSearchConfigFactory {
     private columnFactory: ColumnFactory,
     private adapterFactory: DiscoverySearchAdapterFactory,
     private resultFilterFactory: SxuiResultFilterFactory,
-    private sourceFilterFactory: SourceFilterFactory
+    private sourceFilterFactory: SxuiSourceFilterFactory
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
   getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
-    enum TopazComponentProvider {
-      ElectricalUK = "TopazElectricalUK",
-      MechanicalUK = "TopazMechanicalUK",
-      ElectricalNA = "TopazElectricalNA",
-      MechanicalNA = "TopazMechanicalNA",
-    }
-
     return forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.columnFactory.getColumns(),
       this.resultFilterFactory.getFilterCategories(),
-      //TODO check provider need
-      of(this.sourceFilterFactory.getFilters(TopazComponentProvider.ElectricalUK)),
+      of(this.sourceFilterFactory.getFilters()),
     ]).pipe(
       map(([providerName, columns, resultFilters, sourceFilters]) => {
         const config = {

@@ -12,8 +12,7 @@ export class SxuiResultFilterFactory {
   }
 
   getFilterCategories() {
-    //TODO here should be added sizes
-    return this.getResultFilterCategories(['manufacturerName', 'productType']);
+    return this.getResultFilterCategories(['manufacturerName', 'productType', 'componentName']);
   }
 
   private getResultFilterCategories(filterProperties: string[]) {
