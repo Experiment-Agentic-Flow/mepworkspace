@@ -32,8 +32,8 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.editStandard({ payload: { standardId, request } }));
   }
 
-  initializeShop(shopName: string) {
-    this.store.dispatch(hvacStandardsActions.initializeShop({ shopName }));
+  initializeShop(shopName: string, currency: string) {
+    this.store.dispatch(hvacStandardsActions.initializeShop({ shopName, currency }));
   }
 
   loadMaterials(shopId: string) {

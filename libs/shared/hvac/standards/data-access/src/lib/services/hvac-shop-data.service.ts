@@ -1,7 +1,12 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import {
+  Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
+  Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
+  Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
+  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse
+} from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
@@ -55,18 +60,6 @@ export class HvacShopDataService {
     return cloneDeep(this.materials);
   }
 
-  getMockShopId(): string {
-    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest);
-
-    return 'dummyShopId';
-  }
-
-  // extracted logic for mocking purposes
-  getMockShops(): Shop[] {
-    const shops: Shop[] = mockData.shops;
-    return shops;
-  }
-
   // extracted logic for mocking purposes
   getMockGauges(materialId: string): Gauge[] {
     return this.gauges.filter(gauge => gauge.materialId === materialId);
@@ -89,17 +82,8 @@ export class HvacShopDataService {
   }
 
   createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
-    this.debugLogger('createShop start', arguments);
+    return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest);
 
-    const shopId = this.getMockShopId();
-
-    return of(shopId).pipe(
-      delay(1500),
-      concatMap(item => {
-        this.debugLogger('Shop created with id:', shopId);
-        return of(item);
-      })
-    );
   }
 
   createStandard(createRequest: CreateStandardRequest): Observable<string> {
@@ -170,19 +154,8 @@ export class HvacShopDataService {
     );
   }
 
-  getShops(): Observable<Shop[]> {
-    this.debugLogger('getShops start', arguments);
-    //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO enable when the service is running
-
-    const availableShops: Shop[] = this.getMockShops();
-
-    return of(availableShops).pipe(
-      delay(1500),
-      concatMap(item => {
-        this.debugLogger('Shops retrieved:', availableShops);
-        return of(item);
-      })
-    );
+  getShops(): Observable<PageResponse<Shop>> {
+    return this.httpClient.get<PageResponse<Shop>>(this.config.hvacShopDataURI + '/shops');
   }
 
   getStandards(shopId: string, projectId: string = null): Observable<Standard[]> {
@@ -190,7 +163,7 @@ export class HvacShopDataService {
     //return this.httpClient.get<Standard[]>(`${this.config.hvacShopDataURI}/standards/${shopId}`);
 
     let mockStandards = this.getMockStandards();
-    if(projectId) {
+    if (projectId) {
       mockStandards = mockStandards.filter(standard => standard.projectId === projectId || standard.projectId === 'mockProject');
     }
     else {

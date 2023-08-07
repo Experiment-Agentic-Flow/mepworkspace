@@ -325,8 +325,8 @@ describe('HvacStandardsEffects', () => {
   describe('initializeShop$', () => {
     it('should call shopSelectedSuccess action when getShops returns a shop that matches the company name', () => {
       const shops: Shop[] = [
-        { shopId: 'shop1Id', name: 'Shop 1' },
-        { shopId: 'shop2Id', name: 'Shop 2' },
+        { id: 'shop1Id', name: 'Shop 1' },
+        { id: 'shop2Id', name: 'Shop 2' },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'Shop 1' }) });
 
@@ -345,8 +345,8 @@ describe('HvacStandardsEffects', () => {
 
     it('should call createShop action when getShops does not return a  shop that matches the company name', () => {
       const shops: Shop[] = [
-        { shopId: 'shop1Id', name: 'Shop 1' },
-        { shopId: 'shop2Id', name: 'Shop 2' },
+        { id: 'shop1Id', name: 'Shop 1' },
+        { id: 'shop2Id', name: 'Shop 2' },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'MissingShop' }) });
 

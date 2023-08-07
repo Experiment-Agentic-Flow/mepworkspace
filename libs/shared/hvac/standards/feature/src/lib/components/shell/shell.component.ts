@@ -13,29 +13,35 @@ export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
 
   customerAccountName: string;
+  region: string;
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly stateService: StateService) {
 
-    this.stateService.customer$
+    this.stateService.applicationSettings$
       .pipe(take(1))
       .subscribe((customer) =>
-        this.customerAccountName = customer.accountName
+        this.region = customer.region
       );
   }
 
   ngOnInit(): void {
-    let shopName = this.customerAccountName;
-    const maxLength = 128; // Imposed by the API
-    if (shopName.length > maxLength) {
-      // Max size allowed by Trimble Profiles is 1000: https://docs.trimblecloud.com/profiles/api-definition/index.html#tag/accounts,
-      shopName = shopName.substring(0, maxLength);
-    }
-    this.hvacStandardsFacade.initializeShop(shopName);
+    const shopName = "My First Shop";
+    this.hvacStandardsFacade.initializeShop(shopName, this.getCurrencyBasedOnRegion(this.region));
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-}
+  private getCurrencyBasedOnRegion(region: string): string {
+    switch (region) {
+      case "UK":
+        return "GBP";
+      case "CA":
+        return "CAD";
+      default:
+        return "USD";
+    }
+  }
+  }
