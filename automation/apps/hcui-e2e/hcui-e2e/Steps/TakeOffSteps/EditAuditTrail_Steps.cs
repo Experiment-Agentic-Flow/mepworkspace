@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.AuditTrail;
-using hcui_e2e.TestData.CustomItems;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -10,6 +9,7 @@ using TechTalk.SpecFlow;
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Pages.AuditTrail;
 using Xunit;
+using hcui_e2e.TestData;
 
 namespace hcui_e2e.Steps.TakeOffSteps
 {
@@ -19,13 +19,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private AssertHelper _assertHelper;
     private AuditTrailHelper _auditTrailHelper;
     private AuditTrailPage _auditTrailPage;
-    private CustomItemsData _editCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[0];
-    private CustomItemsData _editCountItem_2 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[2];
-    private CustomItemsData _editCountItem_3 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[4];
-    private CustomItemsData _editLengthAndCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[6];
-    private CustomItemsData _editLengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[1];
-    private CustomItemsData _editLengthItem_2 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[3];
-    private CustomItemsData _editLengthItem_3 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[5];
+    private EstimateLineItemData _editCountItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[0];
+    private EstimateLineItemData _editCountItem_2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[2];
+    private EstimateLineItemData _editCountItem_3 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[4];
+    private EstimateLineItemData _editLengthAndCountItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[6];
+    private EstimateLineItemData _editLengthItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[1];
+    private EstimateLineItemData _editLengthItem_2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[3];
+    private EstimateLineItemData _editLengthItem_3 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[5];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;

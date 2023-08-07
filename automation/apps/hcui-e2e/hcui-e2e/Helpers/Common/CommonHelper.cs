@@ -6,7 +6,7 @@ using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.TakeoffOptions;
-using hcui_e2e.TestData.CustomItems;
+using hcui_e2e.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System;
@@ -25,7 +25,7 @@ namespace hcui_e2e.Helpers.Common
     private AuditTrailPage _auditTrailPage;
     private ContentSearchHelper _contentSearchHelper;
     private Content.Content _countBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    private CustomItemsData _countBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private Content.Content _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private SearchItem _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
     private CustomItemHelper.CustomItemHelper _customItemHelper;
@@ -39,7 +39,7 @@ namespace hcui_e2e.Helpers.Common
     private ItemLibraryHelper _itemLibraryHelper;
     private Content.Content _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
     private Content.Content _lengthBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
-    private CustomItemsData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     private Content.Content _lengthBasedTradeService = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private SearchItem _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
     private ProjectHelper _projectHelper;
