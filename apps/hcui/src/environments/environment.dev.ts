@@ -69,6 +69,7 @@ export const environment: IEnvironment = {
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
+    showCurrencySymbol: false,
     showVendorCode: false
   },
   logRocketKey: 'nrtgow/estimationmepdev',

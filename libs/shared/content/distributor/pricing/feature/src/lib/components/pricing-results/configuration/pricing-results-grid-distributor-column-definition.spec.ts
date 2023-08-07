@@ -3,6 +3,13 @@ import { DistributorPriceCellTemplateComponent } from '../../../templates/distri
 import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
 import { DistributorStockCellTemplateComponent } from '../../../templates/distributor-stock-cell-template.component';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { StateService } from '../../../application-services/state.service';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+
+const stateServiceStub = MockService(StateService, {
+  isCurrencySymbolVisible$: of(false),
+});
 
 describe('PricingResultsGridDistributorColumnDefinition', () => {
   beforeEach(() => {
@@ -11,15 +18,14 @@ describe('PricingResultsGridDistributorColumnDefinition', () => {
       providers: [
         PricingResultsGridDistributorColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
 
   const distributor = { distributorId: '1', name: 'distributor1' } as any;
 
-
   describe('Distributor', () => {
-
     it('should return a column with distributor name as header', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = () => {
@@ -51,10 +57,9 @@ describe('PricingResultsGridDistributorColumnDefinition', () => {
         component: DistributorPriceCellTemplateComponent,
       });
     });
-  })
+  });
 
   describe('Distributor Stock', () => {
-
     it('should return a column with distributor stock name as header', () => {
       const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
       const distributorColumn = columnDefenition.distributorStock(distributor);
@@ -81,7 +86,5 @@ describe('PricingResultsGridDistributorColumnDefinition', () => {
         component: DistributorStockCellTemplateComponent,
       });
     });
-  })
-
-
+  });
 });

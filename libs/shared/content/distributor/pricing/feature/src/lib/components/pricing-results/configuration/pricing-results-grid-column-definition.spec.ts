@@ -1,6 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PricingResultsGridColumnDefinition } from './pricing-results-grid-column-definition';
+import { StateService } from '../../../application-services/state.service';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+
+const stateServiceStub = MockService(StateService, {
+  isCurrencySymbolVisible$: of(false),
+});
 
 describe('PricingResultsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -9,6 +16,7 @@ describe('PricingResultsGridColumnDefinition', () => {
       providers: [
         PricingResultsGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -48,7 +56,7 @@ describe('PricingResultsGridColumnDefinition', () => {
           dataField: 'acceptedPrice',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
-          dataType:'number'
+          dataType: 'number',
         },
       },
       {
