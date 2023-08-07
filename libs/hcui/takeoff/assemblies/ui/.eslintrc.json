@@ -5,7 +5,7 @@
     {
       "files": ["*.ts"],
       "parserOptions": {
-        "project": ["libs/hcui/takeoff/shared/ui/tsconfig.*?.json"]
+        "project": ["libs/hcui/takeoff/assemblies/ui/tsconfig.*?.json"]
       },
       "extends": ["plugin:@nrwl/nx/angular", "plugin:@angular-eslint/template/process-inline-templates"],
       "rules": {
