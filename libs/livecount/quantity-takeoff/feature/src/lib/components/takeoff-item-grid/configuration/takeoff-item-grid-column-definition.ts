@@ -46,7 +46,7 @@ export class TakeoffItemGridColumnDefinition {
     fixed: true,
     cssClass: 'item-type-class',
     allowFixing: true,
-    calculateCellValue: this.itemTypeDisplayValue.bind(this),
+    customizeText: this.itemTypeDisplayValue.bind(this),
     customEditCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
@@ -58,7 +58,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   itemTypeDisplayValue(data){
-    return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${data.itemType}`)
+    return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${data.value}`)
   }
 
   private validateItemDescriptionUnique(event) {

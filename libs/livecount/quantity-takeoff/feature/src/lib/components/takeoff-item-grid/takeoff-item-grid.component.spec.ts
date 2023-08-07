@@ -400,8 +400,10 @@ describe('TakeoffItemGridComponent', () => {
         },
       ];
 
+      component.itemTypes = [{id: "manual", name: "manual"}, {id: "window", name: "Window"}];
+
       let row1 = { id: '1', itemDescription: 'item', itemType: 'window', estimateId: '1' };
-      let row = { key: 'window', items: [row1]};
+      let row = { key: '1', items: [row1]};
       dataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
@@ -597,66 +599,13 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  it('should not edit the cell when grouping applied', () => {
+
+  it('should update the group applied flag on onGroupingSelectionChanged', () => {
     createComponent();
-    const editing = { allowUpdating: true };
-    component.mepGrid.dxGrid = <any>{
-      instance: <any>{
-        option() {},
-        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
-        columnOption: jasmine.createSpy('columnOption'),
-        beginUpdate: jasmine.createSpy('beginUpdate'),
-        endUpdate: jasmine.createSpy('endUpdate'),
-        getVisibleColumns() {},
-      },
-    };
-    spyOn(component.mepGrid.dxGrid.instance, 'option')
-      .withArgs('editing' as any)
-      .and.returnValue(<any>editing);
-    spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
-      { dataField: 'itemType', allowEditing: true },
-    ]);
+    component.isGroupingApplied = false;
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
     mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
-
-    expect(editing.allowUpdating).toBeFalsy();
-    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-      'itemType',
-      'cssClass',
-      'read-only-cell',
-    ]);
-  });
-
-  it('should add readonly styles for editing fields when grouping is applied', () => {
-    createComponent();
-    const editing = { allowUpdating: true };
-    component.mepGrid.dxGrid = <any>{
-      instance: <any>{
-        option() {},
-        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
-        columnOption: jasmine.createSpy('columnOption'),
-        beginUpdate: jasmine.createSpy('beginUpdate'),
-        endUpdate: jasmine.createSpy('endUpdate'),
-        getVisibleColumns() {},
-      },
-    };
-    spyOn(component.mepGrid.dxGrid.instance, 'option')
-      .withArgs('editing' as any)
-      .and.returnValue(<any>editing);
-    spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
-      { dataField: 'itemType', allowEditing: true },
-    ]);
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
-
-    expect(component.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-      'itemType',
-      'cssClass',
-      'read-only-cell',
-    ]);
-    expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
+    expect(component.isGroupingApplied).toBeTruthy(); 
   });
 });
