@@ -3,6 +3,9 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngn
 import { PricingResultsGridConfig } from './pricing-results-grid.config';
 import { PricingResultsGridColumnDefinition } from './pricing-results-grid-column-definition';
 import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
+import { StateService } from '../../../application-services/state.service';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 function toCamelCase(str: string) {
   const words = str.split(/[\s\-]+/);
@@ -11,6 +14,10 @@ function toCamelCase(str: string) {
   });
   return capitalizedWords.join('');
 }
+
+const stateServiceStub = MockService(StateService, {
+  isCurrencySymbolVisible$: of(false),
+});
 
 describe('PricingResultsGridConfig', () => {
   beforeEach(() => {
@@ -21,6 +28,7 @@ describe('PricingResultsGridConfig', () => {
         PricingResultsGridColumnDefinition,
         PricingResultsGridDistributorColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
