@@ -6,7 +6,6 @@ import { SearchStateService } from "@hcworkspace/sxui/search/feature";
 import { ContentSearchProviderConfig } from "@hcworkspace/shared/content/unified-search/feature";
 import { SxSearchConfigFactory } from '@hcworkspace/sxui/search/feature';
 
-
 @Injectable({
     providedIn: 'root',
   })

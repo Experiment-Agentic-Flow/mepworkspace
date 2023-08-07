@@ -101,7 +101,7 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierToAddress = null;
   requestSupplierToName = null;
   features = null;
-  topazDiscoveryURI: null
+  topazDiscoveryURI = null
 }
 
 interface IEnvironmentFeatures {
@@ -110,5 +110,4 @@ interface IEnvironmentFeatures {
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
   showVendorCode: boolean;
-
 }

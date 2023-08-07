@@ -16,7 +16,7 @@ import {
   DiscoverySearchAdapter,
 } from "@hcworkspace/shared/content/provider/topaz/discovery/data-access";
 
-describe('SxuiDataSearchConfig', () => {
+describe('SxuiSearchConfigFactory', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
