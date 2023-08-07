@@ -28,7 +28,7 @@
     "source": "Custom",
     "measure": "L"
   },
-  //Create a count based custom item
+  //Create a count based custom item - Sample Data 2
   //Assert the created count based custom item in custom item grid and audit trail grid
   {
     "itemDescription": "CustomItem2",
@@ -92,7 +92,7 @@
     "catalogueNumber": "LengthBasedCat123",
     "itemIs": "Length Based",
     "quantity": "15.50",
-    "wbsTag": "",
+    "wbsTag": "WBS",
     "sizeOne": "4",
     "sizeTwo": "5",
     "sizeThree": "6",
@@ -120,7 +120,7 @@
     "catalogueNumber": "CountBasedCustomitem2",
     "itemIs": "Count Based",
     "quantity": "100",
-    "wbsTag": "",
+    "wbsTag": "WBS",
     "sizeOne": "1/4",
     "sizeTwo": "2/3",
     "sizeThree": "",
