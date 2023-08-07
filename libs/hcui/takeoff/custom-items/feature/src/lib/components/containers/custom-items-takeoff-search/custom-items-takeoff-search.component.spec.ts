@@ -4,16 +4,16 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
-import { CustomItemsTakeoffPanelComponent } from '../custom-items-takeoff-panel/custom-items-takeoff-panel.component';
-import { CustomItemsTakeoffComponent } from './custom-items-takeoff.component';
-import { CreateCustomItemPanelComponent } from '../create-custom-item-panel/create-custom-item-panel.component';
+import { StateService } from '../../../application-services/state.service';
+import { CustomItemGridComponent } from '../../custom-item-grid/custom-item-grid.component';
+import { CustomItemsTakeoffPanelComponent } from '../../custom-items-takeoff-panel/custom-items-takeoff-panel.component';
+import { CustomItemsTakeoffSearchComponent } from './custom-items-takeoff-search.component';
+import { CreateCustomItemPanelComponent } from '../../create-custom-item-panel/create-custom-item-panel.component';
 import { By } from '@angular/platform-browser';
 
-describe('CustomItemsTakeoffComponent', () => {
-  let component: CustomItemsTakeoffComponent;
-  let fixture: ComponentFixture<CustomItemsTakeoffComponent>;
+describe('CustomItemsTakeoffSearchComponent', () => {
+  let component: CustomItemsTakeoffSearchComponent;
+  let fixture: ComponentFixture<CustomItemsTakeoffSearchComponent>;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   let mockLineItem: EstimateLineItem;
@@ -58,7 +58,7 @@ describe('CustomItemsTakeoffComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [
-        CustomItemsTakeoffComponent,
+        CustomItemsTakeoffSearchComponent,
         MockComponent(CustomItemGridComponent),
         MockComponent(CustomItemsTakeoffPanelComponent),
         MockComponent(CreateCustomItemPanelComponent),
@@ -69,7 +69,7 @@ describe('CustomItemsTakeoffComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CustomItemsTakeoffComponent);
+    fixture = TestBed.createComponent(CustomItemsTakeoffSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));
@@ -115,7 +115,7 @@ describe('CustomItemsTakeoffComponent', () => {
 
   it('should display CreateCustomItemPanel when isDisplayCreateCustomItemPanel is true', () => {
     customItemsTakeoffFacade.isDisplayCreateCustomItemPanel$ = of(true);
-    const fixture = TestBed.createComponent(CustomItemsTakeoffComponent);
+    const fixture = TestBed.createComponent(CustomItemsTakeoffSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -128,7 +128,7 @@ describe('CustomItemsTakeoffComponent', () => {
 
   it('should display CustomItemsTakeoffPanel when isDisplayTakeoffCustomItemPanel is true', () => {
     customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$ = of(true);
-    const fixture = TestBed.createComponent(CustomItemsTakeoffComponent);
+    const fixture = TestBed.createComponent(CustomItemsTakeoffSearchComponent);
     component = fixture.componentInstance;
 
     fixture.detectChanges();

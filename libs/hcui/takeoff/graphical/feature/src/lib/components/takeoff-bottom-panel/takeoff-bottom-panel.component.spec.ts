@@ -20,7 +20,7 @@ import { of } from 'rxjs';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
-import { CustomItemsTakeoffComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { FavoriteTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
 
@@ -50,7 +50,7 @@ describe('GraphicalPanelBottomComponent', () => {
         MockComponent(CustomItemsOverviewComponent),
         MockComponent(HvacTakeoffComponent),
         MockComponent(LibraryTakeoffSearchComponent),
-        MockComponent(CustomItemsTakeoffComponent),
+        MockComponent(CustomItemsTakeoffSearchComponent),
         MockComponent(FavoriteTakeoffSearchComponent),
       ],
       providers: [
