@@ -49,10 +49,6 @@
   padding-left: 0 !important;
   padding-right: 0 !important;
 
-  .dx-datagrid-text-content {
-    background-color: $col_gray_18;
-  }
-
   .dx-template-wrapper.distributor-cell {
     background-color: white !important;
     padding-left: 8px !important;
@@ -73,7 +69,6 @@
     border: 1px solid #009ad9 !important;
   }
 }
-
 :host ::ng-deep #priceResultsGrid {
   .dx-template-wrapper {
     font-size: $font-size-14;
@@ -85,5 +80,9 @@
 
   .dx-datagrid-text-content {
     background-color: $col_gray_18;
+  }
+
+  .dx-datagrid-total-footer .dx-datagrid-text-content {
+    background-color: white;
   }
 }
