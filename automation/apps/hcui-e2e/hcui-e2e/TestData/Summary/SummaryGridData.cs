@@ -15,6 +15,8 @@ namespace hcui_e2e.TestData.Summary
     public string NetPrice { get; set; }
     public string LaborHrs { get; set; }
     public string PriceLaborUnit { get; set; }
+    public string PriceUnit { get; set; }
+    public string LaborUnit { get; set; }
     public string TotalPrice { get; set; }
     public string TotalLaborHrs { get; set; }
     public string EditedNetPrice { get; set; }
