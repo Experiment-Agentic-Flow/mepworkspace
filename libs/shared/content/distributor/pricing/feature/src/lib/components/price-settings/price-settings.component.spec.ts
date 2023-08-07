@@ -108,7 +108,7 @@ describe('PriceSettingsComponent', () => {
     expect(alternatesTitle.textContent).toContain('translated-title');
   });
 
-  it('should have alternates container if isAlternatesVisible is true', () => {
+  it('should have alternates container and toggle button on if isAlternatesVisible is true', () => {
     const fixture = TestBed.createComponent(PriceSettingsComponent);
     component = fixture.componentInstance;
     component.isAlternatesVisible = true;
@@ -117,6 +117,7 @@ describe('PriceSettingsComponent', () => {
     const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer')).nativeElement as HTMLHeadingElement;
 
     expect(alternatesContainer).toBeTruthy();
+    expect(component.isAlternatesEnable).toBeTruthy();
   });
 
   it('onDistributorsSelectionChanged should assign selected distributors for pricing', () => {
