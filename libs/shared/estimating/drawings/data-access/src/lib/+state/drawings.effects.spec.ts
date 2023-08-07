@@ -1790,7 +1790,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.changeSelectedFolderWhenSelectedDrawingIsChanged$).toBeObservable(hot('-', {}));
+      expect(subject.changeSelectedFolderWhenSelectedDrawingIsChanged$).toBeObservable(hot('-'));
     });
 
     it('should emit set unmanaged folder when newly selected drawing does not have connect file id', () => {

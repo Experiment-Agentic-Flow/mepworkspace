@@ -106,12 +106,12 @@ export class ToolsService implements OnDestroy {
     if (this.enableAreaTool) {
       tools.push(this.toolsProvider.areaTakeoffAnnotation);
     }
-    if (this.enableManualCountTool) {
-      tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
-    }
     if (this.enableLengthTool) {
       tools.push(this.toolsProvider.lengthTakeoffAnnotation);
     }
+    if (this.enableManualCountTool) {
+      tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
+    }    
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
     }
