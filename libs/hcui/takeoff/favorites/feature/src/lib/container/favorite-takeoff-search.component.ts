@@ -1,6 +1,7 @@
 import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { featureScopeName as sharedFeatureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -15,13 +16,15 @@ import { TakeoffFavoritesFeatureStateServiceInterface } from '../application-ser
 })
 export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;
-  
+
   contentSearchOptions = new ContentSearchOptions();
   destroyed$ = new Subject();
   isLibraryItemSelected = false;
+  isAssemblySelected = false;
 
   constructor(
     private libraryTakeoffFacade: LibraryTakeoffFacade,
+    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private stateService: TakeoffFavoritesFeatureStateServiceInterface,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
@@ -56,6 +59,8 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
         case Catalog.Assemblies:
         case Catalog.AssemblyLibrary:
           this.isLibraryItemSelected = false;
+          this.isAssemblySelected = true;
+          this.assemblyTakeoffFacade.takeoffAssemblyContent(catalog, itemId);
           break;
         case Catalog.Luckins:
           this.toastService.error(
@@ -63,6 +68,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
           );
           break;
         default:
+          this.isAssemblySelected = false;
           this.isLibraryItemSelected = true;
           this.libraryTakeoffFacade.takeoffLibraryContent(catalog, itemId);
       }

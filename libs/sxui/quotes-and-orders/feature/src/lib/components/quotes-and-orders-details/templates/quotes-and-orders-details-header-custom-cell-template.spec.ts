@@ -67,7 +67,7 @@ describe('HeaderCustomTemplateComponent', () => {
     },
     {
       dataField: 'requestPrice',
-      caption: 'Price',
+      caption: 'Price ($)',
       expectField: 'requestPriceHeader',
     },
     {
@@ -82,7 +82,7 @@ describe('HeaderCustomTemplateComponent', () => {
     },
     {
       dataField: 'responsePrice',
-      caption: 'Price',
+      caption: 'Price ($)',
       expectField: 'responsePriceHeader',
     },
     {
