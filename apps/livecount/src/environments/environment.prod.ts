@@ -90,5 +90,5 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   trimbleConnectEnvironment: 'prod',
   psetsURI:'https://pset-api.us-east-1.connect.trimble.com/v1/',
-  quantityTakeoffURI: 'https://services.trimbleplatform.com/quantitytakeoff',
+  quantityTakeoffURI: '', // TODO: Add URL once it is ready
 };
