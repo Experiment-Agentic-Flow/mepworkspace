@@ -64,7 +64,6 @@
 }
 
 .dx-placeholder {
-  //wjhy have one placeholder css when you can have 2 placeholder css
   color: $gray_3;
   font-style: $font-style-italic;
 }
@@ -80,10 +79,6 @@
 .dx-datagrid {
   color: $trimble_gray;
 }
-
-// .dx-menu-item {
-//   color: $white;
-// }
 
 //To show toaster above all other components
 .dx-overlay-wrapper.dx-toast-wrapper {

@@ -17,7 +17,6 @@ import { SxuiSourceFilterFactory } from "./source-filters/source-filter.factory"
 })
 export class SxSearchConfigFactory {
   private translationScope: ProviderScope | undefined;
-
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private translocoService: TranslocoService,
