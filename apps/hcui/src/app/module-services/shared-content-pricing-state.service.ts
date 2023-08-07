@@ -19,6 +19,7 @@ export class SharedContentPricingStateService extends StateService {
   menuType = 'Estimates';
   featureDevBreadcrumbs$: Observable<boolean>;
   isDistributorStockVisible$: Observable<boolean>;
+  isAlternatesVisible$: Observable<boolean>;
 
   constructor(
     navigationFacade: NavigationFacade,
@@ -48,5 +49,7 @@ export class SharedContentPricingStateService extends StateService {
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
+
+    this.isAlternatesVisible$ = featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
   }
 }

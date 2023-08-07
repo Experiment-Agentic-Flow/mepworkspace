@@ -29,6 +29,7 @@ describe('PriceSettingsComponent', () => {
 
       const stateServiceStub = MockService(StateService, {
         startingBreadcrumb$: of([]),
+        isAlternatesVisible$: EMPTY,
         priceResultsRoute: 'pricing-results',
       });
 
@@ -84,6 +85,38 @@ describe('PriceSettingsComponent', () => {
     const panelTitle = fixture.debugElement.query(By.css('#priceSettingsTitle')).nativeElement as HTMLHeadingElement;
 
     expect(panelTitle.textContent).toContain('translated-title');
+  });
+
+  it('should have a translated alternates title if isAlternatesVisible is true', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('distributorPricing.priceSettingsPage.alternates', undefined, 'en')
+      .and.returnValue('translated-title');
+
+    const fixture = TestBed.createComponent(PriceSettingsComponent);
+    component = fixture.componentInstance;
+    component.isAlternatesVisible = true;
+    fixture.detectChanges();
+
+    const alternatesTitle = fixture.debugElement.query(By.css('#alternatesTitle')).nativeElement as HTMLHeadingElement;
+    const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer')).nativeElement as HTMLHeadingElement;
+
+    expect(alternatesContainer).toBeTruthy();
+    expect(alternatesTitle.textContent).toContain('translated-title');
+  });
+
+  it('should have alternates container if isAlternatesVisible is true', () => {
+    const fixture = TestBed.createComponent(PriceSettingsComponent);
+    component = fixture.componentInstance;
+    component.isAlternatesVisible = true;
+    fixture.detectChanges();
+
+    const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer')).nativeElement as HTMLHeadingElement;
+
+    expect(alternatesContainer).toBeTruthy();
   });
 
   it('onDistributorsSelectionChanged should assign selected distributors for pricing', () => {
