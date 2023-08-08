@@ -262,6 +262,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isAutoCountSearchPopupShown: boolean;
   isRenameDrawingActive = false;
+  renameCurrentDrawingToolId: string;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -281,14 +282,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stylesFacade: StylesFacade,
     private toastService: MepToastService,
-    private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     private autoRenameFacade: AutoRenameFacade,
+    private toolsProvider: ToolsProvider,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService
+    public stateService: StateService,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+    this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
   }
 
   private handleAddersAndElevations() {
@@ -1030,7 +1032,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.knownLength.value = knownLengthValue;
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.setCalibrateKnownLength, this.knownLength, {
       displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });
@@ -1086,7 +1087,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private enableCalibrateScaleMode() {
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.calibrateScaleMode, null, {
       displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });
@@ -1100,7 +1100,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
       displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });

@@ -32,7 +32,7 @@
     border-left: 1px solid $col_gray_11;
     border-right: 1px solid $col_gray_11;
   }
-  
+
   .dx-datagrid-text-content {
     font-family: $sans-serif;
     font-style: normal !important;
@@ -62,6 +62,8 @@
   }
 
   .dx-template-wrapper {
+    font-size: $font-size-14;
+
     .dx-header-filter-menu {
       .dx-overlay-content {
         padding-bottom: 16px;
@@ -78,11 +80,11 @@
   }
 
   .dx-header-row td {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid-text-content {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
     color: #464b52;
   }
 
