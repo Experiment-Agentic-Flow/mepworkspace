@@ -505,7 +505,7 @@ describe('TakeoffMeasureComponent', () => {
         const component = fixture.componentInstance;
         component.isMeasureTypeVisible = false;
         component.takeoffForm = new FormGroup({});
-        fixture.detectChanges();
+        component.onMeasureTypeChange();
 
         tick(500);
         component.lengthInput = <any>{ instance: { focus() {} } };
