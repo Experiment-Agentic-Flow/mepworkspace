@@ -5,6 +5,7 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { AssemblyQuantityCellTemplateComponent } from './components/assembly-details/templates/assembly-quantity-cell-template.component';
 import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembly-details/templates/assembly-item-frequency-template.component';
+import { DxSelectBoxModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
@@ -12,6 +13,7 @@ import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembl
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
+    DxSelectBoxModule,
   ],
   declarations: [AssemblyQuantityCellTemplateComponent, AssemblyItemFrequencyCellTemplateComponent],
   providers: [
