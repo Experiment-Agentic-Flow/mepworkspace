@@ -40,6 +40,7 @@ describe('HvacStandardsEffects', () => {
   beforeEach(() => {
     const hvacShopDataService: HvacShopDataService = <any>{
       getShops() { },
+      getAllShops() { },
       createShop() { },
       createStandard() { },
       getAllMaterials() { },
@@ -334,8 +335,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'Shop 1', currency: "USD" }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const responsePage: PageResponse<Shop> = { items: shops, itemsCount: 2, totalItems: 2, totalPages: 1 };
-      const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(responsePage));
+      const serviceSpy = spyOn(hvacShopDataService, 'getAllShops').and.returnValue(of(shops));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -351,9 +351,8 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'MissingShop', currency: "USD" }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const responsePage: PageResponse<Shop> = { items: shops, itemsCount: 2, totalItems: 2, totalPages: 1 };
-
-      const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(responsePage));
+     
+      const serviceSpy = spyOn(hvacShopDataService, 'getAllShops').and.returnValue(of(shops));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -374,7 +373,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'DummyShopName', currency: "USD" }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = spyOn(hvacShopDataService, 'getAllShops').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.shops.getShopsError', error: 'error!' };
 

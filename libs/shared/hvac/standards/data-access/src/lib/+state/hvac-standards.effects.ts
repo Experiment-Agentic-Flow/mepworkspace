@@ -3,12 +3,12 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { HvacShopDataService } from '../services/hvac-shop-data.service';
-import { map, switchMap, catchError, filter } from 'rxjs/operators';
+import { map, switchMap, catchError, filter, mergeAll } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { PageResponse, Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable()
 export class HvacStandardsEffects {
@@ -100,17 +100,17 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.initializeShop),
       switchMap((action) =>
-        this.hvacShopDataService.getShops().pipe(
-          map((allShopsResult: PageResponse<Shop>) => {      
-            if (allShopsResult.itemsCount > 0) {
-              let selectedShop = allShopsResult.items.find((shop) => shop.name === action.shopName);
-              if (selectedShop) {
-                return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency });
-              }
+      this.hvacShopDataService.getAllShops().pipe(
+        map((allShopsResult: Shop[]) => {      
+          if (allShopsResult && allShopsResult.length > 0) {
+            let selectedShop = allShopsResult.find((shop) => shop.name === action.shopName);
+            if (selectedShop) {
+              return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency });
             }
-            return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopName, currency: action.currency } })
-          }),
-          catchError((error) => {
+          }
+          return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopName, currency: action.currency } })
+        }),
+         catchError((error) => {
             let innerError = this.createErrorMessage('hvacStandards.shops.getShopsError', error);
             this.showApiError(innerError);
             return of(hvacStandardsActions.shopSelectedFailure(innerError));

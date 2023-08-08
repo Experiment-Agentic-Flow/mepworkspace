@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, forkJoin, of } from 'rxjs';
 import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
@@ -8,7 +8,7 @@ import {
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap } from 'rxjs/operators';
+import { delay, concatMap, expand, toArray, switchMap, map, mergeMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
 import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
@@ -154,8 +154,47 @@ export class HvacShopDataService {
     );
   }
 
-  getShops(): Observable<PageResponse<Shop>> {
-    return this.httpClient.get<PageResponse<Shop>>(this.config.hvacShopDCSURI + '/shops');
+  getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
+    return this.httpClient.get<PageResponse<Shop>>(this.config.hvacShopDCSURI + `/shops?pageable.pageNumber=${pageNumber}&Pageable.PageSize=${pageSize}`);
+  }
+
+  getAllShops(pageSize = 100): Observable<any> {
+    let pageNumber = 1;
+    let shopResponses = undefined;
+    return this.getShops(pageNumber, pageSize).pipe(
+      mergeMap((response) => {
+        if (!response || response.totalItems == 0) {
+          shopResponses = [];
+          return EMPTY;
+        }
+
+        shopResponses = response;
+        if (response.totalPages === 1) {
+          return EMPTY;
+        }
+
+        const requests = [];
+        for (let page = 2; page <= response.totalPages; page++) {
+          requests.push(this.getShops(page, pageSize));
+        }
+
+        return forkJoin(requests)
+      }),
+      map((responses): PageResponse<Shop>[] => {
+        let items = [];
+        if (shopResponses && shopResponses.itemCount > 0) {
+          items.push(...shopResponses.items)
+        }
+
+        responses.forEach((response: PageResponse<Shop>) =>
+        {
+          if (response.items && response.itemCount > 0) {
+            items.push(...response.items)
+          }
+        })
+        return items;
+      })
+    );
   }
 
   getStandards(shopId: string, projectId: string = null): Observable<Standard[]> {
