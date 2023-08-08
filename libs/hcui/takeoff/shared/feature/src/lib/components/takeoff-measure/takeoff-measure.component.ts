@@ -53,7 +53,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.disableCountLengthOnMeasureTypeChange();
     this.updateFormValuesOnStateChange();
     this.updateStateOnFormEdits();
-    this.focusQuantityInput();
 
     this.takeoffMeasureFacade.updateTakeoffCount$
       .pipe(
