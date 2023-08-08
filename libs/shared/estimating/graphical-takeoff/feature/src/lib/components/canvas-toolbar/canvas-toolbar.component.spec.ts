@@ -80,7 +80,6 @@ describe('CanvasToolbarComponent', () => {
         category: TOOL_CATEGORY.views,
         name: 'Select',
         tool: { name: 'select' },
-        cssIcon: 'fa fa-mouse-pointer',
         svgIcon: null,
         enabled: true,
         default: true,
@@ -98,7 +97,6 @@ describe('CanvasToolbarComponent', () => {
         category: TOOL_CATEGORY.views,
         name: 'Pan',
         tool: { name: 'pan' },
-        cssIcon: 'fas fa-arrows-alt',
         svgIcon: null,
         enabled: true,
         default: false,
@@ -118,7 +116,6 @@ describe('CanvasToolbarComponent', () => {
         tool: {
           name: 'drawLine',
         },
-        cssIcon: 'far fa-meh',
         state: false,
         enabled: true,
         active: false,
@@ -343,10 +340,9 @@ describe('CanvasToolbarComponent', () => {
           category: TOOL_CATEGORY.commands,
           state: false, // gets toggled to true
           name: 'name',
-          cssIcon: 'css',
           id: 'aaa',
         };
-        const mockActiveTool: CanvasCommand = { ...mockCommand, state: false, name: 'name', cssIcon: 'css' };
+        const mockActiveTool: CanvasCommand = { ...mockCommand, state: false, name: 'name'};
 
         component.activateTool(mockCommand);
 
@@ -359,7 +355,6 @@ describe('CanvasToolbarComponent', () => {
           category: TOOL_CATEGORY.commands,
           state: false, // gets toggled to true
           name: 'name',
-          cssIcon: 'css',
           id: 'aaa',
         };
         const toolButton = { blur() {} } as HTMLElement;
@@ -377,7 +372,6 @@ describe('CanvasToolbarComponent', () => {
           category: TOOL_CATEGORY.commands,
           state: false, // gets toggled to true
           name: 'name',
-          cssIcon: 'css',
           id: 'aaa',
         };
 

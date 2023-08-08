@@ -145,3 +145,11 @@ div{
 .title {
   padding: 15px 0px 0px 10px;
 }
+
+.project-item,
+.bom-format-item,
+.cost-code-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
