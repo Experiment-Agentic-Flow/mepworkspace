@@ -48,13 +48,14 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
     return this.renameDrawingForm.controls;
   }
 
-  onClose() {
+  onClose(event: Event) {
     this.submitted = false;
     // Closing the window
     this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+    this.stopEventPropagation(event);
   }
 
-  onCommit() {
+  onCommit(event: Event) {
     this.submitted = true;
     const newDrawingName = this.renameDrawingForm.value.drawingName;
 
@@ -69,9 +70,19 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
         this.stateService.renameDrawing(this.selectedDrawing.id, newDrawingName, this.selectedDrawing.name);
         this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
       });
+    this.stopEventPropagation(event);
+  }
+
+  renameDrawingFromClick(event: Event) {
+    this.stopEventPropagation(event);
   }
 
   selectInputText() {
     this.drawingName.nativeElement.select();
+  }
+
+  private stopEventPropagation(event: Event) {
+    event.stopPropagation();
+    event.preventDefault();
   }
 }
