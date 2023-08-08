@@ -37,6 +37,12 @@
                 [installationMethodOptions]="installationMethodOptions">       
             </mep-cable-installation-method>
             <br>
+            <mep-cable-distance
+                [thermalInsulation]="cable.thermalInsulation"
+                [thermalInsulationOptions]="thermalInsulationOptions"
+                [calculatedCi]="calculatedCi"
+                (isValid)="isValidDistance=$event">     
+            </mep-cable-distance>
             <mep-cable-depth-of-lay
                 [inGroundProperties]="cable.inGroundProperties"
                 [inGroundPropertiesOptions]="inGroundPropertiesOptions"
