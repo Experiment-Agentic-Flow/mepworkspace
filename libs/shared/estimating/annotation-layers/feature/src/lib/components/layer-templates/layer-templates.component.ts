@@ -59,10 +59,9 @@ export class LayerTemplatesComponent {
     ];
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.dataSource = this.layerTemplates;
-    this.mepGrid?.dxGrid?.instance.refresh();
   }
 
-  onToolbarPreparing(e) {
+  private onToolbarPreparing(e) {
     const { items } = e.toolbarOptions;
     const searchPanelIndex = items.findIndex((item) => item.name === 'searchPanel');
     items[searchPanelIndex].location = 'before';

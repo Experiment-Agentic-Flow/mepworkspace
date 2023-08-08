@@ -43,10 +43,15 @@ describe('LayerTemplatesGridConfig', () => {
     });
   });
 
-  it('should call getGridOptions()', () => {
+  it('getGridOptions should return correct custom options', () => {
     const config = TestBed.inject(LayerTemplatesGridConfig);
-    const spy = spyOn(config, 'getGridOptions').and.callThrough();
-    config.getGridOptions();
-    expect(spy).toHaveBeenCalled();
+
+    const gridOptions = config.getGridOptions();
+    expect(gridOptions.selection.mode).toBe('single');
+    expect(gridOptions.scrolling.showScrollbar).toBe('onHover');
+    expect(gridOptions.editing.mode).toBe('cell');
+    expect(gridOptions.keyExpr).toBe('id');
+    expect(gridOptions.sorting.mode).toBe('multiple');
+    expect(gridOptions.toolbarOptions.visible).toBeTrue();
   });
 });
