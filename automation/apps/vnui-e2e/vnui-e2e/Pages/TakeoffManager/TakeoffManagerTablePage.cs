@@ -20,9 +20,8 @@ namespace vnui_e2e.Pages.TakeoffManager
     private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class dx-datagrid-validator dx-validator dx-visibility-change-handler'] div[data-test-field='itemDescription']");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
-    private By _byDeleteButtonDisable = By.CssSelector("Button[class='theme-input-icon ticons ticons-trash_outline action-icon icon-small btn-disabled']");
-    private By _byGreenToastMessage = By.Id("dx-toast-message");
-    private By _byItemRow = By.CssSelector("tr[class='dx-row dx-data-row dx-column-lines']");
+    private By _byGreenToastMessage = By.Id("toastSuccess");
+    private By _byItemRow = By.CssSelector("tr[class='dx-row dx-data-row dx-column-lines'] td[tabindex='0']");
 
     #endregion By Elements
 
@@ -53,13 +52,12 @@ namespace vnui_e2e.Pages.TakeoffManager
 
     public string ReturnTakeoffItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCell, "title", index);
 
-    public void ClickTakeoffItemRowByIndex(int index) => ActionsHelper.Click(_byItemRow, index);
+    public void ClickTakeoffItemRow() => ActionsHelper.Click(_byItemRow);
 
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
-    public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsInvisible(_byDeleteButtonDisable);
+    public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
 
-    public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
 
     #endregion Methods
   }

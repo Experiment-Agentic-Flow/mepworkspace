@@ -1,55 +1,47 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.core;
-using System;
 using TechTalk.SpecFlow;
-using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
-using vnui_e2e.Helper.TakeoffManager;
-using Xunit.Sdk;
+using Xunit;
 
 namespace vnui_e2e.Steps.TakeoffManager.DeleteTakeoffItem
 {
   [Binding]
   public class DeleteTakeoffItemWithoutQuantitiesLinkedToAnnotationStepDefinitions
   {
-    private ActionsHelper _actionsHelper;
-    private WebDriverManager _webDriverManager;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private TakeoffManagerTableHelper _takeoffManagerTableHelper;
-    private TakeoffItemDto _takeoffItemDataProvided;
     private Spinners _spinners;
     private WaitHelper _waitHelper;
+    private ScenarioContext _scenarioContext;
 
-    public DeleteTakeoffItemWithoutQuantitiesLinkedToAnnotationStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, TakeoffManagerTablePage takeoffManagerTablePage, TakeoffItemDto takeoffItemDataProvided, Spinners spinners, TakeoffManagerTableHelper takeoffManagerTableHelper, WaitHelper waitHelper)
+    public DeleteTakeoffItemWithoutQuantitiesLinkedToAnnotationStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, Spinners spinners, WaitHelper waitHelper, ScenarioContext scenarioContext)
     {
-      _actionsHelper = actionsHelper;
-      _webDriverManager = webDriverManager;
       _takeoffManagerTablePage = takeoffManagerTablePage;
-      _takeoffItemDataProvided = takeoffItemDataProvided;
       _spinners = spinners;
-      _takeoffManagerTableHelper = takeoffManagerTableHelper;
       _waitHelper = waitHelper;
+      _scenarioContext = scenarioContext;
     }
 
     [When(@"the estimator selects the item in the Takeoff Manager Table and click on delete icon")]
     public void WhenTheEstimatorSelectsTheItemInTheTakeoffManagerTableAndClickOnDeleteIcon()
     {
-     // _waitHelper.PowerNap("large");
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
-      _takeoffManagerTableHelper.DeleteItemFromTakeoffManagerTable(0);
+      _scenarioContext["takeoffItemName"] = _takeoffManagerTablePage.ReturnTakeoffItemDescriptionByIndex(0);
+      _takeoffManagerTablePage.ClickTakeoffItemRow();
+      _takeoffManagerTablePage.ClickDeleteButton();
     }
 
     [Then(@"the item is deleted from the Takeoff Manager Table")]
     public void ThenTheItemIsDeletedFromTheTakeoffManagerTable()
     {
-      throw new PendingStepException();
+      _takeoffManagerTablePage.WaitForGreenToastMessageToBeVisible();
     }
 
     [Then(@"the Takeoff Manager Table does not contain the item")]
     public void ThenTheTakeoffManagerTableDoesNotContainTheItem()
     {
-      throw new PendingStepException();
+      _waitHelper.PowerNap("large");
+      Assert.DoesNotContain(_scenarioContext["takeoffItemName"], _takeoffManagerTablePage.ReturnListOfTakeoffItemDescription());
     }
   }
 }
