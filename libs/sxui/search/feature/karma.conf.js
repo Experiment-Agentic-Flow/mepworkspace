@@ -10,6 +10,7 @@ module.exports = function (config) {
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
+      dir: join(__dirname, '../../../../../testreports/sxui-search-feature/coverage'),
       check: {
         emitWarning: false,
         global: {

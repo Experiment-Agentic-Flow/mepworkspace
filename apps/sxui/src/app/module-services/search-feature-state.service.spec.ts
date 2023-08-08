@@ -3,10 +3,10 @@ import { hot } from 'jasmine-marbles/es6';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY } from 'rxjs';
 import { SearchFeatureStateService } from './search-feature-state.service';
-import {TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule} from "@ngneat/transloco";
-import {featureScopeName} from "../../../../../libs/sxui/search/feature/src/lib/transloco.scope";
-import {DiscoveryDataAccessConfig} from "@hcworkspace/shared/content/provider/topaz/discovery/data-access";
-import {HttpClientTestingModule} from "@angular/common/http/testing";
+import {TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule} from '@ngneat/transloco';
+import { DiscoveryDataAccessConfig } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { featureScopeName } from 'libs/sxui/manage-contractors/feature/src/lib/transloco.scope';
 
 describe('Service: SearchStateService', () => {
   const config: DiscoveryDataAccessConfig = <any>{};
