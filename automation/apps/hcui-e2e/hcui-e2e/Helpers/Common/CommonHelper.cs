@@ -42,8 +42,7 @@ namespace hcui_e2e.Helpers.Common
     private Content.Content _lengthBasedTradeService = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private ContentSearchHelper _contentSearchHelper;
     private CustomItemHelper.CustomItemHelper _customItemHelper;
-    private CustomItemsData _countBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
-    private CustomItemsData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
     private DrawingsHelper _lcuiDrawingHelper;
@@ -59,14 +58,9 @@ namespace hcui_e2e.Helpers.Common
     private ItemLibrary.ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private ItemLibrary.ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
     private ItemLibraryHelper _itemLibraryHelper;
-    private Content.Content _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private Content.Content _lengthBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
-    private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
-    private Content.Content _lengthBasedTradeService = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private SearchItem _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
     private ProjectHelper _projectHelper;
     private SearchItem _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
-    private SearchItem _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
     private Spinners _spinner;
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
