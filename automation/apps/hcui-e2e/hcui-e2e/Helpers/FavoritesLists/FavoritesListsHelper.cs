@@ -299,6 +299,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.WaitForHeaderNameToBeVisible();
     }
+
     public void CreateFavoritesListWithDuplicateName(string regionIndustry, string FavoritesListName, string industry = "notspecified")
     {
       NavigateToFavoritesHelper();
@@ -313,6 +314,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         _favoritesListsPage.SelectContentLanguage("French (Switzerland)");
       }
     }
+
     public void DeleteAllFavoritesLists()
     {
       NavigateToFavoritesHelper();
@@ -402,6 +404,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
     {
       _favoritesListsPage.EnterUpdatedName(favoritesListName);
     }
+
     public int GetRegionIndex(string regionIndustry)
     {
       switch (regionIndustry)
