@@ -59,21 +59,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
-    private Content _countBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    private Content _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    private Content _lengthAndCountBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private Content _lengthBasedAssemblyContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
-    private Content _lengthBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
-    private CustomItemsData _countBasedAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[0];
-    private CustomItemsData _countBasedAssemblyAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[3];
-    private CustomItemsData _countBasedTradeService = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[1];
-    private CustomItemsData _countBasedTradeServiceAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[2];
-    private CustomItemsData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[6];
-    private CustomItemsData _lengthAndCountBasedAssemblyAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[7];
-    private CustomItemsData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[5];
-    private CustomItemsData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[4];
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
-    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private int[] xyCoords = { 85, 85, 200, 200 };
 
     public GraphicalTakeOff_ContentSearchSteps(

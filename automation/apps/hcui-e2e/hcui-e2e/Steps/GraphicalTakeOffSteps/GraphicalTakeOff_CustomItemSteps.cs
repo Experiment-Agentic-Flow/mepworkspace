@@ -34,16 +34,10 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CanvasSetupHelper _canvasSetupHelper;
     private CommonHelper _commonHelper;
     private ContentSearchPage _contentsearchPage;
-    private CustomItemsData _countBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[0];
-    private CustomItemsData _countBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[2];
-    private CustomItemsData _createCountBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
-    private CustomItemsData _createLengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
-    private CustomItemHelper _customItemHelper;
+     private CustomItemHelper _customItemHelper;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private DrawingHelper _hcuiDrawingHelper;
     private DrawingsHelper _lcuiDrawingHelper;
-    private CustomItemsData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[1];
-    private CustomItemsData _lengthBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[3];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
