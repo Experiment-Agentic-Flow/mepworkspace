@@ -483,6 +483,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
     {
       WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.WaitForMyContentToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickMenuMyContent();
       WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickItemLibraryLink();

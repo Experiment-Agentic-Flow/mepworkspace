@@ -53,7 +53,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenTheCreateButtonIsDisabled()
     {
       Assert.False(_favoritesListsPage.IsCreateButtonEnabled());
-      _favoritesListsHelper.DeleteAllFavoritesLists();
     }
 
     [Then(@"the favorites list is created")]
