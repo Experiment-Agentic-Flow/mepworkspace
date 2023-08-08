@@ -45,7 +45,7 @@ export class LayerTemplatesGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService) {}
 
-  sortingMethod(value1, value2) {
+  private sortingMethod(value1, value2) {
     if (!value1 && value2) return -1;
     if (!value1 && !value2) return 0;
     if (value1 && !value2) return 1;
