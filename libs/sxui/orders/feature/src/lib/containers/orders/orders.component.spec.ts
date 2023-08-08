@@ -49,21 +49,21 @@ describe('OrdersComponent', () => {
             unitPrice: 10,
             uomQuantity: 10,
             quantity: 10,
-            totalPrice: 10,
+            totalPrice: 10
           },
           responsePricing: {
             currency: 'USD',
             unitPrice: 100,
             uomQuantity: 100,
             quantity: 10,
-            totalPrice: 10,
-          },
-        },
+            totalPrice: 10
+          }
+        }
       ],
       itemCount: 2,
       totalItems: 2,
       totalPages: 1,
-      pageNumber: 1,
+      pageNumber: 1
     } as Paginated<OrderLineResponse>;
 
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
@@ -1162,9 +1162,7 @@ describe('OrdersComponent', () => {
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-            const validOrderLines = <any>[
-              { requestPricing: { quantity: 10 }, responsePricing: { unitPrice: 1, quantity: 10, uomQuantity: 1 } },
-            ];
+            const validOrderLines = <any>[{ requestPricing: { quantity: 10 }, responsePricing: { unitPrice: 1, quantity: 10, uomQuantity: 1 } }];
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Draft } } as any);
             ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
@@ -1821,7 +1819,7 @@ describe('OrdersComponent', () => {
         unitPrice: 100,
         uomQuantity: 10,
         quantity: 10,
-        totalPrice: 100,
+        totalPrice: 100
       };
 
       ordersFacade.orderLines$ = of(mockOrderLineResponse);
