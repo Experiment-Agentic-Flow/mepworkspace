@@ -31,7 +31,6 @@ describe('GraphicalTakeoffToolbar', () => {
         tool: {
           name: 'drawLine',
         },
-        cssIcon: 'far fa-meh',
         state: false,
         enabled: true,
         active: false,

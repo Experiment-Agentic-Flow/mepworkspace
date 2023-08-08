@@ -249,6 +249,20 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('ngAfterViewInit', () => {
+    it('should get the upload button element', fakeAsync(() => {
+      const btn = document.createElement('button');
+      btn.id = 'new-drawing-list-upload-button';
+      document.body.appendChild(btn);
+
+      createComponent();
+      expect(component.uploadButtonElement).not.toBeDefined();
+
+      tick();
+      expect(component.uploadButtonElement).toBe(btn);
+    }));
+  });
+
   describe('onMenuItemClick', () => {
     it("menu type 'all' should call grid's selectAll method", () => {
       createComponent();
@@ -449,50 +463,6 @@ describe('DrawingGridComponent', () => {
           },
         ],
       ]);
-    });
-  });
-
-  describe('onToolbarPreparing', () => {
-    it('should add the search panel to the beginning of the toolbar', () => {
-      createComponent();
-
-      component.gridOptions.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }],
-        },
-      });
-      fixture.detectChanges();
-      const seacrhPanelItem = { location: 'before', name: 'searchPanel' };
-      const args = <any>{ toolbarOptions: { items: [seacrhPanelItem] } };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onToolbarPreparing(args);
-      fixture.detectChanges();
-      expect(seacrhPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
-    });
-
-    it('should add the template ref to folders dropdown', () => {
-      createComponent();
-
-      component.gridOptions.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }],
-        },
-      });
-      fixture.detectChanges();
-      const seacrhPanelItem = { location: 'before', name: 'searchPanel' };
-      const folderDropdownItem = { location: 'before', id: 'connect-folders-dropdown', htmlTemplateRef: undefined };
-      const args = <any>{ toolbarOptions: { items: [seacrhPanelItem, folderDropdownItem] } };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onToolbarPreparing(args);
-      fixture.detectChanges();
-      expect(seacrhPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
-      expect(folderDropdownItem).toBeDefined();
     });
   });
 
