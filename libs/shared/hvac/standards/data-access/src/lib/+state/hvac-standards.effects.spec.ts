@@ -32,7 +32,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @Component({ template: '' })
-class FakeComponent {}
+class FakeComponent { }
 
 describe('HvacStandardsEffects', () => {
   let actions$;
@@ -59,7 +59,7 @@ describe('HvacStandardsEffects', () => {
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: MepToastService = <any>{
-      error() {},
+      error() { },
     };
 
     TestBed.configureTestingModule({
@@ -325,41 +325,41 @@ describe('HvacStandardsEffects', () => {
 
   describe('initializeShop$', () => {
     const shops: Shop[] = [
-      { id: 'shop1Id', name: 'Shop 1', currency:"USD" },
-      { id: 'shop2Id', name: 'Shop 2', currency:"USD" },
+      { id: 'shop1Id', name: 'Shop 1', currency: "USD" },
+      { id: 'shop2Id', name: 'Shop 2', currency: "USD" },
     ];
 
     it('should call shopSelectedSuccess action when getShops returns a shop that matches the company name', () => {
-      
-      actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'Shop 1', currency:"USD" }) });
+
+      actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'Shop 1', currency: "USD" }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const responsePage:PageResponse<Shop>={items:shops, itemsCount:2, totalItems:2, totalPages:1};
+      const responsePage: PageResponse<Shop> = { items: shops, itemsCount: 2, totalItems: 2, totalPages: 1 };
       const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(responsePage));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
       expect(hvacStandardsEffects.initializeShop$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'shop1Id' , currency:"USD" }),
+          a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'shop1Id', currency: "USD" }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
 
     it('should call createShop action when getShops does not return a  shop that matches the company name', () => {
-      actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'MissingShop', currency:"USD" }) });
+      actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'MissingShop', currency: "USD" }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
-      const responsePage:PageResponse<Shop>={items:shops, itemsCount:2, totalItems:2, totalPages:1};
-     
+      const responsePage: PageResponse<Shop> = { items: shops, itemsCount: 2, totalItems: 2, totalPages: 1 };
+
       const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(of(responsePage));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
       expect(hvacStandardsEffects.initializeShop$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.createShop({ createShopRequest:{ name: 'MissingShop', currency:"USD" }}),
+          a: hvacStandardsActions.createShop({ createShopRequest: { name: 'MissingShop', currency: "USD" } }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -371,7 +371,7 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'DummyShopName', currency:"USD" })});
+      actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'DummyShopName', currency: "USD" }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getShops').and.returnValue(cold('#', {}, 'error!'));
@@ -393,7 +393,7 @@ describe('HvacStandardsEffects', () => {
 
   describe('createShop$', () => {
     it('should call shopSelectedSuccess action when createShop is successful and returns a shop id', () => {
-      actions$ = hot('a', { a: hvacStandardsActions.createShop({createShopRequest:{ name: 'DummyShopName', currency:"USD"} }) });
+      actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "USD" } }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(of('dummyShopId'));
@@ -402,7 +402,7 @@ describe('HvacStandardsEffects', () => {
 
       expect(hvacStandardsEffects.createShop$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'dummyShopId', currency:"USD"} ),
+          a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'dummyShopId', currency: "USD" }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -414,7 +414,7 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.createShop({createShopRequest:{ name: 'DummyShopName', currency:"USD"} }) });
+      actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "USD" } }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'createShop').and.returnValue(cold('#', {}, 'error!'));
@@ -562,7 +562,7 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId: 'shopId', projectId: 'projectId' }}) });
+      actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId: 'shopId', projectId: 'projectId' } }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'getStandards').and.returnValue(cold('#', {}, 'error!'));

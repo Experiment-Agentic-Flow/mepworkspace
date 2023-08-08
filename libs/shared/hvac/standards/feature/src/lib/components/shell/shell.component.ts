@@ -35,6 +35,8 @@ export class ShellComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
+
+  // Will return the currency based on the region specified
   private getCurrencyBasedOnRegion(region: Region): string {
     switch (region) {
       case "UK":

@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -13,70 +13,58 @@ describe('HvacShopDataService', () => {
     });
   });
 
-
-  describe('getShopId', () => {
-    it('should return dummyShopId', () => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-
-      // service.getShopId().subscribe(shopId => {
-      //   expect(shopId).toEqual('dummyShopId');
-      // });
-    });
-  });
-
   describe('getShops', () => {
-    it('should get the shops', fakeAsync(() => {
+    it('should get the shops', () => {
 
-      // TODO - reenable when the service is in use
-      config.hvacShopDataURI = 'https://HvacShopDataTest';
-
+      config.hvacShopDCSURI = 'https://HvacShopDCSTest';
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       const emissions = [];
-      service.getShops().subscribe((e) => emissions.push(e));
+      const shopsPage: PageResponse<Shop> = {
+        items: [
+          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
+          { 'id': 'shop2Id', 'name': 'Shop 2', currency: "USD" },
+        ], 
+        itemsCount: 2,
+        totalItems: 2, 
+        totalPages: 2
+      };
 
+
+      service.getShops().subscribe((e) => emissions.push(e));
       const req = httpTestController.expectOne({
-        url: config.hvacShopDataURI + '/shops',
+        url: config.hvacShopDCSURI + '/shops',
         method: 'GET',
       });
+      req.flush(shopsPage);
 
-      const shops: Shop[] = [
-        { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
-        { 'id': 'shop2Id', 'name': 'Shop 2', currency: "USD" },
-      ];
-      req.flush(shops);
-
-      expect(emissions[0]).toEqual(shops);
-    }));
+      expect(emissions[0]).toEqual(shopsPage);
+    });
   });
 
   describe('createShop', () => {
-    it('should create a new shop', fakeAsync(() => {
+    it('should create a new shop', () => {
 
-
-      // TODO - reenable when the service is in use
-      config.hvacShopDataURI = 'https://HvacShopDataTest';
+      config.hvacShopDCSURI = 'https://HvacShopDCSTest';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       const emissions = [];
 
       const shopCreateRequest: CreateShopRequest = {
-        'name': 'NewShopName',
+        name: 'My first shop',
         currency: "USD",
       };
 
       service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));
-
       const req = httpTestController.expectOne({
-        url: config.hvacShopDataURI + '/shops',
+        url: config.hvacShopDCSURI + '/shops',
         method: 'POST',
       });
-
       req.flush(shopCreateRequest);
 
       expect(emissions[0]).toEqual(shopCreateRequest);
-    }));
+    });
   });
 
   describe('createStandard', () => {
