@@ -19,5 +19,7 @@ export const environment: IEnvironment = {
   applicationId: 'VicoNext',
   quantityTakeoffURI: 'https://dev-services.trimbleplatform.ninja/quantitytakeoff',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
-  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles'
+  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
+  licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
+  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
 };
