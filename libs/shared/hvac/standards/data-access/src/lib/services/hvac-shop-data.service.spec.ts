@@ -3,7 +3,7 @@ import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
-import { EMPTY, of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
