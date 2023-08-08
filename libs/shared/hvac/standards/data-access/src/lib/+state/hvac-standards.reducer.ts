@@ -193,7 +193,6 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     currency: updatedValue.currency,
     selectedShopId: updatedValue.selectedShopId,
-
     isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.shopSelectedFailure, (state) => ({

@@ -82,7 +82,7 @@ export class HvacShopDataService {
   }
 
   createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
-    return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest);
+    return this.httpClient.post<string>(this.config.hvacShopDCSURI + '/shops', shopCreateRequest);
 
   }
 
@@ -155,7 +155,7 @@ export class HvacShopDataService {
   }
 
   getShops(): Observable<PageResponse<Shop>> {
-    return this.httpClient.get<PageResponse<Shop>>(this.config.hvacShopDataURI + '/shops');
+    return this.httpClient.get<PageResponse<Shop>>(this.config.hvacShopDCSURI + '/shops');
   }
 
   getStandards(shopId: string, projectId: string = null): Observable<Standard[]> {
