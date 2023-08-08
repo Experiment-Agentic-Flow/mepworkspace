@@ -33,6 +33,7 @@ import { DxPopupComponent } from 'devextreme-angular';
   ],
 })
 export class DxPopupTestDoubleComponent {
+  @Input() container: any;
   @Input() title: any;
   @Input() width;
   @Input() height;

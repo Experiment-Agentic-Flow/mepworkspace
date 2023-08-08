@@ -1,7 +1,7 @@
 <div id="drawings-container" [mepSpinner]="isBusy$ | async" mepSpinnerSize="large">
   <dx-file-uploader
     id="upload-drawing"
-    dialogTrigger="{{ '#' + uploadButtonId }}"
+    [dialogTrigger]="uploadButtonElement"
     multiple="true"
     [allowedFileExtensions]="['.pdf', '.png', '.tif', '.tiff', '.jpeg', '.jpg']"
     [uploadChunk]="uploadChunk"
