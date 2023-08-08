@@ -741,7 +741,9 @@ export class DrawingsEffects implements OnInitEffects {
         this.drawingFacade.drawingsFilesAndFolders$
       ),
       switchMap(([, selectedDrawing, currentDrawingsSelection, drawingsFilesAndFolders]) => {
-        if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) return NEVER;
+        if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) {
+          return NEVER;
+        }
 
         if (!selectedDrawing?.connectFileId) {
           return of(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }));
