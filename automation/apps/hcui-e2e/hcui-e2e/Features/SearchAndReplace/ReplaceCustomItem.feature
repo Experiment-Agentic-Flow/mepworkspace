@@ -44,7 +44,7 @@ Examples:
 
 Scenario: Replace Count based Custom item with Count based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff a count based Custom item
+  And the estimator takeoff a count based Custom item in Fullscreen Takeoff
   When the estimator choose to replace the Custom item with count based Trade Service item
   Then the count based custom item should replace with count based Trade Service item in the Audit Trail
 
@@ -54,7 +54,7 @@ Examples:
 
 Scenario: Replace Count based Custom item with Length based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff a count based Custom item
+  And the estimator takeoff a count based Custom item in Fullscreen Takeoff
   When the estimator choose to replace the Custom item with length based Trade Service item
   Then the count based custom item should replace with length based Trade Service item in the Audit Trail
 
@@ -64,7 +64,7 @@ Examples:
 
 Scenario: Replace Length based Custom item with Count based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff a length based Custom item
+  And the estimator takeoff a length based Custom item in Fullscreen Takeoff
   When the estimator choose to replace the Custom item with count based Trade Service item
   Then the length based custom item should replace with count based Trade Service item in the Audit Trail
 
@@ -74,7 +74,7 @@ Examples:
 
 Scenario: Replace Length based Custom item with Length based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff a length based Custom item
+  And the estimator takeoff a length based Custom item in Fullscreen Takeoff
   When the estimator choose to replace the Custom item with length based Trade Service item
   Then the length based custom item should replace with length based Trade Service item in the Audit Trail
 
