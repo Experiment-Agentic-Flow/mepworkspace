@@ -29,9 +29,9 @@ describe('HvacStandardsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
 
-    subject.initializeShop('DummyShopName');
+    subject.initializeShop('DummyShopName',"USD");
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.initializeShop({ shopName: 'DummyShopName' }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.initializeShop({ shopName: 'DummyShopName', currency:"USD" }));
   });
 
   it('should return the selected shop id', () => {

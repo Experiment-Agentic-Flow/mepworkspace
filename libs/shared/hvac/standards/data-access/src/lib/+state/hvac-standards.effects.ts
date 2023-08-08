@@ -26,7 +26,7 @@ export class HvacStandardsEffects {
       switchMap((action) =>
         this.hvacShopDataService.createShop({ name: action.createShopRequest.name, currency: action.createShopRequest.currency }).pipe(
           map((createShopResult) => {
-            return hvacStandardsActions.shopSelectedSuccess({payload:{ selectedShopId: createShopResult, currency: action.createShopRequest.currency }});
+            return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: createShopResult, currency: action.createShopRequest.currency });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.shops.createShopError', error);
@@ -108,7 +108,7 @@ export class HvacStandardsEffects {
 
             let selectedShop = allShopsResult.items.find((shop) => shop.name === action.shopName);
             if (selectedShop) {
-              return hvacStandardsActions.shopSelectedSuccess({ payload: { selectedShopId: selectedShop.id, currency: selectedShop.currency } });
+              return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency  });
             }
 
             return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopName, currency: action.currency } })

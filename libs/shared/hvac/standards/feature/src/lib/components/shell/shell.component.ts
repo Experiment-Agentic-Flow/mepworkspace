@@ -3,6 +3,7 @@ import { Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StateService } from '../../application-services/state.service';
 import { take, takeUntil } from 'rxjs/operators';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 @Component({
   selector: 'mep-hvac-standards-shell',
@@ -13,7 +14,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
 
   customerAccountName: string;
-  region: string;
+  region: Region;
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -34,14 +35,16 @@ export class ShellComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-  private getCurrencyBasedOnRegion(region: string): string {
+  private getCurrencyBasedOnRegion(region: Region): string {
     switch (region) {
       case "UK":
         return "GBP";
       case "CA":
         return "CAD";
+      case "CH":
+        return "CHF"
       default:
         return "USD";
     }
   }
-  }
+}

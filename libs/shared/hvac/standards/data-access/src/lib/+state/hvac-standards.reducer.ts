@@ -191,8 +191,8 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
-    currency: updatedValue.payload.currency,
-    selectedShopId: updatedValue.payload.selectedShopId,
+    currency: updatedValue.currency,
+    selectedShopId: updatedValue.selectedShopId,
 
     isSpinnerVisible: false,
   })),
