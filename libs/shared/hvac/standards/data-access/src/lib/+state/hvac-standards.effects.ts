@@ -101,16 +101,13 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.initializeShop),
       switchMap((action) =>
         this.hvacShopDataService.getShops().pipe(
-          map((allShopsResult: PageResponse<Shop>) => {
-            if (allShopsResult.totalItems <= 0) {
-              return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopName, currency: action.currency } });
+          map((allShopsResult: PageResponse<Shop>) => {      
+            if (allShopsResult.itemsCount > 0) {
+              let selectedShop = allShopsResult.items.find((shop) => shop.name === action.shopName);
+              if (selectedShop) {
+                return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency });
+              }
             }
-
-            let selectedShop = allShopsResult.items.find((shop) => shop.name === action.shopName);
-            if (selectedShop) {
-              return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency  });
-            }
-
             return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopName, currency: action.currency } })
           }),
           catchError((error) => {
