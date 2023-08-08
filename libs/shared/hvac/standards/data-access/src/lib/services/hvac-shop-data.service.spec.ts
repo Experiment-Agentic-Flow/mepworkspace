@@ -3,6 +3,7 @@ import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
+import { EMPTY, of, throwError } from 'rxjs';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -24,21 +25,105 @@ describe('HvacShopDataService', () => {
         items: [
           { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
           { 'id': 'shop2Id', 'name': 'Shop 2', currency: "USD" },
-        ], 
-        itemsCount: 2,
-        totalItems: 2, 
+        ],
+        itemCount: 2,
+        totalItems: 2,
         totalPages: 2
       };
 
 
-      service.getShops().subscribe((e) => emissions.push(e));
+      service.getShops(1).subscribe((e) => emissions.push(e));
       const req = httpTestController.expectOne({
-        url: config.hvacShopDCSURI + '/shops',
+        url: config.hvacShopDCSURI + '/shops?pageable.pageNumber=1&Pageable.PageSize=100',
         method: 'GET',
       });
       req.flush(shopsPage);
 
       expect(emissions[0]).toEqual(shopsPage);
+    });
+  });
+  describe('getAllShops', () => {
+
+  
+    it('get All shops from multiple pages ', async () => {
+
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+
+      const shopsPage: PageResponse<Shop> = {
+        items: [
+          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }
+        ],
+        itemCount: 1,
+        totalItems: 2,
+        totalPages: 2
+      };
+
+      spyOn(service, 'getShops').and.returnValue(of(shopsPage));
+
+      service.getAllShops(1).subscribe((result => {
+        expect(result.length).toEqual(2);
+        expect(result[0]).toBeDefined();
+        expect(result[1]).toBeDefined();
+      }));
+    });
+
+    it('get All shops, second page return undefined ', async () => {
+
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+
+      const shopsPage: PageResponse<Shop> = {
+        items: [
+          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }
+        ],
+        itemCount: 1,
+        totalItems: 2,
+        totalPages: 2
+      };
+      const shopsPageEmpty: PageResponse<Shop> = {
+        items: [],
+        itemCount: 0,
+        totalItems: 0,
+        totalPages: 0
+      };
+      spyOn(service, 'getShops').and.returnValues(of(shopsPage), of(shopsPageEmpty));
+
+      service.getAllShops(1).subscribe((result => {
+        expect(result.length).toEqual(1);
+        expect(result[0]).toBeDefined();
+      }));
+    });
+
+    it('get All shops from one page ', async () => {
+
+      config.hvacShopDCSURI = 'https://HvacShopDCSTest';
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+  
+      const shopsPage: PageResponse<Shop> = {
+        items: [
+          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }
+        ],
+        itemCount: 1,
+        totalItems: 1,
+        totalPages: 1
+      };
+  
+      spyOn(service, 'getShops').and.returnValue(of(shopsPage));
+  
+      service.getAllShops().subscribe((result => {
+        expect(result.length).toEqual(1);
+        expect(result[0]).toBeDefined();
+      }));
+    });
+
+    it('get All shops from one page ', async () => {
+      config.hvacShopDCSURI = 'https://HvacShopDCSTest';
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+  
+      spyOn(service, 'getShops').and.returnValue(of(undefined));
+  
+      service.getAllShops().subscribe((result => {
+        expect(result).toEqual([]);
+      }));
     });
   });
 
