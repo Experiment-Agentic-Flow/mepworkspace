@@ -81,7 +81,7 @@ export const setSelectedStandard = createAction(
 );
 export const shopSelectedSuccess = createAction(
   '[HvacStandards] Shop Selected Success',
-  props<{selectedShopId: string, currency: string }>()
+  props<{ selectedShopId: string, currency: string }>()
 );
 export const shopSelectedFailure = createAction(
   '[HvacStandards] Shops Selected Failure',

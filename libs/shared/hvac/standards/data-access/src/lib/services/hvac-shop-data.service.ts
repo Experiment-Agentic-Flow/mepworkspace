@@ -8,7 +8,7 @@ import {
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, expand, toArray, switchMap, map, mergeMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
 import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
