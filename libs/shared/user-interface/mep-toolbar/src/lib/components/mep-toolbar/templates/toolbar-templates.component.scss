@@ -24,6 +24,11 @@
   }
 }
 
+.image-button.btn-disabled {
+  pointer-events: none;
+  color: $col_gray_2;
+}
+
 .dropdown-button {
   min-width: 93px; // using min width to force width when breadcrumbs set to 100% width
   height: 32px;
