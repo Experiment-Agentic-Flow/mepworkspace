@@ -96,9 +96,6 @@
     <None Update="TestData\ItemLibrary.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\SearchReplace.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="TestData\SearchReplaceAssertion\SearchReplaceMultipleInstance.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
