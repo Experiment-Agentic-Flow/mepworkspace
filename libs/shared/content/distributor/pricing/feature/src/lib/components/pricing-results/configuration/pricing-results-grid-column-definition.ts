@@ -46,45 +46,28 @@ export class PricingResultsGridColumnDefinition {
     });
   }
   get acceptedPrice(): MEPColumnOptions {
-    if (this.isCurrencySymbolVisible) {
-      return createColumnOptions({
-        dataField: 'acceptedPrice',
-        caption: `${this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice')}
-      (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`,
-        alignment: 'right',
-        cellTemplate: 'precisionTwoCell',
-        allowFiltering: true,
-        dataType: 'number',
-      });
-    } else {
-      return createColumnOptions({
-        dataField: 'acceptedPrice',
-        caption: `${this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice')}`,
-        alignment: 'right',
-        cellTemplate: 'precisionTwoCell',
-        allowFiltering: true,
-        dataType: 'number',
-      });
-    }
+    return createColumnOptions({
+      dataField: 'acceptedPrice',
+      caption: this.isCurrencySymbolVisible
+        ? `${this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice')}
+      (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`
+        : `${this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice')}`,
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
+      allowFiltering: true,
+      dataType: 'number',
+    });
   }
   get budget(): MEPColumnOptions {
-    if (this.isCurrencySymbolVisible) {
-      return createColumnOptions({
-        dataField: 'budget',
-        caption: `${this.translocoService.translate('distributorPricing.priceResultsGrid.budget')}
-      (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`,
-        alignment: 'right',
-        cellTemplate: 'precisionTwoCell',
-        allowFiltering: true,
-      });
-    } else {
-      return createColumnOptions({
-        dataField: 'budget',
-        caption: `${this.translocoService.translate('distributorPricing.priceResultsGrid.budget')}`,
-        alignment: 'right',
-        cellTemplate: 'precisionTwoCell',
-        allowFiltering: true,
-      });
-    }
+    return createColumnOptions({
+      dataField: 'budget',
+      caption: this.isCurrencySymbolVisible
+        ? `${this.translocoService.translate('distributorPricing.priceResultsGrid.budget')}
+      (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`
+        : `${this.translocoService.translate('distributorPricing.priceResultsGrid.budget')}`,
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
+      allowFiltering: true,
+    });
   }
 }

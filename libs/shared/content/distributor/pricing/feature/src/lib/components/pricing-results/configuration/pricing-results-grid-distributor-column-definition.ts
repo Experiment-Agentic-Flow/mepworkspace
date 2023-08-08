@@ -17,30 +17,18 @@ export class PricingResultsGridDistributorColumnDefinition {
   }
 
   distributor(distributor: Distributor): MEPColumnOptions {
-    if (this.isCurrencySymbolVisible) {
       return createColumnOptions({
         alignment: 'right',
         dataField: distributor.distributorId,
-        caption:
-        distributor.name +` (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`,
+        caption: this.isCurrencySymbolVisible
+          ? distributor.name + ` (${this.translocoService.translate('distributorPricing.priceResultsGrid.currencySymbol')})`
+          : distributor.name,
         cssClass: 'distributorColumn',
         customCellTemplate: {
           templateName: 'distributorPriceTemplate',
           component: DistributorPriceCellTemplateComponent,
         },
       });
-    } else {
-      return createColumnOptions({
-        alignment: 'right',
-        dataField: distributor.distributorId,
-        caption: distributor.name,
-        cssClass: 'distributorColumn',
-        customCellTemplate: {
-          templateName: 'distributorPriceTemplate',
-          component: DistributorPriceCellTemplateComponent,
-        },
-      });
-    }
   }
 
   distributorStock(distributor: Distributor): MEPColumnOptions {
