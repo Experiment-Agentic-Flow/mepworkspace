@@ -58,7 +58,6 @@ export class AssetManagerService {
     const assemblyData: AssetData = {
       assetName: name,
       parentFolderId: folderId,
-      userName,
       fileName,
     };
 
