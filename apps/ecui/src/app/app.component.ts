@@ -280,6 +280,7 @@ export class AppComponent implements OnInit {
         localStorage.setItem('userId', x.uuid);
         localStorage.setItem('environment_env', environment.env);
         localStorage.setItem('environment_production', environment.production ? true.toString() : false.toString());
+        localStorage.setItem('environment_dev', environment.env === "dev" ? true.toString() : false.toString());
 
         if (lr) {
           this.aptrinsicService.initializeGainsight();

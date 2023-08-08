@@ -18,6 +18,7 @@ import { SizeCellTemplateComponent } from './components/templates/size-cell-temp
 import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
+import { TakeoffAuditTrailAttachmentsComponent } from './components/takeoff-audit-trail-attachments/takeoff-audit-trail-attachments.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -42,6 +43,7 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
     SizeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
     ReplaceSizeHeaderCellTemplateComponent,
+    TakeoffAuditTrailAttachmentsComponent,
   ],
   exports: [
     TakeoffToolbarComponent,
@@ -49,6 +51,7 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
     QuantityCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
+    TakeoffAuditTrailAttachmentsComponent,
   ],
 })
 export class HcuiTakeoffEstimateUiModule {
