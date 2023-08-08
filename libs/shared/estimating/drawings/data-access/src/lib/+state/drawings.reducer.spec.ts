@@ -1,11 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import {
-  Drawing,
-  DrawingOverlay,
-  DrawingsSelectionOptions,
-  Legend,
-  Page,
-} from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   BeginConversionError,
   CalibratedScaleSaved,
@@ -55,7 +49,6 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
-  SetCurrentDrawingsSelection,
   SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
@@ -106,16 +99,12 @@ describe('Drawings Reducer', () => {
         const state = {
           // initial active sort would be by name, expecting this not to be applied
           activeSort: { sortBy: 'drawingStatus', sortOrder: 'desc' },
-
-          // currentDrawingsSelection not defined, expecting this to be applied
         } as DrawingsState;
 
         const result = drawingsReducer(state, new EffectsInit());
 
         expect(result.activeSort).toBe(state.activeSort);
         expect(result.activeSort).toEqual({ sortBy: 'drawingStatus', sortOrder: 'desc' });
-        expect(state.currentDrawingsSelection).not.toBeDefined();
-        expect(result.currentDrawingsSelection).toEqual({ type: DrawingsSelectionOptions.all });
       });
     });
 
@@ -634,38 +623,6 @@ describe('Drawings Reducer', () => {
         const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
         expect(result.selectedDrawingScaleId).toBeFalsy();
         expect(result.selectedDrawingIds).toEqual([]);
-      });
-
-      it('should reset DrawingsSelectionOptions to All on estimate change ', () => {
-        const drawings = [
-          { id: 'drawing-1', order: 1, rotation: 0, estimateId: 'estimate-id-old' },
-          { id: 'drawing-2', order: 2, rotation: 0, estimateId: 'estimate-id-old' },
-          { id: 'drawing-3', order: 3, rotation: 0, estimateId: 'estimate-id-old' },
-        ];
-        const state = {
-          currentDrawingsSelection: { type: DrawingsSelectionOptions.folder, id: 'folder-id', name: 'folder-name' },
-          drawingsList: drawings,
-        };
-        const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
-        expect(result.currentDrawingsSelection).toEqual({ type: DrawingsSelectionOptions.all });
-      });
-
-      it("should retain DrawingsSelectionOptions if estimate doesn't change", () => {
-        const drawings = [
-          { id: 'drawing-1', order: 1, rotation: 0, estimateId: 'estimate-id-current' },
-          { id: 'drawing-2', order: 2, rotation: 0, estimateId: 'estimate-id-current' },
-          { id: 'drawing-3', order: 3, rotation: 0, estimateId: 'estimate-id-current' },
-        ];
-        const state = {
-          currentDrawingsSelection: { type: DrawingsSelectionOptions.folder, id: 'folder-id', name: 'folder-name' },
-          drawingsList: drawings,
-        };
-        const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id-current'));
-        expect(result.currentDrawingsSelection).toEqual({
-          type: DrawingsSelectionOptions.folder,
-          id: 'folder-id',
-          name: 'folder-name',
-        });
       });
     });
 
@@ -1545,11 +1502,5 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  it('SetConnectFolderDropdownSelectedValue - should set the connect folder dropdown selected value', () => {
-    const state = { currentDrawingsSelection: { type: 'folder', id: 'abc', name: 'abc' } };
-    const action = new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all });
-    const result: DrawingsState = drawingsReducer(<any>state, action);
-
-    expect(result.currentDrawingsSelection).toEqual({ type: DrawingsSelectionOptions.all });
-  });
+  
 });

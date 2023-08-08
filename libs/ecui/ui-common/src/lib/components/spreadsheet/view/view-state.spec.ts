@@ -209,11 +209,11 @@ describe('ViewState', () => {
     viewState.viewRecManager = vrm;
     viewState.setFieldValue(recs[0], FieldPath.nameof<SimpleRec>('quantity'), 88);
 
-    let value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>('quantity'), DataType.Number, 'N0');
+    let value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>('quantity'), DataType.Number, 'N0', undefined);
     expect(value).toBe('88');
 
     viewState.viewRecManager.fieldValueFormatter = FormatValue.format;
-    value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>('quantity'), DataType.Number, 'N0');
+    value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>('quantity'), DataType.Number, 'N0', undefined);
     expect(value).toBe('88');
   });
 

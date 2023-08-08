@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
@@ -45,20 +45,14 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
           selectedEstimate,
           isWorkbenchDrilldownEnabled,
         ]) => {
-          const configs: Observable<ContentSearchProviderConfig>[] = [
-            this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)),
-          ];
-          configs.push(
-            ...this.getAssembliesContentSearchProviderConfigs(
-              customerRegion,
-              isCraftTableAssembliesEnabled,
-              isRootFoldersLoaded,
-              selectedEstimate.industry,
-              isWorkbenchDrilldownEnabled
-            )
-          );
 
-          return forkJoin(configs);
+          return forkJoin(this.getAssembliesContentSearchProviderConfigs(
+            customerRegion,
+            isCraftTableAssembliesEnabled,
+            isRootFoldersLoaded,
+            selectedEstimate.industry,
+            isWorkbenchDrilldownEnabled
+          ));
         }
       )
     );
@@ -74,6 +68,12 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
     const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
+
+    if (
+      (customerRegion === Discriminator.US || customerRegion === Discriminator.CA) 
+      && estimateIndustry === DiscriminatorIndustry.Electrical){
+        contentSearchProviderConfigs.push(this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)));
+    }
 
     if (
       isCraftTableAssembliesEnabled &&
