@@ -1,5 +1,6 @@
 {
   "name": "sxui-search-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/sxui/search/feature/src",
   "prefix": "mep",
@@ -18,7 +19,11 @@
       "options": {
         "main": "libs/sxui/search/feature/src/test.ts",
         "tsConfig": "libs/sxui/search/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/sxui/search/feature/karma.conf.js"
+        "karmaConfig": "libs/sxui/search/feature/karma.conf.js",
+        "styles": ["apps/sxui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/sxui/src/styles"]
+        }
       },
       "outputs": [
         "{workspaceRoot}/testreports/sxui-search-feature"
