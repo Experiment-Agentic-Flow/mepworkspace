@@ -6,11 +6,11 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
-  selector: 'mep-custom-items-takeoff',
-  templateUrl: './custom-items-takeoff.component.html',
-  styleUrls: ['./custom-items-takeoff.component.scss'],
+  selector: 'mep-custom-items-takeoff-search',
+  templateUrl: './custom-items-takeoff-search.component.html',
+  styleUrls: ['./custom-items-takeoff-search.component.scss'],
 })
-export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
+export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
   private unsubscribe$ = new Subject();
   shouldDeselectRow = new BehaviorSubject(false);
