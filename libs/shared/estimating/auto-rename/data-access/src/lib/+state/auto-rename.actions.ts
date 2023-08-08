@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
+  AutoRenameResult,
   DrawingImage,
   DrawingRename,
   ExtractedImageText,
@@ -47,7 +48,7 @@ export const imageTextExtractionCancelled = createAction('[AutoRename] Image Tex
 
 export const imageTextExtractionSuccess = createAction(
   '[AutoRename] Image Text Extraction Success',
-  props<{ extractedImageTexts: Array<ExtractedImageText> }>()
+  props<{ autoRenameResult: Array<AutoRenameResult> }>()
 );
 
 export const imageTextExtractionFailure = createAction('[AutoRename] Image Text Extraction Failure');

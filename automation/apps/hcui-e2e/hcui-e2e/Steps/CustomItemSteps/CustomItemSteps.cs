@@ -76,14 +76,14 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _customItemHelper.OpenCreateAndTakeoffCustomItemSlider();
     }
 
-    [Given(@"the estimator takeoff a count based Custom item")]
-    public void GivenTheEstimatorTakeoffACountBasedCustomItem()
+    [Given(@"the estimator takeoff a count based Custom item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedCustomItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedCustomItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a length based Custom item")]
-    public void GivenTheEstimatorTakeoffALengthBasedCustomItem()
+    [Given(@"the estimator takeoff a length based Custom item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedCustomItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedCustomItemInFullscreen();
     }
