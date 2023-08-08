@@ -4,7 +4,9 @@ import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.config';
 
 import { LayerTemplatesComponent } from './layer-templates.component';
@@ -12,6 +14,8 @@ import { LayerTemplatesComponent } from './layer-templates.component';
 describe('LayerTemplatesComponent', () => {
   let component: LayerTemplatesComponent;
   let fixture: ComponentFixture<LayerTemplatesComponent>;
+
+  let stateService: StateService;
 
   const layerTemplatesGridConfigMock = {
     getGridOptions() {
@@ -40,12 +44,17 @@ describe('LayerTemplatesComponent', () => {
     component = undefined;
     fixture = undefined;
 
+    stateService = MockService(StateService, {
+      userId$: EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [LayerTemplatesComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: LayerTemplatesGridConfig, useFactory: () => layerTemplatesGridConfigMock },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -71,6 +80,19 @@ describe('LayerTemplatesComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('should provide a storage key for saving grid state that is unique for the user and the layer templates grid', () => {
+    stateService.userId$ = of('user-id-1');
+
+    createComponent();
+    component.gridOptions.dataSource = <any>{};
+
+    fixture.detectChanges();
+
+    const expectedStorageKey = 'layer-templates-grid-user-state-user-id-1';
+
+    expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
   });
 
   describe('onToolbarPreparing', () => {

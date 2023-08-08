@@ -9,6 +9,8 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { map, take, tap } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.config';
 
 @Component({
@@ -22,10 +24,23 @@ export class LayerTemplatesComponent {
   layerTemplates: LayerTemplate[];
   gridOptions: MEPGridOptions;
   toolbarItems: MEPToolbarItem[];
+  userId: string;
 
-  constructor(private translocoService: TranslocoService, private layerGridConfig: LayerTemplatesGridConfig) {
+  constructor(
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+    private layerGridConfig: LayerTemplatesGridConfig
+  ) {
     this.layerTemplates = getMockedLayerTemplates();
     this.configureGridOptions();
+
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        tap((userId) => (this.userId = userId)),
+        map((userId) => `layer-templates-grid-user-state-${userId}`)
+      )
+      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
   }
 
   private configureGridOptions() {
