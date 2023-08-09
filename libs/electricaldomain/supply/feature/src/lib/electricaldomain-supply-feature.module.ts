@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +18,14 @@ import { SupplyParallelSuppliesComponent } from './components/supply-parallel-su
 import { SupplySystemComponent } from './components/supply-system/supply-system.component';
 import { SupplyVoltagedropsettingComponent } from './components/supply-voltagedropsetting/supply-voltagedropsetting.component';
 import { SupplyFaultLevelsComponent } from './components/supply-fault-levels/supply-fault-levels.component';
+import { SupplyFaultLevelsComponentSd } from './components/supply-fault-levels/supply-fault-levels-sd.component';
 import { SupplyTnsystemComponent } from './components/supply-tnsystem/supply-tnsystem.component';
+
+import {MatToolbarModule} from '@angular/material/toolbar';
+import {MatButtonModule} from '@angular/material/button';
+import {MatSidenavModule} from '@angular/material/sidenav';
+import {MatListModule} from '@angular/material/list';
+import {MatChipsModule} from '@angular/material/chips';
 
 export const supplyRoutes: Route[] = [
   {
@@ -42,6 +49,12 @@ export const supplyRoutes: Route[] = [
     MatDividerModule,
     MatIconModule,
     MatTooltipModule,
+    MatToolbarModule,
+    MatButtonModule,
+    MatSidenavModule,
+    MatListModule,
+    MatDividerModule,
+    MatChipsModule,
   ],
   declarations: [
     SupplyComponent,
@@ -54,13 +67,18 @@ export const supplyRoutes: Route[] = [
     SupplyVoltagedropsettingComponent,
     SupplyFaultLevelsComponent,
     SupplyTnsystemComponent,
+    SupplyFaultLevelsComponentSd,
   ],
-  exports: [SupplyComponent],
+  exports: [SupplyComponent,
+  //   MatToolbarModule,
+  // MatButtonModule
+],
   providers: [
     {
       provide: MAT_RADIO_DEFAULT_OPTIONS,
       useValue: { color: 'accent' },
     },
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class ElectricaldomainSupplyFeatureModule {}

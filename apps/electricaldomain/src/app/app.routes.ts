@@ -2,21 +2,30 @@ import { Route } from '@angular/router';
 import { SupplyComponent } from '@hcworkspace/electricaldomain/supply/feature';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
+import { SupplyFrequencyComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-frequency/supply-frequency.component';
+import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
+import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
 
 export const appRoutes: Route[] = [
   {
     path: 'supply/:projectId/:supplyId',
-    loadChildren: () => import('@hcworkspace/electricaldomain/supply/feature').then((m) => m.ElectricaldomainSupplyFeatureModule),
+    component: SupplyComponent,
+    //loadChildren: () => import('@hcworkspace/electricaldomain/supply/feature').then((m) => m.ElectricaldomainSupplyFeatureModule),
     //canActivate: [MepAuthenticateGuard, AccessGuard],
     //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
-    data: {
-      routeTranslationKey: 'supply',
-      component: SupplyComponent
-  //     breadcrumb: { skip: true },
-  //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-  //     menuType: menuType.home,
-  //     menuItemIds: ['menuProjects'],
-      },
+    children:[
+      // { path: "supply", component: SupplyComponent},
+      {path: "overview", component: SupplyFaultLevelsComponentSd}
+    ]
+  //   data: {
+  //     routeTranslationKey: 'supply',
+  //     component: SupplyComponent
+  // //     breadcrumb: { skip: true },
+  // //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
+  // //     menuType: menuType.home,
+  // //     menuItemIds: ['menuProjects'],
+  //     },
+
     },
     {
       path: 'projectsummary/:projectId',
