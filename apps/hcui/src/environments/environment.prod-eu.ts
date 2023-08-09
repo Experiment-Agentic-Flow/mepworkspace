@@ -45,7 +45,7 @@ export const environment: IEnvironment = {
     craftTableAssemblyTakeoff: false,
     measurementSummary: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off,
+    useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
