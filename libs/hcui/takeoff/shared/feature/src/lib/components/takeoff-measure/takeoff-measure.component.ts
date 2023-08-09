@@ -123,11 +123,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
   focusQuantityInput() {
     setTimeout(() => {
-      if (!this.isMeasureTypeVisible) {
-        this.lengthInput.instance?.focus();
-        return;
-      }
-
       switch (this.measureForm.controls.measureType.value) {
         case ItemMeasureType.Count:
           this.countInput.instance?.focus();
