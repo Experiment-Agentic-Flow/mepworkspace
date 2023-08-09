@@ -69,7 +69,6 @@ export const environment = {
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
-  systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   patternURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',
