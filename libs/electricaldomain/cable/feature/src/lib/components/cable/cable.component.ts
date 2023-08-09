@@ -5,7 +5,7 @@ import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { SelectionOptions } from "../../../../../../common/data-access/src/lib/common.models";
 import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions,
-  InGroundPropertiesOptions, CableConfig, CableThermalInsulationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+  InGroundPropertiesOptions, CableConfig } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableLengthComponent } from '../cable-length/cable-length.component';
@@ -51,8 +51,6 @@ export class CableComponent implements OnInit {
   calculatedCd: number | undefined;
   calculatedCs: number | undefined;
   configurationOptions: SelectionOptions<CableConfig> | undefined;
-  thermalInsulationOptions: CableThermalInsulationOptions | undefined;
-  calculatedCi: number | undefined;
 
   @ViewChild(CableLengthComponent) cableLengthComponent!: CableLengthComponent;
   
@@ -135,19 +133,6 @@ export class CableComponent implements OnInit {
       //console.log('%cIn fetchedConfigurationOptions$.pipe()', 'background: black; color: LightGreen');
       
       this.configurationOptions = configurationOpts;
-    });
-
-    this.cableFacade.fetchedthermalInsulationOptions$.pipe().subscribe(thermalInsulationOpts => {
-      //console.log('%cIn fetchedthermalInsulationOptions$.pipe()', 'background: black; color: LightGreen');
-      
-      this.thermalInsulationOptions = thermalInsulationOpts;
-    });
-
-    this.cableFacade.fetchedCalculatedCi$.pipe().subscribe(calculatedCi => {
-      //console.log('%cIn fetchedCalculatedCi$.pipe()', 'background: black; color: LightGreen');
-      //console.log("calculatedCi: ", calculatedCi);
-
-      this.calculatedCi = calculatedCi;
     });
   }
 

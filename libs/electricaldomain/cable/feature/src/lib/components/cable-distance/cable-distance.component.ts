@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import { CableEntity, CableThermalInsulation, CableThermalInsulationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
 import { isNumberValid, numberValidationError, decimalPlaceFormatter } from "../../../../../../common/data-access/src/lib/common.functions";
+import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { setDistance, setOverrideCi, setShouldOverrideCi } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
@@ -11,14 +12,16 @@ import { setDistance, setOverrideCi, setShouldOverrideCi } from "../../../../../
   styleUrls: ['./cable-distance.component.scss', '../cable/cable.component.scss'],
 })
 export class CableDistanceComponent implements OnInit {
-  constructor(private readonly store: Store<CableEntity>) {
+  constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
     this.isValidDistance = true;
     this.isValidOverrideCi = true;
+
+    this.initialize();
   }
 
-  @Input() thermalInsulation: CableThermalInsulation| undefined;
-  @Input() thermalInsulationOptions: CableThermalInsulationOptions| undefined;
-  @Input() calculatedCi: number | undefined;
+  thermalInsulation: CableThermalInsulation| undefined;
+  thermalInsulationOptions: CableThermalInsulationOptions| undefined;
+  calculatedCi: number | undefined;
 
   @Output() isValid = new EventEmitter();
 
@@ -26,6 +29,31 @@ export class CableDistanceComponent implements OnInit {
   isValidOverrideCi: boolean;
 
   ngOnInit(): void {}
+  
+  initialize(): void {
+    //console.log('initialize in mep-cable-distance');
+
+    this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
+      //console.log('%cIn fetchedCable$.pipe() in mep-cable-distance', 'background: black; color: LightGreen');
+
+      if(cable !== null && cable !== undefined){
+        this.thermalInsulation = cable.thermalInsulation;
+      }
+    }));
+
+    this.cableFacade.fetchedthermalInsulationOptions$.pipe().subscribe(thermalInsulationOpts => {
+      //console.log('%cIn fetchedthermalInsulationOptions$.pipe() in mep-cable-distance', 'background: black; color: LightGreen');
+      
+      this.thermalInsulationOptions = thermalInsulationOpts;
+    });
+
+    this.cableFacade.fetchedCalculatedCi$.pipe().subscribe(calculatedCi => {
+      //console.log('%cIn fetchedCalculatedCi$.pipe() in mep-cable-distance', 'background: black; color: LightGreen');
+      //console.log("calculatedCi: ", calculatedCi);
+
+      this.calculatedCi = calculatedCi;
+    });
+  }
 
   onUpdateDistance(): void {
     console.log("Entered the \"onUpdateDistance\" function");
