@@ -15,7 +15,7 @@ export class SxuiResultFilterFactory {
     return this.getResultFilterCategories(['manufacturerName', 'productType', 'componentName']);
   }
 
-  private getResultFilterCategories(filterProperties: string[]) {
+  public getResultFilterCategories(filterProperties: string[]) {
     return forkJoin(
       filterProperties.map((filterProperty) => {
         return this.translocoService.selectTranslate(`resultFilters.${filterProperty}`, {}, this.translationScope).pipe(

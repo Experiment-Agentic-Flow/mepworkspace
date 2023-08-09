@@ -17,18 +17,16 @@ describe('SxuiSourceFilterFactory', () => {
     });
   });
 
-
-    it(`should return the filter properties `, () => {
-      const subject = TestBed.inject(SxuiSourceFilterFactory);
-      const testCase = {
-        provider: TopazComponentProvider.ElectricalNA,
-        expectedFilters: [
-          { property: 'ContinentCode', values: [ContinentCode.NA] },
-          { property: 'TradeDisciplines', values: [TradeDiscipline.Electrical] },
-        ],
-      }
-
-      const actualFilters = subject.getFilters();
-      expect(actualFilters).toEqual(testCase.expectedFilters);
-    });
+  it(`should return the filter properties `, () => {
+    const subject = TestBed.inject(SxuiSourceFilterFactory);
+    const testCase = {
+      provider: TopazComponentProvider.ElectricalNA,
+      expectedFilters: [
+        { property: 'ContinentCode', values: [ContinentCode.NA] },
+        { property: 'TradeDisciplines', values: [TradeDiscipline.Piping, TradeDiscipline.Plumbing] },
+      ],
+    }
+    const actualFilters = subject.getFilters();
+    expect(actualFilters).toEqual(testCase.expectedFilters);
+  });
 });

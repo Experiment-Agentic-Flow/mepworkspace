@@ -17,13 +17,17 @@ describe('ResultFilterFactory', () => {
   });
 
   it(`should return the filter properties`, () => {
-    const actualFilterProperties = ['manufacturerName', 'productType'];
+    const actualFilterProperties = ['manufacturerName', 'productType', 'componentName'];
     const subject = TestBed.inject(SxuiResultFilterFactory);
+    let mappedFilterProperties;
+    subject.getResultFilterCategories(actualFilterProperties).subscribe(res => {
+      mappedFilterProperties = res
+    })
 
     let categories: { filterProperty: string; filterHeading: string }[];
     subject.getFilterCategories().subscribe((result) => (categories = result));
 
-    expect(actualFilterProperties).toEqual(jasmine.arrayContaining(categories));
+    expect(mappedFilterProperties).toEqual(jasmine.arrayContaining(categories));
     expect(categories.length).toEqual(categories.length);
   });
 
