@@ -6,8 +6,57 @@
     border-right: 1px solid $col_gray_2;
     max-height: 48px;
   }
-  #searchPanelView,
+  #searchPanelView {
+    padding: 7px;
+  }
   #action-panel-view {
-    padding: 8px;
+    padding: 10px;
+    background: white;
+  }
+
+  #filter-panel-view {
+    background: white;
+  }
+
+
+  #sxuiSearch {
+    background-color: white;
+  }
+
+  .side-panel {
+    background: white;
+
+    .search-box-label {
+      display: none;
+    }
+
+    .search-panel {
+      padding: 3px;
+    }
+  }
+
+  #result-filter-panel-view {
+    background: white;
+  }
+
+  .result-filter .result-filter-content {
+    height: calc(100% - 97px);
+  }
+
+  .result-filter-header {
+    background: white;
+    border-bottom: 1px solid #B7B9C3;
+    height: 53px;
+    border-top: 0;
+    line-height: 34px;
+    padding-left: 9px;
+
+    .title {
+      font-size: 16px;
+    }
+
+    .btn {
+      margin-top: 3px;
+    }
   }
 }
