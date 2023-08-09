@@ -5,7 +5,7 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { CreateDimensionRequest, CreateStandardRequest, Dimension, Gauge, Material, Shape, Standard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, CreateShopRequest, CreateStandardRequest, Dimension, Gauge, Material, Shape, Standard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
@@ -28,10 +28,10 @@ describe('HvacStandardsFacade', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const shopRequest: CreateShopRequest = { name: 'DummyShopName', currency: "USD" }
+    subject.initializeShop(shopRequest);
 
-    subject.initializeShop('DummyShopName',"USD");
-
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.initializeShop({ shopName: 'DummyShopName', currency:"USD" }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.initializeShop({ shopRequest }));
   });
 
   it('should return the selected shop id', () => {

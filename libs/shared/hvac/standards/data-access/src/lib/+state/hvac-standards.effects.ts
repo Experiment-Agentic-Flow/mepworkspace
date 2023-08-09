@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
-import { HvacShopDataService } from '../services/hvac-shop-data.service';
+import { ShopDCSService } from '../services/shop-dcs.service';
 import { map, switchMap, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
@@ -16,7 +16,7 @@ export class HvacStandardsEffects {
     protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     protected translocoService: TranslocoService,
     protected router: Router,
-    protected hvacShopDataService: HvacShopDataService,
+    protected hvacShopDataService: ShopDCSService,
     protected toastService: MepToastService
   ) { }
 
@@ -24,7 +24,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.createShop),
       switchMap((action) =>
-        this.hvacShopDataService.createShop({ name: action.createShopRequest.name, currency: action.createShopRequest.currency }).pipe(
+        this.hvacShopDataService.createShop(action.createShopRequest).pipe(
           map((createShopResult) => {
             return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: createShopResult, currency: action.createShopRequest.currency });
           }),
@@ -100,17 +100,17 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.initializeShop),
       switchMap((action) =>
-      this.hvacShopDataService.getAllShops().pipe(
-        map((allShopsResult: Shop[]) => {      
-          if (allShopsResult && allShopsResult.length > 0) {
-            let selectedShop = allShopsResult.find((shop) => shop.name === action.shopName);
-            if (selectedShop) {
-              return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency });
+        this.hvacShopDataService.getAllShops().pipe(
+          map((allShopsResult: Shop[]) => {
+            if (allShopsResult && allShopsResult.length > 0) {
+              let selectedShop = allShopsResult.find((shop) => shop.name === action.shopRequest.name);
+              if (selectedShop) {
+                return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency });
+              }
             }
-          }
-          return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopName, currency: action.currency } })
-        }),
-         catchError((error) => {
+            return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopRequest.name, currency: action.shopRequest.currency } })
+          }),
+          catchError((error) => {
             let innerError = this.createErrorMessage('hvacStandards.shops.getShopsError', error);
             this.showApiError(innerError);
             return of(hvacStandardsActions.shopSelectedFailure(innerError));

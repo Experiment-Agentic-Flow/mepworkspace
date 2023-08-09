@@ -14,7 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({ providedIn: 'root' })
-export class HvacShopDataService {
+export class ShopDCSService {
   standards: Standard[];
   materials: Material[];
   gauges: Gauge[];
@@ -82,7 +82,7 @@ export class HvacShopDataService {
   }
 
   createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
-    return this.httpClient.post<string>(this.config.hvacShopDCSURI + '/shops', shopCreateRequest);
+    return this.httpClient.post<string>(this.config.shopDCSURI + '/shops', shopCreateRequest);
 
   }
 
@@ -154,14 +154,10 @@ export class HvacShopDataService {
     );
   }
 
-  getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
-    return this.httpClient.get<PageResponse<Shop>>(this.config.hvacShopDCSURI + `/shops?pageable.pageNumber=${pageNumber}&Pageable.PageSize=${pageSize}`);
-  }
-
-  getAllShops(pageSize = 100): Observable<any> {
+  getAllShops(): Observable<Shop[]> {
     let pageNumber = 1;
     let shopResponses = undefined;
-    return this.getShops(pageNumber, pageSize).pipe(
+    return this.getShops(pageNumber).pipe(
       mergeMap((response) => {
         if (!response || response.totalItems == 0) {
           shopResponses = [];
@@ -175,24 +171,27 @@ export class HvacShopDataService {
 
         const requests = [];
         for (let page = 2; page <= response.totalPages; page++) {
-          requests.push(this.getShops(page, pageSize));
+          requests.push(this.getShops(page));
         }
 
         return forkJoin(requests)
       }),
-      map((responses): PageResponse<Shop>[] => {
-        let items = [];
+      map((responses) => {
+        let items: Set<Shop> = new Set();
         if (shopResponses && shopResponses.itemCount > 0) {
-          items.push(...shopResponses.items)
+          shopResponses.items.forEach((item) => {
+            items.add(item)
+          })
         }
 
-        responses.forEach((response: PageResponse<Shop>) =>
-        {
+        responses.forEach((response: PageResponse<Shop>) => {
           if (response.items && response.itemCount > 0) {
-            items.push(...response.items)
+            response.items.forEach((item) => {
+              items.add(item)
+            })
           }
         })
-        return items;
+        return Array.from(items);
       })
     );
   }
@@ -409,6 +408,11 @@ export class HvacShopDataService {
         return of(dimension);
       })
     );
+  }
+
+
+  private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
+    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDCSURI + `/shops?pageable.pageNumber=${pageNumber}&Pageable.PageSize=${pageSize}`);
   }
 
   // adding this so that it can be deleted and all logging will fail, making cleanup easier

@@ -47,7 +47,7 @@ export const editStandardFailure = createAction(
 );
 export const initializeShop = createAction(
   '[HvacStandards] Initialize Shop',
-  props<{ shopName: string, currency: string }>()
+  props<{ shopRequest: CreateShopRequest }>()
 );
 export const loadGaugesSuccess = createAction(
   '[HvacStandards] Load Gauges Success',
