@@ -82,17 +82,17 @@ describe('ShopDCSService', () => {
       const emissions = [];
 
       service.getAllShops().subscribe((e) => emissions.push(e));
-      const req = httpTestController.expectOne({
+      const requestFirstPage = httpTestController.expectOne({
         url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET',
       });
-      req.flush(shopsPageOneItem);
+      requestFirstPage.flush(shopsPageOneItem);
 
-      const req2 = httpTestController.expectOne({
+      const requestSecondPage = httpTestController.expectOne({
         url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
         method: 'GET',
       });
-      req2.flush([]);
+      requestSecondPage.flush([]);
 
 
       expect(emissions[0].length).toEqual(1);
@@ -106,17 +106,17 @@ describe('ShopDCSService', () => {
       const emissions = [];
 
       service.getAllShops().subscribe((e) => emissions.push(e));
-      const req = httpTestController.expectOne({
+      const requestFirstPage = httpTestController.expectOne({
         url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET',
       });
-      req.flush(shopsPageOneItem);
+      requestFirstPage.flush(shopsPageOneItem);
 
-      const req2 = httpTestController.expectOne({
+      const requestSecondPage = httpTestController.expectOne({
         url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
         method: 'GET',
       });
-      req2.flush(shopsPageOneItem);
+      requestSecondPage.flush(shopsPageOneItem);
       expect(emissions[0].length).toEqual(1);
       expect(emissions[0][0]).toBeDefined();
     });
@@ -127,11 +127,11 @@ describe('ShopDCSService', () => {
       const emissions = [];
 
       service.getAllShops().subscribe((e) => emissions.push(e));
-      const req = httpTestController.expectOne({
+      const requestOnePage = httpTestController.expectOne({
         url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET',
       });
-      req.flush(shopsPageOnePage);
+      requestOnePage.flush(shopsPageOnePage);
 
       expect(emissions[0].length).toEqual(1);
       expect(emissions[0][0]).toBeDefined();
@@ -143,11 +143,11 @@ describe('ShopDCSService', () => {
       const emissions = [];
 
       service.getAllShops().subscribe((e) => emissions.push(e));
-      const req = httpTestController.expectOne({
+      const requestEmptyPage = httpTestController.expectOne({
         url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET',
       });
-      req.flush(emptyPage);
+      requestEmptyPage.flush(emptyPage);
 
       expect(emissions[0].length).toEqual(0);
     });
