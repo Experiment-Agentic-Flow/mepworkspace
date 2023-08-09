@@ -31,7 +31,7 @@ namespace vnui_e2e.Steps.TakeoffManager.DeleteTakeoffItem
       _takeoffManagerTablePage.ClickDeleteButton();
     }
 
-    [Then(@"the item is deleted from the Takeoff Manager Table")]
+    [Then(@"the item is deleted from the Takeoff Manager Table with a success toast message")]
     public void ThenTheItemIsDeletedFromTheTakeoffManagerTable()
     {
       _takeoffManagerTablePage.WaitForGreenToastMessageToBeVisible();
