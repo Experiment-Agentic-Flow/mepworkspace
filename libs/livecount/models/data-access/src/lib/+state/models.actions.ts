@@ -11,9 +11,9 @@ export enum ModelsActionTypes {
   CreateDefinition = '[Models] Create Definition',
   CreateDefinitionSuccess = '[Models] Create Definition Success',
   CreateDefinitionError = '[Models] Create Definition Error',
-  AddModel = '[Models] Add Model',
-  AddModelSuccess = '[Models] Add Model Success',
-  AddModelError = '[Models] Add Model Error',
+  AddOrUpdateModel = '[Models] Add or Update Model',
+  AddOrUpdateModelSuccess = '[Models] Add or Update Model Success',
+  AddOrUpdateModelError = '[Models] Add or Update Model Error',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ psetParams: PsetParams }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
@@ -30,6 +30,6 @@ export const createDefinitionSuccess = createAction(
   props<{ psetParams: PsetParams }>()
 );
 export const createDefinitionError = createAction(ModelsActionTypes.CreateDefinitionError, props<{ error: any }>());
-export const addModel = createAction(ModelsActionTypes.AddModel, props<{ model: Model3D }>());
-export const addModelSuccess = createAction(ModelsActionTypes.AddModelSuccess, props<{ model: Model3D }>());
-export const addModelError = createAction(ModelsActionTypes.AddModelError, props<{ error: any }>());
+export const addOrUpdateModel = createAction(ModelsActionTypes.AddOrUpdateModel, props<{ model: Model3D }>());
+export const addOrUpdateModelSuccess = createAction(ModelsActionTypes.AddOrUpdateModelSuccess, props<{ model: Model3D }>());
+export const addOrUpdateModelError = createAction(ModelsActionTypes.AddOrUpdateModelError, props<{ error: any }>());
