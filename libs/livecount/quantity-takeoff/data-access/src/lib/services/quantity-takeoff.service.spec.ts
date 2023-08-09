@@ -71,7 +71,7 @@ describe('QuantityTakeoffService', () => {
         estimateId: '',
       },
     };
-    expect(() => quantityTakeoffService.getDataSourceConfiguration(null, requestOptions)).toThrow();
+    expect(() => quantityTakeoffService.getDataSourceConfiguration(requestOptions)).toThrow();
   });
 
   it('getDataSourceConfiguration should check the value of the data source', () => {
@@ -82,7 +82,7 @@ describe('QuantityTakeoffService', () => {
       },
     };
 
-    const result: any = service.getDataSourceConfiguration(null, requestOptions);
+    const result: any = service.getDataSourceConfiguration(requestOptions);
 
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
@@ -117,7 +117,7 @@ describe('QuantityTakeoffService', () => {
         estimateId: '123',
       },
     };
-    quantityTakeoffService.getDataSourceConfiguration(null, requestoptions);
+    quantityTakeoffService.getDataSourceConfiguration(requestoptions);
     const beforeSendOptions = { headers: <any>{} };
     createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
 
@@ -148,7 +148,7 @@ describe('QuantityTakeoffService', () => {
       },
     };
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.getDataSourceConfiguration(null, requestOptions);
+    service.getDataSourceConfiguration(requestOptions);
 
     configuredOptions.onBeforeSend('load', {});
     configuredOptions.errorHandler(<any>{ message: 'load error' });
