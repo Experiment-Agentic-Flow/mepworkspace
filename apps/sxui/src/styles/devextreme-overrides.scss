@@ -78,6 +78,10 @@
 
 .dx-datagrid {
   color: $trimble_gray;
+
+  .dx-datagrid-content tr.dx-data-row td {
+    border-right: 1px solid $gray_2;
+  }
 }
 
 //To show toaster above all other components
@@ -99,10 +103,8 @@
 }
 
 .dx-datagrid-headers .dx-header-row {
-  background-color: $gray_half;
+  background-color: $gray_light;
 }
-
-
 
 .dx-fileuploader-files-container {
   .dx-progressbar-animating-container {
@@ -159,46 +161,6 @@
   }
 }
 
-.dx-fileuploader-input-container {
-  order: 0;
-  text-align: center;
-  height: 200px;
-  background-color: $gray_half;
-  background-image: url('/assets/images/pdf-icon.svg');
-  background-repeat: no-repeat;
-  background-position: 50% 10%;
-  background-size: auto 75%;
-  margin-bottom: 5px;
-
-  .dx-fileuploader-input-label {
-    height: initial;
-    top: auto;
-    bottom: 0;
-    font-weight: bold;
-  }
-}
-
-.dx-fileuploader-dragover {
-  .dx-fileuploader-input-wrapper {
-    border: 2px solid $orange_dark;
-    border-radius: 3px;
-    margin: 0px;
-    padding: 20px;
-
-    .dx-fileuploader-button {
-      display: initial;
-    }
-  }
-
-  .dx-fileuploader-input-container {
-    border: none;
-  }
-
-  .dx-fileuploader-input-label {
-    padding: 8px 9px;
-  }
-}
-
 .dx-overlay-content.dx-toast-content.dx-resizable {
   min-height: 2.5rem;
   width: auto !important;
@@ -236,4 +198,8 @@
   color: $white !important;
   border: 0 !important;
   font-size: 24px;
+}
+
+#categoryTreeList .dx-treelist-rowsview .dx-treelist-content {
+  background: $white !important;
 }

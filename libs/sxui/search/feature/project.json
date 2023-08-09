@@ -19,11 +19,7 @@
       "options": {
         "main": "libs/sxui/search/feature/src/test.ts",
         "tsConfig": "libs/sxui/search/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/sxui/search/feature/karma.conf.js",
-        "styles": ["apps/sxui/src/styles.scss"],
-        "stylePreprocessorOptions": {
-          "includePaths": ["apps/sxui/src/styles"]
-        }
+        "karmaConfig": "libs/sxui/search/feature/karma.conf.js"
       },
       "outputs": [
         "{workspaceRoot}/testreports/sxui-search-feature"
