@@ -2982,7 +2982,7 @@ describe('GraphicalTakeoffComponent', () => {
     expect(spy).toHaveBeenCalledOnceWith();
   });
 
-  describe('breadcrumbs', () => {
+  describe('routing', () => {
     it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff/audit-trail ', () => {
       router = TestBed.inject(Router);
       (router as any).events = routerEventsSubject.asObservable();
@@ -2997,6 +2997,22 @@ describe('GraphicalTakeoffComponent', () => {
       routerEventsSubject.next(navigationStartEvent);
       expect(component.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
       expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
+      router = TestBed.inject(Router);
+      (router as any).events = routerEventsSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.activeToolbarItem = ToolbarOptions.AuditTrail
+      fixture.detectChanges();
+
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
+      routerEventsSubject.next(navigationStartEvent);
+
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(0);
     });
   });
 });
