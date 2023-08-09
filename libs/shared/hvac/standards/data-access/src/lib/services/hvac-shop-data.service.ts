@@ -165,12 +165,12 @@ export class HvacShopDataService {
       mergeMap((response) => {
         if (!response || response.totalItems == 0) {
           shopResponses = [];
-          return EMPTY;
+          return of([]);
         }
 
         shopResponses = response;
         if (response.totalPages === 1) {
-          return EMPTY;
+          return of([]);
         }
 
         const requests = [];
