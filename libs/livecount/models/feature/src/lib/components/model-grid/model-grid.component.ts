@@ -60,7 +60,6 @@ export class ModelGridComponent implements OnInit {
     this.gridOptions.onRowUpdating = this.onRowUpdating;
   }
 
-
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     let updatedModel = event.oldData;

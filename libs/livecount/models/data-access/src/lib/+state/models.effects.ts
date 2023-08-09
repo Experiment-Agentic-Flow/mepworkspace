@@ -95,7 +95,7 @@ export class ModelsEffects {
       })
     )
   );
-  addModel$ = createEffect(() =>
+  addOrUpdateModel$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.addOrUpdateModel),
       concatMap((_action) => {
@@ -119,7 +119,7 @@ export class ModelsEffects {
     )
   );
 
-  addModelSuccess$ = createEffect(() =>
+  addOrUpdateModelSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.addOrUpdateModelSuccess),
       switchMap((_action) => {
