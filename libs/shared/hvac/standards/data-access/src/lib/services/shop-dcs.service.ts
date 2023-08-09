@@ -412,7 +412,7 @@ export class ShopDCSService {
 
 
   private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
-    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDCSURI + `/shops?pageable.pageNumber=${pageNumber}&Pageable.PageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDCSURI + `/shops?pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);
   }
 
   // adding this so that it can be deleted and all logging will fail, making cleanup easier

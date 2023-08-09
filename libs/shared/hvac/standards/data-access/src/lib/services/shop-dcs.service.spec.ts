@@ -8,11 +8,6 @@ import { using } from 'jasmine-test-cases';
 
 describe('ShopDCSService', () => {
   const config: HvacStandardsConfig = <any>{};
-  let service: ShopDCSService;
-  const shopCreateRequest: CreateShopRequest = {
-    name: 'My first shop',
-    currency: "USD",
-  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -20,11 +15,11 @@ describe('ShopDCSService', () => {
     });
 
     config.shopDCSURI = 'https://ShopDCSTest';
-    service = TestBed.inject(ShopDCSService);
   });
 
   describe('getAllShops', () => {
-    const shopsPageOnePageResulted: PageResponse<Shop> = {
+
+    const shopsPageOnePage: PageResponse<Shop> = {
       items: [
         { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }
       ],
@@ -59,50 +54,154 @@ describe('ShopDCSService', () => {
     };
 
     it('get All shops from multiple pages ', async () => {
-      spyOn((service as any).httpClient, 'get').and.returnValues(of(shopsPageOneItem), of(shopsPageMultipleItems));
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const emissions = [];
 
-      service.getAllShops().subscribe((result => {
-        expect(result.length).toEqual(3);
-        expect(result[0]).toBeDefined();
-        expect(result[1]).toBeDefined();
-        expect(result[2]).toBeDefined();
-      }));
+      service.getAllShops().subscribe((e) => emissions.push(e));
+      const req = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        method: 'GET',
+      });
+      req.flush(shopsPageOneItem);
+
+      const req2 = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        method: 'GET',
+      });
+      req2.flush(shopsPageMultipleItems);
+      expect(emissions[0].length).toEqual(3);
+      expect(emissions[0][0]).toBeDefined();
+      expect(emissions[0][1]).toBeDefined();
+      expect(emissions[0][2]).toBeDefined();
     });
 
     it('get All shops, second page return undefined ', async () => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const emissions = [];
 
-      spyOn((service as any).httpClient, 'get').and.returnValue(of(shopsPageOnePageResulted));
+      service.getAllShops().subscribe((e) => emissions.push(e));
+      const req = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        method: 'GET',
+      });
+      req.flush(shopsPageOneItem);
 
-      service.getAllShops().subscribe((result => {
-        expect(result.length).toEqual(1);
-        expect(result[0]).toBeDefined();
-      }));
+      const req2 = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        method: 'GET',
+      });
+      req2.flush([]);
+
+
+      expect(emissions[0].length).toEqual(1);
+      expect(emissions[0][0]).toBeDefined();
+
     });
 
     it('get all shops, exclude the duplicates ', async () => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const emissions = [];
 
-      spyOn((service as any).httpClient, 'get').and.returnValues(of(shopsPageOneItem), of(shopsPageOneItem));
+      service.getAllShops().subscribe((e) => emissions.push(e));
+      const req = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        method: 'GET',
+      });
+      req.flush(shopsPageOneItem);
 
-      service.getAllShops().subscribe((result => {
-        expect(result.length).toEqual(1);
-        expect(result[0]).toBeDefined();
-      }));
+      const req2 = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        method: 'GET',
+      });
+      req2.flush(shopsPageOneItem);
+      expect(emissions[0].length).toEqual(1);
+      expect(emissions[0][0]).toBeDefined();
+    });
+
+    it('get all shops, only one page', async () => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const emissions = [];
+
+      service.getAllShops().subscribe((e) => emissions.push(e));
+      const req = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        method: 'GET',
+      });
+      req.flush(shopsPageOnePage);
+
+      expect(emissions[0].length).toEqual(1);
+      expect(emissions[0][0]).toBeDefined();
     });
 
     it('get all shops, no pages', async () => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const emissions = [];
 
-      spyOn((service as any).httpClient, 'get').and.returnValue(of(emptyPage));
+      service.getAllShops().subscribe((e) => emissions.push(e));
+      const req = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        method: 'GET',
+      });
+      req.flush(emptyPage);
 
-      service.getAllShops().subscribe((result => {
-        expect(result.length).toEqual(0);
-      }));
+      expect(emissions[0].length).toEqual(0);
+    });
+
+    it('get all shops,multiple requests', async () => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const emissions = [];
+
+      //multiple requests
+      //first request
+      service.getAllShops().subscribe((e) => emissions.push(e));
+      const firstRequestFirstPage = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        method: 'GET'
+      });
+      firstRequestFirstPage.flush(shopsPageOneItem);
+
+      const firstRequestSecondPage = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        method: 'GET'
+      });
+      firstRequestSecondPage.flush(shopsPageMultipleItems);
+
+      //second request
+      service.getAllShops().subscribe((e) => emissions.push(e));
+      const secondRequestFirstPage = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        method: 'GET'
+      });
+      secondRequestFirstPage.flush(shopsPageOneItem);
+
+      const secondRequestSecondPage = httpTestController.expectOne({
+        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        method: 'GET'
+      });
+      secondRequestSecondPage.flush(shopsPageMultipleItems);
+
+      //Assert first request 
+      expect(emissions[0].length).toEqual(3);
+      expect(emissions[0][0]).toBeDefined();
+      expect(emissions[0][1]).toBeDefined();
+      expect(emissions[0][2]).toBeDefined();
+
+      //Assert second request 
+      expect(emissions[1].length).toEqual(3);
+      expect(emissions[1][0]).toBeDefined();
+      expect(emissions[1][1]).toBeDefined();
+      expect(emissions[1][2]).toBeDefined();
     });
   });
 
   describe('createShop', () => {
     it('should create a new shop', () => {
-
-
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const emissions = [];
