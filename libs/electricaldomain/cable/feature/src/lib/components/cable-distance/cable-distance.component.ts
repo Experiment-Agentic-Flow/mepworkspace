@@ -19,11 +19,11 @@ export class CableDistanceComponent implements OnInit {
     this.initialize();
   }
 
+  @Output() isValid = new EventEmitter();
+
   thermalInsulation: CableThermalInsulation| undefined;
   thermalInsulationOptions: CableThermalInsulationOptions| undefined;
   calculatedCi: number | undefined;
-
-  @Output() isValid = new EventEmitter();
 
   isValidDistance: boolean;
   isValidOverrideCi: boolean;
@@ -88,10 +88,10 @@ export class CableDistanceComponent implements OnInit {
       return undefined;
     }
 
-    var uicalculatedCi = decimalPlaceFormatter(this.calculatedCi, this.thermalInsulationOptions!.overrideCi.decimalPlaces);
-    //console.log("get for uiCalculatedCi -> uicalculatedCi: " + uicalculatedCi);
+    var uiCalculatedCi = decimalPlaceFormatter(this.calculatedCi, this.thermalInsulationOptions!.overrideCi.decimalPlaces);
+    //console.log("get for uiCalculatedCi -> uiCalculatedCi: " + uiCalculatedCi);
 
-    return uicalculatedCi;
+    return uiCalculatedCi;
   }
   set uiCalculatedCi(value: number | undefined) {
     // set for uiCalculatedCi is not used,
