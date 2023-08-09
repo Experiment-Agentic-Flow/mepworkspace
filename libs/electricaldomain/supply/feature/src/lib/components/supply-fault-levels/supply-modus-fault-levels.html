@@ -15,20 +15,82 @@
                 <mat-chip-option class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-chip-option>
               </mat-chip-list> -->
 
-              <mat-chip-list class="system-network-type" >
-                <mat-chip-option  class="system-network-type-chip" [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-chip-option>
-                <mat-chip-option class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-chip-option>
+            <mat-chip-list class="system-network-type">
+                <mat-chip-option class="system-network-type-chip" [selected]="chipTn.selected"
+                    (click)="onClickTN()">TN</mat-chip-option>
+                <mat-chip-option class="system-network-type-chip" [selected]="chipTt.selected"
+                    (click)="onClickTT()">TT</mat-chip-option>
                 <!-- <mat-chip-option>Two fish</mat-chip-option>
                 <mat-chip-option color="accent" selected>Accent fish</mat-chip-option>
                 <mat-chip-option color="warn">Warn fish</mat-chip-option> -->
-              </mat-chip-list>
+            </mat-chip-list>
 
         </div>
 
-        
-        <div class="calculator">
+        <modus-checkbox class="compliance-checkbox" checked="ttEarthingSettings.protectiveEquipotentialBonding"
+            [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!)"
+            (checkboxClick)="onUpdateProtectiveEquipotentialBonding()"
+            label="Comply Protective Equipotential Bonding connections with 411.3.1.2">
+        </modus-checkbox>
+
+
+        <div class="faultlevelcalculator-content">
+            <div class="faultlevelheadersection">
+                <label class="faultlevelheader">Fault Level Calculator</label>
+                <modus-button class="showdetailedcalc-button" button-Style="borderless" color="primary" size="medium"
+                    show-caret="true">
+                    Show detailed calculator
+                </modus-button>
+
+            </div>
+
+            <div id="faultlevelcalculatorsection">
+
+
+                <div [ngStyle]="{'display':'flex','align-items':'flex-start','align-self': 'stretch'}">
+                    <div [ngStyle]="{'display':'flex', 'align-items':'flex-start', 'flex': '1 0 0'}">
+                        <div class="bondingconductorcalcsection"> <!--Bonding conductor calc section-->
+                            <div
+                                [ngStyle]="{'display':'flex','flex-direction':'column','justify-content':'center','align-items':'flex-start'}">
+                                <label class="bondingconductor-label">Bonding Conductor Calculator</label>
+
+                            </div>
+                            <div [ngStyle]="{'display': 'flex',
+                            'align-items': 'flex-start',
+                            'gap': '16px',
+                            'align-self': 'stretch'}">
+
+                                <modus-text-input label="Resistance" placeholder="Placeholder" inputmode="numeric"
+                                    class="bondingconductor-calc-inputsection" max-length="10" value="0.145"></modus-text-input>
+                                <modus-text-input label="Reactance" placeholder="Placeholder" inputmode="numeric"
+                                    class="bondingconductor-calc-inputsection" max-length="10" value="0.0134"></modus-text-input>
+                            </div>
+                        </div>
+                        <div class="electrodecalcsection"> <!--Bonding conductor calc section-->
+                            <div
+                                [ngStyle]="{'display':'flex','flex-direction':'column','justify-content':'center','align-items':'flex-start'}">
+                                <label class="bondingconductor-label">Electrode Calculator</label>
+
+                            </div>
+                            <div [ngStyle]="{'display': 'flex',
+                            'align-items': 'flex-start',
+                            'gap': '16px',
+                            'align-self': 'stretch'}">
+
+                                <modus-text-input label="Resistance" placeholder="Placeholder" inputmode="numeric"
+                                    class="bondingconductor-calc-inputsection" max-length="10" value="{{earthFaultLevelRe}}">
+                                    
+                                </modus-text-input>
+                                
+                                <modus-text-input label="Reactance" placeholder="Placeholder" inputmode="numeric"
+                                    class="bondingconductor-calc-inputsection" max-length="10" value="0.0134"></modus-text-input>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
 
         </div>
-
     </div>
-</div>
