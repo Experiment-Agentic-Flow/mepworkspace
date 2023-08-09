@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
@@ -15,6 +15,9 @@ import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
   styleUrls: ['./hvac-takeoff.component.scss'],
 })
 export class HvacTakeoffComponent implements OnInit {
+  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCancelled = new EventEmitter();
+
   contentSearchOptions = new ContentSearchOptions();
 
   constructor(
