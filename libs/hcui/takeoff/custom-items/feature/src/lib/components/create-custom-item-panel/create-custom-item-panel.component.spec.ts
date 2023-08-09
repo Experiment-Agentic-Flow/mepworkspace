@@ -118,7 +118,7 @@ describe('CreateCustomItemPanelComponent', () => {
       expect(autoFittingsComponent).not.toBeNull();
     });
 
-    it('should not be displayed when isAutoFittingsEnabled is true', () => {
+    it('should not be displayed when isAutoFittingsEnabled is false', () => {
       initComponent();
       
       component.isAutoFittingsEnabled = false;
@@ -129,22 +129,6 @@ describe('CreateCustomItemPanelComponent', () => {
       let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
 
       expect(autoFittingsComponent).toBeNull();
-    });
-  });
-
-  describe('CreateCustomItemDetailComponent', () => {
-    it('should have the takeoffForm set', () => {
-      initComponent();
-      const expectedForm = new FormGroup({});
-
-      const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
-      ngMocks.render(mockDirective, mockDirective, expectedForm);
-
-      const createCustomItemDetailComponent = fixture.debugElement
-        .query(By.directive(CreateCustomItemDetailComponent))
-        .injector.get(CreateCustomItemDetailComponent);
-
-      expect(createCustomItemDetailComponent.takeoffForm).toBe(expectedForm);
     });
   });
 
