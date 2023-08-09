@@ -1,5 +1,6 @@
 import { environment } from '../../environments/environment';
 import { EstimatesConfig } from '@hcworkspace/ecui/shared/estimates/data-access';
+
 export const estimatesConfig: EstimatesConfig = {
   takeoffURI: environment.takeoffURI,
   batchTakeoffURI: environment.batchTakeoffURI,
@@ -7,6 +8,5 @@ export const estimatesConfig: EstimatesConfig = {
   estimateItemURI: environment.estimateItemURI,
   estimateDataURI: environment.estimateDataURI,
   drawingsURI: environment.drawingsURI,
-  systemURI: environment.systemURI,
   applicationId: environment.applicationId,
 };

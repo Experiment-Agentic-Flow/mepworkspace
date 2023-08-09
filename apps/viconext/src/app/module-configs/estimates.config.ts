@@ -1,13 +1,10 @@
 import { environment } from '../../environments/environment';
-import { HcuiEstimatesConfig } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 
-export const estimatesConfig: HcuiEstimatesConfig = {
-  estimateDataURI:'',
-  estimateURI:'',
+export const estimatesConfig: EstimatesConfig = {
+  estimateDataURI: '',
   drawingsURI: '',
-  systemURI: '', 
-  takeoffV2_URI: 'environment.takeoffV2_URI',
   applicationId: environment.applicationId,
   licenseFeatures: [],
-  estimateDataURIV2: ''
+  estimateDataURIV2: '',
 };

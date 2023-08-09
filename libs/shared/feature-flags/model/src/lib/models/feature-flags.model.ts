@@ -83,7 +83,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
-  TruEst_Hide_Systems: boolean;
   TruEst_ServerlessConversion: boolean;
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
@@ -168,7 +167,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_MCAA_Labor: false,
   TruEst_Takeoff_FullPricing: false,
   TruEst_Dev_SetCountLength: false,
-  TruEst_Hide_Systems: false,
   TruEst_ServerlessConversion: false,
   TruEst_LMP: false,
   TruEst_ContractManagement: false,
