@@ -1,4 +1,4 @@
-import { LegacyAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { LegacyAnnotation, LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -43,3 +43,11 @@ export const setNodeSolverResults = createAction(
 );
 
 export const clearNodes = createAction('[AutomaticFittings] Clear Nodes');
+
+export const addConnector = createAction('[Automatic Fittings] Add Connector', props<{
+  connector: LengthTakeoffCircleAnnotation,
+  lines: LengthTakeoffLineAnnotation[],
+  groupInformation: {id: string, description: string}
+}>());
+export const removeLastConnector = createAction('[Automatic Fittings] Remove Last Connector');
+export const setNextBendConnector = createAction('[Automatic Fittings] Set Next Bend Connector', props<{ nextBendConnector: LengthTakeoffCircleAnnotation}>());

@@ -1,12 +1,17 @@
 import { createReducer, Action, on } from '@ngrx/store';
 import * as AutomaticFittingsAction from './automatic-fittings.actions';
 import * as AutomaticFittingToggleAction from './automatic-fittings-toggle/automatic-fittings-toggle.actions';
+import { Annotation, LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const AUTOMATIC_FITTINGS_FEATURE_KEY = 'automaticFittings';
 
 export interface AutomaticFittingsState {
   isFittingGenerationEnabled: boolean | undefined;
   nodeSolverResults: any[];
+  connectors: LengthTakeoffCircleAnnotation[];
+  lines: LengthTakeoffLineAnnotation[];
+  nextBendConnector: LengthTakeoffCircleAnnotation;
+  solutions: any[];
 }
 
 export interface AutomaticFittingsPartialState {
@@ -16,6 +21,10 @@ export interface AutomaticFittingsPartialState {
 export const initialState: AutomaticFittingsState = {
   isFittingGenerationEnabled: undefined,
   nodeSolverResults: [],
+  connectors: [],
+  lines: [],
+  nextBendConnector: undefined,
+  solutions: []
 };
 
 const automaticFittingsReducer = createReducer(
@@ -30,11 +39,30 @@ const automaticFittingsReducer = createReducer(
   })),
   on(AutomaticFittingToggleAction.generateFittingsToggleInit, (state) => ({
     ...state,
-    isFittingGenerationEnabled: state.isFittingGenerationEnabled === undefined ? true : state.isFittingGenerationEnabled
+    isFittingGenerationEnabled:
+      state.isFittingGenerationEnabled === undefined ? true : state.isFittingGenerationEnabled,
   })),
   on(AutomaticFittingToggleAction.generateFittingsToggled, (state) => ({
     ...state,
     isFittingGenerationEnabled: !state.isFittingGenerationEnabled,
+  })),
+  on(AutomaticFittingsAction.addConnector, (state, action) => ({
+    ...state,
+    connectors: [...state.connectors, action.connector],
+    lines: [...state.lines, ...action.lines],
+  })),
+  on(AutomaticFittingsAction.removeLastConnector, (state) => {
+    const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
+    return {
+      ...state,
+      connectors: connectorsAfterUndo,
+      lines: state.lines.slice(0, state.lines.length - 1),
+      nextBendConnector: connectorsAfterUndo[connectorsAfterUndo.length - 1],
+    };
+  }),
+  on(AutomaticFittingsAction.setNextBendConnector, (state, action) => ({
+    ...state,
+    nextBendConnector: action.nextBendConnector,
   }))
 );
 

@@ -184,6 +184,34 @@ export class AutomaticFittingsEffects {
     )
   );
 
+  getCurrtrrentAnnotationSolution$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.addConnector),
+      withLatestFrom(this.automaticFittingsFacade.nextBendConnector$, this.automaticFittingsFacade.lines$),
+      map(([action, nextBend, lines]) => {
+        if (!nextBend) {
+          return AutomaticFittingsActions.setNextBendConnector({ nextBendConnector: action.connector });
+        }
+        const endConnection = lines.filter((item) => item.id === nextBend.connectionIds[0].lineId);
+        const startConnection = lines.filter((item) => item.id === nextBend.connectionIds[1].lineId);
+        if (endConnection == null || startConnection == null) {
+          console.log('connections not available');
+        }
+
+        const bendAngle = this.automaticFittingsSolverService.getBendAngle(endConnection, startConnection);
+        const partialBendEstimateLineItem: Partial<EstimateLineItem> =
+          this.automaticFittingsSolverService.getPartialLineItemBendSolution(
+            bendAngle,
+            action.groupInformation.id,
+            nextBend.id,
+            action.groupInformation.description,
+          );
+        console.log(partialBendEstimateLineItem);
+        return AutomaticFittingsActions.setNextBendConnector({ nextBendConnector: action.connector });
+      })
+    )
+  );
+
   constructor(
     private readonly actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
