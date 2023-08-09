@@ -14,6 +14,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { HvacTakeoffDetailComponent } from './hvac-takeoff-detail.component';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { HvacTakeoffDimensionsComponent } from '../hvac-takeoff-dimensions/hvac-takeoff-dimensions.component';
 
 describe('HvacTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -27,6 +28,7 @@ describe('HvacTakeoffDetailComponent', () => {
         MockComponent(ItemDescriptionComponent),
         MockComponent(ItemSizeComponent),
         MockComponent(TakeoffMeasureComponent),
+        MockComponent(HvacTakeoffDimensionsComponent),
       ],
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },

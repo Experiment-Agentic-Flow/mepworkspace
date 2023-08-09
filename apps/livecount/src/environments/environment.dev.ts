@@ -25,7 +25,6 @@ export const environment: IEnvironment = {
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateDataURIV2: 'https://dev-services.trimbleplatform.ninja/estimatedata/v2/estimate',
-  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
@@ -42,7 +41,6 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },

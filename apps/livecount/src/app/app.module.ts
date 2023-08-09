@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,
   StateService as EstimatesStateServiceInterface,
@@ -313,10 +313,6 @@ import { models3DConfig } from './module-configs/models-data-access.config';
     {
       provide: ProfilesConfig,
       useValue: profilesConfig,
-    },
-    {
-      provide: HcuiEstimatesConfig,
-      useValue: estimatesConfig as HcuiEstimatesConfig,
     },
     {
       provide: GainsightConfigService,

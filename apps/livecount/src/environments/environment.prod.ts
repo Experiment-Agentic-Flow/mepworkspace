@@ -25,7 +25,6 @@ export const environment: IEnvironment = {
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
   estimateDataURIV2: 'https://services.trimbleplatform.com/estimatedata/v2/estimate',
-  estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
   drawingsURI: 'https://services.trimbleplatform.com/drawings',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
@@ -43,7 +42,6 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
-  systemURI: 'https://services.trimbleplatform.com/estimates/system',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   licenseFeatures: [

@@ -17,13 +17,11 @@ export interface IEnvironment {
   authorizationURI: string;
   featureFlagURI: string;
   copyJobOrchestratorURI: string;
-  systemURI: string;
 
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
   readonly estimateDataURI: string;
   readonly estimateDataURIV2: string;
-  readonly estimateURI: string;
   readonly drawingsURI: string;
   readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
@@ -110,13 +108,11 @@ export class IEnvironmentTest implements IEnvironment {
   authorizationURI = null;
   featureFlagURI = null;
   copyJobOrchestratorURI = null;
-  systemURI = null;
 
   licenseURIv3 = null;
   licenseURIv4 = null;
   estimateDataURI = null;
   estimateDataURIV2 = null;
-  estimateURI = null;
   drawingsURI = null;
   trimbleConversionURI = null;
   trimbleNotificationsURI = null;
