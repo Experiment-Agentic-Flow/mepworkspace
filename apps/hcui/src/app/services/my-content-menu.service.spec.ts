@@ -1,0 +1,130 @@
+import { TestBed } from '@angular/core/testing';
+import { of, EMPTY } from 'rxjs';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { MenuDefinition } from '../menu/menu-definition';
+import { MyContentMenuService } from './my-content-menu.service';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { Menu } from '@hcworkspace/shared/application/navigation/model';
+
+describe('MyContentMenuService', () => {
+  beforeEach(() => {
+    const menuDefinitionStub = MockService(MenuDefinition, {
+      myContent: () => {
+        return {
+          id: 'menuMycontent',
+          items: [{ id: 'menuItemLibrary' }, { id: 'menuFavorites' }, { id: 'menuAssemblies' }],
+        } as Menu;
+      },
+    });
+
+    const licenseFacadeStub = MockService(LicenseFacade, {
+      featureFlagData$: EMPTY,
+      license$: EMPTY,
+    });
+
+    const appSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
+      region$: EMPTY,
+      applicationSettings$: of(<any>{ region: null }),
+    });
+
+    const assembliesHelperStub = MockService(AssembliesHelper);
+    spyOnAllFunctions(assembliesHelperStub);
+
+    TestBed.configureTestingModule({
+      providers: [
+        MyContentMenuService,
+        { provide: MenuDefinition, useFactory: () => menuDefinitionStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: AssembliesHelper, useFactory: () => assembliesHelperStub },
+      ],
+    });
+  });
+
+  describe('accessCraftTableEnabled$', () => {
+    [
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: true,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: false,
+      },
+      { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true },
+      { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false },
+      { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-OTHER',
+        checkRegionWithIndustries: false,
+      },
+    ].forEach((testCase) =>
+      it(`should NOT contain the assemblies sub-menu in myContentManagement when
+        feature flag is ${testCase.featureFlag},
+        feature is ${testCase.feature} and
+        checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        const assembliesHelper = TestBed.inject(AssembliesHelper);
+
+        const expectedResult = {
+          id: 'menuMycontent',
+          items: [{ id: 'menuItemLibrary' }, { id: 'menuFavorites' }],
+        } as Menu;
+
+        const trimbleLicense = {
+          features: [testCase.feature],
+        } as TrimbleLicense;
+
+        licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
+        licenseFacade.license$ = of(trimbleLicense);
+
+        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+          testCase.checkRegionWithIndustries
+        );
+
+        const subject = TestBed.inject(MyContentMenuService);
+        subject.myContentManagement$.subscribe((result) => {
+          expect(result).toEqual(expectedResult);
+          done();
+        });
+      })
+    );
+
+    it('should contain the assemblies sub-menu in myContentManagement when feature flag is true, feature is FEA-MEP-CRAFTTABLE and checkIfSelectedRegionAndIndustriesAreSupported is true', (done) => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const assembliesHelper = TestBed.inject(AssembliesHelper);
+
+      const expectedResult = {
+        id: 'menuMycontent',
+        items: [{ id: 'menuItemLibrary' }, { id: 'menuFavorites' }, { id: 'menuAssemblies' }],
+      } as Menu;
+
+      const trimbleLicense = {
+        features: ['FEA-MEP-CRAFTTABLE'],
+      } as TrimbleLicense;
+
+      licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
+      licenseFacade.license$ = of(trimbleLicense);
+
+      (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+
+      const subject = TestBed.inject(MyContentMenuService);
+      subject.myContentManagement$.subscribe((result) => {
+        expect(result).toEqual(expectedResult);
+        done();
+      });
+    });
+  });
+});
