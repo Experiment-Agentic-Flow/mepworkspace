@@ -7,6 +7,7 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { HideSystemsService } from '../services/hide-systems.service';
+import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 
@@ -23,7 +24,8 @@ export class MenuEstimatesConfig {
     private drawingsFacade: DrawingsFacade,
     private hideSystemsService: HideSystemsService,
     private projectsFacade: ProjectsFacade,
-    private myDistributorsMenuService: MyDistributorsMenuService
+    private myDistributorsMenuService: MyDistributorsMenuService,
+    private myContentMenuService: MyContentMenuService
   ) {
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.getMenuItems();
@@ -97,33 +99,45 @@ export class MenuEstimatesConfig {
       closeoutLink$,
       attachmentsLink$,
       this.myDistributorsMenuService.distributorManagement$,
+      this.myContentMenuService.myContentManagement$,
     ]).pipe(
-      map(([estimates, drawings, systems, takeoff, closeout, attachments, distributorManagement]) => {
-        const menuTopItems: Menu[] = [].concat(
-          projects,
+      map(
+        ([
           estimates,
-          attachments,
-          this.menuDefinition.separator(),
           drawings,
           systems,
           takeoff,
-          this.menuDefinition.summary(),
-          closeout
-        );
-
-        const menuButtomItems: Menu[] = [].concat(
-          this.menuDefinition.myContent(),
+          closeout,
+          attachments,
           distributorManagement,
-          this.menuDefinition.contacts()
-        );
+          myContentManagement,
+        ]) => {
+          const menuTopItems: Menu[] = [].concat(
+            projects,
+            estimates,
+            attachments,
+            this.menuDefinition.separator(),
+            drawings,
+            systems,
+            takeoff,
+            this.menuDefinition.summary(),
+            closeout
+          );
 
-        const menuOptions: MenuOptions = {
-          menuTop: menuTopItems,
-          menuBottom: menuButtomItems,
-        };
+          const menuBottomItems: Menu[] = [].concat(
+            myContentManagement,
+            distributorManagement,
+            this.menuDefinition.contacts()
+          );
 
-        return menuOptions;
-      })
+          const menuOptions: MenuOptions = {
+            menuTop: menuTopItems,
+            menuBottom: menuBottomItems,
+          };
+
+          return menuOptions;
+        }
+      )
     );
   }
 }

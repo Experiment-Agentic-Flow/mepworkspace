@@ -76,9 +76,7 @@ import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/bre
   selector: 'mep-dummy-component',
   template: `<div>dummy component</div>`,
 })
-export class DummyComponent {
-
-}
+export class DummyComponent {}
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -312,7 +310,7 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
     },
     resolve: { AssembliesResolver },
@@ -334,7 +332,7 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
