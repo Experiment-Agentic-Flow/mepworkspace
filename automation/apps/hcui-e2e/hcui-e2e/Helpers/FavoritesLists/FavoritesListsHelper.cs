@@ -112,8 +112,11 @@ namespace hcui_e2e.Helpers.FavoritesLists
     {
       NavigateToFavoritesHelper();
       WaitForAllThreeSpinnersToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _favoritesListsPage.WaitForHeaderNameToBeVisible();
-      WaitForAllThreeSpinnersToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
 
       var count = _favoritesListsPage.CountNameDisplayed();
       for (int i = 0; i < count; i++)
@@ -177,11 +180,18 @@ namespace hcui_e2e.Helpers.FavoritesLists
         _favoritesListsPage.ClickNameDisplayed(i);
         try
         {
-          _favoritesListsPage.ClickDeleteFavouriteListButton();
-          _favoritesListsPage.ClickModalSubmit();
-          i--;
-          count--;
-          listDeleted = false;
+          if (_favoritesListsPage.IsDeleteFavouriteListButtonEnabled())
+          {
+            _favoritesListsPage.ClickDeleteFavouriteListButton();
+            _favoritesListsPage.ClickModalSubmit();
+            i--;
+            count--;
+            listDeleted = false;
+          }
+          else
+          {
+            throw new System.Exception();
+          }
         }
         catch (System.Exception)
         {
@@ -325,20 +335,28 @@ namespace hcui_e2e.Helpers.FavoritesLists
         _favoritesListsPage.WaitForNameToExist();
         _favoritesListsPage.ClickNameDisplayed(i);
         WaitForAllThreeSpinnersToBeInvisible();
+
         try
         {
-          _favoritesListsPage.ClickDeleteFavouriteListButton();
-          WaitForAllThreeSpinnersToBeInvisible();
-          _favoritesListsPage.WaitForCancelButtonToBeVisible();
-          _favoritesListsPage.ClickModalSubmit();
-          WaitForAllThreeSpinnersToBeInvisible();
-          _favoritesListsPage.WaitForCancelButtonToBeInvisible();
-          _favoritesListsPage.WaitForHeaderNameToBeVisible();
-          _favoritesListsPage.WaitForFavoritesListsToBeVisible();
-          WaitForAllThreeSpinnersToBeInvisible();
-          i--;
+          if (_favoritesListsPage.IsDeleteFavouriteListButtonEnabled())
+          {
+            _favoritesListsPage.ClickDeleteFavouriteListButton();
+            WaitForAllThreeSpinnersToBeInvisible();
+            _favoritesListsPage.WaitForCancelButtonToBeVisible();
+            _favoritesListsPage.ClickModalSubmit();
+            WaitForAllThreeSpinnersToBeInvisible();
+            _favoritesListsPage.WaitForCancelButtonToBeInvisible();
+            _favoritesListsPage.WaitForHeaderNameToBeVisible();
+            _favoritesListsPage.WaitForFavoritesListsToBeVisible();
+            WaitForAllThreeSpinnersToBeInvisible();
+            i--;
 
-          count--;
+            count--;
+          }
+          else
+          {
+            throw new System.Exception();
+          }
         }
         catch (System.Exception)
         {
@@ -380,8 +398,11 @@ namespace hcui_e2e.Helpers.FavoritesLists
     {
       NavigateToFavoritesHelper();
       WaitForAllThreeSpinnersToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _favoritesListsPage.WaitForHeaderNameToBeVisible();
-      WaitForAllThreeSpinnersToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       var count = _favoritesListsPage.CountNameDisplayed();
 
       for (int i = 0; i < count; i++)
