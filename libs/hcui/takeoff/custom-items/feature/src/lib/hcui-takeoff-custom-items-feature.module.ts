@@ -13,7 +13,7 @@ import { CustomItemGridConfigFactory } from './components/custom-item-grid/confi
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemsTakeoffDetailComponent } from './components/custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
-import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/custom-items-takeoff.component';
+import { CustomItemsTakeoffSearchComponent } from './components/containers/custom-items-takeoff-search/custom-items-takeoff-search.component';
 import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
@@ -22,7 +22,7 @@ import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/tak
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
     path: 'customtakeoff',
-    component: CustomItemsTakeoffComponent,
+    component: CustomItemsTakeoffSearchComponent,
   },
 ];
 
@@ -43,7 +43,7 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     HcuiTakeoffAutomaticFittingsFeatureModule,
   ],
   declarations: [
-    CustomItemsTakeoffComponent,
+    CustomItemsTakeoffSearchComponent,
     CustomItemGridComponent,
     CustomItemsTakeoffPanelComponent,
     CreateCustomItemPanelComponent,
@@ -61,6 +61,6 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
       multi: true,
     },
   ],
-  exports: [CustomItemsTakeoffComponent, CustomItemGridComponent],
+  exports: [CustomItemsTakeoffSearchComponent, CustomItemGridComponent],
 })
 export class HcuiTakeoffCustomItemsFeatureModule {}
