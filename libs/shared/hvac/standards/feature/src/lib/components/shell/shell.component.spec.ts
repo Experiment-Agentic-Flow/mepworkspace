@@ -9,6 +9,7 @@ import { StateService } from '../../application-services/state.service';
 import { Directive, Input } from '@angular/core';
 import { of } from 'rxjs';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -72,43 +73,46 @@ describe('ShellComponent', () => {
   describe('ngOnInit', () => {
     const shopName = "My First Shop"
     it('for US region should have USD currency  ', () => {
-      const shopName = "My First Shop"
+      const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'USD' };
       mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'US'
       }),
         initComponent();
 
-      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(shopName, "USD");
+      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
     });
 
     it('for UK region should have GBP currency  ', () => {
+      const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'GBP' };
       mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'UK'
       }),
         initComponent();
 
-      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(shopName, "GBP");
+      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
     });
 
     it('for CA region should have CAD currency  ', () => {
+      const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'CAD' };
       mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'CA'
       }),
         initComponent();
 
-      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(shopName, "CAD");
+      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
     });
-    
+
     it('for CH region should have CHF currency  ', () => {
+      const expectedShopRequest: CreateShopRequest = { name: shopName, currency: 'CHF' };
       mockStateService.applicationSettings$ = of(<ApplicationSettings>{
         region: 'CH'
       }),
         initComponent();
 
-      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(shopName, "CHF");
+      expect(mockHvacStandardsFacade.initializeShop).toHaveBeenCalledWith(expectedShopRequest);
     });
   });
 
-  
-  
+
+
 });

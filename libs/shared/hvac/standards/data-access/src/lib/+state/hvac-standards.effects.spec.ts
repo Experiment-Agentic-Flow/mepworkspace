@@ -39,7 +39,6 @@ describe('HvacStandardsEffects', () => {
 
   beforeEach(() => {
     const shopDCSService: ShopDCSService = <any>{
-      getShops() { },
       getAllShops() { },
       createShop() { },
       createStandard() { },
@@ -326,12 +325,12 @@ describe('HvacStandardsEffects', () => {
 
   describe('initializeShop$', () => {
     const shops: Shop[] = [
-      { id: 'shop1Id', name: 'Shop 1', currency: "USD" },
-      { id: 'shop2Id', name: 'Shop 2', currency: "USD" },
+      { id: 'shop1Id', name: 'Shop 1', currency: "DummyCurrency" },
+      { id: 'shop2Id', name: 'Shop 2', currency: "DummyCurrency" },
     ];
 
     it('should call shopSelectedSuccess action when getShops returns a shop that matches the company name', () => {
-      const shopRequest: CreateShopRequest = { name: 'Shop 1', currency: "USD" };
+      const shopRequest: CreateShopRequest = { name: 'Shop 1', currency: "DummyCurrency" };
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopRequest }) });
 
       const shopDCSService = TestBed.inject(ShopDCSService);
@@ -341,14 +340,14 @@ describe('HvacStandardsEffects', () => {
 
       expect(hvacStandardsEffects.initializeShop$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'shop1Id', currency: "USD" }),
+          a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'shop1Id', currency: "DummyCurrency" }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
 
     it('should call createShop action when getShops does not return a  shop that matches the company name', () => {
-      const shopRequest: CreateShopRequest = { name: 'MissingShop', currency: "USD" };
+      const shopRequest: CreateShopRequest = { name: 'MissingShop', currency: "DummyCurrency" };
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopRequest }) });
 
       const shopDCSService = TestBed.inject(ShopDCSService);
@@ -370,7 +369,7 @@ describe('HvacStandardsEffects', () => {
       const routerSpy = spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
-      const shopRequest: CreateShopRequest = { name: 'DummyShopName', currency: "USD" };
+      const shopRequest: CreateShopRequest = { name: 'DummyShopName', currency: "DummyCurrency" };
 
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopRequest }) });
 
@@ -394,7 +393,7 @@ describe('HvacStandardsEffects', () => {
 
   describe('createShop$', () => {
     it('should call shopSelectedSuccess action when createShop is successful and returns a shop id', () => {
-      actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "USD" } }) });
+      actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "DummyCurrency" } }) });
 
       const shopDCSService = TestBed.inject(ShopDCSService);
       const serviceSpy = spyOn(shopDCSService, 'createShop').and.returnValue(of('dummyShopId'));
@@ -403,7 +402,7 @@ describe('HvacStandardsEffects', () => {
 
       expect(hvacStandardsEffects.createShop$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'dummyShopId', currency: "USD" }),
+          a: hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'dummyShopId', currency: "DummyCurrency" }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -415,7 +414,7 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "USD" } }) });
+      actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "DummyCurrency" } }) });
 
       const shopDCSService = TestBed.inject(ShopDCSService);
       const serviceSpy = spyOn(shopDCSService, 'createShop').and.returnValue(cold('#', {}, 'error!'));
