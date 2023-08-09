@@ -5,10 +5,15 @@ import { Store } from '@ngrx/store';
 import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, FaultLevelOptions, TnEarthingSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ActivatedRoute, Router } from '@angular/router';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+
+defineCustomElements();
+
+
 
 @Component({
   selector: 'mep-supply',
-  templateUrl: './supply.component.html',
+  templateUrl: './supply.modus.component.html',
   styleUrls: ['./supply.component.scss'],
 })
 export class SupplyComponent implements OnInit {
@@ -85,6 +90,8 @@ export class SupplyComponent implements OnInit {
       this.initializeSupply(this.projectId, this.supplyId);
     });
   }
+
+  
 
   // selectSupply(id: string | number): void {
   //   this.store.dispatch(selectSupply({supplyId: id}));
