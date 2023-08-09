@@ -24,5 +24,12 @@
     "create": "Erstellen",
     "cancel": "Abbrechen",
     "save": "Speichern"
+  },
+  "layerTemplates": {
+    "templateName": "[Template Name]",
+    "industry": "[Industry]",
+    "description": "[Description]",
+    "search": "[Search]",
+    "newTemplate": "[New Template]"
   }
 }

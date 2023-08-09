@@ -98,7 +98,6 @@ describe('Priced items component', () => {
       luckinsCancelCheckForPriceUpdate() {},
       applyPriceUpdateForLuckinsItems() {},
       isCHLicense$: of(false),
-      hideSystems$: of(false),
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
@@ -2127,32 +2126,6 @@ describe('Priced items component', () => {
     const sizeColumnVisible = fixture.debugElement.query(By.css('.size')).attributes['ng-reflect-visible'];
 
     expect(sizeColumnVisible).toEqual('true');
-  });
-
-  it('should remove "System" option from groupPickerOptions when hideSystems$ is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.hideSystems$ = of(true);
-
-    const fixture = TestBed.createComponent(PricedItemsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const systemInfo = { dataField: 'system' };
-
-    expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(systemInfo));
-  });
-
-  it('should keep "System" option in the groupPickerOptions when hideSystems$ is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.hideSystems$ = of(false);
-
-    const fixture = TestBed.createComponent(PricedItemsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const systemInfo = { dataField: 'system' };
-
-    expect(component.groupPickerOptions).toContain(jasmine.objectContaining(systemInfo));
   });
 
   describe('formatPricePerUnit()', () => {

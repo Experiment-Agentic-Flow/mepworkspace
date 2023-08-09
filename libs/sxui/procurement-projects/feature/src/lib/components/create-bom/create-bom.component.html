@@ -40,7 +40,7 @@
           [searchMode]="searchModeOption"
         >
           <div *dxTemplate="let data of 'item'">
-            <div [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
+            <div class="project-item" [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
           </div>
         </dx-select-box>
       </div>
@@ -64,7 +64,7 @@
           placeholder=""
         >
           <div *dxTemplate="let data of 'item'">
-            <div [attr.data-test-bom-format-select-item]="data">{{ data }}</div>
+            <div class="bom-format-item" [attr.data-test-bom-format-select-item]="data">{{ data }}</div>
           </div>
         </dx-select-box>
       </div>
@@ -86,7 +86,7 @@
           placeholder=""
         >
           <div *dxTemplate="let data of 'item'">
-            <div [attr.data-test-cost-code-select-item]="data">{{ data }}</div>
+            <div class="cost-code-item" [attr.data-test-cost-code-select-item]="data">{{ data }}</div>
           </div>
          </dx-select-box>
       </div>
